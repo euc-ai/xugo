@@ -2,10 +2,8 @@ package tensor_rational_modular
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
@@ -16,6 +14,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/modular_base"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_local_price"
 	"github.com/euc-ai/xugo/library/registry"
@@ -24,93 +23,98 @@ import (
 // UnitCutRank: the unit tensor splits across every cut into one separated term.
 var UnitCutRank = unitCutRankThm{family.Add(registry.ProofEntry{
 	Name: "UnitCutRank",
-	Key:  "prop_2042ee4c39e7fa7f",
-	Build: family.Theorem("∀S U:set(B). modular_cut(S, U, site_unit(complex_ring), 1)",
+	Key:  "prop_a082593ea2b96700",
+	Build: family.Theorem("∀S U:set(B). "+
+		"    site_cut_factorization(complex_ring, S, U, {i:num | i < 1}, site_unit(complex_ring))",
 		func(a *Argument, S, U *Expr[Set[B]]) {
 			one := a.TermAs[Fun2[Nat, Fun2[B, Nat, Nat], Complex]](
 				"λi:num. λx:(B → num → num). complex_of_real(&1)")
-			a.Do(Simp(Fwd(ModularCutDef)))
+			a.Do(Simp(Fwd(site_tensor.SiteCutFactorizationDef)))
 			a.Take(one)
 			a.Take(one)
-			a.FixAs[Fun2[B, Nat, Nat]]("x")
-			index := a.Assume()
-
-			unitLabel := a.Simplified(
-				index,
-				Fwd(tensor_local_price.ModularIndicesDef),
-				Fwd(site_tensor.SiteUnitDef),
-			)
-			zeroAt := a.Have(
-				"the unit tensor labels every site by zero alone",
-				"∀s:B. x(s) = λk:num. 0",
-				Derive(func(b *Argument) {
-					b.FixAs[B]("s")
-					b.Cases(b.TermAs[Bool]("s ∈ S"))
-					b.When(
-						"on S the unit's one label is zero",
-						func(c *Argument, inS Fact) {
-							c.Show(
-								"x(s) is that label",
-								BySets(Normalized, unitLabel, inS, indexed_functions.IndexedFunctionsCoordinate))
-						})
-					b.Otherwise(
-						"off S an index is zero",
-						func(c *Argument, outS Fact) {
-							c.Show(
-								"x(s) is the padding",
-								By(unitLabel, outS, indexed_functions.IndexedFunctionsInactive))
-						})
-				}),
-			)
-			zeroWord := a.Have(
-				"so x is the zero word",
-				"x = λs:B. λk:num. 0",
-				By(zeroAt),
-			)
-			oneTerm := a.Have(
-				"the sum below one has the one term at 0",
-				"module_sum(complex_add, &0, {i:num | i < suc(0)}, λi:num. complex_of_real(&1) * &1) = "+
-					"complex_of_real(&0) + complex_of_real(&1) * &1",
-				Derive(func(b *Argument) {
-					single := b.Have(
-						"the numbers below one are {0}",
-						"{i:num | i < suc(0)} = {0}",
-						BySets(Normalized, num_segment.BelowStrictClauses),
-					)
-					b.Do(Simp(Fwd(single)))
-					atZero := b.Have(
-						"a sum over {0} is its term at 0",
-						"module_sum(complex_add, &0, {0}, λi:num. complex_of_real(&1) * &1) = complex_of_real(&1) * &1",
-						BySets(
-							Normalized,
-							At(
-								finite_sum.ModuleSumSingle.Read(comm_ring.AddMonoidOn.Read(complex_field.CommRingOn)),
-								a.TermAs[Set[Nat]]("{0}"),
-								a.TermAs[Nat]("0"),
-								a.TermAs[Fun[Nat, Complex]]("λi:num. complex_of_real(&1) * &1")),
-							At(set_order.SubsetRefl.Inst[Nat](), a.TermAs[Set[Nat]]("{0}")),
-							At(set_basic.InSing.Inst[Nat](), a.TermAs[Nat]("0"), a.TermAs[Nat]("0"))),
-					)
-					b.Show(
-						"zero adds nothing",
-						BySets(
-							Normalized,
-							atZero,
-							At(
-								comm_monoid.LeftIdentityOn.Read(comm_ring.AddMonoidOn.Read(complex_field.CommRingOn)),
-								a.TermAs[Complex]("complex_of_real(&1) * &1"))),
-					)
-				}),
-			)
-			isOne := a.Have(
-				"which is one",
-				"module_sum(complex_add, &0, {i:num | i < 1}, λi:num. complex_of_real(&1) * &1) = &1",
-				ByArith(Normalized, oneTerm, complex_field.OfRealAdd, complex_field.OfRealMul),
-			)
 			a.Show(
-				"the coefficient of the unit at the zero word is one, a single separated term",
-				By(zeroWord, isOne),
-			)
+				"the factors are the constant one, and one times one is the unit's coefficient",
+				SplitConj(
+					Case(
+						"one is a complex number",
+						By(set_basic.InUniv)),
+					Case(
+						"the coefficient of the unit at its zero word is one, a single separated term",
+						Derive(func(b *Argument) {
+							b.FixAs[Fun2[B, Nat, Nat]]("x")
+							unitLabel := b.Assume()
+							zeroAt := b.Have(
+								"the unit tensor labels every site by zero alone",
+								"∀s:B. x(s) = λk:num. 0",
+								Derive(func(c *Argument) {
+									c.FixAs[B]("s")
+									c.Cases(c.TermAs[Bool]("s ∈ S"))
+									c.When(
+										"on S the unit's one label is zero",
+										func(d *Argument, inS Fact) {
+											d.Show(
+												"x(s) is that label",
+												BySets(Normalized, unitLabel, inS, indexed_functions.IndexedFunctionsCoordinate))
+										})
+									c.Otherwise(
+										"off S an index is zero",
+										func(d *Argument, outS Fact) {
+											d.Show(
+												"x(s) is the padding",
+												By(unitLabel, outS, indexed_functions.IndexedFunctionsInactive))
+										})
+								}),
+							)
+							zeroWord := b.Have(
+								"so x is the zero word",
+								"x = λs:B. λk:num. 0",
+								By(zeroAt),
+							)
+							oneTerm := b.Have(
+								"the sum below one has the one term at 0",
+								"module_sum(complex_add, &0, {i:num | i < suc(0)}, λi:num. complex_of_real(&1) * &1) = "+
+									"complex_of_real(&0) + complex_of_real(&1) * &1",
+								Derive(func(c *Argument) {
+									single := c.Have(
+										"the numbers below one are {0}",
+										"{i:num | i < suc(0)} = {0}",
+										BySets(Normalized, num_segment.BelowStrictClauses),
+									)
+									c.Do(Simp(Fwd(single)))
+									atZero := c.Have(
+										"a sum over {0} is its term at 0",
+										"module_sum(complex_add, &0, {0}, λi:num. complex_of_real(&1) * &1) = complex_of_real(&1) * &1",
+										BySets(
+											Normalized,
+											At(
+												finite_sum.ModuleSumSingle.Read(comm_ring.AddMonoidOn.Read(complex_field.CommRingOn)),
+												c.TermAs[Set[Nat]]("{0}"),
+												c.TermAs[Nat]("0"),
+												c.TermAs[Fun[Nat, Complex]]("λi:num. complex_of_real(&1) * &1")),
+											At(set_order.SubsetRefl.Inst[Nat](), c.TermAs[Set[Nat]]("{0}")),
+											At(set_basic.InSing.Inst[Nat](), c.TermAs[Nat]("0"), c.TermAs[Nat]("0"))),
+									)
+									c.Show(
+										"zero adds nothing",
+										BySets(
+											Normalized,
+											atZero,
+											At(
+												comm_monoid.LeftIdentityOn.Read(comm_ring.AddMonoidOn.Read(complex_field.CommRingOn)),
+												c.TermAs[Complex]("complex_of_real(&1) * &1"))),
+									)
+								}),
+							)
+							isOne := b.Have(
+								"which is one",
+								"module_sum(complex_add, &0, {i:num | i < 1}, λi:num. complex_of_real(&1) * &1) = &1",
+								ByArith(Normalized, oneTerm, complex_field.OfRealAdd, complex_field.OfRealMul),
+							)
+							b.Show(
+								"the coefficient of the unit at the zero word is one",
+								By(zeroWord, isOne),
+							)
+						}))))
 		}),
 })}
 
@@ -119,90 +123,67 @@ var UnitCutRank = unitCutRankThm{family.Add(registry.ProofEntry{
 // below r · t.
 var ProductCutRank = productCutRankThm{family.Add(registry.ProofEntry{
 	Name: "ProductCutRank",
-	Key:  "prop_c0881049a478405b",
+	Key:  "prop_6c9f42754c2a645b",
 	Build: family.Sections(Statement{
-		Binders: "∀S U:set(B). ∀V W:site_tensor(complex, B). ∀r t:num.",
+		Binders: "∀R:ring_ops(complex). ∀S U:set(B). ∀V W:site_tensor(complex, B). ∀r t:num.",
 		Hypotheses: []string{
-			"site_tensor_on(field_ring(modular_base), S, V)",
-			"site_tensor_on(field_ring(modular_base), S, W)",
-			"modular_cut(S, U, V, r)",
-			"modular_cut(S, U, W, t)",
+			"site_tensor_on(R, S, V)",
+			"site_tensor_on(R, S, W)",
+			"site_cut_factorization(complex_ring, S, U, {i:num | i < r}, V)",
+			"site_cut_factorization(complex_ring, S, U, {i:num | i < t}, W)",
 		},
-		Conclusion: "modular_cut(S, U, site_product(complex_ring, V, W), r * t)",
+		Conclusion: "site_cut_factorization(complex_ring, " +
+			"    S, " +
+			"    U, " +
+			"    {i:num | i < r * t}, " +
+			"    site_product(complex_ring, V, W))",
 	},
 		func(ctx *Script, headline string) *GoalStackNode {
-			// Reading the coordinates 2k + d of a word commutes with padding it by zero on either side of the cut.
-			paddingCommutes := ctx.Lemma("∀U:set(B). ∀x:(B → num → num). ∀d:num. "+
-				"    (λs:B. λk:num. COND(s ∈ U, x(s), λl:num. 0, 2 * k + d)) = "+
-				"    (λs:B. COND(s ∈ U, λk:num. x(s, 2 * k + d), λl:num. 0)) ∧ "+
-				"    (λs:B. λk:num. COND(s ∈ U, λl:num. 0, x(s), 2 * k + d)) = "+
-				"    λs:B. COND(s ∈ U, λl:num. 0, λk:num. x(s, 2 * k + d))",
-				func(a *Argument, U *Expr[Set[B]], x *Arrow2[B, Nat, Nat], d *Expr[Nat]) {
+			// Reading the coordinates 2k + d of a word commutes with restricting it to a set of sites.
+			restrictionCommutes := ctx.Lemma("∀C:set(B). ∀x:(B → num → num). ∀d:num. "+
+				"    (λs:B. λk:num. normalize_on(C, λl:num. 0, x, s, 2 * k + d)) = "+
+				"    normalize_on(C, λl:num. 0, λs:B. λk:num. x(s, 2 * k + d))",
+				func(a *Argument, C *Expr[Set[B]], x *Arrow2[B, Nat, Nat], d *Expr[Nat]) {
 					a.Show(
-						"both paddings commute with reading the coordinates 2k + d",
-						SplitConj(
-							Case(
-								"on U the first padding keeps x(s), off U it is zero, before and after",
-								Funext(),
-								Derive(func(b *Argument) {
-									b.FixAs[B]("s")
-									b.Cases(b.TermAs[Bool]("s ∈ U"))
-									b.When(
-										"on U both sides read x(s, 2k + d)",
-										func(c *Argument, inU Fact) {
-											c.Show(
-												"the condition holds",
-												By(inU))
-										})
-									b.Otherwise(
-										"off U both sides are zero",
-										func(c *Argument, outU Fact) {
-											c.Show(
-												"the condition fails",
-												By(outU))
-										})
-								}),
-							),
-							Case(
-								"the second padding, zero on U, likewise",
-								Funext(),
-								Derive(func(b *Argument) {
-									b.FixAs[B]("s")
-									b.Cases(b.TermAs[Bool]("s ∈ U"))
-									b.When(
-										"on U both sides are zero",
-										func(c *Argument, inU Fact) {
-											c.Show(
-												"the condition holds",
-												By(inU))
-										})
-									b.Otherwise(
-										"off U both sides read x(s, 2k + d)",
-										func(c *Argument, outU Fact) {
-											c.Show(
-												"the condition fails",
-												By(outU))
-										})
-								}),
-							),
-						),
+						"on C both sides read x(s, 2k + d), off C both are zero",
+						Simp(Fwd(functions.NormalizeOnDef)),
+						Funext(),
+						Derive(func(b *Argument) {
+							b.FixAs[B]("s")
+							b.Cases(b.TermAs[Bool]("s ∈ C"))
+							b.When(
+								"on C both sides read x(s, 2k + d)",
+								func(c *Argument, inC Fact) {
+									c.Show(
+										"the condition holds",
+										By(inC))
+								})
+							b.Otherwise(
+								"off C both sides are zero",
+								func(c *Argument, outC Fact) {
+									c.Show(
+										"the condition fails",
+										By(outC))
+								})
+						}),
 					)
 				})
 			return ctx.Theorem(headline,
 				func(
 					a *Argument,
+					R *Expr[RingOps[Complex]],
 					S, U *Expr[Set[B]],
 					V, W *Expr[SiteTensor[Complex, B]],
 					r, t *Expr[Nat],
 					onV, onW, cutV, cutW Fact,
 				) {
-					_, _, firstSplit := a.Unpack2As[Fun2[Nat, Fun2[B, Nat, Nat], Complex], Fun2[Nat, Fun2[B, Nat, Nat], Complex]](
-						a.Simplified(cutV, Fwd(ModularCutDef)),
+					_, _, firstFactorization := a.Unpack2As[Fun2[Nat, Fun2[B, Nat, Nat], Complex], Fun2[Nat, Fun2[B, Nat, Nat], Complex]](
+						a.Simplified(cutV, Fwd(site_tensor.SiteCutFactorizationDef)),
 						"firstLeftFactor",
 						"firstRightFactor",
 					)
-					_, _, secondSplit := a.Unpack2As[Fun2[Nat, Fun2[B, Nat, Nat], Complex], Fun2[Nat, Fun2[B, Nat, Nat], Complex]](
-						a.Simplified(cutW, Fwd(ModularCutDef)),
+					_, _, secondFactorization := a.Unpack2As[Fun2[Nat, Fun2[B, Nat, Nat], Complex], Fun2[Nat, Fun2[B, Nat, Nat], Complex]](
+						a.Simplified(cutW, Fwd(site_tensor.SiteCutFactorizationDef)),
 						"secondLeftFactor",
 						"secondRightFactor",
 					)
@@ -238,45 +219,16 @@ var ProductCutRank = productCutRankThm{family.Add(registry.ProofEntry{
 							"image(e, {i:num | i < r * t}) = set_cross({i:num | i < r}, {i:num | i < t})",
 						BySets(numbering),
 					)
-					ring := a.Have(
-						"the modular scalars form a commutative ring",
-						"comm_ring_on(field_ring(modular_base))",
-						By(At(field.RingOn.Inst[Complex](), a.TermAs[FieldOps[Complex]]("modular_base")), ModularBaseField),
+					outsideV, outsideW := site_tensor.OnOutside.Read(onV), site_tensor.OnOutside.Read(onW)
+					productOutside := a.Have(
+						"off S both factors have the one label λk. 0, whose pair with itself is the product's one label",
+						"∀s:B. s ∉ S ⇒ site_product(complex_ring, V, W).labels(s) = {λk:num. 0}",
+						Simp(Fwd(site_tensor.SiteProductDef)),
+						a.ForEach(func(s *Expr[B]) Action {
+							return BySets(outsideV.At(s), outsideW.At(s), site_tensor.LabelPairZero)
+						}),
 					)
-					subring := a.Have(
-						"the modular ring is the rational subring of ℂ",
-						"field_ring(modular_base) = restrict_ring(complex_ring, rational_image(complex_field_ops))",
-						By(
-							ModularBaseDef,
-							At(
-								field.RestrictFieldRing.Inst[Complex](),
-								a.TermAs[FieldOps[Complex]]("complex_field_ops"),
-								a.TermAs[Set[Complex]]("rational_image(complex_field_ops)")),
-							complex_field.ComplexFieldRing),
-					)
-					sameProduct := a.Have(
-						"so the product over the modular ring is the product over ℂ",
-						"site_product(field_ring(modular_base), V, W) = site_product(complex_ring, V, W)",
-						Simp(Fwd(subring), Fwd(site_tensor.SiteProductDef), Fwd(module_record.RestrictRingDef)),
-						Basic(),
-					)
-					onProduct := a.Have(
-						"the product is a tensor on S over the modular ring",
-						"site_tensor_on(field_ring(modular_base), S, site_product(complex_ring, V, W))",
-						By(
-							Normalized,
-							ring,
-							onV,
-							onW,
-							sameProduct,
-							At(
-								site_tensor.ProductOn.Inst(TypeBinder.BindA[Complex](), TypeBinder.BindB[B]()),
-								a.Term("field_ring(modular_base)"),
-								S,
-								V,
-								W)),
-					)
-					a.Do(Simp(Fwd(ModularCutDef)))
+					a.Do(Simp(Fwd(site_tensor.SiteCutFactorizationDef)))
 					a.Take(a.TermAs[Fun2[Nat, Fun2[B, Nat, Nat], Complex]](
 						"λi:num. λx:(B → num → num). " +
 							"    firstLeftFactor(fst(e(i)), λs:B. λk:num. x(s, 2 * k)) * " +
@@ -285,223 +237,266 @@ var ProductCutRank = productCutRankThm{family.Add(registry.ProofEntry{
 						"λi:num. λx:(B → num → num). " +
 							"    firstRightFactor(fst(e(i)), λs:B. λk:num. x(s, 2 * k)) * " +
 							"    secondRightFactor(snd(e(i)), λs:B. λk:num. x(s, 2 * k + 1))"))
-					x := a.FixAs[Fun2[B, Nat, Nat]]("x")
-					index := a.Assume()
-
-					labelled := a.Have(
-						"an index of the product takes a label of the product at every site",
-						"∀s:B. x(s) ∈ site_product(complex_ring, V, W).labels(s)",
-						By(
-							onProduct,
-							index,
-							At(
-								tensor_local_price.ModularIndexMembership.Inst[B](),
-								a.Term("field_ring(modular_base)"),
-								S,
-								a.TermAs[SiteTensor[Complex, B]]("site_product(complex_ring, V, W)"),
-								x)),
-					)
-					splitWord := a.Have(
-						"so it splits into a word of V and a word of W, its coefficient their product",
-						"(∀s:B. (λk:num. x(s, 2 * k)) ∈ V.labels(s)) ∧ "+
-							"(∀s:B. (λk:num. x(s, 2 * k + 1)) ∈ W.labels(s)) ∧ "+
-							"site_product(complex_ring, V, W).coeff(x) = "+
-							"V.coeff(λs:B. λk:num. x(s, 2 * k)) * W.coeff(λs:B. λk:num. x(s, 2 * k + 1))",
-						By(labelled, At(ProductLabelCoefficient.Inst[B](), V, W, x)),
-					)
-					split := a.Conjuncts(
-						splitWord,
-						"its even coordinates are labels of V",
-						"its odd coordinates are labels of W",
-						"its coefficient is the product of their coefficients")
-					y, yDef := a.LetAs[Fun2[B, Nat, Nat]]("y", "λs:B. λk:num. x(s, 2 * k)")
-					z, zDef := a.LetAs[Fun2[B, Nat, Nat]]("z", "λs:B. λk:num. x(s, 2 * k + 1)")
-					yIndex := a.Have(
-						"the even coordinates y are an index of V",
-						"y ∈ modular_indices(S, V)",
-						By(
-							onV,
-							yDef,
-							split[0],
-							At(
-								tensor_local_price.ModularIndexMembership.Inst[B](), a.Term("field_ring(modular_base)"), S, V, y)),
-					)
-					zIndex := a.Have(
-						"the odd coordinates z are an index of W",
-						"z ∈ modular_indices(S, W)",
-						By(
-							onW,
-							zDef,
-							split[1],
-							At(
-								tensor_local_price.ModularIndexMembership.Inst[B](), a.Term("field_ring(modular_base)"), S, W, z)),
-					)
-					firstTerms := a.Have(
-						"the coefficient of V at y is its sum of r separated terms",
-						"V.coeff(y) = "+
-							"module_sum(complex_add, "+
-							"    &0, "+
-							"    {i:num | i < r}, "+
-							"    λi:num. "+
-							"        firstLeftFactor(i, λs:B. COND(s ∈ U, y(s), λk:num. 0)) * "+
-							"        firstRightFactor(i, λs:B. COND(s ∈ U, λk:num. 0, y(s))))",
-						By(firstSplit.At(y), yIndex),
-					)
-					secondTerms := a.Have(
-						"and that of W at z its sum of t",
-						"W.coeff(z) = "+
-							"module_sum(complex_add, "+
-							"    &0, "+
-							"    {i:num | i < t}, "+
-							"    λi:num. "+
-							"        secondLeftFactor(i, λs:B. COND(s ∈ U, z(s), λk:num. 0)) * "+
-							"        secondRightFactor(i, λs:B. COND(s ∈ U, λk:num. 0, z(s))))",
-						By(secondSplit.At(z), zIndex),
-					)
-					overPairs := a.Have(
-						"their product is the sum over pairs of terms",
-						"site_product(complex_ring, V, W).coeff(x) = "+
-							"module_sum(complex_add, "+
-							"    &0, "+
-							"    set_cross({i:num | i < r}, {i:num | i < t}), "+
-							"    λp:prod(num, num). "+
-							"        firstLeftFactor(fst(p), λs:B. COND(s ∈ U, y(s), λk:num. 0)) * "+
-							"        firstRightFactor(fst(p), λs:B. COND(s ∈ U, λk:num. 0, y(s))) * "+
-							"        (secondLeftFactor(snd(p), λs:B. COND(s ∈ U, z(s), λk:num. 0)) * "+
-							"            secondRightFactor(snd(p), λs:B. COND(s ∈ U, λk:num. 0, z(s)))))",
-						By(
-							split[2],
-							firstTerms,
-							secondTerms,
-							At(num_segment.FiniteBelowStrict, r),
-							At(num_segment.FiniteBelowStrict, t),
-							complex_field.SumTimesSum.Inst(TypeBinder.BindA[Nat](), TypeBinder.BindB[Nat]()).At(
-								a.TermAs[Set[Nat]]("{i:num | i < r}"),
-								a.TermAs[Set[Nat]]("{i:num | i < t}"),
-								a.TermAs[Fun[Nat, Complex]](
-									"λi:num. "+
-										"    firstLeftFactor(i, λs:B. COND(s ∈ U, y(s), λk:num. 0)) * "+
-										"    firstRightFactor(i, λs:B. COND(s ∈ U, λk:num. 0, y(s)))"),
-								a.TermAs[Fun[Nat, Complex]](
-									"λi:num. "+
-										"    secondLeftFactor(i, λs:B. COND(s ∈ U, z(s), λk:num. 0)) * "+
-										"    secondRightFactor(i, λs:B. COND(s ∈ U, λk:num. 0, z(s)))"))),
-					)
-					listed := a.Have(
-						"listed by the numbers below r · t",
-						"module_sum(complex_add, "+
-							"    &0, "+
-							"    set_cross({i:num | i < r}, {i:num | i < t}), "+
-							"    λp:prod(num, num). "+
-							"        firstLeftFactor(fst(p), λs:B. COND(s ∈ U, y(s), λk:num. 0)) * "+
-							"        firstRightFactor(fst(p), λs:B. COND(s ∈ U, λk:num. 0, y(s))) * "+
-							"        (secondLeftFactor(snd(p), λs:B. COND(s ∈ U, z(s), λk:num. 0)) * "+
-							"            secondRightFactor(snd(p), λs:B. COND(s ∈ U, λk:num. 0, z(s))))) = "+
-							"module_sum(complex_add, "+
-							"    &0, "+
-							"    {i:num | i < r * t}, "+
-							"    λi:num. "+
-							"        firstLeftFactor(fst(e(i)), λs:B. COND(s ∈ U, y(s), λk:num. 0)) * "+
-							"        firstRightFactor(fst(e(i)), λs:B. COND(s ∈ U, λk:num. 0, y(s))) * "+
-							"        (secondLeftFactor(snd(e(i)), λs:B. COND(s ∈ U, z(s), λk:num. 0)) * "+
-							"            secondRightFactor(snd(e(i)), λs:B. COND(s ∈ U, λk:num. 0, z(s)))))",
-						BySets(
-							Normalized,
-							listing,
-							At(num_segment.FiniteBelowStrict, a.TermAs[Nat]("r * t")),
-							At(
-								finite_sum.ModuleSumImage.Read(comm_ring.AddMonoidOn.Read(complex_field.CommRingOn)),
-								a.TermAs[Set[Nat]]("{i:num | i < r * t}"),
-								e,
-								a.TermAs[Fun[Prod[Nat, Nat], Complex]](
-									"λp:prod(num, num). "+
-										"    firstLeftFactor(fst(p), λs:B. COND(s ∈ U, y(s), λk:num. 0)) * "+
-										"    firstRightFactor(fst(p), λs:B. COND(s ∈ U, λk:num. 0, y(s))) * "+
-										"    (secondLeftFactor(snd(p), λs:B. COND(s ∈ U, z(s), λk:num. 0)) * "+
-										"        secondRightFactor(snd(p), λs:B. COND(s ∈ U, λk:num. 0, z(s))))"))),
-					)
-					evenPadding := a.Have(
-						"padding commutes with reading the even coordinates",
-						"(λs:B. λj:num. COND(s ∈ U, x(s), λl:num. 0, 2 * j)) = (λs:B. COND(s ∈ U, y(s), λl:num. 0)) ∧ "+
-							"(λs:B. λj:num. COND(s ∈ U, λl:num. 0, x(s), 2 * j)) = λs:B. COND(s ∈ U, λl:num. 0, y(s))",
-						By(yDef, At(paddingCommutes, U, x, a.TermAs[Nat]("0")), nat_arith.AddZero),
-					)
-					oddPadding := a.Have(
-						"and the odd ones",
-						"(λs:B. λj:num. COND(s ∈ U, x(s), λl:num. 0, 2 * j + 1)) = "+
-							"(λs:B. COND(s ∈ U, z(s), λl:num. 0)) ∧ "+
-							"(λs:B. λj:num. COND(s ∈ U, λl:num. 0, x(s), 2 * j + 1)) = λs:B. COND(s ∈ U, λl:num. 0, z(s))",
-						By(zDef, At(paddingCommutes, U, x, a.TermAs[Nat]("1"))),
-					)
-					termwise := a.Have(
-						"each term regroups into a left factor of the padded word times a right factor",
-						Statement{
-							Binders: "∀i:num.",
-							Hypotheses: []string{
-								"i ∈ {i:num | i < r * t}",
-							},
-							Conclusion: "(λi:num. " +
-								"    firstLeftFactor(fst(e(i)), λs:B. COND(s ∈ U, y(s), λl:num. 0)) * " +
-								"    firstRightFactor(fst(e(i)), λs:B. COND(s ∈ U, λl:num. 0, y(s))) * " +
-								"    (secondLeftFactor(snd(e(i)), λs:B. COND(s ∈ U, z(s), λl:num. 0)) * " +
-								"        secondRightFactor(snd(e(i)), λs:B. COND(s ∈ U, λl:num. 0, z(s)))))(i) = " +
-								"(λi:num. " +
-								"    firstLeftFactor(fst(e(i)), λs:B. λj:num. COND(s ∈ U, x(s), λl:num. 0, 2 * j)) * " +
-								"    secondLeftFactor(snd(e(i)), λs:B. λj:num. COND(s ∈ U, x(s), λl:num. 0, 2 * j + 1)) * " +
-								"    (firstRightFactor(fst(e(i)), λs:B. λj:num. COND(s ∈ U, λl:num. 0, x(s), 2 * j)) * " +
-								"        secondRightFactor(snd(e(i)), λs:B. λj:num. COND(s ∈ U, λl:num. 0, x(s), 2 * j + 1))))(i)",
-						},
-						Derive(func(b *Argument) {
-							b.FixAs[Nat]("i")
-							b.Assume()
-							b.Show(
-								"interchange the middle factors",
-								By(
-									evenPadding,
-									oddPadding,
-									comm_monoid.Interchange.Read(comm_ring.MulMonoid.Read(complex_field.CommRing))),
-							)
-						}),
-					)
-					regrouped := a.Have(
-						"so the listed sum is the sum of the r · t separated terms at x",
-						"module_sum(complex_add, "+
-							"    &0, "+
-							"    {i:num | i < r * t}, "+
-							"    λi:num. "+
-							"        firstLeftFactor(fst(e(i)), λs:B. COND(s ∈ U, y(s), λl:num. 0)) * "+
-							"        firstRightFactor(fst(e(i)), λs:B. COND(s ∈ U, λl:num. 0, y(s))) * "+
-							"        (secondLeftFactor(snd(e(i)), λs:B. COND(s ∈ U, z(s), λl:num. 0)) * "+
-							"            secondRightFactor(snd(e(i)), λs:B. COND(s ∈ U, λl:num. 0, z(s))))) = "+
-							"module_sum(complex_add, "+
-							"    &0, "+
-							"    {i:num | i < r * t}, "+
-							"    λi:num. "+
-							"        firstLeftFactor(fst(e(i)), λs:B. λj:num. COND(s ∈ U, x(s), λl:num. 0, 2 * j)) * "+
-							"        secondLeftFactor(snd(e(i)), λs:B. λj:num. COND(s ∈ U, x(s), λl:num. 0, 2 * j + 1)) * "+
-							"        (firstRightFactor(fst(e(i)), λs:B. λj:num. COND(s ∈ U, λl:num. 0, x(s), 2 * j)) * "+
-							"            secondRightFactor(snd(e(i)), λs:B. λj:num. COND(s ∈ U, λl:num. 0, x(s), 2 * j + 1))))",
-						By(
-							termwise,
-							Where(finite_sum.ModuleSumCongruence, "s", a.TermAs[Set[Nat]]("{i:num | i < r * t}")).Where(
-								"F",
-								a.TermAs[Fun[Nat, Complex]]("λi:num. "+
-									"    firstLeftFactor(fst(e(i)), λs:B. COND(s ∈ U, y(s), λl:num. 0)) * "+
-									"    firstRightFactor(fst(e(i)), λs:B. COND(s ∈ U, λl:num. 0, y(s))) * "+
-									"    (secondLeftFactor(snd(e(i)), λs:B. COND(s ∈ U, z(s), λl:num. 0)) * "+
-									"        secondRightFactor(snd(e(i)), λs:B. COND(s ∈ U, λl:num. 0, z(s))))")).Where(
-								"G",
-								a.TermAs[Fun[Nat, Complex]]("λi:num. "+
-									"    firstLeftFactor(fst(e(i)), λs:B. λj:num. COND(s ∈ U, x(s), λl:num. 0, 2 * j)) * "+
-									"    secondLeftFactor(snd(e(i)), λs:B. λj:num. COND(s ∈ U, x(s), λl:num. 0, 2 * j + 1)) * "+
-									"    (firstRightFactor(fst(e(i)), λs:B. λj:num. COND(s ∈ U, λl:num. 0, x(s), 2 * j)) * "+
-									"        secondRightFactor(snd(e(i)), λs:B. λj:num. COND(s ∈ U, λl:num. 0, x(s), 2 * j + 1)))"))),
-					)
 					a.Show(
-						"the coefficient of the product at x is the sum of the r · t products of terms",
-						Simp(Fwd(yDef), Fwd(zDef)),
-						By(overPairs, regrouped, listed),
-					)
+						"the products of complex factors are complex, and they factor the product's coefficients",
+						SplitConj(
+							Case(
+								"the new factors are complex numbers",
+								By(set_basic.InUniv)),
+							Case(
+								"at a word of the product, the coefficient is the sum of the r · t products of terms",
+								Derive(func(b *Argument) {
+									x := b.FixAs[Fun2[B, Nat, Nat]]("x")
+									index := b.Assume()
+
+									labelled := b.Have(
+										"a word of the product takes a label of the product at every site",
+										"∀s:B. x(s) ∈ site_product(complex_ring, V, W).labels(s)",
+										Derive(func(c *Argument) {
+											s := c.FixAs[B]("s")
+											c.Cases(c.TermAs[Bool]("s ∈ S"))
+											c.When(
+												"on S the word takes a label of the product",
+												func(d *Argument, inS Fact) {
+													d.Show(
+														"read the word at s",
+														By(inS, index, indexed_functions.IndexedFunctionsCoordinate))
+												})
+											c.Otherwise(
+												"off S the word takes the zero label, the product's one label there",
+												func(d *Argument, outS Fact) {
+													d.Show(
+														"the word is zero off S",
+														By(outS, productOutside.At(s), index, indexed_functions.IndexedFunctionsInactive, set_basic.InSing))
+												})
+										}),
+									)
+									splitWord := b.Have(
+										"so it splits into a word of V and a word of W, its coefficient their product",
+										"(∀s:B. (λk:num. x(s, 2 * k)) ∈ V.labels(s)) ∧ "+
+											"(∀s:B. (λk:num. x(s, 2 * k + 1)) ∈ W.labels(s)) ∧ "+
+											"site_product(complex_ring, V, W).coeff(x) = "+
+											"V.coeff(λs:B. λk:num. x(s, 2 * k)) * W.coeff(λs:B. λk:num. x(s, 2 * k + 1))",
+										By(labelled, At(modular_base.ProductLabelCoefficient.Inst[B](), V, W, x)),
+									)
+									split := b.Conjuncts(
+										splitWord,
+										"its even coordinates are labels of V",
+										"its odd coordinates are labels of W",
+										"its coefficient is the product of their coefficients")
+									y, yDef := b.LetAs[Fun2[B, Nat, Nat]]("y", "λs:B. λk:num. x(s, 2 * k)")
+									z, zDef := b.LetAs[Fun2[B, Nat, Nat]]("z", "λs:B. λk:num. x(s, 2 * k + 1)")
+									yIndex := b.Have(
+										"the even coordinates y are a word of V on S",
+										"y ∈ indexed_functions(S, λs:B. λk:num. 0, V.labels)",
+										By(
+											Normalized,
+											onV,
+											yDef,
+											split[0],
+											tensor_local_price.ModularIndicesDef.At(S, V),
+											At(
+												tensor_local_price.ModularIndexMembership.Inst[B](),
+												R,
+												S,
+												V,
+												y)),
+									)
+									zIndex := b.Have(
+										"the odd coordinates z are a word of W on S",
+										"z ∈ indexed_functions(S, λs:B. λk:num. 0, W.labels)",
+										By(
+											Normalized,
+											onW,
+											zDef,
+											split[1],
+											tensor_local_price.ModularIndicesDef.At(S, W),
+											At(
+												tensor_local_price.ModularIndexMembership.Inst[B](),
+												R,
+												S,
+												W,
+												z)),
+									)
+									firstTerms := b.Have(
+										"the coefficient of V at y is its sum of r separated terms",
+										"V.coeff(y) = "+
+											"module_sum(complex_add, "+
+											"    &0, "+
+											"    {i:num | i < r}, "+
+											"    λi:num. "+
+											"        firstLeftFactor(i, normalize_on(U, λk:num. 0, y)) * "+
+											"        firstRightFactor(i, normalize_on(S ∖ U, λk:num. 0, y)))",
+										By(firstFactorization, yIndex),
+									)
+									secondTerms := b.Have(
+										"and that of W at z its sum of t",
+										"W.coeff(z) = "+
+											"module_sum(complex_add, "+
+											"    &0, "+
+											"    {i:num | i < t}, "+
+											"    λi:num. "+
+											"        secondLeftFactor(i, normalize_on(U, λk:num. 0, z)) * "+
+											"        secondRightFactor(i, normalize_on(S ∖ U, λk:num. 0, z)))",
+										By(secondFactorization, zIndex),
+									)
+									overPairs := b.Have(
+										"their product is the sum over pairs of terms",
+										"site_product(complex_ring, V, W).coeff(x) = "+
+											"module_sum(complex_add, "+
+											"    &0, "+
+											"    set_cross({i:num | i < r}, {i:num | i < t}), "+
+											"    λp:prod(num, num). "+
+											"        firstLeftFactor(fst(p), normalize_on(U, λk:num. 0, y)) * "+
+											"        firstRightFactor(fst(p), normalize_on(S ∖ U, λk:num. 0, y)) * "+
+											"        (secondLeftFactor(snd(p), normalize_on(U, λk:num. 0, z)) * "+
+											"            secondRightFactor(snd(p), normalize_on(S ∖ U, λk:num. 0, z))))",
+										By(
+											split[2],
+											firstTerms,
+											secondTerms,
+											At(num_segment.FiniteBelowStrict, r),
+											At(num_segment.FiniteBelowStrict, t),
+											complex_field.SumTimesSum.Inst(TypeBinder.BindA[Nat](), TypeBinder.BindB[Nat]()).At(
+												b.TermAs[Set[Nat]]("{i:num | i < r}"),
+												b.TermAs[Set[Nat]]("{i:num | i < t}"),
+												b.TermAs[Fun[Nat, Complex]](
+													"λi:num. "+
+														"    firstLeftFactor(i, normalize_on(U, λk:num. 0, y)) * "+
+														"    firstRightFactor(i, normalize_on(S ∖ U, λk:num. 0, y))"),
+												b.TermAs[Fun[Nat, Complex]](
+													"λi:num. "+
+														"    secondLeftFactor(i, normalize_on(U, λk:num. 0, z)) * "+
+														"    secondRightFactor(i, normalize_on(S ∖ U, λk:num. 0, z))"))),
+									)
+									listed := b.Have(
+										"listed by the numbers below r · t",
+										"module_sum(complex_add, "+
+											"    &0, "+
+											"    set_cross({i:num | i < r}, {i:num | i < t}), "+
+											"    λp:prod(num, num). "+
+											"        firstLeftFactor(fst(p), normalize_on(U, λk:num. 0, y)) * "+
+											"        firstRightFactor(fst(p), normalize_on(S ∖ U, λk:num. 0, y)) * "+
+											"        (secondLeftFactor(snd(p), normalize_on(U, λk:num. 0, z)) * "+
+											"            secondRightFactor(snd(p), normalize_on(S ∖ U, λk:num. 0, z)))) = "+
+											"module_sum(complex_add, "+
+											"    &0, "+
+											"    {i:num | i < r * t}, "+
+											"    λi:num. "+
+											"        firstLeftFactor(fst(e(i)), normalize_on(U, λk:num. 0, y)) * "+
+											"        firstRightFactor(fst(e(i)), normalize_on(S ∖ U, λk:num. 0, y)) * "+
+											"        (secondLeftFactor(snd(e(i)), normalize_on(U, λk:num. 0, z)) * "+
+											"            secondRightFactor(snd(e(i)), normalize_on(S ∖ U, λk:num. 0, z))))",
+										BySets(
+											Normalized,
+											listing,
+											At(num_segment.FiniteBelowStrict, b.TermAs[Nat]("r * t")),
+											At(
+												finite_sum.ModuleSumImage.Read(comm_ring.AddMonoidOn.Read(complex_field.CommRingOn)),
+												b.TermAs[Set[Nat]]("{i:num | i < r * t}"),
+												e,
+												b.TermAs[Fun[Prod[Nat, Nat], Complex]](
+													"λp:prod(num, num). "+
+														"    firstLeftFactor(fst(p), normalize_on(U, λk:num. 0, y)) * "+
+														"    firstRightFactor(fst(p), normalize_on(S ∖ U, λk:num. 0, y)) * "+
+														"    (secondLeftFactor(snd(p), normalize_on(U, λk:num. 0, z)) * "+
+														"        secondRightFactor(snd(p), normalize_on(S ∖ U, λk:num. 0, z)))"))),
+									)
+									evenRestrictions := b.Have(
+										"restricting x commutes with reading its even coordinates",
+										"(λs:B. λj:num. normalize_on(U, λl:num. 0, x, s, 2 * j)) = normalize_on(U, λl:num. 0, y) ∧ "+
+											"(λs:B. λj:num. normalize_on(S ∖ U, λl:num. 0, x, s, 2 * j)) = normalize_on(S ∖ U, λl:num. 0, y)",
+										By(
+											yDef,
+											At(restrictionCommutes, U, x, b.TermAs[Nat]("0")),
+											At(restrictionCommutes, b.TermAs[Set[B]]("S ∖ U"), x, b.TermAs[Nat]("0")),
+											nat_arith.AddZero),
+									)
+									oddRestrictions := b.Have(
+										"and with reading the odd ones",
+										"(λs:B. λj:num. normalize_on(U, λl:num. 0, x, s, 2 * j + 1)) = normalize_on(U, λl:num. 0, z) ∧ "+
+											"(λs:B. λj:num. normalize_on(S ∖ U, λl:num. 0, x, s, 2 * j + 1)) = "+
+											"normalize_on(S ∖ U, λl:num. 0, z)",
+										By(
+											zDef,
+											At(restrictionCommutes, U, x, b.TermAs[Nat]("1")),
+											At(restrictionCommutes, b.TermAs[Set[B]]("S ∖ U"), x, b.TermAs[Nat]("1"))),
+									)
+									termwise := b.Have(
+										"each term regroups into a left factor of the restricted word times a right factor",
+										Statement{
+											Binders: "∀i:num.",
+											Hypotheses: []string{
+												"i ∈ {i:num | i < r * t}",
+											},
+											Conclusion: "(λi:num. " +
+												"    firstLeftFactor(fst(e(i)), normalize_on(U, λl:num. 0, y)) * " +
+												"    firstRightFactor(fst(e(i)), normalize_on(S ∖ U, λl:num. 0, y)) * " +
+												"    (secondLeftFactor(snd(e(i)), normalize_on(U, λl:num. 0, z)) * " +
+												"        secondRightFactor(snd(e(i)), normalize_on(S ∖ U, λl:num. 0, z))))(i) = " +
+												"(λi:num. " +
+												"    firstLeftFactor(fst(e(i)), λs:B. λj:num. normalize_on(U, λl:num. 0, x, s, 2 * j)) * " +
+												"    secondLeftFactor(snd(e(i)), λs:B. λj:num. normalize_on(U, λl:num. 0, x, s, 2 * j + 1)) * " +
+												"    (firstRightFactor(fst(e(i)), λs:B. λj:num. normalize_on(S ∖ U, λl:num. 0, x, s, 2 * j)) * " +
+												"        secondRightFactor(snd(e(i)), " +
+												"            λs:B. λj:num. normalize_on(S ∖ U, λl:num. 0, x, s, 2 * j + 1))))(i)",
+										},
+										Derive(func(c *Argument) {
+											c.FixAs[Nat]("i")
+											c.Assume()
+											c.Show(
+												"interchange the middle factors",
+												By(
+													evenRestrictions,
+													oddRestrictions,
+													comm_monoid.Interchange.Read(comm_ring.MulMonoid.Read(complex_field.CommRing))),
+											)
+										}),
+									)
+									regrouped := b.Have(
+										"so the listed sum is the sum of the r · t separated terms at x",
+										"module_sum(complex_add, "+
+											"    &0, "+
+											"    {i:num | i < r * t}, "+
+											"    λi:num. "+
+											"        firstLeftFactor(fst(e(i)), normalize_on(U, λl:num. 0, y)) * "+
+											"        firstRightFactor(fst(e(i)), normalize_on(S ∖ U, λl:num. 0, y)) * "+
+											"        (secondLeftFactor(snd(e(i)), normalize_on(U, λl:num. 0, z)) * "+
+											"            secondRightFactor(snd(e(i)), normalize_on(S ∖ U, λl:num. 0, z)))) = "+
+											"module_sum(complex_add, "+
+											"    &0, "+
+											"    {i:num | i < r * t}, "+
+											"    λi:num. "+
+											"        firstLeftFactor(fst(e(i)), λs:B. λj:num. normalize_on(U, λl:num. 0, x, s, 2 * j)) * "+
+											"        secondLeftFactor(snd(e(i)), "+
+											"            λs:B. λj:num. normalize_on(U, λl:num. 0, x, s, 2 * j + 1)) * "+
+											"        (firstRightFactor(fst(e(i)), "+
+											"                λs:B. λj:num. normalize_on(S ∖ U, λl:num. 0, x, s, 2 * j)) * "+
+											"            secondRightFactor(snd(e(i)), "+
+											"                λs:B. λj:num. normalize_on(S ∖ U, λl:num. 0, x, s, 2 * j + 1))))",
+										By(
+											termwise,
+											Where(finite_sum.ModuleSumCongruence, "s", b.TermAs[Set[Nat]]("{i:num | i < r * t}")).Where(
+												"F",
+												b.TermAs[Fun[Nat, Complex]]("λi:num. "+
+													"    firstLeftFactor(fst(e(i)), normalize_on(U, λl:num. 0, y)) * "+
+													"    firstRightFactor(fst(e(i)), normalize_on(S ∖ U, λl:num. 0, y)) * "+
+													"    (secondLeftFactor(snd(e(i)), normalize_on(U, λl:num. 0, z)) * "+
+													"        secondRightFactor(snd(e(i)), normalize_on(S ∖ U, λl:num. 0, z)))")).Where(
+												"G",
+												b.TermAs[Fun[Nat, Complex]]("λi:num. "+
+													"    firstLeftFactor(fst(e(i)), λs:B. λj:num. normalize_on(U, λl:num. 0, x, s, 2 * j)) * "+
+													"    secondLeftFactor(snd(e(i)), λs:B. λj:num. normalize_on(U, λl:num. 0, x, s, 2 * j + 1)) * "+
+													"    (firstRightFactor(fst(e(i)), λs:B. λj:num. normalize_on(S ∖ U, λl:num. 0, x, s, 2 * j)) * "+
+													"        secondRightFactor(snd(e(i)), "+
+													"            λs:B. λj:num. normalize_on(S ∖ U, λl:num. 0, x, s, 2 * j + 1)))"))),
+									)
+									b.Show(
+										"the coefficient of the product at x is the sum of the r · t products of terms",
+										Simp(Fwd(yDef), Fwd(zDef)),
+										By(overPairs, regrouped, listed),
+									)
+								}))))
 				})
 		}),
 })}
@@ -510,14 +505,14 @@ var ProductCutRank = productCutRankThm{family.Add(registry.ProofEntry{
 // induction on n, from the unit and the product.
 var PowerCutRank = powerCutRankThm{family.Add(registry.ProofEntry{
 	Name: "PowerCutRank",
-	Key:  "prop_b2c4612f87ea7fd2",
+	Key:  "prop_37658782c5422aff",
 	Build: family.Theorem(Statement{
 		Binders: "∀S U:set(B). ∀Y:site_tensor(complex, B). ∀r n:num.",
 		Hypotheses: []string{
 			"site_tensor_on(field_ring(modular_base), S, Y)",
-			"modular_cut(S, U, Y, r)",
+			"site_cut_factorization(complex_ring, S, U, {i:num | i < r}, Y)",
 		},
-		Conclusion: "modular_cut(S, U, modular_power(Y, n), r ^ n)",
+		Conclusion: "site_cut_factorization(complex_ring, S, U, {i:num | i < r ^ n}, modular_power(Y, n))",
 	},
 		func(
 			a *Argument,
@@ -533,7 +528,7 @@ var PowerCutRank = powerCutRankThm{family.Add(registry.ProofEntry{
 				func(b *Argument) {
 					b.Show(
 						"a power of exponent zero is the unit",
-						Simp(Fwd(ModularPowerDef), Fwd(nat_arith.NatPow), Fwd(comm_monoid.MonoidPowDef)),
+						Simp(Fwd(modular_base.ModularPowerDef), Fwd(nat_arith.NatPow), Fwd(comm_monoid.MonoidPowDef)),
 						By(At(UnitCutRank.Inst[B](), S, U)),
 					)
 				})
@@ -543,11 +538,15 @@ var PowerCutRank = powerCutRankThm{family.Add(registry.ProofEntry{
 					onPower := b.Have(
 						"the power is a tensor on S",
 						"site_tensor_on(field_ring(modular_base), S, modular_power(Y, n))",
-						By(onY, At(ModularPowerOn, S, Y, n)),
+						By(onY, At(modular_base.ModularPowerOn, S, Y, n)),
 					)
 					cutProduct := b.Have(
 						"so its product with Y splits into r · r^n terms",
-						"modular_cut(S, U, site_product(complex_ring, Y, modular_power(Y, n)), r * r ^ n)",
+						"site_cut_factorization(complex_ring, "+
+							"    S, "+
+							"    U, "+
+							"    {i:num | i < r * r ^ n}, "+
+							"    site_product(complex_ring, Y, modular_power(Y, n)))",
 						By(
 							onY,
 							onPower,
@@ -555,6 +554,7 @@ var PowerCutRank = powerCutRankThm{family.Add(registry.ProofEntry{
 							cutPower,
 							At(
 								ProductCutRank.Inst[B](),
+								b.TermAs[RingOps[Complex]]("field_ring(modular_base)"),
 								S,
 								U,
 								Y,
@@ -564,8 +564,8 @@ var PowerCutRank = powerCutRankThm{family.Add(registry.ProofEntry{
 					)
 					b.Show(
 						"the next power is that product",
-						Simp(Fwd(ModularPowerDef), Fwd(nat_arith.NatPow), Fwd(comm_monoid.MonoidPowDef)),
-						By(Normalized, cutProduct, At(ModularPowerDef.Inst[B](), Y, n)),
+						Simp(Fwd(modular_base.ModularPowerDef), Fwd(nat_arith.NatPow), Fwd(comm_monoid.MonoidPowDef)),
+						By(cutProduct, At(modular_base.ModularPowerDef.Inst[B](), Y, n)),
 					)
 				})
 		}),

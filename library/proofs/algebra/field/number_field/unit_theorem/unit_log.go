@@ -11,7 +11,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/integral_closure"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_lattice"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/relative_primes"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_ideals"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -140,7 +141,7 @@ var UnitLogSum = unitLogSumThm{family.Add(registry.ProofEntry{
 			"(Σ_{u∈nf_embeddings(K)} log(|u(x)|)) / &nf_degree(K) + "+
 				"Σ_{P∈nf_support(K, x)} nf_weight(K, P) * nf_log_abs(K, P, x) = "+
 				"&0",
-			By(host, inField, nonzero, number_field_places.ProductFormula.At(K, x)))
+			By(host, inField, nonzero, relative_primes.ProductFormula.At(K, x)))
 		finitePart := a.Have(
 			"no prime contributes",
 			"Σ_{P∈nf_support(K, x)} nf_weight(K, P) * nf_log_abs(K, P, x) = &0",

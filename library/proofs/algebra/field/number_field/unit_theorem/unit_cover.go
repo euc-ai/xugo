@@ -10,7 +10,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/integral_closure"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_lattice"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
 	"github.com/euc-ai/xugo/library/proofs/real/real_archimedean"
@@ -247,7 +247,12 @@ var UnitCover = unitCoverThm{family.Add(registry.ProofEntry{
 						positive := f.Have(
 							"|u(α)| > 0",
 							"&0 < |u(α)|",
-							By(host, embedding, alphaInField, smallParts[1], EmbeddingAbsPositive.At(K, u, alpha)))
+							By(
+								host,
+								embedding,
+								alphaInField,
+								smallParts[1],
+								number_field_places.EmbeddingAbsPositive.At(K, u, alpha)))
 						box := f.Have(
 							"|u(α)| ≤ d·exp(t(u))",
 							"|u(α)| ≤ d * exp(t(u))",
@@ -312,7 +317,12 @@ var UnitCover = unitCoverThm{family.Add(registry.ProofEntry{
 					"log N(α𝒪) = Σ m_u log|u(α)|",
 					"log(real_of_num(number_ideal_norm(field_ring(K), image(K.mul(α), «O»)))) = "+
 						"Σ_{u∈nf_arch(K)} real_of_num(nf_mult(u)) * log(|u(α)|)",
-					By(host, smallParts[0], smallParts[1], PrincipalNormLog.At(K, alpha)))
+					By(
+						host,
+						smallParts[0],
+						smallParts[1],
+						number_field_places.IntegerRingProjections.At(K),
+						PrincipalNormLog.At(K, alpha)))
 				norm := e.TermAs[Nat]("number_ideal_norm(field_ring(K), image(K.mul(α), «O»))")
 				normBound := e.Have(
 					"so N(α𝒪) ≤ B: a larger norm would have a larger logarithm",
@@ -386,7 +396,7 @@ var UnitCover = unitCoverThm{family.Add(registry.ProofEntry{
 								eNonzero,
 								yInField,
 								yNonzero,
-								PlaceLogMul.At(K, u, ev, yv)))
+								number_field_places.EmbeddingLogMul.At(K, u, ev, yv)))
 						logY := f.TermAs[Real]("log(|u(y)|)")
 						f.Show(
 							"log d ≤ |log d| and −log|u(y)| ≤ |log|u(y)|| ≤ E",

@@ -170,6 +170,30 @@ func (th discriminantRamificationReading) At(p ext.Typed[Nat]) Fact {
 	return th.fact.At(p)
 }
 
+type embeddingDeterminantThm struct{ entry *registry.ProofEntry }
+
+func (th embeddingDeterminantThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th embeddingDeterminantThm) DepName() string { return th.entry.Name }
+
+func (th embeddingDeterminantThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th embeddingDeterminantThm) At(K ext.Typed[FieldOps[Complex]], b ext.Typed[ext.Fun[Nat, Complex]], u ext.Typed[ext.Fun2[Nat, Complex, Complex]]) Fact {
+	return At(th.entry, K, b, u)
+}
+
+type embeddingDeterminantReading struct{ fact Fact }
+
+func (th embeddingDeterminantReading) AsFact() Fact { return th.fact }
+
+func (th embeddingDeterminantThm) Read(instance any) embeddingDeterminantReading {
+	return embeddingDeterminantReading{fact: Read(th.entry, instance)}
+}
+
+func (th embeddingDeterminantReading) At(b ext.Typed[ext.Fun[Nat, Complex]], u ext.Typed[ext.Fun2[Nat, Complex, Complex]]) Fact {
+	return th.fact.At(b, u)
+}
+
 type idealBasisDiscriminantThm struct{ entry *registry.ProofEntry }
 
 func (th idealBasisDiscriminantThm) Entry() *registry.ProofEntry { return th.entry }
@@ -560,6 +584,30 @@ func (th realCoordinatesDeterminantThm) AsFact() Fact { return proof.NamedFact(t
 
 func (th realCoordinatesDeterminantThm) At(K ext.Typed[FieldOps[Complex]], s, t ext.Typed[Nat], p ext.Typed[ext.Fun2[Nat, Complex, Complex]], F ext.Typed[ext.Fun2[Nat, Complex, Real]]) Fact {
 	return At(th.entry, K, s, t, p, F)
+}
+
+type scaledBasisDiscriminantThm struct{ entry *registry.ProofEntry }
+
+func (th scaledBasisDiscriminantThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th scaledBasisDiscriminantThm) DepName() string { return th.entry.Name }
+
+func (th scaledBasisDiscriminantThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th scaledBasisDiscriminantThm) At(K ext.Typed[FieldOps[Complex]], n ext.Typed[Nat], e ext.Typed[ext.Fun[Nat, Complex]], c ext.Typed[Complex]) Fact {
+	return At(th.entry, K, n, e, c)
+}
+
+type scaledBasisDiscriminantReading struct{ fact Fact }
+
+func (th scaledBasisDiscriminantReading) AsFact() Fact { return th.fact }
+
+func (th scaledBasisDiscriminantThm) Read(instance any) scaledBasisDiscriminantReading {
+	return scaledBasisDiscriminantReading{fact: Read(th.entry, instance)}
+}
+
+func (th scaledBasisDiscriminantReading) At(n ext.Typed[Nat], e ext.Typed[ext.Fun[Nat, Complex]], c ext.Typed[Complex]) Fact {
+	return th.fact.At(n, e, c)
 }
 
 type scaledIndexedBasisThm struct{ entry *registry.ProofEntry }

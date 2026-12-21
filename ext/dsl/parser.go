@@ -386,6 +386,13 @@ func (p *parser) parseTypeAtom() (astType, *InputDiagnostic) {
 
 	if tok.kind == tokIdent {
 		p.advance()
+		// A predicate standing as a binder's type writes its dimensions
+		// in the ⟨…⟩ after its name, as its application does, and the
+		// types its subject is written at in the parentheses:
+		// `vec⟨n⟩(real)` (predicate_binder.go).
+		if p.peek().kind == tokLangle {
+			return p.parsePredicateType(tok)
+		}
 		// Optional type-argument list `name(t1, t2, ...)` for n-ary
 		// composite types (`list(A)`, `prod(A, B)`, …). Each arg is
 		// itself a full type expression. The parens are required —

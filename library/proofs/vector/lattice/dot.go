@@ -72,13 +72,7 @@ var NullVectorOrthogonal = nullVectorOrthogonalThm{family.Add(registry.ProofEntr
 var DotEqZero = dotEqZeroThm{family.Add(registry.ProofEntry{
 	Name: "DotEqZero",
 	Key:  "prop_d51fca14ec8652de",
-	Build: family.Theorem(Statement{
-		Binders: "∀n:num. ∀u:(num → int).",
-		Hypotheses: []string{
-			"vec⟨n⟩(u)",
-		},
-		Conclusion: "⟪u, u⟫_n = &0 ⇔ u = vec_zero",
-	},
+	Build: family.Theorem("∀n:num. ∀u:vec⟨n⟩(int). ⟪u, u⟫_n = &0 ⇔ u = vec_zero",
 		func(a *Argument, n *Expr[Nat], u *Vec[Int, DimN], member Fact) {
 			nullOrthogonal := a.Have(
 				"a null vector is orthogonal to everything — the one thing definiteness asks of ℤ",

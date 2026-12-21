@@ -10,7 +10,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/ideal_norm"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/integral_closure"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_ideals"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/ring_of_integers"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/rational_image"
@@ -924,7 +924,7 @@ var IdealBasisDiscriminant = idealBasisDiscriminantThm{family.Add(registry.Proof
 			"basis_discriminant(K, nf_degree(K), λj:num. K.mul(integer_map(field_ring(K), m), b(j))) = "+
 				"K.mul(monoid_pow(K.mul, K.one, integer_map(field_ring(K), m), 2 * nf_degree(K)), "+
 				"    basis_discriminant(K, nf_degree(K), b))",
-			By(host, cRational, bInField, At(number_field_places.ScaledBasisDiscriminant, K, degree, b, c)))
+			By(host, cRational, bInField, At(ScaledBasisDiscriminant, K, degree, b, c)))
 
 		arithmetic := a.Conjuncts(
 			GroupPremises(host, At(number_field_places.HostOperations, K)),
@@ -989,7 +989,7 @@ var IdealBasisDiscriminant = idealBasisDiscriminantThm{family.Add(registry.Proof
 		finite := a.Have(
 			"K is a finite extension of ℚ",
 			"finite_extension(K, rational_image(K), K.carrier)",
-			By(numberField, number_field_places.HostRationalExtension.At(K)))
+			By(numberField, number_field.NumberFieldFiniteOverRationals.At(K)))
 		fieldNorm := a.Have(
 			"the norm of the rational m is mⁿ",
 			"field_norm(field_ring(K), rational_image(K), integer_map(field_ring(K), m)) = "+

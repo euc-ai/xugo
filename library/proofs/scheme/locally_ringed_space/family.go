@@ -2,8 +2,8 @@
 // member registers into, and the family's ONE shared recorded CNF
 // cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=locally_ringed_space.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=scheme/locally_ringed_space go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=locally_ringed_space.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=scheme/locally_ringed_space go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package locally_ringed_space
 

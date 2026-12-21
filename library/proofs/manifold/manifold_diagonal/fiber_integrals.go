@@ -35,7 +35,7 @@ var DiagonalFiberOrientedDiffeomorphism = diagonalFiberOrientedDiffeomorphismThm
 			"∀r:((num → real) → A). " +
 			"∀δ:real. " +
 			"∀W:set(prod(A, A)). " +
-			"∀c:prod(set(A), A → num → real). " +
+			"∀c:chart(A). " +
 			"∀x:A.",
 		Hypotheses: []string{
 			"smooth_manifold_embedding(M, euclidean_manifold(N), i)",
@@ -88,9 +88,9 @@ var DiagonalFiberIntegral = diagonalFiberIntegralThm{family.Add(registry.ProofEn
 			"∀r:((num → real) → A). " +
 			"∀δ:real. " +
 			"∀W:set(prod(A, A)). " +
-			"∀c:prod(set(A), A → num → real). " +
+			"∀c:chart(A). " +
 			"∀x:A. " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+			"∀ω:form(A).",
 		Hypotheses: []string{
 			"smooth_manifold_embedding(M, euclidean_manifold(N), i)",
 			"U ∈ euclidean_topology(N)",

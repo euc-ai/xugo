@@ -19,6 +19,7 @@
     --focus: #ea580c;
     --up: #b98a2a;
     --warning: #d97706;
+    --notice: #b4473a;
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
@@ -34,6 +35,7 @@
       --focus: #f97316;
       --up: #e0b455;
       --warning: #f59e0b;
+      --notice: #f0907e;
       color-scheme: dark;
     }
   }
@@ -49,6 +51,7 @@
     --focus: #f97316;
     --up: #e0b455;
     --warning: #f59e0b;
+    --notice: #f0907e;
     color-scheme: dark;
   }
   * { box-sizing: border-box; }
@@ -92,6 +95,23 @@
     background: color-mix(in srgb, var(--muted-foreground) 26%, var(--card));
     border-color: color-mix(in srgb, var(--muted-foreground) 55%, var(--card-border));
   }
+  /* Where the graph is not drawn: a line at the sidebar's head, in a red
+     that stands out, that sends the reader to a wider screen for it. */
+  .wider { display: none; margin: 0; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--notice) 45%, var(--bg)); border-radius: 6px; background: color-mix(in srgb, var(--notice) 7%, var(--bg)); color: var(--notice); font-size: 15px; font-weight: 500; line-height: 1.6; }
+  /* A phone's width: the graph, its zoom and what the page says of the
+     graph (its grains, its legend, a search's count, its size in the
+     sidebar) are not shown, and the sidebar is the page, out whatever a
+     click or Escape asks, under the line that sends the reader to a
+     wider screen. A tablet held upright is wider and has the graph. The
+     selectors outweigh the site's own (site.html.tmpl), which come after
+     these. */
+  @media (max-width: 640px) {
+    .main .canvas-pane { display: none; }
+    .toolbar .grain-group, .toolbar .legend, .toolbar .readout, #side .drawn { display: none; }
+    #sidebar { flex: 1; max-height: none; padding: 16px; border-top: 0; }
+    .scripted .main.shut #sidebar { display: flex; visibility: visible; margin-right: 0; }
+    .wider { display: block; }
+  }
   /* A member's own page holds its sidebar as written (visualize.ownSide)
      for a reader that runs no script; a page whose script runs writes the
      sidebar itself, as on every member's page. */
@@ -132,6 +152,7 @@
        title="Drag to resize the sidebar; double-click for its first width"></div>
 
   <aside id="sidebar" class="sidebar unit-side">
+    <p class="wider" id="wider">Open this page on a desktop or a tablet to see the full proof diagram.</p>
     <div id="side" class="side-body"><!--SIDE--></div>
   </aside>
 </div>
@@ -235,7 +256,10 @@
 
   // A member's own page keeps the title it is written with.
   if (!OWN) document.title = `${DATA.name} — XuGo ${DEFINITION ? "definition" : "proof graph"}`;
-  if (DEFINITION) svg.setAttribute("aria-label", "A definition drawn left to right: what it is built from, the definition, and who uses it");
+  if (DEFINITION) {
+    svg.setAttribute("aria-label", "A definition drawn left to right: what it is built from, the definition, and who uses it");
+    document.getElementById("wider").textContent = "Open this page on a desktop or a tablet to see the full diagram of the definition.";
+  }
   // The legend says what the page in hand draws: on a definition's page,
   // the families using it.
   document.querySelectorAll("[data-page]").forEach(el =>
@@ -500,7 +524,7 @@
       const ambient = NODES.filter(m => m.ambient).length;
       const families = new Set(NODES.map(m => m.family)).size;
       const via = EDGES.filter(e => e.via).length;
-      sizes = `<div class="muted">${CHOICE ? `${GRAIN_LABELS[grainKey]}: ` : ""}${plural(NODES.length, "node", "nodes")} of ${plural(families, "family", "families")} in ${plural(GRAIN.columns.length, "column", "columns")}${ambient ? `, ${ambient} of them under the line` : ""}; ${plural(EDGES.length, "edge", "edges")}, ${via} through units not drawn.</div>`;
+      sizes = `<div class="muted drawn">${CHOICE ? `${GRAIN_LABELS[grainKey]}: ` : ""}${plural(NODES.length, "node", "nodes")} of ${plural(families, "family", "families")} in ${plural(GRAIN.columns.length, "column", "columns")}${ambient ? `, ${ambient} of them under the line` : ""}; ${plural(EDGES.length, "edge", "edges")}, ${via} through units not drawn.</div>`;
     }
     // Around a definition on its own page are all it is built from and
     // all who use it, and a node that uses the definition says how; any
@@ -712,7 +736,16 @@
   });
   // The pane is resized with the window, with the sidebar's divider and
   // as the sidebar slides. A drawing scrolled moves from under a card.
-  new ResizeObserver(updatePannable).observe(wrap);
+  // The pane, not shown at a phone's width (the page's style), shows the
+  // graph on its locked node, or on the target, as the page opens, once
+  // the window is turned or widened past it.
+  let paneShown = wrap.clientWidth > 0;
+  new ResizeObserver(() => {
+    updatePannable();
+    const shown = wrap.clientWidth > 0;
+    if (shown && !paneShown) bring(middleOf(clickedIdx !== null ? clickedIdx : targetIdx));
+    paneShown = shown;
+  }).observe(wrap);
   wrap.addEventListener("scroll", () => tell(null), { passive: true });
 
   function render() {

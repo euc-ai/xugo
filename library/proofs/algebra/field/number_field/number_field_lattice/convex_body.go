@@ -5,7 +5,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_abs"
 	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_product"
 	"github.com/euc-ai/xugo/library/proofs/measure/geometry_of_numbers"
-	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates"
+	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates/polar_coordinates"
 	"github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
 	"github.com/euc-ai/xugo/library/proofs/real/real_pow"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
@@ -96,7 +96,7 @@ var ConvexBody = convexBodyThm{family.Add(registry.ProofEntry{
 						body := b.Conjuncts(
 							GroupPremises(
 								radii,
-								product_coordinates.IntervalDiscBody.At(
+								polar_coordinates.IntervalDiscBody.At(
 									s,
 									t,
 									b.TermAs[Fun[Nat, Real]]("λi:num. r(p(i))"),

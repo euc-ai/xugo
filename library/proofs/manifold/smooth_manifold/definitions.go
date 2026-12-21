@@ -19,13 +19,13 @@ var ChartDef = chartDefThm{family.Define(registry.DefEntry{
 	Name:  "ChartDef",
 	Key:   "prop_8ab29d3687afb098",
 	Const: "manifold_chart",
-	Type:  "num → set(set(A)) → prod(set(A), A → num → real) → bool",
+	Type:  "num → set(set(A)) → chart(A) → bool",
 	Dim:   "n",
 	Reading: "The point type A may contain points outside the space. A " +
 		"chart map is constrained only on its domain; inverse_on is used only on " +
 		"its coordinate image. Empty chart domains and dimension zero are allowed.",
 	Equations: []string{
-		"∀n:num. ∀T:set(set(A)). ∀c:prod(set(A), A → num → real). " +
+		"∀n:num. ∀T:set(set(A)). ∀c:chart(A). " +
 			"    manifold_chart⟨n⟩(T, c) ⇔ " +
 			"    is_topology(T) ∧ " +
 			"    fst(c) ∈ T ∧ " +
@@ -41,7 +41,7 @@ var ChartDomainOpen = chartDomainOpenThm{family.Add(registry.ProofEntry{
 	Name: "ChartDomainOpen",
 	Key:  "prop_db7ca67697104523",
 	Build: family.Theorem(Statement{
-		Binders:    "∀n:num. ∀T:set(set(A)). ∀c:prod(set(A), A → num → real).",
+		Binders:    "∀n:num. ∀T:set(set(A)). ∀c:chart(A).",
 		Hypotheses: []string{"manifold_chart⟨n⟩(T, c)"},
 		Conclusion: "fst(c) ∈ T",
 	},
@@ -63,7 +63,7 @@ var ChartImageOpen = chartImageOpenThm{family.Add(registry.ProofEntry{
 	Name: "ChartImageOpen",
 	Key:  "prop_f659bf9c9577d46f",
 	Build: family.Theorem(Statement{
-		Binders:    "∀n:num. ∀T:set(set(A)). ∀c:prod(set(A), A → num → real).",
+		Binders:    "∀n:num. ∀T:set(set(A)). ∀c:chart(A).",
 		Hypotheses: []string{"manifold_chart⟨n⟩(T, c)"},
 		Conclusion: "«chart image»(c) ∈ euclidean_topology(n)",
 	},
@@ -86,7 +86,7 @@ var ChartHomeomorphism = chartHomeomorphismThm{family.Add(registry.ProofEntry{
 	Name: "ChartHomeomorphism",
 	Key:  "prop_6911535bfe3b089e",
 	Build: family.Theorem(Statement{
-		Binders:    "∀n:num. ∀T:set(set(A)). ∀c:prod(set(A), A → num → real).",
+		Binders:    "∀n:num. ∀T:set(set(A)). ∀c:chart(A).",
 		Hypotheses: []string{"manifold_chart⟨n⟩(T, c)"},
 		Conclusion: "homeomorphic_map(subtopology(T, fst(c)), " +
 			"    subtopology(euclidean_topology(n), «chart image»(c)), " +
@@ -110,19 +110,18 @@ var AtlasDef = atlasDefThm{family.Define(registry.DefEntry{
 	Name:  "AtlasDef",
 	Key:   "prop_a27c0d94b7bfb830",
 	Const: "smooth_atlas",
-	Type:  "num → set(set(A)) → set(prod(set(A), A → num → real)) → bool",
+	Type:  "num → set(set(A)) → set(chart(A)) → bool",
 	Dim:   "n",
 	Deps:  []registry.EntryLike{ChartDef},
 	Reading: "The topology axiom remains explicit even for an empty atlas. Ordered pairs of " +
 		"charts test both directions of each transition. The empty atlas covers only the empty space.",
 	Equations: []string{
-		"∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). " +
+		"∀n:num. ∀T:set(set(A)). ∀𝒜:set(chart(A)). " +
 			"    smooth_atlas⟨n⟩(T, 𝒜) ⇔ " +
 			"    is_topology(T) ∧ " +
-			"    (∀c:prod(set(A), A → num → real). c ∈ 𝒜 ⇒ manifold_chart⟨n⟩(T, c)) ∧ " +
+			"    (∀c:chart(A). c ∈ 𝒜 ⇒ manifold_chart⟨n⟩(T, c)) ∧ " +
 			"    ⋃image(fst, 𝒜) = ⋃T ∧ " +
-			"    (∀c d:prod(set(A), A → num → real). " +
-			"        c ∈ 𝒜 ∧ d ∈ 𝒜 ⇒ vec_smooth_map_on⟨n, n⟩(«overlap»(c, d), «transition»(c, d)))",
+			"    (∀c d:chart(A). c ∈ 𝒜 ∧ d ∈ 𝒜 ⇒ vec_smooth_map_on⟨n, n⟩(«overlap»(c, d), «transition»(c, d)))",
 	},
 })}
 
@@ -132,7 +131,7 @@ var CompatibleChartDef = compatibleChartDefThm{family.Define(registry.DefEntry{
 	Name:  "CompatibleChartDef",
 	Key:   "prop_fd1a652fbd6befc6",
 	Const: "compatible_chart",
-	Type:  "manifold_ops(A) → prod(set(A), A → num → real) → bool",
+	Type:  "manifold_ops(A) → chart(A) → bool",
 	Deps: []registry.EntryLike{
 		ChartDef,
 		ManifoldOpsData.Fields[0],
@@ -140,10 +139,10 @@ var CompatibleChartDef = compatibleChartDefThm{family.Define(registry.DefEntry{
 		ManifoldOpsData.Fields[2],
 	},
 	Equations: []string{
-		"∀M:manifold_ops(A). ∀c:prod(set(A), A → num → real). " +
+		"∀M:manifold_ops(A). ∀c:chart(A). " +
 			"    compatible_chart(M, c) ⇔ " +
 			"    manifold_chart⟨M.dim⟩(M.topology, c) ∧ " +
-			"    (∀d:prod(set(A), A → num → real). " +
+			"    (∀d:chart(A). " +
 			"        d ∈ M.atlas ⇒ " +
 			"        vec_smooth_map_on⟨M.dim, M.dim⟩(«overlap»(c, d), «transition»(c, d)) ∧ " +
 			"        vec_smooth_map_on⟨M.dim, M.dim⟩(«overlap»(d, c), «transition»(d, c)))",
@@ -156,7 +155,7 @@ var CompatibleChartIsChart = compatibleChartIsChartThm{family.Add(registry.Proof
 	Name: "CompatibleChartIsChart",
 	Key:  "prop_bdba1c551f2b947b",
 	Build: family.Theorem(Statement{
-		Binders:    "∀M:manifold_ops(A). ∀c:prod(set(A), A → num → real).",
+		Binders:    "∀M:manifold_ops(A). ∀c:chart(A).",
 		Hypotheses: []string{"compatible_chart(M, c)"},
 		Conclusion: "manifold_chart⟨M.dim⟩(M.topology, c)",
 	},
@@ -193,7 +192,7 @@ var SmoothMapDef = smoothMapDefThm{family.Define(registry.DefEntry{
 			"    smooth_manifold_on(M) ∧ " +
 			"    smooth_manifold_on(N) ∧ " +
 			"    continuous_map(M.topology, N.topology, f) ∧ " +
-			"    (∀c:prod(set(A), A → num → real). ∀d:prod(set(B), B → num → real). " +
+			"    (∀c:chart(A). ∀d:chart(B). " +
 			"        c ∈ M.atlas ∧ d ∈ N.atlas ⇒ " +
 			"        vec_smooth_map_on⟨M.dim, N.dim⟩(«map domain»(c, d, f), «coordinate map»(c, d, f)))",
 	},

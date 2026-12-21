@@ -3,7 +3,7 @@ package tensor_tag
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/finite_field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/relative_primes"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/formal_dwork"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_multiplicity"
 	"github.com/euc-ai/xugo/library/registry"
@@ -16,7 +16,7 @@ var DworkEstimate = dworkEstimateThm{family.Add(registry.ProofEntry{
 		"has p-adic valuation at least j(p−1)/p² for uᵖ⁻¹ = −p.",
 	Deps: []registry.EntryLike{
 		formal_dwork.ArtinHasseIntegral,
-		number_field_places.ProductFormula,
+		relative_primes.ProductFormula,
 		finite_field.FrobeniusRingHomomorphism,
 		nat_multiplicity.Legendre,
 	},

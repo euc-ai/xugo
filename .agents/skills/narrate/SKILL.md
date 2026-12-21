@@ -62,6 +62,8 @@ The command follows **every direct citation** from the linked registry.
 - `members`: what each of those members says, by full ID — kind,
   statement, the names the statement abbreviates (`abbreviations`: a
   statement writes «Name» and the table says what each stands for),
+  the type aliases the statement and that table spell (`type_aliases`:
+  a binder typed `chart(A)` and the row says which type that is),
   gloss, reading, and for a card `card: true` with its note — and,
   beyond the DAG, the definitions their statements are written with. A
   member with no `card` field is proved;

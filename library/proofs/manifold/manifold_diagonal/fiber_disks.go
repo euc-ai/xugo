@@ -28,20 +28,14 @@ var EmbeddedTangentFiberDiskCoordinate = embeddedTangentFiberDiskCoordinateThm{f
 		tangent.EuclideanDifferentialCoordinate,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀N:num. " +
-			"∀i:(A → num → real). " +
-			"∀c:prod(set(A), A → num → real). " +
-			"∀x:A. " +
-			"∀δ:real.",
+		Binders: "∀M:manifold_ops(A). ∀N:num. ∀i:(A → num → real). ∀c:chart(A). ∀x:A. ∀δ:real.",
 		Hypotheses: []string{
 			"smooth_manifold_map(M, euclidean_manifold(N), i)",
 			"compatible_chart(M, c)",
 			"x ∈ fst(c)",
 		},
 		Conclusion: "embedded_tangent_fiber_disk(M, N, i, c, x, δ) = " +
-			"{u:num → real | " +
-			"    vec⟨M.dim⟩(u) ∧ " +
+			"{u:vec⟨M.dim⟩(real) | " +
 			"    ‖matrix_act⟨M.dim⟩(vec_jacobian_matrix⟨M.dim, N⟩(i ∘ inverse_on(fst(c), snd(c)), snd(c)(x)), u)‖_N < " +
 			"    δ}",
 	},
@@ -66,12 +60,7 @@ var EmbeddedTangentFiberDiskGeometry = embeddedTangentFiberDiskGeometryThm{famil
 		path_connected.PathConnectedConnected,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀N:num. " +
-			"∀i:(A → num → real). " +
-			"∀c:prod(set(A), A → num → real). " +
-			"∀x:A. " +
-			"∀δ:real.",
+		Binders: "∀M:manifold_ops(A). ∀N:num. ∀i:(A → num → real). ∀c:chart(A). ∀x:A. ∀δ:real.",
 		Hypotheses: []string{
 			"smooth_manifold_map(M, euclidean_manifold(N), i)",
 			"compatible_chart(M, c)",
@@ -106,7 +95,7 @@ var TangentFiberInclusionSmooth = tangentFiberInclusionSmoothThm{family.Add(regi
 		vec_smooth.SmoothConst,
 	},
 	Build: family.Card(Statement{
-		Binders:    "∀M:smooth_manifold_on(A). ∀c:prod(set(A), A → num → real). ∀x:A.",
+		Binders:    "∀M:smooth_manifold_on(A). ∀c:chart(A). ∀x:A.",
 		Hypotheses: []string{"compatible_chart(M, c)", "x ∈ fst(c)"},
 		Conclusion: "smooth_manifold_map(euclidean_manifold(M.dim), " +
 			"    tangent_manifold(M), " +

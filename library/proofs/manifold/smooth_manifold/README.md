@@ -2,7 +2,8 @@
 
 The points of a manifold live in a simple type A; its carrier is the
 union of a topology `M.topology`, not necessarily all of A. A chart is a
-pair `c : prod(set(A), A → num → real)`. Its domain is `fst(c)` and its
+pair `c : chart(A)`, the chapter's type alias for
+`prod(set(A), A → num → real)`. Its domain is `fst(c)` and its
 coordinate map is `snd(c)`. The predicate `manifold_chart⟨n⟩(T, c)`
 requires an open domain and a homeomorphism to an open subset of the
 zero-padded n-vectors. The inverse is `inverse_on(fst(c), snd(c))`:

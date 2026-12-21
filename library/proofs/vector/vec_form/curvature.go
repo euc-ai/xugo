@@ -17,9 +17,7 @@ var CurvatureForm = curvatureFormThm{family.Add(registry.ProofEntry{
 		FormModule,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n r:num. " +
-			"∀U:set(num → real). " +
-			"∀A:(num → num → (num → real) → (num → num → real) → real).",
+		Binders:    "∀n r:num. ∀U:set(num → real). ∀A:(num → num → vec_form).",
 		Hypotheses: []string{"vec_form_matrix_on⟨n⟩(U, 1, r, r, A)"},
 		Conclusion: "vec_form_matrix_on⟨n⟩(U, 2, r, r, vec_form_curvature⟨n⟩(U, r, A))",
 	},
@@ -40,9 +38,7 @@ var CurvatureSkew = curvatureSkewThm{family.Add(registry.ProofEntry{
 		WedgeBilinear,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n r:num. " +
-			"∀U:set(num → real). " +
-			"∀A:(num → num → (num → real) → (num → num → real) → real).",
+		Binders:    "∀n r:num. ∀U:set(num → real). ∀A:(num → num → vec_form).",
 		Hypotheses: []string{"vec_form_skew_matrix_on⟨n⟩(U, 1, r, A)"},
 		Conclusion: "vec_form_skew_matrix_on⟨n⟩(U, 2, r, vec_form_curvature⟨n⟩(U, r, A))",
 	},
@@ -65,9 +61,7 @@ var CurvatureBianchi = curvatureBianchiThm{family.Add(registry.ProofEntry{
 		ExteriorDerivativeLinear,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n r:num. " +
-			"∀U:set(num → real). " +
-			"∀A:(num → num → (num → real) → (num → num → real) → real).",
+		Binders:    "∀n r:num. ∀U:set(num → real). ∀A:(num → num → vec_form).",
 		Hypotheses: []string{"vec_form_matrix_on⟨n⟩(U, 1, r, r, A)"},
 		Conclusion: "(λi:num. λj:num. λx:(num → real). λP:(num → num → real). " +
 			"    vec_form_matrix_derivative⟨n⟩(U, 2, r, r, «curvature», i, j, x, P) + " +
@@ -95,7 +89,7 @@ var CurvaturePullback = curvaturePullbackThm{family.Add(registry.ProofEntry{
 		Binders: "∀n m r:num. " +
 			"∀U V:set(num → real). " +
 			"∀f:((num → real) → num → real). " +
-			"∀A:(num → num → (num → real) → (num → num → real) → real).",
+			"∀A:(num → num → vec_form).",
 		Hypotheses: []string{
 			"U ∈ euclidean_topology(n)",
 			"vec_smooth_map_on⟨n, m⟩(U, f)",

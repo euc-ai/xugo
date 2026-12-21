@@ -6,7 +6,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/placement_convexity"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/spectral_prices"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_reveal"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum_geometry"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/tensor_scalar_extension"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -46,7 +46,7 @@ var FlatWidthLower = flatWidthLowerThm{family.Add(registry.ProofEntry{
 		"region also implies the matching lower bound for the shared-bit price.",
 	Deps: []registry.EntryLike{
 		PlaneWidth,
-		tensor_spectrum_geometry.JointMotion,
+		placement_convexity.JointMotion,
 		CopyWidth,
 		ConvexPolygonPerimeter,
 		real_convex.ConvexChordSlopes,
@@ -85,12 +85,12 @@ var FlatLaw = flatLawThm{family.Add(registry.ProofEntry{
 		"nonempty configuration has shared-bit price equal to its planar width.",
 	Deps: []registry.EntryLike{
 		PlaneWidth,
-		tensor_spectrum_geometry.JointMotion,
+		placement_convexity.JointMotion,
 		CopyWidth,
 		ConvexPolygonPerimeter,
 		TriangleWireBound,
 		FlatWidthLower,
-		tensor_spectrum_geometry.Degeneration,
+		tensor_scalar_extension.Degeneration,
 		placement_convexity.PriceBusemannConvexity,
 		real_convex.ConvexChordSlopes,
 	},

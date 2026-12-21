@@ -9,4 +9,6 @@ weight sum (`WordOfBitsAsSum` and the word forms).
 The chapter connects the bit representation to finite sets and weighted
 sums: `WordOfBitsAsSum` identifies the builder with the sum of the
 selected powers of two, and `WordOfBitsAsWordFinite` reduces a finite
-set's weight sum to its low window.
+set's weight sum to its low window. A number below 2^w whose bits below w
+are the members of s is the word of s (`WordByBits`), and the word whose
+only possible bit is bit 0, set when b, is bit_value(b) (`WordOfLowBit`).

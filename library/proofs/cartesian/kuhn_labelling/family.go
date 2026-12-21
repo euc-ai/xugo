@@ -2,8 +2,8 @@
 // every member registers into, and the family's one shared recorded CNF
 // cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=kuhn_labelling.<Member> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=cartesian/kuhn_labelling go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=kuhn_labelling.<Member> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=cartesian/kuhn_labelling go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package kuhn_labelling
 

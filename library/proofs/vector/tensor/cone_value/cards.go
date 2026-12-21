@@ -2,12 +2,11 @@ package cone_value
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	"github.com/euc-ai/xugo/library/proofs/real/real_convex"
 	"github.com/euc-ai/xugo/library/proofs/real/real_function_limits"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sequences"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/index_placement"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/placed_networks"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_local_price"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_mean_width"
@@ -44,170 +43,6 @@ var LocalPriceFunctional = localPriceFunctionalThm{family.Add(registry.ProofEntr
 			"tensor scaled by c. The order at the place is additive and ultrametric. An element "+
 			"is zero or of order at least zero exactly when it lies in the localization of the "+
 			"integers at the prime, so the two notions of integral restriction agree step by step."),
-})}
-
-var GeomPriceFunctional = geomPriceFunctionalThm{family.Add(registry.ProofEntry{
-	Name: "GeomPriceFunctional",
-	Key:  "prop_894550c31dad4ca2",
-	Reading: "A geometric price over a field is a tensor " +
-		"functional of the field with the trivial valuation.",
-	Deps: []registry.EntryLike{
-		tensor_mean_width.PlaneWidth,
-		tensor_mean_width.PriceFromSpectralOrder,
-		site_tensor.RestrictionByLabelMap,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀K:field_ops(A). ∀H:(site_tensor(A, num → real) → real).",
-		Hypotheses: []string{
-			"field_on(K)",
-			"geom_price(field_ring(K), H)",
-		},
-		Conclusion: "tensor_functional(K, λz:A. &0, H)",
-	},
-		"On a finite set S of at least two sites the price is the width of S times the "+
-			"logarithm of a spectral point, whose monotonicity, multiplicativity and additivity "+
-			"are the three laws; a set of one site is enlarged by a second site for the first two. "+
-			"A nonzero tensor at one site and a nonzero scalar are restrictions of the unit and "+
-			"restrict to it, so their price is zero, which is the direct sum law at width zero."),
-})}
-
-var TensorFunctionalMotion = tensorFunctionalMotionThm{family.Add(registry.ProofEntry{
-	Name: "TensorFunctionalMotion",
-	Key:  "prop_ecf69f619c836763",
-	Reading: "The value of a tensor functional at a fixed nonzero tensor is jointly convex " +
-		"in the sites of its legs, and does not change when all legs are translated by one vector.",
-	Deps: []registry.EntryLike{
-		index_placement.NetworkRestriction,
-		placed_networks.ExteriorTermTwoWires,
-		placed_networks.ExteriorLevelWires,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀K:field_ops(A). " +
-			"∀ν:(A → real). " +
-			"∀p:(site_tensor(A, num → real) → real). " +
-			"∀J:set(num). " +
-			"∀T:site_tensor(A, num). " +
-			"∀x y:(num → num → real). " +
-			"∀v:(num → real). " +
-			"∀a:real.",
-		Hypotheses: []string{
-			"tensor_functional(K, ν, p)",
-			"site_tensor_on(field_ring(K), J, T)",
-			"site_nonzero(field_ring(K), T)",
-			"∀i:num. i ∈ J ⇒ x(i) ∈ vec_plane ∧ y(i) ∈ vec_plane",
-			"v ∈ vec_plane",
-			"&0 ≤ a",
-			"a ≤ &1",
-		},
-		Conclusion: "p(site_group(field_ring(K), T, λi:num. λk:num. (&1 - a) * x(i, k) + a * y(i, k))) ≤ " +
-			"(&1 - a) * p(site_group(field_ring(K), T, x)) + a * p(site_group(field_ring(K), T, y)) ∧ " +
-			"p(site_group(field_ring(K), T, λi:num. λk:num. x(i, k) + v(k))) = " +
-			"p(site_group(field_ring(K), T, x))",
-	},
-		"Prove the midpoint inequality by induction on the number of moving legs: attach a wire "+
-			"to a tensor power, split it by exterior degrees on either side of a chosen level, and "+
-			"halve the weight of the two mixed configurations at each step; the maps used are "+
-			"integral for every valuation. Continuity in the sites comes from the wire bound. The "+
-			"value under a common translation is convex and bounded on the plane, hence constant."),
-})}
-
-var SiteTruncateJuxtapose = siteTruncateJuxtaposeThm{family.Add(registry.ProofEntry{
-	Name: "SiteTruncateJuxtapose",
-	Key:  "prop_6d9dd157319b2bdd",
-	Reading: "From the level one on, truncation commutes with setting two tensors " +
-		"side by side, for tensors on numbered legs whose coefficients lie in the field.",
-	Deps: []registry.EntryLike{
-		site_tensor.SiteTensorData.Ext,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀K:field_ops(A). ∀m n:num. ∀T U:site_tensor(A, num).",
-		Hypotheses: []string{
-			"field_on(K)",
-			"0 < n",
-			"∀y:(num → num → num). T.coeff(y) ∈ K.carrier ∧ U.coeff(y) ∈ K.carrier",
-		},
-		Conclusion: "site_truncate(field_ring(K), n, site_juxtapose(field_ring(K), m, T, U)) = " +
-			"site_juxtapose(field_ring(K), " +
-			"    m, " +
-			"    site_truncate(field_ring(K), n, T), " +
-			"    site_truncate(field_ring(K), n, U))",
-	},
-		"The labels agree leg by leg. A choice of labels is kept by the truncation of the pair exactly "+
-			"when its two parts are kept by the truncations of the two tensors: a leg of the first tensor "+
-			"from m on is read at the label of the number zero, which lies below every level but zero. Where "+
-			"a part is not kept its coefficient is zero, and zero times an element of the field is zero."),
-})}
-
-var ConeTruncationLevels = coneTruncationLevelsThm{family.Add(registry.ProofEntry{
-	Name: "ConeTruncationLevels",
-	Key:  "prop_b7db1685b88267d6",
-	Reading: "From some level on the truncations of a context are contexts, and " +
-		"at each radius their values do not decrease as the level grows and converge " +
-		"to the value of the context at that radius, which is at least each of them.",
-	Deps: []registry.EntryLike{
-		index_placement.GroupRestriction,
-		real_sequences.MonotoneBoundedConvergent,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀K:field_ops(A). " +
-			"∀ν:(A → real). " +
-			"∀p:(site_tensor(A, num → real) → real). " +
-			"∀C:cone_context(A).",
-		Hypotheses: []string{
-			"tensor_functional(K, ν, p)",
-			"cone_context_on(K, ν, C)",
-		},
-		Conclusion: "∃N:num. " +
-			"    (∀n:num. N ≤ n ⇒ cone_context_on(K, ν, cone_truncate(K, n, C))) ∧ " +
-			"    (∀n m:num. ∀r:real. " +
-			"        N ≤ n ∧ n ≤ m ∧ &0 < r ⇒ " +
-			"        cone_backed_value(K, p, cone_truncate(K, n, C), r) ≤ " +
-			"        cone_backed_value(K, p, cone_truncate(K, m, C), r)) ∧ " +
-			"    (∀n:num. ∀r:real. " +
-			"        N ≤ n ∧ &0 < r ⇒ " +
-			"        cone_backed_value(K, p, cone_truncate(K, n, C), r) ≤ cone_rear_value(K, p, C, r)) ∧ " +
-			"    (∀r:real. " +
-			"        &0 < r ⇒ " +
-			"        (λn:num. cone_backed_value(K, p, cone_truncate(K, n, C), r)) ⟶ " +
-			"        cone_rear_value(K, p, C, r))",
-	},
-		"Take the level from which the truncated terms are nonzero tensors on the legs. A "+
-			"truncation has the format, the separating taps and the coefficients of the context where "+
-			"it is not zero, and no infinite leg, so it is a context. At each site the projection of "+
-			"the grouped labels onto those whose indices lie below the smaller level has entries zero "+
-			"and one, the same for every assignment, and it carries the tensor with rear taps of the "+
-			"larger level to that of the smaller, so the values do not decrease. The tensor with rear "+
-			"taps is a restriction of the direct sum of its entries, so its value is at most the soft "+
-			"maximum of their ν; by the decay that is at most M plus the width times the logarithm of "+
-			"a product of geometric series, whatever the level. A bounded sequence that does not "+
-			"decrease converges to its supremum. The supremum of the definition runs over the levels "+
-			"at which the truncated terms are nonzero: these are all the levels from the one taken on "+
-			"and perhaps some below it, whose values are smaller by the same projection."),
-})}
-
-var ConeFiniteLegsValue = coneFiniteLegsValueThm{family.Add(registry.ProofEntry{
-	Name: "ConeFiniteLegsValue",
-	Key:  "prop_3500cbc6b87ec595",
-	Reading: "Where the terms of a context are nonzero and every leg of its body " +
-		"has finitely many labels, the body of each truncation is the body of the " +
-		"context, and the value at a radius is the functional at the tensor with rear " +
-		"taps less the rear reference: every level of truncation gives that one number.",
-	Build: family.Card(Statement{
-		Binders: "∀K:field_ops(A). ∀p:(site_tensor(A, num → real) → real). ∀C:cone_context(A).",
-		Hypotheses: []string{
-			"∀x:(num → num). x ∈ cone_assignments(C) ⇒ site_nonzero(field_ring(K), C.body(x))",
-			"∀x:(num → num). ∀j:num. x ∈ cone_assignments(C) ⇒ finite(C.body(x).labels(j))",
-		},
-		Conclusion: "(∀n:num. ∀x:(num → num). " +
-			"    x ∈ cone_assignments(C) ⇒ cone_truncate(K, n, C).body(x) = C.body(x)) ∧ " +
-			"(∀n:num. ∀r:real. " +
-			"    cone_backed_value(K, p, cone_truncate(K, n, C), r) = cone_backed_value(K, p, C, r)) ∧ " +
-			"(∀r:real. cone_rear_value(K, p, C, r) = cone_backed_value(K, p, C, r))",
-	},
-		"With finitely many labels on every leg the truncation keeps every label and every coefficient, "+
-			"so it is the tensor itself. The tensor with rear taps and the rear reference read the "+
-			"variables, the sites and the body at assignments only, which a truncation shares with the "+
-			"context. Every level is kept by the supremum, the terms being nonzero, and gives one value."),
 })}
 
 var ConeRearValueDecreasing = coneRearValueDecreasingThm{family.Add(registry.ProofEntry{
@@ -409,57 +244,6 @@ var ConeValueProduct = coneValueProductThm{family.Add(registry.ProofEntry{
 			"of the levels do not decrease in either context, so the suprema add, and so do the limits."),
 })}
 
-var TruncationRestrictionFinite = truncationRestrictionFiniteThm{family.Add(registry.ProofEntry{
-	Name: "TruncationRestrictionFinite",
-	Key:  "prop_c3f6501c48d0e834",
-	Reading: "For families of tensors whose legs have finitely many labels, restriction through " +
-		"truncations is the simultaneous integral restriction of the tensors grouped at their sites.",
-	Build: family.Card(Statement{
-		Binders: "∀K:field_ops(A). " +
-			"∀ν:(A → real). " +
-			"∀S:set(B). " +
-			"∀E:set(D). " +
-			"∀X Y:(D → site_tensor(A, num)). " +
-			"∀a b:(num → B).",
-		Hypotheses: []string{
-			"∀e:D. ∀j:num. e ∈ E ⇒ finite(X(e).labels(j)) ∧ finite(Y(e).labels(j))",
-		},
-		Conclusion: "truncation_restriction(K, ν, S, E, X, a, Y, b) ⇔ " +
-			"simultaneous_restriction(K, " +
-			"    ν, " +
-			"    S, " +
-			"    E, " +
-			"    λe:D. site_group(field_ring(K), X(e), a), " +
-			"    λe:D. site_group(field_ring(K), Y(e), b))",
-	},
-		"On the index set every truncation of X(e) and of Y(e) is the tensor itself. A "+
-			"simultaneous restriction compares the two families on the index set only, a step that "+
-			"changes nothing there being allowed, so the level plays no part: any level serves in one "+
-			"direction, and the restriction found at one target level is the restriction in the other."),
-})}
-
-var TruncationRestrictionCompose = truncationRestrictionComposeThm{family.Add(registry.ProofEntry{
-	Name:    "TruncationRestrictionCompose",
-	Key:     "prop_df513f492e362029",
-	Reading: "Restrictions through truncations, on one set of sites and one index set, compose.",
-	Build: family.Card(Statement{
-		Binders: "∀K:field_ops(A). " +
-			"∀ν:(A → real). " +
-			"∀S:set(B). " +
-			"∀E:set(D). " +
-			"∀X Y Z:(D → site_tensor(A, num)). " +
-			"∀a b c:(num → B).",
-		Hypotheses: []string{
-			"truncation_restriction(K, ν, S, E, X, a, Y, b)",
-			"truncation_restriction(K, ν, S, E, Y, b, Z, c)",
-		},
-		Conclusion: "truncation_restriction(K, ν, S, E, X, a, Z, c)",
-	},
-		"For a target level of X take the source level of Y the first restriction gives, and for "+
-			"that level of Y as target the source level of Z the second gives. The two chains of maps "+
-			"follow one another, and the truncated Z are tensors on the sites by the second restriction."),
-})}
-
 var ConeValueRestriction = coneValueRestrictionThm{family.Add(registry.ProofEntry{
 	Name: "ConeValueRestriction",
 	Key:  "prop_be1282c724dde45b",
@@ -638,25 +422,6 @@ var ConeTapContext = coneTapContextThm{family.Add(registry.ProofEntry{
 			"nonzero. A nonzero coefficient of the new body is one of the old body, so the decay "+
 			"is the old one, and from the level one on the truncations are the truncations of "+
 			"the old body beside the same basis tensor. The separating taps are the old ones."),
-})}
-
-var ConeExtensionCompose = coneExtensionComposeThm{family.Add(registry.ProofEntry{
-	Name: "ConeExtensionCompose",
-	Key:  "prop_4e832174f9142dcd",
-	Reading: "An extension of an extension of a context is " +
-		"an extension of it, along the composite renumbering.",
-	Build: family.Card(Statement{
-		Binders: "∀K:field_ops(A). ∀ν:(A → real). ∀C D E:cone_context(A). ∀u w:(num → num).",
-		Hypotheses: []string{
-			"field_on(K)",
-			"cone_extension(K, ν, C, D, u)",
-			"cone_extension(K, ν, D, E, w)",
-		},
-		Conclusion: "cone_extension(K, ν, C, E, λi:num. w(u(i)))",
-	},
-		"Compose the two renumberings of the legs and multiply the two factors, the first "+
-			"read at the old part of the assignment and at the labels of the legs of the middle "+
-			"context: the product depends only on legs outside the image of the composite."),
 })}
 
 var ConeTapBound = coneTapBoundThm{family.Add(registry.ProofEntry{

@@ -24,12 +24,12 @@ var PuncturedDef = puncturedDefThm{family.Define(registry.DefEntry{
 	Name:  "PuncturedDef",
 	Key:   "prop_c56d1085e7cab8f9",
 	Const: "cotangent_punctured",
-	Type:  "manifold_ops(A) → set(prod(A, prod(set(A), A → num → real) → num → real))",
+	Type:  "manifold_ops(A) → set(prod(A, chart(A) → num → real))",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
 			"    cotangent_punctured(M) = " +
-			"    {p:prod(A, prod(set(A), A → num → real) → num → real) | " +
-			"        p ∈ cotangent_bundle(M) ∧ snd(p) ≠ (λc:prod(set(A), A → num → real). λi:num. &0)}",
+			"    {p:prod(A, chart(A) → num → real) | " +
+			"        p ∈ cotangent_bundle(M) ∧ snd(p) ≠ (λc:chart(A). λi:num. &0)}",
 	},
 })}
 
@@ -42,20 +42,20 @@ var PrincipalSymbolDef = principalSymbolDefThm{family.Define(registry.DefEntry{
 		"projection_bundle_ops(A) → " +
 		"projection_bundle_ops(A) → " +
 		"int → " +
-		"(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex) → " +
+		"(prod(A, chart(A) → num → real) → num → num → complex) → " +
 		"bool",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
 			"∀E F:projection_bundle_ops(A). " +
 			"∀m:int. " +
-			"∀σ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
+			"∀σ:(prod(A, chart(A) → num → real) → num → num → complex). " +
 			"    ps_principal_symbol(M, E, F, m, σ) ⇔ " +
 			"    smooth_projection_bundle(M, E) ∧ " +
 			"    smooth_projection_bundle(M, F) ∧ " +
-			"    (∀p:prod(A, prod(set(A), A → num → real) → num → real). ∀i j:num. " +
+			"    (∀p:prod(A, chart(A) → num → real). ∀i j:num. " +
 			"        p ∉ cotangent_punctured(M) ∨ F.size ≤ i ∨ E.size ≤ j ⇒ " +
 			"        σ(p, i, j) = complex_of_real(&0)) ∧ " +
-			"    (∀p:prod(A, prod(set(A), A → num → real) → num → real). ∀i j:num. " +
+			"    (∀p:prod(A, chart(A) → num → real). ∀i j:num. " +
 			"        p ∈ cotangent_punctured(M) ∧ i < F.size ∧ j < E.size ⇒ " +
 			"        module_sum(complex_add, " +
 			"            complex_of_real(&0), " +
@@ -67,10 +67,10 @@ var PrincipalSymbolDef = principalSymbolDefThm{family.Define(registry.DefEntry{
 			"            {k:num | k < E.size}, " +
 			"            λk:num. σ(p, i, k) * E.projection(fst(p), k, j)) = " +
 			"        σ(p, i, j)) ∧ " +
-			"    (∀p:prod(A, prod(set(A), A → num → real) → num → real). ∀t:real. ∀i j:num. " +
+			"    (∀p:prod(A, chart(A) → num → real). ∀t:real. ∀i j:num. " +
 			"        p ∈ cotangent_punctured(M) ∧ &0 < t ⇒ " +
 			"        σ(cotangent_scale(t, p), i, j) = complex_of_real(real_zpow(t, m)) * σ(p, i, j)) ∧ " +
-			"    (∀c:prod(set(A), A → num → real). ∀i j:num. " +
+			"    (∀c:chart(A). ∀i j:num. " +
 			"        compatible_chart(M, c) ∧ i < F.size ∧ j < E.size ⇒ " +
 			"        vec_smooth_on⟨2 * M.dim⟩({z:(num → real) | " +
 			"                vec⟨2 * M.dim⟩(&0, z) ∧ " +
@@ -108,22 +108,22 @@ var EllipticDef = ellipticDefThm{family.Define(registry.DefEntry{
 		"projection_bundle_ops(A) → " +
 		"projection_bundle_ops(A) → " +
 		"int → " +
-		"(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex) → " +
+		"(prod(A, chart(A) → num → real) → num → num → complex) → " +
 		"bool",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
 			"∀E F:projection_bundle_ops(A). " +
 			"∀m:int. " +
-			"∀σ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
+			"∀σ:(prod(A, chart(A) → num → real) → num → num → complex). " +
 			"    ps_elliptic_symbol(M, E, F, m, σ) ⇔ " +
 			"    ps_principal_symbol(M, E, F, m, σ) ∧ " +
-			"    (∀p:prod(A, prod(set(A), A → num → real) → num → real). " +
+			"    (∀p:prod(A, chart(A) → num → real). " +
 			"        p ∈ cotangent_punctured(M) ⇒ " +
 			"        projection_invertible_at(projection_pullback(cotangent_manifold(M).topology, " +
-			"                λp:prod(A, prod(set(A), A → num → real) → num → real). fst(p), " +
+			"                λp:prod(A, chart(A) → num → real). fst(p), " +
 			"                E), " +
 			"            projection_pullback(cotangent_manifold(M).topology, " +
-			"                λp:prod(A, prod(set(A), A → num → real) → num → real). fst(p), " +
+			"                λp:prod(A, chart(A) → num → real). fst(p), " +
 			"                F), " +
 			"            σ, " +
 			"            p))",
@@ -182,15 +182,9 @@ var localSectionDef = localSectionDefThm{family.Define(registry.DefEntry{
 	Name:  "localSectionDef",
 	Key:   "prop_a940b102102c37d",
 	Const: "ps_local_section",
-	Type: "num → " +
-		"prod(set(A), A → num → real) → " +
-		"(A → real) → " +
-		"(A → num → complex) → " +
-		"num → " +
-		"(num → real) → " +
-		"complex",
+	Type:  "num → chart(A) → (A → real) → (A → num → complex) → num → (num → real) → complex",
 	Equations: []string{
-		"∀n:num. ∀c:prod(set(A), A → num → real). ∀ψ:(A → real). ∀f:(A → num → complex). ∀j:num. " +
+		"∀n:num. ∀c:chart(A). ∀ψ:(A → real). ∀f:(A → num → complex). ∀j:num. " +
 			"    ps_local_section(n, c, ψ, f, j) = " +
 			"    torus_periodize(n, " +
 			"        λy:(num → real). " +
@@ -206,18 +200,18 @@ var localPrincipalDef = localPrincipalDefThm{family.Define(registry.DefEntry{
 	Key:   "prop_2109a2285a222bdf",
 	Const: "ps_local_principal",
 	Type: "manifold_ops(A) → " +
-		"prod(set(A), A → num → real) → " +
+		"chart(A) → " +
 		"(A → real) → " +
-		"(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex) → " +
+		"(prod(A, chart(A) → num → real) → num → num → complex) → " +
 		"num → " +
 		"num → " +
 		"(num → real) → " +
 		"complex",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
-			"∀c:prod(set(A), A → num → real). " +
+			"∀c:chart(A). " +
 			"∀ψ:(A → real). " +
-			"∀σ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
+			"∀σ:(prod(A, chart(A) → num → real) → num → num → complex). " +
 			"∀i j:num. " +
 			"∀z:(num → real). " +
 			"    ps_local_principal(M, c, ψ, σ, i, j, z) = " +
@@ -305,14 +299,14 @@ var OperatorDef = operatorDefThm{family.Define(registry.DefEntry{
 		"projection_bundle_ops(A) → " +
 		"projection_bundle_ops(A) → " +
 		"int → " +
-		"(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex) → " +
+		"(prod(A, chart(A) → num → real) → num → num → complex) → " +
 		"((A → num → complex) → A → num → complex) → " +
 		"bool",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
 			"∀E F:projection_bundle_ops(A). " +
 			"∀m:int. " +
-			"∀σ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
+			"∀σ:(prod(A, chart(A) → num → real) → num → num → complex). " +
 			"∀D:((A → num → complex) → A → num → complex). " +
 			"    pseudo_differential_operator(M, E, F, m, σ, D) ⇔ " +
 			"    compact_in(M.topology, ⋃M.topology) ∧ " +

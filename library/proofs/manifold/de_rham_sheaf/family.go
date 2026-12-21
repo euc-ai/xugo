@@ -2,8 +2,8 @@
 // member registers into, the chapter's table of the terms its statements
 // share, and the family's ONE shared recorded CNF cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=de_rham_sheaf.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=manifold/de_rham_sheaf go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=de_rham_sheaf.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=manifold/de_rham_sheaf go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package de_rham_sheaf
 
@@ -47,7 +47,7 @@ var family = registry.NewFamily("manifold/de_rham_sheaf", familyCNF).
 		{Name: "functionForm", Text: "λU:set(A). λf:(A → real). " +
 			"    manifold_function_form(open_submanifold(M, U), f)"},
 		{Name: "zero", Text: "λx:(num → real). λP:(num → num → real). &0"},
-		{Name: "zero family", Text: "λc:prod(set(A), A → num → real). «zero»"},
+		{Name: "zero family", Text: "λc:chart(A). «zero»"},
 		{Name: "godement", Text: "λW:set(A). " +
 			"    godement_complex(real_ring, " +
 			"        open_site(M.topology), " +
@@ -59,15 +59,11 @@ var family = registry.NewFamily("manifold/de_rham_sheaf", familyCNF).
 			"        W)"},
 		{Name: "cycles", Text: "λW:set(A). " +
 			"    restrict_module(complex_module(de_rham_sheaf(M, W), 0), cocycles(de_rham_sheaf(M, W), 0))"},
-		{Name: "cutOff", Text: "λV:set(A). " +
-			"λW:set(A). " +
-			"λω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+		{Name: "cutOff", Text: "λV:set(A). λW:set(A). λω:form(A). " +
 			"    manifold_form_extend_zero(open_submanifold(M, W), " +
 			"        W ∩ V, " +
 			"        manifold_form_weight(open_submanifold(M, W ∩ V), normalize_on(W ∩ V, &0, ψ), ω))"},
-		{Name: "operators", Text: "λf:morphism_triple(set(A), bool). " +
-			"λW:set(A). " +
-			"λω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+		{Name: "operators", Text: "λf:morphism_triple(set(A), bool). λW:set(A). λω:form(A). " +
 			"    manifold_form_extend_zero(open_submanifold(M, W), " +
 			"        W ∩ f.source, " +
 			"        manifold_form_weight(open_submanifold(M, W ∩ f.source), " +

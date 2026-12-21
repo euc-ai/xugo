@@ -18,6 +18,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_divides"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
+	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_multiplicity"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
@@ -38,10 +39,17 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/indexed_functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/modular_base"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_local_price"
 	"github.com/euc-ai/xugo/library/registry"
 )
+
+// flatRow is a row of the flattening of a site tensor across a cut: a functional on its indices.
+type flatRow = Fun[Fun2[B, Nat, Nat], Complex]
+
+// flatColumn is a column of the flattening: a functional on its rows.
+type flatColumn = Fun[flatRow, Complex]
 
 // TwoErrorCutRank: rational two-error approximation does not raise the rank across a cut — when Y splits across
 // the cut U into r separated terms and X is below Y in the rational modular preorder, X splits into r terms
@@ -50,7 +58,7 @@ import (
 // their difference annihilates the rounded rows, and the scaled integral inverse forces it to vanish by parity.
 var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 	Name: "TwoErrorCutRank",
-	Key:  "prop_9e65ba52c26d0b2e",
+	Key:  "prop_87982915a5f3e5c1",
 	Reading: "Every bipartite flattening rank is monotone " +
 		"under entrywise two-error tests of bounded map height.",
 	Build: family.Sections(Statement{
@@ -60,10 +68,12 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 			"site_tensor_on(field_ring(modular_base), S, Y)",
 			"U ⊆ S",
 			"modular_rational(S, X, Y)",
-			"modular_cut(S, U, Y, r)",
+			"site_cut_factorization(complex_ring, S, U, {i:num | i < r}, Y)",
 		},
-		Conclusion: "modular_cut(S, U, X, r)",
+		Conclusion: "site_cut_factorization(complex_ring, S, U, {i:num | i < r}, X)",
 		Abbrev: Abbrev{
+			{Name: "words", Text: "λm:num. λT:set(A). " +
+				"    indexed_functions({i:num | i < m}, λi:num. εu:A. ⊤, λi:num. T)"},
 			{
 				Name: "mixture",
 				Text: "λn m:num. " +
@@ -82,7 +92,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 			complexRing := comm_ring.RingOn.Read(complex_field.CommRingOn)
 			// A copy rate below the exponential gap between the candidate ranks: for every multiplier K, eventually
 			// K · m · r^n < a^n whenever m ≤ exp(e · n).
-			admissibleCopyRateLaw := ctx.Lemma(Statement{
+			admissibleCopyRate := ctx.Lemma(Statement{
 				Binders: "∀a r:num.",
 				Hypotheses: []string{
 					"r < a",
@@ -103,11 +113,6 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 						"so the rate log(q) is positive",
 						"&0 < log(q)",
 						By(qAboveOne, real_exp_log.LogPos.At(q)),
-					)
-					expLog := arg.Have(
-						"and exponentiates back to q",
-						"exp(log(q)) = q",
-						ByArith(qAboveOne, real_exp_log.ExpLog.At(q)),
 					)
 					s, sDef := arg.LetAs[Real]("s", "q * &r / &a")
 					sRange := arg.Have(
@@ -164,9 +169,13 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 										ByArith(KPositive, small),
 									)
 									expPower := b.Have(
-										"exp(log(q) · n) is q^n",
+										"exp(log(q) · n) is q^n, as exp(log(q)) = q",
 										"exp(log(q) * &n) = q ^ n",
-										ByArith(Normalized, expLog, At(real_exp_log.ExpNatMul, n, b.TermAs[Real]("log(q)"))),
+										ByArith(
+											Normalized,
+											qAboveOne,
+											real_exp_log.ExpLog.At(q),
+											At(real_exp_log.ExpNatMul, n, b.TermAs[Real]("log(q)"))),
 									)
 									copies := b.Have(
 										"so there are at most q^n copies",
@@ -241,7 +250,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 					)
 				})
 			// Any positive rate eventually beats the identity: n ≤ exp(e · n) from some N on.
-			eventualExponentialLaw := ctx.Lemma(Statement{
+			eventualExponential := ctx.Lemma(Statement{
 				Binders: "∀e:real.",
 				Hypotheses: []string{
 					"&0 < e",
@@ -284,31 +293,18 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 								a.TermAs[Real]("&n"),
 								a.TermAs[Real]("q * q"))),
 					)
-					quadratic := a.Have(
-						"so n is at most (q · n)²",
-						"&n ≤ q * &n * (q * &n)",
-						ByArith(
-							square,
-							At(
-								real_order_ring.LessEqMulRight,
-								a.TermAs[Real]("&1"),
-								a.TermAs[Real]("&n * (q * q)"),
-								a.TermAs[Real]("&n"))),
-					)
 					halves := a.Have(
 						"the two half rates make the full rate",
 						"q * &n + q * &n = e * &n",
 						ByArith(qDef),
 					)
-					linear := a.Have(
-						"q · n is at most exp(q · n)",
-						"q * &n ≤ exp(q * &n)",
-						ByArith(qPositive, At(real_exp_log.ExpLowerBound, a.TermAs[Real]("q * &n"))),
-					)
 					squared := a.Have(
-						"so (q · n)² is at most exp(q · n)²",
+						"(q · n)² is at most exp(q · n)², as q · n ≤ exp(q · n)",
 						"q * &n * (q * &n) ≤ exp(q * &n) * exp(q * &n)",
-						ByArith(qPositive, linear, real_order_ring.LessEqMul2),
+						ByArith(
+							qPositive,
+							At(real_exp_log.ExpLowerBound, a.TermAs[Real]("q * &n")),
+							real_order_ring.LessEqMul2),
 					)
 					fullRate := a.Have(
 						"which is exp(e · n)",
@@ -316,21 +312,20 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 						By(halves, At(real_exp_log.ExpAdd, a.TermAs[Real]("q * &n"), a.TermAs[Real]("q * &n"))),
 					)
 					a.Show(
-						"chain the three bounds",
-						ByArith(quadratic, squared, fullRate),
-					)
-				})
-			// A power of two exceeds a · D at an exponent beyond t.
-			highDigitMagnitudeLaw := ctx.Lemma("∀a D t:num. ∃c:num. t < c ∧ a * D < 2 ^ c",
-				func(arg *Argument, a, D, t *Expr[Nat]) {
-					arg.Take(arg.TermAs[Nat]("a * D + t + 1"))
-					arg.Show(
-						"a number lies below its power of two",
-						ByArith(At(nat_order.LessThanPowTwoSelf, arg.TermAs[Nat]("a * D + t + 1"))),
+						"n ≤ n · n q² = (q n)² ≤ exp(q n)² = exp(e n)",
+						ByArith(
+							square,
+							At(
+								real_order_ring.LessEqMulRight,
+								a.TermAs[Real]("&1"),
+								a.TermAs[Real]("&n * (q * q)"),
+								a.TermAs[Real]("&n")),
+							squared,
+							fullRate),
 					)
 				})
 			// The integers of absolute value at most a^n · H^n fit in a box of 2^((a + H + 2) · n) values.
-			integerBoxCountLaw := ctx.Lemma(Statement{
+			integerBoxCount := ctx.Lemma(Statement{
 				Binders: "∀a H n:num.",
 				Hypotheses: []string{
 					"0 < n",
@@ -380,28 +375,13 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 								arg.TermAs[Nat]("2 ^ (H * n)")),
 							At(nat_arith.PowAdd, arg.TermAs[Nat]("2"), arg.TermAs[Nat]("a * n"), arg.TermAs[Nat]("H * n"))),
 					)
-					twoMoreBits := arg.Have(
-						"two more bits hold 2 · a^n · H^n + 1",
-						"2 * a ^ n * H ^ n + 1 ≤ 4 * 2 ^ (a * n + H * n)",
-						ByArith(product, At(nat_arith.PowTwoNonzero, arg.TermAs[Nat]("a * n + H * n"))),
-					)
-					lengthFits := arg.Have(
-						"and a · n + H · n + 2 is at most (a + H + 2) · n, as n is positive",
-						"a * n + H * n + 2 ≤ (a + H + 2) * n",
-						ByArith(nPositive),
-					)
-					fourTimes := arg.Have(
-						"four times a power of two is the power two places up",
-						"4 * 2 ^ (a * n + H * n) = 2 ^ (a * n + H * n + 2)",
-						ByArith(
-							At(nat_arith.PowAdd, arg.TermAs[Nat]("2"), arg.TermAs[Nat]("a * n + H * n"), arg.TermAs[Nat]("2"))),
-					)
 					arg.Show(
-						"powers of two grow with the exponent",
+						"two more bits hold 2 · a^n · H^n + 1, and a · n + H · n + 2 ≤ (a + H + 2) · n as n is positive",
 						ByArith(
-							twoMoreBits,
-							lengthFits,
-							fourTimes,
+							product,
+							At(nat_arith.PowTwoNonzero, arg.TermAs[Nat]("a * n + H * n")),
+							nPositive,
+							At(nat_arith.PowAdd, arg.TermAs[Nat]("2"), arg.TermAs[Nat]("a * n + H * n"), arg.TermAs[Nat]("2")),
 							At(
 								nat_order.PowTwoMonotone,
 								arg.TermAs[Nat]("a * n + H * n + 2"),
@@ -410,7 +390,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 				})
 			// At a rate e below the gap between the ranks, the integer measurements of K ≤ m · r^n rows, each
 			// bounded by a^n · H^n, take fewer than 2^(a^n) values once n is large.
-			binaryCountDominatesLaw := ctx.Lemma(Statement{
+			binaryCountDominates := ctx.Lemma(Statement{
 				Binders: "∀a r:num.",
 				Hypotheses: []string{
 					"r < a",
@@ -426,7 +406,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 						"∃q:real. "+
 							"    &0 < q ∧ "+
 							"    (∀C:real. &0 < C ⇒ ∃N:num. ∀n m:num. N ≤ n ∧ &m ≤ exp(q * &n) ⇒ C * &m * &r ^ n < &a ^ n)",
-						By(rankGap, At(admissibleCopyRateLaw, a, r)),
+						By(rankGap, At(admissibleCopyRate, a, r)),
 						Named("q"),
 					)
 					arg.Take(arg.TermAs[Real]("q / &2"))
@@ -454,7 +434,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 									_, slack := b.Obtain(
 										"past some T the half rate beats the identity",
 										"∃T:num. ∀n:num. T ≤ n ⇒ &n ≤ exp(q / &2 * &n)",
-										ByArith(rateParts[0], At(eventualExponentialLaw, b.TermAs[Real]("q / &2"))),
+										ByArith(rateParts[0], At(eventualExponential, b.TermAs[Real]("q / &2"))),
 										Named("T"),
 									)
 									b.Take(b.TermAs[Nat]("J + T + 1"))
@@ -466,23 +446,13 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 										"n is past both thresholds",
 										"there are at most m · r^n rows",
 										"m is at most exp(q n / 2)")
-									nSmall := b.Have(
-										"n is at most exp(q n / 2)",
-										"&n ≤ exp(q / &2 * &n)",
-										ByArith(slack.At(n), bounds[0]),
-									)
-									halves := b.Have(
-										"the two half rates make the rate",
-										"q / &2 * &n + q / &2 * &n = q * &n",
-										ByArith(),
-									)
 									mnSmall := b.Have(
-										"so m · n is at most exp(q n)",
+										"n, like m, is at most exp(q n / 2), so m · n is at most exp(q n)",
 										"&(m * n) ≤ exp(q * &n)",
 										ByArith(
 											bounds[2],
-											nSmall,
-											halves,
+											slack.At(n),
+											bounds[0],
 											At(
 												real_order_ring.LessEqMul2,
 												b.TermAs[Real]("&m"),
@@ -517,9 +487,9 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 												b.TermAs[Nat]("(a + H + 2) * (m * n) * r ^ n"),
 												b.TermAs[Nat]("a ^ n"))),
 									)
-									rowsBound := b.Have(
-										"the K rows need at most (a + H + 2) · n · m · r^n bits",
-										"(a + H + 2) * n * K ≤ (a + H + 2) * n * (m * r ^ n)",
+									fewBits := b.Have(
+										"the K ≤ m · r^n rows need fewer than a^n bits",
+										"(a + H + 2) * n * K < a ^ n",
 										ByArith(
 											bounds[1],
 											At(
@@ -527,17 +497,13 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 												b.TermAs[Nat]("(a + H + 2) * n"),
 												b.TermAs[Nat]("(a + H + 2) * n"),
 												K,
-												b.TermAs[Nat]("m * r ^ n"))),
-									)
-									fewBits := b.Have(
-										"so fewer than a^n bits",
-										"(a + H + 2) * n * K < a ^ n",
-										ByArith(rowsBound, beatenInN),
+												b.TermAs[Nat]("m * r ^ n")),
+											beatenInN),
 									)
 									box := b.Have(
 										"each measurement takes one of 2^((a + H + 2) · n) values",
 										"2 * a ^ n * H ^ n + 1 ≤ 2 ^ ((a + H + 2) * n)",
-										ByArith(bounds[0], At(integerBoxCountLaw, a, H, n)),
+										ByArith(bounds[0], At(integerBoxCount, a, H, n)),
 									)
 									measurements := b.Have(
 										"so the K measurements take at most 2^((a + H + 2) · n · K) values",
@@ -568,7 +534,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 					)
 				})
 			// a^n entries, each off by at most (D / 2^c)^n, add up to an error below one once a · D < 2^c.
-			aggregateEntryToleranceLaw := ctx.Lemma(Statement{
+			aggregateEntryTolerance := ctx.Lemma(Statement{
 				Binders: "∀a D c n:num.",
 				Hypotheses: []string{
 					"a * D < 2 ^ c",
@@ -577,11 +543,6 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 				Conclusion: "&(a ^ n) * (&D / &2 ^ c) ^ n < &1",
 			},
 				func(arg *Argument, a, D, c, n *Expr[Nat], precision, nPositive Fact) {
-					denominator := arg.Have(
-						"2^c is positive",
-						"&0 < &2 ^ c",
-						ByArith(real_pow.PowPos),
-					)
 					precisionInR := arg.Have(
 						"a · D < 2^c, read in ℝ",
 						"&a * &D < &2 ^ c",
@@ -591,17 +552,13 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							At(real_construction.OfNumMul, a, D),
 							At(real_pow.OfNumPow, arg.TermAs[Nat]("2"), c)),
 					)
-					oneFactor := arg.Have(
-						"so a · D / 2^c lies in [0, 1)",
-						"&0 ≤ &a * (&D / &2 ^ c) ∧ &a * (&D / &2 ^ c) < &1",
-						ByArith(denominator, precisionInR),
-					)
 					powered := arg.Have(
-						"and so does its positive power",
+						"a · D / 2^c lies in [0, 1), 2^c being positive, so its positive power is below one",
 						"(&a * (&D / &2 ^ c)) ^ n < &1",
 						ByArith(
 							nPositive,
-							oneFactor,
+							real_pow.PowPos,
+							precisionInR,
 							At(real_pow.PowMonoBaseStrict, arg.TermAs[Real]("&a * (&D / &2 ^ c)"), arg.TermAs[Real]("&1"), n),
 							At(real_pow.OnePow, n)),
 					)
@@ -614,7 +571,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 					)
 				})
 			// Summands padded with zero from a on drop out of a sum below r.
-			removePaddedSummandsLaw := ctx.Lemma(Statement{
+			removePaddedSummands := ctx.Lemma(Statement{
 				Binders: "∀a r:num. ∀F G:(num → complex).",
 				Hypotheses: []string{
 					"a ≤ r",
@@ -694,8 +651,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							"module_sum(complex_add, &0, {i:num | i < a}, λi:num. F(i) * G(i))",
 						BySets(
 							Normalized,
-							At(
-								finite_sum.ModuleSumCongruence.Inst(TypeBinder.BindB[Complex](), TypeBinder.BindD[Nat]()),
+							finite_sum.ModuleSumCongruence.At(
 								arg.TermAs[Op[Complex]]("complex_add"),
 								arg.TermAs[Complex]("complex_of_real(&0)"),
 								arg.TermAs[Set[Nat]]("{i:num | i < a}"),
@@ -707,588 +663,8 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 						By(unpadded, shortened),
 					)
 				})
-			finiteUniformNaturalBoundLaw := ctx.Lemma(Statement{
-				Binders: "∀S:set(A). ∀f:(A → real).",
-				Hypotheses: []string{
-					"finite(S)",
-				},
-				Conclusion: "∃H:num. 0 < H ∧ (∀x:A. x ∈ S ⇒ f(x) ≤ &H)",
-			},
-				func(a *Argument, S *Expr[Set[A]], f *Arrow[A, Real], finiteS Fact) {
-					a.Do(
-						ByInduction(finite_set.FiniteInductFresh.Inst[A](), finiteS,
-							Case(
-								"over the empty set the bound 1 serves",
-								Witness(a.TermAs[Nat]("1")),
-								SplitConj(
-									Case(
-										"1 is positive",
-										ByArith(),
-									),
-									Case(
-										"and there is no term to bound",
-										BySets(),
-									),
-								),
-							),
-							Case(
-								"a new point x adds a natural bound N of f(x) to the bound H on the rest",
-								Derive(func(b *Argument) {
-									b.FixAs[A]("x")
-									b.FixAs[Set[A]]("s")
-									step := b.Assume()
-
-									stepParts := b.Conjuncts(
-										step,
-										"f is bounded on s",
-										"x is new",
-										"s is finite")
-									_, boundedOnS := b.UnpackAs[Nat](stepParts[0], "H")
-									bound := b.Conjuncts(
-										boundedOnS,
-										"H is positive",
-										"H bounds f on s")
-									_, atX := b.ObtainAs[Nat](
-										"f(x) lies below a natural number N",
-										"∃N:num. f(x) ≤ &N",
-										By(At(real_archimedean.ExistsNumAbove, b.TermAs[Real]("f(x)"))),
-									)
-									b.Take(b.TermAs[Nat]("H + N"))
-									b.Show(
-										"H + N bounds f on insert(x, s)",
-										SplitConj(
-											Case(
-												"H + N is positive",
-												ByArith(bound[0]),
-											),
-											Case(
-												"a point of insert(x, s) is x or a point of s",
-												Derive(func(c *Argument) {
-													y := c.FixAs[A]("y")
-													yIn := c.Assume()
-
-													c.Cases(c.TermAs[Bool]("y = x"))
-													c.When(
-														"at x, N bounds the term",
-														func(d *Argument, isX Fact) {
-															d.Show(
-																"f(x) ≤ N ≤ H + N",
-																ByArith(Normalized, isX, atX))
-														})
-													c.Otherwise(
-														"elsewhere, y lies in s, and H bounds the term",
-														func(d *Argument, notX Fact) {
-															inS := d.Have(
-																"y lies in s",
-																"y ∈ s",
-																BySets(yIn, notX),
-															)
-															d.Show(
-																"f(y) ≤ H ≤ H + N",
-																ByArith(Normalized, inS, bound[1].At(y)))
-														})
-												}),
-											),
-										),
-									)
-								}),
-							),
-						),
-					)
-				})
-			// A weighted double sum of products of integers of ℂ is an integer of ℂ, its absolute value bounded by
-			// folding the bounds of the weights, the scalars and the factors.
-			integralApproximationFoldLaw := ctx.Lemma(Statement{
-				Binders: "∀S:set(D). " +
-					"∀J:set(B). " +
-					"∀M:set(A). " +
-					"∀a:(A → complex). " +
-					"∀b:(B → complex). " +
-					"∀L:(A → B → D → complex). " +
-					"∀u v:real.",
-				Hypotheses: []string{
-					"finite(S)",
-					"finite(J)",
-					"finite(M)",
-					"&0 ≤ u",
-					"&0 ≤ v",
-					"∀i:A. i ∈ M ⇒ a(i) ∈ integer_image(complex_ring) ∧ |a(i)| ≤ v",
-					"∀j:B. j ∈ J ⇒ b(j) ∈ integer_image(complex_ring) ∧ |b(j)| ≤ u",
-					"∀i:A. ∀j:B. ∀s:D. " +
-						"    i ∈ M ∧ j ∈ J ∧ s ∈ S ⇒ L(i, j, s) ∈ integer_image(complex_ring) ∧ |L(i, j, s)| ≤ v",
-				},
-				Conclusion: "module_sum(complex_add, " +
-					"    &0, " +
-					"    M, " +
-					"    λi:A. " +
-					"        a(i) * " +
-					"        module_sum(complex_add, " +
-					"            &0, " +
-					"            J, " +
-					"            λj:B. b(j) * module_sum(complex_mul, &1, S, λs:D. L(i, j, s)))) ∈ " +
-					"integer_image(complex_ring) ∧ " +
-					"|module_sum(complex_add, " +
-					"        &0, " +
-					"        M, " +
-					"        λi:A. " +
-					"            a(i) * " +
-					"            module_sum(complex_add, " +
-					"                &0, " +
-					"                J, " +
-					"                λj:B. b(j) * module_sum(complex_mul, &1, S, λs:D. L(i, j, s))))| ≤ " +
-					"&card(M) * (v * (&card(J) * (u * v ^ card(S))))",
-			},
-				func(
-					arg *Argument,
-					S *Expr[Set[D]],
-					J *Expr[Set[B]],
-					M *Expr[Set[A]],
-					a *Arrow[A, Complex],
-					b *Arrow[B, Complex],
-					L *Expr[Fun3[A, B, D, Complex]],
-					u, v *Expr[Real],
-					finiteS, finiteJ, finiteM, uNonnegative, vNonnegative, weights, scalars, maps Fact,
-				) {
-					productBound := arg.Have(
-						"the product of the factors over S is an integer of absolute value at most v^card(S)",
-						Statement{
-							Binders: "∀i:A. ∀j:B.",
-							Hypotheses: []string{
-								"i ∈ M",
-								"j ∈ J",
-							},
-							Conclusion: "module_sum(complex_mul, &1, S, λs:D. L(i, j, s)) ∈ integer_image(complex_ring) ∧ " +
-								"|module_sum(complex_mul, &1, S, λs:D. L(i, j, s))| ≤ v ^ card(S)",
-						},
-						Derive(func(c *Argument) {
-							i := c.FixAs[A]("i")
-							j := c.FixAs[B]("j")
-							indices := c.Conjuncts(
-								c.Assume(),
-								"i lies in M",
-								"j lies in J")
-							c.Show(
-								"a finite product of integers bounded by v",
-								By(
-									finiteS,
-									vNonnegative,
-									indices[0],
-									indices[1],
-									maps.At(i, j),
-									IntegerFoldBounds.At(S, c.TermAs[Fun[D, Complex]]("λs:D. L(i, j, s)"), v)),
-							)
-						}),
-					)
-					scaledProductBound := arg.Have(
-						"times b(j), it is an integer of absolute value at most u · v^card(S)",
-						"∀i:A. "+
-							"    i ∈ M ⇒ "+
-							"    ∀j:B. "+
-							"        j ∈ J ⇒ "+
-							"        (λj:B. b(j) * module_sum(complex_mul, &1, S, λs:D. L(i, j, s)))(j) ∈ "+
-							"        integer_image(complex_ring) ∧ "+
-							"        |(λj:B. b(j) * module_sum(complex_mul, &1, S, λs:D. L(i, j, s)))(j)| ≤ u * v ^ card(S)",
-						Derive(func(c *Argument) {
-							i := c.FixAs[A]("i")
-							inM := c.Assume()
-							j := c.FixAs[B]("j")
-							inJ := c.Assume()
-							c.Show(
-								"a product of two bounded integers",
-								By(
-									inM,
-									inJ,
-									productBound.At(i, j),
-									scalars.At(j),
-									IntegerProductBound.At(
-										c.TermAs[Complex]("b(j)"),
-										c.TermAs[Complex]("module_sum(complex_mul, &1, S, λs:D. L(i, j, s))"),
-										u,
-										c.TermAs[Real]("v ^ card(S)"))),
-							)
-						}),
-					)
-					innerNonnegative := arg.Have(
-						"that bound is nonnegative",
-						"&0 ≤ u * v ^ card(S)",
-						ByArith(Normalized, uNonnegative, vNonnegative, real_pow.PowNonneg),
-					)
-					innerSum := arg.Have(
-						"so the sum over J is an integer of absolute value at most card(J) · u · v^card(S)",
-						Statement{
-							Binders: "∀i:A.",
-							Hypotheses: []string{
-								"i ∈ M",
-							},
-							Conclusion: "module_sum(complex_add, " +
-								"    &0, " +
-								"    J, " +
-								"    λj:B. b(j) * module_sum(complex_mul, &1, S, λs:D. L(i, j, s))) ∈ " +
-								"integer_image(complex_ring) ∧ " +
-								"|module_sum(complex_add, " +
-								"        &0, " +
-								"        J, " +
-								"        λj:B. b(j) * module_sum(complex_mul, &1, S, λs:D. L(i, j, s)))| ≤ " +
-								"&card(J) * (u * v ^ card(S))",
-						},
-						Derive(func(c *Argument) {
-							i := c.FixAs[A]("i")
-							inM := c.Assume()
-							c.Show(
-								"a finite sum of bounded integers",
-								By(
-									inM,
-									finiteJ,
-									innerNonnegative,
-									scaledProductBound.At(i),
-									IntegerFoldBounds.At(
-										J,
-										c.TermAs[Fun[B, Complex]]("λj:B. b(j) * module_sum(complex_mul, &1, S, λs:D. L(i, j, s))"),
-										c.TermAs[Real]("u * v ^ card(S)"))),
-							)
-						}),
-					)
-					weighted := arg.Have(
-						"times a(i), it is an integer of absolute value at most v · card(J) · u · v^card(S)",
-						Statement{
-							Binders: "∀i:A.",
-							Hypotheses: []string{
-								"i ∈ M",
-							},
-							Conclusion: "a(i) * " +
-								"module_sum(complex_add, &0, J, λj:B. b(j) * module_sum(complex_mul, &1, S, λs:D. L(i, j, s))) ∈ " +
-								"integer_image(complex_ring) ∧ " +
-								"|a(i) * " +
-								"    module_sum(complex_add, " +
-								"        &0, " +
-								"        J, " +
-								"        λj:B. b(j) * module_sum(complex_mul, &1, S, λs:D. L(i, j, s)))| ≤ " +
-								"v * (&card(J) * (u * v ^ card(S)))",
-						},
-						Derive(func(c *Argument) {
-							i := c.FixAs[A]("i")
-							inM := c.Assume()
-							c.Show(
-								"a product of two bounded integers",
-								By(
-									inM,
-									weights.At(i),
-									innerSum.At(i),
-									IntegerProductBound.At(
-										c.TermAs[Complex]("a(i)"),
-										c.TermAs[Complex](
-											"module_sum(complex_add, &0, J, λj:B. b(j) * module_sum(complex_mul, &1, S, λs:D. L(i, j, s)))"),
-										v,
-										c.TermAs[Real]("&card(J) * (u * v ^ card(S))"))),
-							)
-						}),
-					)
-					weightedNonnegative := arg.Have(
-						"that bound is nonnegative",
-						"&0 ≤ v * (&card(J) * (u * v ^ card(S)))",
-						ByArith(Normalized, vNonnegative, innerNonnegative),
-					)
-					arg.Show(
-						"so the sum over M is an integer of absolute value at most card(M) times that bound",
-						By(
-							finiteM,
-							weightedNonnegative,
-							weighted,
-							IntegerFoldBounds.At(
-								M,
-								arg.TermAs[Fun[A, Complex]](
-									"λi:A. "+
-										"    a(i) * "+
-										"    module_sum(complex_add, "+
-										"        &0, "+
-										"        J, "+
-										"        λj:B. b(j) * module_sum(complex_mul, &1, S, λs:D. L(i, j, s)))"),
-								arg.TermAs[Real]("v * (&card(J) * (u * v ^ card(S)))"))),
-					)
-				})
-			// The scales w on the weights, d on the scalars and w on each factor come out of the double sum as
-			// w · d · w^card(S).
-			distributeCommonScaleLaw := ctx.Lemma(Statement{
-				Binders: "∀S:set(D). " +
-					"∀J:set(B). " +
-					"∀M:set(A). " +
-					"∀a:(A → complex). " +
-					"∀b:(B → complex). " +
-					"∀L:(A → B → D → complex). " +
-					"∀d w:complex.",
-				Hypotheses: []string{
-					"finite(S)",
-					"finite(J)",
-					"finite(M)",
-				},
-				Conclusion: "w * " +
-					"(d * monoid_pow(complex_mul, &1, w, card(S))) * " +
-					"module_sum(complex_add, " +
-					"    &0, " +
-					"    M, " +
-					"    λi:A. " +
-					"        a(i) * " +
-					"        module_sum(complex_add, " +
-					"            &0, " +
-					"            J, " +
-					"            λj:B. b(j) * module_sum(complex_mul, &1, S, λs:D. L(i, j, s)))) = " +
-					"module_sum(complex_add, " +
-					"    &0, " +
-					"    M, " +
-					"    λi:A. " +
-					"        (λi:A. w * a(i))(i) * " +
-					"        module_sum(complex_add, " +
-					"            &0, " +
-					"            J, " +
-					"            λj:B. " +
-					"                (λj:B. d * b(j))(j) * " +
-					"                module_sum(complex_mul, " +
-					"                    &1, " +
-					"                    S, " +
-					"                    λs:D. (λi:A. λj:B. λs:D. w * L(i, j, s))(i, j, s))))",
-			},
-				func(
-					arg *Argument,
-					S *Expr[Set[D]],
-					J *Expr[Set[B]],
-					M *Expr[Set[A]],
-					a *Arrow[A, Complex],
-					b *Arrow[B, Complex],
-					L *Expr[Fun3[A, B, D, Complex]],
-					d, w *Expr[Complex],
-					finiteS, finiteJ, finiteM Fact,
-				) {
-					scaleOut := arg.Have(
-						"w comes out of the product over S as w^card(S)",
-						"∀i:A. ∀j:B. "+
-							"    module_sum(complex_mul, &1, S, λs:D. w * L(i, j, s)) = "+
-							"    monoid_pow(complex_mul, &1, w, card(S)) * module_sum(complex_mul, &1, S, λs:D. L(i, j, s))",
-						By(finiteS, Where(ConstantFactorProduct, "d", w).Where("S", S)),
-					)
-					termScaled := arg.Have(
-						"so each term of the inner sum is d · w^card(S) times the unscaled term",
-						"∀i:A. ∀j:B. "+
-							"    (λj:B. d * b(j) * module_sum(complex_mul, &1, S, λs:D. w * L(i, j, s)))(j) = "+
-							"    d * "+
-							"    monoid_pow(complex_mul, &1, w, card(S)) * "+
-							"    (λj:B. b(j) * module_sum(complex_mul, &1, S, λs:D. L(i, j, s)))(j)",
-						Derive(func(c *Argument) {
-							i := c.FixAs[A]("i")
-							j := c.FixAs[B]("j")
-							c.Show(
-								"interchange the middle factors",
-								By(
-									scaleOut.At(i, j),
-									At(
-										comm_monoid.Interchange.Read(comm_ring.MulMonoid.Read(complex_field.CommRing)),
-										d,
-										c.TermAs[Complex]("b(j)"),
-										c.TermAs[Complex]("monoid_pow(complex_mul, &1, w, card(S))"),
-										c.TermAs[Complex]("module_sum(complex_mul, &1, S, λs:D. L(i, j, s))"))),
-							)
-						}),
-					)
-					innerScaled := arg.Have(
-						"so d · w^card(S) comes out of the inner sum",
-						"∀i:A. "+
-							"    module_sum(complex_add, "+
-							"        &0, "+
-							"        J, "+
-							"        λj:B. d * b(j) * module_sum(complex_mul, &1, S, λs:D. w * L(i, j, s))) = "+
-							"    d * "+
-							"    monoid_pow(complex_mul, &1, w, card(S)) * "+
-							"    module_sum(complex_add, &0, J, λj:B. b(j) * module_sum(complex_mul, &1, S, λs:D. L(i, j, s)))",
-						Derive(func(c *Argument) {
-							i := c.FixAs[A]("i")
-							distributed := c.Have(
-								"d · w^card(S) distributes over the inner sum",
-								"d * "+
-									"monoid_pow(complex_mul, &1, w, card(S)) * "+
-									"module_sum(complex_add, &0, J, λj:B. b(j) * module_sum(complex_mul, &1, S, λs:D. L(i, j, s))) = "+
-									"module_sum(complex_add, "+
-									"    &0, "+
-									"    J, "+
-									"    λj:B. "+
-									"        d * "+
-									"        monoid_pow(complex_mul, &1, w, card(S)) * "+
-									"        (λj:B. b(j) * module_sum(complex_mul, &1, S, λs:D. L(i, j, s)))(j))",
-								By(
-									finiteJ,
-									ring.LeftDistribSumOn.Read(complexRing).AsFact().At(
-										J,
-										c.TermAs[Complex]("d * monoid_pow(complex_mul, &1, w, card(S))"),
-										c.TermAs[Fun[B, Complex]]("λj:B. b(j) * module_sum(complex_mul, &1, S, λs:D. L(i, j, s))")),
-									set_basic.InUniv),
-							)
-							termwise := c.Have(
-								"and the scaled inner sum is that sum term by term",
-								"module_sum(complex_add, "+
-									"    &0, "+
-									"    J, "+
-									"    λj:B. d * b(j) * module_sum(complex_mul, &1, S, λs:D. w * L(i, j, s))) = "+
-									"module_sum(complex_add, "+
-									"    &0, "+
-									"    J, "+
-									"    λj:B. "+
-									"        d * "+
-									"        monoid_pow(complex_mul, &1, w, card(S)) * "+
-									"        (λj:B. b(j) * module_sum(complex_mul, &1, S, λs:D. L(i, j, s)))(j))",
-								By(
-									termScaled.At(i),
-									finite_sum.ModuleSumCongruence.Inst(TypeBinder.BindB[Complex](), TypeBinder.BindD[B]()).At(
-										c.TermAs[Op[Complex]]("complex_add"),
-										c.TermAs[Complex]("complex_of_real(&0)"),
-										J,
-										c.TermAs[Fun[B, Complex]](
-											"λj:B. d * b(j) * module_sum(complex_mul, &1, S, λs:D. w * L(i, j, s))"),
-										c.TermAs[Fun[B, Complex]](
-											"λj:B. "+
-												"    d * "+
-												"    monoid_pow(complex_mul, &1, w, card(S)) * "+
-												"    (λj:B. b(j) * module_sum(complex_mul, &1, S, λs:D. L(i, j, s)))(j)"))),
-							)
-							c.Show(
-								"chain the two equations",
-								By(distributed, termwise),
-							)
-						}),
-					)
-					outerDistributed := arg.Have(
-						"the whole scale distributes over the outer sum",
-						"w * "+
-							"(d * monoid_pow(complex_mul, &1, w, card(S))) * "+
-							"module_sum(complex_add, "+
-							"    &0, "+
-							"    M, "+
-							"    λi:A. "+
-							"        a(i) * "+
-							"        module_sum(complex_add, "+
-							"            &0, "+
-							"            J, "+
-							"            λj:B. b(j) * module_sum(complex_mul, &1, S, λs:D. L(i, j, s)))) = "+
-							"module_sum(complex_add, "+
-							"    &0, "+
-							"    M, "+
-							"    λi:A. "+
-							"        w * "+
-							"        (d * monoid_pow(complex_mul, &1, w, card(S))) * "+
-							"        (λi:A. "+
-							"            a(i) * "+
-							"            module_sum(complex_add, "+
-							"                &0, "+
-							"                J, "+
-							"                λj:B. b(j) * module_sum(complex_mul, &1, S, λs:D. L(i, j, s))))(i))",
-						By(
-							finiteM,
-							ring.LeftDistribSumOn.Read(complexRing).AsFact().At(
-								M,
-								arg.TermAs[Complex]("w * (d * monoid_pow(complex_mul, &1, w, card(S)))"),
-								arg.TermAs[Fun[A, Complex]](
-									"λi:A. "+
-										"    a(i) * "+
-										"    module_sum(complex_add, "+
-										"        &0, "+
-										"        J, "+
-										"        λj:B. b(j) * module_sum(complex_mul, &1, S, λs:D. L(i, j, s)))")),
-							set_basic.InUniv),
-					)
-					outerTerms := arg.Have(
-						"in each outer term w joins a(i) and the rest goes inside",
-						Statement{
-							Binders: "∀i:A.",
-							Hypotheses: []string{
-								"i ∈ M",
-							},
-							Conclusion: "(λi:A. " +
-								"    w * " +
-								"    (d * monoid_pow(complex_mul, &1, w, card(S))) * " +
-								"    (λi:A. " +
-								"        a(i) * " +
-								"        module_sum(complex_add, " +
-								"            &0, " +
-								"            J, " +
-								"            λj:B. b(j) * module_sum(complex_mul, &1, S, λs:D. L(i, j, s))))(i))(i) = " +
-								"(λi:A. " +
-								"    w * " +
-								"    a(i) * " +
-								"    module_sum(complex_add, " +
-								"        &0, " +
-								"        J, " +
-								"        λj:B. d * b(j) * module_sum(complex_mul, &1, S, λs:D. w * L(i, j, s))))(i)",
-						},
-						Derive(func(c *Argument) {
-							i := c.FixAs[A]("i")
-							c.Assume()
-							c.Show(
-								"interchange the middle factors and scale the inner sum",
-								By(
-									innerScaled.At(i),
-									At(
-										comm_monoid.Interchange.Read(comm_ring.MulMonoid.Read(complex_field.CommRing)),
-										w,
-										c.TermAs[Complex]("d * monoid_pow(complex_mul, &1, w, card(S))"),
-										c.TermAs[Complex]("a(i)"),
-										c.TermAs[Complex](
-											"module_sum(complex_add, &0, J, λj:B. b(j) * module_sum(complex_mul, &1, S, λs:D. L(i, j, s)))"))),
-							)
-						}),
-					)
-					termwise := arg.Have(
-						"so the outer sum is the scaled double sum term by term",
-						"module_sum(complex_add, "+
-							"    &0, "+
-							"    M, "+
-							"    λi:A. "+
-							"        w * "+
-							"        (d * monoid_pow(complex_mul, &1, w, card(S))) * "+
-							"        (λi:A. "+
-							"            a(i) * "+
-							"            module_sum(complex_add, "+
-							"                &0, "+
-							"                J, "+
-							"                λj:B. b(j) * module_sum(complex_mul, &1, S, λs:D. L(i, j, s))))(i)) = "+
-							"module_sum(complex_add, "+
-							"    &0, "+
-							"    M, "+
-							"    λi:A. "+
-							"        w * "+
-							"        a(i) * "+
-							"        module_sum(complex_add, "+
-							"            &0, "+
-							"            J, "+
-							"            λj:B. d * b(j) * module_sum(complex_mul, &1, S, λs:D. w * L(i, j, s))))",
-						By(
-							outerTerms,
-							finite_sum.ModuleSumCongruence.Inst(TypeBinder.BindB[Complex](), TypeBinder.BindD[A]()).At(
-								arg.TermAs[Op[Complex]]("complex_add"),
-								arg.TermAs[Complex]("complex_of_real(&0)"),
-								M,
-								arg.TermAs[Fun[A, Complex]](
-									"λi:A. "+
-										"    w * "+
-										"    (d * monoid_pow(complex_mul, &1, w, card(S))) * "+
-										"    (λi:A. "+
-										"        a(i) * "+
-										"        module_sum(complex_add, "+
-										"            &0, "+
-										"            J, "+
-										"            λj:B. b(j) * module_sum(complex_mul, &1, S, λs:D. L(i, j, s))))(i)"),
-								arg.TermAs[Fun[A, Complex]](
-									"λi:A. "+
-										"    w * "+
-										"    a(i) * "+
-										"    module_sum(complex_add, "+
-										"        &0, "+
-										"        J, "+
-										"        λj:B. d * b(j) * module_sum(complex_mul, &1, S, λs:D. w * L(i, j, s)))"))),
-					)
-					arg.Show(
-						"chain the distribution and the termwise scaling",
-						By(outerDistributed, termwise),
-					)
-				})
 			// m ≤ exp(e · n) copies number at most C^n once exp(e) ≤ C.
-			copiesBoundedByNaturalPowerLaw := ctx.Lemma(Statement{
+			copiesBoundedByNaturalPower := ctx.Lemma(Statement{
 				Binders: "∀e:real. ∀C m n:num.",
 				Hypotheses: []string{
 					"exp(e) ≤ &C",
@@ -1297,24 +673,19 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 				Conclusion: "&m ≤ &C ^ n",
 			},
 				func(arg *Argument, e *Expr[Real], C, m, n *Expr[Nat], rateBound, copies Fact) {
-					power := arg.Have(
-						"exp(e · n) is exp(e)^n",
-						"exp(e * &n) = exp(e) ^ n",
-						ByArith(Normalized, At(real_exp_log.ExpNatMul, n, e)),
-					)
 					powerBound := arg.Have(
 						"which is at most C^n",
 						"exp(e) ^ n ≤ &C ^ n",
 						ByArith(Normalized, rateBound, real_pow.PowMonoBase, At(real_exp_log.ExpPositive, e)),
 					)
 					arg.Show(
-						"chain the bounds",
-						ByArith(Normalized, power, copies, powerBound),
+						"m ≤ exp(e · n) = exp(e)^n ≤ C^n",
+						ByArith(Normalized, At(real_exp_log.ExpNatMul, n, e), copies, powerBound),
 					)
 				})
 			// Scaled by the window denominators, a mixture of modular terms with windowed weights and maps is an
 			// integer of ℂ of bounded absolute value.
-			integralApproximationEntriesLaw := ctx.Lemma(Statement{
+			integralApproximationEntries := ctx.Lemma(Statement{
 				Binders: "∀S:set(B). " +
 					"∀Y:site_tensor(complex, B). " +
 					"∀m h:num. " +
@@ -1353,219 +724,105 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 					x *Arrow2[B, Nat, Nat],
 					finiteS, finiteIndices, uNonnegative, windows, cleared Fact,
 				) {
-					J, JDef := arg.LetAs[Set[Fun2[B, Nat, Nat]]]("J", "modular_indices(S, Y)")
-					M, MDef := arg.LetAs[Set[Nat]]("M", "{i:num | i < m}")
-					w, wDef := arg.LetAs[Complex]("w", "complex_of_real(&2 ^ h)")
-					v, vDef := arg.LetAs[Real]("v", "&2 ^ h * &2 ^ h")
-					copies := arg.Conjuncts(
-						arg.Have(
-							"there are m copies",
-							"finite(M) ∧ card(M) = m",
-							By(
-								MDef,
-								At(num_segment.HasSizeBelowStrict, m),
-								cardinality.HasSizeDef.Inst[Nat]().At(arg.TermAs[Set[Nat]]("{i:num | i < m}"), m)),
-						),
-						"the copies are finitely many",
-						"m of them")
-					vNonnegative := arg.Have(
-						"the bound v is nonnegative",
-						"&0 ≤ v",
-						ByArith(Normalized, vDef, real_pow.PowNonneg.At(arg.TermAs[Real]("&2"), h)),
-					)
-					weightsCleared := arg.Have(
-						"w clears each weight to an integer of absolute value at most v",
-						"∀i:num. i ∈ M ⇒ w * a(i) ∈ integer_image(complex_ring) ∧ |w * a(i)| ≤ v",
-						BySets(Normalized, wDef, vDef, MDef, windows, At(ScaledWindow, h)),
-					)
-					mapsCleared := arg.Have(
-						"w clears each local value to an integer of absolute value at most v",
+					copies := arg.Have(
+						"2^h clears each weight and d · (2^h)^card(S) each "+
+							"modular term, so each cleared copy is a bounded integer",
 						Statement{
-							Binders: "∀i:num. ∀s:B. ∀y:(B → num → num).",
-							Hypotheses: []string{
-								"i ∈ M",
-								"s ∈ S",
-							},
-							Conclusion: "w * L(i, s, x(s), y(s)) ∈ integer_image(complex_ring) ∧ |w * L(i, s, x(s), y(s))| ≤ v",
+							Binders:    "∀i:num.",
+							Hypotheses: []string{"i < m"},
+							Conclusion: "&(&2 ^ h) * " +
+								"a(i) * " +
+								"(d * monoid_pow(complex_mul, &1, &(&2 ^ h), card(S)) * modular_term(S, Y, L(i), x)) ∈ " +
+								"integer_image(complex_ring) ∧ " +
+								"|&(&2 ^ h) * " +
+								"    a(i) * " +
+								"    (d * monoid_pow(complex_mul, &1, &(&2 ^ h), card(S)) * modular_term(S, Y, L(i), x))| ≤ " +
+								"&2 ^ h * &2 ^ h * (&card(modular_indices(S, Y)) * (u * (&2 ^ h * &2 ^ h) ^ card(S)))",
 						},
 						Derive(func(b *Argument) {
 							i := b.FixAs[Nat]("i")
-							s := b.FixAs[B]("s")
-							b.FixAs[Fun2[B, Nat, Nat]]("y")
-							place := b.Conjuncts(
-								b.Assume(),
-								"i is a copy",
-								"s is a site")
-							inWindow := b.Have(
-								"the local value lies in the window of height h",
-								"modular_window(modular_base, h, L(i, s, x(s), y(s)))",
-								Derive(func(c *Argument) {
-									below := c.Have(
-										"i is below m",
-										"i < m",
-										BySets(place[0], MDef),
-									)
-									mapWindows := c.Have(
-										"so the i-th local maps take values in windows of height h",
-										"modular_maps(modular_base, S, h, L(i))",
-										By(below, windows.At(i)),
-									)
-									c.Show(
-										"at the site s",
-										mapWindows.Simp(Fwd(ModularMapsDef)),
-										By(place[1], mapWindows.At(s, c.TermAs[Fun[Nat, Nat]]("x(s)"), c.TermAs[Fun[Nat, Nat]]("y(s)"))),
-									)
-								}),
-							)
+							below := b.Assume()
 							b.Show(
-								"a scalar in a window of height h is cleared by 2^h",
-								By(inWindow, wDef, vDef, ScaledWindow.At(h, b.TermAs[Complex]("L(i, s, x(s), y(s))"))),
+								"a weight cleared by its window times a term cleared "+
+									"by its windows and d, a product of two bounded integers",
+								By(
+									below,
+									windows.At(i),
+									finiteS,
+									finiteIndices,
+									uNonnegative,
+									cleared,
+									modular_base.ScaledWindow.At(h, a.Apply(i)),
+									modular_base.ScaledModularTerm.At(
+										S,
+										Y,
+										b.TermAs[Fun3[B, Fun[Nat, Nat], Fun[Nat, Nat], Complex]]("L(i)"),
+										x,
+										h,
+										d,
+										u),
+									modular_base.IntegerProductBound.At(
+										b.TermAs[Complex]("&(&2 ^ h) * a(i)"),
+										b.TermAs[Complex](
+											"d * monoid_pow(complex_mul, &1, &(&2 ^ h), card(S)) * modular_term(S, Y, L(i), x)"),
+										b.TermAs[Real]("&2 ^ h * &2 ^ h"),
+										b.TermAs[Real]("&card(modular_indices(S, Y)) * (u * (&2 ^ h * &2 ^ h) ^ card(S))"))),
 							)
 						}),
 					)
-					scaledBounded := arg.Have(
-						"so the mixture with every weight, scalar and local value scaled is a bounded integer",
-						"module_sum(complex_add, "+
-							"    &0, "+
-							"    M, "+
-							"    λi:num. "+
-							"        (λi:num. w * a(i))(i) * "+
-							"        module_sum(complex_add, "+
-							"            &0, "+
-							"            J, "+
-							"            λj:(B → num → num). "+
-							"                (λy:(B → num → num). d * Y.coeff(y))(j) * "+
-							"                module_sum(complex_mul, "+
-							"                    &1, "+
-							"                    S, "+
-							"                    λs:B. "+
-							"                        (λi:num. λy:(B → num → num). λs:B. w * L(i, s, x(s), y(s)))(i, "+
-							"                            j, "+
-							"                            s)))) ∈ "+
-							"integer_image(complex_ring) ∧ "+
-							"|module_sum(complex_add, "+
-							"        &0, "+
-							"        M, "+
-							"        λi:num. "+
-							"            (λi:num. w * a(i))(i) * "+
-							"            module_sum(complex_add, "+
-							"                &0, "+
-							"                J, "+
-							"                λj:(B → num → num). "+
-							"                    (λy:(B → num → num). d * Y.coeff(y))(j) * "+
-							"                    module_sum(complex_mul, "+
-							"                        &1, "+
-							"                        S, "+
-							"                        λs:B. "+
-							"                            (λi:num. λy:(B → num → num). λs:B. w * L(i, s, x(s), y(s)))(i, "+
-							"                                j, "+
-							"                                s))))| ≤ "+
-							"&card(M) * (v * (&card(J) * (u * v ^ card(S))))",
-						By(
-							finiteS,
-							finiteIndices,
-							copies[0],
-							cleared,
-							mapsCleared,
-							weightsCleared,
-							uNonnegative,
-							vNonnegative,
-							At(
-								ctx.AtTypeVars(
-									integralApproximationFoldLaw,
-									TypeBinder.BindA[Nat](),
-									TypeBinder.BindB[Fun2[B, Nat, Nat]](),
-									TypeBinder.BindD[B]()),
-								S,
-								J,
-								M,
-								arg.TermAs[Fun[Nat, Complex]]("λi:num. w * a(i)"),
-								arg.TermAs[Fun[Fun2[B, Nat, Nat], Complex]]("λy:(B → num → num). d * Y.coeff(y)"),
-								arg.TermAs[Fun3[Nat, Fun2[B, Nat, Nat], B, Complex]](
-									"λi:num. λy:(B → num → num). λs:B. w * L(i, s, x(s), y(s))"),
-								u,
-								v)),
+					copyNonnegative := arg.Have(
+						"that bound is nonnegative",
+						"&0 ≤ &2 ^ h * &2 ^ h * (&card(modular_indices(S, Y)) * (u * (&2 ^ h * &2 ^ h) ^ card(S)))",
+						ByArith(uNonnegative),
 					)
-					scalesOut := arg.Have(
-						"the scales come out of the scaled mixture",
-						"w * "+
-							"(d * monoid_pow(complex_mul, &1, w, card(S))) * "+
-							"module_sum(complex_add, "+
-							"    &0, "+
-							"    M, "+
-							"    λi:num. "+
-							"        (λi:num. a(i))(i) * "+
-							"        module_sum(complex_add, "+
-							"            &0, "+
-							"            J, "+
-							"            λj:(B → num → num). "+
-							"                (λy:(B → num → num). Y.coeff(y))(j) * "+
-							"                module_sum(complex_mul, "+
-							"                    &1, "+
-							"                    S, "+
-							"                    λs:B. (λi:num. λy:(B → num → num). λs:B. L(i, s, x(s), y(s)))(i, j, s)))) = "+
-							"module_sum(complex_add, "+
-							"    &0, "+
-							"    M, "+
-							"    λi:num. "+
-							"        (λi:num. w * a(i))(i) * "+
-							"        module_sum(complex_add, "+
-							"            &0, "+
-							"            J, "+
-							"            λj:(B → num → num). "+
-							"                (λy:(B → num → num). d * Y.coeff(y))(j) * "+
-							"                module_sum(complex_mul, "+
-							"                    &1, "+
-							"                    S, "+
-							"                    λs:B. (λi:num. λy:(B → num → num). λs:B. w * L(i, s, x(s), y(s)))(i, j, s))))",
-						By(
-							finiteS,
-							finiteIndices,
-							copies[0],
-							At(
-								ctx.AtTypeVars(
-									distributeCommonScaleLaw,
-									TypeBinder.BindA[Nat](),
-									TypeBinder.BindB[Fun2[B, Nat, Nat]](),
-									TypeBinder.BindD[B]()),
-								S,
-								J,
-								M,
-								arg.TermAs[Fun[Nat, Complex]]("λi:num. a(i)"),
-								arg.TermAs[Fun[Fun2[B, Nat, Nat], Complex]]("λy:(B → num → num). Y.coeff(y)"),
-								arg.TermAs[Fun3[Nat, Fun2[B, Nat, Nat], B, Complex]](
-									"λi:num. λy:(B → num → num). λs:B. L(i, s, x(s), y(s))"),
-								d,
-								w)),
+					regrouped := arg.Have(
+						"in each copy the window scale joins the weight and the denominators join the term",
+						"∀i:num. "+
+							"    &(&2 ^ h) * "+
+							"    (d * monoid_pow(complex_mul, &1, &(&2 ^ h), card(S))) * "+
+							"    (a(i) * modular_term(S, Y, L(i), x)) = "+
+							"    &(&2 ^ h) * "+
+							"    a(i) * "+
+							"    (d * monoid_pow(complex_mul, &1, &(&2 ^ h), card(S)) * modular_term(S, Y, L(i), x))",
+						arg.ForEach(func(i *Expr[Nat]) Action { return ByArith() }),
 					)
-					expanded := arg.Have(
-						"the mixture is the unscaled double sum",
-						"module_sum(complex_add, &0, M, λi:num. a(i) * modular_term(S, Y, L(i), x)) = "+
+					sum := arg.Have(
+						"so the scaled mixture is the sum of the cleared copies",
+						"&(&2 ^ h) * "+
+							"(d * monoid_pow(complex_mul, &1, &(&2 ^ h), card(S))) * "+
+							"module_sum(complex_add, &0, {i:num | i < m}, λi:num. a(i) * modular_term(S, Y, L(i), x)) = "+
 							"module_sum(complex_add, "+
 							"    &0, "+
-							"    M, "+
+							"    {i:num | i < m}, "+
 							"    λi:num. "+
-							"        (λi:num. a(i))(i) * "+
-							"        module_sum(complex_add, "+
-							"            &0, "+
-							"            J, "+
-							"            λj:(B → num → num). "+
-							"                (λy:(B → num → num). Y.coeff(y))(j) * "+
-							"                module_sum(complex_mul, "+
-							"                    &1, "+
-							"                    S, "+
-							"                    λs:B. (λi:num. λy:(B → num → num). λs:B. L(i, s, x(s), y(s)))(i, j, s))))",
-						Simp(Fwd(ModularTermDef)),
-						By(JDef),
+							"        &(&2 ^ h) * "+
+							"        a(i) * "+
+							"        (d * monoid_pow(complex_mul, &1, &(&2 ^ h), card(S)) * modular_term(S, Y, L(i), x)))",
+						Simp(Rev(regrouped)),
+						By(num_segment.FiniteBelowStrict.At(m), ring.LeftDistribSumOn.Read(complexRing), set_basic.InUniv),
 					)
 					arg.Show(
-						"so the scaled mixture is that bounded integer",
-						By(scalesOut, expanded, copies[1], vDef, scaledBounded),
+						"a sum of m such integers",
+						By(
+							num_segment.FiniteBelowStrict.At(m),
+							num_segment.CardBelowStrict.At(m),
+							copyNonnegative,
+							copies,
+							sum,
+							modular_base.IntegerFoldBounds.At(
+								arg.TermAs[Set[Nat]]("{i:num | i < m}"),
+								arg.TermAs[Fun[Nat, Complex]](
+									"λi:num. "+
+										"    &(&2 ^ h) * "+
+										"    a(i) * "+
+										"    (d * monoid_pow(complex_mul, &1, &(&2 ^ h), card(S)) * modular_term(S, Y, L(i), x))"),
+								arg.TermAs[Real](
+									"&2 ^ h * &2 ^ h * (&card(modular_indices(S, Y)) * (u * (&2 ^ h * &2 ^ h) ^ card(S)))"))),
 					)
 				})
 			// The bound of the integral approximation, m copies of j words of factors bounded by H^n and windows
 			// 2^(h n), is a natural power (C · B · H · 4^(h (s + 1)))^n.
-			approximationExponentialBoundLaw := ctx.Lemma(Statement{
+			approximationExponentialBound := ctx.Lemma(Statement{
 				Binders: "∀C B H h s n m j:num.",
 				Hypotheses: []string{
 					"&m ≤ &C ^ n",
@@ -1594,11 +851,6 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							At(real_pow.PowPow, arg.TermAs[Real]("&(2 ^ (h + h))"), arg.TermAs[Nat]("suc(s)"), n),
 							At(real_pow.PowAdd, arg.TermAs[Real]("&(2 ^ (h + h))"), arg.TermAs[Nat]("n * s"), n)),
 					)
-					wordsInR := arg.Have(
-						"there are at most B^n words, in ℝ",
-						"&j ≤ &B ^ n",
-						ByArith(Normalized, words, At(real_pow.OfNumPow, B, n)),
-					)
 					counted := arg.Have(
 						"so the bound is at most C^n · B^n · H^n · (4^(h (s + 1)))^n",
 						"&m * (&2 ^ (h * n) * &2 ^ (h * n) * (&j * (&H ^ n * (&2 ^ (h * n) * &2 ^ (h * n)) ^ s))) ≤ "+
@@ -1611,7 +863,8 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 								ByArith(
 									Normalized,
 									copies,
-									wordsInR,
+									words,
+									At(real_pow.OfNumPow, B, n),
 									At(real_pow.PowNonneg, b.TermAs[Real]("&C"), n),
 									At(real_pow.PowNonneg, b.TermAs[Real]("&B"), n)),
 							)
@@ -1685,7 +938,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 				})
 			// Pairs of words of left and right cut letters encode indices of the power, the restrictions of the code
 			// to the two sides of the cut depending on one word each.
-			pairedCutWordEncodingLaw := ctx.Lemma(Statement{
+			pairedCutWordEncoding := ctx.Lemma(Statement{
 				Binders: "∀S U:set(B). " +
 					"∀X:site_tensor(complex, B). " +
 					"∀E:set(A). " +
@@ -1735,7 +988,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							"    (λs:B. F(λk:num. w(k, s))) ∈ modular_indices(S, modular_power(X, n)) ∧ "+
 							"    modular_power(X, n).coeff(λs:B. F(λk:num. w(k, s))) = "+
 							"    module_sum(complex_mul, &1, {i:num | i < n}, λi:num. X.coeff(w(i)))",
-						By(onX, PowerWordEncoding.At(S, X, n)),
+						By(onX, modular_base.PowerWordEncoding.At(S, X, n)),
 						Named("F"),
 					)
 					a.Take(a.Term(
@@ -1880,7 +1133,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 					)
 				})
 			// A finite mixture of modular terms with windowed weights and maps is a modular scalar.
-			rationalApproximationLaw := ctx.Lemma(Statement{
+			rationalApproximation := ctx.Lemma(Statement{
 				Binders: "∀S:set(B). " +
 					"∀Y:site_tensor(complex, B). " +
 					"∀M:set(num). " +
@@ -1911,7 +1164,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 						arg.Have(
 							"the modular scalars form a commutative ring on the carrier of the modular base",
 							"comm_ring_on(field_ring(modular_base)) ∧ field_ring(modular_base).carrier = modular_base.carrier",
-							By(ModularBaseField, field.RingOn),
+							By(modular_base.ModularBaseField, field.RingOn),
 						),
 						"the modular scalars form a commutative ring",
 						"on the carrier of the modular base")
@@ -1922,7 +1175,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 								"field_ring(modular_base).zero = &0 ∧ "+
 								"field_ring(modular_base).mul = complex_mul",
 							By(
-								ModularBaseDef,
+								modular_base.ModularBaseDef,
 								field.RestrictFieldRing.Inst[Complex]().At(
 									arg.TermAs[FieldOps[Complex]]("complex_field_ops"),
 									arg.TermAs[Set[Complex]]("rational_image(complex_field_ops)")),
@@ -1942,7 +1195,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							weight := b.Have(
 								"the weight lies in a window, so it is a modular scalar",
 								"a(i) ∈ modular_base.carrier",
-								By(inM, windows.At(i), WindowBound.At(h, b.TermAs[Complex]("a(i)"))),
+								By(inM, windows.At(i), modular_base.WindowBound.At(h, b.TermAs[Complex]("a(i)"))),
 							)
 							term := b.Have(
 								"the modular term under windowed maps is a modular scalar",
@@ -1951,7 +1204,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 									inM,
 									windows.At(i),
 									onY,
-									ModularTermRational.At(
+									modular_base.ModularTermRational.At(
 										S,
 										Y,
 										b.TermAs[Fun3[B, Fun[Nat, Nat], Fun[Nat, Nat], Complex]]("L(i)"),
@@ -1986,14 +1239,13 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 								arg.TermAs[Fun[Nat, Complex]]("λi:num. a(i) * modular_term(S, Y, L(i), x)"))),
 					)
 				})
-			// An integer x with |x| ≤ 1 vanishes when q^n · x is a multiple of 2^(c n) and the power of two in q
-			// is 2^t with t < c: cancelling 2^(t n) leaves the odd o^n times x even, so x is even.
-			signedDivisibilityLaw := ctx.Lemma(Statement{
-				Binders: "∀q t o c n:num. ∀x z:int.",
+			// An integer x with |x| ≤ 1 vanishes when q^n · x is a multiple of 2^(c n) and 2 divides q fewer than c
+			// times: with q = 2^t · o and o odd, cancelling 2^(t n) leaves the odd o^n times x even, so x is even.
+			signedDivisibility := ctx.Lemma(Statement{
+				Binders: "∀q c n:num. ∀x z:int.",
 				Hypotheses: []string{
-					"q = 2 ^ t * o",
-					"¬(2 ∣ o)",
-					"t < c",
+					"0 < q",
+					"nat_multiplicity(2, q) < c",
 					"0 < n",
 					"-1 ≤ x",
 					"x ≤ 1",
@@ -2003,10 +1255,21 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 			},
 				func(
 					a *Argument,
-					q, t, o, c, n *Expr[Nat],
+					q, c, n *Expr[Nat],
 					x, z *Expr[Int],
-					qSplit, oddO, tBelowC, nPositive, lower, upper, scaled Fact,
+					qPositive, belowC, nPositive, lower, upper, scaled Fact,
 				) {
+					t, tDef := a.LetAs[Nat]("t", "nat_multiplicity(2, q)")
+					o, dyadic := a.ObtainAs[Nat](
+						"q is 2^t times an odd o, 2^t the largest power of two dividing it",
+						"∃o:num. q = 2 ^ t * o ∧ ¬(2 ∣ o)",
+						ByArith(
+							Normalized,
+							qPositive,
+							tDef,
+							At(nat_multiplicity.MultiplicityCofactor, a.TermAs[Nat]("2"), q)),
+						Named("o"),
+					)
 					inZ := a.Have(
 						"the equation read in ℤ",
 						"q ^ n * x = 2 ^ (c * n) * z",
@@ -2025,7 +1288,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 						"q ^ n = 2 ^ (t * n) * o ^ n",
 						By(
 							Normalized,
-							qSplit,
+							dyadic,
 							At(nat_arith.MulPowDistrib, a.TermAs[Nat]("2 ^ t"), o, n),
 							At(nat_arith.PowPow, a.TermAs[Nat]("2"), t, n)),
 					)
@@ -2036,7 +1299,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							below := b.Have(
 								"t n < c n, as n is positive",
 								"t * n < c * n",
-								ByArith(tBelowC, nPositive),
+								ByArith(belowC, tDef, nPositive),
 							)
 							b.Take(b.TermAs[Nat]("c * n - t * n - 1"))
 							b.Show(
@@ -2091,7 +1354,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 						"while o^n is odd",
 						"¬(int_of_num(2) ∣ o ^ n)",
 						By(
-							oddO,
+							dyadic,
 							nat_prime.PrimeTwo,
 							At(nat_prime.PrimeDividesPower, a.TermAs[Nat]("2"), o, n),
 							At(int_divides.OfNumDivides, a.TermAs[Nat]("2"), a.TermAs[Nat]("o ^ n"))),
@@ -2101,7 +1364,9 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 						By(odd, even, upper, lower, At(SignParity, a.TermAs[Int]("o ^ n"), x, a.TermAs[Int]("2 ^ k * z"))),
 					)
 				})
-			integerBilinearEmbeddingLaw := ctx.Lemma(Statement{
+			// The embedding of ℤ into ℂ carries the integer sum of the products f(j) · v(j) over a finite set S to the
+			// complex sum of the products of the embedded integers.
+			integerBilinearEmbedding := ctx.Lemma(Statement{
 				Binders: "∀S:set(A). ∀f v:(A → int).",
 				Hypotheses: []string{
 					"finite(S)",
@@ -2136,7 +1401,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 									Conclusion: "(λj:A. integer_map(complex_ring, f(j) * v(j)))(j) = " +
 										"(λj:A. complex_of_real(real_of_int(f(j) * v(j))))(j)",
 								},
-								By(ComplexIntegerMap),
+								By(modular_base.ComplexIntegerMap),
 							)
 							nativeTerms := b.Have(
 								"so the sum of integer maps is the sum of embedded products",
@@ -2144,8 +1409,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 									"module_sum(complex_add, &0, S, λj:A. &real_of_int(f(j) * v(j)))",
 								By(
 									integerMapTerms,
-									At(
-										finite_sum.ModuleSumCongruence.Inst(TypeBinder.BindB[Complex](), TypeBinder.BindD[A]()),
+									finite_sum.ModuleSumCongruence.At(
 										b.TermAs[Op[Complex]]("complex_add"),
 										b.TermAs[Complex]("complex_of_real(&0)"),
 										S,
@@ -2154,7 +1418,10 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							)
 							b.Show(
 								"chain the equations",
-								By(integerMapSum, nativeTerms, At(ComplexIntegerMap, b.TermAs[Int]("Σ_{j∈S} f(j) * v(j)"))),
+								By(
+									integerMapSum,
+									nativeTerms,
+									At(modular_base.ComplexIntegerMap, b.TermAs[Int]("Σ_{j∈S} f(j) * v(j)"))),
 							)
 						}),
 					)
@@ -2175,8 +1442,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 						By(
 							productTerms,
 							embedded,
-							At(
-								finite_sum.ModuleSumCongruence.Inst(TypeBinder.BindB[Complex](), TypeBinder.BindD[A]()),
+							finite_sum.ModuleSumCongruence.At(
 								a.TermAs[Op[Complex]]("complex_add"),
 								a.TermAs[Complex]("complex_of_real(&0)"),
 								S,
@@ -2186,7 +1452,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 				})
 			// A row F that is the rounded row G plus d times the digit row H acts on a vector of G's kernel as d
 			// times H does.
-			highDigitRowActionLaw := ctx.Lemma(Statement{
+			highDigitRowAction := ctx.Lemma(Statement{
 				Binders: "∀S:set(A). ∀F G H v:(A → complex). ∀d:complex.",
 				Hypotheses: []string{
 					"finite(S)",
@@ -2243,7 +1509,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							"module_sum(complex_add, &0, S, λj:A. (λj:A. G(j) * v(j))(j) + (λj:A. d * (H(j) * v(j)))(j))",
 						By(
 							termwise,
-							finite_sum.ModuleSumCongruence.Inst(TypeBinder.BindB[Complex](), TypeBinder.BindD[A]()).At(
+							finite_sum.ModuleSumCongruence.At(
 								arg.TermAs[Op[Complex]]("complex_add"),
 								arg.TermAs[Complex]("complex_of_real(&0)"),
 								S,
@@ -2287,7 +1553,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 			// A matrix F that is the rounded G plus d times an integral digit matrix H, with G annihilating an
 			// integral vector v and an integral C inverse to F up to q, carries q · v into d times the integers:
 			// q · v(k) = Σ_i C(k, i) (F v)(i) = d · Σ_i C(k, i) (H v)(i).
-			inverseTransfersHighDigitLaw := ctx.Lemma(Statement{
+			inverseTransfersHighDigit := ctx.Lemma(Statement{
 				Binders: "∀I:set(A). " +
 					"∀J:set(B). " +
 					"∀F G H:(A → B → complex). " +
@@ -2358,7 +1624,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 									Normalized,
 									kInJ,
 									inverse.At(k),
-									finite_sum.ModuleSumCongruence.Inst(TypeBinder.BindB[Complex](), TypeBinder.BindD[B]()).At(
+									finite_sum.ModuleSumCongruence.At(
 										b.TermAs[Op[Complex]]("complex_add"),
 										b.TermAs[Complex]("complex_of_real(&0)"),
 										J,
@@ -2407,7 +1673,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 									kernel.At(i),
 									finiteJ,
 									At(
-										ctx.AtTypeVars(highDigitRowActionLaw, TypeBinder.BindA[B]()),
+										ctx.AtTypeVars(highDigitRowAction, TypeBinder.BindA[B]()),
 										J,
 										b.TermAs[Fun[B, Complex]]("λj:B. F(i, j)"),
 										b.TermAs[Fun[B, Complex]]("λj:B. G(i, j)"),
@@ -2430,7 +1696,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 						BySets(
 							Normalized,
 							rowActions,
-							finite_sum.ModuleSumCongruence.Inst(TypeBinder.BindB[Complex](), TypeBinder.BindD[A]()).At(
+							finite_sum.ModuleSumCongruence.At(
 								arg.TermAs[Op[Complex]]("complex_add"),
 								arg.TermAs[Complex]("complex_of_real(&0)"),
 								I,
@@ -2516,7 +1782,10 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 									)
 									c.Show(
 										"a finite sum of integers is an integer",
-										By(finiteJ, products, IntegerImageFolds.At(J, c.TermAs[Fun[B, Complex]]("λj:B. H(i, j) * v(j)"))),
+										By(
+											finiteJ,
+											products,
+											modular_base.IntegerImageFolds.At(J, c.TermAs[Fun[B, Complex]]("λj:B. H(i, j) * v(j)"))),
 									)
 								}),
 							)
@@ -2563,7 +1832,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 								By(
 									finiteI,
 									weightedIntegral,
-									IntegerImageFolds.At(
+									modular_base.IntegerImageFolds.At(
 										I,
 										b.TermAs[Fun[A, Complex]](
 											"λi:A. C(k, i) * module_sum(complex_add, &0, J, λj:B. H(i, j) * v(j))"))),
@@ -2580,7 +1849,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							"    &real_of_int(r)",
 						By(
 							integral,
-							ComplexIntegerImage.At(arg.TermAs[Complex](
+							modular_base.ComplexIntegerImage.At(arg.TermAs[Complex](
 								"module_sum(complex_add, "+
 									"    &0, "+
 									"    I, "+
@@ -2595,7 +1864,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 				})
 			// Rounding the scaled entry d · X to the integer b = d (X − 2^l k), within 1 / 2^l of Y = p / s, puts b
 			// within d / 2^l of (d / s) p.
-			scaledEntryErrorLaw := ctx.Lemma(Statement{
+			scaledEntryError := ctx.Lemma(Statement{
 				Binders: "∀X Y:complex. ∀s d:real. ∀l:num. ∀p b k:int.",
 				Hypotheses: []string{
 					"&0 < s",
@@ -2711,55 +1980,58 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 								a.TermAs[Complex]("X - Y - complex_of_real(&2 ^ l) * &real_of_int(k)")),
 							At(complex_abs.AbsOfNonnegReal, d)),
 					)
-					scaledBound := a.Have(
-						"d times 1 / 2^l is d / 2^l",
-						"d * (&1 / &2 ^ l) = d / &2 ^ l",
-						ByArith(Normalized, real_field.RealDivDef, real_ring.MulAC),
-					)
 					a.Show(
-						"the residual is at most 1 / 2^l",
-						ByArith(Normalized, dNonnegative, XNearY, absolute, scaledBound),
+						"the residual is at most 1 / 2^l, and d times 1 / 2^l is d / 2^l",
+						ByArith(Normalized, dNonnegative, XNearY, absolute, real_field.RealDivDef, real_ring.MulAC),
 					)
 				})
 			// A sign vector v killed by the rounded matrix G vanishes when F = G + 2^(c n) D H with H integral and
 			// an integral C inverse to F up to q^n: each q^n v(j) is a multiple of 2^(c n), and the 2-part of q
 			// is below 2^c.
-			matrixParityLaw := ctx.Lemma(Statement{
-				Binders: "∀S:set(A). ∀F G H C:(A → A → complex). ∀v:(A → int). ∀q t o c n D:num. ∀j:A.",
+			matrixParity := ctx.Lemma(Statement{
+				Binders: "∀I:set(A). " +
+					"∀J:set(B). " +
+					"∀F G H:(A → B → complex). " +
+					"∀C:(B → A → complex). " +
+					"∀v:(B → int). " +
+					"∀q c n D:num. " +
+					"∀j:B.",
 				Hypotheses: []string{
-					"finite(S)",
-					"q = 2 ^ t * o",
-					"¬(2 ∣ o)",
-					"t < c",
+					"finite(I)",
+					"finite(J)",
+					"0 < q",
+					"nat_multiplicity(2, q) < c",
 					"0 < n",
-					"∀i l:A. " +
-						"    i ∈ S ∧ l ∈ S ⇒ " +
+					"∀i:A. ∀l:B. " +
+						"    i ∈ I ∧ l ∈ J ⇒ " +
 						"    F(i, l) = G(i, l) + complex_of_real(&(2 ^ (c * n))) * &D * H(i, l) ∧ " +
 						"    H(i, l) ∈ integer_image(complex_ring) ∧ " +
 						"    C(l, i) ∈ integer_image(complex_ring)",
-					"∀l:A. l ∈ S ⇒ -1 ≤ v(l) ∧ v(l) ≤ 1",
-					"∀i:A. i ∈ S ⇒ module_sum(complex_add, &0, S, λl:A. G(i, l) * &real_of_int(v(l))) = &0",
-					"∀k l:A. " +
-						"    k ∈ S ∧ l ∈ S ⇒ " +
-						"    module_sum(complex_add, &0, S, λu:A. C(k, u) * F(u, l)) = " +
+					"∀l:B. l ∈ J ⇒ -1 ≤ v(l) ∧ v(l) ≤ 1",
+					"∀i:A. i ∈ I ⇒ module_sum(complex_add, &0, J, λl:B. G(i, l) * &real_of_int(v(l))) = &0",
+					"∀k l:B. " +
+						"    k ∈ J ∧ l ∈ J ⇒ " +
+						"    module_sum(complex_add, &0, I, λu:A. C(k, u) * F(u, l)) = " +
 						"    COND(l = k, complex_of_real(&(q ^ n)), &0)",
-					"j ∈ S",
+					"j ∈ J",
 				},
 				Conclusion: "v(j) = 0",
 			},
 				func(
 					arg *Argument,
-					S *Expr[Set[A]],
-					F, G, H, C *Arrow2[A, A, Complex],
-					v *Arrow[A, Int],
-					q, t, o, c, n, D *Expr[Nat],
-					j *Expr[A],
-					finiteS, qSplit, oddO, tBelowC, nPositive, entries, signs, kernel, inverse, jInS Fact,
+					I *Expr[Set[A]],
+					J *Expr[Set[B]],
+					F, G, H *Arrow2[A, B, Complex],
+					C *Arrow2[B, A, Complex],
+					v *Arrow[B, Int],
+					q, c, n, D *Expr[Nat],
+					j *Expr[B],
+					finiteI, finiteJ, qPositive, belowC, nPositive, entries, signs, kernel, inverse, jInJ Fact,
 				) {
 					integralV := arg.Have(
 						"the signs are integers of ℂ",
-						"∀l:A. l ∈ S ⇒ complex_of_real(real_of_int(v(l))) ∈ integer_image(complex_ring)",
-						By(ComplexIntegerImage),
+						"∀l:B. l ∈ J ⇒ complex_of_real(real_of_int(v(l))) ∈ integer_image(complex_ring)",
+						By(modular_base.ComplexIntegerImage),
 					)
 					k, transferred := arg.ObtainAs[Int](
 						"q^n v(j) is 2^(c n) D times an integer k",
@@ -2767,21 +2039,22 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							"    complex_of_real(&(q ^ n)) * &real_of_int(v(j)) = "+
 							"    complex_of_real(&(2 ^ (c * n))) * &D * &real_of_int(k)",
 						By(
-							finiteS,
-							jInS,
+							finiteI,
+							finiteJ,
+							jInJ,
 							entries,
 							kernel,
 							inverse,
 							integralV,
 							At(
-								ctx.AtTypeVars(inverseTransfersHighDigitLaw, TypeBinder.BindA[A](), TypeBinder.BindB[A]()),
-								S,
-								S,
+								inverseTransfersHighDigit,
+								I,
+								J,
 								F,
 								G,
 								H,
 								C,
-								arg.TermAs[Fun[A, Complex]]("λl:A. complex_of_real(real_of_int(v(l)))"),
+								arg.TermAs[Fun[B, Complex]]("λl:B. complex_of_real(real_of_int(v(l)))"),
 								arg.TermAs[Complex]("complex_of_real(&(2 ^ (c * n))) * &D"),
 								arg.TermAs[Complex]("complex_of_real(&(q ^ n))"),
 								j)),
@@ -2805,81 +2078,53 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 					arg.Show(
 						"a sign whose q^n-th multiple is divisible by 2^(c n) is zero",
 						By(
-							qSplit,
-							tBelowC,
+							qPositive,
+							belowC,
 							nPositive,
-							oddO,
-							jInS,
+							jInJ,
 							signs.At(j),
 							multiple,
-							At(signedDivisibilityLaw, q, t, o, c, n, arg.TermAs[Int]("v(j)"), arg.TermAs[Int]("D * k"))),
+							At(signedDivisibility, q, c, n, arg.TermAs[Int]("v(j)"), arg.TermAs[Int]("D * k"))),
 					)
 				})
-			// Integer rows bounded by H that factor through a finite K kill a nonzero sign vector once
-			// (2 M H + 1)^card(K) < 2^M: at most card(K) of the rows determine the common kernel, and on those few
-			// rows two of the 2^M binary words have the same measurements.
-			factoredKernelCollisionLaw := ctx.Lemma(Statement{
+			// Integer rows bounded by H that factor through a finite K kill a nonzero sign vector on a finite set J of
+			// columns once (2 card(J) H + 1)^card(K) < 2^card(J): at most card(K) of the rows determine the common
+			// kernel, and on those few rows two of the 2^card(J) binary words have the same measurements.
+			factoredKernelCollision := ctx.Lemma(Statement{
 				Binders: "∀I:set(A). " +
+					"∀J:set(B). " +
 					"∀K:set(D). " +
-					"∀M H:num. " +
-					"∀P:(A → num → int). " +
+					"∀H:num. " +
+					"∀P:(A → B → int). " +
 					"∀F:(A → D → complex). " +
-					"∀G:(num → D → complex).",
+					"∀G:(B → D → complex).",
 				Hypotheses: []string{
+					"finite(J)",
 					"finite(K)",
-					"∀i:A. ∀j:num. i ∈ I ∧ j < M ⇒ |real_of_int(P(i, j))| ≤ &H",
-					"∀k:num. k ≤ card(K) ⇒ (2 * M * H + 1) ^ k < 2 ^ M",
-					"∀i:A. ∀j:num. " +
-						"    i ∈ I ∧ j < M ⇒ " +
+					"∀i:A. ∀j:B. i ∈ I ∧ j ∈ J ⇒ |real_of_int(P(i, j))| ≤ &H",
+					"∀k:num. k ≤ card(K) ⇒ (2 * card(J) * H + 1) ^ k < 2 ^ card(J)",
+					"∀i:A. ∀j:B. " +
+						"    i ∈ I ∧ j ∈ J ⇒ " +
 						"    &real_of_int(P(i, j)) = module_sum(complex_add, &0, K, λk:D. F(i, k) * G(j, k))",
 				},
-				Conclusion: "∃v:(num → int). " +
-					"    (∀j:num. j < M ⇒ -1 ≤ v(j) ∧ v(j) ≤ 1) ∧ " +
-					"    (∃j:num. j < M ∧ v(j) ≠ 0) ∧ " +
-					"    (∀i:A. i ∈ I ⇒ Σ_{j<M} P(i, j) * v(j) = 0)",
+				Conclusion: "∃v:(B → int). " +
+					"    (∀j:B. j ∈ J ⇒ -1 ≤ v(j) ∧ v(j) ≤ 1) ∧ " +
+					"    (∃j:B. j ∈ J ∧ v(j) ≠ 0) ∧ " +
+					"    (∀i:A. i ∈ I ⇒ Σ_{j∈J} P(i, j) * v(j) = 0)",
 			},
 				func(
 					a *Argument,
 					I *Expr[Set[A]],
+					J *Expr[Set[B]],
 					K *Expr[Set[D]],
-					M, H *Expr[Nat],
-					P *Arrow2[A, Nat, Int],
+					H *Expr[Nat],
+					P *Arrow2[A, B, Int],
 					F *Arrow2[A, D, Complex],
-					G *Arrow2[Nat, D, Complex],
-					finiteK, bounded, counting, factored Fact,
+					G *Arrow2[B, D, Complex],
+					finiteJ, finiteK, bounded, counting, factored Fact,
 				) {
-					finiteColumns := a.Have(
-						"the columns are finitely many",
-						"finite({j:num | j < M})",
-						By(At(num_segment.HasSizeBelowStrict, M), cardinality.HasSizeDef),
-					)
-					I1, selection := a.ObtainAs[Set[A]](
-						"at most card(K) of the rows determine the kernel of all of them",
-						"∃I₁:set(A). "+
-							"    I₁ ⊆ I ∧ "+
-							"    finite(I₁) ∧ "+
-							"    card(I₁) ≤ card(K) ∧ "+
-							"    (∀v:(num → complex). "+
-							"        (∀i:A. "+
-							"            i ∈ I₁ ⇒ "+
-							"            module_sum(complex_add, "+
-							"                &0, "+
-							"                {j:num | j < M}, "+
-							"                λj:num. module_sum(complex_add, &0, K, λk:D. F(i, k) * G(j, k)) * v(j)) = "+
-							"            &0) ⇒ "+
-							"        ∀i:A. "+
-							"            i ∈ I ⇒ "+
-							"            module_sum(complex_add, "+
-							"                &0, "+
-							"                {j:num | j < M}, "+
-							"                λj:num. module_sum(complex_add, &0, K, λk:D. F(i, k) * G(j, k)) * v(j)) = "+
-							"            &0)",
-						By(
-							finiteColumns,
-							finiteK,
-							FactoredKernelRows.At(I, a.TermAs[Set[Nat]]("{j:num | j < M}"), K, F, G)),
-						Named("I₁"),
-					)
+					I1, selection := a.UnpackAs[Set[A]](
+						GroupPremises(finiteJ, finiteK, FactoredKernelRows.At(I, J, K, F, G)), "I₁")
 					selected := a.Conjuncts(
 						selection,
 						"the selected rows are rows of I",
@@ -2887,29 +2132,17 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 						"at most card(K) of them",
 						"their common kernel is the kernel of all the rows")
 					few := a.Have(
-						"few enough that their measurements take fewer than 2^M values",
-						"(2 * M * H + 1) ^ card(I₁) < 2 ^ M",
+						"few enough that their measurements take fewer than 2^card(J) values",
+						"(2 * card(J) * H + 1) ^ card(I₁) < 2 ^ card(J)",
 						By(selected[2], counting.At(a.TermAs[Nat]("card(I₁)"))),
 					)
-					v, signs := a.ObtainAs[Fun[Nat, Int]](
-						"so the selected rows kill a nonzero sign vector v",
-						"∃v:(num → int). "+
-							"    (∀j:num. j < M ⇒ -1 ≤ v(j) ∧ v(j) ≤ 1) ∧ "+
-							"    (∃j:num. j < M ∧ v(j) ≠ 0) ∧ "+
-							"    (∀i:A. i ∈ I₁ ⇒ Σ_{j<M} P(i, j) * v(j) = 0)",
-						Derive(func(b *Argument) {
-							selectedBounded := b.Have(
-								"their entries are bounded by H",
-								"∀i:A. ∀j:num. i ∈ I₁ ∧ j < M ⇒ |real_of_int(P(i, j))| ≤ &H",
-								BySets(Normalized, selected[0], bounded),
-							)
-							b.Show(
-								"two binary words collide on the selected rows",
-								By(selected[1], selectedBounded, few, SignedKernelVector.At(M, H, I1, P)),
-							)
-						}),
-						Named("v"),
+					selectedBounded := a.Have(
+						"their entries are bounded by H",
+						"∀i:A. ∀j:B. i ∈ I₁ ∧ j ∈ J ⇒ |real_of_int(P(i, j))| ≤ &H",
+						BySets(Normalized, selected[0], bounded),
 					)
+					v, signs := a.UnpackAs[Fun[B, Int]](
+						GroupPremises(selected[1], finiteJ, selectedBounded, few, SignedKernelVector.At(I1, J, H, P)), "v")
 					vector := a.Conjuncts(
 						signs,
 						"v has coordinates −1, 0 and 1",
@@ -2922,13 +2155,13 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							Hypotheses: []string{
 								"i ∈ I",
 							},
-							Conclusion: "&real_of_int(Σ_{j<M} P(i, j) * v(j)) = " +
+							Conclusion: "&real_of_int(Σ_{j∈J} P(i, j) * v(j)) = " +
 								"module_sum(complex_add, " +
 								"    &0, " +
-								"    {j:num | j < M}, " +
-								"    λj:num. " +
+								"    J, " +
+								"    λj:B. " +
 								"        module_sum(complex_add, &0, K, λk:D. F(i, k) * G(j, k)) * " +
-								"        (λj:num. complex_of_real(real_of_int(v(j))))(j))",
+								"        (λj:B. complex_of_real(real_of_int(v(j))))(j))",
 						},
 						Derive(func(b *Argument) {
 							i := b.FixAs[A]("i")
@@ -2937,36 +2170,36 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 								"each entry of the row factors through K",
 								"module_sum(complex_add, "+
 									"    &0, "+
-									"    {j:num | j < M}, "+
-									"    λj:num. complex_of_real(real_of_int(P(i, j))) * &real_of_int(v(j))) = "+
+									"    J, "+
+									"    λj:B. complex_of_real(real_of_int(P(i, j))) * &real_of_int(v(j))) = "+
 									"module_sum(complex_add, "+
 									"    &0, "+
-									"    {j:num | j < M}, "+
-									"    λj:num. module_sum(complex_add, &0, K, λk:D. F(i, k) * G(j, k)) * &real_of_int(v(j)))",
+									"    J, "+
+									"    λj:B. module_sum(complex_add, &0, K, λk:D. F(i, k) * G(j, k)) * &real_of_int(v(j)))",
 								BySets(
 									Normalized,
 									inI,
 									factored.At(i),
-									finite_sum.ModuleSumCongruence.Inst(TypeBinder.BindB[Complex](), TypeBinder.BindD[Nat]()).At(
+									finite_sum.ModuleSumCongruence.At(
 										b.TermAs[Op[Complex]]("complex_add"),
 										b.TermAs[Complex]("complex_of_real(&0)"),
-										b.TermAs[Set[Nat]]("{j:num | j < M}"),
-										b.TermAs[Fun[Nat, Complex]](
-											"λj:num. complex_of_real(real_of_int(P(i, j))) * complex_of_real(real_of_int(v(j)))"),
-										b.TermAs[Fun[Nat, Complex]](
-											"λj:num. "+
+										J,
+										b.TermAs[Fun[B, Complex]](
+											"λj:B. complex_of_real(real_of_int(P(i, j))) * complex_of_real(real_of_int(v(j)))"),
+										b.TermAs[Fun[B, Complex]](
+											"λj:B. "+
 												"    module_sum(complex_add, &0, K, λk:D. F(i, k) * G(j, k)) * "+
 												"    complex_of_real(real_of_int(v(j)))"))),
 							)
 							b.Show(
 								"the embedding of ℤ carries the integer action to the complex one",
 								By(
-									finiteColumns,
+									finiteJ,
 									termwise,
 									At(
-										ctx.AtTypeVars(integerBilinearEmbeddingLaw, TypeBinder.BindA[Nat]()),
-										b.TermAs[Set[Nat]]("{j:num | j < M}"),
-										b.TermAs[Fun[Nat, Int]]("λj:num. P(i, j)"),
+										ctx.AtTypeVars(integerBilinearEmbedding, TypeBinder.BindA[B]()),
+										J,
+										b.TermAs[Fun[B, Int]]("λj:B. P(i, j)"),
 										v)),
 							)
 						}),
@@ -2980,10 +2213,10 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							},
 							Conclusion: "module_sum(complex_add, " +
 								"    &0, " +
-								"    {j:num | j < M}, " +
-								"    λj:num. " +
+								"    J, " +
+								"    λj:B. " +
 								"        module_sum(complex_add, &0, K, λk:D. F(i, k) * G(j, k)) * " +
-								"        (λj:num. complex_of_real(real_of_int(v(j))))(j)) = " +
+								"        (λj:B. complex_of_real(real_of_int(v(j))))(j)) = " +
 								"&0",
 						},
 						Derive(func(b *Argument) {
@@ -3010,20 +2243,20 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							},
 							Conclusion: "module_sum(complex_add, " +
 								"    &0, " +
-								"    {j:num | j < M}, " +
-								"    λj:num. " +
+								"    J, " +
+								"    λj:B. " +
 								"        module_sum(complex_add, &0, K, λk:D. F(i, k) * G(j, k)) * " +
-								"        (λj:num. complex_of_real(real_of_int(v(j))))(j)) = " +
+								"        (λj:B. complex_of_real(real_of_int(v(j))))(j)) = " +
 								"&0",
 						},
 						By(
 							selectedKill,
-							selected[3].At(a.TermAs[Fun[Nat, Complex]]("λj:num. complex_of_real(real_of_int(v(j)))"))),
+							selected[3].At(a.TermAs[Fun[B, Complex]]("λj:B. complex_of_real(real_of_int(v(j)))"))),
 					)
 					a.Take(v)
 					inZ := a.Have(
 						"and in ℤ",
-						"∀i:A. i ∈ I ⇒ Σ_{j<M} P(i, j) * v(j) = 0",
+						"∀i:A. i ∈ I ⇒ Σ_{j∈J} P(i, j) * v(j) = 0",
 						By(
 							allKill,
 							embedded,
@@ -3036,77 +2269,56 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 						By(inZ, vector[0], vector[1]),
 					)
 				})
-			// A row R of integers rounding r times an integer row P, each entry within e, kills every sign vector
-			// that P kills once M · e < 1, and so does the complex row C it reads as.
-			roundedComplexRowLaw := ctx.Lemma(Statement{
+			// A row R of integers rounding r times an integer row P on a finite set J of columns, each entry within e,
+			// kills every sign vector that P kills once card(J) · e < 1, and so does the complex row C it reads as.
+			roundedComplexRow := ctx.Lemma(Statement{
 				Binders: "∀I:set(A). " +
-					"∀M:num. " +
-					"∀R P:(A → num → int). " +
-					"∀C:(A → num → complex). " +
-					"∀v:(num → int). " +
+					"∀J:set(B). " +
+					"∀R P:(A → B → int). " +
+					"∀C:(A → B → complex). " +
+					"∀v:(B → int). " +
 					"∀r e:real. " +
 					"∀i:A.",
 				Hypotheses: []string{
-					"∀j:num. j < M ⇒ -1 ≤ v(j) ∧ v(j) ≤ 1",
-					"∀l:A. l ∈ I ⇒ Σ_{j<M} P(l, j) * v(j) = 0",
-					"∀l:A. ∀j:num. l ∈ I ∧ j < M ⇒ |real_of_int(R(l, j)) - r * real_of_int(P(l, j))| ≤ e",
-					"∀l:A. ∀j:num. l ∈ I ∧ j < M ⇒ C(l, j) = &real_of_int(R(l, j))",
-					"&M * e < &1",
+					"finite(J)",
+					"∀j:B. j ∈ J ⇒ -1 ≤ v(j) ∧ v(j) ≤ 1",
+					"∀l:A. l ∈ I ⇒ Σ_{j∈J} P(l, j) * v(j) = 0",
+					"∀l:A. ∀j:B. l ∈ I ∧ j ∈ J ⇒ |real_of_int(R(l, j)) - r * real_of_int(P(l, j))| ≤ e",
+					"∀l:A. ∀j:B. l ∈ I ∧ j ∈ J ⇒ C(l, j) = &real_of_int(R(l, j))",
+					"&card(J) * e < &1",
 					"i ∈ I",
 				},
-				Conclusion: "module_sum(complex_add, " +
-					"    &0, " +
-					"    {j:num | j < M}, " +
-					"    λj:num. C(i, j) * &real_of_int(v(j))) = " +
-					"&0",
+				Conclusion: "module_sum(complex_add, &0, J, λj:B. C(i, j) * &real_of_int(v(j))) = &0",
 			},
 				func(
 					a *Argument,
 					I *Expr[Set[A]],
-					M *Expr[Nat],
-					R, P *Arrow2[A, Nat, Int],
-					C *Arrow2[A, Nat, Complex],
-					v *Arrow[Nat, Int],
+					J *Expr[Set[B]],
+					R, P *Arrow2[A, B, Int],
+					C *Arrow2[A, B, Complex],
+					v *Arrow[B, Int],
 					r, e *Expr[Real],
 					i *Expr[A],
-					signs, kernel, rounding, reads, smallError, iInI Fact,
+					finiteJ, signs, kernel, rounding, reads, smallError, iInI Fact,
 				) {
-					columns := a.Conjuncts(
-						a.Have(
-							"there are M columns",
-							"finite({j:num | j < M}) ∧ card({j:num | j < M}) = M",
-							By(
-								At(num_segment.HasSizeBelowStrict, M),
-								cardinality.HasSizeDef.Inst[Nat]().At(a.TermAs[Set[Nat]]("{j:num | j < M}"), M)),
-						),
-						"the columns are finitely many",
-						"M of them")
 					entries := a.Have(
 						"at each column the sign is −1, 0 or 1 and the rounding is within e",
-						Statement{
-							Binders: "∀j:num.",
-							Hypotheses: []string{
-								"j ∈ {j:num | j < M}",
-							},
-							Conclusion: "-1 ≤ v(j) ∧ v(j) ≤ 1 ∧ |real_of_int(R(i, j)) - r * real_of_int(P(i, j))| ≤ e",
-						},
+						"∀j:B. j ∈ J ⇒ -1 ≤ v(j) ∧ v(j) ≤ 1 ∧ |real_of_int(R(i, j)) - r * real_of_int(P(i, j))| ≤ e",
 						BySets(Normalized, iInI, signs, rounding.At(i)),
 					)
 					roundedKills := a.Have(
 						"so the rounded row kills v, as P's row does",
-						"Σ_{j<M} R(i, j) * v(j) = 0",
+						"Σ_{j∈J} R(i, j) * v(j) = 0",
 						By(
-							Normalized,
 							iInI,
-							columns[0],
-							columns[1],
+							finiteJ,
 							smallError,
 							entries,
 							kernel.At(i),
 							RoundedRowKernel.At(
-								a.TermAs[Set[Nat]]("{j:num | j < M}"),
-								a.TermAs[Fun[Nat, Int]]("λj:num. P(i, j)"),
-								a.TermAs[Fun[Nat, Int]]("λj:num. R(i, j)"),
+								J,
+								a.TermAs[Fun[B, Int]]("λj:B. P(i, j)"),
+								a.TermAs[Fun[B, Int]]("λj:B. R(i, j)"),
 								v,
 								r,
 								e)),
@@ -3115,16 +2327,16 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 						"read in ℂ",
 						"module_sum(complex_add, "+
 							"    &0, "+
-							"    {j:num | j < M}, "+
-							"    λj:num. (λk:A. λj:num. complex_of_real(real_of_int(R(k, j))))(i, j) * &real_of_int(v(j))) = "+
+							"    J, "+
+							"    λj:B. complex_of_real(real_of_int(R(i, j))) * &real_of_int(v(j))) = "+
 							"&0",
 						By(
 							roundedKills,
-							columns[0],
+							finiteJ,
 							At(
-								ctx.AtTypeVars(integerBilinearEmbeddingLaw, TypeBinder.BindA[Nat]()),
-								a.TermAs[Set[Nat]]("{j:num | j < M}"),
-								a.TermAs[Fun[Nat, Int]]("λj:num. R(i, j)"),
+								ctx.AtTypeVars(integerBilinearEmbedding, TypeBinder.BindA[B]()),
+								J,
+								a.TermAs[Fun[B, Int]]("λj:B. R(i, j)"),
 								v),
 							At(real_int.OfNumBridge, a.TermAs[Nat]("0"))),
 					)
@@ -3135,15 +2347,16 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							iInI,
 							reads.At(i),
 							inC,
-							finite_sum.ModuleSumCongruence.Inst(TypeBinder.BindB[Complex](), TypeBinder.BindD[Nat]()).At(
+							finite_sum.ModuleSumCongruence.At(
 								a.TermAs[Op[Complex]]("complex_add"),
 								a.TermAs[Complex]("complex_of_real(&0)"),
-								a.TermAs[Set[Nat]]("{j:num | j < M}"),
-								a.TermAs[Fun[Nat, Complex]]("λj:num. complex_of_real(real_of_int(R(i, j))) * &real_of_int(v(j))"),
-								a.TermAs[Fun[Nat, Complex]]("λj:num. C(i, j) * complex_of_real(real_of_int(v(j)))"))),
+								J,
+								a.TermAs[Fun[B, Complex]]("λj:B. complex_of_real(real_of_int(R(i, j))) * &real_of_int(v(j))"),
+								a.TermAs[Fun[B, Complex]]("λj:B. C(i, j) * complex_of_real(real_of_int(v(j)))"))),
 					)
 				})
-			distributeCutScaleLaw := ctx.Lemma(Statement{
+			// A scale d distributes over a finite sum of products f(k) · g(k), each term written d · g(k) · f(k).
+			distributeCutScale := ctx.Lemma(Statement{
 				Binders: "∀K:set(A). ∀f g:(A → complex). ∀d:complex.",
 				Hypotheses: []string{
 					"finite(K)",
@@ -3158,8 +2371,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							"module_sum(complex_add, &0, K, λk:A. d * g(k) * f(k))",
 						BySets(
 							Normalized,
-							At(
-								finite_sum.ModuleSumCongruence.Inst(TypeBinder.BindB[Complex](), TypeBinder.BindD[A]()),
+							finite_sum.ModuleSumCongruence.At(
 								a.TermAs[Op[Complex]]("complex_add"),
 								a.TermAs[Complex]("complex_of_real(&0)"),
 								K,
@@ -3182,55 +2394,72 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 			// A sign vector v killed by the integer approximation P vanishes: rounding D · (X − 2^(c n) H) to the
 			// integers R puts R within D / 2^(c n) of (D / d) P, so the rounded rows kill v, and F = R + 2^(c n) D H
 			// with its scaled inverse C forces v to vanish by parity.
-			roundingParityContradictionLaw := ctx.Lemma(Statement{
-				Binders: "∀M q t o c n D:num. " +
+			roundingParityContradiction := ctx.Lemma(Statement{
+				Binders: "∀I:set(A). " +
+					"∀J:set(B). " +
+					"∀q c n D:num. " +
 					"∀d:real. " +
-					"∀F C X Y:(num → num → complex). " +
-					"∀P H:(num → num → int). " +
-					"∀v:(num → int). " +
-					"∀j:num.",
+					"∀F X Y:(A → B → complex). " +
+					"∀C:(B → A → complex). " +
+					"∀P H:(A → B → int). " +
+					"∀v:(B → int). " +
+					"∀j:B.",
 				Hypotheses: []string{
+					"finite(I)",
+					"finite(J)",
 					"&0 < d",
-					"q = 2 ^ t * o",
-					"¬(2 ∣ o)",
-					"t < c",
+					"0 < q",
+					"nat_multiplicity(2, q) < c",
 					"0 < n",
-					"&M * (&D / &2 ^ (c * n)) < &1",
-					"∀i l:num. " +
-						"    i < M ∧ l < M ⇒ " +
+					"&card(J) * (&D / &2 ^ (c * n)) < &1",
+					"∀i:A. ∀l:B. " +
+						"    i ∈ I ∧ l ∈ J ⇒ " +
 						"    F(i, l) ∈ integer_image(complex_ring) ∧ " +
 						"    C(l, i) ∈ integer_image(complex_ring) ∧ " +
 						"    F(i, l) = &D * X(i, l) ∧ " +
 						"    &d * Y(i, l) = &real_of_int(P(i, l)) ∧ " +
 						"    |X(i, l) - Y(i, l) - complex_of_real(&(2 ^ (c * n))) * &real_of_int(H(i, l))| ≤ " +
 						"    &1 / &2 ^ (c * n)",
-					"∀k l:num. " +
-						"    k < M ∧ l < M ⇒ " +
-						"    module_sum(complex_add, &0, {i:num | i < M}, λi:num. C(k, i) * F(i, l)) = " +
+					"∀k l:B. " +
+						"    k ∈ J ∧ l ∈ J ⇒ " +
+						"    module_sum(complex_add, &0, I, λi:A. C(k, i) * F(i, l)) = " +
 						"    COND(l = k, complex_of_real(&(q ^ n)), &0)",
-					"∀l:num. l < M ⇒ -1 ≤ v(l) ∧ v(l) ≤ 1",
-					"∀i:num. i < M ⇒ Σ_{l<M} P(i, l) * v(l) = 0",
-					"j < M",
+					"∀l:B. l ∈ J ⇒ -1 ≤ v(l) ∧ v(l) ≤ 1",
+					"∀i:A. i ∈ I ⇒ Σ_{l∈J} P(i, l) * v(l) = 0",
+					"j ∈ J",
 				},
 				Conclusion: "v(j) = 0",
 			},
 				func(
 					a *Argument,
-					M, q, t, o, c, n, D *Expr[Nat],
+					I *Expr[Set[A]],
+					J *Expr[Set[B]],
+					q, c, n, D *Expr[Nat],
 					d *Expr[Real],
-					F, C, X, Y *Arrow2[Nat, Nat, Complex],
-					P, H *Arrow2[Nat, Nat, Int],
-					v *Arrow[Nat, Int],
-					j *Expr[Nat],
-					dPositive, qSplit, oddO, tBelowC, nPositive, smallError, entries, inverse, signs, kernel, jBelowM Fact,
+					F, X, Y *Arrow2[A, B, Complex],
+					C *Arrow2[B, A, Complex],
+					P, H *Arrow2[A, B, Int],
+					v *Arrow[B, Int],
+					j *Expr[B],
+					finiteI,
+					finiteJ,
+					dPositive,
+					qPositive,
+					belowC,
+					nPositive,
+					smallError,
+					entries,
+					inverse,
+					signs,
+					kernel,
+					jInJ Fact,
 				) {
-					seg, segDef := a.LetAs[Set[Nat]]("Seg", "{i:num | i < M}")
 					scale, scaleDef := a.LetAs[Complex](
 						"scale", "complex_of_real(&(2 ^ (c * n))) * complex_of_real(&D)")
-					digits, digitsDef := a.LetAs[Fun2[Nat, Nat, Complex]](
-						"Hc", "λi:num. λl:num. complex_of_real(real_of_int(H(i, l)))")
-					rounded, roundedDef := a.LetAs[Fun2[Nat, Nat, Complex]](
-						"G", "λi:num. λl:num. F(i, l) - scale * Hc(i, l)")
+					digits, digitsDef := a.LetAs[Fun2[A, B, Complex]](
+						"Hc", "λi:A. λl:B. complex_of_real(real_of_int(H(i, l)))")
+					rounded, roundedDef := a.LetAs[Fun2[A, B, Complex]](
+						"G", "λi:A. λl:B. F(i, l) - scale * Hc(i, l)")
 					integers := a.Have(
 						"the integers of ℂ form a commutative ring",
 						"comm_ring_on(restrict_ring(complex_ring, integer_image(complex_ring)))",
@@ -3241,7 +2470,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 					integral := a.Have(
 						"every integer lies in the integer image",
 						"∀i:int. complex_of_real(real_of_int(i)) ∈ integer_image(complex_ring)",
-						By(ComplexIntegerImage),
+						By(modular_base.ComplexIntegerImage),
 					)
 					scaleIntegral := a.Have(
 						"the scale 2^(c n) D is an integer",
@@ -3262,16 +2491,16 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 					)
 					digitsIntegral := a.Have(
 						"the digits are integers",
-						"∀i l:num. Hc(i, l) ∈ integer_image(complex_ring)",
+						"∀i:A. ∀l:B. Hc(i, l) ∈ integer_image(complex_ring)",
 						By(digitsDef, integral),
 					)
 					roundedIntegral := a.Have(
 						"the rounded entries of the minor are integers",
-						"∀i l:num. i ∈ Seg ∧ l ∈ Seg ⇒ G(i, l) ∈ integer_image(complex_ring)",
+						"∀i:A. ∀l:B. i ∈ I ∧ l ∈ J ⇒ G(i, l) ∈ integer_image(complex_ring)",
 						Derive(func(b *Argument) {
-							i := b.FixAs[Nat]("i")
-							l := b.FixAs[Nat]("l")
-							inSeg := b.Assume()
+							i := b.FixAs[A]("i")
+							l := b.FixAs[B]("l")
+							inside := b.Assume()
 							correction := b.Have(
 								"the correction scale · Hc(i, l) is an integer",
 								"scale * Hc(i, l) ∈ integer_image(complex_ring)",
@@ -3289,16 +2518,11 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 										b.Term("complex_ring"),
 										b.TermAs[Set[Complex]]("integer_image(complex_ring)"))),
 							)
-							below := b.Have(
-								"i and l lie below M",
-								"i < M ∧ l < M",
-								BySets(Normalized, segDef, inSeg),
-							)
 							b.Show(
 								"G(i, l) is the integer F(i, l) less an integer",
 								By(
 									Normalized,
-									below,
+									inside,
 									roundedDef,
 									integers,
 									entries.At(i, l),
@@ -3317,17 +2541,20 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 					)
 					representative := a.Have(
 						"each rounded entry of the minor has an integer representative",
-						"∀i l:num. ∃b:int. i ∈ Seg ∧ l ∈ Seg ⇒ G(i, l) = complex_of_real(real_of_int(b))",
+						"∀i:A. ∀l:B. ∃b:int. i ∈ I ∧ l ∈ J ⇒ G(i, l) = complex_of_real(real_of_int(b))",
 						Derive(func(b *Argument) {
-							i := b.FixAs[Nat]("i")
-							l := b.FixAs[Nat]("l")
-							b.Cases(b.TermAs[Bool]("i ∈ Seg ∧ l ∈ Seg"))
+							i := b.FixAs[A]("i")
+							l := b.FixAs[B]("l")
+							b.Cases(b.TermAs[Bool]("i ∈ I ∧ l ∈ J"))
 							b.When(
 								"inside the minor the rounded entry is an integer",
 								func(e *Argument, inside Fact) {
 									e.Show(
 										"it is the image of an integer",
-										By(inside, roundedIntegral.At(i, l), ComplexIntegerImage.At(e.TermAs[Complex]("G(i, l)"))),
+										By(
+											inside,
+											roundedIntegral.At(i, l),
+											modular_base.ComplexIntegerImage.At(e.TermAs[Complex]("G(i, l)"))),
 									)
 								})
 							b.Otherwise(
@@ -3342,40 +2569,34 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 					)
 					rowRepresentatives := a.Have(
 						"so each row of the minor has a row of integer representatives",
-						"∀i:num. ∃f:(num → int). ∀l:num. i ∈ Seg ∧ l ∈ Seg ⇒ G(i, l) = complex_of_real(real_of_int(f(l)))",
-						a.ForEach(func(i *Expr[Nat]) Action { return By(representative.At(i)) }),
+						"∀i:A. ∃f:(B → int). ∀l:B. i ∈ I ∧ l ∈ J ⇒ G(i, l) = complex_of_real(real_of_int(f(l)))",
+						a.ForEach(func(i *Expr[A]) Action { return By(representative.At(i)) }),
 					)
-					R, representatives := a.ObtainAs[Fun2[Nat, Nat, Int]](
+					R, representatives := a.ObtainAs[Fun2[A, B, Int]](
 						"and the minor a matrix R of integer representatives",
-						"∃R:(num → num → int). ∀i l:num. "+
-							"    i ∈ Seg ∧ l ∈ Seg ⇒ G(i, l) = complex_of_real(real_of_int(R(i, l)))",
+						"∃R:(A → B → int). ∀i:A. ∀l:B. i ∈ I ∧ l ∈ J ⇒ G(i, l) = complex_of_real(real_of_int(R(i, l)))",
 						By(rowRepresentatives),
 						Named("R"),
 					)
 					roundingError := a.Have(
 						"R rounds (D / d) P to within D / 2^(c n)",
 						Statement{
-							Binders: "∀i l:num.",
+							Binders: "∀i:A. ∀l:B.",
 							Hypotheses: []string{
-								"i < M",
-								"l < M",
+								"i ∈ I",
+								"l ∈ J",
 							},
 							Conclusion: "|real_of_int(R(i, l)) - &D / d * real_of_int(P(i, l))| ≤ &D / &2 ^ (c * n)",
 						},
 						Derive(func(b *Argument) {
-							i := b.FixAs[Nat]("i")
-							l := b.FixAs[Nat]("l")
-							below := b.Assume()
-							inSeg := b.Have(
-								"so i and l index the minor",
-								"i ∈ Seg ∧ l ∈ Seg",
-								BySets(Normalized, segDef, below),
-							)
+							i := b.FixAs[A]("i")
+							l := b.FixAs[B]("l")
+							inside := b.Assume()
 							roundedEntry := b.Have(
 								"R(i, l) is D X(i, l) less its high digit",
 								"complex_of_real(real_of_int(R(i, l))) = "+
 									"complex_of_real(&D) * X(i, l) - complex_of_real(&(2 ^ (c * n))) * &D * &real_of_int(H(i, l))",
-								By(inSeg, below, representatives.At(i, l), entries.At(i, l), digitsDef, roundedDef, scaleDef),
+								By(inside, representatives.At(i, l), entries.At(i, l), digitsDef, roundedDef, scaleDef),
 							)
 							nonnegative := b.Have(
 								"D is nonnegative",
@@ -3385,14 +2606,14 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							b.Show(
 								"the scaled entry error bounds the rounding",
 								By(
-									below,
+									inside,
 									dPositive,
 									nonnegative,
 									entries.At(i, l),
 									digitsDef,
 									roundedEntry,
 									At(
-										scaledEntryErrorLaw,
+										scaledEntryError,
 										b.TermAs[Complex]("X(i, l)"),
 										b.TermAs[Complex]("Y(i, l)"),
 										d,
@@ -3405,51 +2626,30 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							)
 						}),
 					)
-					roundedReads := a.Have(
-						"on the rows of the minor G reads R",
-						"∀i l:num. i ∈ Seg ∧ l < M ⇒ G(i, l) = complex_of_real(real_of_int(R(i, l)))",
-						BySets(Normalized, representatives, segDef),
-					)
-					rowsKernel := a.Have(
-						"the rows of the minor of P kill v",
-						"∀i:num. i ∈ Seg ⇒ Σ_{l<M} P(i, l) * v(l) = 0",
-						BySets(Normalized, segDef, kernel),
-					)
-					rowsRounding := a.Have(
-						"and R rounds them",
-						Statement{
-							Binders: "∀i l:num.",
-							Hypotheses: []string{
-								"i ∈ Seg",
-								"l < M",
-							},
-							Conclusion: "|real_of_int(R(i, l)) - &D / d * real_of_int(P(i, l))| ≤ &D / &2 ^ (c * n)",
-						},
-						BySets(Normalized, segDef, roundingError),
-					)
 					roundedKills := a.Have(
 						"so the rounded rows kill v, the total error being below one",
 						Statement{
-							Binders: "∀i:num.",
+							Binders: "∀i:A.",
 							Hypotheses: []string{
-								"i ∈ Seg",
+								"i ∈ I",
 							},
 							Conclusion: "module_sum(complex_add, " +
 								"    &0, " +
-								"    {l:num | l < M}, " +
-								"    λl:num. G(i, l) * complex_of_real(real_of_int(v(l)))) = " +
+								"    J, " +
+								"    λl:B. G(i, l) * complex_of_real(real_of_int(v(l)))) = " +
 								"&0",
 						},
 						By(
+							finiteJ,
 							smallError,
 							signs,
-							rowsKernel,
-							rowsRounding,
-							roundedReads,
+							kernel,
+							roundingError,
+							representatives,
 							At(
-								ctx.AtTypeVars(roundedComplexRowLaw, TypeBinder.BindA[Nat]()),
-								seg,
-								M,
+								roundedComplexRow,
+								I,
+								J,
 								R,
 								P,
 								rounded,
@@ -3457,28 +2657,13 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 								a.TermAs[Real]("&D / d"),
 								a.TermAs[Real]("&D / &2 ^ (c * n)"))),
 					)
-					roundedKernel := a.Have(
-						"the rounded minor kills v",
-						Statement{
-							Binders: "∀i:num.",
-							Hypotheses: []string{
-								"i ∈ Seg",
-							},
-							Conclusion: "module_sum(complex_add, " +
-								"    &0, " +
-								"    Seg, " +
-								"    λl:num. G(i, l) * complex_of_real(real_of_int(v(l)))) = " +
-								"&0",
-						},
-						By(Normalized, segDef, roundedKills),
-					)
 					decomposition := a.Have(
 						"F is the rounded minor plus 2^(c n) D times the integral digits",
 						Statement{
-							Binders: "∀i l:num.",
+							Binders: "∀i:A. ∀l:B.",
 							Hypotheses: []string{
-								"i ∈ Seg",
-								"l ∈ Seg",
+								"i ∈ I",
+								"l ∈ J",
 							},
 							Conclusion: "F(i, l) = G(i, l) + complex_of_real(&(2 ^ (c * n))) * &D * Hc(i, l) ∧ " +
 								"Hc(i, l) ∈ integer_image(complex_ring) ∧ " +
@@ -3486,7 +2671,6 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 						},
 						BySets(
 							Normalized,
-							segDef,
 							roundedDef,
 							scaleDef,
 							entries,
@@ -3494,41 +2678,20 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							comm_ring.SubAddCancelOn.Read(complex_field.CommRingOn),
 							complex_field.ComplexRingDef),
 					)
-					finiteSeg := a.Have(
-						"the minor has finitely many indices",
-						"finite(Seg)",
-						By(segDef, At(num_segment.HasSizeBelowStrict, M), cardinality.HasSizeDef),
-					)
 					a.Show(
 						"parity forces the sign v(j) to vanish",
-						BySets(
-							Normalized,
-							segDef,
-							finiteSeg,
-							qSplit,
-							oddO,
-							tBelowC,
+						By(
+							finiteI,
+							finiteJ,
+							qPositive,
+							belowC,
 							nPositive,
 							decomposition,
 							signs,
-							roundedKernel,
+							roundedKills,
 							inverse,
-							jBelowM,
-							At(
-								ctx.AtTypeVars(matrixParityLaw, TypeBinder.BindA[Nat]()),
-								seg,
-								F,
-								rounded,
-								digits,
-								C,
-								v,
-								q,
-								t,
-								o,
-								c,
-								n,
-								D,
-								j)),
+							jInJ,
+							At(matrixParity, I, J, F, rounded, digits, C, v, q, c, n, D, j)),
 					)
 				})
 			// A flattening whose rows expand through a ≤ r rows splits X across the cut into r separated terms: pad
@@ -3548,7 +2711,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 						"    X.coeff(λs:B. COND(s ∈ U, u(s), v(s))) = " +
 						"    module_sum(complex_add, &0, {i:num | i < a}, λi:num. α(i, u) * β(i, v))",
 				},
-				Conclusion: "modular_cut(S, U, X, r)",
+				Conclusion: "site_cut_factorization(complex_ring, S, U, {i:num | i < r}, X)",
 			},
 				func(
 					arg *Argument,
@@ -3563,124 +2726,79 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 					labels := arg.TermAs[Fun2[B, Fun[Nat, Nat], Bool]]("X.labels")
 					arg.Show(
 						"pad the coefficients α with zero from a on",
-						Simp(Fwd(ModularCutDef)),
+						Simp(Fwd(site_tensor.SiteCutFactorizationDef)),
 						Witness(arg.TermAs[Fun2[Nat, Fun2[B, Nat, Nat], Complex]](
 							"λi:num. λu:(B → num → num). COND(i < a, α(i, u), &0)")),
 						Witness(β),
-						Derive(func(b *Argument) {
-							x := b.FixAs[Fun2[B, Nat, Nat]]("x")
-							admissible := b.Simplified(b.Assume(), Fwd(tensor_local_price.ModularIndicesDef))
-							leftHalf := b.Have(
-								"the restriction of x to U is a left cut word",
-								"normalize_on(U, λk:num. 0, x) ∈ indexed_functions(U, λs:B. λk:num. 0, X.labels)",
-								By(
-									admissible,
-									UInS,
-									At(
-										CutRestriction.Inst(TypeBinder.BindA[Fun[Nat, Nat]](), TypeBinder.BindB[B]()),
-										S,
-										U,
-										zero,
-										labels,
-										x)),
-							)
-							rightSides := b.Have(
-								"the sites off U are sites",
-								"S ∖ U ⊆ S",
-								BySets(),
-							)
-							rightHalf := b.Have(
-								"and its restriction to S ∖ U a right cut word",
-								"normalize_on(S ∖ U, λk:num. 0, x) ∈ indexed_functions(S ∖ U, λs:B. λk:num. 0, X.labels)",
-								By(
-									admissible,
-									rightSides,
-									At(
-										CutRestriction.Inst(TypeBinder.BindA[Fun[Nat, Nat]](), TypeBinder.BindB[B]()),
-										S,
-										b.TermAs[Set[B]]("S ∖ U"),
-										zero,
-										labels,
-										x)),
-							)
-							joined := b.Have(
-								"the two restrictions join to x",
-								"(λs:B. COND(s ∈ U, normalize_on(U, λk:num. 0, x, s), normalize_on(S ∖ U, λk:num. 0, x, s))) = x",
-								By(
-									UInS,
-									admissible,
-									At(
-										CutRecombine.Inst(TypeBinder.BindA[Fun[Nat, Nat]](), TypeBinder.BindB[B]()),
-										S,
-										U,
-										zero,
-										labels,
-										x)),
-							)
-							coefficient := b.Have(
-								"so the coefficient at x expands through the a rows",
-								"X.coeff(x) = "+
-									"module_sum(complex_add, "+
-									"    &0, "+
-									"    {i:num | i < a}, "+
-									"    λi:num. α(i, normalize_on(U, λk:num. 0, x)) * β(i, normalize_on(S ∖ U, λk:num. 0, x)))",
-								By(
-									leftHalf,
-									rightHalf,
-									joined,
-									expansion.At(
-										b.TermAs[Fun2[B, Nat, Nat]]("normalize_on(U, λk:num. 0, x)"),
-										b.TermAs[Fun2[B, Nat, Nat]]("normalize_on(S ∖ U, λk:num. 0, x)"))),
-							)
-							rightPadded := b.Have(
-								"x padded with zero on U is its restriction to S ∖ U",
-								"(λi:B. COND(i ∈ U, λk:num. 0, x(i))) = normalize_on(S ∖ U, λk:num. 0, x)",
-								By(
-									admissible,
-									At(
-										CutComplement.Inst(TypeBinder.BindA[Fun[Nat, Nat]](), TypeBinder.BindB[B]()),
-										S,
-										U,
-										zero,
-										labels,
-										x)),
-							)
-							leftPadded := b.Have(
-								"and x padded with zero off U its restriction to U",
-								"(λi:B. COND(i ∈ U, x(i), λk:num. 0)) = normalize_on(U, λk:num. 0, x)",
-								By(
-									At(
-										functions.NormalizeOnDef.Inst(TypeBinder.BindA[B](), TypeBinder.BindB[Fun[Nat, Nat]]()),
-										U,
-										zero,
-										x)),
-							)
-							b.Show(
-								"the padded summands from a on drop out",
-								Simp(Fwd(leftPadded), Fwd(rightPadded)),
-								By(
-									coefficient,
-									small,
-									At(
-										removePaddedSummandsLaw,
-										a,
-										r,
-										b.TermAs[Fun[Nat, Complex]]("λi:num. α(i, normalize_on(U, λk:num. 0, x))"),
-										b.TermAs[Fun[Nat, Complex]]("λi:num. β(i, normalize_on(S ∖ U, λk:num. 0, x))"))),
-							)
-						}),
+						SplitConj(
+							Case(
+								"the padded and the given factors are complex numbers",
+								By(set_basic.InUniv)),
+							Case(
+								"at a word x of X the a rows give the coefficient, and the padded rows add nothing",
+								Derive(func(b *Argument) {
+									x := b.FixAs[Fun2[B, Nat, Nat]]("x")
+									admissible := b.Assume()
+									leftHalf := b.Have(
+										"the restriction of x to U is a left cut word",
+										"normalize_on(U, λk:num. 0, x) ∈ indexed_functions(U, λs:B. λk:num. 0, X.labels)",
+										By(admissible, UInS, CutRestriction.At(S, U, zero, labels, x)),
+									)
+									rightSides := b.Have(
+										"the sites off U are sites",
+										"S ∖ U ⊆ S",
+										BySets(),
+									)
+									rightHalf := b.Have(
+										"and its restriction to S ∖ U a right cut word",
+										"normalize_on(S ∖ U, λk:num. 0, x) ∈ indexed_functions(S ∖ U, λs:B. λk:num. 0, X.labels)",
+										By(admissible, rightSides, CutRestriction.At(S, b.TermAs[Set[B]]("S ∖ U"), zero, labels, x)),
+									)
+									joined := b.Have(
+										"the two restrictions join to x",
+										"(λs:B. COND(s ∈ U, normalize_on(U, λk:num. 0, x, s), normalize_on(S ∖ U, λk:num. 0, x, s))) = x",
+										By(UInS, admissible, CutRecombine.At(S, U, zero, labels, x)),
+									)
+									coefficient := b.Have(
+										"so the coefficient at x expands through the a rows",
+										"X.coeff(x) = "+
+											"module_sum(complex_add, "+
+											"    &0, "+
+											"    {i:num | i < a}, "+
+											"    λi:num. α(i, normalize_on(U, λk:num. 0, x)) * β(i, normalize_on(S ∖ U, λk:num. 0, x)))",
+										By(
+											leftHalf,
+											rightHalf,
+											joined,
+											expansion.At(
+												b.TermAs[Fun2[B, Nat, Nat]]("normalize_on(U, λk:num. 0, x)"),
+												b.TermAs[Fun2[B, Nat, Nat]]("normalize_on(S ∖ U, λk:num. 0, x)"))),
+									)
+									b.Show(
+										"the padded summands from a on drop out",
+										By(
+											coefficient,
+											small,
+											At(
+												removePaddedSummands,
+												a,
+												r,
+												b.TermAs[Fun[Nat, Complex]]("λi:num. α(i, normalize_on(U, λk:num. 0, x))"),
+												b.TermAs[Fun[Nat, Complex]]("λi:num. β(i, normalize_on(S ∖ U, λk:num. 0, x))"))),
+									)
+								}))),
 					)
 				})
 			// The minor: were X not split across the cut U into r terms, the rank a of its flattening would exceed r.
 			// A basis E of actual rows and a basis K of actual columns give an a × a minor, its entries the
 			// coefficients of X at the words joining the row labels left and the column labels right; d clears it
 			// to the integer matrix B₀, and B₁ is its integral inverse up to the scalar q.
-			minorStage := ctx.Lemma(Statement{
+			minor := ctx.Lemma(Statement{
 				Binders: "∀S:set(B). ∀X:site_tensor(complex, B). ∀U:set(B). ∀r:num.",
 				Hypotheses: []string{
 					"site_tensor_on(field_ring(modular_base), S, X)",
 					"U ⊆ S",
-					"¬modular_cut(S, U, X, r)",
+					"¬site_cut_factorization(complex_ring, S, U, {i:num | i < r}, X)",
 				},
 				Conclusion: "∃E:set((B → num → num) → complex). " +
 					"∃K:set(((B → num → num) → complex) → complex). " +
@@ -3688,14 +2806,12 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 					"∃right:((((B → num → num) → complex) → complex) → B → num → num). " +
 					"    finite(E) ∧ " +
 					"    finite(K) ∧ " +
-					"    card(K) = card(E) ∧ " +
 					"    r < card(E) ∧ " +
 					"    (∀u:((B → num → num) → complex). ∀v:(((B → num → num) → complex) → complex). " +
 					"        u ∈ E ∧ v ∈ K ⇒ (λs:B. COND(s ∈ U, left(u, s), right(v, s))) ∈ modular_indices(S, X)) ∧ " +
 					"    (∃d q:num. " +
 					"    ∃B₀:(((B → num → num) → complex) → (((B → num → num) → complex) → complex) → int). " +
 					"    ∃B₁:((((B → num → num) → complex) → complex) → ((B → num → num) → complex) → int). " +
-					"        0 < d ∧ " +
 					"        0 < q ∧ " +
 					"        (∀u:((B → num → num) → complex). ∀v:(((B → num → num) → complex) → complex). " +
 					"            u ∈ E ∧ v ∈ K ⇒ " +
@@ -3718,27 +2834,16 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 					r *Expr[Nat],
 					onX, UInS, noCut Fact,
 				) {
-					modularRing := arg.Term("field_ring(modular_base)")
+					modularRing := arg.TermAs[RingOps[Complex]]("field_ring(modular_base)")
 					baseField := arg.Have(
 						"the modular base is a field",
 						"field_on(modular_base)",
-						By(ModularBaseField),
+						By(modular_base.ModularBaseField),
 					)
 					scalarRing := arg.Have(
 						"so its ring is a commutative ring",
 						"comm_ring_on(field_ring(modular_base))",
 						By(baseField, field.RingOn),
-					)
-					finiteSites := arg.Have(
-						"the sites are finitely many",
-						"finite(S)",
-						By(
-							onX,
-							At(
-								site_tensor.SiteTensorOnDef.Inst(TypeBinder.BindA[Complex](), TypeBinder.BindB[B]()),
-								modularRing,
-								S,
-								X)),
 					)
 					finiteLabels := arg.Have(
 						"the labels of X are finitely many at every site",
@@ -3752,9 +2857,14 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 								X)),
 					)
 					finiteSides := arg.Have(
-						"both sides of the cut have finitely many sites",
+						"the sites are finitely many, and so are those on either side of the cut",
 						"finite(U) ∧ finite(S ∖ U)",
-						By(finiteSites, UInS, finite_set.FiniteSubset, finite_set.FiniteDiff),
+						By(
+							onX,
+							site_tensor.OnFinite.At(modularRing, S, X),
+							UInS,
+							finite_set.FiniteSubset,
+							finite_set.FiniteDiff),
 					)
 					rightWords, JDef := arg.LetAs[Set[Fun2[B, Nat, Nat]]](
 						"J", "indexed_functions(S ∖ U, λs:B. λk:num. 0, X.labels)")
@@ -3768,9 +2878,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							JDef,
 							finiteSides,
 							finiteLabels,
-							At(
-								indexed_functions.IndexedFunctionsFinite.Inst(
-									TypeBinder.BindA[Fun[Nat, Nat]](), TypeBinder.BindI[B]()),
+							indexed_functions.IndexedFunctionsFinite.At(
 								arg.TermAs[Set[B]]("S ∖ U"),
 								arg.TermAs[Fun2[B, Nat, Nat]]("λs:B. λk:num. 0"),
 								arg.TermAs[Fun2[B, Fun[Nat, Nat], Bool]]("X.labels"))),
@@ -3834,9 +2942,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 									finiteJ,
 									entries,
 									offJ,
-									At(
-										free_module.FiniteFreeModuleMember.Inst(
-											TypeBinder.BindA[Complex](), TypeBinder.BindD[Fun2[B, Nat, Nat]]()),
+									free_module.FiniteFreeModuleMember.At(
 										modularRing,
 										rightWords,
 										b.TermAs[Fun[Fun2[B, Nat, Nat], Complex]]("P(u)"))),
@@ -3864,9 +2970,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							baseField,
 							finiteJ,
 							rowsInModule,
-							At(
-								module_dimension.IndependentSpanningSubset.Inst(
-									TypeBinder.BindA[Complex](), TypeBinder.BindB[Fun2[B, Nat, Nat]]()),
+							module_dimension.IndependentSpanningSubset.At(
 								arg.TermAs[FieldOps[Complex]]("modular_base"),
 								rightWords,
 								rows)),
@@ -3893,9 +2997,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							rowBasisParts[1],
 							rowBasisParts[3],
 							CDef,
-							At(
-								module_dimension.ColumnsSpan.Inst(
-									TypeBinder.BindA[Complex](), TypeBinder.BindB[Fun2[B, Nat, Nat]]()),
+							module_dimension.ColumnsSpan.At(
 								arg.TermAs[FieldOps[Complex]]("modular_base"),
 								rightWords,
 								rowBasisSet)),
@@ -3903,15 +3005,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 					columnModule := arg.Have(
 						"W is a module",
 						"module_on(field_ring(modular_base), W)",
-						By(
-							Normalized,
-							scalarRing,
-							WDef,
-							At(
-								free_module.FreeModuleOn.Inst(
-									TypeBinder.BindA[Complex](), TypeBinder.BindD[Fun[Fun2[B, Nat, Nat], Complex]]()),
-								modularRing,
-								rowBasisSet)),
+						By(Normalized, scalarRing, WDef, free_module.FreeModuleOn.At(modularRing, rowBasisSet)),
 					)
 					scalarField := arg.Have(
 						"the scalars form a field on their carrier",
@@ -3928,9 +3022,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							columnModule,
 							scalarField,
 							columnsSpan,
-							At(
-								linear_independence.BasisWithinSpanning.Inst(
-									TypeBinder.BindA[Complex](), TypeBinder.BindB[Fun[Fun[Fun2[B, Nat, Nat], Complex], Complex]]()),
+							linear_independence.BasisWithinSpanning.At(
 								modularRing,
 								coordinateSpace,
 								arg.TermAs[Fun[Complex, Complex]]("modular_base.inv"),
@@ -3950,9 +3042,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							rowBasisParts[1],
 							WDef,
 							scalarField,
-							At(
-								module_dimension.FreeModuleFiniteDim.Inst(
-									TypeBinder.BindA[Complex](), TypeBinder.BindD[Fun[Fun2[B, Nat, Nat], Complex]]()),
+							module_dimension.FreeModuleFiniteDim.At(
 								modularRing,
 								arg.TermAs[Fun[Complex, Complex]]("modular_base.inv"),
 								rowBasisSet)),
@@ -3966,9 +3056,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							scalarField,
 							columnBasisParts[1],
 							rowDimension,
-							At(
-								module_dimension.FiniteDimensionalBasis.Inst(
-									TypeBinder.BindA[Complex](), TypeBinder.BindB[Fun[Fun[Fun2[B, Nat, Nat], Complex], Complex]]()),
+							module_dimension.FiniteDimensionalBasis.At(
 								modularRing,
 								coordinateSpace,
 								arg.TermAs[Fun[Complex, Complex]]("modular_base.inv"),
@@ -4051,9 +3139,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 									inE,
 									WDef,
 									columnBasisParts[1],
-									At(
-										module_dimension.DeltaBasisExpansionEntry.Inst(
-											TypeBinder.BindA[Complex](), TypeBinder.BindB[Fun[Fun2[B, Nat, Nat], Complex]]()),
+									module_dimension.DeltaBasisExpansionEntry.At(
 										b.TermAs[FieldOps[Complex]]("modular_base"),
 										rowBasisSet,
 										columnBasisSet,
@@ -4109,14 +3195,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 					rowModule := arg.Have(
 						"V is a module",
 						"module_on(field_ring(modular_base), V)",
-						By(
-							Normalized,
-							scalarRing,
-							VDef,
-							At(
-								free_module.FreeModuleOn.Inst(TypeBinder.BindA[Complex](), TypeBinder.BindD[Fun2[B, Nat, Nat]]()),
-								modularRing,
-								rightWords)),
+						By(Normalized, scalarRing, VDef, free_module.FreeModuleOn.At(modularRing, rightWords)),
 					)
 					rowSpanSubmodule := arg.Have(
 						"the row span N is a submodule of V",
@@ -4126,9 +3205,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							rowModule,
 							rowsInModule,
 							NDef,
-							At(
-								submodule.SpanSubmodule.Inst(
-									TypeBinder.BindA[Complex](), TypeBinder.BindB[Fun[Fun2[B, Nat, Nat], Complex]]()),
+							submodule.SpanSubmodule.At(
 								modularRing,
 								rowSpace,
 								rows)),
@@ -4141,9 +3218,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							rowModule,
 							rowSpanSubmodule,
 							MDef,
-							At(
-								submodule.SubmoduleModuleOn.Inst(
-									TypeBinder.BindA[Complex](), TypeBinder.BindB[Fun[Fun2[B, Nat, Nat], Complex]]()),
+							submodule.SubmoduleModuleOn.At(
 								modularRing,
 								rowSpace,
 								rowSpan)),
@@ -4159,9 +3234,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							NDef,
 							rowBasisParts[3],
 							rowBasisParts[4],
-							At(
-								linear_independence.BasisRestrict.Inst(
-									TypeBinder.BindA[Complex](), TypeBinder.BindB[Fun[Fun2[B, Nat, Nat], Complex]]()),
+							linear_independence.BasisRestrict.At(
 								modularRing,
 								rowSpace,
 								rowSpan,
@@ -4181,15 +3254,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							inSpan := b.Have(
 								"so it lies in the row span",
 								"P(u) ∈ N",
-								BySets(
-									inRows,
-									NDef,
-									At(
-										submodule.SubsetSpan.Inst(
-											TypeBinder.BindA[Complex](), TypeBinder.BindB[Fun[Fun2[B, Nat, Nat], Complex]]()),
-										modularRing,
-										rowSpace,
-										rows)),
+								BySets(inRows, NDef, submodule.SubsetSpan.At(modularRing, rowSpace, rows)),
 							)
 							b.Show(
 								"the carrier of M is the row span",
@@ -4269,9 +3334,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 										rowBasisParts[1],
 										rowsInSpan.At(u),
 										inI,
-										At(
-											module_dimension.BasisCoordinatesSpec.Inst(
-												TypeBinder.BindA[Complex](), TypeBinder.BindB[Fun[Fun2[B, Nat, Nat], Complex]]()),
+										module_dimension.BasisCoordinatesSpec.At(
 											modularRing,
 											rowSpanModule,
 											rowBasisSet,
@@ -4311,11 +3374,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 									rowBasisParts[1],
 									coordinates[0],
 									rowEntriesRational,
-									At(
-										free_module.FreeModuleSumApply.Inst(
-											TypeBinder.BindA[Complex](),
-											TypeBinder.BindB[Fun2[B, Nat, Nat]](),
-											TypeBinder.BindC[Fun[Fun2[B, Nat, Nat], Complex]]()),
+									free_module.FreeModuleSumApply.At(
 										modularRing,
 										rightWords,
 										rowBasisSet,
@@ -4352,7 +3411,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							"field_ring(modular_base).zero = &0 ∧ "+
 							"field_ring(modular_base).mul = complex_mul",
 						By(
-							ModularBaseDef,
+							modular_base.ModularBaseDef,
 							At(
 								field.RestrictFieldRing.Inst[Complex](),
 								arg.TermAs[FieldOps[Complex]]("complex_field_ops"),
@@ -4483,9 +3542,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 								By(
 									inside[1],
 									scalarRing,
-									At(
-										free_module.DeltaAtIn.Inst(
-											TypeBinder.BindA[Complex](), TypeBinder.BindD[Fun[Fun2[B, Nat, Nat], Complex]]()),
+									free_module.DeltaAtIn.At(
 										modularRing,
 										rowBasisSet,
 										j),
@@ -4526,7 +3583,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 								"modular_base.mul = complex_mul ∧ "+
 								"modular_base.zero = complex_of_real(&0) ∧ "+
 								"modular_base.one = complex_of_real(&1)",
-							By(ModularBaseDef, field.RestrictFieldDef, complex_field.ComplexFieldOpsDef),
+							By(modular_base.ModularBaseDef, field.RestrictFieldDef, complex_field.ComplexFieldOpsDef),
 						),
 						"its addition is that of ℂ",
 						"its multiplication is that of ℂ",
@@ -4565,9 +3622,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 									complexOperations[1],
 									complexOperations[2],
 									complexOperations[3],
-									At(
-										free_module.DeltaAtDef.Inst(
-											TypeBinder.BindA[Complex](), TypeBinder.BindD[Fun[Fun2[B, Nat, Nat], Complex]]()),
+									free_module.DeltaAtDef.At(
 										b.TermAs[Complex]("complex_of_real(&0)"),
 										b.TermAs[Complex]("complex_of_real(&1)"),
 										u,
@@ -4586,7 +3641,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							minorRational,
 							inverseRational,
 							inverseComplex,
-							ClearedMatrixInverse.At(
+							modular_base.ClearedMatrixInverse.At(
 								rowBasisSet,
 								columnBasisSet,
 								arg.TermAs[Fun2[Fun[Fun2[B, Nat, Nat], Complex], Fun[Fun[Fun2[B, Nat, Nat], Complex], Complex], Complex]](
@@ -4635,8 +3690,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 									IDef,
 									JDef,
 									labels,
-									At(
-										CutJoin.Inst(TypeBinder.BindA[Fun[Nat, Nat]](), TypeBinder.BindB[B]()),
+									CutJoin.At(
 										S,
 										U,
 										b.TermAs[Fun[Nat, Nat]]("λk:num. 0"),
@@ -4666,60 +3720,43 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							)
 						}),
 					)
-					integral := arg.Have(
-						"the cleared minor and its integral inverse",
-						"∃d q:num. "+
-							"∃B₀:(((B → num → num) → complex) → (((B → num → num) → complex) → complex) → int). "+
-							"∃B₁:((((B → num → num) → complex) → complex) → ((B → num → num) → complex) → int). "+
-							"    0 < d ∧ "+
-							"    0 < q ∧ "+
-							"    (∀u:((B → num → num) → complex). ∀v:(((B → num → num) → complex) → complex). "+
-							"        u ∈ E ∧ v ∈ K ⇒ "+
-							"        &d * X.coeff(λs:B. COND(s ∈ U, left(u, s), right(v, s))) = &real_of_int(B₀(u, v))) ∧ "+
-							"    (∀u w:((B → num → num) → complex). "+
-							"        u ∈ E ∧ w ∈ E ⇒ "+
-							"        module_sum(complex_add, "+
-							"            &0, "+
-							"            K, "+
-							"            λv:(((B → num → num) → complex) → complex). "+
-							"                complex_of_real(real_of_int(B₁(v, u))) * &real_of_int(B₀(w, v))) = "+
-							"        COND(u = w, complex_of_real(&q), &0))",
-						Derive(func(b *Argument) {
-							b.Take(denominator)
-							b.Take(scale)
-							b.Take(minorInteger)
-							b.Take(inverseInteger)
-							b.Show(
-								"take d₀, q, B₀ and B₁",
-								By(clearedParts[0], clearedParts[1], clearedMinor, clearedParts[3]),
-							)
-						}),
-					)
 					arg.Take(rowBasisSet)
 					arg.Take(columnBasisSet)
 					arg.Take(rowLabel)
 					arg.Take(columnLabel)
 					arg.Show(
 						"take the basis rows E, the basis columns K and their labels",
-						By(rowBasisParts[1], square, aDef, rankGap, joinedWords, integral),
+						SplitConj(
+							Case(
+								"E and K are finite, E has more than r elements, and their joined labels index X",
+								By(Normalized, rowBasisParts[1], square, aDef, rankGap, joinedWords)),
+							Case(
+								"the cleared minor and its integral inverse",
+								Derive(func(b *Argument) {
+									b.Take(denominator)
+									b.Take(scale)
+									b.Take(minorInteger)
+									b.Take(inverseInteger)
+									b.Show(
+										"take d₀, q, B₀ and B₁",
+										By(clearedParts[1], clearedMinor, clearedParts[3]))
+								})),
+						),
 					)
 				})
-			// The parameters: q = 2^t · o with o odd, a precision c above t with a · d below 2^c, a copy rate e below
-			// the gap between r and a, and a power n past every threshold they impose. At n, X^n is approximated at
-			// a window h; σ clears every admissible mixture of copies to integers of absolute value at most H; and
-			// m ≤ exp(e n) copies of r^n terms leave fewer measurements than binary words.
-			parametersStage := ctx.Lemma(Statement{
+			// The parameters: a precision c above the exponent t of the power of two in q, with a · d below 2^c, a
+			// copy rate e below the gap between r and a, and a power n past every threshold they impose. At n, X^n
+			// is approximated at a window h; σ clears every admissible mixture of copies to integers of absolute
+			// value at most H; and m ≤ exp(e n) copies of r^n terms leave fewer measurements than binary words.
+			parameters := ctx.Lemma(Statement{
 				Binders: "∀S:set(B). ∀X Y:site_tensor(complex, B). ∀a r d q:num.",
 				Hypotheses: []string{
 					"site_tensor_on(field_ring(modular_base), S, Y)",
 					"modular_rational(S, X, Y)",
 					"r < a",
-					"0 < q",
 				},
-				Conclusion: "∃t o c n:num. " +
-					"    q = 2 ^ t * o ∧ " +
-					"    ¬(2 ∣ o) ∧ " +
-					"    t < c ∧ " +
+				Conclusion: "∃c n:num. " +
+					"    nat_multiplicity(2, q) < c ∧ " +
 					"    0 < n ∧ " +
 					"    &(a ^ n) * (&(d ^ n) / &2 ^ (c * n)) < &1 ∧ " +
 					"    (∃h:num. ∃e σ:real. ∃H:num. " +
@@ -4752,27 +3789,16 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 					S *Expr[Set[B]],
 					X, Y *Expr[SiteTensor[Complex, B]],
 					a, r, d, q *Expr[Nat],
-					onY, rational, rankGap, qPositive Fact,
+					onY, rational, rankGap Fact,
 				) {
-					t, tDef := arg.LetAs[Nat]("t", "nat_multiplicity(2, q)")
-					o, dyadic := arg.ObtainAs[Nat](
-						"q is 2^t times an odd o, 2^t the largest power of two dividing it",
-						"∃o:num. q = 2 ^ t * o ∧ ¬(2 ∣ o)",
-						ByArith(
-							Normalized,
-							qPositive,
-							tDef,
-							At(nat_multiplicity.MultiplicityCofactor, arg.TermAs[Nat]("2"), q)),
-						Named("o"),
-					)
-					c, precision := arg.ObtainAs[Nat](
-						"choose a precision c above t with a · d below 2^c",
-						"∃c:num. t < c ∧ a * d < 2 ^ c",
-						By(At(highDigitMagnitudeLaw, a, d, t)),
-						Named("c"),
-					)
+					_, tDef := arg.LetAs[Nat]("t", "nat_multiplicity(2, q)")
+					c, cDef := arg.LetAs[Nat]("c", "a * d + t + 1")
 					precisionParts := arg.Conjuncts(
-						precision,
+						arg.Have(
+							"the precision c exceeds t and a · d, and lies below its power of two",
+							"t < c ∧ a * d < 2 ^ c",
+							ByArith(cDef, nat_order.LessThanPowTwoSelf.At(c)),
+						),
 						"the precision exceeds t",
 						"a · d is below 2^c")
 					e, rate := arg.ObtainAs[Real](
@@ -4781,7 +3807,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							"    &0 < e ∧ "+
 							"    (∀H:num. ∃N:num. ∀n m K:num. "+
 							"        N ≤ n ∧ K ≤ m * r ^ n ∧ &m ≤ exp(e * &n) ⇒ (2 * a ^ n * H ^ n + 1) ^ K < 2 ^ a ^ n)",
-						By(rankGap, At(binaryCountDominatesLaw, a, r)),
+						By(rankGap, At(binaryCountDominates, a, r)),
 						Named("e"),
 					)
 					rateParts := arg.Conjuncts(
@@ -4806,7 +3832,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							"        h, "+
 							"        e, "+
 							"        λL:(B → (num → num) → (num → num) → complex). ⊤)",
-						By(rational, cPositive, rateParts[0], At(ModularRationalDef.Inst[B](), S, X, Y)),
+						By(rational, cPositive, rateParts[0], At(modular_base.ModularRationalDef.Inst[B](), S, X, Y)),
 						Named("h", "N₀"),
 					)
 					copyBase, copyConstant := arg.ObtainAs[Nat](
@@ -4815,42 +3841,20 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 						By(At(real_archimedean.ExistsNumAbove, arg.TermAs[Real]("exp(e)"))),
 						Named("C"),
 					)
+					modularRing := arg.TermAs[RingOps[Complex]]("field_ring(modular_base)")
 					finiteSites := arg.Have(
 						"the sites are finitely many",
 						"finite(S)",
-						By(
-							onY,
-							At(
-								site_tensor.SiteTensorOnDef.Inst(TypeBinder.BindA[Complex](), TypeBinder.BindB[B]()),
-								arg.Term("field_ring(modular_base)"),
-								S,
-								Y)),
-					)
-					finiteLabels := arg.Have(
-						"the labels of Y are finitely many at every site",
-						"∀s:B. finite(Y.labels(s))",
-						By(
-							onY,
-							At(
-								site_tensor.OnLabelsFinite.Inst(TypeBinder.BindA[Complex](), TypeBinder.BindB[B]()),
-								arg.Term("field_ring(modular_base)"),
-								S,
-								Y)),
+						By(onY, site_tensor.OnFinite.At(modularRing, S, Y)),
 					)
 					finiteWords := arg.Have(
-						"so Y has finitely many indices",
+						"and so are the indices of Y, the words of its format",
 						"finite(modular_indices(S, Y))",
 						By(
 							Normalized,
-							finiteSites,
-							finiteLabels,
-							At(tensor_local_price.ModularIndicesDef.Inst[B](), S, Y),
-							At(
-								indexed_functions.IndexedFunctionsFinite.Inst(
-									TypeBinder.BindA[Fun[Nat, Nat]](), TypeBinder.BindI[B]()),
-								S,
-								arg.TermAs[Fun2[B, Nat, Nat]]("λs:B. λk:num. 0"),
-								arg.TermAs[Fun2[B, Fun[Nat, Nat], Bool]]("Y.labels"))),
+							onY,
+							site_tensor.WordsOfFormat.At(modularRing, S, Y),
+							tensor_local_price.ModularIndicesDef.At(S, Y)),
 					)
 					values, valuesDef := arg.LetAs[Set[Complex]]("Yvals", "image(Y.coeff, modular_indices(S, Y))")
 					finiteValues := arg.Have(
@@ -4860,15 +3864,14 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							Normalized,
 							valuesDef,
 							finiteWords,
-							At(
-								finite_set.FiniteImage.Inst(TypeBinder.BindA[Fun2[B, Nat, Nat]](), TypeBinder.BindB[Complex]()),
+							finite_set.FiniteImage.At(
 								arg.TermAs[Fun[Fun2[B, Nat, Nat], Complex]]("Y.coeff"),
 								arg.TermAs[Set[Fun2[B, Nat, Nat]]]("modular_indices(S, Y)"))),
 					)
 					scalarRing := arg.Have(
 						"the modular base has a commutative scalar ring",
 						"comm_ring_on(field_ring(modular_base))",
-						By(ModularBaseField, field.RingOn),
+						By(modular_base.ModularBaseField, field.RingOn),
 					)
 					rationalValues := arg.Have(
 						"all of them modular scalars",
@@ -4891,28 +3894,20 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 					_, denominator := arg.ObtainAs[Nat](
 						"a common denominator b of the coefficients of Y",
 						"∃b:num. 0 < b ∧ (∀x:complex. x ∈ Yvals ⇒ ∃z:int. &b * x = &real_of_int(z))",
-						By(finiteValues, rationalValues, At(CommonDenominator, values)),
+						By(finiteValues, rationalValues, At(modular_base.CommonDenominator, values)),
 						Named("b"),
 					)
 					denominatorParts := arg.Conjuncts(
 						denominator,
 						"b is positive",
 						"b clears every coefficient of Y")
-					M, bound := arg.ObtainAs[Nat](
-						"a bound M on the cleared coefficients",
-						"∃M:num. 0 < M ∧ (∀x:complex. x ∈ Yvals ⇒ |&b * x| ≤ &M)",
-						By(
-							finiteValues,
-							At(
-								ctx.AtTypeVars(finiteUniformNaturalBoundLaw, TypeBinder.BindA[Complex]()),
-								values,
-								arg.TermAs[Fun[Complex, Real]]("λx:complex. |&b * x|"))),
+					clearedSize := arg.TermAs[Fun[Complex, Real]]("λx:complex. |&b * x|")
+					M, total := arg.ObtainAs[Nat](
+						"the cleared coefficients have a total size at most a natural number M",
+						"∃M:num. sum(Yvals, λx:complex. |&b * x|) ≤ &M",
+						By(At(real_archimedean.ExistsNumAbove, arg.TermAs[Real]("sum(Yvals, λx:complex. |&b * x|)"))),
 						Named("M"),
 					)
-					boundParts := arg.Conjuncts(
-						bound,
-						"M is positive",
-						"M bounds every cleared coefficient")
 					sourceCleared := arg.Have(
 						"b clears every coefficient of Y to an integer of absolute value at most M",
 						Statement{
@@ -4933,12 +3928,15 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 								BySets(valuesDef, index),
 							)
 							inner.Show(
-								"b clears it and M bounds it",
+								"b clears it, and its size, one term of the total, is at most M",
 								By(
 									value,
 									denominatorParts[1].At(coefficient),
-									boundParts[1].At(coefficient),
-									At(ComplexIntegerImage, inner.TermAs[Complex]("complex_of_real(&b) * Y.coeff(y)"))),
+									finiteValues,
+									total,
+									complex_abs.AbsNonneg,
+									real_sum.TermBound.At(values, clearedSize, inner.TermAs[Real]("&M"), coefficient),
+									At(modular_base.ComplexIntegerImage, inner.TermAs[Complex]("complex_of_real(&b) * Y.coeff(y)"))),
 							)
 						}),
 					)
@@ -4989,7 +3987,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 					rowError := arg.Have(
 						"so a^n of them add up to less than one",
 						"&(a ^ n) * (&(d ^ n) / &2 ^ (c * n)) < &1",
-						By(entryError, precisionParts[1], power[0], At(aggregateEntryToleranceLaw, a, d, c, n)),
+						By(entryError, precisionParts[1], power[0], At(aggregateEntryTolerance, a, d, c, n)),
 					)
 					_, windowDef := arg.LetAs[Complex]("ω", "complex_of_real(&2 ^ (h * n))")
 					β, βDef := arg.LetAs[Complex]("β", "monoid_pow(complex_mul, &1, complex_of_real(&b), n)")
@@ -5015,7 +4013,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							"Y^n has at most card(modular_indices(S, Y))^n indices",
 							"finite(modular_indices(S, modular_power(Y, n))) ∧ "+
 								"card(modular_indices(S, modular_power(Y, n))) ≤ card(modular_indices(S, Y)) ^ n",
-							By(onY, At(PowerIndexCount.Inst[B](), S, Y, n)),
+							By(onY, At(modular_base.PowerIndexCount.Inst[B](), S, Y, n)),
 						),
 						"Y^n has finitely many indices",
 						"at most card(modular_indices(S, Y))^n of them")
@@ -5046,7 +4044,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 									sourceCleared,
 									βDef,
 									At(
-										ScaledPowerCoefficients.Inst[B](),
+										modular_base.ScaledPowerCoefficients.Inst[B](),
 										S,
 										Y,
 										inner.TermAs[Complex]("complex_of_real(&b)"),
@@ -5089,7 +4087,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							copies := inner.Have(
 								"at most C^n copies",
 								"&m ≤ &C ^ n",
-								By(given[0], copyConstant, At(copiesBoundedByNaturalPowerLaw, e, copyBase, m, n)),
+								By(given[0], copyConstant, At(copiesBoundedByNaturalPower, e, copyBase, m, n)),
 							)
 							folded := inner.Have(
 								"the window denominators clear the mixture to an integer bounded by the folded heights",
@@ -5109,7 +4107,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 									given[1],
 									powerCleared,
 									At(
-										ctx.AtTypeVars(integralApproximationEntriesLaw, TypeBinder.BindB[B]()),
+										ctx.AtTypeVars(integralApproximationEntries, TypeBinder.BindB[B]()),
 										S,
 										inner.TermAs[SiteTensor[Complex, B]]("modular_power(Y, n)"),
 										m,
@@ -5133,7 +4131,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 									powerWords[1],
 									GDef,
 									At(
-										approximationExponentialBoundLaw,
+										approximationExponentialBound,
 										copyBase,
 										inner.TermAs[Nat]("card(modular_indices(S, Y))"),
 										M,
@@ -5165,61 +4163,39 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 								"it is the image of an integer z",
 								By(
 									bounded,
-									At(ComplexIntegerImage, inner.TermAs[Complex]("complex_of_real(σ) * «mixture»(n, m, w, L, x)")),
+									At(
+										modular_base.ComplexIntegerImage,
+										inner.TermAs[Complex]("complex_of_real(σ) * «mixture»(n, m, w, L, x)")),
 									complex_abs.AbsOfReal),
 							)
 						}),
 					)
-					approximationData := arg.Have(
-						"at the power n: the approximation, the scale σ, the counting and the height G^n",
-						"∃h:num. ∃e σ:real. ∃H:num. "+
-							"    modular_approx(modular_base, "+
-							"        S, "+
-							"        X, "+
-							"        Y, "+
-							"        n, "+
-							"        c, "+
-							"        h, "+
-							"        e, "+
-							"        λL:(B → (num → num) → (num → num) → complex). ⊤) ∧ "+
-							"    &0 < σ ∧ "+
-							"    (∀m K:num. K ≤ m * r ^ n ∧ &m ≤ exp(e * &n) ⇒ (2 * a ^ n * H + 1) ^ K < 2 ^ a ^ n) ∧ "+
-							"    (∀m:num. "+
-							"    ∀w:(num → complex). "+
-							"    ∀L:(num → B → (num → num) → (num → num) → complex). "+
-							"    ∀x:(B → num → num). "+
-							"        &m ≤ exp(e * &n) ∧ "+
-							"        (∀i:num. "+
-							"            i < m ⇒ "+
-							"            modular_window(modular_base, h * n, w(i)) ∧ "+
-							"            modular_maps(modular_base, S, h * n, L(i))) ⇒ "+
-							"        ∃z:int. "+
-							"            complex_of_real(σ) * «mixture»(n, m, w, L, x) = &real_of_int(z) ∧ "+
-							"            |real_of_int(z)| ≤ &H)",
-						Derive(func(inner *Argument) {
-							inner.Take(h)
-							inner.Take(e)
-							inner.Take(σ)
-							inner.Take(inner.TermAs[Nat]("G ^ n"))
-							inner.Show(
-								"take the window h, the rate e, the scale σ and the height G^n",
-								By(approximationAtN, σPositive, counting, height),
-							)
-						}),
-					)
-					arg.Take(t)
-					arg.Take(o)
 					arg.Take(c)
 					arg.Take(n)
 					arg.Show(
-						"the parameters t, o, c and n",
-						By(dyadic, precisionParts[0], power[0], rowError, approximationData),
+						"the parameters c and n",
+						SplitConj(
+							Case(
+								"c exceeds t, n is positive, and a row's rounding errors add up to less than one",
+								By(tDef, precisionParts[0], power[0], rowError)),
+							Case(
+								"at the power n: the approximation, the scale σ, the counting and the height G^n",
+								Derive(func(inner *Argument) {
+									inner.Take(h)
+									inner.Take(e)
+									inner.Take(σ)
+									inner.Take(inner.TermAs[Nat]("G ^ n"))
+									inner.Show(
+										"take the window h, the rate e, the scale σ and the height G^n",
+										By(approximationAtN, σPositive, counting, height))
+								})),
+						),
 					)
 				})
 			// The approximation at the power n: a mixture P of m ≤ exp(e n) local terms of Y^n approximates X^n
 			// within the two errors at precision c n; σ clears it to integers p of absolute value at most H, and it
 			// factors across the cut through the m · r^n pairs of a copy and a term of Y^n.
-			approximationStage := ctx.Lemma(Statement{
+			approximation := ctx.Lemma(Statement{
 				Binders: "∀S:set(B). " +
 					"∀X Y:site_tensor(complex, B). " +
 					"∀U:set(B). " +
@@ -5230,7 +4206,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 					"site_tensor_on(field_ring(modular_base), S, X)",
 					"site_tensor_on(field_ring(modular_base), S, Y)",
 					"U ⊆ S",
-					"modular_cut(S, U, Y, r)",
+					"site_cut_factorization(complex_ring, S, U, {i:num | i < r}, Y)",
 					"modular_approx(modular_base, " +
 						"    S, " +
 						"    X, " +
@@ -5251,13 +4227,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 						"        modular_window(modular_base, h * n, w(i)) ∧ " +
 						"        modular_maps(modular_base, S, h * n, L(i))) ⇒ " +
 						"    ∃z:int. " +
-						"        complex_of_real(σ) * " +
-						"        module_sum(complex_add, " +
-						"            &0, " +
-						"            {i:num | i < m}, " +
-						"            λi:num. w(i) * modular_term(S, modular_power(Y, n), L(i), x)) = " +
-						"        &real_of_int(z) ∧ " +
-						"        |real_of_int(z)| ≤ &H",
+						"        complex_of_real(σ) * «mixture»(n, m, w, L, x) = &real_of_int(z) ∧ |real_of_int(z)| ≤ &H",
 				},
 				Conclusion: "∃P:((B → num → num) → complex). " +
 					"∃p:((B → num → num) → int). " +
@@ -5292,23 +4262,17 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 					H *Expr[Nat],
 					onX, onY, UInS, cutY, approximated, counting, height Fact,
 				) {
-					m, w, L, approximation := arg.Unpack3As[
+					m, w, L, unfolded := arg.Unpack3As[
 						Nat, Fun[Nat, Complex], Fun[Nat, Fun3[B, Fun[Nat, Nat], Fun[Nat, Nat], Complex]]](
-						arg.Simplified(approximated, Fwd(ModularApproxDef)), "m", "w", "L")
+						arg.Simplified(approximated, Fwd(modular_base.ModularApproxDef)), "m", "w", "L")
 					approximationParts := arg.Conjuncts(
-						approximation,
+						unfolded,
 						"there are at most exp(e n) copies",
 						"the weights lie in the window",
 						"the local maps lie in the window",
 						"the maps meet the trivial side condition",
 						"the power of X is within the error of the mixture")
-					mixture, mixtureDef := arg.LetAs[Fun[Fun2[B, Nat, Nat], Complex]](
-						"P",
-						"λx:(B → num → num). "+
-							"    module_sum(complex_add, "+
-							"        &0, "+
-							"        {i:num | i < m}, "+
-							"        λi:num. w(i) * modular_term(S, modular_power(Y, n), L(i), x))")
+					mixture, mixtureDef := arg.LetAs[Fun[Fun2[B, Nat, Nat], Complex]]("P", "«mixture»(n, m, w, L)")
 					windows := arg.Have(
 						"each copy has its weight and its maps in the window",
 						Statement{
@@ -5338,17 +4302,17 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 					scalarRing := arg.Have(
 						"the modular base has a commutative scalar ring",
 						"comm_ring_on(field_ring(modular_base))",
-						By(ModularBaseField, field.RingOn),
+						By(modular_base.ModularBaseField, field.RingOn),
 					)
 					poweredSourceOn := arg.Have(
 						"the power of Y is a tensor over the modular base",
 						"site_tensor_on(field_ring(modular_base), S, modular_power(Y, n))",
-						By(onY, At(ModularPowerOn, S, Y, n)),
+						By(onY, At(modular_base.ModularPowerOn, S, Y, n)),
 					)
 					poweredTargetOn := arg.Have(
 						"and so is the power of X",
 						"site_tensor_on(field_ring(modular_base), S, modular_power(X, n))",
-						By(onX, At(ModularPowerOn, S, X, n)),
+						By(onX, At(modular_base.ModularPowerOn, S, X, n)),
 					)
 					copies := arg.Have(
 						"the copies are finitely many",
@@ -5364,7 +4328,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							copies,
 							windows,
 							At(
-								ctx.AtTypeVars(rationalApproximationLaw, TypeBinder.BindB[B]()),
+								ctx.AtTypeVars(rationalApproximation, TypeBinder.BindB[B]()),
 								S,
 								arg.TermAs[SiteTensor[Complex, B]]("modular_power(Y, n)"),
 								arg.TermAs[Set[Nat]]("{i:num | i < m}"),
@@ -5386,7 +4350,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 								arg.TermAs[SiteTensor[Complex, B]]("modular_power(X, n)")),
 							At(field.FieldRingDef.Inst[Complex](), arg.TermAs[FieldOps[Complex]]("modular_base")),
 							At(comm_ring.SubIn.Inst[Complex](), arg.Term("field_ring(modular_base)")),
-							ModularBaseDef,
+							modular_base.ModularBaseDef,
 							field.RestrictFieldDef,
 							complex_field.ComplexFieldOpsDef),
 					)
@@ -5412,7 +4376,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 									differenceRational.At(y),
 									approximationParts[4].At(y),
 									At(
-										ErrorDigit,
+										modular_base.ErrorDigit,
 										b.TermAs[Nat]("c * n"),
 										b.TermAs[Complex]("modular_power(X, n).coeff(y) - P(y)")),
 									At(real_pow.OfNumPow, b.TermAs[Nat]("2"), b.TermAs[Nat]("c * n"))),
@@ -5421,7 +4385,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 					)
 					poweredSourceCut := arg.Have(
 						"the power of Y splits across the cut into r^n terms",
-						"modular_cut(S, U, modular_power(Y, n), r ^ n)",
+						"site_cut_factorization(complex_ring, S, U, {i:num | i < r ^ n}, modular_power(Y, n))",
 						By(onY, cutY, At(PowerCutRank.Inst[B](), S, U, Y, r, n)),
 					)
 					pairs, pairsDef := arg.LetAs[Set[Prod[Nat, Nat]]](
@@ -5485,10 +4449,10 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 						By(digits, twoErrors, pairCount[0], fewer, factored),
 					)
 				})
-			// Numbering the words: pairs of words of length n over the selected rows E and columns K, numbered
-			// below N = card(E)^n, index entries x(i, l) of the power X^n whose halves across the cut depend on one
-			// word each; there the powered minor, cleared by d^n, and its powered inverse multiply to q^n.
-			numberingStage := ctx.Lemma(Statement{
+			// The powered minor: pairs of words of length n over the selected rows E and columns K index entries
+			// x(i, l) of the power X^n whose halves across the cut depend on one word each; there the powered minor,
+			// cleared by d^n, and its powered inverse multiply to q^n.
+			poweredMinor := ctx.Lemma(Statement{
 				Binders: "∀S U:set(B). " +
 					"∀X:site_tensor(complex, B). " +
 					"∀E:set(A). " +
@@ -5500,9 +4464,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 					"∀B₁:(D → A → int).",
 				Hypotheses: []string{
 					"site_tensor_on(field_ring(modular_base), S, X)",
-					"finite(E)",
 					"finite(K)",
-					"card(K) = card(E)",
 					"∀u:A. ∀v:D. u ∈ E ∧ v ∈ K ⇒ (λs:B. COND(s ∈ U, left(u, s), right(v, s))) ∈ modular_indices(S, X)",
 					"∀u:A. ∀v:D. " +
 						"    u ∈ E ∧ v ∈ K ⇒ " +
@@ -5515,20 +4477,22 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 						"        λv:D. complex_of_real(real_of_int(B₁(v, u))) * &real_of_int(B₀(w, v))) = " +
 						"    COND(u = w, complex_of_real(&q), &0)",
 				},
-				Conclusion: "∃x:(num → num → B → num → num). " +
-					"∃L R:(num → B → num → num). " +
-					"∃F C:(num → num → complex). " +
-					"    (∀i l:num. " +
-					"        i < card(E) ^ n ∧ l < card(E) ^ n ⇒ " +
+				Conclusion: "∃x:((num → D) → (num → A) → B → num → num). " +
+					"∃L:((num → A) → B → num → num). " +
+					"∃R:((num → D) → B → num → num). " +
+					"∃F:((num → D) → (num → A) → complex). " +
+					"∃C:((num → A) → (num → D) → complex). " +
+					"    (∀i:(num → D). ∀l:(num → A). " +
+					"        i ∈ «words»(n, K) ∧ l ∈ «words»(n, E) ⇒ " +
 					"        x(i, l) ∈ modular_indices(S, modular_power(X, n)) ∧ " +
 					"        F(i, l) = &(d ^ n) * modular_power(X, n).coeff(x(i, l)) ∧ " +
 					"        F(i, l) ∈ integer_image(complex_ring) ∧ " +
 					"        C(l, i) ∈ integer_image(complex_ring) ∧ " +
 					"        normalize_on(U, λk:num. 0, x(i, l)) = L(l) ∧ " +
 					"        normalize_on(S ∖ U, λk:num. 0, x(i, l)) = R(i)) ∧ " +
-					"    (∀k l:num. " +
-					"        k < card(E) ^ n ∧ l < card(E) ^ n ⇒ " +
-					"        module_sum(complex_add, &0, {i:num | i < card(E) ^ n}, λi:num. C(k, i) * F(i, l)) = " +
+					"    (∀k l:(num → A). " +
+					"        k ∈ «words»(n, E) ∧ l ∈ «words»(n, E) ⇒ " +
+					"        module_sum(complex_add, &0, «words»(n, K), λi:(num → D). C(k, i) * F(i, l)) = " +
 					"        COND(l = k, complex_of_real(&(q ^ n)), &0))",
 			},
 				func(
@@ -5542,110 +4506,23 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 					d, q, n *Expr[Nat],
 					B0 *Arrow2[A, D, Int],
 					B1 *Arrow2[D, A, Int],
-					onX, finiteE, finiteK, square, joined, cleared, inverse Fact,
+					onX, finiteK, joined, cleared, inverse Fact,
 				) {
-					positions, positionsDef := arg.LetAs[Set[Nat]]("Tn", "{i:num | i < n}")
+					positions := arg.TermAs[Set[Nat]]("{i:num | i < n}")
 					rowLetter := arg.TermAs[A]("εu:A. ⊤")
 					columnLetter := arg.TermAs[D]("εv:D. ⊤")
-					rowWords, rowWordsDef := arg.LetAs[Set[Fun[Nat, A]]](
-						"rowWords", "indexed_functions(Tn, λi:num. εu:A. ⊤, λi:num. E)")
-					_, columnWordsDef := arg.LetAs[Set[Fun[Nat, D]]](
-						"columnWords", "indexed_functions(Tn, λi:num. εv:D. ⊤, λi:num. K)")
-					N, NDef := arg.LetAs[Nat]("N", "card(E) ^ n")
-					positionCount := arg.Conjuncts(
-						arg.Have(
-							"there are n positions",
-							"finite(Tn) ∧ card(Tn) = n",
-							By(
-								positionsDef,
-								At(num_segment.HasSizeBelowStrict, n),
-								At(cardinality.HasSizeDef.Inst[Nat](), arg.TermAs[Set[Nat]]("{i:num | i < n}"), n)),
-						),
-						"the positions are finitely many",
-						"n of them")
-					rowWordCount := arg.Conjuncts(
-						arg.Have(
-							"there are N row words",
-							"finite(rowWords) ∧ card(rowWords) = N",
-							By(
-								Normalized,
-								rowWordsDef,
-								positionCount[0],
-								positionCount[1],
-								NDef,
-								finiteE,
-								indexed_functions.WordCount.At(positions, E, rowLetter)),
-						),
-						"the row words are finitely many",
-						"N of them")
-					columnWordCount := arg.Conjuncts(
-						arg.Have(
-							"and as many column words",
-							"finite(columnWords) ∧ card(columnWords) = N",
-							By(
-								Normalized,
-								columnWordsDef,
-								positionCount[0],
-								positionCount[1],
-								NDef,
-								finiteK,
-								square,
-								indexed_functions.WordCount.At(positions, K, columnLetter)),
-						),
-						"the column words are finitely many",
-						"N of them")
-					_, rowListing := arg.ObtainAs[Fun2[Nat, Nat, A]](
-						"number the row words w₀(l) for l < N, one-to-one",
-						"∃w₀:(num → num → A). "+
-							"    (∀i:num. i < N ⇒ w₀(i) ∈ rowWords) ∧ "+
-							"    (∀w:(num → A). w ∈ rowWords ⇒ ∃i:num. i < N ∧ w₀(i) = w) ∧ "+
-							"    injective_on({i:num | i < N}, w₀)",
-						By(Normalized, rowWordCount[0], rowWordCount[1], num_segment.FiniteEnumeration.At(rowWords)),
-						Named("w₀"),
-					)
-					columnNumbers, columnNumbering := arg.ObtainAs[Fun2[Nat, Nat, D]](
-						"and the column words w₁(i) for i < N",
-						"∃w₁:(num → num → D). "+
-							"    (∀i:num. i < N ⇒ w₁(i) ∈ columnWords) ∧ "+
-							"    (∀v:(num → D). v ∈ columnWords ⇒ ∃i:num. i < N ∧ w₁(i) = v) ∧ "+
-							"    injective_on({i:num | i < N}, w₁)",
-						By(
-							Normalized,
-							columnWordCount[0],
-							columnWordCount[1],
-							num_segment.FiniteEnumeration.At(arg.TermAs[Set[Fun[Nat, D]]]("columnWords"))),
-						Named("w₁"),
-					)
-					columnListing := arg.Have(
-						"so w₁ lists the column words",
-						"injective_on({i:num | i < N}, w₁) ∧ image(w₁, {i:num | i < N}) = columnWords",
-						BySets(columnNumbering),
-					)
-					_, _, _, encoding := arg.Obtain3(
-						"a pair of words encodes an index g of the power, its halves across the cut L and R one word each",
-						"∃g:((num → A) → (num → D) → B → num → num). "+
-							"∃L:((num → A) → B → num → num). "+
-							"∃R:((num → D) → B → num → num). "+
-							"∀x:(num → A). "+
-							"∀y:(num → D). "+
-							"    x ∈ rowWords ∧ y ∈ columnWords ⇒ "+
-							"    g(x, y) ∈ modular_indices(S, modular_power(X, n)) ∧ "+
-							"    modular_power(X, n).coeff(g(x, y)) = "+
-							"    module_sum(complex_mul, "+
-							"        &1, "+
-							"        Tn, "+
-							"        λi:num. X.coeff(λs:B. COND(s ∈ U, left(x(i), s), right(y(i), s)))) ∧ "+
-							"    normalize_on(U, λk:num. 0, g(x, y)) = L(x) ∧ "+
-							"    normalize_on(S ∖ U, λk:num. 0, g(x, y)) = R(y)",
-						By(
+					finitePositions := num_segment.FiniteBelowStrict.At(n)
+					positionCount := num_segment.CardBelowStrict.At(n)
+					_, L, R, encoding := arg.Unpack3As[
+						Fun2[Fun[Nat, A], Fun[Nat, D], Fun2[B, Nat, Nat]],
+						Fun[Fun[Nat, A], Fun2[B, Nat, Nat]],
+						Fun[Fun[Nat, D], Fun2[B, Nat, Nat]]](
+						GroupPremises(
 							onX,
 							joined,
-							positionsDef,
-							rowWordsDef,
-							columnWordsDef,
 							At(
 								ctx.AtTypeVars(
-									pairedCutWordEncodingLaw,
+									pairedCutWordEncoding,
 									TypeBinder.BindA[A](),
 									TypeBinder.BindB[B](),
 									TypeBinder.BindD[D]()),
@@ -5659,254 +4536,147 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 								left,
 								right,
 								n)),
-					)
-					seg, segDef := arg.LetAs[Set[Nat]]("Seg", "{i:num | i < N}")
-					finiteSeg := arg.Have(
-						"the numbers below N are finitely many",
-						"finite(Seg)",
-						By(segDef, At(num_segment.FiniteBelowStrict, N)),
-					)
-					_, minorDef := arg.LetAs[Fun2[Nat, Nat, Complex]](
+						"g", "L", "R")
+					minorPower, minorPowerDef := arg.LetAs[Fun2[Fun[Nat, D], Fun[Nat, A], Complex]](
 						"Ac",
-						"λi:num. λl:num. "+
-							"    module_sum(complex_mul, &1, Tn, λk:num. complex_of_real(real_of_int(B₀(w₀(l, k), w₁(i, k)))))")
-					_, inverseDef := arg.LetAs[Fun2[Nat, Nat, Complex]](
+						"λi:(num → D). λl:(num → A). "+
+							"    module_sum(complex_mul, "+
+							"        &1, "+
+							"        {k:num | k < n}, "+
+							"        λk:num. complex_of_real(real_of_int(B₀(l(k), i(k)))))")
+					inverseMinor, inverseDef := arg.LetAs[Fun2[Fun[Nat, A], Fun[Nat, D], Complex]](
 						"Cc",
-						"λl:num. λi:num. "+
-							"    module_sum(complex_mul, &1, Tn, λk:num. complex_of_real(real_of_int(B₁(w₁(i, k), w₀(l, k)))))")
+						"λl:(num → A). λi:(num → D). "+
+							"    module_sum(complex_mul, "+
+							"        &1, "+
+							"        {k:num | k < n}, "+
+							"        λk:num. complex_of_real(real_of_int(B₁(i(k), l(k)))))")
 					integersInImage := arg.Have(
 						"every integer lies in the integer image of ℂ",
 						"∀k:int. complex_of_real(real_of_int(k)) ∈ integer_image(complex_ring)",
-						By(ComplexIntegerImage),
+						By(modular_base.ComplexIntegerImage),
 					)
 					integral := arg.Have(
 						"the powered minor and its powered inverse are products of integers",
-						"∀i l:num. Ac(i, l) ∈ integer_image(complex_ring) ∧ Cc(l, i) ∈ integer_image(complex_ring)",
-						By(minorDef, inverseDef, positionCount[0], integersInImage, IntegerImageFolds),
-					)
-					numbered := arg.Have(
-						"the numbers below N number row words and column words",
-						"∀i:num. i ∈ Seg ⇒ w₀(i) ∈ rowWords ∧ w₁(i) ∈ columnWords",
-						BySets(Normalized, segDef, rowListing, columnListing),
+						"∀i:(num → D). ∀l:(num → A). "+
+							"    Ac(i, l) ∈ integer_image(complex_ring) ∧ Cc(l, i) ∈ integer_image(complex_ring)",
+						By(minorPowerDef, inverseDef, finitePositions, integersInImage, modular_base.IntegerImageFolds),
 					)
 					poweredInverse := arg.Have(
-						"on words the inverse pairing of B₁ and B₀ is the power q^n on the diagonal",
+						"on words the powered inverse times the powered minor is q^n times the identity",
 						Statement{
-							Binders: "∀x y:(num → A).",
+							Binders: "∀k l:(num → A).",
 							Hypotheses: []string{
-								"x ∈ rowWords",
-								"y ∈ rowWords",
+								"k ∈ «words»(n, E)",
+								"l ∈ «words»(n, E)",
 							},
-							Conclusion: "module_sum(complex_add, " +
-								"    &0, " +
-								"    columnWords, " +
-								"    λv:(num → D). " +
-								"        module_sum(complex_mul, &1, Tn, λi:num. &real_of_int(B₁(v(i), x(i)))) * " +
-								"        module_sum(complex_mul, &1, Tn, λi:num. &real_of_int(B₀(y(i), v(i))))) = " +
-								"COND(x = y, complex_of_real(&(q ^ n)), &0)",
-						},
-						By(
-							Normalized,
-							rowWordsDef,
-							columnWordsDef,
-							positionCount[0],
-							finiteK,
-							positionCount[1],
-							inverse,
-							At(
-								PoweredInverse.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[D](), TypeBinder.BindI[Nat]()),
-								positions,
-								E,
-								K,
-								arg.TermAs[Fun[Nat, A]]("λi:num. εu:A. ⊤"),
-								arg.TermAs[Fun[Nat, D]]("λi:num. εv:D. ⊤"),
-								arg.TermAs[Fun2[A, D, Complex]]("λu:A. λv:D. complex_of_real(real_of_int(B₁(v, u)))"),
-								arg.TermAs[Fun2[D, A, Complex]]("λv:D. λw:A. complex_of_real(real_of_int(B₀(w, v)))"),
-								arg.TermAs[Complex]("complex_of_real(&q)")),
-							At(ComplexNaturalPower, q, n)),
-					)
-					rowNumbersInjective := arg.Have(
-						"distinct numbers number distinct row words",
-						"∀k l:num. k ∈ Seg ∧ l ∈ Seg ⇒ (w₀(k) = w₀(l) ⇔ k = l)",
-						By(
-							Normalized,
-							rowListing,
-							functions.InjectiveOnDef.At(seg, arg.TermAs[Fun[Nat, Fun[Nat, A]]]("w₀"))),
-					)
-					poweredScaledInverse := arg.Have(
-						"so the powered inverse times the powered minor is q^n times the identity",
-						Statement{
-							Binders: "∀k l:num.",
-							Hypotheses: []string{
-								"k ∈ Seg",
-								"l ∈ Seg",
-							},
-							Conclusion: "module_sum(complex_add, &0, Seg, λi:num. Cc(k, i) * Ac(i, l)) = " +
+							Conclusion: "module_sum(complex_add, &0, «words»(n, K), λi:(num → D). Cc(k, i) * Ac(i, l)) = " +
 								"COND(l = k, complex_of_real(&(q ^ n)), &0)",
 						},
 						Derive(func(b *Argument) {
-							k := b.FixAs[Nat]("k")
-							l := b.FixAs[Nat]("l")
-							inSeg := b.Assume()
-							words := b.Have(
-								"k and l number row words",
-								"w₀(k) ∈ rowWords ∧ w₀(l) ∈ rowWords",
-								By(inSeg, numbered.At(k), numbered.At(l)),
-							)
-							pairing := b.Have(
-								"the powered pairing of the k-th and l-th row words",
-								"module_sum(complex_add, "+
-									"    &0, "+
-									"    columnWords, "+
-									"    λv:(num → D). "+
-									"        module_sum(complex_mul, &1, Tn, λi:num. &real_of_int(B₁(v(i), w₀(k, i)))) * "+
-									"        module_sum(complex_mul, &1, Tn, λi:num. &real_of_int(B₀(w₀(l, i), v(i))))) = "+
-									"COND(w₀(k) = w₀(l), complex_of_real(&(q ^ n)), &0)",
-								By(words, poweredInverse.At(b.TermAs[Fun[Nat, A]]("w₀(k)"), b.TermAs[Fun[Nat, A]]("w₀(l)"))),
-							)
-							reindexed := b.Have(
-								"numbering the column words reindexes the sum",
-								"module_sum(complex_add, "+
-									"    &0, "+
-									"    columnWords, "+
-									"    λv:(num → D). "+
-									"        module_sum(complex_mul, &1, Tn, λi:num. &real_of_int(B₁(v(i), w₀(k, i)))) * "+
-									"        module_sum(complex_mul, &1, Tn, λi:num. &real_of_int(B₀(w₀(l, i), v(i))))) = "+
-									"module_sum(complex_add, &0, Seg, λi:num. Cc(k, i) * Ac(i, l))",
-								BySets(
-									Normalized,
-									finiteSeg,
-									columnListing,
-									minorDef,
-									inverseDef,
-									At(
-										finite_sum.ModuleSumImage.Read(comm_ring.AddMonoidOn.Read(complex_field.CommRingOn)),
-										seg,
-										columnNumbers,
-										b.TermAs[Fun[Fun[Nat, D], Complex]](
-											"λv:(num → D). "+
-												"    module_sum(complex_mul, &1, Tn, λi:num. &real_of_int(B₁(v(i), w₀(k, i)))) * "+
-												"    module_sum(complex_mul, &1, Tn, λi:num. &real_of_int(B₀(w₀(l, i), v(i))))")),
-									complex_field.ComplexRingDef),
-							)
+							k := b.FixAs[Fun[Nat, A]]("k")
+							l := b.FixAs[Fun[Nat, A]]("l")
+							words := b.Assume()
 							b.Show(
-								"the row words agree exactly when their numbers do",
-								By(inSeg, rowNumbersInjective.At(k, l), pairing, reindexed),
+								"the powered pairing of the row words k and l, whose factors are the entries of Cc and Ac",
+								By(
+									words,
+									finitePositions,
+									finiteK,
+									positionCount,
+									inverse,
+									minorPowerDef,
+									inverseDef,
+									modular_base.PoweredInverse.At(
+										positions,
+										E,
+										K,
+										b.TermAs[Fun[Nat, A]]("λi:num. εu:A. ⊤"),
+										b.TermAs[Fun[Nat, D]]("λi:num. εv:D. ⊤"),
+										b.TermAs[Fun2[A, D, Complex]]("λu:A. λv:D. complex_of_real(real_of_int(B₁(v, u)))"),
+										b.TermAs[Fun2[D, A, Complex]]("λv:D. λw:A. complex_of_real(real_of_int(B₀(w, v)))"),
+										b.TermAs[Complex]("complex_of_real(&q)"),
+										k,
+										l),
+									At(modular_base.ComplexNaturalPower, q, n)),
 							)
 						}),
 					)
 					rowLetters := arg.Have(
-						"each letter of a numbered row word is a selected row",
-						"∀i k:num. i ∈ Seg ∧ k ∈ Tn ⇒ w₀(i, k) ∈ E",
+						"each letter of a row word is a selected row",
+						"∀l:(num → A). ∀k:num. l ∈ «words»(n, E) ∧ k < n ⇒ l(k) ∈ E",
 						Derive(func(b *Argument) {
-							i := b.FixAs[Nat]("i")
+							l := b.FixAs[Fun[Nat, A]]("l")
 							k := b.FixAs[Nat]("k")
 							inRange := b.Assume()
 							b.Show(
 								"read the letter off the word",
 								By(
-									Normalized,
 									inRange,
-									rowWordsDef,
-									numbered.At(i),
-									At(
-										indexed_functions.IndexedFunctionsCoordinate.Inst(
-											TypeBinder.BindA[A](), TypeBinder.BindI[Nat]()),
+									indexed_functions.IndexedFunctionsCoordinate.At(
 										positions,
 										b.TermAs[Fun[Nat, A]]("λi:num. εu:A. ⊤"),
 										b.TermAs[Fun2[Nat, A, Bool]]("λi:num. E"),
 										k,
-										b.TermAs[Fun[Nat, A]]("w₀(i)"))),
+										l)),
 							)
 						}),
 					)
 					columnLetters := arg.Have(
-						"each letter of a numbered column word is a selected column",
-						"∀i k:num. i ∈ Seg ∧ k ∈ Tn ⇒ w₁(i, k) ∈ K",
+						"each letter of a column word is a selected column",
+						"∀i:(num → D). ∀k:num. i ∈ «words»(n, K) ∧ k < n ⇒ i(k) ∈ K",
 						Derive(func(b *Argument) {
-							i := b.FixAs[Nat]("i")
+							i := b.FixAs[Fun[Nat, D]]("i")
 							k := b.FixAs[Nat]("k")
 							inRange := b.Assume()
 							b.Show(
 								"read the letter off the word",
 								By(
-									Normalized,
 									inRange,
-									columnWordsDef,
-									numbered.At(i),
-									At(
-										indexed_functions.IndexedFunctionsCoordinate.Inst(
-											TypeBinder.BindA[D](), TypeBinder.BindI[Nat]()),
+									indexed_functions.IndexedFunctionsCoordinate.At(
 										positions,
 										b.TermAs[Fun[Nat, D]]("λi:num. εv:D. ⊤"),
 										b.TermAs[Fun2[Nat, D, Bool]]("λi:num. K"),
 										k,
-										b.TermAs[Fun[Nat, D]]("w₁(i)"))),
+										i)),
 							)
 						}),
 					)
-					poweredEntries := arg.Have(
-						"the numbered words encode an index of X^n whose coefficient is the product over the positions",
+					poweredCoefficients := arg.Have(
+						"the powered minor is d^n times the coefficient of X^n at the encoded index",
 						Statement{
-							Binders: "∀i l:num.",
+							Binders: "∀i:(num → D). ∀l:(num → A).",
 							Hypotheses: []string{
-								"i ∈ Seg",
-								"l ∈ Seg",
+								"i ∈ «words»(n, K)",
+								"l ∈ «words»(n, E)",
 							},
-							Conclusion: "g(w₀(l), w₁(i)) ∈ modular_indices(S, modular_power(X, n)) ∧ " +
-								"modular_power(X, n).coeff(g(w₀(l), w₁(i))) = " +
-								"module_sum(complex_mul, " +
-								"    &1, " +
-								"    Tn, " +
-								"    λk:num. X.coeff(λs:B. COND(s ∈ U, left(w₀(l, k), s), right(w₁(i, k), s))))",
+							Conclusion: "Ac(i, l) = &(d ^ n) * modular_power(X, n).coeff(g(l, i))",
 						},
 						Derive(func(b *Argument) {
-							i := b.FixAs[Nat]("i")
-							l := b.FixAs[Nat]("l")
-							inSeg := b.Assume()
-							b.Show(
-								"read the encoding at the l-th row word and the i-th column word",
-								By(
-									inSeg,
-									positionsDef,
-									numbered.At(i),
-									numbered.At(l),
-									encoding.At(
-										b.TermAs[Fun[Nat, A]]("w₀(l)"),
-										b.TermAs[Fun[Nat, D]]("w₁(i)"))),
-							)
-						}),
-					)
-					poweredMinor := arg.Have(
-						"the powered minor is d^n times the coefficient of X^n at the encoded index",
-						"∀i l:num. i ∈ Seg ∧ l ∈ Seg ⇒ Ac(i, l) = &(d ^ n) * modular_power(X, n).coeff(g(w₀(l), w₁(i)))",
-						Derive(func(b *Argument) {
-							i := b.FixAs[Nat]("i")
-							l := b.FixAs[Nat]("l")
-							inSeg := b.Assume()
+							i := b.FixAs[Fun[Nat, D]]("i")
+							l := b.FixAs[Fun[Nat, A]]("l")
+							words := b.Assume()
 							factors := b.Have(
 								"each factor of the powered minor is d times a coefficient of X",
 								Statement{
 									Binders: "∀k:num.",
 									Hypotheses: []string{
-										"k ∈ Tn",
+										"k < n",
 									},
-									Conclusion: "complex_of_real(real_of_int(B₀(w₀(l, k), w₁(i, k)))) = " +
-										"complex_of_real(&d) * X.coeff(λs:B. COND(s ∈ U, left(w₀(l, k), s), right(w₁(i, k), s)))",
+									Conclusion: "complex_of_real(real_of_int(B₀(l(k), i(k)))) = " +
+										"complex_of_real(&d) * X.coeff(λs:B. COND(s ∈ U, left(l(k), s), right(i(k), s)))",
 								},
 								Derive(func(c *Argument) {
 									k := c.FixAs[Nat]("k")
-									inTn := c.Assume()
+									position := c.Assume()
 									c.Show(
 										"the k-th letters are a selected row and a selected column",
 										By(
-											inTn,
-											inSeg,
+											position,
+											words,
 											rowLetters.At(l, k),
 											columnLetters.At(i, k),
-											cleared.At(
-												c.TermAs[A]("w₀(l, k)"),
-												c.TermAs[D]("w₁(i, k)"))),
+											cleared.At(c.TermAs[A]("l(k)"), c.TermAs[D]("i(k)"))),
 									)
 								}),
 							)
@@ -5915,337 +4685,73 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 								"Ac(i, l) = "+
 									"module_sum(complex_mul, "+
 									"    &1, "+
-									"    Tn, "+
-									"    λk:num. "+
-									"        complex_of_real(&d) * X.coeff(λs:B. COND(s ∈ U, left(w₀(l, k), s), right(w₁(i, k), s))))",
+									"    {k:num | k < n}, "+
+									"    λk:num. complex_of_real(&d) * X.coeff(λs:B. COND(s ∈ U, left(l(k), s), right(i(k), s))))",
 								By(
-									minorDef,
+									minorPowerDef,
 									factors,
-									At(
-										finite_sum.ModuleSumCongruence.Inst(TypeBinder.BindB[Complex](), TypeBinder.BindD[Nat]()),
+									finite_sum.ModuleSumCongruence.At(
 										b.TermAs[Op[Complex]]("complex_mul"),
 										b.TermAs[Complex]("complex_of_real(&1)"),
 										positions,
-										b.TermAs[Fun[Nat, Complex]]("λk:num. complex_of_real(real_of_int(B₀(w₀(l, k), w₁(i, k))))"),
+										b.TermAs[Fun[Nat, Complex]]("λk:num. complex_of_real(real_of_int(B₀(l(k), i(k))))"),
 										b.TermAs[Fun[Nat, Complex]](
-											"λk:num. "+
-												"    complex_of_real(&d) * X.coeff(λs:B. COND(s ∈ U, left(w₀(l, k), s), right(w₁(i, k), s)))"))),
+											"λk:num. complex_of_real(&d) * X.coeff(λs:B. COND(s ∈ U, left(l(k), s), right(i(k), s)))"))),
 							)
 							b.Show(
 								"d comes out of the product as d^n",
 								By(
-									positionCount[0],
-									positionCount[1],
+									finitePositions,
+									positionCount,
 									product,
-									inSeg,
-									poweredEntries.At(i, l),
+									words,
+									encoding.At(l, i),
 									At(
-										ConstantFactorProduct,
+										modular_base.ConstantFactorProduct,
 										b.TermAs[Complex]("complex_of_real(&d)"),
-										b.TermAs[Fun[Nat, Complex]](
-											"λk:num. X.coeff(λs:B. COND(s ∈ U, left(w₀(l, k), s), right(w₁(i, k), s)))"),
+										b.TermAs[Fun[Nat, Complex]]("λk:num. X.coeff(λs:B. COND(s ∈ U, left(l(k), s), right(i(k), s)))"),
 										positions),
-									At(ComplexNaturalPower, d, n)),
+									At(modular_base.ComplexNaturalPower, d, n)),
 							)
 						}),
 					)
 					entries := arg.Have(
-						"so at each pair of numbers the encoded index, the cleared minor and its integral inverse",
+						"so at each pair of words the encoded index, the cleared minor and its integral inverse",
 						Statement{
-							Binders: "∀i l:num.",
+							Binders: "∀i:(num → D). ∀l:(num → A).",
 							Hypotheses: []string{
-								"i < N",
-								"l < N",
+								"i ∈ «words»(n, K)",
+								"l ∈ «words»(n, E)",
 							},
-							Conclusion: "g(w₀(l), w₁(i)) ∈ modular_indices(S, modular_power(X, n)) ∧ " +
-								"Ac(i, l) = &(d ^ n) * modular_power(X, n).coeff(g(w₀(l), w₁(i))) ∧ " +
+							Conclusion: "g(l, i) ∈ modular_indices(S, modular_power(X, n)) ∧ " +
+								"Ac(i, l) = &(d ^ n) * modular_power(X, n).coeff(g(l, i)) ∧ " +
 								"Ac(i, l) ∈ integer_image(complex_ring) ∧ " +
 								"Cc(l, i) ∈ integer_image(complex_ring) ∧ " +
-								"normalize_on(U, λk:num. 0, g(w₀(l), w₁(i))) = L(w₀(l)) ∧ " +
-								"normalize_on(S ∖ U, λk:num. 0, g(w₀(l), w₁(i))) = R(w₁(i))",
+								"normalize_on(U, λk:num. 0, g(l, i)) = L(l) ∧ " +
+								"normalize_on(S ∖ U, λk:num. 0, g(l, i)) = R(i)",
 						},
 						Derive(func(b *Argument) {
-							i := b.FixAs[Nat]("i")
-							l := b.FixAs[Nat]("l")
-							below := b.Assume()
-							inSeg := b.Have(
-								"i and l are numbers below N",
-								"i ∈ Seg ∧ l ∈ Seg",
-								BySets(Normalized, segDef, below),
-							)
+							i := b.FixAs[Fun[Nat, D]]("i")
+							l := b.FixAs[Fun[Nat, A]]("l")
+							words := b.Assume()
 							b.Show(
 								"read the encoding, the powered minor and the integrality there",
-								By(
-									inSeg,
-									poweredEntries.At(i, l),
-									poweredMinor.At(i, l),
-									integral.At(i, l),
-									numbered.At(i),
-									numbered.At(l),
-									encoding.At(
-										b.TermAs[Fun[Nat, A]]("w₀(l)"),
-										b.TermAs[Fun[Nat, D]]("w₁(i)"))),
+								By(words, poweredCoefficients.At(i, l), integral.At(i, l), encoding.At(l, i)),
 							)
 						}),
 					)
-					inverseBelow := arg.Have(
-						"and the powered inverse identity below N",
-						Statement{
-							Binders: "∀k l:num.",
-							Hypotheses: []string{
-								"k < N",
-								"l < N",
-							},
-							Conclusion: "module_sum(complex_add, &0, Seg, λi:num. Cc(k, i) * Ac(i, l)) = " +
-								"COND(l = k, complex_of_real(&(q ^ n)), &0)",
-						},
-						BySets(Normalized, segDef, poweredScaledInverse),
-					)
-					arg.Take(arg.TermAs[Fun2[Nat, Nat, Fun2[B, Nat, Nat]]]("λi:num. λl:num. g(w₀(l), w₁(i))"))
-					arg.Take(arg.TermAs[Fun[Nat, Fun2[B, Nat, Nat]]]("λl:num. L(w₀(l))"))
-					arg.Take(arg.TermAs[Fun[Nat, Fun2[B, Nat, Nat]]]("λi:num. R(w₁(i))"))
-					arg.Take(arg.TermAs[Fun2[Nat, Nat, Complex]]("Ac"))
-					arg.Take(arg.TermAs[Fun2[Nat, Nat, Complex]]("Cc"))
+					// The powered minor is handed on transposed, the column word first — x(i, l) is the index g(l, i) — so
+					// that for the kernel collision its rows are the column words i, and its columns the row words l, on
+					// which the kernel vector lives.
+					arg.Take(arg.TermAs[Fun2[Fun[Nat, D], Fun[Nat, A], Fun2[B, Nat, Nat]]](
+						"λi:(num → D). λl:(num → A). g(l, i)"))
+					arg.Take(L)
+					arg.Take(R)
+					arg.Take(minorPower)
+					arg.Take(inverseMinor)
 					arg.Show(
-						"the numbered entries and the inverse identity",
-						By(entries, inverseBelow),
-					)
-				})
-			// The collision: rows i < N of integers p(x(i, l)) of absolute value at most H, factoring across the cut
-			// through a finite K — the left half of x(i, l) depending on l alone and the right half on i alone —
-			// measure fewer values than there are binary words once (2 N H + 1)^card(K) < 2^N, so two words collide
-			// and their difference v, of coordinates −1, 0 and 1, annihilates every row.
-			collisionStage := ctx.Lemma(Statement{
-				Binders: "∀S U:set(B). " +
-					"∀N H:num. " +
-					"∀σ:real. " +
-					"∀x:(num → num → B → num → num). " +
-					"∀L R:(num → B → num → num). " +
-					"∀Y:((B → num → num) → complex). " +
-					"∀p:((B → num → num) → int). " +
-					"∀K:set(D). " +
-					"∀F G:(D → (B → num → num) → complex).",
-				Hypotheses: []string{
-					"finite(K)",
-					"∀k:num. k ≤ card(K) ⇒ (2 * N * H + 1) ^ k < 2 ^ N",
-					"∀y:(B → num → num). complex_of_real(σ) * Y(y) = &real_of_int(p(y)) ∧ |real_of_int(p(y))| ≤ &H",
-					"∀y:(B → num → num). " +
-						"    Y(y) = " +
-						"    module_sum(complex_add, " +
-						"        &0, " +
-						"        K, " +
-						"        λz:D. F(z, normalize_on(U, λk:num. 0, y)) * G(z, normalize_on(S ∖ U, λk:num. 0, y)))",
-					"∀i l:num. " +
-						"    i < N ∧ l < N ⇒ " +
-						"    normalize_on(U, λk:num. 0, x(i, l)) = L(l) ∧ normalize_on(S ∖ U, λk:num. 0, x(i, l)) = R(i)",
-				},
-				Conclusion: "∃v:(num → int). " +
-					"    (∀l:num. l < N ⇒ -1 ≤ v(l) ∧ v(l) ≤ 1) ∧ " +
-					"    (∃l:num. l < N ∧ v(l) ≠ 0) ∧ " +
-					"    (∀i:num. i < N ⇒ Σ_{l<N} p(x(i, l)) * v(l) = 0)",
-			},
-				func(
-					a *Argument,
-					S, U *Expr[Set[B]],
-					N, H *Expr[Nat],
-					σ *Expr[Real],
-					x *Arrow2[Nat, Nat, Fun2[B, Nat, Nat]],
-					L, R *Arrow[Nat, Fun2[B, Nat, Nat]],
-					Y *Arrow[Fun2[B, Nat, Nat], Complex],
-					p *Arrow[Fun2[B, Nat, Nat], Int],
-					K *Expr[Set[D]],
-					F, G *Arrow2[D, Fun2[B, Nat, Nat], Complex],
-					finiteK, counting, cleared, factored, halves Fact,
-				) {
-					rows, rowsDef := a.LetAs[Fun2[Nat, D, Complex]](
-						"rowFactor", "λi:num. λz:D. complex_of_real(σ) * G(z, R(i))")
-					columns, columnsDef := a.LetAs[Fun2[Nat, D, Complex]]("columnFactor", "λl:num. λz:D. F(z, L(l))")
-					factors := a.Have(
-						"each integer p(x(i, l)) is the pairing of the row factor of i with the column factor of l",
-						Statement{
-							Binders: "∀i l:num.",
-							Hypotheses: []string{
-								"i ∈ {i:num | i < N}",
-								"l < N",
-							},
-							Conclusion: "&real_of_int(p(x(i, l))) = " +
-								"module_sum(complex_add, &0, K, λz:D. rowFactor(i, z) * columnFactor(l, z))",
-						},
-						Derive(func(b *Argument) {
-							i := b.FixAs[Nat]("i")
-							l := b.FixAs[Nat]("l")
-							below := b.Assume()
-							index := b.TermAs[Fun2[B, Nat, Nat]]("x(i, l)")
-							split := b.Have(
-								"Y at x(i, l) reads the left half L(l) and the right half R(i)",
-								"Y(x(i, l)) = module_sum(complex_add, &0, K, λz:D. F(z, L(l)) * G(z, R(i)))",
-								BySets(Normalized, below, halves.At(i, l), factored.At(index)),
-							)
-							b.Show(
-								"σ goes into the sum",
-								By(
-									split,
-									cleared.At(index),
-									finiteK,
-									rowsDef,
-									columnsDef,
-									At(
-										ctx.AtTypeVars(distributeCutScaleLaw, TypeBinder.BindA[D]()),
-										K,
-										b.TermAs[Fun[D, Complex]]("λz:D. F(z, L(l))"),
-										b.TermAs[Fun[D, Complex]]("λz:D. G(z, R(i))"),
-										b.TermAs[Complex]("complex_of_real(σ)"))),
-							)
-						}),
-					)
-					bounded := a.Have(
-						"every entry is at most H",
-						"∀i l:num. i ∈ {i:num | i < N} ∧ l < N ⇒ |real_of_int(p(x(i, l)))| ≤ &H",
-						By(cleared),
-					)
-					a.Show(
-						"two binary words collide on the rows",
-						By(
-							finiteK,
-							bounded,
-							counting,
-							factors,
-							At(
-								ctx.AtTypeVars(factoredKernelCollisionLaw, TypeBinder.BindA[Nat](), TypeBinder.BindD[D]()),
-								a.TermAs[Set[Nat]]("{i:num | i < N}"),
-								K,
-								N,
-								H,
-								a.TermAs[Fun2[Nat, Nat, Int]]("λi:num. λl:num. p(x(i, l))"),
-								rows,
-								columns)),
-					)
-				})
-			// Rounding and parity, at the indices x(i, l) of a power T: the cleared minor F = D · T with its scaled
-			// inverse C, and the integer approximation p = σ · Y within two errors of T, make a sign vector killed by
-			// the rows of p vanish.
-			parityStage := ctx.Lemma(Statement{
-				Binders: "∀S:set(B). " +
-					"∀T:site_tensor(complex, B). " +
-					"∀N q t o c n D:num. " +
-					"∀σ:real. " +
-					"∀x:(num → num → B → num → num). " +
-					"∀Y:((B → num → num) → complex). " +
-					"∀p:((B → num → num) → int). " +
-					"∀F C:(num → num → complex). " +
-					"∀v:(num → int). " +
-					"∀j:num.",
-				Hypotheses: []string{
-					"&0 < σ",
-					"q = 2 ^ t * o",
-					"¬(2 ∣ o)",
-					"t < c",
-					"0 < n",
-					"&N * (&D / &2 ^ (c * n)) < &1",
-					"∀y:(B → num → num). complex_of_real(σ) * Y(y) = &real_of_int(p(y))",
-					"∀y:(B → num → num). " +
-						"    y ∈ modular_indices(S, T) ⇒ " +
-						"    ∃k:int. " +
-						"        |T.coeff(y) - Y(y) - complex_of_real(&(2 ^ (c * n))) * &real_of_int(k)| ≤ " +
-						"        &1 / &2 ^ (c * n)",
-					"∀i l:num. " +
-						"    i < N ∧ l < N ⇒ " +
-						"    x(i, l) ∈ modular_indices(S, T) ∧ " +
-						"    F(i, l) = &D * T.coeff(x(i, l)) ∧ " +
-						"    F(i, l) ∈ integer_image(complex_ring) ∧ " +
-						"    C(l, i) ∈ integer_image(complex_ring)",
-					"∀k l:num. " +
-						"    k < N ∧ l < N ⇒ " +
-						"    module_sum(complex_add, &0, {i:num | i < N}, λi:num. C(k, i) * F(i, l)) = " +
-						"    COND(l = k, complex_of_real(&(q ^ n)), &0)",
-					"∀l:num. l < N ⇒ -1 ≤ v(l) ∧ v(l) ≤ 1",
-					"∀i:num. i < N ⇒ Σ_{l<N} p(x(i, l)) * v(l) = 0",
-					"j < N",
-				},
-				Conclusion: "v(j) = 0",
-			},
-				func(
-					a *Argument,
-					S *Expr[Set[B]],
-					T *Expr[SiteTensor[Complex, B]],
-					N, q, t, o, c, n, D *Expr[Nat],
-					σ *Expr[Real],
-					x *Arrow2[Nat, Nat, Fun2[B, Nat, Nat]],
-					Y *Arrow[Fun2[B, Nat, Nat], Complex],
-					p *Arrow[Fun2[B, Nat, Nat], Int],
-					F, C *Arrow2[Nat, Nat, Complex],
-					v *Arrow[Nat, Int],
-					j *Expr[Nat],
-					σPositive, qSplit, oddO, tBelowC, nPositive, smallError, cleared, twoErrors, minor, inverse, signs,
-					kernel, jBelowN Fact,
-				) {
-					_, highDigits := a.ObtainAs[Fun[Fun2[B, Nat, Nat], Int]](
-						"choose the high digit h(y) of each index y of T",
-						"∃h:((B → num → num) → int). ∀y:(B → num → num). "+
-							"    y ∈ modular_indices(S, T) ⇒ "+
-							"    |T.coeff(y) - Y(y) - complex_of_real(&(2 ^ (c * n))) * &real_of_int(h(y))| ≤ "+
-							"    &1 / &2 ^ (c * n)",
-						By(twoErrors),
-						Named("h"),
-					)
-					entries := a.Have(
-						"so at each entry of the minor the two errors hold with the digit h",
-						Statement{
-							Binders: "∀i l:num.",
-							Hypotheses: []string{
-								"i < N",
-								"l < N",
-							},
-							Conclusion: "F(i, l) ∈ integer_image(complex_ring) ∧ " +
-								"C(l, i) ∈ integer_image(complex_ring) ∧ " +
-								"F(i, l) = &D * T.coeff(x(i, l)) ∧ " +
-								"complex_of_real(σ) * Y(x(i, l)) = &real_of_int(p(x(i, l))) ∧ " +
-								"|T.coeff(x(i, l)) - Y(x(i, l)) - complex_of_real(&(2 ^ (c * n))) * &real_of_int(h(x(i, l)))| ≤ " +
-								"&1 / &2 ^ (c * n)",
-						},
-						Derive(func(b *Argument) {
-							i := b.FixAs[Nat]("i")
-							l := b.FixAs[Nat]("l")
-							below := b.Assume()
-							index := b.TermAs[Fun2[B, Nat, Nat]]("x(i, l)")
-							b.Show(
-								"read the minor, the clearing and the digit at x(i, l)",
-								By(below, minor.At(i, l), cleared.At(index), highDigits.At(index)),
-							)
-						}),
-					)
-					a.Show(
-						"rounding and parity force the sign v(j) to vanish",
-						By(
-							σPositive,
-							qSplit,
-							oddO,
-							tBelowC,
-							nPositive,
-							smallError,
-							entries,
-							inverse,
-							signs,
-							kernel,
-							jBelowN,
-							At(
-								roundingParityContradictionLaw,
-								N,
-								q,
-								t,
-								o,
-								c,
-								n,
-								D,
-								σ,
-								F,
-								C,
-								a.TermAs[Fun2[Nat, Nat, Complex]]("λi:num. λl:num. T.coeff(x(i, l))"),
-								a.TermAs[Fun2[Nat, Nat, Complex]]("λi:num. λl:num. Y(x(i, l))"),
-								a.TermAs[Fun2[Nat, Nat, Int]]("λi:num. λl:num. p(x(i, l))"),
-								a.TermAs[Fun2[Nat, Nat, Int]]("λi:num. λl:num. h(x(i, l))"),
-								v,
-								j)),
+						"the entries and the inverse identity on words",
+						By(entries, poweredInverse),
 					)
 				})
 			return ctx.Theorem(headline,
@@ -6260,52 +4766,47 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 					// Suppose X does not split across U into r terms: the rank of its flattening exceeds r, and a basis
 					// of actual rows and of actual columns give a minor with an integral inverse up to q.
 					noCut := a.SupposeNot()
-					rowBasis, columnBasis, leftLabel, rightLabel, minor := a.Unpack4As[
-						Set[Fun[Fun2[B, Nat, Nat], Complex]],
-						Set[Fun[Fun[Fun2[B, Nat, Nat], Complex], Complex]],
-						Fun2[Fun[Fun2[B, Nat, Nat], Complex], B, Fun[Nat, Nat]],
-						Fun2[Fun[Fun[Fun2[B, Nat, Nat], Complex], Complex], B, Fun[Nat, Nat]]](
-						GroupPremises(onX, UInS, noCut, At(minorStage, S, X, U, r)), "E", "K", "left", "right")
+					rowBasis, columnBasis, leftLabel, rightLabel, selected := a.Unpack4As[
+						Set[flatRow],
+						Set[flatColumn],
+						Fun2[flatRow, B, Fun[Nat, Nat]],
+						Fun2[flatColumn, B, Fun[Nat, Nat]]](
+						GroupPremises(onX, UInS, noCut, At(minor, S, X, U, r)), "E", "K", "left", "right")
 					minorParts := a.Conjuncts(
-						minor,
+						selected,
 						"the basis rows are finitely many",
 						"so are the basis columns",
-						"as many columns as rows",
 						"the rank exceeds r",
 						"the joined labels are indices of X",
 						"the cleared minor and its integral inverse")
 					d, q, B0, B1, cleared := a.Unpack4As[
 						Nat,
 						Nat,
-						Fun2[Fun[Fun2[B, Nat, Nat], Complex], Fun[Fun[Fun2[B, Nat, Nat], Complex], Complex], Int],
-						Fun2[Fun[Fun[Fun2[B, Nat, Nat], Complex], Complex], Fun[Fun2[B, Nat, Nat], Complex], Int]](
-						minorParts[5], "d", "q", "B₀", "B₁")
+						Fun2[flatRow, flatColumn, Int],
+						Fun2[flatColumn, flatRow, Int]](
+						minorParts[4], "d", "q", "B₀", "B₁")
 					clearedParts := a.Conjuncts(
 						cleared,
-						"d is positive",
 						"q is positive",
 						"d clears the minor to B₀",
 						"B₁ is the inverse of B₀ up to q")
 					rank := a.TermAs[Nat]("card(E)")
 
-					// Fix the parameters: q = 2^t · o with o odd, a precision c above t, a copy rate below the gap between
-					// r and the rank, and a power n past every threshold they impose.
-					t, o, c, n, parameters := a.Unpack4As[Nat, Nat, Nat, Nat](
-						GroupPremises(
-							onY, rational, minorParts[3], clearedParts[1], At(parametersStage, S, X, Y, rank, r, d, q)),
-						"t", "o", "c", "n")
+					// Fix the parameters: a precision c above the exponent of the power of two in q, a copy rate below the
+					// gap between r and the rank, and a power n past every threshold they impose.
+					c, n, chosen := a.Unpack2As[Nat, Nat](
+						GroupPremises(onY, rational, minorParts[2], At(parameters, S, X, Y, rank, r, d, q)),
+						"c", "n")
 					parameterParts := a.Conjuncts(
-						parameters,
-						"q is 2^t times o",
-						"o is odd",
-						"the precision exceeds t",
+						chosen,
+						"2 divides q fewer than c times",
 						"the power is positive",
 						"the rounding errors of a row add up to less than one",
 						"the approximation at the power n")
-					h, e, σ, H, approximation := a.Unpack4As[Nat, Real, Real, Nat](
-						parameterParts[5], "h", "e", "σ", "H")
+					h, e, σ, H, atPower := a.Unpack4As[Nat, Real, Real, Nat](
+						parameterParts[3], "h", "e", "σ", "H")
 					approximationParts := a.Conjuncts(
-						approximation,
+						atPower,
 						"X^n is approximated at window h and rate e",
 						"σ is positive",
 						"few copies leave fewer measurements than binary words",
@@ -6313,7 +4814,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 
 					// At the power n the target is approximated by a mixture of source powers; cleared of denominators,
 					// the approximation factors across the cut through at most m · r^n terms.
-					P, p, Q, f, g, approximated := a.Unpack5As[
+					_, _, Q, _, _, approximated := a.Unpack5As[
 						Fun[Fun2[B, Nat, Nat], Complex],
 						Fun[Fun2[B, Nat, Nat], Int],
 						Set[Prod[Nat, Nat]],
@@ -6327,7 +4828,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							approximationParts[0],
 							approximationParts[2],
 							approximationParts[3],
-							At(approximationStage, S, X, Y, U, rank, r, n, c, h, e, σ, H)),
+							At(approximation, S, X, Y, U, rank, r, n, c, h, e, σ, H)),
 						"P", "p", "Q", "f", "g")
 					approximatedParts := a.Conjuncts(
 						approximated,
@@ -6337,59 +4838,142 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 						"few enough for two binary words to collide",
 						"P splits across the cut over the pairs")
 
-					// Number the cut words of length n; the powered minor and its powered scaled inverse multiply to q^n.
-					words, leftHalf, rightHalf, minorPower, inversePower, numbered := a.Unpack5As[
-						Fun2[Nat, Nat, Fun2[B, Nat, Nat]],
-						Fun[Nat, Fun2[B, Nat, Nat]],
-						Fun[Nat, Fun2[B, Nat, Nat]],
-						Fun2[Nat, Nat, Complex],
-						Fun2[Nat, Nat, Complex]](
+					// Pair the cut words of length n: the powered minor and its powered scaled inverse multiply to q^n.
+					_, _, _, minorPower, inversePower, powered := a.Unpack5As[
+						Fun2[Fun[Nat, flatColumn], Fun[Nat, flatRow], Fun2[B, Nat, Nat]],
+						Fun[Fun[Nat, flatRow], Fun2[B, Nat, Nat]],
+						Fun[Fun[Nat, flatColumn], Fun2[B, Nat, Nat]],
+						Fun2[Fun[Nat, flatColumn], Fun[Nat, flatRow], Complex],
+						Fun2[Fun[Nat, flatRow], Fun[Nat, flatColumn], Complex]](
 						GroupPremises(
 							onX,
-							minorParts[0],
 							minorParts[1],
-							minorParts[2],
-							minorParts[4],
+							minorParts[3],
+							clearedParts[1],
 							clearedParts[2],
-							clearedParts[3],
-							At(numberingStage, S, U, X, rowBasis, columnBasis, leftLabel, rightLabel, d, q, n, B0, B1)),
+							At(poweredMinor, S, U, X, rowBasis, columnBasis, leftLabel, rightLabel, d, q, n, B0, B1)),
 						"x", "L", "R", "F", "C")
-					numberedParts := a.Conjuncts(
-						numbered,
-						"the numbered entries of the powered minor",
+					poweredParts := a.Conjuncts(
+						powered,
+						"the entries of the powered minor on pairs of words",
 						"the powered inverse identity")
-
-					// The collision: the rows of the separated approximation measure fewer values than there are binary
-					// words, so two words collide and their difference v, of coordinates −1, 0 and 1, annihilates every row.
-					v, collision := a.ObtainAs[Fun[Nat, Int]](
-						"two binary words collide: a nonzero signed vector v annihilates the rows p(x(i, l))",
-						"∃v:(num → int). "+
-							"    (∀l:num. l < card(E) ^ n ⇒ -1 ≤ v(l) ∧ v(l) ≤ 1) ∧ "+
-							"    (∃l:num. l < card(E) ^ n ∧ v(l) ≠ 0) ∧ "+
-							"    (∀i:num. i < card(E) ^ n ⇒ Σ_{l<card(E) ^ n} p(x(i, l)) * v(l) = 0)",
+					rowWords := a.Conjuncts(
+						a.Have(
+							"there are card(E)^n row words",
+							"finite(«words»(n, E)) ∧ card(«words»(n, E)) = card(E) ^ n",
+							By(
+								minorParts[0],
+								num_segment.FiniteBelowStrict.At(n),
+								num_segment.CardBelowStrict.At(n),
+								indexed_functions.WordCount.At(
+									a.TermAs[Set[Nat]]("{i:num | i < n}"),
+									rowBasis,
+									a.TermAs[flatRow]("εu:(B → num → num) → complex. ⊤"))),
+						),
+						"the row words are finitely many",
+						"card(E)^n of them")
+					columnWords := a.Have(
+						"the column words are finitely many",
+						"finite(«words»(n, K))",
 						By(
-							approximatedParts[2],
-							approximatedParts[3],
-							approximatedParts[0],
-							approximatedParts[4],
-							numberedParts[0],
-							At(
-								ctx.AtTypeVars(collisionStage, TypeBinder.BindB[B](), TypeBinder.BindD[Prod[Nat, Nat]]()),
-								S,
-								U,
-								a.TermAs[Nat]("card(E) ^ n"),
-								H,
-								σ,
-								words,
-								leftHalf,
-								rightHalf,
-								P,
-								p,
-								Q,
-								f,
-								g)),
-						Named("v"),
+							minorParts[1],
+							num_segment.FiniteBelowStrict.At(n),
+							indexed_functions.WordCount.At(
+								a.TermAs[Set[Nat]]("{i:num | i < n}"),
+								columnBasis,
+								a.TermAs[flatColumn]("εv:((B → num → num) → complex) → complex. ⊤"))),
 					)
+
+					// The collision: each entry p(x(i, l)), in the row of the column word i and the column of the row word
+					// l, is at most H and factors across the cut through the pairs Q — the left half of x(i, l) depends on
+					// l alone and the right half on i alone — so the rows measure fewer values than there are binary words;
+					// two words collide and their difference v, of coordinates −1, 0 and 1, annihilates every row.
+					rowFactor, rowFactorDef := a.LetAs[Fun2[Fun[Nat, flatColumn], Prod[Nat, Nat], Complex]](
+						"rowFactor",
+						"λi:(num → ((B → num → num) → complex) → complex). λz:prod(num, num). "+
+							"    complex_of_real(σ) * g(z, R(i))")
+					columnFactor, columnFactorDef := a.LetAs[Fun2[Fun[Nat, flatRow], Prod[Nat, Nat], Complex]](
+						"columnFactor", "λl:(num → (B → num → num) → complex). λz:prod(num, num). f(z, L(l))")
+					factors := a.Have(
+						"each integer p(x(i, l)) is the pairing of the row factor of i with the column factor of l",
+						Statement{
+							Binders: "∀i:(num → ((B → num → num) → complex) → complex). " +
+								"∀l:(num → (B → num → num) → complex).",
+							Hypotheses: []string{
+								"i ∈ «words»(n, K)",
+								"l ∈ «words»(n, E)",
+							},
+							Conclusion: "&real_of_int(p(x(i, l))) = " +
+								"module_sum(complex_add, &0, Q, λz:prod(num, num). rowFactor(i, z) * columnFactor(l, z))",
+						},
+						Derive(func(b *Argument) {
+							i := b.FixAs[Fun[Nat, flatColumn]]("i")
+							l := b.FixAs[Fun[Nat, flatRow]]("l")
+							words := b.Assume()
+							index := b.TermAs[Fun2[B, Nat, Nat]]("x(i, l)")
+							split := b.Have(
+								"P at x(i, l) reads the left half L(l) and the right half R(i)",
+								"P(x(i, l)) = module_sum(complex_add, &0, Q, λz:prod(num, num). f(z, L(l)) * g(z, R(i)))",
+								BySets(Normalized, words, poweredParts[0].At(i, l), approximatedParts[4].At(index)),
+							)
+							b.Show(
+								"σ goes into the sum",
+								By(
+									split,
+									approximatedParts[0].At(index),
+									approximatedParts[2],
+									rowFactorDef,
+									columnFactorDef,
+									At(
+										ctx.AtTypeVars(distributeCutScale, TypeBinder.BindA[Prod[Nat, Nat]]()),
+										Q,
+										b.TermAs[Fun[Prod[Nat, Nat], Complex]]("λz:prod(num, num). f(z, L(l))"),
+										b.TermAs[Fun[Prod[Nat, Nat], Complex]]("λz:prod(num, num). g(z, R(i))"),
+										b.TermAs[Complex]("complex_of_real(σ)"))),
+							)
+						}),
+					)
+					bounded := a.Have(
+						"every entry is at most H",
+						Statement{
+							Binders: "∀i:(num → ((B → num → num) → complex) → complex). " +
+								"∀l:(num → (B → num → num) → complex).",
+							Hypotheses: []string{
+								"i ∈ «words»(n, K)",
+								"l ∈ «words»(n, E)",
+							},
+							Conclusion: "|real_of_int(p(x(i, l)))| ≤ &H",
+						},
+						By(approximatedParts[0]),
+					)
+					fewPairs := a.Have(
+						"few enough pairs for two binary words on the row words to collide",
+						"∀k:num. k ≤ card(Q) ⇒ (2 * card(«words»(n, E)) * H + 1) ^ k < 2 ^ card(«words»(n, E))",
+						By(approximatedParts[3], rowWords[1]),
+					)
+					v, collision := a.UnpackAs[Fun[Fun[Nat, flatRow], Int]](
+						GroupPremises(
+							rowWords[0],
+							approximatedParts[2],
+							bounded,
+							fewPairs,
+							factors,
+							At(
+								ctx.AtTypeVars(
+									factoredKernelCollision,
+									TypeBinder.BindA[Fun[Nat, flatColumn]](),
+									TypeBinder.BindB[Fun[Nat, flatRow]](),
+									TypeBinder.BindD[Prod[Nat, Nat]]()),
+								a.TermAs[Set[Fun[Nat, flatColumn]]]("«words»(n, K)"),
+								a.TermAs[Set[Fun[Nat, flatRow]]]("«words»(n, E)"),
+								Q,
+								H,
+								a.TermAs[Fun2[Fun[Nat, flatColumn], Fun[Nat, flatRow], Int]](
+									"λi:(num → ((B → num → num) → complex) → complex). λl:(num → (B → num → num) → complex). "+
+										"    p(x(i, l))"),
+								rowFactor,
+								columnFactor)),
+						"v")
 					collisionParts := a.Conjuncts(
 						collision,
 						"v has coordinates −1, 0 and 1",
@@ -6399,40 +4983,93 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 					// Rounding and parity: each entry of the powered minor is the scaled approximation plus 2^(cn) times a
 					// high digit plus a residual below one in total, so the rounded rows annihilate v, and the scaled
 					// inverse forces each coordinate of v to vanish by parity — against its nonzero coordinate.
-					j, nonzero := a.UnpackAs[Nat](collisionParts[1], "j")
+					j, nonzero := a.UnpackAs[Fun[Nat, flatRow]](collisionParts[1], "j")
+					_, highDigits := a.ObtainAs[Fun[Fun2[B, Nat, Nat], Int]](
+						"choose the high digit k(y) of each index y of X^n",
+						"∃k:((B → num → num) → int). ∀y:(B → num → num). "+
+							"    y ∈ modular_indices(S, modular_power(X, n)) ⇒ "+
+							"    |modular_power(X, n).coeff(y) - "+
+							"        P(y) - "+
+							"        complex_of_real(&(2 ^ (c * n))) * &real_of_int(k(y))| ≤ "+
+							"    &1 / &2 ^ (c * n)",
+						By(approximatedParts[1]),
+						Named("k"),
+					)
+					entries := a.Have(
+						"so at each entry of the powered minor the two errors hold with the digit k",
+						Statement{
+							Binders: "∀i:(num → ((B → num → num) → complex) → complex). " +
+								"∀l:(num → (B → num → num) → complex).",
+							Hypotheses: []string{
+								"i ∈ «words»(n, K)",
+								"l ∈ «words»(n, E)",
+							},
+							Conclusion: "F(i, l) ∈ integer_image(complex_ring) ∧ " +
+								"C(l, i) ∈ integer_image(complex_ring) ∧ " +
+								"F(i, l) = &(d ^ n) * modular_power(X, n).coeff(x(i, l)) ∧ " +
+								"complex_of_real(σ) * P(x(i, l)) = &real_of_int(p(x(i, l))) ∧ " +
+								"|modular_power(X, n).coeff(x(i, l)) - " +
+								"    P(x(i, l)) - " +
+								"    complex_of_real(&(2 ^ (c * n))) * &real_of_int(k(x(i, l)))| ≤ " +
+								"&1 / &2 ^ (c * n)",
+						},
+						Derive(func(b *Argument) {
+							i := b.FixAs[Fun[Nat, flatColumn]]("i")
+							l := b.FixAs[Fun[Nat, flatRow]]("l")
+							words := b.Assume()
+							index := b.TermAs[Fun2[B, Nat, Nat]]("x(i, l)")
+							b.Show(
+								"read the minor, the clearing and the digit at x(i, l)",
+								By(words, poweredParts[0].At(i, l), approximatedParts[0].At(index), highDigits.At(index)),
+							)
+						}),
+					)
+					columnError := a.Have(
+						"the rounding errors of a row add up to less than one",
+						"&card(«words»(n, E)) * (&(d ^ n) / &2 ^ (c * n)) < &1",
+						By(parameterParts[2], rowWords[1]),
+					)
 					a.Show(
 						"rounding and parity force the nonzero coordinate v(j) to vanish",
 						By(
 							nonzero,
+							columnWords,
+							rowWords[0],
 							approximationParts[1],
+							clearedParts[0],
 							parameterParts[0],
 							parameterParts[1],
-							parameterParts[2],
-							parameterParts[3],
-							parameterParts[4],
-							approximatedParts[0],
-							approximatedParts[1],
-							numberedParts[0],
-							numberedParts[1],
+							columnError,
+							entries,
+							poweredParts[1],
 							collisionParts[0],
 							collisionParts[2],
 							At(
-								parityStage,
-								S,
-								a.TermAs[SiteTensor[Complex, B]]("modular_power(X, n)"),
-								a.TermAs[Nat]("card(E) ^ n"),
+								ctx.AtTypeVars(
+									roundingParityContradiction,
+									TypeBinder.BindA[Fun[Nat, flatColumn]](),
+									TypeBinder.BindB[Fun[Nat, flatRow]]()),
+								a.TermAs[Set[Fun[Nat, flatColumn]]]("«words»(n, K)"),
+								a.TermAs[Set[Fun[Nat, flatRow]]]("«words»(n, E)"),
 								q,
-								t,
-								o,
 								c,
 								n,
 								a.TermAs[Nat]("d ^ n"),
 								σ,
-								words,
-								P,
-								p,
 								minorPower,
+								a.TermAs[Fun2[Fun[Nat, flatColumn], Fun[Nat, flatRow], Complex]](
+									"λi:(num → ((B → num → num) → complex) → complex). λl:(num → (B → num → num) → complex). "+
+										"    modular_power(X, n).coeff(x(i, l))"),
+								a.TermAs[Fun2[Fun[Nat, flatColumn], Fun[Nat, flatRow], Complex]](
+									"λi:(num → ((B → num → num) → complex) → complex). λl:(num → (B → num → num) → complex). "+
+										"    P(x(i, l))"),
 								inversePower,
+								a.TermAs[Fun2[Fun[Nat, flatColumn], Fun[Nat, flatRow], Int]](
+									"λi:(num → ((B → num → num) → complex) → complex). λl:(num → (B → num → num) → complex). "+
+										"    p(x(i, l))"),
+								a.TermAs[Fun2[Fun[Nat, flatColumn], Fun[Nat, flatRow], Int]](
+									"λi:(num → ((B → num → num) → complex) → complex). λl:(num → (B → num → num) → complex). "+
+										"    k(x(i, l))"),
 								v,
 								j)),
 					)

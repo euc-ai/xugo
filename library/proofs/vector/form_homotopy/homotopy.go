@@ -29,24 +29,14 @@ var HomotopyDef = homotopyDefThm{family.Define(registry.DefEntry{
 	Name:  "HomotopyDef",
 	Key:   "prop_891deb1134d7aa09",
 	Const: "vec_form_homotopy",
-	Type: "num → " +
-		"set(num → real) → " +
-		"num → " +
-		"((num → real) → (num → num → real) → real) → " +
-		"(num → real) → " +
-		"(num → num → real) → " +
-		"real",
-	Dim: "n",
+	Type:  "num → set(num → real) → num → vec_form → vec_form",
+	Dim:   "n",
 	Reading: "The argument k is the output degree: K takes (k+1)-forms in dimension n+1 " +
 		"to k-forms in dimension n. The parameter is coordinate n but its vector occupies the " +
 		"first input column, fixing dK+Kd = j₁*−j₀*. A degree-zero input has a separate " +
 		"chain-homotopy statement; no negative degree is encoded by truncated subtraction.",
 	Equations: []string{
-		"∀n k:num. " +
-			"∀U:set(num → real). " +
-			"∀ω:((num → real) → (num → num → real) → real). " +
-			"∀x:(num → real). " +
-			"∀P:(num → num → real). " +
+		"∀n k:num. ∀U:set(num → real). ∀ω:vec_form. ∀x:(num → real). ∀P:(num → num → real). " +
 			"    vec_form_homotopy⟨n⟩(U, k, ω, x, P) = " +
 			"    COND(x ∈ U, " +
 			"        real_integral(λt:real. " +
@@ -76,7 +66,7 @@ var HomotopyForm = homotopyFormThm{family.Add(registry.ProofEntry{
 		"is a compact tube inside W by that hypothesis: the local tube smooth parameter " +
 		"integration needs, with no compact support or global uniform tube required.",
 	Build: family.Theorem(Statement{
-		Binders: "∀n k:num. ∀U W:set(num → real). ∀ω:((num → real) → (num → num → real) → real).",
+		Binders: "∀n k:num. ∀U W:set(num → real). ∀ω:vec_form.",
 		Hypotheses: []string{
 			"U ∈ euclidean_topology(n)",
 			"vec_form_on⟨n + 1⟩(W, k + 1, ω)",
@@ -420,7 +410,7 @@ var HomotopyPartialDerivative = homotopyPartialDerivativeThm{family.Add(registry
 	Build: family.Theorem(Statement{
 		Binders: "∀n k:num. " +
 			"∀U W:set(num → real). " +
-			"∀ω:((num → real) → (num → num → real) → real). " +
+			"∀ω:vec_form. " +
 			"∀Q:(num → num → real). " +
 			"∀r:num. " +
 			"∀x:(num → real).",
@@ -510,11 +500,7 @@ var ExteriorDerivativeTimeFrame = exteriorDerivativeTimeFrameThm{family.Add(regi
 	Name: "ExteriorDerivativeTimeFrame",
 	Key:  "prop_a9bc1c068b3d0be6",
 	Build: family.Theorem(Statement{
-		Binders: "∀n k:num. " +
-			"∀W:set(num → real). " +
-			"∀ω:((num → real) → (num → num → real) → real). " +
-			"∀z:(num → real). " +
-			"∀P:(num → num → real).",
+		Binders:    "∀n k:num. ∀W:set(num → real). ∀ω:vec_form. ∀z:(num → real). ∀P:(num → num → real).",
 		Hypotheses: []string{"z ∈ W"},
 		Conclusion: "vec_exterior_derivative⟨n + 1⟩(W, k + 1, ω, z, «time frame»(k + 1, P)) = " +
 			"partial_derivative(λy:(num → real). ω(y, «cut»(P, k + 1)), n, z) - " +
@@ -658,7 +644,7 @@ var PullbackAppend = pullbackAppendThm{family.Add(registry.ProofEntry{
 		Binders: "∀n k:num. " +
 			"∀U:set(num → real). " +
 			"∀c:real. " +
-			"∀ω:((num → real) → (num → num → real) → real). " +
+			"∀ω:vec_form. " +
 			"∀x:(num → real). " +
 			"∀P:(num → num → real).",
 		Hypotheses: []string{"x ∈ U"},
@@ -807,7 +793,7 @@ var HomotopyOperator = homotopyOperatorThm{family.Add(registry.ProofEntry{
 	Name: "HomotopyOperator",
 	Key:  "prop_fd34923410bf3399",
 	Build: family.Sections(Statement{
-		Binders: "∀n k:num. ∀U W:set(num → real). ∀ω:((num → real) → (num → num → real) → real).",
+		Binders: "∀n k:num. ∀U W:set(num → real). ∀ω:vec_form.",
 		Hypotheses: []string{
 			"U ∈ euclidean_topology(n)",
 			"vec_form_on⟨n + 1⟩(W, k + 1, ω)",
@@ -1148,7 +1134,7 @@ var HomotopyOperatorZeroDegree = homotopyOperatorZeroDegreeThm{family.Add(regist
 	Name: "HomotopyOperatorZeroDegree",
 	Key:  "prop_8f9f56de9bf41030",
 	Build: family.Theorem(Statement{
-		Binders: "∀n:num. ∀U W:set(num → real). ∀ω:((num → real) → (num → num → real) → real).",
+		Binders: "∀n:num. ∀U W:set(num → real). ∀ω:vec_form.",
 		Hypotheses: []string{
 			"U ∈ euclidean_topology(n)",
 			"vec_form_on⟨n + 1⟩(W, 0, ω)",

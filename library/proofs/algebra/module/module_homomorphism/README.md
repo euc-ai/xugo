@@ -26,6 +26,7 @@ are part of the self-contained notion of homomorphism.
 | `HomNeg` | preserves negation |
 | `HomMultiple` | preserves the multiples k·u = u + ⋯ + u |
 | `HomFromCombinations` | a map of modules into the carrier that preserves the two-term combinations u·x + v·y is linear (`combination_linearity.go`) |
+| `HomFromSeparatingFamily` | a map f from M into N is linear when linear maps g(k) out of N, k ∈ J, separate the points of N and every composite x ↦ g(k, f(x)) is linear (`combination_linearity.go`) |
 | `HomSum` | preserves finite sums |
 | `HomCombination` | carries a finite combination `Σ_{x∈s} c(x) • F(x)` of an indexed family of vectors to the combination of the images with the same coefficients |
 | `KernelSubmodule` | the kernel is a submodule of the source |

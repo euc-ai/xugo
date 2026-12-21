@@ -15,6 +15,14 @@ import (
 	"github.com/euc-ai/xugo/prover/proof"
 )
 
+type denseSequenceInUnitIntervalThm struct{ entry *registry.ProofEntry }
+
+func (th denseSequenceInUnitIntervalThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th denseSequenceInUnitIntervalThm) DepName() string { return th.entry.Name }
+
+func (th denseSequenceInUnitIntervalThm) AsFact() Fact { return proof.NamedFact(th) }
+
 type integerPartThm struct{ entry *registry.ProofEntry }
 
 func (th integerPartThm) Entry() *registry.ProofEntry { return th.entry }

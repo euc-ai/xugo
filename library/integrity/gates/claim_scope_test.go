@@ -128,23 +128,24 @@ func packageAbbreviationSpans(files []*ast.File, consts map[string]string, chapt
 	}
 	g.solve()
 
+	tables := abbreviationTables{}
 	out := make(map[*ast.File][]abbreviationSpan, len(files))
 	for _, af := range files {
 		var spans []abbreviationSpan
 		if len(chapter) > 0 {
-			spans = append(spans, tableSpan(af.Pos(), af.End(), chapter))
+			spans = append(spans, tables.span(af.Pos(), af.End(), chapter))
 		}
 		for _, d := range af.Decls {
 			name, ok := proofFuncName(d)
 			if !ok || len(g.entries[name]) == 0 && len(g.partial[name]) == 0 {
 				continue
 			}
-			span := tableSpan(d.Pos(), d.End(), joinEntries(chapter, g.entries[name]))
+			span := tables.span(d.Pos(), d.End(), joinEntries(chapter, g.entries[name]))
 			span.partial = g.partial[name]
 			spans = append(spans, span)
 		}
 		for _, st := range g.statements[af] {
-			span := tableSpan(st.from, st.to, joinEntries(chapter, g.entries[st.host], st.lexical))
+			span := tables.span(st.from, st.to, joinEntries(chapter, g.entries[st.host], st.lexical))
 			span.partial = g.partial[st.host]
 			for _, e := range st.lexical {
 				if _, some := span.partial[entryName(e)]; some && span.err == nil {
@@ -165,11 +166,11 @@ func packageAbbreviationSpans(files []*ast.File, consts map[string]string, chapt
 	return out
 }
 
-// tableSpan is the span from..to reading entries as one table.
-func tableSpan(from, to token.Pos, entries dsl.Abbrev) abbreviationSpan {
+// span is the span from..to reading entries as one table.
+func (tables abbreviationTables) span(from, to token.Pos, entries dsl.Abbrev) abbreviationSpan {
 	span := abbreviationSpan{from: from, to: to}
 	if len(entries) > 0 {
-		span.table, span.err = parsedAbbreviations(entries)
+		span.table, span.err = tables.parse(entries)
 	}
 	return span
 }
@@ -180,14 +181,14 @@ type parsedTable struct {
 	err   error
 }
 
-// parsedTables is parsedAbbreviations' answers, by the entries read.
-var parsedTables = map[string]parsedTable{}
+// A chapter's spans share each parsed table for the package walk.
+type abbreviationTables map[string]parsedTable
 
-// parsedAbbreviations is dsl.ParseAbbreviations of entries, read once
+// parse is dsl.ParseAbbreviations of entries, read once
 // for each table. A parsed table is not written after it is built, so
 // the spans that read the same entries — every func of a chapter, under
 // the chapter's table — hold one.
-func parsedAbbreviations(entries dsl.Abbrev) (*dsl.AbbreviationTable, error) {
+func (tables abbreviationTables) parse(entries dsl.Abbrev) (*dsl.AbbreviationTable, error) {
 	var key strings.Builder
 	for _, e := range entries {
 		key.WriteString(e.Name)
@@ -195,28 +196,12 @@ func parsedAbbreviations(entries dsl.Abbrev) (*dsl.AbbreviationTable, error) {
 		key.WriteString(e.Text)
 		key.WriteByte(0)
 	}
-	parsed, done := parsedTables[key.String()]
+	parsed, done := tables[key.String()]
 	if !done {
 		parsed.table, parsed.err = dsl.ParseAbbreviations(entries)
-		parsedTables[key.String()] = parsed
+		tables[key.String()] = parsed
 	}
 	return parsed.table, parsed.err
-}
-
-// familySpans is familyAbbreviationSpans' answers, by directory.
-var familySpans = map[string]map[*ast.File][]abbreviationSpan{}
-
-// familyAbbreviationSpans is packageAbbreviationSpans of the family
-// package at dir — files its chapter files as chapterAST gives them,
-// consts their string consts — computed once for the walks that read
-// it. A walk reads the spans and does not write them.
-func familyAbbreviationSpans(dir string, files []*ast.File, consts map[string]string, chapter dsl.Abbrev) map[*ast.File][]abbreviationSpan {
-	spans, done := familySpans[dir]
-	if !done {
-		spans = packageAbbreviationSpans(files, consts, chapter)
-		familySpans[dir] = spans
-	}
-	return spans
 }
 
 func joinEntries(lists ...dsl.Abbrev) dsl.Abbrev {

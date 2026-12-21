@@ -28,7 +28,10 @@ import (
 // family must have its directory under corpusRoot. Neither side is a
 // hard-coded count, so landing a chapter never edits this test; only a
 // broken anchor or a missing registration fails it.
-func TestCorpusIsReachable(t *testing.T) {
+func TestCorpusIsReachable(t *testing.T) { checkCorpusReachable(t) }
+
+func checkCorpusReachable(t *testing.T) {
+	t.Helper()
 	onDisk := map[string]bool{}
 	err := filepath.WalkDir(corpusRoot, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {

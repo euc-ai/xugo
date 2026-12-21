@@ -9,10 +9,10 @@
 // import back. That is why this package's blank import lives in
 // `sets/sets.go` and not in the parent — the reverse would be a cycle.
 //
-// pb maintenance (recipes in gates/record_cnf_test.go's header):
+// pb maintenance (recipes in gates/record_family_test.go's header):
 //
-//	XUGO_RECORD_FAMILY_CNF=<cardinality.MEMBER> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=sets/cardinality go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=<cardinality.MEMBER> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=sets/cardinality go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package cardinality
 

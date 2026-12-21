@@ -2,7 +2,7 @@ package bose_pressure
 
 import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/field"
-	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"

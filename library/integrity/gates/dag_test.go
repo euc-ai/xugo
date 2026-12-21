@@ -11,10 +11,10 @@
 // A dep is a typed entry reference, so a dangling dep is a compile
 // error rather than a finding here.
 //
-// What this catches that TestReplayAll doesn't:
+// What this catches that TestSourceCheck doesn't:
 //
 // - A cycle introduced by a careless re-prove (X cites Y while Y still
-// cites X) — TestReplayAll's bounded force breaks at the trust
+// cites X) — TestSourceCheck's bounded force breaks at the trust
 // frontier so a cycle there might not surface as a hang.
 // - Two entries accidentally registered with the same key (e.g. a
 // re-emit collision that didn't get noticed) — they would

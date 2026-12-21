@@ -13,14 +13,11 @@ var fiberSliceDef = fiberSliceDefThm{family.Define(registry.DefEntry{
 	Type: "manifold_ops(A) → " +
 		"manifold_ops(B) → " +
 		"num → " +
-		"(prod(set(prod(A, B)), prod(A, B) → num → real) → (num → real) → (num → num → real) → real) → " +
-		"prod(set(A), A → num → real) → " +
+		"form(prod(A, B)) → " +
+		"chart(A) → " +
 		"(num → real) → " +
 		"(num → num → real) → " +
-		"prod(set(B), B → num → real) → " +
-		"(num → real) → " +
-		"(num → num → real) → " +
-		"real",
+		"form(B)",
 	Reading: "Fix k horizontal vectors in a base chart and insert N.dim vertical " +
 		"vectors after them. The result is a top-degree form on the fiber, with zero values " +
 		"on incompatible fiber charts or outside their coordinate images. Invalid base chart " +
@@ -29,11 +26,11 @@ var fiberSliceDef = fiberSliceDefThm{family.Define(registry.DefEntry{
 		"∀M:manifold_ops(A). " +
 			"∀N:manifold_ops(B). " +
 			"∀k:num. " +
-			"∀ω:(prod(set(prod(A, B)), prod(A, B) → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀c:prod(set(A), A → num → real). " +
+			"∀ω:form(prod(A, B)). " +
+			"∀c:chart(A). " +
 			"∀y:(num → real). " +
 			"∀P:(num → num → real). " +
-			"∀d:prod(set(B), B → num → real). " +
+			"∀d:chart(B). " +
 			"∀z:(num → real). " +
 			"∀Q:(num → num → real). " +
 			"    manifold_fiber_slice(M, N, k, ω, c, y, P)(d, z, Q) = " +
@@ -52,15 +49,8 @@ var FiberIntegralDef = fiberIntegralDefThm{family.Define(registry.DefEntry{
 	Name:  "FiberIntegralDef",
 	Key:   "prop_ef63d4e7a719b551",
 	Const: "manifold_fiber_integral",
-	Type: "manifold_ops(A) → " +
-		"manifold_ops(B) → " +
-		"num → " +
-		"(prod(set(prod(A, B)), prod(A, B) → num → real) → (num → real) → (num → num → real) → real) → " +
-		"prod(set(A), A → num → real) → " +
-		"(num → real) → " +
-		"(num → num → real) → " +
-		"real",
-	Deps: []registry.EntryLike{fiberSliceDef, IntegralDef},
+	Type:  "manifold_ops(A) → manifold_ops(B) → num → form(prod(A, B)) → form(A)",
+	Deps:  []registry.EntryLike{fiberSliceDef, IntegralDef},
 	Reading: "The operator integrates the vertical top form obtained after k horizontal " +
 		"insertions. Its laws require a compact oriented fiber and a smooth product form; the base " +
 		"need not be compact or oriented, and total product support need not be compact. Horizontal " +
@@ -69,8 +59,8 @@ var FiberIntegralDef = fiberIntegralDefThm{family.Define(registry.DefEntry{
 		"∀M:manifold_ops(A). " +
 			"∀N:manifold_ops(B). " +
 			"∀k:num. " +
-			"∀ω:(prod(set(prod(A, B)), prod(A, B) → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀c:prod(set(A), A → num → real). " +
+			"∀ω:form(prod(A, B)). " +
+			"∀c:chart(A). " +
 			"∀y:(num → real). " +
 			"∀P:(num → num → real). " +
 			"    manifold_fiber_integral(M, N, k, ω)(c, y, P) = " +

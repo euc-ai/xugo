@@ -1,11 +1,12 @@
 // density.go — the rationals are dense in ℝ: README.md, movement 2. The integer part and the
 // nearest integer first, then a rational between any two reals, then one within any distance of a
-// given real.
+// given real, and last the fractions m/(n + 1) as one sequence dense in [0, 1].
 
 package rational
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/datatypes/datatype_universe"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/peano"
@@ -15,6 +16,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sgn_abs"
+	"github.com/euc-ai/xugo/library/proofs/real/real_sup_inf"
 	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -267,5 +269,77 @@ var RationalApproximation = rationalApproximationThm{family.Add(registry.ProofEn
 					lower,
 					positive,
 					real_sgn_abs.AbsBetween.At(x, r, e))) // |r - x| < e ⇔ x - e < r ∧ r < x + e ∧ &0 < e
+		}),
+})}
+
+// DenseSequenceInUnitInterval — the fractions m/(n + 1), capped at 1, run through a sequence
+// dense in [0, 1]: for t ∈ [0, 1] and e > 0 take n with n·e > 1, and m the integer part of
+// t·(n + 1).
+var DenseSequenceInUnitInterval = denseSequenceInUnitIntervalThm{family.Add(registry.ProofEntry{
+	Name: "DenseSequenceInUnitInterval",
+	Key:  "prop_ed5b8ca06f84f695",
+	Build: family.Theorem("∃r:(num → real). "+
+		"    (∀k:num. &0 ≤ r(k) ∧ r(k) ≤ &1) ∧ "+
+		"    (∀t e:real. &0 ≤ t ∧ t ≤ &1 ∧ &0 < e ⇒ ∃k:num. |r(k) - t| < e)",
+		func(a *Argument) {
+			one := a.TermAs[Real]("&1")
+			a.Take(a.TermAs[Fun[Nat, Real]]("λk:num. min(&1, &num_pair_fst(k) / &(num_pair_snd(k) + 1))"))
+			a.Show(
+				"the capped fractions lie in [0, 1] and come within every e > 0 of every point of it",
+				SplitConj(
+					Case(
+						"a fraction capped at 1 lies in [0, 1]",
+						Derive(func(b *Argument) {
+							b.FixAs[Nat]()
+							b.Show(
+								"the cap is the smaller of 1 and a nonnegative fraction",
+								ByArith(
+									real_sup_inf.RealMinDef.At(
+										one,
+										b.TermAs[Real]("&num_pair_fst(k) / &(num_pair_snd(k) + 1)"))),
+							)
+						}),
+					),
+					Case(
+						"the fractions m/(n + 1) come within e of t once n·e > 1",
+						Derive(func(b *Argument) {
+							t := b.FixAs[Real]()
+							e := b.FixAs[Real]()
+							bounds := b.Assume()
+							n, large := b.ObtainAs[Nat](
+								"take n with n·e > 1",
+								"∃n:num. &1 < &n * e",
+								By(bounds, real_archimedean.Archimedean.At(e, one)),
+							)
+							scaled := b.Have(
+								"t·(n + 1) lies in [0, n + 2), and (n + 1)·e > 1",
+								"&0 ≤ t * &(n + 1) ∧ t * &(n + 1) < &(n + 2) ∧ &1 < &(n + 1) * e",
+								ByArith(large, bounds),
+							)
+							m, floor := b.ObtainAs[Nat](
+								"take m the integer part of t·(n + 1)",
+								"∃m:num. m < n + 2 ∧ &m ≤ t * &(n + 1) ∧ t * &(n + 1) < &m + &1",
+								By(
+									scaled,
+									real_archimedean.NaturalFloor.At(b.TermAs[Nat]("n + 2"), b.TermAs[Real]("t * &(n + 1)"))),
+							)
+							b.Take(b.TermAs[Nat]("num_pair(m, n)"))
+							fraction := b.Have(
+								"m/(n + 1) is at most 1 and within e of t",
+								"&m / &(n + 1) ≤ &1 ∧ |&m / &(n + 1) - t| < e",
+								ByArith(floor, bounds, scaled),
+							)
+							b.Show(
+								"the pair (m, n) indexes the fraction m/(n + 1), which the cap leaves alone",
+								ByArith(
+									fraction,
+									datatype_universe.NumPairProjections.At(m, n),
+									real_sup_inf.RealMinDef.At(one, b.TermAs[Real]("&m / &(n + 1)"))),
+							)
+							_ = t
+						}),
+					),
+				),
+			)
 		}),
 })}

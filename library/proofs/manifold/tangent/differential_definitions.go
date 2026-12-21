@@ -17,8 +17,8 @@ var DifferentialDef = differentialDefThm{family.Define(registry.DefEntry{
 		"manifold_ops(B) → " +
 		"(A → B) → " +
 		"A → " +
-		"(prod(set(A), A → num → real) → num → real) → " +
-		"prod(set(B), B → num → real) → " +
+		"(chart(A) → num → real) → " +
+		"chart(B) → " +
 		"num → " +
 		"real",
 	Reading: "The epsilon source chart contains x whenever the source is a " +
@@ -30,8 +30,8 @@ var DifferentialDef = differentialDefThm{family.Define(registry.DefEntry{
 			"∀N:manifold_ops(B). " +
 			"∀f:(A → B). " +
 			"∀x:A. " +
-			"∀v:(prod(set(A), A → num → real) → num → real). " +
-			"∀d:prod(set(B), B → num → real). " +
+			"∀v:(chart(A) → num → real). " +
+			"∀d:chart(B). " +
 			"    manifold_differential(M, N, f, x, v, d) = " +
 			"    COND(compatible_chart(N, d) ∧ f(x) ∈ fst(d), " +
 			"        matrix_act⟨M.dim⟩(vec_jacobian_matrix⟨M.dim, N.dim⟩( " +
@@ -49,14 +49,11 @@ var TangentMapDef = tangentMapDefThm{family.Define(registry.DefEntry{
 	Type: "manifold_ops(A) → " +
 		"manifold_ops(B) → " +
 		"(A → B) → " +
-		"prod(A, prod(set(A), A → num → real) → num → real) → " +
-		"prod(B, prod(set(B), B → num → real) → num → real)",
+		"prod(A, chart(A) → num → real) → " +
+		"prod(B, chart(B) → num → real)",
 	Deps: []registry.EntryLike{DifferentialDef},
 	Equations: []string{
-		"∀M:manifold_ops(A). " +
-			"∀N:manifold_ops(B). " +
-			"∀f:(A → B). " +
-			"∀p:prod(A, prod(set(A), A → num → real) → num → real). " +
+		"∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀f:(A → B). ∀p:prod(A, chart(A) → num → real). " +
 			"    tangent_map(M, N, f, p) = (f(fst(p)), manifold_differential(M, N, f, fst(p), snd(p)))",
 	},
 })}
@@ -66,23 +63,13 @@ var EuclideanDifferentialDef = euclideanDifferentialDefThm{family.Define(registr
 	Name:  "EuclideanDifferentialDef",
 	Key:   "prop_daf0943d22120a9e",
 	Const: "manifold_euclidean_differential",
-	Type: "manifold_ops(A) → " +
-		"num → " +
-		"(A → num → real) → " +
-		"A → " +
-		"(prod(set(A), A → num → real) → num → real) → " +
-		"num → " +
-		"real",
+	Type:  "manifold_ops(A) → num → (A → num → real) → A → (chart(A) → num → real) → num → real",
 	Reading: "Evaluate the Euclidean-target tangent family in its global " +
 		"identity chart. On genuine tangent vectors of a smooth map this is a " +
 		"normalized N-vector; no tangent-family representative is chosen.",
 	Deps: []registry.EntryLike{DifferentialDef},
 	Equations: []string{
-		"∀M:manifold_ops(A). " +
-			"∀N:num. " +
-			"∀i:(A → num → real). " +
-			"∀x:A. " +
-			"∀v:(prod(set(A), A → num → real) → num → real). " +
+		"∀M:manifold_ops(A). ∀N:num. ∀i:(A → num → real). ∀x:A. ∀v:(chart(A) → num → real). " +
 			"    manifold_euclidean_differential(M, N, i)(x, v) = " +
 			"    manifold_differential(M, " +
 			"        euclidean_manifold(N), " +

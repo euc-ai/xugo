@@ -36,33 +36,39 @@ import (
 // A claim spelled by a const or assembled from Go strings is B3's
 // (TestLintClaimTextIsData) and is not read here. The census of the
 // claims read, by layout, is logged.
-func TestLintClaimPartsByWidth(t *testing.T) {
-	scopes := claimScopes()
-	famByDir := claimFamilyByDir()
-	col := collectClaimSites(t)
+func TestLintClaimPartsByWidth(t *testing.T) { checkChapters(t) }
+
+func lintClaimPartsByWidth(t *chapterRule) {
 	layouts := map[string]int{}
-	for _, s := range col.sites {
-		if claimHeadlineVerbs[s.verb] || s.verb == "Term" || !s.literal && s.statement == nil {
-			continue
+
+	t.visit = func(pkg *chapterPackage) {
+		scopes := pkg.claimScopes()
+		col := pkg.claimSites()
+		for _, s := range col.sites {
+			if claimHeadlineVerbs[s.verb] || s.verb == "Term" || !s.literal && s.statement == nil {
+				continue
+			}
+			layout, refusal := claimLayoutRefusal(s, func() bool {
+				return claimBindsOverAbbreviation(scopes.scope(pkg.family), s)
+			})
+			layouts[layout]++
+			if refusal != "" {
+				t.Errorf("%s:%d: %s %s", s.file, s.line, s.verb, refusal)
+			}
 		}
-		layout, refusal := claimLayoutRefusal(s, func() bool {
-			return claimBindsOverAbbreviation(scopes.scope(famByDir[s.dir]), s)
-		})
-		layouts[layout]++
-		if refusal != "" {
-			t.Errorf("%s:%d: %s %s", s.file, s.line, s.verb, refusal)
+	}
+	t.finish = func(t *testing.T) {
+		if wholeCorpus(t) && (layouts[claimLayoutString] == 0 || layouts[claimLayoutWide] == 0) {
+			t.Fatalf("no claims read as strings or as parts past the width (%v) — the reader broke, the gate is vacuous", layouts)
 		}
-	}
-	if wholeCorpus(t) && (layouts[claimLayoutString] == 0 || layouts[claimLayoutWide] == 0) {
-		t.Fatalf("no claims read as strings or as parts past the width (%v) — the reader broke, the gate is vacuous", layouts)
-	}
-	names := make([]string, 0, len(layouts))
-	for name := range layouts {
-		names = append(names, name)
-	}
-	sort.Strings(names)
-	for _, name := range names {
-		t.Logf("claims written as %-48s %5d", name, layouts[name])
+		names := make([]string, 0, len(layouts))
+		for name := range layouts {
+			names = append(names, name)
+		}
+		sort.Strings(names)
+		for _, name := range names {
+			t.Logf("claims written as %-48s %5d", name, layouts[name])
+		}
 	}
 }
 

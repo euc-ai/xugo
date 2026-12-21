@@ -37,6 +37,8 @@ The Minkowski embedding lists the archimedean places, the real ones first and th
 
 | Member | Statement |
 |---|---|
+| `ScaledBasisDiscriminant` | Scaling a family by a rational c multiplies its discriminant by c²ⁿ |
+| `EmbeddingDeterminant` | For elements b of the host field and a list u of its n embeddings, the squared determinant of the embedding matrix (u_i(b_j)) is the discriminant of b |
 | `IntegerDenominator` | An invertible fractional ideal has a positive integer multiple that is a nonzero ideal of 𝒪_K. |
 | `IntegralIdealLattice` | A nonzero ideal of 𝒪_K is a full integer lattice with an integer basis of [K:ℚ] elements. |
 | `ScaledIndexedBasis` | Multiplying an integer submodule by a nonzero c carries an integer basis to an integer basis of the scaled module. |

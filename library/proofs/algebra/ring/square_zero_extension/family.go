@@ -2,8 +2,8 @@
 // handle every member registers into, and the family's ONE shared
 // recorded CNF cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=square_zero_extension.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=algebra/ring/square_zero_extension go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=square_zero_extension.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=algebra/ring/square_zero_extension go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package square_zero_extension
 

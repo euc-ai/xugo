@@ -35,7 +35,7 @@ var OpenSubmanifoldChartInverse = openSubmanifoldChartInverseThm{family.Add(regi
 	Name: "OpenSubmanifoldChartInverse",
 	Key:  "prop_cb86a0b57b9f15aa",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). ∀U:set(A). ∀c:prod(set(A), A → num → real). ∀y:(num → real).",
+		Binders: "∀M:manifold_ops(A). ∀U:set(A). ∀c:chart(A). ∀y:(num → real).",
 		Hypotheses: []string{
 			"U ∈ M.topology",
 			"compatible_chart(open_submanifold(M, U), c)",
@@ -107,7 +107,7 @@ var FunctionFormAgree = functionFormAgreeThm{family.Add(registry.ProofEntry{
 				inU := b.Assume()
 				c, around := b.ObtainAs[chart](
 					"a compatible chart c of U has x in its domain",
-					"∃c:prod(set(A), A → num → real). compatible_chart(open_submanifold(M, U), c) ∧ x ∈ fst(c)",
+					"∃c:chart(A). compatible_chart(open_submanifold(M, U), c) ∧ x ∈ fst(c)",
 					By(
 						inU,
 						whole,
@@ -160,7 +160,7 @@ var FunctionFormAdd = functionFormAddThm{family.Add(registry.ProofEntry{
 		Binders:    "∀M:smooth_manifold_on(A). ∀U:set(A). ∀f g:(A → real).",
 		Hypotheses: []string{"U ∈ M.topology"},
 		Conclusion: "«functionForm»(U, λx:A. COND(x ∈ U, f(x) + g(x), &0)) = " +
-			"(λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
+			"(λc:chart(A). λy:(num → real). λP:(num → num → real). " +
 			"    «functionForm»(U, f, c, y, P) + «functionForm»(U, g, c, y, P))",
 	}, func(arg *Argument, manifold Fact, U *Expr[Set[A]], _, _ *Arrow[A, Real], open Fact) {
 		M := arg.TermAs[smooth_manifold.ManifoldOps[A]]("M")
@@ -198,8 +198,7 @@ var FunctionFormScale = functionFormScaleThm{family.Add(registry.ProofEntry{
 		Binders:    "∀M:smooth_manifold_on(A). ∀U:set(A). ∀f:(A → real). ∀a:real.",
 		Hypotheses: []string{"U ∈ M.topology"},
 		Conclusion: "«functionForm»(U, λx:A. COND(x ∈ U, a * f(x), &0)) = " +
-			"(λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
-			"    a * «functionForm»(U, f, c, y, P))",
+			"(λc:chart(A). λy:(num → real). λP:(num → num → real). a * «functionForm»(U, f, c, y, P))",
 	}, func(
 		arg *Argument,
 		manifold Fact,
@@ -327,7 +326,7 @@ var ClosedFunctionForm = closedFunctionFormThm{family.Add(registry.ProofEntry{
 			{Name: "balls", Text: "{B:set(A) | " +
 				"    B ∈ M.topology ∧ " +
 				"    B ⊆ U ∧ " +
-				"    (∃c:prod(set(A), A → num → real). " +
+				"    (∃c:chart(A). " +
 				"        compatible_chart(M, c) ∧ " +
 				"        B ⊆ fst(c) ∧ " +
 				"        vec_smoothly_contractible⟨M.dim⟩(image(snd(c), B))) ∧ " +
@@ -347,7 +346,7 @@ var ClosedFunctionForm = closedFunctionFormThm{family.Add(registry.ProofEntry{
 				inU := b.Assume()
 				c, B, ball := b.Obtain2As[chart, Set[A]](
 					"a ball B about x, contractible in a compatible chart c",
-					"∃c:prod(set(A), A → num → real). ∃B:set(A). "+
+					"∃c:chart(A). ∃B:set(A). "+
 						"    compatible_chart(M, c) ∧ "+
 						"    B ∈ M.topology ∧ "+
 						"    x ∈ B ∧ "+
@@ -450,7 +449,7 @@ var ClosedFunctionForm = closedFunctionFormThm{family.Add(registry.ProofEntry{
 							"f is f(x) on V")
 						_, B, ball := d.Obtain2As[chart, Set[A]](
 							"a ball B about x inside V, contractible in a compatible chart c",
-							"∃c:prod(set(A), A → num → real). ∃B:set(A). "+
+							"∃c:chart(A). ∃B:set(A). "+
 								"    compatible_chart(M, c) ∧ "+
 								"    B ∈ M.topology ∧ "+
 								"    x ∈ B ∧ "+
@@ -494,7 +493,7 @@ var ClosedFunctionForm = closedFunctionFormThm{family.Add(registry.ProofEntry{
 							By(inBalls))
 						c, inChart := d.ObtainAs[chart](
 							"B lies in a compatible chart c where its image is smoothly contractible",
-							"∃c:prod(set(A), A → num → real). "+
+							"∃c:chart(A). "+
 								"    compatible_chart(M, c) ∧ B ⊆ fst(c) ∧ vec_smoothly_contractible⟨M.dim⟩(image(snd(c), B))",
 							By(inBalls))
 						_, flat := d.ObtainAs[Real](
@@ -616,18 +615,10 @@ var AugmentationIsomorphism = augmentationIsomorphismThm{family.Add(registry.Pro
 			"∀U:set(A). "+
 				"    «cycles»(U).carrier = cocycles(de_rham_sheaf(M, U), 0) ∧ "+
 				"    «cycles»(U).add = "+
-				"    (λα β:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). "+
-				"    λc:prod(set(A), A → num → real). "+
-				"    λy:(num → real). "+
-				"    λP:(num → num → real). "+
+				"    (λα β:form(A). λc:chart(A). λy:(num → real). λP:(num → num → real). "+
 				"        α(c, y, P) + β(c, y, P)) ∧ "+
 				"    «cycles»(U).smul = "+
-				"    (λa:real. "+
-				"    λα:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). "+
-				"    λc:prod(set(A), A → num → real). "+
-				"    λy:(num → real). "+
-				"    λP:(num → num → real). "+
-				"        a * α(c, y, P))",
+				"    (λa:real. λα:form(A). λc:chart(A). λy:(num → real). λP:(num → num → real). a * α(c, y, P))",
 			Simp(
 				Fwd(module_record.RestrictModuleFields),
 				Fwd(chain_complex.ComplexModuleDef),
@@ -731,7 +722,7 @@ var AugmentationIsomorphism = augmentationIsomorphismThm{family.Add(registry.Pro
 				onto := b.Have(
 					"every closed 0-form on U is the 0-form of a locally constant function",
 					Statement{
-						Binders:    "∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+						Binders:    "∀ω:form(A).",
 						Hypotheses: []string{"ω ∈ cocycles(de_rham_sheaf(M, U), 0)"},
 						Conclusion: "∃s:(A → real). s ∈ «realConstants»(U).carrier ∧ ω = «functionForm»(U, s)",
 					},

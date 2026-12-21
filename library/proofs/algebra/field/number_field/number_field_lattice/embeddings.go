@@ -7,7 +7,7 @@ package number_field_lattice
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"

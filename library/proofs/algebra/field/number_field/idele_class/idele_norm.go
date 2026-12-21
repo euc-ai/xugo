@@ -8,10 +8,11 @@ package idele_class
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_closure"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_field_extension"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_field_extension/completion_product"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/relative_primes"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/separable_trace_norm"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
@@ -217,7 +218,7 @@ var IdeleNormQuotient = ideleNormQuotientThm{family.Add(registry.ProofEntry{
 						member := c.Have(
 							"a belongs to E",
 							"a ∈ E.carrier",
-							By(unit, local_field_extension.InFieldUnits.At(E, a)))
+							By(unit, completion_product.InFieldUnits.At(E, a)))
 						members := c.Have(
 							"both sides are idèles of F",
 							"idele_norm(F, E, idele_diagonal(E, a)) ∈ idele_carrier(F) ∧ "+
@@ -436,7 +437,7 @@ func ideleLocalNormFactors(ctx *Script) *GoalStackNode {
 		upperPrime := a.Have(
 			"W is a finite prime of E",
 			"nf_prime(E, W)",
-			By(extension, prime, above, number_field_places.PrimeAboveContraction.At(F, E, P, W)))
+			By(extension, prime, above, relative_primes.PrimeAboveContraction.At(F, E, P, W)))
 		component := a.Have(
 			"the idèle supplies a nonzero local element",
 			"fst(x, W) ∈ field_units(adic_field(E, W)).carrier",
@@ -449,7 +450,7 @@ func ideleLocalNormFactors(ctx *Script) *GoalStackNode {
 			"group_homomorphism(field_units(adic_field(E, W)), "+
 				"    field_units(adic_field(F, P)), "+
 				"    adic_norm(F, E, P, W))",
-			By(extension, prime, above, local_field_extension.AdicNormHomomorphism.At(F, E, P, W)))
+			By(extension, prime, above, completion_product.AdicNormHomomorphism.At(F, E, P, W)))
 		a.Show(
 			"the norm of the component is again nonzero",
 			By(
@@ -488,7 +489,7 @@ func ideleNormFiniteCoordinate(
 		finitelyManyAbove := a.Have(
 			"there are finitely many primes over P",
 			"finite(nf_fibre(F, E, P))",
-			By(extension, prime, number_field_places.RelativeDegreeSum.At(F, E, P)))
+			By(extension, prime, relative_primes.RelativeDegreeSum.At(F, E, P)))
 		monoids := a.Have(
 			"both local carriers are closed under products with the same identity",
 			"comm_monoid_on(field_units(adic_field(F, P)).carrier, "+
@@ -550,7 +551,7 @@ func ideleNormFiniteCoordinate(
 									above,
 									local.At(W),
 									units.At(W),
-									local_field_extension.LocalNormOrder.At(F, E, P, W, c.TermAs[Complex]("fst(x, W)"))))
+									completion_product.LocalNormOrder.At(F, E, P, W, c.TermAs[Complex]("fst(x, W)"))))
 						}))
 					b.Show(
 						"the product lies in the local unit monoid",
@@ -609,7 +610,7 @@ func ideleNormAlmostAllUnits(ctx *Script, finiteCoordinate *GoalStackNode) *Goal
 				contracts := b.Have(
 					"the exceptional upper prime contracts to P",
 					"nf_prime(E, W) ∧ nf_integers(F).carrier ∩ W = P",
-					By(extension, above, nonunit, number_field_places.PrimeAboveContraction.At(F, E, P, W)))
+					By(extension, above, nonunit, relative_primes.PrimeAboveContraction.At(F, E, P, W)))
 				b.Show(
 					"P belongs to the image of the exceptional set",
 					BySets(above, contracts))
@@ -923,7 +924,7 @@ func ideleFiniteNormMul(
 		finitelyManyAbove := a.Have(
 			"only finitely many primes lie above P",
 			"finite(nf_fibre(F, E, P))",
-			By(extension, prime, number_field_places.RelativeDegreeSum.At(F, E, P)))
+			By(extension, prime, relative_primes.RelativeDegreeSum.At(F, E, P)))
 		monoid := a.Have(
 			"the nonzero elements at P form a commutative multiplicative monoid",
 			"comm_monoid_on(field_units(adic_field(F, P)).carrier, adic_field(F, P).mul, adic_field(F, P).one)",
@@ -977,7 +978,7 @@ func ideleFiniteNormMul(
 					"group_homomorphism(field_units(adic_field(E, W)), "+
 						"    field_units(adic_field(F, P)), "+
 						"    adic_norm(F, E, P, W))",
-					By(extension, prime, above, local_field_extension.AdicNormHomomorphism.At(F, E, P, W)))
+					By(extension, prime, above, completion_product.AdicNormHomomorphism.At(F, E, P, W)))
 				c.Show(
 					"the norm of the W coordinate factors",
 					By(
@@ -1119,7 +1120,7 @@ func ideleDiagonalFiniteNorm(ctx *Script) *GoalStackNode {
 				above := c.Assume()
 				c.Show(
 					"an index above P is a prime of E",
-					By(extension, prime, above, number_field_places.PrimeAboveContraction.At(F, E, P, W)))
+					By(extension, prime, above, relative_primes.PrimeAboveContraction.At(F, E, P, W)))
 			}))
 		products := b.Have(
 			"the two local products have the same factors",
@@ -1136,7 +1137,7 @@ func ideleDiagonalFiniteNorm(ctx *Script) *GoalStackNode {
 		b.Show(
 			"the local–global decomposition computes the diagonal norm at P",
 			Simp(Fwd(IdeleNormDef), Fwd(IdeleDiagonalDef), Fwd(pairs.Fst)),
-			By(extension, inE, prime, products, local_field_extension.LocalGlobalDecomposition.At(F, E, P, a)))
+			By(extension, inE, prime, products, completion_product.LocalGlobalDecomposition.At(F, E, P, a)))
 	})
 }
 
@@ -1188,16 +1189,9 @@ func ideleArchScalarNorm(
 			BySets(
 				extension,
 				embedding,
-				number_field_places.ExtensionSubfield.At(F, E),
+				relative_primes.ExtensionSubfield.At(F, E),
 				number_field_places.NfEmbeddingsDef.At(F),
 				complex_field.ComplexFieldRing))
-		closed := b.Have(
-			"ℂ is algebraically closed",
-			"algebraically_closed_field_on(complex_field_ops)",
-			By(
-				complex_field.FieldOn,
-				complex_polynomial.AlgebraicallyClosed,
-				algebraic_closure.AlgebraicallyClosedFieldOnIff.At(complexes)))
 		fieldExtension := b.Have(
 			"E is a finite extension of F in characteristic zero",
 			"field_on(E) ∧ "+
@@ -1206,10 +1200,10 @@ func ideleArchScalarNorm(
 				"finite_extension(E, F.carrier, E.carrier)",
 			By(
 				extension,
-				number_field_places.ExtensionSubfield.At(F, E),
+				relative_primes.ExtensionSubfield.At(F, E),
 				number_field_places.NfHostDef.At(E),
-				number_field_places.HostRationalExtension.At(E),
-				number_field_places.ExtensionFinite.At(F, E)))
+				number_field.NumberFieldFiniteOverRationals.At(E),
+				relative_primes.ExtensionFinite.At(F, E)))
 		separable := At(archFibreSeparable, F, E, u)
 		law := b.Have(
 			"the field norm at u is the fold of the extended images",
@@ -1219,7 +1213,7 @@ func ideleArchScalarNorm(
 				"    «separableFibre», "+
 				"    λw:(complex → complex). w(a))",
 			By(
-				closed,
+				complex_polynomial.ComplexAlgebraicallyClosedFieldOn,
 				fieldExtension,
 				embeddingOfBase,
 				inE,
@@ -1298,14 +1292,14 @@ func idelePrimeTowerContraction(ctx *Script) *GoalStackNode {
 		top := a.Have(
 			"V is a prime containing P",
 			"nf_prime(L, V) ∧ P ⊆ V",
-			By(extension, prime, above, number_field_places.PrimeAboveContraction.At(F, L, P, V)))
+			By(extension, prime, above, relative_primes.PrimeAboveContraction.At(F, L, P, V)))
 		setting := a.Have(
 			"the integers of F lie in the integers of E",
 			"nf_host(F) ∧ nf_host(E) ∧ nf_host(L) ∧ nf_integers(F).carrier ⊆ nf_integers(E).carrier",
 			By(
 				lower,
 				upper,
-				number_field_places.ExtensionSubfield.At(F, E),
+				relative_primes.ExtensionSubfield.At(F, E),
 				number_field_places.NfExtensionDef.At(E, L)))
 		containment := a.Have(
 			"P contains the rational prime below it and is inside the integers of F",
@@ -1335,7 +1329,7 @@ func idelePrimeTowerContraction(ctx *Script) *GoalStackNode {
 				setting,
 				preimage,
 				number_field_places.NfPrimeDef.At(L, V),
-				number_field_places.IntegersInclusion.At(E, L),
+				relative_primes.IntegersInclusion.At(E, L),
 				number_field_places.IntegersCommRing.At(E),
 				number_field_places.IntegersCommRing.At(L),
 				ring_homomorphism.PreimagePrime.At(
@@ -1384,7 +1378,7 @@ func idelePrimeTowerFibre(ctx *Script) *GoalStackNode {
 		middle := a.Have(
 			"W is a prime containing P",
 			"nf_prime(E, W) ∧ P ⊆ W",
-			By(lower, prime, above, number_field_places.PrimeAboveContraction.At(F, E, P, W)))
+			By(lower, prime, above, relative_primes.PrimeAboveContraction.At(F, E, P, W)))
 		aboveP := number_field_places.NfFibreDef.At(F, L, P)
 		aboveW := number_field_places.NfFibreDef.At(E, L, W)
 		a.Do(Simp(Fwd(set_basic.Extension)))
@@ -1403,7 +1397,7 @@ func idelePrimeTowerFibre(ctx *Script) *GoalStackNode {
 				contracted := b.Have(
 					"its contraction is W",
 					"nf_integers(E).carrier ∩ V = W",
-					By(upper, middle, higher, number_field_places.PrimeAboveContraction.At(E, L, W, V)))
+					By(upper, middle, higher, relative_primes.PrimeAboveContraction.At(E, L, W, V)))
 				b.Show(
 					"the top prime has the specified contraction and lies over P",
 					BySets(middle, higher, contracted, aboveP, aboveW))
@@ -1468,8 +1462,8 @@ func ideleFiniteNormTower(
 				lower,
 				extension,
 				prime,
-				number_field_places.RelativeDegreeSum.At(F, E, P),
-				number_field_places.RelativeDegreeSum.At(F, L, P)))
+				relative_primes.RelativeDegreeSum.At(F, E, P),
+				relative_primes.RelativeDegreeSum.At(F, L, P)))
 		monoid := a.Have(
 			"the nonzero elements at P form a commutative multiplicative monoid",
 			"comm_monoid_on(field_units(adic_field(F, P)).carrier, adic_field(F, P).mul, adic_field(F, P).one)",
@@ -1538,11 +1532,11 @@ func ideleFiniteNormTower(
 				upperPrime := c.Have(
 					"W is a prime of E",
 					"nf_prime(E, W)",
-					By(lower, prime, above, number_field_places.PrimeAboveContraction.At(F, E, P, W)))
+					By(lower, prime, above, relative_primes.PrimeAboveContraction.At(F, E, P, W)))
 				finitelyManyAboveW := c.Have(
 					"there are finitely many primes above W",
 					"finite(nf_fibre(E, L, W))",
-					By(upper, upperPrime, number_field_places.RelativeDegreeSum.At(E, L, W)))
+					By(upper, upperPrime, relative_primes.RelativeDegreeSum.At(E, L, W)))
 				upperNonzero := c.Have(
 					"each prime above W carries a nonzero component with a nonzero norm to W",
 					Statement{
@@ -1588,7 +1582,7 @@ func ideleFiniteNormTower(
 							By(
 								higher,
 								upperNonzero.At(V),
-								local_field_extension.InFieldUnits.At(d.TermAs[FieldOps[Complex]]("adic_field(L, V)"),
+								completion_product.InFieldUnits.At(d.TermAs[FieldOps[Complex]]("adic_field(L, V)"),
 									d.TermAs[Complex]("fst(x, V)"))))
 						d.Show(
 							"compose along the two chosen completion lifts",
@@ -1649,7 +1643,7 @@ func ideleRestrictEmbedding(ctx *Script) *GoalStackNode {
 		subfield := a.Have(
 			"the ring of E is the restriction of the ring of L",
 			"subfield(L, E.carrier) ∧ field_ring(E) = restrict_ring(field_ring(L), E.carrier)",
-			By(extension, number_field_places.ExtensionSubfield.At(E, L)))
+			By(extension, relative_primes.ExtensionSubfield.At(E, L)))
 		fieldL := a.Have(
 			"L is a field",
 			"field_on(L)",
@@ -1657,7 +1651,7 @@ func ideleRestrictEmbedding(ctx *Script) *GoalStackNode {
 				extension,
 				number_field_places.NfExtensionDef.At(E, L),
 				number_field_places.NfHostDef.At(L),
-				number_field_places.HostRationalExtension.At(L)))
+				number_field.NumberFieldFiniteOverRationals.At(L)))
 		hom := a.Have(
 			"v is a ring homomorphism on L",
 			"ring_homomorphism(field_ring(L), complex_ring, v)",

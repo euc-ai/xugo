@@ -28,10 +28,7 @@ var CoverGluing = coverGluingThm{family.Add(registry.ProofEntry{
 		vec_smooth.SmoothLocal,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀k:num. " +
-			"∀U V:set(A). " +
-			"∀α β:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀k:num. ∀U V:set(A). ∀α β:form(A).",
 		Hypotheses: []string{
 			"U ∈ M.topology",
 			"V ∈ M.topology",
@@ -40,10 +37,10 @@ var CoverGluing = coverGluingThm{family.Add(registry.ProofEntry{
 			"β ∈ «open complex»(V).terms(k)",
 			"«open restriction»(U, U ∩ V, α) = «open restriction»(V, U ∩ V, β)",
 		},
-		Conclusion: "∃ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+		Conclusion: "∃ω:form(A). " +
 			"    ω ∈ de_rham_complex(M).terms(k) ∧ " +
 			"    de_rham_cover_restriction(M, U, V)(ω) = (α, β) ∧ " +
-			"    (∀η:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			"    (∀η:form(A). " +
 			"        η ∈ de_rham_complex(M).terms(k) ∧ de_rham_cover_restriction(M, U, V)(η) = (α, β) ⇒ η = ω)",
 	}, "For each ambient compatible chart, use its restrictions to U and V to read the two "+
 		"local coefficients. The overlap equality and chart transition laws identify them; local "+

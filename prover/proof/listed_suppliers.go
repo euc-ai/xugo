@@ -14,7 +14,10 @@ package proof
 // The edge runs the other way too: a fact the author lists discharges a
 // guard of the instance that no other listed fact states, or the group
 // is refused naming it. A member's evidence travels with the member,
-// listed whether a guard reads it or not, and is never reported.
+// listed whether a guard reads it or not, and is never reported. A fact
+// of a group listed in a group is accounted to that group's instance
+// where it needs it, and to the outer instance otherwise
+// (materializeNested).
 //
 // A guard that reads ⊤ at its numerals (`0 < 2`) is discharged with no
 // fact listed. A fact that states it is still a fact that states a
@@ -35,11 +38,15 @@ import (
 
 // _ListedTerm is one fact listed with an instance, as the leaf states
 // it: the handle's name for the refusal, and whether it is a member's
-// evidence (carried) rather than a fact the author listed.
+// evidence (carried) rather than a fact the author listed. needed is
+// set on a fact of a group listed in a group, listed with that group's
+// instance: the surplus check never refuses it there, and reports
+// through it whether the instance needs it (materializeNested).
 type _ListedTerm struct {
 	term    core.Term
 	name    string
 	carried bool
+	needed  *bool
 }
 
 // _DischargedGuard is one guard a listed fact discharged, with the goal
@@ -180,8 +187,10 @@ func (l *_ListedSuppliers) stall() {
 // discharge met needs: dropped one at a time from the last, a fact goes
 // when the facts left still supply every discharged guard, so of two
 // that state one guard the first stays. A member's evidence is kept
-// whether it is needed or not. Nothing is refused after a stall, where
-// the guard left on the instance is the fault.
+// whether it is needed or not. A fact of a group listed in a group is
+// dropped by the same rule and never refused; whether it stays is
+// reported through needed. Nothing is refused, or reported needed,
+// after a stall, where the guard left on the instance is the fault.
 func (l *_ListedSuppliers) refuseSurplus() {
 	if l == nil || l.stalled {
 		return
@@ -196,10 +205,14 @@ func (l *_ListedSuppliers) refuseSurplus() {
 			continue
 		}
 		kept[i] = false
-		if l.suppliesDischarged(kept) {
-			surplus = append(surplus, i)
-		} else {
+		switch {
+		case !l.suppliesDischarged(kept):
 			kept[i] = true
+			if n := l.listed[i].needed; n != nil {
+				*n = true
+			}
+		case l.listed[i].needed == nil:
+			surplus = append(surplus, i)
 		}
 	}
 	if len(surplus) == 0 {

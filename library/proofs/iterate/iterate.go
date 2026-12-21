@@ -12,6 +12,9 @@
 // - nat_sum and real_sum develop counting, order and interval laws;
 // int_sum provides recursion and transport into the reals. The products
 // give recursion, constant products, signs, bounds and zero factors.
+// int_bounds bounds finite integer sums and products by their terms,
+// folds them against kernels with bounded rows, and lists the bounded
+// assignments they range over.
 //
 // # The boundary
 //
@@ -35,6 +38,7 @@ package iterate
 
 import (
 	_ "github.com/euc-ai/xugo/library/proofs/iterate/int/binomial_convolution"
+	_ "github.com/euc-ai/xugo/library/proofs/iterate/int/int_bounds"
 	_ "github.com/euc-ai/xugo/library/proofs/iterate/int/int_product"
 	_ "github.com/euc-ai/xugo/library/proofs/iterate/int/int_sum"
 	_ "github.com/euc-ai/xugo/library/proofs/iterate/monoidal"

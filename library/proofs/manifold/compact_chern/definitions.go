@@ -27,20 +27,20 @@ var covariantMapDerivativeDef = covariantMapDerivativeDefThm{family.Define(regis
 	Const: "relative_map_derivative",
 	Type: "manifold_ops(A) → " +
 		"relative_triple(A) → " +
-		"(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex) → " +
-		"(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex) → " +
+		"(num → num → chart(A) → (num → real) → (num → num → real) → complex) → " +
+		"(num → num → chart(A) → (num → real) → (num → num → real) → complex) → " +
 		"num → " +
 		"num → " +
-		"prod(set(A), A → num → real) → " +
+		"chart(A) → " +
 		"(num → real) → " +
 		"(num → num → real) → " +
 		"complex",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
 			"∀t:relative_triple(A). " +
-			"∀Γ Δ:(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
+			"∀Γ Δ:(num → num → chart(A) → (num → real) → (num → num → real) → complex). " +
 			"∀i j:num. " +
-			"∀c:prod(set(A), A → num → real). " +
+			"∀c:chart(A). " +
 			"∀y:(num → real). " +
 			"∀V:(num → num → real). " +
 			"    relative_map_derivative(M, t, Γ, Δ, i, j, c, y, V) = " +
@@ -86,20 +86,20 @@ var adaptedConnectionsDef = adaptedConnectionsDefThm{family.Define(registry.DefE
 	Type: "manifold_ops(A) → " +
 		"relative_triple(A) → " +
 		"set(A) → " +
-		"(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex) → " +
-		"(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex) → " +
+		"(num → num → chart(A) → (num → real) → (num → num → real) → complex) → " +
+		"(num → num → chart(A) → (num → real) → (num → num → real) → complex) → " +
 		"bool",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
 			"∀t:relative_triple(A). " +
 			"∀K:set(A). " +
-			"∀Γ Δ:(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
+			"∀Γ Δ:(num → num → chart(A) → (num → real) → (num → num → real) → complex). " +
 			"    relative_chern_connections(M, t, K, Γ, Δ) ⇔ " +
 			"    smooth_kc_triple(M, t) ∧ " +
 			"    kc_supported_in(M.topology, K, t) ∧ " +
 			"    projection_connection(M, t.source, Γ) ∧ " +
 			"    projection_connection(M, t.target, Δ) ∧ " +
-			"    (∀c:prod(set(A), A → num → real). ∀y:(num → real). ∀V:(num → num → real). ∀i j:num. " +
+			"    (∀c:chart(A). ∀y:(num → real). ∀V:(num → num → real). ∀i j:num. " +
 			"        compatible_chart(M, c) ∧ " +
 			"        y ∈ image(snd(c), fst(c)) ∧ " +
 			"        inverse_on(fst(c), snd(c), y) ∉ K ⇒ " +
@@ -112,28 +112,20 @@ var CharacterDef = characterDefThm{family.Define(registry.DefEntry{
 	Key:   "prop_a05a22da32d1e9c8",
 	Deps:  []registry.EntryLike{adaptedConnectionsDef},
 	Const: "compact_chern_character",
-	Type: "manifold_ops(A) → " +
-		"set(relative_triple(A)) → " +
-		"num → " +
-		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)",
+	Type:  "manifold_ops(A) → set(relative_triple(A)) → num → set(form(A))",
 	Equations: []string{
 		"∀M:manifold_ops(A). ∀a:set(relative_triple(A)). ∀k:num. " +
 			"    compact_chern_character(M, a, k) = " +
-			"    εb:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			"    εb:set(form(A)). " +
 			"    ∃t:relative_triple(A). " +
 			"    ∃K:set(A). " +
-			"    ∃Γ Δ:(num → " +
-			"            num → " +
-			"            prod(set(A), A → num → real) → " +
-			"            (num → real) → " +
-			"            (num → num → real) → " +
-			"            complex). " +
+			"    ∃Γ Δ:(num → num → chart(A) → (num → real) → (num → num → real) → complex). " +
 			"        relative_chern_connections(M, t, K, Γ, Δ) ∧ " +
 			"        a = kc_class(M.topology, t) ∧ " +
 			"        b = " +
 			"        compact_de_rham_class(M, " +
 			"            2 * k, " +
-			"            (λc:prod(set(A), A → num → real). λy:(num → real). λV:(num → num → real). " +
+			"            (λc:chart(A). λy:(num → real). λV:(num → num → real). " +
 			"                chern_character_form(M, t.source, Γ, k, c, y, V) - " +
 			"                chern_character_form(M, t.target, Δ, k, c, y, V)))",
 	},

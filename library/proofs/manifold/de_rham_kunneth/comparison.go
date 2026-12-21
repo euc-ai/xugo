@@ -29,7 +29,7 @@ var GoodCoverKunneth = goodCoverKunnethThm{family.Add(registry.ProofEntry{
 			"∀U:set(A). " +
 			"∀𝒮:set(set(A)). " +
 			"∀k:num. " +
-			"∀E:set(prod(num, set(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real))).",
+			"∀E:set(prod(num, set(form(B)))).",
 		Hypotheses: []string{
 			"smooth_good_cover(M, U, 𝒮)",
 			"finite(𝒮)",

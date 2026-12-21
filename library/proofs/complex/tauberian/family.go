@@ -1,8 +1,8 @@
 // family.go — the tauberian family manifest: the registry handle every member
 // registers into, and the family's one shared recorded CNF cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=tauberian.<Member> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=complex/tauberian go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=tauberian.<Member> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=complex/tauberian go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package tauberian
 

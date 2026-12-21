@@ -387,6 +387,14 @@ func (th openIntervalOpenThm) At(a, b ext.Typed[Real]) Fact {
 	return At(th.entry, a, b)
 }
 
+type planeTopologyWholeThm struct{ entry *registry.ProofEntry }
+
+func (th planeTopologyWholeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planeTopologyWholeThm) DepName() string { return th.entry.Name }
+
+func (th planeTopologyWholeThm) AsFact() Fact { return proof.NamedFact(th) }
+
 type rationalIntervalInsideThm struct{ entry *registry.ProofEntry }
 
 func (th rationalIntervalInsideThm) Entry() *registry.ProofEntry { return th.entry }

@@ -2,8 +2,8 @@
 // every member registers into, and the family's ONE shared recorded CNF
 // cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=standard_resolution.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=algebra/cotangent/standard_resolution go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=standard_resolution.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=algebra/cotangent/standard_resolution go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package standard_resolution
 

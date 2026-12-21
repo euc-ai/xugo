@@ -55,7 +55,7 @@ var FormOnDef = formOnDefThm{family.Define(registry.DefEntry{
 	Name:  "FormOnDef",
 	Key:   "prop_fc4b7ab2320a25d4",
 	Const: "vec_form_on",
-	Type:  "num → set(num → real) → num → ((num → real) → (num → num → real) → real) → bool",
+	Type:  "num → set(num → real) → num → vec_form → bool",
 	Dim:   "n",
 	Deps:  []registry.EntryLike{FormIndicesDef, formBasisDef},
 	Reading: "The degree k is an ordinary argument. Matrices are read only in their n×k block, " +
@@ -63,7 +63,7 @@ var FormOnDef = formOnDefThm{family.Define(registry.DefEntry{
 		"multilinearity. Values off U are zero, so laws between forms are literal function equalities. " +
 		"Openness is part of the predicate; a zero form belongs to every degree on an open domain.",
 	Equations: []string{
-		"∀n k:num. ∀U:set(num → real). ∀ω:((num → real) → (num → num → real) → real). " +
+		"∀n k:num. ∀U:set(num → real). ∀ω:vec_form. " +
 			"    vec_form_on⟨n⟩(U, k, ω) ⇔ " +
 			"    U ∈ euclidean_topology(n) ∧ " +
 			"    (∀a:(num → num). " +
@@ -89,19 +89,16 @@ var FormModuleDef = formModuleDefThm{family.Define(registry.DefEntry{
 	Name:  "FormModuleDef",
 	Key:   "prop_60b7f066461a34f8",
 	Const: "vec_form_module",
-	Type: "num → " +
-		"set(num → real) → " +
-		"num → " +
-		"module_ops(real, (num → real) → (num → num → real) → real)",
-	Dim:  "n",
-	Deps: []registry.EntryLike{FormOnDef},
+	Type:  "num → set(num → real) → num → module_ops(real, vec_form)",
+	Dim:   "n",
+	Deps:  []registry.EntryLike{FormOnDef},
 	Equations: []string{
 		"∀n k:num. ∀U:set(num → real). " +
 			"    vec_form_module⟨n⟩(U, k) = " +
 			"    restrict_module(function_module( " +
 			"            function_module(regular_module(real_ring), 𝕌⟨A:num → num → real⟩), " +
 			"            𝕌⟨A:num → real⟩), " +
-			"        {ω:((num → real) → (num → num → real) → real) | vec_form_on⟨n⟩(U, k, ω)})",
+			"        {ω:vec_form | vec_form_on⟨n⟩(U, k, ω)})",
 	},
 })}
 
@@ -111,22 +108,10 @@ var WedgeDef = wedgeDefThm{family.Define(registry.DefEntry{
 	Name:  "WedgeDef",
 	Key:   "prop_a0d00d8a33b8cdeb",
 	Const: "vec_form_wedge",
-	Type: "num → " +
-		"set(num → real) → " +
-		"num → " +
-		"num → " +
-		"((num → real) → (num → num → real) → real) → " +
-		"((num → real) → (num → num → real) → real) → " +
-		"(num → real) → " +
-		"(num → num → real) → " +
-		"real",
-	Dim: "n",
+	Type:  "num → set(num → real) → num → num → vec_form → vec_form → vec_form",
+	Dim:   "n",
 	Equations: []string{
-		"∀n p q:num. " +
-			"∀U:set(num → real). " +
-			"∀α β:((num → real) → (num → num → real) → real). " +
-			"∀x:(num → real). " +
-			"∀P:(num → num → real). " +
+		"∀n p q:num. ∀U:set(num → real). ∀α β:vec_form. ∀x:(num → real). ∀P:(num → num → real). " +
 			"    vec_form_wedge⟨n⟩(U, p, q, α, β, x, P) = " +
 			"    COND(x ∈ U, " +
 			"        module_sum(real_ring.add, " +
@@ -152,23 +137,13 @@ var ExteriorDerivativeDef = exteriorDerivativeDefThm{family.Define(registry.DefE
 	Name:  "ExteriorDerivativeDef",
 	Key:   "prop_90913ad5eb27c9ef",
 	Const: "vec_exterior_derivative",
-	Type: "num → " +
-		"set(num → real) → " +
-		"num → " +
-		"((num → real) → (num → num → real) → real) → " +
-		"(num → real) → " +
-		"(num → num → real) → " +
-		"real",
-	Dim: "n",
+	Type:  "num → set(num → real) → num → vec_form → vec_form",
+	Dim:   "n",
 	Reading: "The argument k is the input degree, so the result has degree k+1; no truncated " +
 		"subtraction of degrees occurs. The omitted-column matrix and all output values are normalized. " +
 		"Smoothness on the open set makes the chosen partial derivatives meaningful and local.",
 	Equations: []string{
-		"∀n k:num. " +
-			"∀U:set(num → real). " +
-			"∀ω:((num → real) → (num → num → real) → real). " +
-			"∀x:(num → real). " +
-			"∀P:(num → num → real). " +
+		"∀n k:num. ∀U:set(num → real). ∀ω:vec_form. ∀x:(num → real). ∀P:(num → num → real). " +
 			"    vec_exterior_derivative⟨n⟩(U, k, ω, x, P) = " +
 			"    COND(x ∈ U, " +
 			"        Σ_{j<k + 1} (-&1)^j * " +
@@ -184,18 +159,10 @@ var ExteriorDerivativeDef = exteriorDerivativeDefThm{family.Define(registry.DefE
 // PullbackDef — evaluate at f(x) after applying its Jacobian to each
 // input column, and normalize the result outside the source domain.
 var PullbackDef = pullbackDefThm{family.Define(registry.DefEntry{
-	Name:  "PullbackDef",
-	Key:   "prop_2df8e42786a49f7b",
-	Const: "vec_form_pullback",
-	Type: "num → " +
-		"num → " +
-		"set(num → real) → " +
-		"num → " +
-		"((num → real) → num → real) → " +
-		"((num → real) → (num → num → real) → real) → " +
-		"(num → real) → " +
-		"(num → num → real) → " +
-		"real",
+	Name:      "PullbackDef",
+	Key:       "prop_2df8e42786a49f7b",
+	Const:     "vec_form_pullback",
+	Type:      "num → num → set(num → real) → num → ((num → real) → num → real) → vec_form → vec_form",
 	Dim:       "n",
 	SourceDim: "n",
 	TargetDim: "m",
@@ -203,7 +170,7 @@ var PullbackDef = pullbackDefThm{family.Define(registry.DefEntry{
 		"∀n m k:num. " +
 			"∀U:set(num → real). " +
 			"∀f:((num → real) → num → real). " +
-			"∀ω:((num → real) → (num → num → real) → real). " +
+			"∀ω:vec_form. " +
 			"∀x:(num → real). " +
 			"∀P:(num → num → real). " +
 			"    vec_form_pullback⟨n, m⟩(U, k, f, ω, x, P) = " +

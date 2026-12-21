@@ -2,8 +2,8 @@
 // every member registers into, and the family's one shared recorded
 // CNF cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=set_category.<Member> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=category/set_category go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=set_category.<Member> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=category/set_category go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package set_category
 

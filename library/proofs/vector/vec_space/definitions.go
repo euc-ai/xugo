@@ -106,6 +106,7 @@ var VecDef = vecDefThm{family.Define(registry.DefEntry{
 	Type:     "A → num → (num → A) → bool",
 	Implicit: []string{"zero"},
 	Dim:      "n",
+	Subject:  "u",
 	Equations: []string{
 		"∀zero:A. ∀n:num. ∀u:(num → A). vec⟨n⟩(zero, u) ⇔ (∀i:num. n ≤ i ⇒ u(i) = zero)",
 	},

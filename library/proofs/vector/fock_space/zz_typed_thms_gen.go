@@ -3,7 +3,7 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package fock_space — fermionic occupation states, Fock mode coefficients, Wick's identity and the Pascal inverse.
+// Package fock_space — fermionic occupation states, Fock mode coefficients and Wick's identity.
 package fock_space
 
 import (
@@ -14,70 +14,6 @@ import (
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
-
-type blockChannelThm struct{ entry *registry.ProofEntry }
-
-func (th blockChannelThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th blockChannelThm) DepName() string { return th.entry.Name }
-
-func (th blockChannelThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th blockChannelThm) Inst(bindD, bindE TypeBinding) Fact {
-	return Inst(th.entry, bindD, bindE)
-}
-
-func (th blockChannelThm) At[Type0, Type1 TypePhantom](X ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[Type1]], B, u, c, v, d ext.Typed[Nat], s ext.Typed[ext.Fun[Type1, Nat]], f ext.Typed[ext.Fun2[Type1, Type0, Int]], g ext.Typed[ext.Fun2[Nat, Type0, Int]]) Fact {
-	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindE[Type1]()).At(X, S, B, u, c, v, d, s, f, g)
-}
-
-type blockChannelReading struct{ fact Fact }
-
-func (th blockChannelReading) AsFact() Fact { return th.fact }
-
-func (th blockChannelThm) Read(instance any) blockChannelReading {
-	return blockChannelReading{fact: Read(th.entry, instance)}
-}
-
-func (th blockChannelReading) At[Type0, Type1 TypePhantom](S ext.Typed[ext.Set[Type1]], B, u, c, v, d ext.Typed[Nat], s ext.Typed[ext.Fun[Type1, Nat]], f ext.Typed[ext.Fun2[Type1, Type0, Int]], g ext.Typed[ext.Fun2[Nat, Type0, Int]]) Fact {
-	return th.fact.At(S, B, u, c, v, d, s, f, g)
-}
-
-type fermionBlockThm struct{ entry *registry.ProofEntry }
-
-func (th fermionBlockThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th fermionBlockThm) DepName() string { return th.entry.Name }
-
-func (th fermionBlockThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th fermionBlockThm) At(Y ext.Typed[ext.Fun[ext.Set[Nat], ext.Fun3[Int, ext.Set[Nat], ext.Set[Nat], Int]]], P ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Int]], W, J, U, V ext.Typed[ext.Set[Nat]], s_1 ext.Typed[Int], H, K, σ ext.Typed[Real]) Fact {
-	return At(th.entry, Y, P, W, J, U, V, s_1, H, K, σ)
-}
-
-type fermionBlockReading struct{ fact Fact }
-
-func (th fermionBlockReading) AsFact() Fact { return th.fact }
-
-func (th fermionBlockThm) Read(instance any) fermionBlockReading {
-	return fermionBlockReading{fact: Read(th.entry, instance)}
-}
-
-func (th fermionBlockReading) At(P ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Int]], W, J, U, V ext.Typed[ext.Set[Nat]], s_1 ext.Typed[Int], H, K, σ ext.Typed[Real]) Fact {
-	return th.fact.At(P, W, J, U, V, s_1, H, K, σ)
-}
-
-type fermionChannelsThm struct{ entry *registry.ProofEntry }
-
-func (th fermionChannelsThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th fermionChannelsThm) DepName() string { return th.entry.Name }
-
-func (th fermionChannelsThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th fermionChannelsThm) At(H, K, σ ext.Typed[Real], M ext.Typed[Nat]) Fact {
-	return At(th.entry, H, K, σ, M)
-}
 
 type fockAnnihilatorBracketThm struct{ entry *registry.ProofEntry }
 
@@ -153,6 +89,30 @@ func (th fockCutFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th fockCutFiniteThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
+}
+
+type fockCutRemoveThm struct{ entry *registry.ProofEntry }
+
+func (th fockCutRemoveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th fockCutRemoveThm) DepName() string { return th.entry.Name }
+
+func (th fockCutRemoveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th fockCutRemoveThm) At(U ext.Typed[ext.Set[Nat]], r, n ext.Typed[Nat]) Fact {
+	return At(th.entry, U, r, n)
+}
+
+type fockCutSitesThm struct{ entry *registry.ProofEntry }
+
+func (th fockCutSitesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th fockCutSitesThm) DepName() string { return th.entry.Name }
+
+func (th fockCutSitesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th fockCutSitesThm) At(n ext.Typed[Nat], F ext.Typed[ext.Fun2[Nat, ext.Set[Nat], Int]]) Fact {
+	return At(th.entry, n, F)
 }
 
 type fockCutSubsetsThm struct{ entry *registry.ProofEntry }
@@ -439,6 +399,30 @@ func (th fockSignDefThm) At(i ext.Typed[Nat], I ext.Typed[ext.Set[Nat]]) Fact {
 	return At(th.entry, i, I)
 }
 
+type fockSignInsertThm struct{ entry *registry.ProofEntry }
+
+func (th fockSignInsertThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th fockSignInsertThm) DepName() string { return th.entry.Name }
+
+func (th fockSignInsertThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th fockSignInsertThm) At(U ext.Typed[ext.Set[Nat]], s, r ext.Typed[Nat]) Fact {
+	return At(th.entry, U, s, r)
+}
+
+type fockSignInsertReading struct{ fact Fact }
+
+func (th fockSignInsertReading) AsFact() Fact { return th.fact }
+
+func (th fockSignInsertThm) Read(instance any) fockSignInsertReading {
+	return fockSignInsertReading{fact: Read(th.entry, instance)}
+}
+
+func (th fockSignInsertReading) At(s, r ext.Typed[Nat]) Fact {
+	return th.fact.At(s, r)
+}
+
 type fockSupercommutatorThm struct{ entry *registry.ProofEntry }
 
 func (th fockSupercommutatorThm) Entry() *registry.ProofEntry { return th.entry }
@@ -551,82 +535,6 @@ func (th fockWeightedSupercommutatorDefThm) At(Y ext.Typed[ext.Fun[ext.Set[Nat],
 	return At(th.entry, Y, n, A, B, m, x, y, S, T)
 }
 
-type minorCauchyBinetThm struct{ entry *registry.ProofEntry }
-
-func (th minorCauchyBinetThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th minorCauchyBinetThm) DepName() string { return th.entry.Name }
-
-func (th minorCauchyBinetThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th minorCauchyBinetThm) At(X, A, B ext.Typed[ext.Fun2[Nat, Nat, Int]], P, D, E ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Int]], n ext.Typed[Nat], I, J ext.Typed[ext.Set[Nat]]) Fact {
-	return At(th.entry, X, A, B, P, D, E, n, I, J)
-}
-
-type minorCauchyBinetReading struct{ fact Fact }
-
-func (th minorCauchyBinetReading) AsFact() Fact { return th.fact }
-
-func (th minorCauchyBinetThm) Read(instance any) minorCauchyBinetReading {
-	return minorCauchyBinetReading{fact: Read(th.entry, instance)}
-}
-
-func (th minorCauchyBinetReading) At(X, B ext.Typed[ext.Fun2[Nat, Nat, Int]], P, E ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Int]], n ext.Typed[Nat], I, J ext.Typed[ext.Set[Nat]]) Fact {
-	return th.fact.At(X, B, P, E, n, I, J)
-}
-
-type minorsExistThm struct{ entry *registry.ProofEntry }
-
-func (th minorsExistThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th minorsExistThm) DepName() string { return th.entry.Name }
-
-func (th minorsExistThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th minorsExistThm) At(X ext.Typed[ext.Fun2[Nat, Nat, Int]]) Fact {
-	return At(th.entry, X)
-}
-
-type minorsLowerUnitriangularThm struct{ entry *registry.ProofEntry }
-
-func (th minorsLowerUnitriangularThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th minorsLowerUnitriangularThm) DepName() string { return th.entry.Name }
-
-func (th minorsLowerUnitriangularThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th minorsLowerUnitriangularThm) At(X ext.Typed[ext.Fun2[Nat, Nat, Int]], D ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Int]]) Fact {
-	return At(th.entry, X, D)
-}
-
-type minorsLowerUnitriangularReading struct{ fact Fact }
-
-func (th minorsLowerUnitriangularReading) AsFact() Fact { return th.fact }
-
-func (th minorsLowerUnitriangularThm) Read(instance any) minorsLowerUnitriangularReading {
-	return minorsLowerUnitriangularReading{fact: Read(th.entry, instance)}
-}
-
-type minorsUpperUnitriangularThm struct{ entry *registry.ProofEntry }
-
-func (th minorsUpperUnitriangularThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th minorsUpperUnitriangularThm) DepName() string { return th.entry.Name }
-
-func (th minorsUpperUnitriangularThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th minorsUpperUnitriangularThm) At(X ext.Typed[ext.Fun2[Nat, Nat, Int]], D ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Int]]) Fact {
-	return At(th.entry, X, D)
-}
-
-type minorsUpperUnitriangularReading struct{ fact Fact }
-
-func (th minorsUpperUnitriangularReading) AsFact() Fact { return th.fact }
-
-func (th minorsUpperUnitriangularThm) Read(instance any) minorsUpperUnitriangularReading {
-	return minorsUpperUnitriangularReading{fact: Read(th.entry, instance)}
-}
-
 type occupationCutThm struct{ entry *registry.ProofEntry }
 
 func (th occupationCutThm) Entry() *registry.ProofEntry { return th.entry }
@@ -699,42 +607,6 @@ func (th occupationWeightThm) At(x ext.Typed[Real], S ext.Typed[ext.Set[Nat]]) F
 	return At(th.entry, x, S)
 }
 
-type pascalLeftInverseThm struct{ entry *registry.ProofEntry }
-
-func (th pascalLeftInverseThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th pascalLeftInverseThm) DepName() string { return th.entry.Name }
-
-func (th pascalLeftInverseThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th pascalLeftInverseThm) At(P ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Int]], c, T ext.Typed[Nat]) Fact {
-	return At(th.entry, P, c, T)
-}
-
-type rowExpansionThm struct{ entry *registry.ProofEntry }
-
-func (th rowExpansionThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th rowExpansionThm) DepName() string { return th.entry.Name }
-
-func (th rowExpansionThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th rowExpansionThm) At(B ext.Typed[ext.Fun2[Nat, Nat, Int]], D ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Int]], N, J ext.Typed[ext.Set[Nat]], m ext.Typed[Nat]) Fact {
-	return At(th.entry, B, D, N, J, m)
-}
-
-type rowExpansionReading struct{ fact Fact }
-
-func (th rowExpansionReading) AsFact() Fact { return th.fact }
-
-func (th rowExpansionThm) Read(instance any) rowExpansionReading {
-	return rowExpansionReading{fact: Read(th.entry, instance)}
-}
-
-func (th rowExpansionReading) At(N, J ext.Typed[ext.Set[Nat]], m ext.Typed[Nat]) Fact {
-	return th.fact.At(N, J, m)
-}
-
 type signDeleteThm struct{ entry *registry.ProofEntry }
 
 func (th signDeleteThm) Entry() *registry.ProofEntry { return th.entry }
@@ -757,30 +629,6 @@ func (th signDeleteThm) Read(instance any) signDeleteReading {
 
 func (th signDeleteReading) At(k *proof.Member[Nat, on.Any], l ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, l), k)
-}
-
-type wedgeAntisymmetricThm struct{ entry *registry.ProofEntry }
-
-func (th wedgeAntisymmetricThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th wedgeAntisymmetricThm) DepName() string { return th.entry.Name }
-
-func (th wedgeAntisymmetricThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th wedgeAntisymmetricThm) At(J ext.Typed[ext.Set[Nat]], g, h ext.Typed[ext.Fun[Nat, Int]], Φ ext.Typed[ext.Fun[ext.Set[Nat], Int]]) Fact {
-	return At(th.entry, J, g, h, Φ)
-}
-
-type wedgeAntisymmetricReading struct{ fact Fact }
-
-func (th wedgeAntisymmetricReading) AsFact() Fact { return th.fact }
-
-func (th wedgeAntisymmetricThm) Read(instance any) wedgeAntisymmetricReading {
-	return wedgeAntisymmetricReading{fact: Read(th.entry, instance)}
-}
-
-func (th wedgeAntisymmetricReading) At(g, h ext.Typed[ext.Fun[Nat, Int]], Φ ext.Typed[ext.Fun[ext.Set[Nat], Int]]) Fact {
-	return th.fact.At(g, h, Φ)
 }
 
 type fockAnnihilatedRecursionThm struct{ entry *registry.ProofEntry }
@@ -951,30 +799,6 @@ func (th fockCreatorRightRecursionReading) At(J, U, V ext.Typed[ext.Set[Nat]], b
 	return th.fact.At(J, U, V, b, r, k)
 }
 
-type fockCutRemoveThm struct{ entry *registry.ProofEntry }
-
-func (th fockCutRemoveThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th fockCutRemoveThm) DepName() string { return th.entry.Name }
-
-func (th fockCutRemoveThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th fockCutRemoveThm) At(U ext.Typed[ext.Set[Nat]], r, n ext.Typed[Nat]) Fact {
-	return At(th.entry, U, r, n)
-}
-
-type fockCutSitesThm struct{ entry *registry.ProofEntry }
-
-func (th fockCutSitesThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th fockCutSitesThm) DepName() string { return th.entry.Name }
-
-func (th fockCutSitesThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th fockCutSitesThm) At(n ext.Typed[Nat], F ext.Typed[ext.Fun2[Nat, ext.Set[Nat], Int]]) Fact {
-	return At(th.entry, n, F)
-}
-
 type fockMinorSingleThm struct{ entry *registry.ProofEntry }
 
 func (th fockMinorSingleThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1081,30 +905,6 @@ func (th fockProductSecondThm) Read(instance any) fockProductSecondReading {
 
 func (th fockProductSecondReading) At(I, J, U, V ext.Typed[ext.Set[Nat]], b, c ext.Typed[Int], n, j ext.Typed[Nat]) Fact {
 	return th.fact.At(I, J, U, V, b, c, n, j)
-}
-
-type fockSignInsertThm struct{ entry *registry.ProofEntry }
-
-func (th fockSignInsertThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th fockSignInsertThm) DepName() string { return th.entry.Name }
-
-func (th fockSignInsertThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th fockSignInsertThm) At(U ext.Typed[ext.Set[Nat]], s, r ext.Typed[Nat]) Fact {
-	return At(th.entry, U, s, r)
-}
-
-type fockSignInsertReading struct{ fact Fact }
-
-func (th fockSignInsertReading) AsFact() Fact { return th.fact }
-
-func (th fockSignInsertThm) Read(instance any) fockSignInsertReading {
-	return fockSignInsertReading{fact: Read(th.entry, instance)}
-}
-
-func (th fockSignInsertReading) At(s, r ext.Typed[Nat]) Fact {
-	return th.fact.At(s, r)
 }
 
 type fockSignSquareThm struct{ entry *registry.ProofEntry }

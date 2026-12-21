@@ -16,11 +16,11 @@ var DiagonalExpansionReproducing = diagonalExpansionReproducingThm{family.Add(re
 	Build: family.Card(
 		Statement{
 			Binders: "∀M:manifold_ops(A). " +
-				"∀η:(prod(set(prod(A, A)), prod(A, A) → num → real) → (num → real) → (num → num → real) → real). " +
+				"∀η:form(prod(A, A)). " +
 				"∀r p:num. " +
 				"∀d e:(num → num). " +
-				"∀a b:(num → (prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)). " +
-				"∀α:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+				"∀a b:(num → form(A)). " +
+				"∀α:form(A).",
 			Hypotheses: []string{
 				"manifold_diagonal_form(M, η)",
 				"∀j:num. " +
@@ -68,10 +68,10 @@ var DiagonalDegreeTrace = diagonalDegreeTraceThm{family.Add(registry.ProofEntry{
 	Build: family.Card(
 		Statement{
 			Binders: "∀M:manifold_ops(A). " +
-				"∀η:(prod(set(prod(A, A)), prod(A, A) → num → real) → (num → real) → (num → num → real) → real). " +
+				"∀η:form(prod(A, A)). " +
 				"∀r p:num. " +
 				"∀d e:(num → num). " +
-				"∀a b:(num → (prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)).",
+				"∀a b:(num → form(A)).",
 			Hypotheses: []string{
 				"manifold_diagonal_form(M, η)",
 				"∀j:num. " +

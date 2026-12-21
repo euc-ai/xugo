@@ -2,8 +2,13 @@
 
 For a manifold `M : manifold_ops(A)`, a differential form is a function
 
-    ω : prod(set(A), A → num → real)
-          → (num → real) → (num → num → real) → real.
+    ω : chart(A) → (num → real) → (num → num → real) → real,
+
+a Euclidean form (`vec_form`, the type alias of
+[vec_form](../../vector/vec_form/README.md)) for every chart. The
+chapters write `ω : form(A)`, this chapter's type alias for
+`chart(A) → vec_form`; the degree is not in the type, and
+`manifold_form_on(M, k, ω)` states it.
 
 Each compatible chart c receives a Euclidean form on its coordinate
 image. On an overlap, the c component is the pullback of the d component

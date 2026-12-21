@@ -3,7 +3,7 @@ package tensor_height
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_lattice"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/relative_primes"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/finite_spectral_geometry"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_arch_height"
 	"github.com/euc-ai/xugo/library/registry"
@@ -16,7 +16,7 @@ var PatchAndScale = patchAndScaleThm{family.Add(registry.ProofEntry{
 		"simultaneously at finitely many finite places. Sufficient average slack gives a scalar " +
 		"making the error integral and shrinking the original tensor at every infinite place.",
 	Deps: []registry.EntryLike{
-		number_field_places.ProductFormula,
+		relative_primes.ProductFormula,
 		number_field_lattice.ConvexBody,
 	},
 	Build: family.Card(Statement{
@@ -113,7 +113,7 @@ var HeightComparison = heightComparisonThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		tensor_arch_height.ArchOnly,
 		Amplify,
-		number_field_places.ProductFormula,
+		relative_primes.ProductFormula,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(complex).",

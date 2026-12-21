@@ -32,7 +32,10 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/relations/graph/certified_separator"
 	_ "github.com/euc-ai/xugo/library/proofs/relations/graph/disk_compression"
 	_ "github.com/euc-ai/xugo/library/proofs/relations/graph/greedy_basis_tree"
-	_ "github.com/euc-ai/xugo/library/proofs/relations/graph/port_map"
+	_ "github.com/euc-ai/xugo/library/proofs/relations/graph/port_map/disk_euler"
+	_ "github.com/euc-ai/xugo/library/proofs/relations/graph/port_map/disk_value"
+	_ "github.com/euc-ai/xugo/library/proofs/relations/graph/port_map/port_map"
+	_ "github.com/euc-ai/xugo/library/proofs/relations/graph/port_map/port_sparsity"
 
 	_ "github.com/euc-ai/xugo/library/proofs/relations/graph/hypercube"
 	// The properties a relation can have — reflexive, symmetric,

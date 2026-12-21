@@ -16,6 +16,8 @@
 // `SqrtLowerBound` through the same fact that carries it, that squares
 // compare exactly as the sizes of their bases do. Monotonicity of the
 // root is never stated: that equivalence already carries it.
+// `SqrtUpperBound` bounds the root from above on the nonnegative half,
+// read off `SqrtPowTwo` and the strict growth of squares there.
 
 package real_sqrt
 
@@ -403,6 +405,33 @@ var SqrtLowerBound = sqrtLowerBoundThm{family.Add(registry.ProofEntry{
 						"and the root, being nonnegative, is its own size",
 						By(rootNonneg, real_sgn_abs.AbsFixedIffNonneg.At(root)))))
 		}),
+})}
+
+// SqrtUpperBound — the square root of a nonnegative number is at most any nonnegative
+// number whose square bounds it: the root squares back to the number, and squaring is
+// strictly increasing on the nonnegative reals.
+var SqrtUpperBound = sqrtUpperBoundThm{family.Add(registry.ProofEntry{
+	Name: "SqrtUpperBound",
+	Key:  "prop_36ab22a9e91f6459",
+	Build: family.Theorem(Statement{
+		Binders: "∀x y:real.",
+		Hypotheses: []string{
+			"&0 ≤ x",
+			"&0 ≤ y",
+			"x ≤ y ^ 2",
+		},
+		Conclusion: "real_sqrt(x) ≤ y",
+	}, func(a *Argument, x, y *Expr[Real], xNonneg, yNonneg, squareBound Fact) {
+		a.Show(
+			"√x squares to x ≤ y², and a larger root would square to more than y²",
+			ByArith(
+				squareBound,
+				xNonneg,
+				yNonneg,
+				SqrtPowTwo.At(x),
+				real_pow.PowMonoBaseStrict.At(y, a.TermAs[Real]("real_sqrt(x)"), a.TermAs[Nat]("2"))),
+		)
+	}),
 })}
 
 // SqrtOfPow — the root of a power of a nonnegative real is that power of the

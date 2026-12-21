@@ -116,6 +116,7 @@ var MatrixDef = matrixDefThm{family.Define(registry.DefEntry{
 	Implicit:  []string{"zero"},
 	RowDim:    "n",
 	ColumnDim: "m",
+	Subject:   "P",
 	Equations: []string{"∀zero:A. ∀n m:num. ∀P:(num → num → A). " +
 		"    matrix⟨n, m⟩(zero, P) ⇔ " +
 		"    (∀i:num. n ≤ i ⇒ P(i) = vec_zero(zero)) ∧ (∀i:num. vec⟨m⟩(zero, P(i)))"},

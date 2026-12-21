@@ -32,7 +32,7 @@ var FiberIntegralNaturality = fiberIntegralNaturalityThm{family.Add(registry.Pro
 		Binders: "∀M:smooth_manifold_on(A). " +
 			"∀N:oriented_manifold_on(B). " +
 			"∀k:num. " +
-			"∀ω:(prod(set(prod(A, B)), prod(A, B) → num → real) → (num → real) → (num → num → real) → real). " +
+			"∀ω:form(prod(A, B)). " +
 			"∀L:manifold_ops(C). " +
 			"∀f:(C → A).",
 		Hypotheses: []string{
@@ -73,13 +73,13 @@ var FiberIntegralAtlasInvariant = fiberIntegralAtlasInvariantThm{family.Add(regi
 		Binders: "∀M:smooth_manifold_on(A). " +
 			"∀N:oriented_manifold_on(B). " +
 			"∀k:num. " +
-			"∀ω:(prod(set(prod(A, B)), prod(A, B) → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀𝒟:set(prod(set(B), B → num → real)).",
+			"∀ω:form(prod(A, B)). " +
+			"∀𝒟:set(chart(B)).",
 		Hypotheses: []string{
 			"compact_in(N.topology, ⋃N.topology)",
 			"manifold_form_on(product_manifold(M, N), k + N.dim, ω)",
 			"oriented_manifold_on(mk_manifold(N.dim, N.topology, 𝒟))",
-			"∀d:prod(set(B), B → num → real). d ∈ 𝒟 ⇒ positive_manifold_chart(N, d)",
+			"∀d:chart(B). d ∈ 𝒟 ⇒ positive_manifold_chart(N, d)",
 		},
 		Conclusion: "manifold_fiber_integral(M, N, k, ω) = " +
 			"manifold_fiber_integral(M, mk_manifold(N.dim, N.topology, 𝒟), k, ω)",
@@ -102,17 +102,14 @@ var FiberIntegralReverseOrientation = fiberIntegralReverseOrientationThm{family.
 		IntegralReverseOrientation,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀N:oriented_manifold_on(B). " +
-			"∀k:num. " +
-			"∀ω:(prod(set(prod(A, B)), prod(A, B) → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀N:oriented_manifold_on(B). ∀k:num. ∀ω:form(prod(A, B)).",
 		Hypotheses: []string{
 			"compact_in(N.topology, ⋃N.topology)",
 			"manifold_form_on(product_manifold(M, N), k + N.dim, ω)",
 			"0 < N.dim",
 		},
 		Conclusion: "manifold_fiber_integral(M, reflected_manifold(N), k, ω) = " +
-			"λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
+			"λc:chart(A). λy:(num → real). λP:(num → num → real). " +
 			"    -manifold_fiber_integral(M, N, k, ω)(c, y, P)",
 	},
 		"Reflection preserves all smoothly compatible fiber charts, hence it preserves each normalized "+

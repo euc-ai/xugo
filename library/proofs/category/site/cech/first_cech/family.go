@@ -1,8 +1,8 @@
 // family.go — the first_cech family manifest: the registry handle every
 // member registers into, and the family's ONE shared recorded CNF cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=first_cech.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=category/site/cech/first_cech go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=first_cech.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=category/site/cech/first_cech go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package first_cech
 

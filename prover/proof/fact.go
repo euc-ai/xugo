@@ -673,7 +673,12 @@ func (f Fact) residentHandleListing(verb string, s *Script, root *GoalStackNode,
 // evidence is installed with the evidence materialized before it listed
 // (a closure member's reading at a point finds the point's membership
 // there), and with nothing else: a fact the author listed is the
-// instance's, not the evidence's.
+// instance's, not the evidence's. A group listed in the group is
+// materialized as one: its own facts first, then its instance with
+// them listed, its guards discharged from them. Its facts then stand
+// before it in the list: a fact its instance needs travels with it,
+// carried, and one it does not need is the outer instance's to account
+// for, as a fact listed beside it is (materializeNested).
 func (f Fact) materializeListed(verb string, s *Script, root *GoalStackNode, listed []_ListedTerm) (Fact, []_ListedTerm) {
 	var evidence []_ListedTerm
 	for _, m := range f.listed {
@@ -689,7 +694,17 @@ func (f Fact) materializeListed(verb string, s *Script, root *GoalStackNode, lis
 			if carried {
 				with = slices.Clip(evidence)
 			}
-			h := inHandHandleListing(verb, s, root, e, with)
+			var h *HypHandle
+			if g, ok := e.(Fact); ok && len(g.listed) > 0 {
+				var own []_ListedTerm
+				h, own = materializeNested(verb, s, root, g, with)
+				listed = append(listed, own...)
+				if carried {
+					evidence = append(evidence, own...)
+				}
+			} else {
+				h = inHandHandleListing(verb, s, root, e, with)
+			}
 			t := _ListedTerm{term: h.contentAt(root.unsolvedLeaf(0)), name: h.name, carried: carried}
 			listed = append(listed, t)
 			if carried {
@@ -699,6 +714,29 @@ func (f Fact) materializeListed(verb string, s *Script, root *GoalStackNode, lis
 	}
 	f.listed = nil
 	return f, listed
+}
+
+// materializeNested materializes a group listed in a group: its own
+// facts, after the evidence before it (with) where the group is a
+// member's evidence, then its instance with them all listed. It returns
+// the instance and the group's own facts as they stand before it in the
+// outer list: carried where the instance needs one, as the group lists
+// it otherwise. The instance's discharge refuses none of them (needed):
+// a fact it does not need is the outer instance's to read, and is
+// refused there where that one does not need it either, as a fact the
+// author lists beside the group would be.
+func materializeNested(verb string, s *Script, root *GoalStackNode, g Fact, with []_ListedTerm) (*HypHandle, []_ListedTerm) {
+	g, all := g.materializeListed(verb, s, root, with)
+	own := slices.Clone(all[len(with):])
+	needed := make([]bool, len(own))
+	for i := range own {
+		all[len(with)+i].needed = &needed[i]
+	}
+	h := inHandHandleListing(verb, s, root, g, all)
+	for i := range own {
+		own[i].carried = own[i].carried || needed[i]
+	}
+	return h, own
 }
 
 // residentIndex locates a resident fact's hypothesis in leaf: by its
@@ -1211,10 +1249,13 @@ func carried(ps []any) []any {
 
 // GroupPremises is the last member with the members before it listed.
 // Members are premises only — shaping options are list-level structure
-// and panic here. A member that is itself a group, the value a typed
-// reading's At returns, is spliced in place, so a fact can travel with a
-// cite that carries evidence of its own; a member carrying evidence (a
-// Member, an Inhabited vector) stands for it, its evidence carried.
+// and panic here. A last member that is itself a group, the value a
+// typed reading's At returns, is spliced in place, so a fact can travel
+// with a cite that carries evidence of its own. A member before the last
+// that is a group stays one: its instance's guards are discharged from
+// its own facts, which travel with it (materializeNested). A member
+// carrying evidence (a Member, an Inhabited vector) stands for it, its
+// evidence carried.
 func GroupPremises(members ...any) PremiseGroup {
 	if len(members) == 0 {
 		panic("GroupPremises: empty group")
@@ -1240,27 +1281,22 @@ func GroupPremises(members ...any) PremiseGroup {
 }
 
 // groupMember is what one member before the last contributes to the
-// list: a fact with its own listed facts first, a member (a Member, an
-// inhabited vector) as its evidence, carried, any other value as it is.
+// list: a fact as itself, a group with its listed facts on it, a member
+// (a Member, an inhabited vector) as its evidence, carried, any other
+// value as it is.
 func groupMember(m any) []any {
 	switch v := m.(type) {
 	case ByShape, byBroadcast:
 		panic("GroupPremises: a group holds premises only — shaping options stay in the By list itself")
 	case Fact:
-		f := v
-		out := append([]any(nil), f.listed...)
-		f.listed = nil
-		return append(out, f)
+		return []any{v}
 	case _EvidenceCarrier:
 		if fv, ok := v.(CiteTarget); ok {
 			return carried(groupMember(fv.AsFact()))
 		}
 		return []any{_Carried{m}}
 	case CiteTarget:
-		f := v.AsFact()
-		out := append([]any(nil), f.listed...)
-		f.listed = nil
-		return append(out, f)
+		return []any{v.AsFact()}
 	}
 	return []any{m}
 }

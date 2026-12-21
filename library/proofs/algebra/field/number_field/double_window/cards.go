@@ -3,7 +3,8 @@ package double_window
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/galois_correspondence"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/galois_primes"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/prime_distribution"
 	"github.com/euc-ai/xugo/library/proofs/real/lebesgue_riemann"
 	"github.com/euc-ai/xugo/library/registry"
@@ -52,9 +53,9 @@ var FrobPowerWeightTotal = frobPowerWeightTotalThm{family.Add(registry.ProofEntr
 	Reading: "At a prime unramified in a Galois field the Frobenius power " +
 		"weights are nonnegative and sum to one over the group, for every power j.",
 	Deps: []registry.EntryLike{
-		number_field_places.FrobeniusWeight,
-		number_field_places.PrimeWeightSum,
-		number_field_places.GaloisPrimeAction,
+		galois_primes.FrobeniusWeight,
+		galois_primes.PrimeWeightSum,
+		galois_primes.GaloisPrimeAction,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(complex). ∀p j:num.",

@@ -14,10 +14,9 @@
 //
 //	wallclock.SkipOnSlowMachine(t)
 //
-// and is skipped where XUGO_SLOW_MACHINE=1, which CI sets for the
-// runners of the code's tests and of the corpus gates. Everywhere else
-// it runs. The calls are the list
-// of the class: `git grep SkipOnSlowMachine`.
+// and is skipped where XUGO_SLOW_MACHINE=1. CI sets this in the Tests
+// job for Integrity and the other Go packages. The calls are listed by
+// `git grep SkipOnSlowMachine`.
 //
 // A test joins the class when it fails on a slow machine and passes
 // there with its ceilings raised and nothing else changed. A test that

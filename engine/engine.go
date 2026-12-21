@@ -1459,15 +1459,34 @@ func (s *Session) buildStateViewFromRoot(root *proof.GoalStackNode) *StateView {
 // Stateless checks
 // ---------------------------------------------------------------------------
 
+// cutOff says whether r, the value a stateless check recovered, is a run
+// its context ended inside a unit of work (a utils.Cut): the check then
+// gives the answer it gives for a deadline it reads itself. A nil r is
+// a run that did not panic, and any other value is raised again.
+func cutOff(r any) bool {
+	if r == nil {
+		return false
+	}
+	if _, cut := utils.AsCut(r); !cut {
+		panic(r)
+	}
+	return true
+}
+
 // CheckDerivation checks whether conclusion follows from premises.
 // No session required. Returns structured diagnostics on failure.
-func (e *Engine) CheckDerivation(ctx context.Context, req *CheckDerivationRequest) (*CheckDerivationResult, error) {
+func (e *Engine) CheckDerivation(ctx context.Context, req *CheckDerivationRequest) (answer *CheckDerivationResult, err error) {
 	timeout := time.Duration(req.TimeoutMs) * time.Millisecond
 	if timeout == 0 {
 		timeout = 200 * time.Millisecond
 	}
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
+	defer func() {
+		if cutOff(recover()) {
+			answer, err = derivationTimedOut(), nil
+		}
+	}()
 
 	// Classify goal for capability boundary detection.
 	goalClass, unsupportedConsts := classifyGoal(req.Conclusion, e.domainRegistry)
@@ -2038,7 +2057,7 @@ func structuralRepairHints(residual core.Prop, premises []core.Prop) []RepairHin
 
 // CheckConsistency checks whether a set of statements is free of contradictions.
 // On inconsistency, returns a minimal conflicting subset.
-func (e *Engine) CheckConsistency(ctx context.Context, req *CheckConsistencyRequest) (*CheckConsistencyResult, error) {
+func (e *Engine) CheckConsistency(ctx context.Context, req *CheckConsistencyRequest) (answer *CheckConsistencyResult, err error) {
 	if len(req.Statements) == 0 {
 		return &CheckConsistencyResult{Result: ConsistencyConsistent}, nil
 	}
@@ -2049,6 +2068,11 @@ func (e *Engine) CheckConsistency(ctx context.Context, req *CheckConsistencyRequ
 	}
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
+	defer func() {
+		if cutOff(recover()) {
+			answer, err = consistencyTimedOut(), nil
+		}
+	}()
 
 	// Strategy: build a prop with all statements as hypotheses and F (false)
 	// as conclusion. If CNF refutation succeeds, the statements are inconsistent.
@@ -2094,11 +2118,7 @@ func (e *Engine) CheckConsistency(ctx context.Context, req *CheckConsistencyRequ
 
 	// A refutation the timeout cut short shows nothing either way.
 	if ctx.Err() != nil {
-		return &CheckConsistencyResult{
-			Result:         ConsistencyUnknown,
-			CapabilityHint: &CapabilityHint{Reason: "timeout"},
-			Diagnostics:    []Diagnostic{{Type: DiagTimeout, Message: "timeout during consistency check"}},
-		}, nil
+		return consistencyTimedOut(), nil
 	}
 
 	// Failure to find contradiction: for propositional goals, CNF is complete,
@@ -2110,6 +2130,16 @@ func (e *Engine) CheckConsistency(ctx context.Context, req *CheckConsistencyRequ
 		Result:         ConsistencyUnknown,
 		CapabilityHint: &CapabilityHint{Reason: "proof_search_exhausted", Domain: "logic"},
 	}, nil
+}
+
+// consistencyTimedOut is CheckConsistency's answer when the deadline cut
+// the refutation short.
+func consistencyTimedOut() *CheckConsistencyResult {
+	return &CheckConsistencyResult{
+		Result:         ConsistencyUnknown,
+		CapabilityHint: &CapabilityHint{Reason: "timeout"},
+		Diagnostics:    []Diagnostic{{Type: DiagTimeout, Message: "timeout during consistency check"}},
+	}
 }
 
 // ---------------------------------------------------------------------------

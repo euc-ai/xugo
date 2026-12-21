@@ -30,12 +30,9 @@ var family = registry.NewFamily("manifold/de_rham_cover", familyCNF).
 			"    de_rham_pullback(open_submanifold(M, W), open_submanifold(M, O), q, identity_map)"},
 		{Name: "global class restriction", Text: "λO:set(A). λq:num. " +
 			"    de_rham_pullback(open_submanifold(M, O), M, q, identity_map)"},
-		{Name: "cohomology restriction", Text: "λq:num. " +
-			"λs:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+		{Name: "cohomology restriction", Text: "λq:num. λs:set(form(A)). " +
 			"    («global class restriction»(U, q, s), «global class restriction»(V, q, s))"},
-		{Name: "cohomology difference", Text: "λq:num. " +
-			"λz:prod(set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real), " +
-			"        set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)). " +
+		{Name: "cohomology difference", Text: "λq:num. λz:prod(set(form(A)), set(form(A))). " +
 			"    «open cohomology»(U ∩ V, q).add(«class restriction»(U, U ∩ V, q, fst(z)), " +
 			"        «open cohomology»(U ∩ V, q).neg(«class restriction»(V, U ∩ V, q, snd(z))))"},
 		{Name: "cover exact", Text: "short_exact_cochain_complexes(real_ring, " +

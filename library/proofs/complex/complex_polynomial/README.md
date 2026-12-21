@@ -19,3 +19,4 @@ Every nonconstant complex polynomial has a root. Its modulus grows at infinity, 
 | `PolynomialStrictDecrease` | A nonconstant complex polynomial with nonzero constant coefficient takes a smaller modulus somewhere than at zero |
 | `PolynomialHasRoot` | Every complex polynomial of positive degree has a root |
 | `AlgebraicallyClosed` | The complex field is algebraically closed, the fundamental theorem of algebra in the form of the algebraic closure chapter |
+| `ComplexAlgebraicallyClosedFieldOn` | The complex field is an algebraically closed field on its whole carrier, the form a theorem about field extensions asks of the field it embeds into |

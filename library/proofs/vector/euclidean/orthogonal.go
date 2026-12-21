@@ -559,16 +559,14 @@ var SubspaceComplementProjection = subspaceComplementProjectionThm{family.Add(re
 		module_dimension.SubmoduleDim,
 		module_dimension.FiniteDimensionalBasis,
 	},
-	Build: family.Card(Statement{
-		Binders: "∀n:num. ∀S:set(num → real).",
-		Conclusion: "∃R:(num → num → real). " +
-			"    (∀i j:num. n ≤ i ∨ n ≤ j ⇒ R(i, j) = &0) ∧ " +
-			"    (∀i j:num. R(i, j) = R(j, i)) ∧ " +
-			"    (∀i j:num. i < n ∧ j < n ⇒ Σ_{k<n} R(i, k) * R(k, j) = R(i, j)) ∧ " +
-			"    image(λu:(num → real). λi:num. COND(i < n, Σ_{j<n} R(i, j) * u(j), &0), " +
-			"        {u:(num → real) | vec⟨n⟩(u)}) = " +
-			"    {u:(num → real) | vec⟨n⟩(u) ∧ (∀w:(num → real). w ∈ S ⇒ ⟪u, w⟫_n = &0)}",
-	},
+	Build: family.Card(
+		"∀n:num. ∀S:set(num → real). ∃R:(num → num → real). "+
+			"    (∀i j:num. n ≤ i ∨ n ≤ j ⇒ R(i, j) = &0) ∧ "+
+			"    (∀i j:num. R(i, j) = R(j, i)) ∧ "+
+			"    (∀i j:num. i < n ∧ j < n ⇒ Σ_{k<n} R(i, k) * R(k, j) = R(i, j)) ∧ "+
+			"    image(λu:(num → real). λi:num. COND(i < n, Σ_{j<n} R(i, j) * u(j), &0), "+
+			"        {u:num → real | vec⟨n⟩(u)}) = "+
+			"    {u:vec⟨n⟩(real) | ∀w:(num → real). w ∈ S ⇒ ⟪u, w⟫_n = &0}",
 		"Truncating each w ∈ S to its first n coordinates preserves ⟪u, w⟫_n and generates a subspace "+
 			"of ℝⁿ, which is finite-dimensional (module_dimension.FreeModuleDim, SubmoduleDim) and hence "+
 			"has a finite basis e₀, …, e_{k−1} (FiniteDimensionalBasis) spanning the same subspace with the "+

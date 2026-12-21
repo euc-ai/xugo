@@ -17,10 +17,12 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/vector/convex_topology"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/finite_spectral_geometry"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/placed_networks"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/placement_convexity"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/price_distance_crossing"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_mean_width"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum_geometry"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/wire_geometry"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/spectral_comparison"
+	"github.com/euc-ai/xugo/library/proofs/vector/wire_geometry"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -30,7 +32,7 @@ var StandardSpectrum = standardSpectrumThm{family.Add(registry.ProofEntry{
 	Reading: "Over a finite field on fixed finite sites a countable family " +
 		"of tensors separates the compact spectrum, whose topology is metrizable.",
 	Deps: []registry.EntryLike{
-		tensor_spectrum_geometry.SpectralComparison,
+		spectral_comparison.SpectralComparison,
 		product_topology.Tychonoff,
 		metric_space.CountableProductMetric,
 		metric_space.CountableProductMetricTopology,
@@ -68,7 +70,7 @@ var SimultaneousBounds = simultaneousBoundsThm{family.Add(registry.ProofEntry{
 		"and lower log-price bounds with a strictly positive finite controlling " +
 		"sum admit a simultaneous fit by a finite nonnegative measure.",
 	Deps: []registry.EntryLike{
-		tensor_spectrum_geometry.SpectralComparison,
+		spectral_comparison.SpectralComparison,
 		StandardSpectrum,
 		radon_representation.RadonRepresentation,
 		compact.CompactFip,
@@ -200,7 +202,7 @@ var FamilySpectralLimit = familySpectralLimitThm{family.Add(registry.ProofEntry{
 		metric_ultralimit.PointedUltralimit,
 		cat_comparison.CATComparison,
 		representative_host.RepresentativeHost,
-		tensor_spectrum_geometry.JointMotion,
+		placement_convexity.JointMotion,
 		tensor_mean_width.FlatLaw,
 		finite_spectral_geometry.SoftDirectSum,
 		ultrafilter.FilterExtension,
@@ -254,12 +256,12 @@ var SpectralExtension = spectralExtensionThm{family.Add(registry.ProofEntry{
 	Reading: "A metric spectral configuration embeds in a complete geodesic " +
 		"CAT(0) spectral space on the fixed host, preserving all finite tensor prices.",
 	Deps: []registry.EntryLike{
-		tensor_spectrum_geometry.SpectralComparison,
-		tensor_spectrum_geometry.JointMotion,
+		spectral_comparison.SpectralComparison,
+		placement_convexity.JointMotion,
 		metric_ultralimit.PointedUltralimit,
 		cat_comparison.CATComparison,
 		finite_spectral_geometry.SoftDirectSum,
-		wire_geometry.PriceDistanceCrossing,
+		price_distance_crossing.PriceDistanceCrossing,
 		wire_geometry.TightSector,
 		representative_host.RepresentativeHost,
 		FamilySpectralLimit,

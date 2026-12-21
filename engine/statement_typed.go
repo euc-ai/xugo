@@ -1,9 +1,6 @@
 package engine
 
 import (
-	"sort"
-	"strings"
-
 	"github.com/euc-ai/xugo/core"
 	"github.com/euc-ai/xugo/ext/dsl"
 	"github.com/euc-ai/xugo/ext/prop"
@@ -107,13 +104,18 @@ func StatementTypedUnder(goal core.Prop, family *registry.Family) (StatementType
 
 // EntryStatementTyped is a landed entry's statement_typed: its typed
 // text at its family's statement door (FormatStatementTypedUnder), each
-// binder typed as the entry's authored text (StatementText) types it
-// where the author spelled a set: a binder of type `τ → bool` the
+// binder typed as the entry's author typed it
+// (registry.ProofEntry.AuthoredBinders: in the statement, in the terms
+// of the abbreviations it spells, in a definition's equations, in a
+// datatype's constructors) where they spelled a set or a chapter's
+// type alias (dsl.BindersAsAuthored): a binder of type `τ → bool` the
 // author wrote `set(τ)` prints `set(τ)` — the type the printer writes
 // as an arrow, and the fold rule (dsl.RespellSets) leaves one when the
 // binder is never applied (`∀S:(num → set(I))` handed whole to a
-// constant). The respelled text is served where it reads back as the
-// statement; "" when the door reads no print of it.
+// constant) — and a binder the author wrote `chart(A)` prints
+// `chart(A)`, which no rule reads off the term. The respelled text is
+// served where it reads back as the statement; "" when the door reads
+// no print of it.
 func EntryStatementTyped(entry *registry.ProofEntry) string {
 	typed, _ := StatementTypedForEntry(entry)
 	return typed.Text
@@ -132,55 +134,6 @@ func StatementTypedForEntry(entry *registry.ProofEntry) (StatementTyped, bool) {
 		res := dsl.ParsePropTextAtDoor(text, scope)
 		return len(res.Errors) == 0 && res.Prop.AlphaKey() == stated.AlphaKey()
 	}
-	typed.Text = setBindersAsAuthored(typed.Text, entry.StatementText(), reads)
+	typed.Text = dsl.BindersAsAuthored(typed.Text, entry.AuthoredBinders(), reads)
 	return typed, true
-}
-
-// setBindersAsAuthored respells text's binder types as authored spells
-// them where authored writes a set: the binders are paired by name and
-// by occurrence among that name's binders, and a type authored spells
-// with `set(…)` replaces text's spelling of it. The result is kept only
-// where reads accepts it, and where either text is not the verbatim
-// normalized spelling the binder spans index (dsl.AnalyzeSetSpelling)
-// text stands as it is.
-func setBindersAsAuthored(text, authored string, reads func(string) bool) string {
-	got, want := dsl.AnalyzeSetSpelling(text), dsl.AnalyzeSetSpelling(authored)
-	if len(got.Errors) > 0 || len(want.Errors) > 0 || !got.Verbatim || !want.Verbatim {
-		return text
-	}
-	byName := map[string][]dsl.SetBinder{}
-	for _, b := range want.Binders {
-		byName[b.Name] = append(byName[b.Name], b)
-	}
-	type splice struct {
-		start, end int
-		text       string
-	}
-	var splices []splice
-	seen := map[string]int{}
-	spliced := map[int]bool{}
-	for _, b := range got.Binders {
-		k := seen[b.Name]
-		seen[b.Name]++
-		source := byName[b.Name]
-		if k >= len(source) || spliced[b.TypeStart] {
-			continue
-		}
-		if spelled := source[k].TypeText; spelled != b.TypeText && strings.Contains(spelled, "set(") {
-			spliced[b.TypeStart] = true
-			splices = append(splices, splice{b.TypeStart, b.TypeEnd, spelled})
-		}
-	}
-	if len(splices) == 0 {
-		return text
-	}
-	sort.Slice(splices, func(i, j int) bool { return splices[i].start > splices[j].start })
-	out := text
-	for _, s := range splices {
-		out = out[:s.start] + s.text + out[s.end:]
-	}
-	if !reads(out) {
-		return text
-	}
-	return out
 }

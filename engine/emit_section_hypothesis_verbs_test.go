@@ -30,8 +30,8 @@ func emitProved(t *testing.T, e *Engine, sid, family, funcName string) string {
 
 // writeProbeMember writes an emitted member into its family's package
 // as zz_probe_<name>.go when XUGO_EMIT_PROBE_HYPVERBS=1, for the
-// compile-and-replay check a landing runs (record the family's CNF
-// blob for <family>.<Name>, then XUGO_REPLAY_ONE=<family>.<Name>); the
+// source check a landing runs (record the family's CNF
+// blob for <family>.<Name>, then XUGO_SOURCE_ONE=<family>.<Name>); the
 // file is the caller's to delete.
 func writeProbeMember(t *testing.T, family, funcName, src string) {
 	t.Helper()

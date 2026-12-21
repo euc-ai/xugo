@@ -4,8 +4,8 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/class_number"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/idele_class"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_field_extension"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_field_extension/local_decomposition_group"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/relative_primes"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/unit_theorem"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/herbrand_quotient"
 	"github.com/euc-ai/xugo/library/proofs/vector/determinant"
@@ -20,7 +20,7 @@ var SUnitLattice = sUnitLatticeThm{family.Add(registry.ProofEntry{
 		"logarithm image covers the zero-sum hyperplane within bounded distance.",
 	Deps: []registry.EntryLike{
 		unit_theorem.UnitLattice,
-		number_field_places.ProductFormula,
+		relative_primes.ProductFormula,
 		class_number.ClassNumberFinite,
 	},
 	Build: family.Card(Statement{
@@ -55,7 +55,7 @@ var EquivariantSUnits = equivariantSUnitsThm{family.Add(registry.ProofEntry{
 		"logarithms elsewhere. The choices can be equivariant. Use one for a singleton.",
 	Deps: []registry.EntryLike{
 		SUnitLattice,
-		local_field_extension.DecompositionAction,
+		local_decomposition_group.DecompositionAction,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀F E:field_ops(complex). ∀S:set(set(complex)).",
@@ -124,7 +124,7 @@ var HerbrandSUnits = herbrandSUnitsThm{family.Add(registry.ProofEntry{
 		herbrand_quotient.HerbrandQuotient,
 		EquivariantSUnits,
 		SUnitPermutationIndex,
-		local_field_extension.DecompositionAction,
+		local_decomposition_group.DecompositionAction,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀F E:field_ops(complex). ∀S:set(set(complex)). ∀s:permutation(complex).",

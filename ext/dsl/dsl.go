@@ -360,7 +360,20 @@ func ParsePropTextInScope(raw string, scope *ParseScope) ParseResult {
 		result.Errors = append(result.Errors, *diag)
 		return result
 	}
-	if errs := checkTypeNames(withoutBundleBinders(par.typeNames, scope), scopeTypeResolver(scope)); len(errs) > 0 {
+	// Predicate binders are written out before any pass reads a
+	// binder's type (predicate_binder.go).
+	predicateRoots := []*astNode{&ast.body}
+	for i := range ast.decls {
+		if ast.decls[i].hyp != nil {
+			predicateRoots = append(predicateRoots, &ast.decls[i].hyp)
+		}
+	}
+	typeNames, diag := expandPredicateBinders(scope, predicateRoots, par.typeNames)
+	if diag != nil {
+		result.Errors = append(result.Errors, *diag)
+		return result
+	}
+	if errs := checkTypeNames(withoutBundleBinders(typeNames, scope), scopeTypeResolver(scope)); len(errs) > 0 {
 		result.Errors = append(result.Errors, errs...)
 		return result
 	}
@@ -480,7 +493,14 @@ func ParseTermTextInScope(raw string, ctx map[string]core.HolType, scope *ParseS
 		return result
 	}
 	exprAST = expanded
-	if errs := checkTypeNames(withoutBundleBinders(par.typeNames, scope), scopeTypeResolver(scope)); len(errs) > 0 {
+	// Predicate binders are written out before any pass reads a
+	// binder's type (predicate_binder.go).
+	typeNames, diag := expandPredicateBinders(scope, []*astNode{&exprAST}, par.typeNames)
+	if diag != nil {
+		result.Errors = append(result.Errors, *diag)
+		return result
+	}
+	if errs := checkTypeNames(withoutBundleBinders(typeNames, scope), scopeTypeResolver(scope)); len(errs) > 0 {
 		result.Errors = append(result.Errors, errs...)
 		return result
 	}

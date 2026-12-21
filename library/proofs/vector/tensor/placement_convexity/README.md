@@ -11,7 +11,9 @@ endpoint prices whose differences along each mark lie in windows that halve
 with each split; at the leaves the table is nearly additive across the
 marks, where every joint law with the same marginals gives nearly the same
 mean. With both ends of a wire moving together this is the convexity of
-the distance between two geodesics.
+the distance between two geodesics. Moving the indices from one placement
+to another changes the price, times log 2, by at most their displacements
+weighted by the logs of their dimensions (`JointMotion`).
 
 Statements and their proofs follow the constitution
 (`library/chapter_constitution.md`).
@@ -59,3 +61,12 @@ every power.
 | `IndependentRelocation` | moving the marked indices K of a nonzero tensor to the points z at the fractions t, the rest placed by x: its price is at most the mean, under the product law on the subsets X of K, of its price with X at b and K ∖ X at a |
 | `PlacementJointConvexity` | moving the marked indices to the points z at the fractions t, the price is at most the mean of the endpoint prices under any law with those marginals |
 | `PriceBusemannConvexity` | with z between a and b and w between c and e, at the same fraction t of the way, the distance from z to w is at most (1 − t) times the distance from a to c plus t times the distance from b to e |
+
+## Joint motion (joint_motion.go)
+
+`JointMotion` moves the marked indices one at a time. Each move changes the price, times log 2, by at most that index's displacement weighted by the log of its dimension, and the moves telescope to the displacement bound, read in both directions. For a common interpolation fraction t, joint convexity of the placement price over the corners of the moved indices, with weight 1 − t on the corner that moves no index and t on the corner that moves all of them, bounds the intermediate price by the weighted mean of the two endpoint prices.
+
+| Member | Statement |
+|---|---|
+| `CommonFractionConvexity` | Over an integral domain, moving every marked index of a nonzero tensor the same fraction t of the way along its geodesic puts the price at most at the combination of the endpoint prices with weights 1 − t and t. |
+| `JointMotion` | Moving the marked indices of a nonzero tensor changes its price, times log 2, by at most the sum of their displacements weighted by the logs of their dimensions; moving each the same fraction t of the way puts the price at most at the combination of the endpoint prices with weights 1 − t and t. |

@@ -288,6 +288,16 @@ type DefEntry struct {
 	// f. A structure on a whole type over components —
 	// `comm_monoid(op, e)` — declares none: its subject is the type, and
 	// its bundle has only the binder's name (ext/dsl/bundle.go).
+	//
+	// On a Define entry Subject names the binder a PREDICATE is said of
+	// — `"u"` for `vec⟨n⟩(zero, u)`, u is a vector of dimension n;
+	// `"P"` for `matrix⟨n, m⟩(zero, P)` — which must be the equation's
+	// one binder after its implicit prefix and its dimensions, of a
+	// constant that ends in bool. The predicate may then stand as that
+	// binder's type, `∀u:vec⟨n⟩(real). body` for `∀u:(num → real).
+	// vec⟨n⟩(u) ⇒ body`, and the chapter spelling writes a statement's
+	// leading premises of that shape back into its binders
+	// (ext/dsl/predicate_binder.go).
 	Subject string
 	// Letter names, on a DefineStructure entry with no Subject, the
 	// name a bundle binder of it is written under when the chapter
@@ -338,6 +348,9 @@ type DefEntry struct {
 	// characterizing statement rather than read from Key
 	// (ProofEntry.Key says why).
 	computedKey bool
+	// predicateSubject marks an entry the Define door read: its Subject
+	// is a predicate's, where DefineStructure's is a structure's.
+	predicateSubject bool
 }
 
 // ownKey is the key the entry registers under: Key as the source
@@ -370,9 +383,7 @@ func (f *Family) Define(e DefEntry) *ProofEntry {
 	if len(e.Symbols) > 0 {
 		panic(fmt.Sprintf("registry.Define(%s): Symbols is a structure's declaration — DefineStructure", e.Name))
 	}
-	if e.Subject != "" {
-		panic(fmt.Sprintf("registry.Define(%s): Subject is a structure's declaration — DefineStructure", e.Name))
-	}
+	e.predicateSubject = e.Subject != ""
 	if e.Letter != "" {
 		panic(fmt.Sprintf("registry.Define(%s): Letter is a structure's declaration — DefineStructure", e.Name))
 	}
@@ -480,12 +491,19 @@ func (f *Family) define(e DefEntry) (*ProofEntry, *proof.DirectDefinition) {
 	if e.Coercion && e.NumeralCoercion {
 		panic(fmt.Sprintf("registry.Define(%s): a constant declares Coercion or NumeralCoercion, not both", e.Name))
 	}
-	if len(e.Implicit) > 0 || e.Notation != "" || e.BigOp != "" || len(e.Symbols) > 0 || e.Overload != "" || e.Coercion || e.NumeralCoercion || len(e.Bundles) > 0 || len(dimensions) > 0 {
+	if len(e.Implicit) > 0 || e.Notation != "" || e.BigOp != "" || len(e.Symbols) > 0 || e.Overload != "" || e.Coercion || e.NumeralCoercion || len(e.Bundles) > 0 || len(dimensions) > 0 || e.predicateSubject {
 		syntax, err := constSyntaxOf(e.Const, fullestEquation(equations), defVar.Type(), e.Implicit, e.Notation, e.BigOp, e.Overload, e.Symbols, e.Coercion || e.NumeralCoercion)
 		if err != nil {
 			panic(fmt.Sprintf("registry.Define(%s): %v", e.Name, err))
 		}
 		syntax.Dims = len(dimensions)
+		if e.predicateSubject {
+			s, err := subjectSyntaxOf(e.Subject, fullestEquation(equations), defVar.Type(), len(e.Implicit)+len(dimensions))
+			if err != nil {
+				panic(fmt.Sprintf("registry.Define(%s): Subject: %v", e.Name, err))
+			}
+			syntax.Subject = s
+		}
 		if e.NumeralCoercion {
 			syntax.Coercion.NumeralsOnly = true
 		}
@@ -593,7 +611,7 @@ func (f *Family) define(e DefEntry) (*ProofEntry, *proof.DirectDefinition) {
 		for _, v := range dd.Args {
 			entry.predicate.args = append(entry.predicate.args, string(v.Name()))
 		}
-		entry.Build = bareDefinition(abbrev, func(env *proof.ProverEnv) (proof.Thm, *proof.Proof) {
+		entry.Build = bareDefinition(abbrev, e.Equations, func(env *proof.ProverEnv) (proof.Thm, *proof.Proof) {
 			ctx := f.NewScript(env)
 			sec := ctx.Section(characterizing)
 			sec.Do(proof.DefineStep(c))
@@ -655,7 +673,7 @@ func (f *Family) define(e DefEntry) (*ProofEntry, *proof.DirectDefinition) {
 		// (the equations at the minted constant): the entry's statement
 		// and the Build's section goal are one value, not two spellings.
 		stated: characterizing,
-		Build: bareDefinition(abbrev, func(env *proof.ProverEnv) (proof.Thm, *proof.Proof) {
+		Build: bareDefinition(abbrev, e.Equations, func(env *proof.ProverEnv) (proof.Thm, *proof.Proof) {
 			ctx := f.NewScript(env)
 			sec := ctx.Section(characterizing)
 			sec.Do(proof.DefineStep(c))
@@ -701,9 +719,11 @@ func leadingBinderSet(text string) map[string]bool {
 
 // bareDefinition is Bare for a definition's build, carrying the table
 // its equations were read under (definitionAbbrev) so that the entry
-// serves it as a member serves its own (ProofEntry.Abbreviations).
-func bareDefinition(abbrev *memberAbbrev, fn BuildFunc) BuildSpec {
-	return BuildSpec{Fn: fn, abbrev: abbrev}
+// serves it as a member serves its own (ProofEntry.Abbreviations), and
+// the equations as their author wrote them, whose binder types the
+// entry's served statement takes (ProofEntry.StatementText).
+func bareDefinition(abbrev *memberAbbrev, equations []string, fn BuildFunc) BuildSpec {
+	return BuildSpec{Fn: fn, abbrev: abbrev, equations: equations}
 }
 
 func withDep(deps []EntryLike, dep *ProofEntry) []EntryLike {
@@ -816,7 +836,7 @@ func (f *Family) defineWF(e DefEntry, equations []core.Prop, defVar core.VarTerm
 		Deps:        e.Deps,
 		depsSpelled: true,
 		stated:      characterizing,
-		Build: bareDefinition(abbrev, func(env *proof.ProverEnv) (proof.Thm, *proof.Proof) {
+		Build: bareDefinition(abbrev, e.Equations, func(env *proof.ProverEnv) (proof.Thm, *proof.Proof) {
 			ctx := f.NewScript(env)
 			sec := ctx.Section(characterizing)
 			sec.Do(proof.DefineWFStep(c, wfd.Measure,
@@ -884,7 +904,7 @@ func (f *Family) defineLift(e DefEntry, equations []core.Prop, defVar core.VarTe
 		Deps:        deps,
 		depsSpelled: true,
 		stated:      characterizing,
-		Build: bareDefinition(abbrev, func(env *proof.ProverEnv) (proof.Thm, *proof.Proof) {
+		Build: bareDefinition(abbrev, e.Equations, func(env *proof.ProverEnv) (proof.Thm, *proof.Proof) {
 			ctx := f.NewScript(env)
 			sec := ctx.Section(characterizing)
 			sec.Do(proof.DefineStep(c, proof.MakeCase(liftRespectsLabel, respects...)))
@@ -990,6 +1010,36 @@ func constSyntaxOf(constName string, equation core.Prop, constType core.HolType,
 		syntax.Coercion = c
 	}
 	return syntax, nil
+}
+
+// subjectSyntaxOf reads a Subject declaration on a plain definition:
+// the named binder is the equation's one binder after the lead binders
+// before it — the implicit prefix and the dimensions — and the constant
+// applied to all of them is a proposition.
+func subjectSyntaxOf(subject string, equation core.Prop, constType core.HolType, lead int) (*dsl.SubjectSyntax, error) {
+	var binders []string
+	var binderTypes []core.HolType
+	t := equation.Conclusion()
+	for abs := ext.MatchesFORALL(t); !abs.IsZero(); abs = ext.MatchesFORALL(t) {
+		binders = append(binders, string(abs.Var().Name()))
+		binderTypes = append(binderTypes, abs.Var().Type())
+		t = abs.Body()
+	}
+	if len(binders) != lead+1 || binders[lead] != subject {
+		return nil, fmt.Errorf("%q must be the equation's one binder after its implicit prefix and its dimensions; the equation binds %v", subject, binders)
+	}
+	result := constType
+	for range binders {
+		_, cod, ok := funTypeParts(result)
+		if !ok {
+			return nil, fmt.Errorf("the constant's type %s takes fewer arguments than the equation binds", ext.FormatType(constType))
+		}
+		result = cod
+	}
+	if !result.Equals(core.TypeBool()) {
+		return nil, fmt.Errorf("a subject is a predicate's: the constant applied to its binders has type %s, not bool", ext.FormatType(result))
+	}
+	return &dsl.SubjectSyntax{Type: binderTypes[lead]}, nil
 }
 
 // coercionOf reads a Coercion declaration: the constant takes exactly

@@ -108,6 +108,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"unicode"
 	"unicode/utf8"
@@ -139,31 +140,31 @@ import (
 // A type LETTER is the other kind of phantom and is not this lint's
 // (TestLintTypeLetterPhantomIsGenerated is): it is recognised here by
 // its Reify returning MakeVarType directly.
-func TestLintMintedTypePhantomInVocabFile(t *testing.T) {
-	fset := chapterFileSet(t)
-	for _, dir := range familyPackageDirs(t) {
-		entries, err := os.ReadDir(dir)
-		if err != nil {
-			t.Fatalf("read dir %s: %v", dir, err)
+func TestLintMintedTypePhantomInVocabFile(t *testing.T) { checkChapters(t) }
+
+func lintMintedTypePhantomInVocabFile(t *chapterRule, pkg *chapterPackage) {
+	fset := pkg.fset
+	dir := filepath.FromSlash(pkg.dir)
+	if pkg.asts[filepath.Join(dir, "family.go")] == nil {
+		return
+	}
+	for _, file := range pkg.files {
+		name := filepath.Base(file)
+		if name == "vocab.go" {
+			continue
 		}
-		for _, e := range entries {
-			name := e.Name()
-			if e.IsDir() || !strings.HasSuffix(name, ".go") || strings.HasSuffix(name, "_test.go") || name == "vocab.go" {
+
+		af := pkg.asts[file]
+		for _, decl := range af.Decls {
+			fn, ok := decl.(*ast.FuncDecl)
+			if !ok || fn.Recv == nil || fn.Name.Name != "Reify" || len(fn.Type.Params.List) != 0 || reifiesTypeLetter(fn) {
 				continue
 			}
-			file := filepath.Join(dir, name)
-			af := chapterAST(t, file)
-			for _, decl := range af.Decls {
-				fn, ok := decl.(*ast.FuncDecl)
-				if !ok || fn.Recv == nil || fn.Name.Name != "Reify" || len(fn.Type.Params.List) != 0 || reifiesTypeLetter(fn) {
-					continue
-				}
-				t.Errorf("%s:%d: a minted type's phantom is declared in %s — it belongs in %s/vocab.go "+
-					"(create the file if the family has none).\n"+
-					"    A type LETTER's phantom is not a minted type's; spell its Reify `return MakeVarType(\"…\")` "+
-					"so this lint reads it as one.",
-					file, fset.Position(fn.Pos()).Line, name, dir)
-			}
+			t.Errorf("%s:%d: a minted type's phantom is declared in %s — it belongs in %s/vocab.go "+
+				"(create the file if the family has none).\n"+
+				"    A type LETTER's phantom is not a minted type's; spell its Reify `return MakeVarType(\"…\")` "+
+				"so this lint reads it as one.",
+				file, fset.Position(fn.Pos()).Line, name, dir)
 		}
 	}
 }
@@ -202,47 +203,47 @@ func reifiesTypeLetter(fn *ast.FuncDecl) bool {
 // name library/authoring exports under another meaning (F, M, N): a
 // member that wants it typed declares a phantom under a name of its
 // own, as set_category's ambient does for M.
-func TestLintTypeLetterPhantomIsGenerated(t *testing.T) {
-	fset := chapterFileSet(t)
-	for _, dir := range familyPackageDirs(t) {
-		entries, err := os.ReadDir(dir)
-		if err != nil {
-			t.Fatalf("read dir %s: %v", dir, err)
+func TestLintTypeLetterPhantomIsGenerated(t *testing.T) { checkChapters(t) }
+
+func lintTypeLetterPhantomIsGenerated(t *chapterRule, pkg *chapterPackage) {
+	fset := pkg.fset
+	dir := filepath.FromSlash(pkg.dir)
+	if pkg.asts[filepath.Join(dir, "family.go")] == nil {
+		return
+	}
+	for _, file := range pkg.files {
+		name := filepath.Base(file)
+		if strings.HasPrefix(name, "zz_") {
+			continue
 		}
-		for _, e := range entries {
-			name := e.Name()
-			if e.IsDir() || !strings.HasSuffix(name, ".go") || strings.HasSuffix(name, "_test.go") || strings.HasPrefix(name, "zz_") {
+
+		af := pkg.asts[file]
+		for _, decl := range af.Decls {
+			fn, ok := decl.(*ast.FuncDecl)
+			if !ok || fn.Recv == nil || fn.Name.Name != "Reify" || len(fn.Type.Params.List) != 0 || !reifiesTypeLetter(fn) {
 				continue
 			}
-			file := filepath.Join(dir, name)
-			af := chapterAST(t, file)
-			for _, decl := range af.Decls {
-				fn, ok := decl.(*ast.FuncDecl)
-				if !ok || fn.Recv == nil || fn.Name.Name != "Reify" || len(fn.Type.Params.List) != 0 || !reifiesTypeLetter(fn) {
-					continue
-				}
-				arg := fn.Body.List[0].(*ast.ReturnStmt).Results[0].(*ast.CallExpr).Args
-				if len(arg) != 1 {
-					continue
-				}
-				lit, ok := arg[0].(*ast.BasicLit)
-				if !ok {
-					continue
-				}
-				letter, err := strconv.Unquote(lit.Value)
-				if err != nil {
-					continue
-				}
-				line := fset.Position(fn.Pos()).Line
-				switch typedgen.OwnerOfLetter(letter) {
-				case typedgen.LetterOfAuthoring:
-					t.Errorf("%s:%d: a phantom of the letter %s — library/authoring declares %s for every proof file; delete this one and spell %s",
-						file, line, letter, letter, letter)
-				case typedgen.LetterOfFamily:
-					t.Errorf("%s:%d: a phantom of the letter %s declared by hand — the family's %s declares %s once a statement of the family binds it "+
-						"(go generate ./library/proofs); delete this one and spell %s. A cite of another family's law at %s reads that family's phantom.",
-						file, line, letter, typedgen.File, letter, letter, letter)
-				}
+			arg := fn.Body.List[0].(*ast.ReturnStmt).Results[0].(*ast.CallExpr).Args
+			if len(arg) != 1 {
+				continue
+			}
+			lit, ok := arg[0].(*ast.BasicLit)
+			if !ok {
+				continue
+			}
+			letter, err := strconv.Unquote(lit.Value)
+			if err != nil {
+				continue
+			}
+			line := fset.Position(fn.Pos()).Line
+			switch typedgen.OwnerOfLetter(letter) {
+			case typedgen.LetterOfAuthoring:
+				t.Errorf("%s:%d: a phantom of the letter %s — library/authoring declares %s for every proof file; delete this one and spell %s",
+					file, line, letter, letter, letter)
+			case typedgen.LetterOfFamily:
+				t.Errorf("%s:%d: a phantom of the letter %s declared by hand — the family's %s declares %s once a statement of the family binds it "+
+					"(go generate ./library/proofs); delete this one and spell %s. A cite of another family's law at %s reads that family's phantom.",
+					file, line, letter, typedgen.File, letter, letter, letter)
 			}
 		}
 	}
@@ -273,8 +274,10 @@ var sprintfAllowlist = map[string]string{
 	"cartesian/carrier/vectors.go":            "membership-gate panic-message formatting (Inhabit/AtVec tripwires print the mismatched terms) — no term text",
 }
 
-func TestLintNoSprintfInProofFiles(t *testing.T) {
-	for _, f := range chapterProofFiles(t) {
+func TestLintNoSprintfInProofFiles(t *testing.T) { checkChapters(t) }
+
+func lintNoSprintfInProofFiles(t *chapterRule, pkg *chapterPackage) {
+	for _, f := range pkg.files {
 		base := filepath.Base(f)
 		if strings.HasPrefix(base, "zz_") {
 			continue
@@ -282,7 +285,7 @@ func TestLintNoSprintfInProofFiles(t *testing.T) {
 		if _, ok := sprintfAllowlist[chapterRel(f)]; ok {
 			continue
 		}
-		src := chapterSource(t, f)
+		src := pkg.src[f]
 		for i, line := range strings.Split(string(src), "\n") {
 			if strings.Contains(line, "fmt.Sprintf(") {
 				t.Errorf("%s:%d: fmt.Sprintf in a proof file — statement/claim/term text is a literal "+
@@ -314,15 +317,15 @@ func TestLintNoSprintfInProofFiles(t *testing.T) {
 // it is.
 func TestLintXugoFmt(t *testing.T) {
 	files := chapterProofFiles(t)
-	sources := make([][]byte, len(files))
-	for i, f := range files {
-		sources[i] = chapterSource(t, f)
-	}
 	type verdict struct {
 		laidOut bool
 		err     error
 	}
-	verdicts := fanOut(sources, func(src []byte) verdict {
+	verdicts := fanOut(files, func(path string) verdict {
+		src, err := os.ReadFile(path)
+		if err != nil {
+			return verdict{err: err}
+		}
 		formatted, err := xugofmt.Source(src)
 		return verdict{laidOut: err == nil && bytes.Equal(formatted, src), err: err}
 	})
@@ -336,45 +339,81 @@ func TestLintXugoFmt(t *testing.T) {
 	}
 }
 
-// TestLintExactKeysNameCertificates: every row of a family blob's
-// exact-key table names a certificate the blob holds. The table is an
-// index of the certificate table (proof.CNFCache's exact_keys), read
-// before a certificate's key is computed; a row whose certificate is
-// gone was left behind by a write that dropped the certificate alone.
-func TestLintExactKeysNameCertificates(t *testing.T) {
-	rows := 0
-	for _, family := range lintFamilies(t) {
-		store := family.CNFStore()
-		if store == nil {
-			continue
+// All three blob checks share one decode per family. Only counts and
+// findings survive it. Family.CNFStore retains certificates for replay.
+type blobReport struct {
+	checked  int
+	findings []string
+}
+
+func (r *blobReport) errorf(format string, args ...any) {
+	r.findings = append(r.findings, fmt.Sprintf(format, args...))
+}
+
+func (r *blobReport) report(t *testing.T) int {
+	t.Helper()
+	for _, msg := range r.findings {
+		t.Error(msg)
+	}
+	return r.checked
+}
+
+type blobChecks struct {
+	exactKeys, certificates, memberRows blobReport
+}
+
+var (
+	blobChecksOnce sync.Once
+	blobResults    blobChecks
+)
+
+func checkedBlobs(t *testing.T) *blobChecks {
+	t.Helper()
+	families := lintFamilies(t)
+	blobChecksOnce.Do(func() {
+		for _, f := range families {
+			blobResults.check(f.Name, proof.DecodeCNFCache(f.CNF))
 		}
-		proofs := store.Proofs()
-		for exact, key := range store.ExactKeys() {
-			rows++
-			if _, held := proofs[key]; !held {
-				t.Errorf("%s: exact key %s names the certificate %s, which the family's blob does not hold — "+
-					"re-key the blob (go run ./library/cmd/rekey_cnf_blob -blob <the family's .cnf.pb>)", family.Name, exact, key)
-			}
+	})
+	return &blobResults
+}
+
+// Every exact key names a certificate held by the same blob.
+func TestLintExactKeysNameCertificates(t *testing.T) {
+	rows := checkedBlobs(t).exactKeys.report(t)
+	t.Logf("%d exact keys, each naming a certificate of its blob", rows)
+}
+
+func (r *blobChecks) check(family string, cache *proof.CNFCache) {
+	proofs := cache.GetEntries()
+	for exact, key := range cache.GetExactKeys() {
+		r.exactKeys.checked++
+		if _, held := proofs[key]; !held {
+			r.exactKeys.errorf("%s: exact key %s names the certificate %s, which the family's blob does not hold — "+
+				"re-key the blob (go run ./library/cmd/rekey_family_blobs -blob <the family's .cnf.pb>)", family, exact, key)
 		}
 	}
-	t.Logf("%d exact keys, each naming a certificate of its blob", rows)
+	r.checkCertificates(family, cache)
+	r.checkRows(family, cache)
 }
 
 // NO PROOF-SIDE CNF INSTALLS. Every entry's refutes replay from its
 // FAMILY's shared blob, installed env-side by the harness before Build
-// (replay_test.go). A proof file installing its own cache was the
+// (source_check_test.go). A proof file installing its own cache was the
 // retired legacy flat corpus's pattern, and it is what made those pbs
 // un-re-recordable (the recorder's warm-merge cannot warm a cache the
 // proof re-installs strict over). The recorder guards this at record
 // time; this lint catches it at commit time.
-func TestLintNoProofSideCNFInstall(t *testing.T) {
-	for _, f := range chapterProofFiles(t) {
-		src := chapterSource(t, f)
+func TestLintNoProofSideCNFInstall(t *testing.T) { checkChapters(t) }
+
+func lintNoProofSideCNFInstall(t *chapterRule, pkg *chapterPackage) {
+	for _, f := range pkg.files {
+		src := pkg.src[f]
 		for i, line := range strings.Split(string(src), "\n") {
 			if strings.Contains(line, "InstallCNFCache(") {
 				t.Errorf("%s:%d: proof-side InstallCNFCache — refutes replay from the family blob "+
-					"(harness-installed); record via XUGO_RECORD_FAMILY_CNF=<member> instead "+
-					"(see record_cnf_test.go's header)", f, i+1)
+					"(harness-installed); record via XUGO_RECORD_FAMILY=<member> instead "+
+					"(see record_family_test.go's header)", f, i+1)
 			}
 		}
 	}
@@ -398,7 +437,7 @@ func TestLintFamilyPBMeasured(t *testing.T) {
 		t.Errorf("family %s has %d member(s) but an EMPTY CNF pb — every member replays "+
 			"non-strict (live, nondeterministic refutes behind a green run). Measure it "+
 			"(records refutes AND stamps the recorded_members marker, even at zero keys):\n"+
-			"  XUGO_FAMILY_CNF_GC=%s go test -count=1 -v -run TestRecordFamilyCNF ./library/integrity/gates/\n"+
+			"  XUGO_FAMILY_GC=%s go test -count=1 -v -run TestRecordFamily ./library/integrity/gates/\n"+
 			"then re-run the family replay to re-embed and strict-verify",
 			f.Name, len(f.Entries()), f.Name)
 	}
@@ -448,29 +487,26 @@ func TestFamilyWithoutProvedMemberNeedsNoBlob(t *testing.T) {
 // size, so this gate fails a compiled-in family blob holding one above
 // certificateCeilingBytes. The recorder warns well below the ceiling,
 // at the write; the two lines and why each sits where it does are the
-// comment beside the constants (record_cnf_test.go).
+// comment beside the constants (record_family_test.go).
 func TestLintCertificateSize(t *testing.T) {
-	checked := 0
-	for _, f := range lintFamilies(t) {
-		var cache proof.CNFCache
-		if err := proto.Unmarshal(f.CNF, &cache); err != nil {
-			t.Fatalf("family %s: unmarshal its CNF pb: %v", f.Name, err)
-		}
-		keys := slices.Sorted(maps.Keys(cache.Entries))
-		checked += len(keys)
-		for _, k := range certificatesAbove(&cache, keys, certificateCeilingBytes) {
-			holders := "no member's row"
-			if members := membersNaming(&cache, k); len(members) > 0 {
-				holders = "the row of " + strings.Join(members, ", ")
-			}
-			t.Errorf("family %s: certificate %s is %d bytes, above the %d-byte ceiling; %s names it — re-spell the close at its leaf "+
-				"(a dry-run record, XUGO_RECORD_FAMILY_CNF=<member> with XUGO_RECORD_CNF_DRY_RUN=1, lists the member's rows with their sizes and leaves), "+
-				"re-record the member, then GC the family to retire the key",
-				f.Name, k, proto.Size(cache.Entries[k]), certificateCeilingBytes, holders)
-		}
-	}
+	checked := checkedBlobs(t).certificates.report(t)
 	if wholeCorpus(t) && checked == 0 {
 		t.Fatal("no certificate checked: the walk read no family blob")
+	}
+}
+
+func (r *blobChecks) checkCertificates(family string, cache *proof.CNFCache) {
+	keys := slices.Sorted(maps.Keys(cache.Entries))
+	r.certificates.checked += len(keys)
+	for _, k := range certificatesAbove(cache, keys, certificateCeilingBytes) {
+		holders := "no member's row"
+		if members := membersNaming(cache, k); len(members) > 0 {
+			holders = "the row of " + strings.Join(members, ", ")
+		}
+		r.certificates.errorf("family %s: certificate %s is %d bytes, above the %d-byte ceiling; %s names it — re-spell the close at its leaf "+
+			"(a dry-run record, XUGO_RECORD_FAMILY=<member> with XUGO_RECORD_DRY_RUN=1, lists the member's rows with their sizes and leaves), "+
+			"re-record the member, then GC the family to retire the key",
+			family, k, proto.Size(cache.Entries[k]), certificateCeilingBytes, holders)
 	}
 }
 
@@ -495,31 +531,28 @@ func membersNaming(cache *proof.CNFCache, k string) []string {
 // recording wrote: both are a blob written by something other than the
 // recorder, the merge tool and the rekey tool.
 func TestLintMemberRowsHeld(t *testing.T) {
-	checked := 0
-	for _, f := range lintFamilies(t) {
-		var cache proof.CNFCache
-		if err := proto.Unmarshal(f.CNF, &cache); err != nil {
-			t.Fatalf("family %s: unmarshal its CNF pb: %v", f.Name, err)
+	checked := checkedBlobs(t).memberRows.report(t)
+	t.Logf("%d member row record(s) checked", checked)
+}
+
+func (r *blobChecks) checkRows(family string, cache *proof.CNFCache) {
+	for _, member := range slices.Sorted(maps.Keys(cache.GetMemberRows())) {
+		r.memberRows.checked++
+		if !slices.Contains(cache.RecordedMembers, member) {
+			r.memberRows.errorf("family %s: member_rows has a row for %s, which recorded_members does not list", family, member)
 		}
-		for _, member := range slices.Sorted(maps.Keys(cache.GetMemberRows())) {
-			checked++
-			if !slices.Contains(cache.RecordedMembers, member) {
-				t.Errorf("family %s: member_rows has a row for %s, which recorded_members does not list", f.Name, member)
+		row := cache.MemberRows[member]
+		for _, k := range row.GetCertificates() {
+			if _, held := cache.Entries[k]; !held {
+				r.memberRows.errorf("family %s: %s's row names certificate %s, which the blob lacks — GC the family", family, member, k)
 			}
-			row := cache.MemberRows[member]
-			for _, k := range row.GetCertificates() {
-				if _, held := cache.Entries[k]; !held {
-					t.Errorf("family %s: %s's row names certificate %s, which the blob lacks — GC the family", f.Name, member, k)
-				}
-			}
-			for _, k := range row.GetPlans() {
-				if _, held := cache.Plans[k]; !held {
-					t.Errorf("family %s: %s's row names plan %s, which the blob lacks — GC the family", f.Name, member, k)
-				}
+		}
+		for _, k := range row.GetPlans() {
+			if _, held := cache.Plans[k]; !held {
+				r.memberRows.errorf("family %s: %s's row names plan %s, which the blob lacks — GC the family", family, member, k)
 			}
 		}
 	}
-	t.Logf("%d member row record(s) checked", checked)
 }
 
 // familyPackageDirs returns every directory under the corpus that
@@ -1205,13 +1238,15 @@ func skillFiles(t *testing.T, tree string) map[string][]byte {
 	return files
 }
 
-func TestLintNoMachineTypeVarsInText(t *testing.T) {
-	for _, f := range chapterProofFiles(t) {
+func TestLintNoMachineTypeVarsInText(t *testing.T) { checkChapters(t) }
+
+func lintNoMachineTypeVarsInText(t *chapterRule, pkg *chapterPackage) {
+	for _, f := range pkg.files {
 		if why, allowed := machineTypeVarAllowlist[chapterRel(f)]; allowed {
 			t.Logf("allowlisted %s: %s", f, why)
 			continue
 		}
-		src := chapterSource(t, f)
+		src := pkg.src[f]
 		for _, loc := range machineTypeVarInText.FindAllIndex(src, -1) {
 			line := 1 + strings.Count(string(src[:loc[0]]), "\n")
 			t.Errorf("%s:%d: machine type-var name %q in chapter text — "+
@@ -1256,7 +1291,7 @@ func calleeName(call *ast.CallExpr) string {
 	return ""
 }
 
-func flagStaircase(t *testing.T, fset *token.FileSet, file string, body []ast.Expr) {
+func flagStaircase(t *chapterRule, fset *token.FileSet, file string, body []ast.Expr) {
 	for _, e := range body {
 		call, ok := e.(*ast.CallExpr)
 		if !ok {
@@ -1275,14 +1310,16 @@ func flagStaircase(t *testing.T, fset *token.FileSet, file string, body []ast.Ex
 	}
 }
 
-func TestLintNoAssertStaircase(t *testing.T) {
-	fset := chapterFileSet(t)
-	for _, f := range chapterProofFiles(t) {
+func TestLintNoAssertStaircase(t *testing.T) { checkChapters(t) }
+
+func lintNoAssertStaircase(t *chapterRule, pkg *chapterPackage) {
+	fset := pkg.fset
+	for _, f := range pkg.files {
 		if why, allowed := assertStaircaseAllowlist[chapterRel(f)]; allowed {
 			t.Logf("allowlisted %s: %s", f, why)
 			continue
 		}
-		node := chapterAST(t, f)
+		node := pkg.asts[f]
 		ast.Inspect(node, func(n ast.Node) bool {
 			call, ok := n.(*ast.CallExpr)
 			if !ok || calleeName(call) != "AssertStep" || len(call.Args) < 3 {
@@ -1371,9 +1408,11 @@ func labelVerb(call *ast.CallExpr) string {
 // card's note, a member's Reading. None of the text spells ⊢ (see the
 // file header). Reading every literal rather than a verb list is what
 // keeps a statement handed through a chapter's own helper in scope.
-func TestLintNoTurnstileInStatementText(t *testing.T) {
-	for _, f := range chapterProofFiles(t) {
-		fset, node := parseChapterFile(t, f)
+func TestLintNoTurnstileInStatementText(t *testing.T) { checkChapters(t) }
+
+func lintNoTurnstileInStatementText(t *chapterRule, pkg *chapterPackage) {
+	for _, f := range pkg.files {
+		fset, node := pkg.fset, pkg.asts[f]
 		prose := map[*ast.BasicLit]bool{}
 		ast.Inspect(node, func(n ast.Node) bool {
 			switch n := n.(type) {
@@ -1416,9 +1455,11 @@ func TestLintNoTurnstileInStatementText(t *testing.T) {
 
 const maxCaseLabelRunes = 140
 
-func TestLintCaseLabelLength(t *testing.T) {
-	for _, f := range chapterProofFiles(t) {
-		fset, node := parseChapterFile(t, f)
+func TestLintCaseLabelLength(t *testing.T) { checkChapters(t) }
+
+func lintCaseLabelLength(t *chapterRule, pkg *chapterPackage) {
+	for _, f := range pkg.files {
+		fset, node := pkg.fset, pkg.asts[f]
 		ast.Inspect(node, func(n ast.Node) bool {
 			call, ok := n.(*ast.CallExpr)
 			if !ok || len(call.Args) == 0 {
@@ -1498,9 +1539,11 @@ func TestLintRefusesEveryEmittedRoleTag(t *testing.T) {
 	}
 }
 
-func TestLintNoStructuralTokenInLabel(t *testing.T) {
-	for _, f := range chapterProofFiles(t) {
-		fset, node := parseChapterFile(t, f)
+func TestLintNoStructuralTokenInLabel(t *testing.T) { checkChapters(t) }
+
+func lintNoStructuralTokenInLabel(t *chapterRule, pkg *chapterPackage) {
+	for _, f := range pkg.files {
+		fset, node := pkg.fset, pkg.asts[f]
 		ast.Inspect(node, func(n ast.Node) bool {
 			call, ok := n.(*ast.CallExpr)
 			if !ok || len(call.Args) == 0 {
@@ -1964,14 +2007,16 @@ func scanCitePiles(fset *token.FileSet, file string, af *ast.File) []citeRun {
 	return s.runs
 }
 
-func TestLintNoUngroundCitePile(t *testing.T) {
-	fset := chapterFileSet(t)
-	for _, f := range chapterProofFiles(t) {
+func TestLintNoUngroundCitePile(t *testing.T) { checkChapters(t) }
+
+func lintNoUngroundCitePile(t *chapterRule, pkg *chapterPackage) {
+	fset := pkg.fset
+	for _, f := range pkg.files {
 		if why, allowed := ungroundCitePileAllowlist[chapterRel(f)]; allowed {
 			t.Logf("allowlisted %s: %s", f, why)
 			continue
 		}
-		af := chapterAST(t, f)
+		af := pkg.asts[f]
 		for _, run := range scanCitePiles(fset, f, af) {
 			if len(run.sites) <= maxUngroundInstallRun {
 				continue
@@ -2221,9 +2266,9 @@ func TestCiteChainCommentCensus(t *testing.T) {
 	var found []finding
 	popAtLeast := map[int]int{} // run length → number of files with such a run
 
-	fset := token.NewFileSet()
 	for _, f := range chapterProofFiles(t) {
-		af, err := parser.ParseFile(fset, f, chapterSource(t, f), parser.ParseComments)
+		fset := token.NewFileSet()
+		af, err := parser.ParseFile(fset, f, readChapterSource(t, f), parser.ParseComments)
 		if err != nil {
 			t.Fatalf("parse %s: %v", f, err)
 		}
@@ -2356,82 +2401,88 @@ func TestCiteChainCommentCensus(t *testing.T) {
 // list in the change that adds it.
 // ---------------------------------------------------------------------------
 
-func TestTwinBodyCensus(t *testing.T) {
-	type site struct{ file, stmt string }
-	byBody := map[string][]site{}
+func TestTwinBodyCensus(t *testing.T) { checkChapters(t) }
 
-	fset := chapterFileSet(t)
-	for _, f := range chapterProofFiles(t) {
-		af := chapterAST(t, f)
-		pkgDir := filepath.ToSlash(filepath.Dir(f))
-		ast.Inspect(af, func(n ast.Node) bool {
-			call, ok := n.(*ast.CallExpr)
-			if !ok || len(call.Args) < 2 {
-				return true
-			}
-			sel, ok := call.Fun.(*ast.SelectorExpr)
-			if !ok || (sel.Sel.Name != "Theorem" && sel.Sel.Name != "Sections") {
-				return true
-			}
-			// ENTRY-level constructors only. `Theorem` names two verbs:
-			// the family's entry constructor (family.Theorem) and the
-			// Script's section opener (ctx.Theorem) — and only the first
-			// is an entry whose Build body this census can meaningfully
-			// compare. A section body routinely reads
-			// `a.Do(CiteNode(clauseForm))`, textually identical across
-			// files while `clauseForm` is a DIFFERENT captured local in
-			// each; comparing those reports the chartered clause-form
-			// bridge (constitution §"The headline invariant") as a twin.
-			if recv, ok := sel.X.(*ast.Ident); ok && recv.Name == "ctx" {
-				return true
-			}
-			fn, ok := call.Args[len(call.Args)-1].(*ast.FuncLit)
-			if !ok {
-				return true
-			}
-			var body strings.Builder
-			if err := format.Node(&body, fset, fn); err != nil {
-				return true
-			}
-			var stmt string
-			switch a := call.Args[0].(type) {
-			case *ast.BasicLit:
-				stmt = a.Value
-			default:
-				stmt = types.ExprString(call.Args[0])
-			}
-			key := pkgDir + "\x00" + body.String()
-			byBody[key] = append(byBody[key], site{f, stmt})
-			return true
-		})
-	}
-
+func twinBodyCensus(t *chapterRule) {
 	twins := 0
-	var keys []string
-	for k, sites := range byBody {
-		if len(sites) < 2 {
-			continue
+	t.visit = func(pkg *chapterPackage) {
+		type site struct{ file, stmt string }
+		byBody := map[string][]site{}
+
+		fset := pkg.fset
+		for _, f := range pkg.files {
+			af := pkg.asts[f]
+
+			ast.Inspect(af, func(n ast.Node) bool {
+				call, ok := n.(*ast.CallExpr)
+				if !ok || len(call.Args) < 2 {
+					return true
+				}
+				sel, ok := call.Fun.(*ast.SelectorExpr)
+				if !ok || (sel.Sel.Name != "Theorem" && sel.Sel.Name != "Sections") {
+					return true
+				}
+				// ENTRY-level constructors only. `Theorem` names two verbs:
+				// the family's entry constructor (family.Theorem) and the
+				// Script's section opener (ctx.Theorem) — and only the first
+				// is an entry whose Build body this census can meaningfully
+				// compare. A section body routinely reads
+				// `a.Do(CiteNode(clauseForm))`, textually identical across
+				// files while `clauseForm` is a DIFFERENT captured local in
+				// each; comparing those reports the chartered clause-form
+				// bridge (constitution §"The headline invariant") as a twin.
+				if recv, ok := sel.X.(*ast.Ident); ok && recv.Name == "ctx" {
+					return true
+				}
+				fn, ok := call.Args[len(call.Args)-1].(*ast.FuncLit)
+				if !ok {
+					return true
+				}
+				var body strings.Builder
+				if err := format.Node(&body, fset, fn); err != nil {
+					return true
+				}
+				var stmt string
+				switch a := call.Args[0].(type) {
+				case *ast.BasicLit:
+					stmt = a.Value
+				default:
+					stmt = types.ExprString(call.Args[0])
+				}
+				key := body.String()
+				byBody[key] = append(byBody[key], site{f, stmt})
+				return true
+			})
 		}
-		distinct := map[string]bool{}
-		for _, s := range sites {
-			distinct[s.stmt] = true
+
+		var keys []string
+		for k, sites := range byBody {
+			if len(sites) < 2 {
+				continue
+			}
+			distinct := map[string]bool{}
+			for _, s := range sites {
+				distinct[s.stmt] = true
+			}
+			if len(distinct) < 2 {
+				continue
+			}
+			keys = append(keys, k)
 		}
-		if len(distinct) < 2 {
-			continue
+		sort.Strings(keys)
+		for _, k := range keys {
+			twins++
+			var lines []string
+			for _, s := range byBody[k] {
+				lines = append(lines, fmt.Sprintf("%s: %s", s.file, s.stmt))
+			}
+			t.Logf("[twin-body] identical Build bodies, distinct statements:\n  %s",
+				strings.Join(lines, "\n  "))
 		}
-		keys = append(keys, k)
 	}
-	sort.Strings(keys)
-	for _, k := range keys {
-		twins++
-		var lines []string
-		for _, s := range byBody[k] {
-			lines = append(lines, fmt.Sprintf("%s: %s", s.file, s.stmt))
-		}
-		t.Logf("[twin-body] identical Build bodies, distinct statements:\n  %s",
-			strings.Join(lines, "\n  "))
+	t.finish = func(t *testing.T) {
+		t.Logf("twin-body census: %d group(s)", twins)
 	}
-	t.Logf("twin-body census: %d group(s)", twins)
 }
 
 // ---------------------------------------------------------------------------
@@ -2512,10 +2563,12 @@ var positionalHypVerbs = map[string][]int{
 // with FromResident right after that Rw.
 var positionalHypAddrAllowlist = map[string]int{}
 
-func TestLintNoPositionalHypIndices(t *testing.T) {
-	fset := chapterFileSet(t)
-	for _, f := range chapterProofFiles(t) {
-		af := chapterAST(t, f)
+func TestLintNoPositionalHypIndices(t *testing.T) { checkChapters(t) }
+
+func lintNoPositionalHypIndices(t *chapterRule, pkg *chapterPackage) {
+	fset := pkg.fset
+	for _, f := range pkg.files {
+		af := pkg.asts[f]
 		var sites []string
 		ast.Inspect(af, func(n ast.Node) bool {
 			call, ok := n.(*ast.CallExpr)
@@ -2592,10 +2645,12 @@ var positionalBranchVerbs = map[string]string{
 // the two halves of an ⇔, the two disjuncts of an ∨ hypothesis — is
 // written through them, never through a labeled positional Case
 // (prover/proof/iff_direction.go, disjunction_branches.go).
-func TestLintNoPositionalBranchCases(t *testing.T) {
-	fset := chapterFileSet(t)
-	for _, f := range chapterProofFiles(t) {
-		af := chapterAST(t, f)
+func TestLintNoPositionalBranchCases(t *testing.T) { checkChapters(t) }
+
+func lintNoPositionalBranchCases(t *chapterRule, pkg *chapterPackage) {
+	fset := pkg.fset
+	for _, f := range pkg.files {
+		af := pkg.asts[f]
 		ast.Inspect(af, func(n ast.Node) bool {
 			call, ok := n.(*ast.CallExpr)
 			if !ok {
@@ -2682,10 +2737,10 @@ var stepAuthoringKits = []string{
 	"../../../prover/algebra",
 }
 
-// stepAuthoringFiles is chapterProofFiles plus the kit sources above.
+// stepAuthoringFiles lists the kit sources above.
 func stepAuthoringFiles(t *testing.T) []string {
 	t.Helper()
-	files := chapterProofFiles(t)
+	var files []string
 	for _, dir := range stepAuthoringKits {
 		entries, err := os.ReadDir(dir)
 		if err != nil {
@@ -2709,45 +2764,47 @@ func stepAuthoringFiles(t *testing.T) []string {
 }
 
 func TestLintOneCiteVerb(t *testing.T) {
-	chapter := map[string]bool{}
-	for _, f := range chapterProofFiles(t) {
-		chapter[f] = true
-	}
-	kitSet := token.NewFileSet()
+	fset := token.NewFileSet()
 	for _, f := range stepAuthoringFiles(t) {
-		fset, af := kitSet, (*ast.File)(nil)
-		if chapter[f] {
-			fset, af = parseChapterFile(t, f)
-		} else {
-			var err error
-			if af, err = parser.ParseFile(kitSet, f, nil, 0); err != nil {
-				t.Fatalf("parse %s: %v", f, err)
-			}
+		af, err := parser.ParseFile(fset, f, nil, 0)
+		if err != nil {
+			t.Fatalf("parse %s: %v", f, err)
 		}
-		ast.Inspect(af, func(n ast.Node) bool {
-			call, ok := n.(*ast.CallExpr)
-			if !ok {
-				return true
-			}
-			// Bare Action form (`CiteSpecialize(…)`) and the node-method
-			// form (`p.lemma1.UseLemmaExact(…)`) alike.
-			var name string
-			switch fun := call.Fun.(type) {
-			case *ast.Ident:
-				name = fun.Name
-			case *ast.SelectorExpr:
-				name = fun.Sel.Name
-			default:
-				return true
-			}
-			if want, banned := demotedCiteVerbs[name]; banned {
-				pos := fset.Position(call.Pos())
-				t.Errorf("%s:%d: %s is demoted to the generated profile — spell it %s "+
-					"(see this lint's header)", f, pos.Line, name, want)
-			}
-			return true
-		})
+		checkCiteVerbs(t, f, fset, af)
 	}
+	checkChapters(t)
+}
+
+func lintOneCiteVerb(t *chapterRule, pkg *chapterPackage) {
+	for _, f := range pkg.files {
+		checkCiteVerbs(t, f, pkg.fset, pkg.asts[f])
+	}
+}
+
+func checkCiteVerbs(t interface{ Errorf(string, ...any) }, f string, fset *token.FileSet, af *ast.File) {
+	ast.Inspect(af, func(n ast.Node) bool {
+		call, ok := n.(*ast.CallExpr)
+		if !ok {
+			return true
+		}
+		// Bare Action form (`CiteSpecialize(…)`) and the node-method
+		// form (`p.lemma1.UseLemmaExact(…)`) alike.
+		var name string
+		switch fun := call.Fun.(type) {
+		case *ast.Ident:
+			name = fun.Name
+		case *ast.SelectorExpr:
+			name = fun.Sel.Name
+		default:
+			return true
+		}
+		if want, banned := demotedCiteVerbs[name]; banned {
+			pos := fset.Position(call.Pos())
+			t.Errorf("%s:%d: %s is demoted to the generated profile — spell it %s "+
+				"(see this lint's header)", f, pos.Line, name, want)
+		}
+		return true
+	})
 }
 
 // ---------------------------------------------------------------------------
@@ -2786,8 +2843,10 @@ var narrationEconomyBans = []struct {
 		"dep-recap comment — the recorded deps are the record; prose only for WHY a surprising dep exists"},
 }
 
-func TestLintNarrationEconomy(t *testing.T) {
-	for _, f := range chapterProofFiles(t) {
+func TestLintNarrationEconomy(t *testing.T) { checkChapters(t) }
+
+func lintNarrationEconomy(t *chapterRule, pkg *chapterPackage) {
+	for _, f := range pkg.files {
 		// Manifests, wiring, and the framework are exempt —
 		// construction-side linkage is their job.
 		slash := filepath.ToSlash(f)
@@ -2797,7 +2856,7 @@ func TestLintNarrationEconomy(t *testing.T) {
 			slash == "real/tower/tower.go" {
 			continue
 		}
-		data := chapterSource(t, f)
+		data := pkg.src[f]
 		for i, line := range strings.Split(string(data), "\n") {
 			_, comment, found := strings.Cut(line, "//")
 			if !found {
@@ -2842,9 +2901,14 @@ func TestLintQuotientsUseTheDoor(t *testing.T) {
 	if !classShapePred.MatchString("λs:set(nadd). ∃x:nadd. s = nadd_eq(x)") {
 		t.Fatalf("instrument guard: the class-shape pattern does not match its own example")
 	}
-	fset := chapterFileSet(t)
-	for _, f := range chapterProofFiles(t) {
-		af := chapterAST(t, f)
+
+	checkChapters(t)
+}
+
+func lintQuotientsUseTheDoor(t *chapterRule, pkg *chapterPackage) {
+	fset := pkg.fset
+	for _, f := range pkg.files {
+		af := pkg.asts[f]
 		key := chapterRel(f)
 		ast.Inspect(af, func(n ast.Node) bool {
 			call, ok := n.(*ast.CallExpr)
@@ -2911,35 +2975,42 @@ func TestLintQuotientsUseTheDoor(t *testing.T) {
 // name to match, and a fact's Go name states its mathematical role
 // instead; where a fact binds a bundle, the binders it fixes are named
 // by the statement alone.
-func TestLintBinderClosureNames(t *testing.T) {
-	fset := chapterFileSet(t)
+func TestLintBinderClosureNames(t *testing.T) { checkChapters(t) }
+
+func lintBinderClosureNames(t *chapterRule) {
 	checked := 0
-	for _, f := range chapterProofFiles(t) {
-		af := chapterAST(t, f)
-		ast.Inspect(af, func(n ast.Node) bool {
-			call, ok := n.(*ast.CallExpr)
-			if !ok || len(call.Args) != 2 {
+
+	t.visit = func(pkg *chapterPackage) {
+		fset := pkg.fset
+		for _, f := range pkg.files {
+			af := pkg.asts[f]
+			ast.Inspect(af, func(n ast.Node) bool {
+				call, ok := n.(*ast.CallExpr)
+				if !ok || len(call.Args) != 2 {
+					return true
+				}
+				sel, ok := call.Fun.(*ast.SelectorExpr)
+				if !ok || (sel.Sel.Name != "Theorem" && sel.Sel.Name != "Lemma") {
+					return true
+				}
+				stmt, ok := statementLiteralText(call.Args[0])
+				if !ok {
+					return true
+				}
+				fn, ok := sectionClosure(call.Args[1])
+				if !ok {
+					return true
+				}
+				checked++
+				pos := fset.Position(call.Pos())
+				checkBinderNames(t, fmt.Sprintf("%s:%d", f, pos.Line), stmt, fn)
 				return true
-			}
-			sel, ok := call.Fun.(*ast.SelectorExpr)
-			if !ok || (sel.Sel.Name != "Theorem" && sel.Sel.Name != "Lemma") {
-				return true
-			}
-			stmt, ok := statementLiteralText(call.Args[0])
-			if !ok {
-				return true
-			}
-			fn, ok := sectionClosure(call.Args[1])
-			if !ok {
-				return true
-			}
-			checked++
-			pos := fset.Position(call.Pos())
-			checkBinderNames(t, fmt.Sprintf("%s:%d", f, pos.Line), stmt, fn)
-			return true
-		})
+			})
+		}
 	}
-	t.Logf("binder-closure sections checked: %d", checked)
+	t.finish = func(t *testing.T) {
+		t.Logf("binder-closure sections checked: %d", checked)
+	}
 }
 
 // statementLiteralText is the statement a Theorem/Lemma call's first
@@ -3085,8 +3156,7 @@ func sectionClosure(arg ast.Expr) (*ast.FuncLit, bool) {
 // a member its binder, its membership its evidence. The hypotheses are
 // read textually: the antecedent's top-level conjuncts, each mentioning
 // the binder names it spells as identifiers.
-func checkBinderNames(t *testing.T, where, stmt string, fn *ast.FuncLit) {
-	t.Helper()
+func checkBinderNames(t *chapterRule, where, stmt string, fn *ast.FuncLit) {
 	type param struct {
 		name     string
 		isFact   bool
@@ -3531,46 +3601,53 @@ func TestStatementBinderNamesReadsAWideBinder(t *testing.T) {
 // one the printer subscripts, so `x1` and `x₁` are two names a reader
 // cannot tell apart from the printed goal. A label is prose and is not
 // read.
-func TestLintSequenceBindersUseSubscripts(t *testing.T) {
+func TestLintSequenceBindersUseSubscripts(t *testing.T) { checkChapters(t) }
+
+func lintSequenceBindersUseSubscripts(t *chapterRule) {
 	group := regexp.MustCompile(`[∀∃λ]([^.:"()∀∃λ]*)[:.]`)
 	digits := regexp.MustCompile(`^\pL[\pL']*[0-9]+$`)
 	checked := 0
-	for _, f := range chapterProofFiles(t) {
-		fset, node := parseChapterFile(t, f)
-		labels := map[*ast.BasicLit]bool{}
-		ast.Inspect(node, func(n ast.Node) bool {
-			if call, ok := n.(*ast.CallExpr); ok && len(call.Args) > 0 {
-				if label, _, ok := labelArg(call); ok {
-					for _, lit := range stringLiterals(label) {
-						labels[lit] = true
+
+	t.visit = func(pkg *chapterPackage) {
+		for _, f := range pkg.files {
+			fset, node := pkg.fset, pkg.asts[f]
+			labels := map[*ast.BasicLit]bool{}
+			ast.Inspect(node, func(n ast.Node) bool {
+				if call, ok := n.(*ast.CallExpr); ok && len(call.Args) > 0 {
+					if label, _, ok := labelArg(call); ok {
+						for _, lit := range stringLiterals(label) {
+							labels[lit] = true
+						}
 					}
 				}
-			}
-			return true
-		})
-		ast.Inspect(node, func(n ast.Node) bool {
-			lit, ok := n.(*ast.BasicLit)
-			if !ok || lit.Kind != token.STRING || labels[lit] {
 				return true
-			}
-			text, err := strconv.Unquote(lit.Value)
-			if err != nil {
-				return true
-			}
-			for _, m := range group.FindAllStringSubmatch(text, -1) {
-				for _, name := range strings.Fields(m[1]) {
-					checked++
-					if digits.MatchString(name) {
-						t.Errorf("%s: binder %q ends in ASCII digits; a sequence is indexed by subscripts (%s), the name the printer writes",
-							fset.Position(lit.Pos()), name, subscriptSpelling(name))
+			})
+			ast.Inspect(node, func(n ast.Node) bool {
+				lit, ok := n.(*ast.BasicLit)
+				if !ok || lit.Kind != token.STRING || labels[lit] {
+					return true
+				}
+				text, err := strconv.Unquote(lit.Value)
+				if err != nil {
+					return true
+				}
+				for _, m := range group.FindAllStringSubmatch(text, -1) {
+					for _, name := range strings.Fields(m[1]) {
+						checked++
+						if digits.MatchString(name) {
+							t.Errorf("%s: binder %q ends in ASCII digits; a sequence is indexed by subscripts (%s), the name the printer writes",
+								fset.Position(lit.Pos()), name, subscriptSpelling(name))
+						}
 					}
 				}
-			}
-			return true
-		})
+				return true
+			})
+		}
 	}
-	if wholeCorpus(t) && checked == 0 {
-		t.Fatal("no binder read: the scan is vacuous")
+	t.finish = func(t *testing.T) {
+		if wholeCorpus(t) && checked == 0 {
+			t.Fatal("no binder read: the scan is vacuous")
+		}
 	}
 }
 
@@ -3765,60 +3842,16 @@ func balanced(s string) bool {
 // algebra kit / the ac solver.
 var acKitVerbs = []string{"RegroupSection", "Regroup()", "ACRegroup", "CiteACRegroup"}
 
-func TestKitAdoptionCensus(t *testing.T) {
-	// ---- Part A: AC rearrangement statements ----
-	fset := chapterFileSet(t)
-	handRolled, viaKit := 0, 0
-	for _, f := range chapterProofFiles(t) {
-		src := chapterSource(t, f)
-		usesKit := false
-		for _, v := range acKitVerbs {
-			if strings.Contains(string(src), v) {
-				usesKit = true
-				break
-			}
-		}
-		af := chapterAST(t, f)
-		ast.Inspect(af, func(n ast.Node) bool {
-			lit, ok := n.(*ast.BasicLit)
-			if !ok || lit.Kind != token.STRING {
-				return true
-			}
-			text, err := strconv.Unquote(lit.Value)
-			if err != nil {
-				return true
-			}
-			leaves, ok := acStatement(text)
-			if !ok {
-				return true
-			}
-			pos := fset.Position(lit.Pos())
-			if usesKit {
-				viaKit++
-				return true
-			}
-			handRolled++
-			t.Logf("[ac-rearrangement] %s:%d: %d-leaf AC rearrangement, no kit verb in file — "+
-				"algebra.Group.RegroupSection/Regroup derives it\n  %s",
-				f, pos.Line, len(leaves), text)
-			return true
-		})
-	}
-	t.Logf("AC-rearrangement census: %d hand-rolled, %d in kit-using files", handRolled, viaKit)
+func TestKitAdoptionCensus(t *testing.T) { checkChapters(t) }
 
-	// ---- Part B: kit member adoption ----
-	chapterSrc := map[string]string{} // file -> source, for call-site counting
-	for _, f := range chapterProofFiles(t) {
-		src := chapterSource(t, f)
-		chapterSrc[f] = string(src)
-	}
-
+func kitAdoptionCensus(t *chapterRule) {
+	fset := token.NewFileSet()
 	type member struct{ pkg, name string }
 	var members []member
 	for _, dir := range stepAuthoringKits {
 		entries, err := os.ReadDir(dir)
 		if err != nil {
-			t.Fatalf("read kit dir %s: %v", dir, err)
+			t.setup.Fatalf("read kit dir %s: %v", dir, err)
 		}
 		pkg := path.Base(filepath.ToSlash(dir))
 		for _, e := range entries {
@@ -3828,7 +3861,7 @@ func TestKitAdoptionCensus(t *testing.T) {
 			}
 			af, err := parser.ParseFile(fset, filepath.Join(dir, name), nil, 0)
 			if err != nil {
-				t.Fatalf("parse %s: %v", name, err)
+				t.setup.Fatalf("parse %s: %v", name, err)
 			}
 			for _, d := range af.Decls {
 				fn, ok := d.(*ast.FuncDecl)
@@ -3846,20 +3879,129 @@ func TestKitAdoptionCensus(t *testing.T) {
 		return members[i].name < members[j].name
 	})
 
-	unused := 0
-	for _, m := range members {
-		sites := 0
-		for _, src := range chapterSrc {
-			sites += strings.Count(src, m.name)
-		}
-		if sites == 0 {
-			unused++
-			t.Logf("[kit-unused] %s.%s: zero corpus call sites — either drift-prone dead "+
-				"surface, or genuinely kit-internal and should not be exported", m.pkg, m.name)
+	used := make([]bool, len(members))
+	handRolled, viaKit := 0, 0
+
+	t.visit = func(pkg *chapterPackage) {
+		for _, f := range pkg.files {
+			src := string(pkg.src[f])
+			for i, m := range members {
+				if !used[i] && strings.Contains(src, m.name) {
+					used[i] = true
+				}
+			}
+			usesKit := false
+			for _, v := range acKitVerbs {
+				if strings.Contains(src, v) {
+					usesKit = true
+					break
+				}
+			}
+			af := pkg.asts[f]
+			ast.Inspect(af, func(n ast.Node) bool {
+				lit, ok := n.(*ast.BasicLit)
+				if !ok || lit.Kind != token.STRING {
+					return true
+				}
+				text, err := strconv.Unquote(lit.Value)
+				if err != nil {
+					return true
+				}
+				leaves, ok := acStatement(text)
+				if !ok {
+					return true
+				}
+				pos := pkg.fset.Position(lit.Pos())
+				if usesKit {
+					viaKit++
+					return true
+				}
+				handRolled++
+				t.Logf("[ac-rearrangement] %s:%d: %d-leaf AC rearrangement, no kit verb in file — "+
+					"algebra.Group.RegroupSection/Regroup derives it\n  %s",
+					f, pos.Line, len(leaves), text)
+				return true
+			})
 		}
 	}
-	t.Logf("kit-member census: %d member(s) across %d kit package(s), %d with zero corpus adoption",
-		len(members), len(stepAuthoringKits), unused)
+	t.finish = func(t *testing.T) {
+		t.Logf("AC-rearrangement census: %d hand-rolled, %d in kit-using files", handRolled, viaKit)
+
+		unused := 0
+		for i, m := range members {
+			if !used[i] {
+				unused++
+				t.Logf("[kit-unused] %s.%s: zero corpus call sites — either drift-prone dead "+
+					"surface, or genuinely kit-internal and should not be exported", m.pkg, m.name)
+			}
+		}
+		t.Logf("kit-member census: %d member(s) across %d kit package(s), %d with zero corpus adoption",
+			len(members), len(stepAuthoringKits), unused)
+	}
+}
+
+// The key gate and both binder checks share a normalization. Only
+// the key, prefix names, their ordering and any finding survive it.
+type memberIdentity struct {
+	key                       string
+	prefix                    []string
+	merged, foreign, permuted bool
+	twice                     string
+}
+
+// The top-level tests run serially. Publish the complete table after
+// the parallel read so a scoped lint can also run without building it.
+var identities map[*registry.ProofEntry]memberIdentity
+
+func allIdentities() map[*registry.ProofEntry]memberIdentity {
+	if identities == nil {
+		all := registry.All()
+		results := fanOut(all, readIdentity)
+		identities = make(map[*registry.ProofEntry]memberIdentity, len(all))
+		for i, e := range all {
+			identities[e] = results[i]
+		}
+	}
+	return identities
+}
+
+func readIdentity(e *registry.ProofEntry) memberIdentity {
+	st := e.UncachedStatement()
+	id := memberIdentity{
+		key:    string(st.Key()),
+		prefix: forallPrefixNamesForCensus(st.Normalized().AsProp().Conclusion()),
+		twice:  twiceBoundFinding(e.Name, st),
+	}
+	if len(id.prefix) < 2 {
+		return id
+	}
+	pos, dup := statementSlotOrderForCensus(st.Prop)
+	// The three lanes mirror reorderWitnessesToInstall exactly: a
+	// DUP name anywhere puts the whole prefix in the pack lane
+	// (positional pass-through), a FOREIGN name (one the statement
+	// does not bind at all — Normalize renamed or minted that
+	// binder) puts it in the elimination lane (a full-arity tuple
+	// is resolved by type-unique elimination or panics; partial
+	// tuples stay positional), and otherwise the name map is total.
+
+	last := -1
+	for _, n := range id.prefix {
+		if dup[n] {
+			id.merged = true
+			continue
+		}
+		p, ok := pos[n]
+		if !ok {
+			id.foreign = true
+			continue
+		}
+		if p < last {
+			id.permuted = true
+		}
+		last = p
+	}
+
+	return id
 }
 
 // TestWitnessOrderCensus reports, for every proof registry entry, how
@@ -3909,52 +4051,22 @@ func TestKitAdoptionCensus(t *testing.T) {
 // cost.
 func TestWitnessOrderCensus(t *testing.T) {
 	// Ground-cite call sites, for the paid/unpaid split below.
-	chapterSrc := map[string]string{}
+	citeSites := &groundCiteSiteIndex{qualified: map[string]int{}, bare: map[string]int{}}
 	for _, f := range chapterProofFiles(t) {
-		src := chapterSource(t, f)
-		chapterSrc[f] = string(src)
+		citeSites.add(string(readChapterSource(t, f)))
 	}
-	citeSites := newGroundCiteSiteIndex(chapterSrc)
 	total, permuted, renamed, merged, paid := 0, 0, 0, 0, 0
 	all := registry.All()
-	prefixes := fanOut(all, func(e *registry.ProofEntry) []string {
-		norm, _ := prop.Normalize(e.Statement().Prop)
-		return forallPrefixNamesForCensus(norm.AsProp().Conclusion())
-	})
-	for i, e := range all {
-		stmt := e.Statement().Prop
-		prefix := prefixes[i]
+	summaries := allIdentities()
+	for _, e := range all {
+		id := summaries[e]
+		prefix := id.prefix
 		if len(prefix) < 2 {
 			continue
 		}
 		total++
-		pos, dup := statementSlotOrderForCensus(stmt)
-		// The three lanes mirror reorderWitnessesToInstall exactly: a
-		// DUP name anywhere puts the whole prefix in the pack lane
-		// (positional pass-through), a FOREIGN name (one the statement
-		// does not bind at all — Normalize renamed or minted that
-		// binder) puts it in the elimination lane (a full-arity tuple
-		// is resolved by type-unique elimination or panics; partial
-		// tuples stay positional), and otherwise the name map is total.
-		ordered, foreign, mergedHere := true, false, false
-		last := -1
-		for _, n := range prefix {
-			if dup[n] {
-				mergedHere = true
-				continue
-			}
-			p, ok := pos[n]
-			if !ok {
-				foreign = true
-				continue
-			}
-			if p < last {
-				ordered = false
-			}
-			last = p
-		}
 		switch {
-		case mergedHere:
+		case id.merged:
 			merged++
 			sites := citeSites.sites(e.Name)
 			paid += sites
@@ -3963,7 +4075,7 @@ func TestWitnessOrderCensus(t *testing.T) {
 				note = fmt.Sprintf("%d ground cite(s) read positionally", sites)
 			}
 			t.Logf("[prefix-merged] %-36s install=(%s) — %s", e.Name, strings.Join(prefix, " "), note)
-		case foreign:
+		case id.foreign:
 			renamed++
 			sites := citeSites.sites(e.Name)
 			note := "no ground cites"
@@ -3971,7 +4083,7 @@ func TestWitnessOrderCensus(t *testing.T) {
 				note = fmt.Sprintf("%d ground cite(s): full tuples eliminate or panic, partial stay positional", sites)
 			}
 			t.Logf("[prefix-renamed] %-36s install=(%s) — %s", e.Name, strings.Join(prefix, " "), note)
-		case !ordered:
+		case id.permuted:
 			permuted++
 			t.Logf("[witness-permuted] %-36s install=(%s)", e.Name, strings.Join(prefix, " "))
 		}
@@ -3999,53 +4111,63 @@ func TestWitnessOrderCensus(t *testing.T) {
 // the entry's key unmoved.
 func TestLintTwiceBoundPrefixBinderIsReadPositionally(t *testing.T) {
 	for _, e := range lintEntries(t) {
-		stmt := e.Statement().Prop
-		if stmt.NumHyps() > 0 {
-			continue
+		// A lint-only run normalizes just the repeated binders it finds.
+		id, ok := identities[e]
+		if !ok {
+			id.twice = twiceBoundFinding(e.Name, e.Statement())
 		}
-		prefix, _ := ematch.StripGuardedForalls(stmt.Conclusion())
-		if len(prefix) < 2 {
-			continue
+		if id.twice != "" {
+			t.Error(id.twice)
 		}
-		_, dup := statementSlotOrderForCensus(stmt)
-		var twice []string
-		stated := make([]string, len(prefix))
-		for i, v := range prefix {
-			stated[i] = string(v.Name())
-			if dup[stated[i]] {
-				twice = append(twice, stated[i])
-			}
-		}
-		if len(twice) == 0 {
-			continue
-		}
-		norm, _ := prop.Normalize(stmt)
-		clausePrefix, _ := ematch.StripGuardedForalls(norm.AsProp().Conclusion())
-		clause := make([]string, len(clausePrefix))
-		for i, v := range clausePrefix {
-			clause[i] = string(v.Name())
-		}
-		if strings.Join(clause, " ") == strings.Join(stated, " ") {
-			continue
-		}
-		shared := false
-		for i := range prefix {
-			for j := i + 1; j < len(prefix); j++ {
-				if prefix[i].Type().Equals(prefix[j].Type()) {
-					shared = true
-				}
-			}
-		}
-		if !shared {
-			continue
-		}
-		t.Errorf("%s binds %s twice, its clause form reorders the prefix (stated (%s), clause (%s)) and two "+
-			"prefix binders share a type: a partial witness tuple is read positionally against the clause "+
-			"prefix and lands on the wrong binders in silence — bind the inner occurrence of %s under another "+
-			"name (α-neutral; the key does not move)\n  statement: %s",
-			e.Name, strings.Join(twice, " and "), strings.Join(stated, " "), strings.Join(clause, " "),
-			strings.Join(twice, " / "), prop.PrintProp(stmt))
 	}
+}
+
+func twiceBoundFinding(name string, st *registry.Statement) string {
+	stmt := st.Prop
+	if stmt.NumHyps() > 0 {
+		return ""
+	}
+	prefix, _ := ematch.StripGuardedForalls(stmt.Conclusion())
+	if len(prefix) < 2 {
+		return ""
+	}
+	_, dup := statementSlotOrderForCensus(stmt)
+	var twice []string
+	stated := make([]string, len(prefix))
+	for i, v := range prefix {
+		stated[i] = string(v.Name())
+		if dup[stated[i]] {
+			twice = append(twice, stated[i])
+		}
+	}
+	if len(twice) == 0 {
+		return ""
+	}
+	clausePrefix, _ := ematch.StripGuardedForalls(st.Normalized().AsProp().Conclusion())
+	clause := make([]string, len(clausePrefix))
+	for i, v := range clausePrefix {
+		clause[i] = string(v.Name())
+	}
+	if strings.Join(clause, " ") == strings.Join(stated, " ") {
+		return ""
+	}
+	shared := false
+	for i := range prefix {
+		for j := i + 1; j < len(prefix); j++ {
+			if prefix[i].Type().Equals(prefix[j].Type()) {
+				shared = true
+			}
+		}
+	}
+	if !shared {
+		return ""
+	}
+	return fmt.Sprintf("%s binds %s twice, its clause form reorders the prefix (stated (%s), clause (%s)) and two "+
+		"prefix binders share a type: a partial witness tuple is read positionally against the clause "+
+		"prefix and lands on the wrong binders in silence — bind the inner occurrence of %s under another "+
+		"name (α-neutral; the key does not move)\n  statement: %s",
+		name, strings.Join(twice, " and "), strings.Join(stated, " "), strings.Join(clause, " "),
+		strings.Join(twice, " / "), prop.PrintProp(stmt))
 }
 
 // groundCiteSiteIndex counts the GROUND cites of the chapter sources —
@@ -4070,23 +4192,19 @@ var (
 	packageLineRe = regexp.MustCompile(`(?m)^package\s+([A-Za-z_][A-Za-z0-9_]*)`)
 )
 
-func newGroundCiteSiteIndex(chapterSrc map[string]string) *groundCiteSiteIndex {
-	idx := &groundCiteSiteIndex{qualified: map[string]int{}, bare: map[string]int{}}
-	for _, src := range chapterSrc {
-		filePkg := ""
-		if m := packageLineRe.FindStringSubmatch(src); m != nil {
-			filePkg = m[1]
-		}
-		for _, m := range groundCiteSiteRe.FindAllStringSubmatch(src, -1) {
-			switch {
-			case m[2] != "":
-				idx.qualified[m[1]+"."+m[2]]++
-			case filePkg != "":
-				idx.bare[filePkg+"."+m[1]]++
-			}
+func (idx *groundCiteSiteIndex) add(src string) {
+	filePkg := ""
+	if m := packageLineRe.FindStringSubmatch(src); m != nil {
+		filePkg = m[1]
+	}
+	for _, m := range groundCiteSiteRe.FindAllStringSubmatch(src, -1) {
+		switch {
+		case m[2] != "":
+			idx.qualified[m[1]+"."+m[2]]++
+		case filePkg != "":
+			idx.bare[filePkg+"."+m[1]]++
 		}
 	}
-	return idx
 }
 
 // sites is the number of ground-cite call sites that name the entry:
@@ -4180,23 +4298,30 @@ func statementSlotOrderForCensus(ref core.Prop) (pos map[string]int, dup map[str
 // regression is one t.Logf away. Deliberate positional residue
 // ([witness-unmapped] deps) states itself WITHOUT the word
 // "normalized" — real_completeness.NaddComplete's note is the model.
-func TestWitnessDecodingCommentCensus(t *testing.T) {
+func TestWitnessDecodingCommentCensus(t *testing.T) { checkChapters(t) }
+
+func witnessDecodingCommentCensus(t *chapterRule) {
 	decoding := regexp.MustCompile(`(?i)normalized[^\n]*(binder|prefix|slot)|witness order follows`)
 	found := 0
-	for _, path := range chapterProofFiles(t) {
-		data := chapterSource(t, path)
-		for i, line := range strings.Split(string(data), "\n") {
-			if !strings.Contains(line, "//") {
-				continue
-			}
-			comment := line[strings.Index(line, "//"):]
-			if decoding.MatchString(comment) {
-				found++
-				t.Logf("[witness-decoding-comment] %s:%d: %s", path, i+1, strings.TrimSpace(comment))
+
+	t.visit = func(pkg *chapterPackage) {
+		for _, path := range pkg.files {
+			data := pkg.src[path]
+			for i, line := range strings.Split(string(data), "\n") {
+				if !strings.Contains(line, "//") {
+					continue
+				}
+				comment := line[strings.Index(line, "//"):]
+				if decoding.MatchString(comment) {
+					found++
+					t.Logf("[witness-decoding-comment] %s:%d: %s", path, i+1, strings.TrimSpace(comment))
+				}
 			}
 		}
 	}
-	t.Logf("witness-decoding-comment census: %d comment(s) decoding a machine witness order", found)
+	t.finish = func(t *testing.T) {
+		t.Logf("witness-decoding-comment census: %d comment(s) decoding a machine witness order", found)
+	}
 }
 
 // ---------------------------------------------------------------------------
@@ -4237,10 +4362,12 @@ var branchVerbs = map[string]bool{
 	"LeftHolds": true, "RightHolds": true,
 }
 
-func TestLintNoWrapperInActionList(t *testing.T) {
-	fset := chapterFileSet(t)
-	for _, path := range chapterProofFiles(t) {
-		af := chapterAST(t, path)
+func TestLintNoWrapperInActionList(t *testing.T) { checkChapters(t) }
+
+func lintNoWrapperInActionList(t *chapterRule, pkg *chapterPackage) {
+	fset := pkg.fset
+	for _, path := range pkg.files {
+		af := pkg.asts[path]
 		ast.Inspect(af, func(n ast.Node) bool {
 			call, ok := n.(*ast.CallExpr)
 			if !ok {
@@ -4305,10 +4432,12 @@ func TestLintNoWrapperInActionList(t *testing.T) {
 
 var terminalTrivialSimplifyAllowlist = map[string]int{}
 
-func TestLintNoTerminalTrivialSimplify(t *testing.T) {
-	fset := chapterFileSet(t)
-	for _, f := range chapterProofFiles(t) {
-		af := chapterAST(t, f)
+func TestLintNoTerminalTrivialSimplify(t *testing.T) { checkChapters(t) }
+
+func lintNoTerminalTrivialSimplify(t *chapterRule, pkg *chapterPackage) {
+	fset := pkg.fset
+	for _, f := range pkg.files {
+		af := pkg.asts[f]
 		var sites []string
 		endsOnTrivialSimplify := func(call *ast.CallExpr) bool {
 			if len(call.Args) == 0 {

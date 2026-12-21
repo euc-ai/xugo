@@ -3,7 +3,7 @@
 # XuGo:
 **People and AI write mathematics together—verified by a kernel, readable as a paper.**
 
-On 20 November 2026, Levent Alpöge, working with AI, delivered a formal proof of the Riemann hypothesis in Lean code, and it passed verification by the machine kernel and by independent checkers.
+At the end of 2026, teams at Anthropic and OpenAI each proved the Riemann hypothesis.
 
 The hard question that comes next has moved from verification to understanding and coexistence: once the correctness of a proof can be left to a machine to confirm, how are people to read it, digest it, and go on doing mathematics on top of it?
 
@@ -11,7 +11,7 @@ XuGo is infrastructure designed from the ground up for this, for people and AI d
 
 - **Proof as narrative: readability as a constraint of the system, not a translation after the fact.** XuGo enforces *proof as narrative* at the source, where proofs are made: every intermediate conclusion must state its formal proposition, and an automated prover is strictly isolated and sees only the premise variables passed to it explicitly, to the standard that even with every comment deleted, the body of the code alone still reconstructs the whole mathematical argument. A proof is not run first and explained to people afterwards; from the first line it grows as a mathematical narrative that people can read, review and converse with.
 
-- **Compression and distillation: from proofs that swell once to structure that keeps being compacted.** Mathematics advances in the long run by distilling scattered techniques into reusable foundations. XuGo's design turns the software-engineering skill of restructuring that AI is good at (finding repeated code, extracting common abstractions, changing the call sites) directly into the distillation of mathematical concepts: structures are built on carrier sets, with no burden of transport across types; the dependencies of theorems are fully explicit in the source; and the fields it covers, from the Peano axioms to the complete Weil conjectures for curves, the finiteness of the class group, deformation theory, quasi-categories, probability and causal analysis, use only ten thousand-odd members in all. With fast replay that a multicore home computer can run, agents can deduplicate across chapters, strip redundant hypotheses and promote local stepping stones to shared foundational theorems again and again.
+- **Compression and distillation: from proofs that swell once to structure that keeps being compacted.** Mathematics advances in the long run by distilling scattered techniques into reusable foundations. XuGo's design turns the software-engineering skill of restructuring that AI is good at (finding repeated code, extracting common abstractions, changing the call sites) directly into the distillation of mathematical concepts: structures are built on carrier sets, with no burden of transport across types, and the dependencies of theorems are fully explicit in the source. With fast replay that a multicore home computer can run, agents can deduplicate across chapters, strip redundant hypotheses and promote local stepping stones to shared foundational theorems again and again.
 
 - **Interaction and human agency: people are architects, not spectators.** Most everyday mathematical research is not a bet of computing power on a dash up one isolated peak; it is trying new definitions, adjusting the boundaries of a theory, sorting out the structure of a field, and forming new intuition through repeated conversation. XuGo's card graph lets a person draw the blueprint in cards first, check that the top-level interfaces are natural while the foundations are still unproved, then hand the cards out, decoupled, to agents to fill in parallel, and finally make the rulings of taste and concept.
 
@@ -89,6 +89,14 @@ For the details of the underlying architecture, see [Architecture](https://xugo.
 
 <summary>How do I install XuGo and use it for the first time?</summary>
 
+**Browse the whole library in a browser**
+
+The whole library is published as a website that needs no installation, the [corpus browser](https://xugo.ai/corpus/), written from the latest commit of the master branch.
+
+Its first page is the dependency graph of the library's chapters: click a chapter and the right side shows its introduction and the lists of its definitions and theorems. Click a theorem to open its page, with its statement, its explanation and the results its proof depends on, and follow the dependencies further; click a definition to see what it is built from and which theorems use it. The search box at the top searches the library's theorems by name, chapter or statement.
+
+You can also browse [the page of the Riemann hypothesis](https://xugo.ai/corpus/member/algebra/field/number_field/dedekind_critical_line/RiemannHypothesis) to understand its proof in an interactive view.
+
 **Let an AI install it**
 
 Send the following to an AI that can run terminal commands:
@@ -104,16 +112,6 @@ In a terminal:
 git clone https://github.com/euc-ai/xugo.git
 cd xugo
 go build -o xugo ./engine/cmd/xugo/
-```
-
-**Browse the whole library in a browser**
-
-The whole library is published as a website that needs no installation, the [corpus browser](https://xugo.ai/corpus/), written from the latest commit of the master branch.
-
-Its first page is the dependency graph of the library's chapters: click a chapter and the right side shows its introduction and the lists of its definitions and theorems. Click a theorem to open its page, with its statement, its explanation and the results its proof depends on, and follow the dependencies further; click a definition to see what it is built from and which theorems use it. The search box at the top searches the library's theorems by name, chapter or statement.
-
-The same pages open locally too, showing the code you checked out:
-```sh
 ./xugo browse
 ```
 Reading the library takes a few seconds; it then prints the address, by default `http://127.0.0.1:8717/`, to open in a browser. Ctrl-C stops it; if the port is taken, choose another with `--port`.
@@ -230,7 +228,7 @@ Under this mechanism:
 - Many agents building in parallel. Every card in the card graph is an independent task with clear boundaries. The system can dispatch several cold-started agents at once to fill cards in parallel, in any order. A card's statement, definitions, intended route and dependencies can serve directly as an agent's task context. Because a card's name, identity (its key) and type signature are fixed, when its real proof lands and replaces it, the theorems citing it need not change a single line.
 - A transparent frontier of what is unproved. Any theorem can quickly query the unproved cards it depends on; when the card dependencies of a top-level theorem reach zero, it truly becomes a theorem that depends on no additional assumption. Every unproved card has its own identity; none is a blanket `sorry`.
 
-Cards admit no circular argument and no hidden assumption. XuGo's built-in checks ensure that 1. the whole dependency graph is acyclic; 2. the automatic computation tools (such as the arithmetic tool Omega) cannot depend on cards; 3. the definition of a new constant (such as an object constructed with the choice operator) cannot be built on cards. Together with the requirement at replay that the dependencies a proof actually reads match its record, the cards in a theorem's dependency list are all the unproved assumptions its proof is recorded to use.
+Cards admit no circular argument and no hidden assumption. XuGo's built-in checks ensure that 1. the whole dependency graph is acyclic; 2. the automatic computation tools (such as the arithmetic tool Omega) cannot depend on cards; 3. the definition of a new constant (such as an object constructed with the choice operator) cannot be built on cards. Together with the source check that the dependencies a proof actually reads match its record, the cards in a theorem's dependency list are all the unproved assumptions its proof is recorded to use.
 
 For how cards are used, see [Practice](https://xugo.ai/practice).
 </details>
@@ -288,7 +286,7 @@ To see why, the key is to tell the kernel from the engine. In XuGo, mathematical
 
     - Against circular arguments: the acyclicity of the dependency graph is guaranteed jointly by the Go compiler and the gates' cycle detection. The compiler forbids circular imports between packages and circular initialization of variables within a package; dependencies read by name, such as the principles of induction and recursion, are checked by the gates on the recorded dependency graph. The gates also lock down the logical base of the automatic decision tools such as arithmetic, forbidding an automaton to depend in turn on the theorems it is proving.  
 
-    - Transparent tracking of unproved cards: the library's statements that are not yet proved exist as cards. The system records the dependencies each proof actually reads, requires a replay to match the record exactly, and from it publishes the dependency chain of every theorem: whether a theorem is fully proved or still stands on an unproved card can be seen at a glance in the index, and unproved cards are strictly barred from the trusted base of the automation tools.  
+    - Transparent tracking of unproved cards: the library's statements that are not yet proved exist as cards. The system records the dependencies each proof actually reads, requires the source check to match the record exactly, and from it publishes the dependency chain of every theorem: whether a theorem is fully proved or still stands on an unproved card can be seen at a glance in the index, and unproved cards are strictly barred from the trusted base of the automation tools.
 
 Provided the kernel and its controlled trust boundary work correctly, no bug in the proof tools above it can forge a theorem. What a bug affects is the efficiency, success rate and usability of proving, not whether a derivation the kernel has checked holds.
 
@@ -316,6 +314,12 @@ This brings three practical benefits.
 <summary>How can I contribute or get in touch?</summary>
 
 Any way of taking part is welcome: discuss where XuGo could be applied, suggest where it should go next, or use it to write mathematics and tell us how that went. [Discussions](https://github.com/euc-ai/xugo/discussions) is the place for all of these.
+
+When adding mathematics, run `sh library/integrity/prooflink.sh check`.
+Integrity includes kernel replay of every proved member's certificate.
+For engine or kernel changes, also run the affected package tests.
+CI runs both suites in `Tests` alongside an independent `Source check` job. See the
+[daily checks](CONTRIBUTING.md#daily-development) for commands.
 
 A defect, above all a way to make the kernel accept something false, is an issue with the smallest Go test that shows it.
 

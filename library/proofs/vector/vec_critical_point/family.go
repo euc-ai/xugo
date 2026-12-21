@@ -36,8 +36,8 @@ var family = registry.NewFamily("vector/vec_critical_point", familyCNF).
 		{Name: "sardAt", Text: "λn:num. λm:num. ∀W:set(num → real). ∀G:((num → real) → num → real). " +
 			"    W ∈ euclidean_topology(n) ∧ vec_smooth_map_on⟨n, m⟩(W, G) ⇒ " +
 			"    vec_null_set⟨m⟩(«criticalValues»(n, m, W, G))"},
-		{Name: "onto", Text: "λn:num. λm:num. λP:(num → num → real). ∀y:(num → real). " +
-			"    vec⟨m⟩(y) ⇒ ∃v:(num → real). vec⟨n⟩(v) ∧ matrix_act⟨n⟩(P, v) = y"},
+		{Name: "onto", Text: "λn:num. λm:num. λP:(num → num → real). ∀y:vec⟨m⟩(real). ∃v:vec⟨n⟩(real). " +
+			"    matrix_act⟨n⟩(P, v) = y"},
 		{Name: "vanishes", Text: "λn:num. " +
 			"λm:num. " +
 			"λF:((num → real) → num → real). " +

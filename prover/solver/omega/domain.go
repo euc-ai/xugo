@@ -270,7 +270,6 @@ func ReleaseStepMemos() {
 	realDecMemo.reset()
 	natLinMemo.reset()
 	natDecMemo.reset()
-	modulusZeroMemo.reset()
 	realCancelMemo.reset()
 	structureMoveMemo.reset()
 }

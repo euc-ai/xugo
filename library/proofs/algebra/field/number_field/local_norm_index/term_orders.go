@@ -12,7 +12,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_completion"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_fields"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/rational_image"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/valuation_order"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/valued_series"

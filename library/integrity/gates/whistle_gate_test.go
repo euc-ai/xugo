@@ -3,13 +3,14 @@
 // prover/tactic openLeafBackstop). A cut does not stop a search, which
 // goes on with what is left and may close, so a member can record its
 // rows past one; a replay is held to none, by the recorder at the write
-// (verifyRecordedMember) and by TestReplayAll.
+// (verifyRecordedMember) and by TestSourceCheck.
 
 package gates
 
 import (
 	"fmt"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -30,6 +31,7 @@ import (
 type _WhistleGate struct {
 	fires0 int64
 	prev   func(skeleton.WhistleEvent)
+	mu     sync.Mutex
 	cuts   []string
 }
 
@@ -47,7 +49,9 @@ func openWhistleGate() *_WhistleGate {
 		if site := registry.ChapterSite(); site != "" {
 			cut += "\n     chapter line: " + site
 		}
+		g.mu.Lock()
 		g.cuts = append(g.cuts, cut)
+		g.mu.Unlock()
 	}
 	return g
 }
@@ -59,6 +63,8 @@ func (g *_WhistleGate) close() { skeleton.OnWhistleFire = g.prev }
 // were any, their listing with what an author does about them — text
 // that follows "… fired N time(s):" and ends its line.
 func (g *_WhistleGate) fired() (int64, string) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
 	n := skeleton.WhistleFires() - g.fires0
 	if n == 0 {
 		return 0, ""

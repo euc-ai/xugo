@@ -37,20 +37,22 @@ type Data struct {
 
 // Member is what a member says: its kind, whether it is a card, stated
 // without a proof, its statement with the names the statement
-// abbreviates, its gloss, its reading, a card's note on what its proof
+// abbreviates and the type aliases the two spell, each with what it
+// stands for, its gloss, its reading, a card's note on what its proof
 // must establish, the file and line it is registered at, relative to
 // library/proofs, and whether it is a member of the proof's DAG or only
 // a definition a statement of the DAG is written with.
 type Member struct {
-	Kind          string     `json:"kind"`
-	Card          bool       `json:"card,omitempty"`
-	Statement     string     `json:"statement"`
-	Abbreviations dsl.Abbrev `json:"abbreviations,omitempty"`
-	Gloss         string     `json:"gloss,omitempty"`
-	Reading       string     `json:"reading,omitempty"`
-	Note          string     `json:"note,omitempty"`
-	Source        string     `json:"source,omitempty"`
-	InProofDAG    bool       `json:"in_proof_dag"`
+	Kind          string            `json:"kind"`
+	Card          bool              `json:"card,omitempty"`
+	Statement     string            `json:"statement"`
+	Abbreviations dsl.Abbrev        `json:"abbreviations,omitempty"`
+	TypeAliases   []index.TypeAlias `json:"type_aliases,omitempty"`
+	Gloss         string            `json:"gloss,omitempty"`
+	Reading       string            `json:"reading,omitempty"`
+	Note          string            `json:"note,omitempty"`
+	Source        string            `json:"source,omitempty"`
+	InProofDAG    bool              `json:"in_proof_dag"`
 }
 
 // Definitions index a statement's vocabulary. Uses maps a member's full
@@ -130,7 +132,7 @@ func (r *read) texts(c *index.Corpus) error {
 		}
 		_, inDAG := r.deps[id]
 		r.members[id] = Member{
-			Kind: m.Kind, Card: m.Card, Statement: m.Statement, Abbreviations: m.Abbreviations,
+			Kind: m.Kind, Card: m.Card, Statement: m.Statement, Abbreviations: m.Abbreviations, TypeAliases: m.TypeAliases,
 			Gloss: gloss, Reading: m.Reading, Note: m.Note, Source: m.Source, InProofDAG: inDAG,
 		}
 		for _, name := range m.Defines {

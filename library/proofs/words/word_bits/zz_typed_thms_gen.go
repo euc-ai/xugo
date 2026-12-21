@@ -405,6 +405,54 @@ func (th clearBitsBoundThm) At(k, x, n ext.Typed[Nat]) Fact {
 	return At(th.entry, k, x, n)
 }
 
+type highWordBitThm struct{ entry *registry.ProofEntry }
+
+func (th highWordBitThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th highWordBitThm) DepName() string { return th.entry.Name }
+
+func (th highWordBitThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th highWordBitThm) At(w, x, j ext.Typed[Nat]) Fact {
+	return At(th.entry, w, x, j)
+}
+
+type lowBitsSplitThm struct{ entry *registry.ProofEntry }
+
+func (th lowBitsSplitThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th lowBitsSplitThm) DepName() string { return th.entry.Name }
+
+func (th lowBitsSplitThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th lowBitsSplitThm) At(x, k ext.Typed[Nat]) Fact {
+	return At(th.entry, x, k)
+}
+
+type lowWordBitThm struct{ entry *registry.ProofEntry }
+
+func (th lowWordBitThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th lowWordBitThm) DepName() string { return th.entry.Name }
+
+func (th lowWordBitThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th lowWordBitThm) At(w, x, j ext.Typed[Nat]) Fact {
+	return At(th.entry, w, x, j)
+}
+
+type lowWordBitReading struct{ fact Fact }
+
+func (th lowWordBitReading) AsFact() Fact { return th.fact }
+
+func (th lowWordBitThm) Read(instance any) lowWordBitReading {
+	return lowWordBitReading{fact: Read(th.entry, instance)}
+}
+
+func (th lowWordBitReading) At(x ext.Typed[Nat]) Fact {
+	return th.fact.At(x)
+}
+
 type lowerBitsZeroThm struct{ entry *registry.ProofEntry }
 
 func (th lowerBitsZeroThm) Entry() *registry.ProofEntry { return th.entry }

@@ -32,6 +32,6 @@ Use convexity from `LocalJointMotion` and take the right limit of Pₐ/a at P₀
 
 | Member | Statement |
 |---|---|
-| `IntegralRestriction` | Restrictions by matrices integral at a finite place are closed under composition, products and grouping. — card |
+| `IntegralRestriction` | Restrictions by matrices integral at a finite place are closed under composition and products. |
 | `LocalJointMotion` | A finite-place functional satisfying the local scalar, product, direct-sum and integral monotonicity laws is jointly convex under motion. — card |
 | `ResidueSlope` | A local price with the integral, scalar, product, origin, folding, motion and exact width-dependent direct-sum laws induces a residue-field price Jᵥ with Jᵥ(T̄) ≤ Pᵥ(T) for every integral lift of a nonzero reduction. — card |

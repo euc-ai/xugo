@@ -8,7 +8,7 @@ import (
 
 	. "github.com/euc-ai/xugo/library/authoring"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/field_automorphism"
-	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/valuation_tilt"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/witt_evaluation"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"

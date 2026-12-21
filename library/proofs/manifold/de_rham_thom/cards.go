@@ -28,10 +28,7 @@ var ThomForm = thomFormThm{family.Add(registry.ProofEntry{
 			"manifold_exterior_derivative(projection_total_manifold(M, E, r), " +
 			"    2 * r, " +
 			"    projection_thom_form(M, E, r)) = " +
-			"(λc:prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real). " +
-			"λy:(num → real). " +
-			"λV:(num → num → real). " +
-			"    &0) ∧ " +
+			"(λc:chart(prod(A, num → complex)). λy:(num → real). λV:(num → num → real). &0) ∧ " +
 			"projection_fiber_integral(M, E, r, 0, projection_thom_form(M, E, r)) = manifold_form_unit(M)",
 	},
 		"Choose normalized radial compact forms in local unitary frames. The relative de Rham "+
@@ -95,10 +92,7 @@ var ThomLeftInverse = thomLeftInverseThm{family.Add(registry.ProofEntry{
 	Key:  "prop_24562e9077b4336d",
 	Deps: []registry.EntryLike{ThomHomomorphism, FiberHomomorphism, FiberProjectionFormula},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀E:projection_bundle_ops(A). " +
-			"∀r k:num. " +
-			"∀a:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀E:projection_bundle_ops(A). ∀r k:num. ∀a:set(form(A)).",
 		Hypotheses: []string{
 			"smooth_projection_bundle(M, E)",
 			"∀x:A. x ∈ ⋃M.topology ⇒ projection_rank(E, x) = r",
@@ -118,10 +112,7 @@ var ThomRightInverse = thomRightInverseThm{family.Add(registry.ProofEntry{
 		Binders: "∀M:manifold_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
 			"∀r k:num. " +
-			"∀a:set(prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real) → " +
-			"        (num → real) → " +
-			"        (num → num → real) → " +
-			"        real).",
+			"∀a:set(form(prod(A, num → complex))).",
 		Hypotheses: []string{
 			"smooth_projection_bundle(M, E)",
 			"∀x:A. x ∈ ⋃M.topology ⇒ projection_rank(E, x) = r",
@@ -141,10 +132,7 @@ var LowerDegreeZero = lowerDegreeZeroThm{family.Add(registry.ProofEntry{
 		Binders: "∀M:manifold_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
 			"∀r k:num. " +
-			"∀a:set(prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real) → " +
-			"        (num → real) → " +
-			"        (num → num → real) → " +
-			"        real).",
+			"∀a:set(form(prod(A, num → complex))).",
 		Hypotheses: []string{
 			"smooth_projection_bundle(M, E)",
 			"∀x:A. x ∈ ⋃M.topology ⇒ projection_rank(E, x) = r",
@@ -163,26 +151,19 @@ var ThomFormIndependent = thomFormIndependentThm{family.Add(registry.ProofEntry{
 		Binders: "∀M:manifold_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
 			"∀r k:num. " +
-			"∀τ:(prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real) → " +
-			"        (num → real) → " +
-			"        (num → num → real) → " +
-			"        real). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+			"∀τ:form(prod(A, num → complex)). " +
+			"∀ω:form(A).",
 		Hypotheses: []string{
 			"smooth_projection_bundle(M, E)",
 			"∀x:A. x ∈ ⋃M.topology ⇒ projection_rank(E, x) = r",
 			"manifold_form_on(projection_total_manifold(M, E, r), 2 * r, τ) ∧ " +
 				"projection_fiber_proper(M, E, r, τ) ∧ " +
 				"manifold_exterior_derivative(projection_total_manifold(M, E, r), 2 * r, τ) = " +
-				"(λc:prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real). " +
-				"λy:(num → real). " +
-				"λV:(num → num → real). " +
-				"    &0) ∧ " +
+				"(λc:chart(prod(A, num → complex)). λy:(num → real). λV:(num → num → real). &0) ∧ " +
 				"projection_fiber_integral(M, E, r, 0, τ) = manifold_form_unit(M)",
 			"manifold_form_on(M, k, ω)",
 			"compact_in(M.topology, manifold_form_support(M, ω))",
-			"manifold_exterior_derivative(M, k, ω) = " +
-				"(λc:prod(set(A), A → num → real). λy:(num → real). λV:(num → num → real). &0)",
+			"manifold_exterior_derivative(M, k, ω) = (λc:chart(A). λy:(num → real). λV:(num → num → real). &0)",
 		},
 		Conclusion: "compact_de_rham_class(projection_total_manifold(M, E, r), " +
 			"    k + 2 * r, " +
@@ -223,11 +204,8 @@ var FiberProjectionFormula = fiberProjectionFormulaThm{family.Add(registry.Proof
 		Binders: "∀M:manifold_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
 			"∀r k l:num. " +
-			"∀α:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀ω:(prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real) → " +
-			"        (num → real) → " +
-			"        (num → num → real) → " +
-			"        real).",
+			"∀α:form(A). " +
+			"∀ω:form(prod(A, num → complex)).",
 		Hypotheses: []string{
 			"smooth_projection_bundle(M, E)",
 			"∀x:A. x ∈ ⋃M.topology ⇒ projection_rank(E, x) = r",

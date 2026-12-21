@@ -42,12 +42,9 @@ var ChordBallsConvex = chordBallsConvexThm{family.Add(registry.ProofEntry{
 	Name: "ChordBallsConvex",
 	Key:  "prop_cae49685e3b18c2c",
 	Build: family.Sections(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
-			"∀x:A.",
+		Binders:    "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀x:A.",
 		Hypotheses: []string{"chart_partition(M, ρ, c)", "x ∈ ⋃M.topology"},
-		Conclusion: "∃R:real. ∃W:set(A). ∃e:prod(set(A), A → num → real). " +
+		Conclusion: "∃R:real. ∃W:set(A). ∃e:chart(A). " +
 			"    &0 < R ∧ " +
 			"    «minimizer chart»(M, ρ, c, W, e) ∧ " +
 			"    (∀r:real. " +
@@ -73,10 +70,10 @@ var ChordBallsConvex = chordBallsConvexThm{family.Add(registry.ProofEntry{
 			{Name: "center coordinate", Text: "«coordinates»(x)"},
 			{Name: "coordinate space", Text: "{v:(num → real) | vec⟨M.dim⟩(v)}"},
 			{Name: "radial bound", Text: "{v:(num → real) | ‖v - «center coordinate»‖_(M.dim) ≤ d / &2}"},
-			{Name: "closed coordinate ball", Text: "{v:(num → real) | " +
-				"    vec⟨M.dim⟩(v) ∧ ‖v - «center coordinate»‖_(M.dim) ≤ d / &2}"},
-			{Name: "open coordinate ball", Text: "{v:(num → real) | " +
-				"    vec⟨M.dim⟩(v) ∧ dist⟨M.dim⟩(«center coordinate», v) < d / &2}"},
+			{Name: "closed coordinate ball", Text: "{v:vec⟨M.dim⟩(real) | " +
+				"    ‖v - «center coordinate»‖_(M.dim) ≤ d / &2}"},
+			{Name: "open coordinate ball", Text: "{v:vec⟨M.dim⟩(real) | " +
+				"    dist⟨M.dim⟩(«center coordinate», v) < d / &2}"},
 			{Name: "core", Text: "{y:A | y ∈ «chart domain» ∧ «coordinates»(y) ∈ «open coordinate ball»}"},
 			{Name: "chart image", Text: "image(«coordinates», «chart domain»)"},
 			{Name: "chart inverse", Text: "λv:(num → real). inverse_on(«chart domain», «coordinates», v)"},
@@ -103,11 +100,7 @@ var ChordBallsConvex = chordBallsConvexThm{family.Add(registry.ProofEntry{
 		},
 	}, func(ctx *Script, headline string) *GoalStackNode {
 		nearbyDescent := ctx.Lemma(Statement{
-			Binders: "∀M:manifold_ops(A). " +
-				"∀ρ:(num → A → real). " +
-				"∀c:(num → prod(set(A), A → num → real)). " +
-				"∀x:A. " +
-				"∀W:set(A).",
+			Binders:    "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀x:A. ∀W:set(A).",
 			Hypotheses: []string{"chart_partition(M, ρ, c)", "x ∈ ⋃M.topology", "W ∈ M.topology", "x ∈ W"},
 			Conclusion: "∃V:set(A). " +
 				"    V ∈ M.topology ∧ " +
@@ -219,20 +212,20 @@ var ChordBallsConvex = chordBallsConvexThm{family.Add(registry.ProofEntry{
 			imageNeighborhoods := a.Have(
 				"the open chart image contains a ball about each of its points",
 				Statement{
-					Binders: "∀u:(num → real).", Hypotheses: []string{"u ∈ «patch image»"},
-					Conclusion: "∃d:real. " +
-						"    &0 < d ∧ (∀v:(num → real). vec⟨M.dim⟩(v) ∧ ‖v - u‖_(M.dim) < d ⇒ v ∈ «patch image»)",
+					Binders: "∀u:(num → real).", Hypotheses: []string{
+						"u ∈ «patch image»",
+					},
+					Conclusion: "∃d:real. &0 < d ∧ (∀v:vec⟨M.dim⟩(real). ‖v - u‖_(M.dim) < d ⇒ v ∈ «patch image»)",
 				},
 				By(openImage, euclidean_topology.OpenIffNorm.At(dimension, patchImage)))
 			_, chartMargin := a.ObtainAs[Real](
 				"take a positive coordinate radius contained in the patch image",
 				"∃d:real. "+
-					"    &0 < d ∧ "+
-					"    (∀v:(num → real). vec⟨M.dim⟩(v) ∧ ‖v - «center coordinate»‖_(M.dim) < d ⇒ v ∈ «patch image»)",
+					"    &0 < d ∧ (∀v:vec⟨M.dim⟩(real). ‖v - «center coordinate»‖_(M.dim) < d ⇒ v ∈ «patch image»)",
 				By(centerImage, imageNeighborhoods.At(center)))
 			fits := a.Have(
 				"read the restriction on points of the coordinate ball",
-				"∀v:(num → real). vec⟨M.dim⟩(v) ∧ ‖v - «center coordinate»‖_(M.dim) < d ⇒ v ∈ «patch image»",
+				"∀v:vec⟨M.dim⟩(real). ‖v - «center coordinate»‖_(M.dim) < d ⇒ v ∈ «patch image»",
 				By(chartMargin))
 			closedInPatch := a.Have(
 				"the closed ball of half the radius lies in the open patch image",
@@ -1044,14 +1037,11 @@ var ChordBallsConvex = chordBallsConvexThm{family.Add(registry.ProofEntry{
 		) {
 			chartNeighborhood := a.Have(
 				"the chord minimizer has a chart neighborhood at every manifold point",
-				Statement{
-					Binders: "∀u:A.", Hypotheses: []string{"u ∈ ⋃M.topology"},
-					Conclusion: "∃W:set(A). ∃e:prod(set(A), A → num → real). u ∈ W ∧ «minimizer chart»(M, ρ, c, W, e)",
-				},
+				"∀u:A. u ∈ ⋃M.topology ⇒ ∃W:set(A). ∃e:chart(A). u ∈ W ∧ «minimizer chart»(M, ρ, c, W, e)",
 				By(partition, At(ChordMinimizerMap.Inst[A](), M, ρ, c)))
 			W, e, neighborhood := a.Obtain2As[Set[A], Prod[Set[A], Fun2[A, Nat, Real]]](
 				"choose a minimizer chart around the center",
-				"∃W:set(A). ∃e:prod(set(A), A → num → real). x ∈ W ∧ «minimizer chart»(M, ρ, c, W, e)",
+				"∃W:set(A). ∃e:chart(A). x ∈ W ∧ «minimizer chart»(M, ρ, c, W, e)",
 				By(carrier, chartNeighborhood.At(x)))
 			V, descent := a.ObtainAs[Set[A]](
 				"on a smaller neighborhood the chord minimizer obeys the distance bound",
@@ -1348,11 +1338,7 @@ var ChordBallOpen = chordBallOpenThm{family.Add(registry.ProofEntry{
 	Name: "ChordBallOpen",
 	Key:  "prop_b2501b7716ca2a8b",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
-			"∀x:A. " +
-			"∀r:real.",
+		Binders:    "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀x:A. ∀r:real.",
 		Hypotheses: []string{"chart_partition(M, ρ, c)", "x ∈ ⋃M.topology"},
 		Conclusion: "chord_ball(M, ρ, c, x, r) ∈ M.topology",
 		Abbrev: Abbrev{
@@ -1434,16 +1420,13 @@ var PartitionFeatureSmooth = partitionFeatureSmoothThm{family.Add(registry.Proof
 	Name: "PartitionFeatureSmooth",
 	Key:  "prop_5632f70fdac154b3",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
-			"∀i j:num.",
+		Binders:    "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀i j:num.",
 		Hypotheses: []string{"chart_partition(M, ρ, c)"},
 		Conclusion: "smooth_manifold_function(M, «partition feature»(M.dim, ρ, c, i, j))",
 		Abbrev: Abbrev{
 			{Name: "partition feature", Text: "λn:num. " +
 				"λρ:(num → A → real). " +
-				"λc:(num → prod(set(A), A → num → real)). " +
+				"λc:(num → chart(A)). " +
 				"λi j:num. " +
 				"λx:A. " +
 				"    COND(j < n, ρ(i, x) * snd(c(i), x, j), ρ(i, x))"},
@@ -1727,10 +1710,7 @@ var ChordDistanceFeaturePrefix = chordDistanceFeaturePrefixThm{family.Add(regist
 	Name: "ChordDistanceFeaturePrefix",
 	Key:  "prop_44d5b1fe6a00e83d",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
-			"∀N:num.",
+		Binders: "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀N:num.",
 		Conclusion: "∃m:num. ∃g:(num → prod(num, num)). " +
 			"    injective_on({j:num | j < m}, g) ∧ " +
 			"    image(g, {j:num | j < m}) = «feature labels» ∧ " +
@@ -1747,7 +1727,7 @@ var ChordDistanceFeaturePrefix = chordDistanceFeaturePrefixThm{family.Add(regist
 			{Name: "feature indices", Text: "{i:num | i < «feature count»}"},
 			{Name: "partition feature", Text: "λn:num. " +
 				"λρ:(num → A → real). " +
-				"λc:(num → prod(set(A), A → num → real)). " +
+				"λc:(num → chart(A)). " +
 				"λi j:num. " +
 				"λx:A. " +
 				"    COND(j < n, ρ(i, x) * snd(c(i), x, j), ρ(i, x))"},

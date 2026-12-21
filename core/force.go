@@ -187,7 +187,8 @@ func (c *_PromiseCell) force(parent *_PromiseCell, ctx context.Context, boundary
 	// retain the assumptions of its actual dependencies.
 	if boundary != nil && c.builder != nil && boundary.trusts(_Proposition{c._Statement}) {
 		boundary.record(c._Statement)
-		c.settle(certify(*c._Statement, assumed(*c._Statement, BoundaryDoor)))
+		cert := certify(*c._Statement, assumed(*c._Statement, BoundaryDoor))
+		c.settle(record(cert, RuleBoundary, nil, nil, cert.AsProp()))
 		return c.result()
 	}
 	switch {

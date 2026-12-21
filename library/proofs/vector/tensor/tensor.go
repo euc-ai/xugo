@@ -15,6 +15,14 @@
 // the indices sent to one site into one local space.
 // - asymptotic_spectrum — Strassen's spectral points: the functions on
 // tensors that respect restriction, products and direct sums.
+// - tensor_spectrum/ — the spectrum of a tensor format, in four chapters:
+// tensor_restriction, the laws of restriction under products, direct sums
+// and powers, with the labels and words they rest on; cut_rank, the ranks
+// of a tensor across a cut of its sites and the order of the diagonals;
+// spectral_comparison, the compact normalized spectrum and Strassen's
+// comparison of large powers at its points; tensor_scalar_extension, the
+// extension of a spectral point along a field embedding and its bound
+// through the Zariski closure of the restrictions of a tensor.
 // - spectral_prices — prices of tensors placed in a metric space: one
 // spectral point on each finite set of sites, read at the scale of its
 // diversity, the wire prices being the metric.
@@ -30,12 +38,16 @@
 // - placement_convexity — the price is bounded by the mean of the endpoint
 // prices as several indices move along geodesics, independently or under
 // any joint law of the endpoints with the given marginals, and the distance
-// between geodesics is convex.
+// between geodesics is convex; moving the legs of a tensor changes its price
+// by at most their displacements weighted by the logs of their dimensions.
 // - tensor_coordinates — a tensor's coefficient array as the coordinates
 // of an element of a tensor product of free modules: cutting the sites in
 // two, the arrays on the whole are the tensor product of the arrays on the
 // parts, and a one-site map acts on the juxtaposition of two arrays
 // through the array its site belongs to.
+// - price_distance_crossing — the price distances of a spectral price
+// system obey the wire crossing law of vector/wire_geometry, through the
+// fermion channels of vector/price_crossing.
 //
 // The cards toward the Riemann hypothesis stand on the adelic comparison
 // of tensor_adelic, which samples local prices of tensor_local_price at
@@ -54,10 +66,12 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/finite_spectral_geometry"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/gauss_extension"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/marked_system"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/modular_base"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/momentum_compact"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/momentum_profile"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/power_query"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/price_average"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/price_distance_crossing"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/probe_lattice"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/probe_limit"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/scalar_comparison"
@@ -76,7 +90,10 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_rational_modular"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_read"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_reveal"
-	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum_geometry"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/cut_rank"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/spectral_comparison"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/tensor_restriction"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/tensor_scalar_extension"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_tag"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_window"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/term_circuit"
@@ -86,7 +103,6 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/window_product_formula"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/window_sensor"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/window_supply"
-	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/wire_geometry"
 
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/asymptotic_spectrum"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/index_convexity"

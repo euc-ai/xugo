@@ -9,7 +9,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/galois_window"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/ideal_norm"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_lattice"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/galois_primes"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/relative_primes"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/phase_schedule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/short_row"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/valuation_tilt"
@@ -131,9 +133,9 @@ var ShiftedMultipleNormPrimesSplit = shiftedMultipleNormPrimesSplitThm{family.Ad
 	Deps: []registry.EntryLike{
 		galois_window.GaloisSubfieldEmbeddings,
 		galois_correspondence.NormalEmbeddingsDifferByAutomorphism,
-		number_field_places.GaloisPrimeAction,
-		number_field_places.AutomorphismOfIntegers,
-		number_field_places.RationalPrimeFibre,
+		galois_primes.GaloisPrimeAction,
+		galois_primes.AutomorphismOfIntegers,
+		relative_primes.RationalPrimeFibre,
 		number_field_places.Places,
 	},
 	Build: family.Card(Statement{
@@ -201,9 +203,9 @@ var GaloisFillerPartitionSupply = galoisFillerPartitionSupplyThm{family.Add(regi
 		ShiftedMultipleNormPrimesSplit,
 		PrincipalPrimeGeneratorsProduct,
 		phase_schedule.WindowMarkLengths,
-		number_field_places.GaloisPrimeAction,
-		number_field_places.AutomorphismOfIntegers,
-		number_field_places.RelativeGaloisGroup,
+		galois_primes.GaloisPrimeAction,
+		galois_primes.AutomorphismOfIntegers,
+		galois_primes.RelativeGaloisGroup,
 		nat_prime.FactorizationExists,
 		real_exp_log.LogProduct,
 	},

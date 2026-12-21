@@ -31,7 +31,9 @@ above x at all. An arbitrary x is shifted into the nonnegative half by
 a natural and shifted back, with no case on its sign. Density then
 reads off the Archimedean property once more: a step 1/n smaller than
 y − x cannot cross from x to y without landing between them, and the
-multiple of 1/n it lands on is the integer part of x·n, plus one.
+multiple of 1/n it lands on is the integer part of x·n, plus one. The
+fractions m/(n + 1) themselves, capped at 1 and indexed by the pairs
+(m, n), make one sequence dense in [0, 1].
 
 **3. A prime has no rational square root.** The argument descends in
 ℕ, and the descent is `nat_num/nat_prime`'s: if a² = p·b² with p prime,
@@ -83,6 +85,7 @@ Density (density.go):
 | `NearestInteger` | `∃m. integer(m) ∧ \|x - m\| ≤ &1 / &2` | the integer part n of x, or n + 1 when x is more than a half above n |
 | `RationalBetween` | `x < y ⇒ ∃r. rational(r) ∧ x < r ∧ r < y` | a step 1/n shorter than y − x (Archimedean); $r = \frac{m+1}{n}$ with m the integer part of x·n |
 | `RationalApproximation` | `&0 < e ⇒ ∃r. rational(r) ∧ real_abs(r - x) < e` | a rational between x and x + e |
+| `DenseSequenceInUnitInterval` | `∃r:(num → real). (∀k. &0 ≤ r(k) ∧ r(k) ≤ &1) ∧ ∀t e. &0 ≤ t ∧ t ≤ &1 ∧ &0 < e ⇒ ∃k. real_abs(r(k) - t) < e` | the fractions m/(n + 1), capped at 1 and indexed by the pairs (m, n): for t and e take n with n·e > 1 and m the integer part of t·(n + 1) |
 
 Irrationality (irrational.go):
 

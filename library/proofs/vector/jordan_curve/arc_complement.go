@@ -61,9 +61,9 @@ var ArcComplementPathConnected = arcComplementPathConnectedThm{family.Add(regist
 					"vec⟨2⟩(z)",
 					"∀i:num. i < 2 ⇒ -R < z(i) ∧ z(i) < R",
 					"continuous_map(euclidean_topology(2), euclidean_topology(2), q)",
-					"∀u:(num → real). vec⟨2⟩(u) ∧ (∃i:num. i < 2 ∧ (u(i) ≤ -R ∨ R ≤ u(i))) ⇒ q(u) = u",
+					"∀u:vec⟨2⟩(real). (∃i:num. i < 2 ∧ (u(i) ≤ -R ∨ R ≤ u(i))) ⇒ q(u) = u",
 				},
-				Conclusion: "∃u:(num → real). vec⟨2⟩(u) ∧ q(u) = z",
+				Conclusion: "∃u:vec⟨2⟩(real). q(u) = z",
 				Abbrev: Abbrev{
 					{Name: "centered", Text: "λp:(num → real). λi:num. COND(i < 2, &2 * R * p(i) - R, &0)"},
 					{Name: "offset", Text: "λp:(num → real). λi:num. p(i) + (z(i) - q(«centered»(p))(i)) / (&2 * R)"},
@@ -550,7 +550,7 @@ var ArcComplementPathConnected = arcComplementPathConnectedThm{family.Add(regist
 				fixesOutside := a.Have(
 					"the pasted map fixes every point on or beyond the "+
 						"boundary of the square, such a point lying off U",
-					"∀u:(num → real). vec⟨2⟩(u) ∧ (∃i:num. i < 2 ∧ (u(i) ≤ -R ∨ R ≤ u(i))) ⇒ «pasted»(u) = u",
+					"∀u:vec⟨2⟩(real). (∃i:num. i < 2 ∧ (u(i) ≤ -R ∨ R ≤ u(i))) ⇒ «pasted»(u) = u",
 					Derive(func(b *Argument) {
 						u := b.FixAs[point]("u")
 						beyond := b.Assume()
@@ -604,7 +604,7 @@ var ArcComplementPathConnected = arcComplementPathConnectedThm{family.Add(regist
 					}))
 				x, hits := a.ObtainAs[point](
 					"yet the pasted map hits z, a point strictly inside the square",
-					"∃x:(num → real). vec⟨2⟩(x) ∧ «pasted»(x) = z",
+					"∃x:vec⟨2⟩(real). «pasted»(x) = z",
 					By(
 						positive,
 						zVector,

@@ -5,19 +5,20 @@ import (
 	"go/parser"
 	"go/token"
 	"io/fs"
+	"iter"
 	"os"
 	"path/filepath"
 	"slices"
+	"sort"
 	"strings"
 	"sync"
 	"testing"
+
+	"github.com/euc-ai/xugo/library/registry"
 )
 
-// The chapters' proof files are walked, read and parsed once for the
-// test binary, and every lint reads that one copy: chapterProofFiles
-// lists them, chapterSource is a file's bytes, and chapterAST its syntax
-// tree in chapterFileSet. A lint reads all three and writes none of
-// them, so the copy one lint walks is the copy the next one does.
+// Only the paths survive the walk. A source pass owns one package's
+// source, syntax trees and derived collections at a time.
 
 // chapterWalk is the list chapterProofFiles returns, and the error of
 // the walk that made it.
@@ -59,127 +60,92 @@ func chapterProofFiles(t *testing.T) []string {
 	return slices.Clone(files)
 }
 
-// chapterRead is one proof file as read: its bytes, or the error of
-// reading it.
-type chapterRead struct {
-	src []byte
-	err error
-}
-
-// chapterReads is every file of chapterWalk as read, by path.
-var chapterReads = sync.OnceValue(func() map[string]chapterRead {
-	files, _ := chapterWalk()
-	reads := fanOut(files, func(f string) chapterRead {
-		src, err := os.ReadFile(f)
-		return chapterRead{src, err}
-	})
-	byPath := make(map[string]chapterRead, len(files))
-	for i, f := range files {
-		byPath[f] = reads[i]
-	}
-	return byPath
-})
-
-// chapterSource is the bytes of f, a file of chapterProofFiles. They are
-// shared by every lint: a caller reads them and does not write them.
-func chapterSource(t *testing.T, f string) []byte {
+func readChapterSource(t *testing.T, f string) []byte {
 	t.Helper()
-	if _, err := chapterWalk(); err != nil {
-		t.Fatalf("walk: %v", err)
+	src, err := os.ReadFile(f)
+	if err != nil {
+		t.Fatal(err)
 	}
-	read, listed := chapterReads()[f]
-	if !listed {
-		t.Fatalf("%s is not a file of chapterProofFiles", f)
-	}
-	if read.err != nil {
-		t.Fatalf("read %s: %v", f, read.err)
-	}
-	return read.src
+	return src
 }
 
-// chapterParse is the proof files parsed into one file set, in the
-// walk's order: a file's tree, or the error of parsing it. The trees
-// carry no comments and no resolved objects (an identifier's Obj is
-// nil).
-type chapterParse struct {
-	fset *token.FileSet
-	asts map[string]*ast.File
-	errs map[string]error
+// A package includes sibling files where a proof reads a string
+// constant, declares a vocabulary name or calls a shared helper.
+type chapterPackage struct {
+	dir     string
+	files   []string
+	fset    *token.FileSet
+	src     map[string][]byte
+	asts    map[string]*ast.File
+	parsed  []*ast.File
+	family  *registry.Family
+	consts  map[string]string
+	spans   map[*ast.File][]abbreviationSpan
+	scopes  *claimScopeCache
+	claims  *claimCollection
+	env     *envCollection
+	entries *entryCollection
 }
 
-var chapterParses = sync.OnceValue(func() *chapterParse {
-	files, _ := chapterWalk()
-	reads := chapterReads()
-	p := &chapterParse{
-		fset: token.NewFileSet(),
-		asts: make(map[string]*ast.File, len(files)),
-		errs: map[string]error{},
+func chapterGroups(files []string) [][]string {
+	byDir := map[string][]string{}
+	var dirs []string
+	for _, f := range files {
+		dir := filepath.Dir(f)
+		if byDir[dir] == nil {
+			dirs = append(dirs, dir)
+		}
+		byDir[dir] = append(byDir[dir], f)
+	}
+	sort.Strings(dirs)
+	groups := make([][]string, 0, len(dirs))
+	for _, dir := range dirs {
+		groups = append(groups, byDir[dir])
+	}
+	return groups
+}
+
+func readChapterPackage(t *testing.T, files []string, families map[string]*registry.Family) *chapterPackage {
+	t.Helper()
+	dir := filepath.ToSlash(filepath.Dir(files[0]))
+	p := &chapterPackage{
+		dir: dir, files: files, family: families[dir], fset: token.NewFileSet(),
+		src: map[string][]byte{}, asts: map[string]*ast.File{}, consts: map[string]string{},
 	}
 	for _, f := range files {
-		read := reads[f]
-		if read.err != nil {
-			p.errs[f] = read.err
-			continue
-		}
-		af, err := parser.ParseFile(p.fset, f, read.src, parser.SkipObjectResolution)
+		src := readChapterSource(t, f)
+		af, err := parser.ParseFile(p.fset, f, src, parser.SkipObjectResolution)
 		if err != nil {
-			p.errs[f] = err
-			continue
+			t.Fatalf("parse %s: %v", f, err)
 		}
-		p.asts[f] = af
+		p.src[f], p.asts[f] = src, af
+		p.parsed = append(p.parsed, af)
 	}
+	collectStringConsts(p.parsed, p.consts)
 	return p
-})
-
-// chapterFileSet is the file set the trees of chapterAST are positioned
-// in.
-func chapterFileSet(t *testing.T) *token.FileSet {
-	t.Helper()
-	if _, err := chapterWalk(); err != nil {
-		t.Fatalf("walk: %v", err)
-	}
-	return chapterParses().fset
 }
 
-// chapterAST is the syntax tree of f, a file of chapterProofFiles, parsed
-// without comments or resolved objects and positioned in
-// chapterFileSet. It is shared by every lint: a caller walks it and does
-// not write it.
-func chapterAST(t *testing.T, f string) *ast.File {
-	t.Helper()
-	if _, err := chapterWalk(); err != nil {
-		t.Fatalf("walk: %v", err)
+func (p *chapterPackage) abbreviations() map[*ast.File][]abbreviationSpan {
+	if p.spans == nil {
+		p.spans = packageAbbreviationSpans(p.parsed, p.consts, p.family.Abbrev())
 	}
-	p := chapterParses()
-	if err, failed := p.errs[f]; failed {
-		t.Fatalf("parse %s: %v", f, err)
-	}
-	af, listed := p.asts[f]
-	if !listed {
-		t.Fatalf("%s is not a file of chapterProofFiles", f)
-	}
-	return af
+	return p.spans
 }
 
-// parseChapterFile is f's file set and tree; the caller walks the tree.
-func parseChapterFile(t *testing.T, f string) (*token.FileSet, *ast.File) {
-	t.Helper()
-	return chapterFileSet(t), chapterAST(t, f)
+func chapterPackages(t *testing.T) iter.Seq[*chapterPackage] {
+	return func(yield func(*chapterPackage) bool) {
+		families := claimFamilyByDir()
+		for _, files := range chapterGroups(chapterProofFiles(t)) {
+			if !yield(readChapterPackage(t, files, families)) {
+				return
+			}
+		}
+	}
 }
 
-// contextPackages is chapterContextPackage's answers, by directory.
-var contextPackages = map[string][]*ast.File{}
-
-// chapterContextPackage is the trees of the proof files of the chapter
-// package at dir, for a lint that reads the package as the context of a
-// file it judges — the entries a cite names — and judges nothing in
-// it: a package a scope leaves out of chapterProofFiles is parsed here,
-// once. A package chapterProofFiles lists is read through chapterAST.
+// chapterContextPackage reads an imported package outside the selected families.
 func chapterContextPackage(t *testing.T, dir string) []*ast.File {
 	t.Helper()
-	if files, done := contextPackages[dir]; done {
-		return files
-	}
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		t.Fatalf("read %s: %v", dir, err)
@@ -196,6 +162,5 @@ func chapterContextPackage(t *testing.T, dir string) []*ast.File {
 		}
 		files = append(files, af)
 	}
-	contextPackages[dir] = files
 	return files
 }

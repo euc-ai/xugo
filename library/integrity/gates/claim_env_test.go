@@ -98,10 +98,8 @@ import (
 	"go/types"
 	"path"
 	"path/filepath"
-	"sort"
 	"strconv"
 	"strings"
-	"sync"
 	"testing"
 	"unicode"
 	"unicode/utf8"
@@ -283,7 +281,6 @@ type envCollection struct {
 	// known to claims, types not static). Per-dir because vocab helpers
 	// (`ops(ctx)`, `registerSlopeVocab(ctx)`) declare in sibling files.
 	scriptVars map[string]map[string]bool
-	famByDir   map[string]*registry.Family
 }
 
 // envSectionInfo describes one section-constructor call found in a file.
@@ -301,7 +298,6 @@ type envSectionInfo struct {
 // envFileWalk is the per-file walking state.
 type envFileWalk struct {
 	col      *envCollection
-	t        *testing.T
 	scopes   *claimScopeCache
 	file     string
 	dir      string
@@ -315,81 +311,38 @@ type envFileWalk struct {
 	spans    []abbreviationSpan
 }
 
-var (
-	envSitesOnce sync.Once
-	envSitesVal  *envCollection
-)
-
-// collectEnvSites is the walk of every family proof file that
-// reconstructs the environment of every claim literal, over
-// claimScopes: made for the first lint that asks and read by every lint
-// after it; a lint reads the collection and does not write it.
-func collectEnvSites(t *testing.T) *envCollection {
-	t.Helper()
-	envSitesOnce.Do(func() { envSitesVal = walkEnvSites(t, claimScopes()) })
-	if envSitesVal == nil {
-		t.Fatalf("the walk of the claim environments failed in the test that made it")
+func (p *chapterPackage) envSites(scopes *claimScopeCache) *envCollection {
+	if p.env != nil {
+		return p.env
 	}
-	return envSitesVal
-}
-
-func walkEnvSites(t *testing.T, scopes *claimScopeCache) *envCollection {
-	t.Helper()
-	col := &envCollection{
-		fset:       chapterFileSet(t),
-		skips:      map[string]int{},
-		scriptVars: map[string]map[string]bool{},
-		famByDir:   claimFamilyByDir(),
+	col := &envCollection{fset: p.fset, skips: map[string]int{}, scriptVars: map[string]map[string]bool{}}
+	p.env = col
+	if p.family == nil {
+		col.skips["file outside a registered family dir"] = len(p.files)
+		return col
 	}
-	byDir := map[string][]string{}
-	for _, f := range chapterProofFiles(t) {
-		dir := path.Dir(filepath.ToSlash(f))
-		byDir[dir] = append(byDir[dir], f)
-	}
-	dirs := make([]string, 0, len(byDir))
-	for dir := range byDir {
-		dirs = append(dirs, dir)
-	}
-	sort.Strings(dirs)
 	bodySeq := 0
-	for _, dir := range dirs {
-		files := byDir[dir]
-		fam := col.famByDir[dir]
-		if fam == nil {
-			col.skips["file outside a registered family dir"] += len(files)
-			continue
+	files, dir, fam, asts, consts := p.files, p.dir, p.family, p.asts, p.consts
+	spans := p.abbreviations()
+	walks := make([]*envFileWalk, 0, len(files))
+	for _, f := range files {
+		w := &envFileWalk{
+			col: col, scopes: scopes,
+			file: f, dir: dir, fam: fam, af: asts[f],
+			consts:   consts,
+			sections: map[*ast.CallExpr]*envSectionInfo{},
+			handled:  map[*ast.CallExpr]bool{},
+			visited:  map[*ast.CallExpr]bool{},
+			bodySeq:  &bodySeq,
+			spans:    spans[asts[f]],
 		}
-		sort.Strings(files)
-		consts := map[string]string{}
-		asts := map[string]*ast.File{}
-		parsed := make([]*ast.File, 0, len(files))
-		for _, f := range files {
-			af := chapterAST(t, f)
-			asts[f] = af
-			parsed = append(parsed, af)
-		}
-		collectStringConsts(parsed, consts)
-		spans := familyAbbreviationSpans(dir, parsed, consts, fam.Abbrev())
-		walks := make([]*envFileWalk, 0, len(files))
-		for _, f := range files {
-			w := &envFileWalk{
-				col: col, t: t, scopes: scopes,
-				file: f, dir: dir, fam: fam, af: asts[f],
-				consts:   consts,
-				sections: map[*ast.CallExpr]*envSectionInfo{},
-				handled:  map[*ast.CallExpr]bool{},
-				visited:  map[*ast.CallExpr]bool{},
-				bodySeq:  &bodySeq,
-				spans:    spans[asts[f]],
-			}
-			walks = append(walks, w)
-			// The whole dir's `.Var` names must be known before any file
-			// walks — a vocab helper in a sibling file serves them all.
-			w.collectScriptVars()
-		}
-		for _, w := range walks {
-			w.run()
-		}
+		walks = append(walks, w)
+		// The whole dir's `.Var` names must be known before any file
+		// walks — a vocab helper in a sibling file serves them all.
+		w.collectScriptVars()
+	}
+	for _, w := range walks {
+		w.run()
 	}
 	return col
 }
@@ -403,10 +356,9 @@ func envWalkSource(t *testing.T, scopes *claimScopeCache, famRel, src string) *e
 		fset:       token.NewFileSet(),
 		skips:      map[string]int{},
 		scriptVars: map[string]map[string]bool{},
-		famByDir:   claimFamilyByDir(),
 	}
 	dir := filepath.ToSlash(filepath.Join(corpusRoot, filepath.FromSlash(famRel)))
-	fam := col.famByDir[dir]
+	fam := claimFamilyByDir()[dir]
 	if fam == nil {
 		t.Fatalf("instrument guard: no registered family at %s", famRel)
 	}
@@ -416,7 +368,7 @@ func envWalkSource(t *testing.T, scopes *claimScopeCache, famRel, src string) *e
 	}
 	bodySeq := 0
 	w := &envFileWalk{
-		col: col, t: t, scopes: scopes,
+		col: col, scopes: scopes,
 		file: path.Join(dir, "guard.go"), dir: dir, fam: fam, af: af,
 		consts:   map[string]string{},
 		sections: map[*ast.CallExpr]*envSectionInfo{},

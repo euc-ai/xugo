@@ -167,6 +167,37 @@ func (th completelyRegularSubtopologyReading) At[Type0 TypePhantom](s ext.Typed[
 	return th.fact.At(s)
 }
 
+type constrainedMaximumThm struct{ entry *registry.ProofEntry }
+
+func (th constrainedMaximumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th constrainedMaximumThm) DepName() string { return th.entry.Name }
+
+func (th constrainedMaximumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th constrainedMaximumThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th constrainedMaximumThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], J ext.Typed[ext.Set[Type1]], F ext.Typed[ext.Fun2[Type1, Type0, Real]], f ext.Typed[ext.Fun[Type0, Real]], K ext.Typed[ext.Set[Type0]], p ext.Typed[Type0]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, J, F, f, K, p)
+}
+
+type constrainedMaximumReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th constrainedMaximumReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th constrainedMaximumThm) Read[S interface {
+	proof.StructurePhantom
+	topological_space.IsTopologyStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) constrainedMaximumReading[Car0] {
+	return constrainedMaximumReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th constrainedMaximumReading[Car0]) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], F ext.Typed[ext.Fun2[Type1, Type0, Real]], f ext.Typed[ext.Fun[Type0, Real]], K ext.Typed[ext.Set[Type0]], p ext.Typed[Type0]) Fact {
+	return th.fact.At(J, F, f, K, p)
+}
+
 type continuousAffineCoordinateThm struct{ entry *registry.ProofEntry }
 
 func (th continuousAffineCoordinateThm) Entry() *registry.ProofEntry { return th.entry }

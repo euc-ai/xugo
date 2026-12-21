@@ -163,7 +163,8 @@ func (c ConstTermMeta) TypeDefExpand(p Prop) (Prop, Prop) {
 	// old explicit if/else for the first and last cases; the middle case is
 	// what lets a promise-backed TypeDefExpand source thread on the
 	// define-then-run path.
-	return deriveProp(makeStatement(concl1, nil), p), deriveProp(makeStatement(concl2, nil), p)
+	return record(deriveProp(makeStatement(concl1, nil), p), RuleTypeAbs, p, nil, c),
+		record(deriveProp(makeStatement(concl2, nil), p), RuleTypeRep, p, nil, c)
 }
 
 // ConstTerm is a constant at one of its types. It is a handle over a

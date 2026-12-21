@@ -37,11 +37,7 @@ var DiagonalFormExists = diagonalFormExistsThm{family.Add(registry.ProofEntry{
 		Statement{
 			Binders:    "∀M:oriented_manifold_on(A).",
 			Hypotheses: []string{"compact_in(M.topology, ⋃M.topology)"},
-			Conclusion: "∃η:(prod(set(prod(A, A)), prod(A, A) → num → real) → " +
-				"        (num → real) → " +
-				"        (num → num → real) → " +
-				"        real). " +
-				"    manifold_diagonal_form(M, η)",
+			Conclusion: "∃η:form(prod(A, A)). manifold_diagonal_form(M, η)",
 		},
 		"Transport a compact vertical Thom form through a tangent-disk diagonal chart and extend "+
 			"by zero. Even positive rank uses angular transgression; odd rank is obtained by applying "+
@@ -70,18 +66,13 @@ var DiagonalEulerForm = diagonalEulerFormThm{family.Add(registry.ProofEntry{
 	},
 	Build: family.Card(
 		Statement{
-			Binders: "∀M:oriented_manifold_on(A). " +
-				"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
-				"∀m:num.",
+			Binders: "∀M:oriented_manifold_on(A). ∀g:(chart(A) → (num → real) → num → num → real). ∀m:num.",
 			Hypotheses: []string{
 				"riemannian_metric_on(M, g)",
 				"M.dim = 2 * m + 2",
 				"compact_in(M.topology, ⋃M.topology)",
 			},
-			Conclusion: "∃η:(prod(set(prod(A, A)), prod(A, A) → num → real) → " +
-				"        (num → real) → " +
-				"        (num → num → real) → " +
-				"        real). " +
+			Conclusion: "∃η:form(prod(A, A)). " +
 				"    manifold_diagonal_form(M, η) ∧ " +
 				"    manifold_form_pullback(M, product_manifold(M, M), M.dim, (λx:A. (x, x)), η) = " +
 				"    riemannian_euler_form(M, g)",
@@ -109,10 +100,7 @@ var DiagonalReproducing = diagonalReproducingThm{family.Add(registry.ProofEntry{
 	Key:  "prop_5156642158ad5b31",
 	Build: family.Sections(
 		Statement{
-			Binders: "∀M:manifold_ops(A). " +
-				"∀η:(prod(set(prod(A, A)), prod(A, A) → num → real) → (num → real) → (num → num → real) → real). " +
-				"∀p:num. " +
-				"∀α:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+			Binders: "∀M:manifold_ops(A). ∀η:form(prod(A, A)). ∀p:num. ∀α:form(A).",
 			Hypotheses: []string{
 				"manifold_diagonal_form(M, η)",
 				"α ∈ cocycles(de_rham_complex(M), p)",
@@ -129,31 +117,25 @@ var DiagonalReproducing = diagonalReproducingThm{family.Add(registry.ProofEntry{
 				{Name: "π₂*α ∧ η", Text: "λk:num. " +
 					"    manifold_form_wedge(product_manifold(M, M), k, M.dim, «π₂*α»(k), η)"},
 				{Name: "η on W", Text: "manifold_form_restrict(product_manifold(M, M), W, η)"},
-				{Name: "π₊", Text: "λk:num. " +
-					"λω:(prod(set(prod(A, A)), prod(A, A) → num → real) → (num → real) → (num → num → real) → real). " +
-					"    manifold_fiber_integral(M, M, k, ω)"},
-				{Name: "d on W", Text: "λk:num. " +
-					"λω:(prod(set(prod(A, A)), prod(A, A) → num → real) → (num → real) → (num → num → real) → real). " +
+				{Name: "π₊", Text: "λk:num. λω:form(prod(A, A)). manifold_fiber_integral(M, M, k, ω)"},
+				{Name: "d on W", Text: "λk:num. λω:form(prod(A, A)). " +
 					"    manifold_exterior_derivative(«W manifold», k, ω)"},
-				{Name: "d on M × M", Text: "λk:num. " +
-					"λω:(prod(set(prod(A, A)), prod(A, A) → num → real) → (num → real) → (num → num → real) → real). " +
+				{Name: "d on M × M", Text: "λk:num. λω:form(prod(A, A)). " +
 					"    manifold_exterior_derivative(product_manifold(M, M), k, ω)"},
-				{Name: "· ∧ η on W", Text: "λk:num. " +
-					"λω:(prod(set(prod(A, A)), prod(A, A) → num → real) → (num → real) → (num → num → real) → real). " +
+				{Name: "· ∧ η on W", Text: "λk:num. λω:form(prod(A, A)). " +
 					"    manifold_form_wedge(«W manifold», k, M.dim, ω, «η on W»)"},
-				{Name: "· ∧ η extended", Text: "λk:num. " +
-					"λω:(prod(set(prod(A, A)), prod(A, A) → num → real) → (num → real) → (num → num → real) → real). " +
+				{Name: "· ∧ η extended", Text: "λk:num. λω:form(prod(A, A)). " +
 					"    manifold_form_extend_zero(product_manifold(M, M), W, «· ∧ η on W»(k, ω))"},
 			},
 		},
 		func(ctx *Script, headline string) *GoalStackNode {
 			pullbackOnW := ctx.Lemma(Statement{
 				Binders: "∀M:manifold_ops(A). " +
-					"∀η:(prod(set(prod(A, A)), prod(A, A) → num → real) → (num → real) → (num → num → real) → real). " +
+					"∀η:form(prod(A, A)). " +
 					"∀W:set(prod(A, A)). " +
 					"∀f:(prod(A, A) → A). " +
 					"∀p:num. " +
-					"∀α:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+					"∀α:form(A).",
 				Hypotheses: []string{
 					"W ∈ product_manifold(M, M).topology",
 					"manifold_form_support(product_manifold(M, M), η) ⊆ W",
@@ -271,8 +253,7 @@ var DiagonalReproducing = diagonalReproducingThm{family.Add(registry.ProofEntry{
 					a.Have(
 						"α is a closed p-form",
 						"manifold_form_on(M, p, α) ∧ "+
-							"manifold_exterior_derivative(M, p, α) = "+
-							"(λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). &0)",
+							"manifold_exterior_derivative(M, p, α) = (λc:chart(A). λy:(num → real). λP:(num → num → real). &0)",
 						By(cocycle, de_rham.CocycleClosedForm)),
 					"α is a p-form",
 					"α is closed")
@@ -281,8 +262,7 @@ var DiagonalReproducing = diagonalReproducingThm{family.Add(registry.ProofEntry{
 					a.Have(
 						"η is a closed M.dim-form on M × M",
 						"manifold_form_on(product_manifold(M, M), M.dim, η) ∧ "+
-							"«d on M × M»(M.dim, η) = "+
-							"(λc:prod(set(prod(A, A)), prod(A, A) → num → real). λy:(num → real). λP:(num → num → real). &0)",
+							"«d on M × M»(M.dim, η) = (λc:chart(prod(A, A)). λy:(num → real). λP:(num → num → real). &0)",
 						By(ηCocycle, de_rham.CocycleClosedForm)),
 					"η is an M.dim-form",
 					"η is closed")
@@ -443,10 +423,10 @@ var DiagonalReproducing = diagonalReproducingThm{family.Add(registry.ProofEntry{
 									b.TermAs[Nat]("k + 1"), secondK, firstK)))
 						β, primitive := b.ObtainAs[formOn[Prod[A, A]]](
 							"so it is dβ for some k-form β on W",
-							"∃β:(prod(set(prod(A, A)), prod(A, A) → num → real) → (num → real) → (num → num → real) → real). "+
+							"∃β:form(prod(A, A)). "+
 								"    manifold_form_on(«W manifold», k, β) ∧ "+
 								"    «d on W»(k, β) = "+
-								"    (λc:prod(set(prod(A, A)), prod(A, A) → num → real). λy:(num → real). λP:(num → num → real). "+
+								"    (λc:chart(prod(A, A)). λy:(num → real). λP:(num → num → real). "+
 								"        «π₂*α on W»(k + 1, c, y, P) + -«π₁*α on W»(k + 1, c, y, P))",
 							BySets(
 								b.Simplified(
@@ -463,7 +443,7 @@ var DiagonalReproducing = diagonalReproducingThm{family.Add(registry.ProofEntry{
 						sumOnW := b.Have(
 							"so π₂*α = π₁*α + dβ on W",
 							"«π₂*α on W»(k + 1) = "+
-								"(λc:prod(set(prod(A, A)), prod(A, A) → num → real). λy:(num → real). λP:(num → num → real). "+
+								"(λc:chart(prod(A, A)). λy:(num → real). λP:(num → num → real). "+
 								"    «π₁*α on W»(k + 1, c, y, P) + «d on W»(k, β, c, y, P))",
 							βDerivative.Rw(),
 							Funext(),
@@ -471,9 +451,9 @@ var DiagonalReproducing = diagonalReproducingThm{family.Add(registry.ProofEntry{
 						split := b.Have(
 							"on W, (π₁*α + dβ) ∧ η = π₁*α ∧ η + dβ ∧ η",
 							"«· ∧ η on W»(k + 1, "+
-								"    λc:prod(set(prod(A, A)), prod(A, A) → num → real). λy:(num → real). λP:(num → num → real). "+
+								"    λc:chart(prod(A, A)). λy:(num → real). λP:(num → num → real). "+
 								"        «π₁*α on W»(k + 1, c, y, P) + «d on W»(k, β, c, y, P)) = "+
-								"(λc:prod(set(prod(A, A)), prod(A, A) → num → real). λy:(num → real). λP:(num → num → real). "+
+								"(λc:chart(prod(A, A)). λy:(num → real). λP:(num → num → real). "+
 								"    «· ∧ η on W»(k + 1, «π₁*α on W»(k + 1), c, y, P) + "+
 								"    «· ∧ η on W»(k + 1, «d on W»(k, β), c, y, P))",
 							By(
@@ -499,7 +479,7 @@ var DiagonalReproducing = diagonalReproducingThm{family.Add(registry.ProofEntry{
 						exact := b.Have(
 							"on M × M, π₂*α ∧ η = π₁*α ∧ η + dγ",
 							"«π₂*α ∧ η»(k + 1) = "+
-								"(λc:prod(set(prod(A, A)), prod(A, A) → num → real). λy:(num → real). λP:(num → num → real). "+
+								"(λc:chart(prod(A, A)). λy:(num → real). λP:(num → num → real). "+
 								"    «π₁*α ∧ η»(k + 1, c, y, P) + «d on M × M»(k + M.dim, «· ∧ η extended»(k, β), c, y, P))",
 							CalcEq(
 								Leg(
@@ -508,28 +488,28 @@ var DiagonalReproducing = diagonalReproducingThm{family.Add(registry.ProofEntry{
 									By(secondExtended)),
 								Leg(
 									b.Term("«· ∧ η extended»(k + 1, "+
-										"    λc:prod(set(prod(A, A)), prod(A, A) → num → real). λy:(num → real). λP:(num → num → real). "+
+										"    λc:chart(prod(A, A)). λy:(num → real). λP:(num → num → real). "+
 										"        «π₁*α on W»(k + 1, c, y, P) + «d on W»(k, β, c, y, P))"),
 									"on W, π₂*α = π₁*α + dβ",
 									sumOnW.Rw()),
 								Leg(
 									b.Term("manifold_form_extend_zero(product_manifold(M, M), "+
 										"    W, "+
-										"    λc:prod(set(prod(A, A)), prod(A, A) → num → real). λy:(num → real). λP:(num → num → real). "+
+										"    λc:chart(prod(A, A)). λy:(num → real). λP:(num → num → real). "+
 										"        «· ∧ η on W»(k + 1, «π₁*α on W»(k + 1), c, y, P) + "+
 										"        «· ∧ η on W»(k + 1, «d on W»(k, β), c, y, P))"),
 									"the wedge with η on W is additive in its first factor",
 									split.Rw()),
 								Leg(
 									b.Term(
-										"λc:prod(set(prod(A, A)), prod(A, A) → num → real). λy:(num → real). λP:(num → num → real). "+
+										"λc:chart(prod(A, A)). λy:(num → real). λP:(num → num → real). "+
 											"    «· ∧ η extended»(k + 1, «π₁*α on W»(k + 1), c, y, P) + "+
 											"    «· ∧ η extended»(k + 1, «d on W»(k, β), c, y, P)"),
 									"extension by zero is additive",
 									Simp(Fwd(differential_form.ExtendZeroAdd))),
 								Leg(
 									b.Term(
-										"λc:prod(set(prod(A, A)), prod(A, A) → num → real). λy:(num → real). λP:(num → num → real). "+
+										"λc:chart(prod(A, A)). λy:(num → real). λP:(num → num → real). "+
 											"    «π₁*α ∧ η»(k + 1, c, y, P) + «· ∧ η extended»(k + 1, «d on W»(k, β), c, y, P)"),
 									"the first summand is π₁*α ∧ η, the extension by zero of its part on W",
 									firstExtended.RwRev()),
@@ -559,7 +539,7 @@ var DiagonalReproducing = diagonalReproducingThm{family.Add(registry.ProofEntry{
 						integrated := b.Have(
 							"π₊(π₂*α ∧ η) = π₊(π₁*α ∧ η) + π₊(dγ), fiber integration being additive",
 							"«π₊»(k + 1, «π₂*α ∧ η»(k + 1)) = "+
-								"(λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). "+
+								"(λc:chart(A). λy:(num → real). λP:(num → num → real). "+
 								"    «π₊»(k + 1, «π₁*α ∧ η»(k + 1), c, y, P) + "+
 								"    «π₊»(k + 1, «d on M × M»(k + M.dim, «· ∧ η extended»(k, β)), c, y, P))",
 							exact.Rw(),
@@ -601,9 +581,7 @@ var IntegralPairingRepresentatives = integralPairingRepresentativesThm{family.Ad
 	Deps: []registry.EntryLike{pairingDef, form_integral.ManifoldStokes},
 	Build: family.Card(
 		Statement{
-			Binders: "∀M:oriented_manifold_on(A). " +
-				"∀p q:num. " +
-				"∀α β:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+			Binders: "∀M:oriented_manifold_on(A). ∀p q:num. ∀α β:form(A).",
 			Hypotheses: []string{
 				"compact_in(M.topology, ⋃M.topology)",
 				"p + q = M.dim",
@@ -628,14 +606,12 @@ var DiagonalPairingNondegenerate = diagonalPairingNondegenerateThm{family.Add(re
 	},
 	Build: family.Card(
 		Statement{
-			Binders: "∀M:oriented_manifold_on(A). " +
-				"∀p q:num. " +
-				"∀s:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+			Binders: "∀M:oriented_manifold_on(A). ∀p q:num. ∀s:set(form(A)).",
 			Hypotheses: []string{
 				"compact_in(M.topology, ⋃M.topology)",
 				"p + q = M.dim",
 				"s ∈ de_rham_cohomology_module(M, p).carrier",
-				"∀t:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+				"∀t:set(form(A)). " +
 					"    t ∈ de_rham_cohomology_module(M, q).carrier ⇒ de_rham_integral_pairing(M, p, q, s, t) = &0",
 			},
 			Conclusion: "s = de_rham_cohomology_module(M, p).zero",
@@ -656,8 +632,7 @@ var DiagonalTrace = diagonalTraceThm{family.Add(registry.ProofEntry{
 		"past a degree-p first-factor form: (−1)^(p²)=(−1)^p, in every dimension.",
 	Build: family.Card(
 		Statement{
-			Binders: "∀M:manifold_ops(A). " +
-				"∀η:(prod(set(prod(A, A)), prod(A, A) → num → real) → (num → real) → (num → num → real) → real).",
+			Binders:    "∀M:manifold_ops(A). ∀η:form(prod(A, A)).",
 			Hypotheses: []string{"manifold_diagonal_form(M, η)"},
 			Conclusion: "manifold_form_integral(M, " +
 				"    manifold_form_pullback(M, product_manifold(M, M), M.dim, (λx:A. (x, x)), η)) = " +

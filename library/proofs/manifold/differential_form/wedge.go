@@ -29,9 +29,7 @@ var WedgeForm = wedgeFormThm{family.Add(registry.ProofEntry{
 	Name: "WedgeForm",
 	Key:  "prop_5b1a762340cf201f",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀p q:num. " +
-			"∀α β:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders:    "∀M:manifold_ops(A). ∀p q:num. ∀α β:form(A).",
 		Hypotheses: []string{"manifold_form_on(M, p, α)", "manifold_form_on(M, q, β)"},
 		Conclusion: "manifold_form_on(M, p + q, manifold_form_wedge(M, p, q, α, β))",
 	},
@@ -179,9 +177,7 @@ var WedgeAddLeft = wedgeAddLeftThm{family.Add(registry.ProofEntry{
 	Name: "WedgeAddLeft",
 	Key:  "prop_38594a91ad0e682f",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀p q:num. " +
-			"∀φ ψ ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀p q:num. ∀φ ψ ω:form(A).",
 		Hypotheses: []string{
 			"manifold_form_on(M, p, φ)",
 			"manifold_form_on(M, p, ψ)",
@@ -190,10 +186,9 @@ var WedgeAddLeft = wedgeAddLeftThm{family.Add(registry.ProofEntry{
 		Conclusion: "manifold_form_wedge(M, " +
 			"    p, " +
 			"    q, " +
-			"    λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
-			"        φ(c, y, P) + ψ(c, y, P), " +
+			"    λc:chart(A). λy:(num → real). λP:(num → num → real). φ(c, y, P) + ψ(c, y, P), " +
 			"    ω) = " +
-			"(λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
+			"(λc:chart(A). λy:(num → real). λP:(num → num → real). " +
 			"    manifold_form_wedge(M, p, q, φ, ω, c, y, P) + manifold_form_wedge(M, p, q, ψ, ω, c, y, P))",
 	},
 		func(
@@ -216,8 +211,7 @@ var WedgeAddLeft = wedgeAddLeftThm{family.Add(registry.ProofEntry{
 				"module_homomorphism(real_ring, "+
 					"    manifold_form_module(M, p), "+
 					"    manifold_form_module(M, p + q), "+
-					"    λu:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). "+
-					"        manifold_form_wedge(M, p, q, u, ω))",
+					"    λu:form(A). manifold_form_wedge(M, p, q, u, ω))",
 				By(bilinear, ωForm, FormModulePointwise, module_homomorphism.BilinearMapDef))
 			additive := a.Have(
 				"so it is additive",
@@ -239,9 +233,7 @@ var WedgeZeroRight = wedgeZeroRightThm{family.Add(registry.ProofEntry{
 	Name: "WedgeZeroRight",
 	Key:  "prop_2a8b198a456851ba",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀p q:num. " +
-			"∀α:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀p q:num. ∀α:form(A).",
 		Hypotheses: []string{
 			"manifold_form_on(M, p, α)",
 		},
@@ -280,9 +272,7 @@ var WedgeAssociative = wedgeAssociativeThm{family.Add(registry.ProofEntry{
 	Key:  "prop_e44677a53db9c58d",
 	Deps: []registry.EntryLike{WedgeForm, WedgeDef, vec_form.WedgeAssociative},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀p q r:num. " +
-			"∀α β γ:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀p q r:num. ∀α β γ:form(A).",
 		Hypotheses: []string{
 			"manifold_form_on(M, p, α)",
 			"manifold_form_on(M, q, β)",
@@ -301,12 +291,10 @@ var WedgeGradedCommutative = wedgeGradedCommutativeThm{family.Add(registry.Proof
 	Key:  "prop_2e7435fb3ce81400",
 	Deps: []registry.EntryLike{WedgeDef, vec_form.WedgeGradedCommutative},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀p q:num. " +
-			"∀α β:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders:    "∀M:manifold_ops(A). ∀p q:num. ∀α β:form(A).",
 		Hypotheses: []string{"manifold_form_on(M, p, α)", "manifold_form_on(M, q, β)"},
 		Conclusion: "manifold_form_wedge(M, p, q, α, β) = " +
-			"(λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
+			"(λc:chart(A). λy:(num → real). λP:(num → num → real). " +
 			"    (-&1)^(p * q) * manifold_form_wedge(M, q, p, β, α, c, y, P))",
 	},
 		"On compatible charts use the Euclidean sign (-1)^(pq), coming from interchanging the "+
@@ -325,9 +313,7 @@ var WedgeUnit = wedgeUnitThm{family.Add(registry.ProofEntry{
 		vec_form.PullbackDef,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders:    "∀M:manifold_ops(A). ∀k:num. ∀ω:form(A).",
 		Hypotheses: []string{"manifold_form_on(M, k, ω)"},
 		Conclusion: "manifold_form_on(M, 0, manifold_form_unit(M)) ∧ " +
 			"manifold_form_wedge(M, 0, k, manifold_form_unit(M), ω) = ω ∧ " +

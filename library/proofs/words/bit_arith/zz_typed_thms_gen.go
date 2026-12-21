@@ -121,6 +121,54 @@ func (th andLessEqMinThm) At(x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y)
 }
 
+type bitComparatorThm struct{ entry *registry.ProofEntry }
+
+func (th bitComparatorThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th bitComparatorThm) DepName() string { return th.entry.Name }
+
+func (th bitComparatorThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th bitComparatorThm) At(u, v, k ext.Typed[Nat]) Fact {
+	return At(th.entry, u, v, k)
+}
+
+type differenceBitThm struct{ entry *registry.ProofEntry }
+
+func (th differenceBitThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th differenceBitThm) DepName() string { return th.entry.Name }
+
+func (th differenceBitThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th differenceBitThm) At(w, a, b, k ext.Typed[Nat]) Fact {
+	return At(th.entry, w, a, b, k)
+}
+
+type differenceBitReading struct{ fact Fact }
+
+func (th differenceBitReading) AsFact() Fact { return th.fact }
+
+func (th differenceBitThm) Read(instance any) differenceBitReading {
+	return differenceBitReading{fact: Read(th.entry, instance)}
+}
+
+func (th differenceBitReading) At(a, b ext.Typed[Nat]) Fact {
+	return th.fact.At(a, b)
+}
+
+type fullAdderThm struct{ entry *registry.ProofEntry }
+
+func (th fullAdderThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th fullAdderThm) DepName() string { return th.entry.Name }
+
+func (th fullAdderThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th fullAdderThm) At(u, v, k ext.Typed[Nat]) Fact {
+	return At(th.entry, u, v, k)
+}
+
 type lessEqBitsThm struct{ entry *registry.ProofEntry }
 
 func (th lessEqBitsThm) Entry() *registry.ProofEntry { return th.entry }

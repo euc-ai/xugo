@@ -19,6 +19,95 @@ import (
 
 type openOverlapTuple = Prod[Nat, Fun[Nat, Prod[inclusion, inclusion]]]
 
+// representativeSource — the source of the canonical representative of an
+// overlap of p + 1 inclusions is the intersection of their sources:
+// unfold the representative and the source of an overlap tuple.
+var representativeSource = representativeSourceThm{family.Add(registry.ProofEntry{
+	Name: "representativeSource",
+	Key:  "prop_d584363f65cc32b2",
+	Build: family.Theorem("∀T:set(set(A)). ∀p:num. ∀f:(num → morphism_triple(set(A), bool)). "+
+		"    overlap_source(open_site(T), open_overlap_tuple(p, f)) = "+
+		"    ⋂{f(i).source:set(A) | i:num | i ≤ p}",
+		func(a *Argument, T *Expr[Set[Set[A]]], p *Expr[Nat], f *Arrow[Nat, inclusion]) {
+			a.Do(Simp(
+				Fwd(OpenSiteDef),
+				Fwd(OpenOverlapTupleDef),
+				Fwd(cech_complex.OverlapSourceDef),
+				Fwd(pairs.Snd)))
+			a.Do(Simp(Fwd(nat_order.ZeroLessEq), Fwd(pairs.Snd), Fwd(category.TripleSourceDef)))
+			a.Do(Basic())
+		}),
+})}
+
+// intersectionMembership — a point lies in the intersection of the sets
+// V(0), …, V(p) exactly when it lies in each of them.
+var intersectionMembership = intersectionMembershipThm{family.Add(registry.ProofEntry{
+	Name: "intersectionMembership",
+	Key:  "prop_8d4b240803abffb9",
+	Build: family.Theorem("∀V:(num → set(A)). ∀p:num. ∀x:A. "+
+		"    x ∈ ⋂{V(i):set(A) | i:num | i ≤ p} ⇔ ∀i:num. i ≤ p ⇒ x ∈ V(i)",
+		func(a *Argument, V *Arrow[Nat, Set[A]], p *Expr[Nat], x *Expr[A]) {
+			a.Do(BySets())
+		}),
+})}
+
+// membersDetermineRepresentative — two lists of inclusions that agree up to
+// the degree p have the same representative in degree p: the intersections
+// of their sources agree, and so does each coordinate, a member with its
+// inclusion leg up to p and junk beyond it.
+var membersDetermineRepresentative = membersDetermineRepresentativeThm{family.Add(registry.ProofEntry{
+	Name: "membersDetermineRepresentative",
+	Key:  "prop_fdd8ba55adf3917c",
+	Build: family.Theorem(Statement{
+		Binders: "∀p:num. ∀f g:(num → morphism_triple(set(A), bool)).",
+		Hypotheses: []string{
+			"∀j:num. j ≤ p ⇒ f(j) = g(j)",
+		},
+		Conclusion: "open_overlap_tuple(p, f) = open_overlap_tuple(p, g)",
+	},
+		func(a *Argument, p *Expr[Nat], f, g *Arrow[Nat, inclusion], agreeUpToP Fact) {
+			sameMeet := a.Have(
+				"Coordinate agreement gives the same intersection",
+				"⋂{f(i).source:set(A) | i:num | i ≤ p} = ⋂{g(i).source:set(A) | i:num | i ≤ p}",
+				Derive(func(b *Argument) {
+					b.Do(Simp(Fwd(set_basic.Extension)))
+					x := b.FixAs[A]("x")
+					b.Show(
+						"A point lies in every f(i).source up to p exactly when it lies in every g(i).source",
+						By(
+							agreeUpToP,
+							intersectionMembership.At(b.TermAs[Fun2[Nat, A, Bool]]("λi:num. f(i).source"), p, x),
+							intersectionMembership.At(b.TermAs[Fun2[Nat, A, Bool]]("λi:num. g(i).source"), p, x)))
+				}))
+			a.Do(Simp(Fwd(OpenOverlapTupleDef), Fwd(pairs.PairEq)))
+			a.Do(SplitConj(
+				Case(
+					"Both representatives have the same degree",
+					Basic()),
+				Case(
+					"Compare their coordinate functions",
+					Derive(func(b *Argument) {
+						b.Do(Funext())
+						j := b.FixAs[Nat]("j")
+						b.Cases(b.TermAs[Bool]("j ≤ p"))
+						b.When(
+							"The bounded arrow and its leg agree",
+							func(c *Argument, inRange Fact) {
+								c.Show(
+									"Within the degree f(j) = g(j), and the two intersections are equal",
+									By(At(agreeUpToP, j), inRange, sameMeet))
+							})
+						b.Otherwise(
+							"Both coordinate functions are junk beyond the degree",
+							func(c *Argument, outsideRange Fact) {
+								c.Show(
+									"Past the degree the conditional selects junk on both sides",
+									By(outsideRange))
+							})
+					}))))
+		}),
+})}
+
 // OpenCoverOverlapComponents identifies the representatives of overlap tuples
 // with inclusions from their members' intersection. Compatible identity-pushed
 // lifts glue over that intersection, and deleting a coordinate pulls back the
@@ -104,48 +193,36 @@ var OpenCoverOverlapComponents = openCoverOverlapComponentsThm{family.Add(regist
 		},
 	},
 		func(ctx *Script, headline string) *GoalStackNode {
-
-			intersectionMembership := ctx.Lemma("∀V:(num → set(A)). ∀p:num. ∀x:A. "+
-				"    x ∈ ⋂{V(i):set(A) | i:num | i ≤ p} ⇔ ∀i:num. i ≤ p ⇒ x ∈ V(i)",
-				func(a *Argument, V *Arrow2[Nat, A, Bool], p *Expr[Nat], x *Expr[A]) {
-					a.Do(BySets())
-				})
-			tupleEntries := ctx.Lemma("∀p:num. ∀f:(num → morphism_triple(A → bool, bool)). "+
+			tupleEntries := ctx.Lemma("∀p:num. ∀f:(num → morphism_triple(set(A), bool)). "+
 				"    fst(open_overlap_tuple(p, f)) = p ∧ "+
 				"    (∀j:num. "+
 				"        j ≤ p ⇒ snd(open_overlap_tuple(p, f), j) = (f(j), «incl»(«meet»(p, f), f(j).source))) ∧ "+
 				"    (∀j:num. p < j ⇒ snd(open_overlap_tuple(p, f), j) = junk)",
 				func(a *Argument, p *Expr[Nat], f *Arrow[Nat, inclusion]) {
 					a.Do(Simp(Fwd(OpenOverlapTupleDef), Fwd(pairs.Fst), Fwd(pairs.Snd)))
-					a.Do(SplitConj(Case(
-						"The representative has degree p and the stated coordinates",
-						Derive(func(b *Argument) {
-							b.Show(
-								"The representative has degree p and the stated coordinates",
-								SplitConj(Case(
+					a.Do(SplitConj(
+						Case(
+							"The representative has degree p and the stated coordinates",
+							SplitConj(
+								Case(
 									"The first projection records the degree",
+									Basic()),
+								Case(
+									"Each retained coordinate pairs the member with its inclusion leg",
 									Derive(func(b *Argument) {
+										b.FixAs[Nat]("j")
+										inRange := b.Assume()
 										b.Show(
-											"The first projection records the degree",
-											Basic())
-									})),
-									Case(
-										"Each retained coordinate pairs the member with its inclusion leg",
-										Derive(func(b *Argument) {
-											b.FixAs[Nat]("j")
-											inRange := b.Assume()
-											b.Show(
-												"Each retained coordinate pairs the member with its inclusion leg",
-												By(inRange))
-										}))))
-						})),
+											"For j ≤ p the conditional selects the member and its inclusion",
+											By(inRange))
+									})))),
 						Case(
 							"Coordinates above the degree are junk",
 							Derive(func(b *Argument) {
 								b.FixAs[Nat]("j")
 								pastEnd := b.Assume()
 								b.Show(
-									"Coordinates above the degree are junk",
+									"Since p < j, the test j ≤ p fails and the conditional selects junk",
 									ByArith(pastEnd))
 							}))))
 				})
@@ -156,7 +233,7 @@ var OpenCoverOverlapComponents = openCoverOverlapComponentsThm{family.Add(regist
 					a.Show(
 						"At degree zero membership is membership in the first source",
 						By(
-							At(ctx.AtTypeVars(intersectionMembership, TypeBinder.BindA[A]()), V, a.TermAs[Nat]("0"), x),
+							intersectionMembership.At(V, a.TermAs[Nat]("0"), x),
 							nat_order.LessEqZeroClause,
 							nat_order.ZeroLessEq))
 				})
@@ -178,9 +255,8 @@ var OpenCoverOverlapComponents = openCoverOverlapComponentsThm{family.Add(regist
 						"The successor intersection adds membership in the last source",
 						By(
 							boundedCases,
-							At(ctx.AtTypeVars(intersectionMembership, TypeBinder.BindA[A]()), V, p, x),
-							At(
-								ctx.AtTypeVars(intersectionMembership, TypeBinder.BindA[A]()), V, a.TermAs[Nat]("p + 1"), x),
+							intersectionMembership.At(V, p, x),
+							intersectionMembership.At(V, a.TermAs[Nat]("p + 1"), x),
 							set_basic.InInter))
 				})
 			intersectionOpen := ctx.Lemma(Statement{
@@ -326,79 +402,7 @@ var OpenCoverOverlapComponents = openCoverOverlapComponentsThm{family.Add(regist
 								}))
 							}))))
 				})
-			representativeSource := ctx.Lemma("∀T:set(set(A)). "+
-				"∀p:num. "+
-				"∀f:(num → morphism_triple(A → bool, bool)). "+
-				"    overlap_source(open_site(T), open_overlap_tuple(p, f)) = «meet»(p, f)",
-				func(a *Argument, T *Expr[Set[Set[A]]], p *Expr[Nat], f *Arrow[Nat, inclusion]) {
-					a.Do(Simp(
-						Fwd(OpenSiteDef),
-						Fwd(OpenOverlapTupleDef),
-						Fwd(cech_complex.OverlapSourceDef),
-						Fwd(pairs.Snd)))
-					a.Do(Simp(Fwd(nat_order.ZeroLessEq), Fwd(pairs.Snd), Fwd(category.TripleSourceDef)))
-					a.Do(Basic())
-				})
-			representativesAgree := ctx.Lemma(Statement{
-				Binders: "∀p:num. ∀f g:(num → morphism_triple(A → bool, bool)).",
-				Hypotheses: []string{
-					"∀j:num. j ≤ p ⇒ f(j) = g(j)",
-				},
-				Conclusion: "open_overlap_tuple(p, f) = open_overlap_tuple(p, g)",
-			},
-				func(a *Argument, p *Expr[Nat], f, g *Arrow[Nat, inclusion], h2 Fact) {
-					sameMeet := a.Have(
-						"Coordinate agreement gives the same intersection",
-						"«meet»(p, f) = «meet»(p, g)",
-						Derive(func(b *Argument) {
-							b.Do(Simp(Fwd(set_basic.Extension)))
-							x := b.FixAs[A]("x")
-							b.Show(
-								"Coordinate agreement gives the same intersection",
-								By(
-									h2,
-									At(
-										ctx.AtTypeVars(intersectionMembership, TypeBinder.BindA[A]()),
-										b.TermAs[Fun2[Nat, A, Bool]]("λi:num. f(i).source"),
-										p,
-										x),
-									At(
-										ctx.AtTypeVars(intersectionMembership, TypeBinder.BindA[A]()),
-										b.TermAs[Fun2[Nat, A, Bool]]("λi:num. g(i).source"),
-										p,
-										x)))
-						}))
-					a.Do(Simp(Fwd(OpenOverlapTupleDef), Fwd(pairs.PairEq)))
-					a.Do(SplitConj(Case(
-						"Both representatives have the same degree",
-						Derive(func(b *Argument) {
-							b.Show(
-								"Both representatives have the same degree",
-								Basic())
-						})),
-						Case(
-							"Compare their coordinate functions",
-							Derive(func(b *Argument) {
-								b.Do(Funext())
-								j := b.FixAs[Nat]("j")
-								b.Cases(b.TermAs[Bool]("j ≤ p"))
-								b.When(
-									"The bounded arrow and its leg agree",
-									func(b *Argument, inRange Fact) {
-										b.Show(
-											"The bounded arrow and its leg agree",
-											By(At(h2, j), inRange, sameMeet))
-									})
-								b.Otherwise(
-									"Both coordinate functions are junk beyond the degree",
-									func(b *Argument, outsideRange Fact) {
-										b.Show(
-											"Both coordinate functions are junk beyond the degree",
-											By(outsideRange))
-									})
-							}))))
-				})
-			deletionFace := ctx.Lemma("∀T:set(set(A)). ∀p i:num. ∀f:(num → morphism_triple(A → bool, bool)). "+
+			deletionFace := ctx.Lemma("∀T:set(set(A)). ∀p i:num. ∀f:(num → morphism_triple(set(A), bool)). "+
 				"    overlap_delete(open_overlap_tuple(p + 1, f), i) = "+
 				"    overlap_pull(open_site(T), "+
 				"        open_overlap_tuple(p, λj:num. f(COND(j < i, j, j + 1))), "+
@@ -465,7 +469,7 @@ var OpenCoverOverlapComponents = openCoverOverlapComponentsThm{family.Add(regist
 									})
 							}))))
 				})
-			siteArrowData := ctx.Lemma("∀T:set(set(A)). ∀h:morphism_triple(A → bool, bool). "+
+			siteArrowData := ctx.Lemma("∀T:set(set(A)). ∀h:morphism_triple(set(A), bool). "+
 				"    h ∈ open_site(T).morphisms ⇔ "+
 				"    h.source ∈ T ∧ h.target ∈ T ∧ h.source ⊆ h.target ∧ h = «incl»(h.source, h.target)",
 				func(a *Argument, T *Expr[Set[Set[A]]], h *Expr[inclusion]) {
@@ -502,9 +506,9 @@ var OpenCoverOverlapComponents = openCoverOverlapComponentsThm{family.Add(regist
 			representativeOverlap := ctx.Lemma(Statement{
 				Binders: "∀T:set(set(A)). " +
 					"∀U:set(A). " +
-					"∀S:set(morphism_triple(A → bool, bool)). " +
+					"∀S:set(morphism_triple(set(A), bool)). " +
 					"∀p:num. " +
-					"∀f:(num → morphism_triple(A → bool, bool)).",
+					"∀f:(num → morphism_triple(set(A), bool)).",
 				Hypotheses: []string{
 					"is_topology(T)",
 					"«into»(U, S)",
@@ -661,9 +665,9 @@ var OpenCoverOverlapComponents = openCoverOverlapComponentsThm{family.Add(regist
 				})
 			overlapEntries := ctx.Lemma(Statement{
 				Binders: "∀T:set(set(A)). " +
-					"∀S:set(morphism_triple(A → bool, bool)). " +
+					"∀S:set(morphism_triple(set(A), bool)). " +
 					"∀p:num. " +
-					"∀t:prod(num, num → prod(morphism_triple(A → bool, bool), morphism_triple(A → bool, bool))).",
+					"∀t:prod(num, num → prod(morphism_triple(set(A), bool), morphism_triple(set(A), bool))).",
 				Hypotheses: []string{
 					"t ∈ overlap_tuples(open_site(T), S, p)",
 				},
@@ -692,9 +696,9 @@ var OpenCoverOverlapComponents = openCoverOverlapComponentsThm{family.Add(regist
 				})
 			tupleFromEntries := ctx.Lemma(Statement{
 				Binders: "∀p:num. " +
-					"∀f:(num → morphism_triple(A → bool, bool)). " +
+					"∀f:(num → morphism_triple(set(A), bool)). " +
 					"∀W:set(A). " +
-					"∀t:prod(num, num → prod(morphism_triple(A → bool, bool), morphism_triple(A → bool, bool))).",
+					"∀t:prod(num, num → prod(morphism_triple(set(A), bool), morphism_triple(set(A), bool))).",
 				Hypotheses: []string{
 					"fst(t) = p",
 					"∀j:num. j ≤ p ⇒ snd(t, j) = (f(j), «incl»(W, f(j).source))",
@@ -745,8 +749,8 @@ var OpenCoverOverlapComponents = openCoverOverlapComponentsThm{family.Add(regist
 				})
 			pullAlongArrow := ctx.Lemma("∀T:set(set(A)). "+
 				"∀p:num. "+
-				"∀f:(num → morphism_triple(A → bool, bool)). "+
-				"∀h:morphism_triple(A → bool, bool). "+
+				"∀f:(num → morphism_triple(set(A), bool)). "+
+				"∀h:morphism_triple(set(A), bool). "+
 				"    overlap_pull(open_site(T), open_overlap_tuple(p, f), h) = «frame»(p, f, h.source)",
 				func(
 					a *Argument,
@@ -793,7 +797,7 @@ var OpenCoverOverlapComponents = openCoverOverlapComponentsThm{family.Add(regist
 							}))))
 				})
 			firstFrameEntry := ctx.Lemma(Statement{
-				Binders: "∀p:num. ∀f:(num → morphism_triple(A → bool, bool)). ∀W:set(A). ∀j:num.",
+				Binders: "∀p:num. ∀f:(num → morphism_triple(set(A), bool)). ∀W:set(A). ∀j:num.",
 				Hypotheses: []string{
 					"j ≤ p",
 				},
@@ -813,9 +817,9 @@ var OpenCoverOverlapComponents = openCoverOverlapComponentsThm{family.Add(regist
 			openSources := ctx.Lemma(Statement{
 				Binders: "∀T:set(set(A)). " +
 					"∀U:set(A). " +
-					"∀S:set(morphism_triple(A → bool, bool)). " +
+					"∀S:set(morphism_triple(set(A), bool)). " +
 					"∀p:num. " +
-					"∀f:(num → morphism_triple(A → bool, bool)). " +
+					"∀f:(num → morphism_triple(set(A), bool)). " +
 					"∀j:num.",
 				Hypotheses: []string{
 					"«into»(U, S)",
@@ -845,9 +849,9 @@ var OpenCoverOverlapComponents = openCoverOverlapComponentsThm{family.Add(regist
 				})
 			tupleFrame := ctx.Lemma(Statement{
 				Binders: "∀T:set(set(A)). " +
-					"∀S:set(morphism_triple(A → bool, bool)). " +
+					"∀S:set(morphism_triple(set(A), bool)). " +
 					"∀p:num. " +
-					"∀t:prod(num, num → prod(morphism_triple(A → bool, bool), morphism_triple(A → bool, bool))).",
+					"∀t:prod(num, num → prod(morphism_triple(set(A), bool), morphism_triple(set(A), bool))).",
 				Hypotheses: []string{
 					"t ∈ overlap_tuples(open_site(T), S, p)",
 				},
@@ -956,7 +960,7 @@ var OpenCoverOverlapComponents = openCoverOverlapComponentsThm{family.Add(regist
 								}))))
 				})
 			representativeMember := ctx.Lemma(Statement{
-				Binders: "∀p j:num. ∀f:(num → morphism_triple(A → bool, bool)).",
+				Binders: "∀p j:num. ∀f:(num → morphism_triple(set(A), bool)).",
 				Hypotheses: []string{
 					"j ≤ p",
 				},
@@ -969,17 +973,17 @@ var OpenCoverOverlapComponents = openCoverOverlapComponentsThm{family.Add(regist
 			factorOverlap := ctx.Lemma(Statement{
 				Binders: "∀T:set(set(A)). " +
 					"∀U:set(A). " +
-					"∀S:set(morphism_triple(A → bool, bool)). " +
+					"∀S:set(morphism_triple(set(A), bool)). " +
 					"∀p:num. " +
-					"∀t:prod(num, num → prod(morphism_triple(A → bool, bool), morphism_triple(A → bool, bool))).",
+					"∀t:prod(num, num → prod(morphism_triple(set(A), bool), morphism_triple(set(A), bool))).",
 				Hypotheses: []string{
 					"is_topology(T)",
 					"«into»(U, S)",
 					"t ∈ overlap_tuples(open_site(T), S, p)",
 				},
 				Conclusion: "∃c:prod(num, " +
-					"        num → prod(morphism_triple(A → bool, bool), morphism_triple(A → bool, bool))). " +
-					"∃k:morphism_triple(A → bool, bool). " +
+					"        num → prod(morphism_triple(set(A), bool), morphism_triple(set(A), bool))). " +
+					"∃k:morphism_triple(set(A), bool). " +
 					"    c ∈ «components»(S, p) ∧ «factor»(t, c, k)",
 			},
 				func(
@@ -1066,8 +1070,7 @@ var OpenCoverOverlapComponents = openCoverOverlapComponentsThm{family.Add(regist
 								b.Show(
 									"The factor ends at the source of the representative",
 									By(
-										At(
-											ctx.AtTypeVars(representativeSource, TypeBinder.BindA[A]()),
+										representativeSource.At(
 											T,
 											p,
 											b.TermAs[Fun[Nat, inclusion]]("λj:num. «lift arrows»(snd(t), j)")),
@@ -1092,10 +1095,10 @@ var OpenCoverOverlapComponents = openCoverOverlapComponentsThm{family.Add(regist
 				})
 			factorsAgree := ctx.Lemma(Statement{
 				Binders: "∀T:set(set(A)). " +
-					"∀S:set(morphism_triple(A → bool, bool)). " +
+					"∀S:set(morphism_triple(set(A), bool)). " +
 					"∀p:num. " +
-					"∀t c d:prod(num, num → prod(morphism_triple(A → bool, bool), morphism_triple(A → bool, bool))). " +
-					"∀k l:morphism_triple(A → bool, bool).",
+					"∀t c d:prod(num, num → prod(morphism_triple(set(A), bool), morphism_triple(set(A), bool))). " +
+					"∀k l:morphism_triple(set(A), bool).",
 				Hypotheses: []string{
 					"c ∈ «components»(S, p)",
 					"d ∈ «components»(S, p)",
@@ -1176,7 +1179,7 @@ var OpenCoverOverlapComponents = openCoverOverlapComponentsThm{family.Add(regist
 								sameMembers,
 								firstReading,
 								secondReading,
-								At(ctx.AtTypeVars(representativesAgree, TypeBinder.BindA[A]()), p, firstMembers, secondMembers)))
+								membersDetermineRepresentative.At(p, firstMembers, secondMembers)))
 						e.Show(
 							"The two factor arrows have the same source and target",
 							By(
@@ -1192,7 +1195,7 @@ var OpenCoverOverlapComponents = openCoverOverlapComponentsThm{family.Add(regist
 					}))
 				})
 			overlapComponents := ctx.Lemma(Statement{
-				Binders: "∀T:set(set(A)). ∀U:set(A). ∀S:set(morphism_triple(A → bool, bool)). ∀p:num.",
+				Binders: "∀T:set(set(A)). ∀U:set(A). ∀S:set(morphism_triple(set(A), bool)). ∀p:num.",
 				Hypotheses: []string{
 					"is_topology(T)",
 					"«into»(U, S)",
@@ -1230,8 +1233,8 @@ var OpenCoverOverlapComponents = openCoverOverlapComponentsThm{family.Add(regist
 								isOverlap := b.Assume()
 								factorExists := b.Have(
 									"The overlap factors through the intersection of its member sources",
-									"∃c:prod(num, num → prod(morphism_triple(A → bool, bool), morphism_triple(A → bool, bool))). "+
-										"∃k:morphism_triple(A → bool, bool). "+
+									"∃c:prod(num, num → prod(morphism_triple(set(A), bool), morphism_triple(set(A), bool))). "+
+										"∃k:morphism_triple(set(A), bool). "+
 										"    c ∈ «components»(S, p) ∧ "+
 										"    (k ∈ open_site(T).morphisms ∧ "+
 										"        k.source = overlap_source(open_site(T), t) ∧ "+
@@ -1328,7 +1331,7 @@ var OpenCoverOverlapComponents = openCoverOverlapComponentsThm{family.Add(regist
 									"«components»(S, p)"))
 								arrowsInto := b.Have(
 									"The members of a covering family have the indicated target",
-									"∀f:morphism_triple(A → bool, bool). f ∈ S ⇒ f ∈ open_site(T).morphisms ∧ f.target = U",
+									"∀f:morphism_triple(set(A), bool). f ∈ S ⇒ f ∈ open_site(T).morphisms ∧ f.target = U",
 									Derive(func(b *Argument) {
 										coverageReading := b.Simplified(covering, Fwd(OpenSiteCoverageDef))
 										b.Show(
@@ -1351,11 +1354,11 @@ var OpenCoverOverlapComponents = openCoverOverlapComponentsThm{family.Add(regist
 			commonLift := ctx.Lemma(Statement{
 				Binders: "∀T:set(set(A)). " +
 					"∀U:set(A). " +
-					"∀S:set(morphism_triple(A → bool, bool)). " +
+					"∀S:set(morphism_triple(set(A), bool)). " +
 					"∀P:(set(A) → set(Z)). " +
-					"∀a:(morphism_triple(A → bool, bool) → Z → Z). " +
+					"∀a:(morphism_triple(set(A), bool) → Z → Z). " +
 					"∀p:num. " +
-					"∀y:(num → prod(morphism_triple(A → bool, bool), Z)). " +
+					"∀y:(num → prod(morphism_triple(set(A), bool), Z)). " +
 					"∀j:num.",
 				Hypotheses: []string{
 					"«into»(U, S)",
@@ -1432,11 +1435,11 @@ var OpenCoverOverlapComponents = openCoverOverlapComponentsThm{family.Add(regist
 				})
 			liftUnchanged := ctx.Lemma(Statement{
 				Binders: "∀T:set(set(A)). " +
-					"∀S:set(morphism_triple(A → bool, bool)). " +
+					"∀S:set(morphism_triple(set(A), bool)). " +
 					"∀P:(set(A) → set(Z)). " +
-					"∀a:(morphism_triple(A → bool, bool) → Z → Z). " +
+					"∀a:(morphism_triple(set(A), bool) → Z → Z). " +
 					"∀p:num. " +
-					"∀c:prod(num, num → prod(morphism_triple(A → bool, bool), morphism_triple(A → bool, bool))). " +
+					"∀c:prod(num, num → prod(morphism_triple(set(A), bool), morphism_triple(set(A), bool))). " +
 					"∀z:Z. " +
 					"∀j:num.",
 				Hypotheses: []string{
@@ -1491,9 +1494,9 @@ var OpenCoverOverlapComponents = openCoverOverlapComponentsThm{family.Add(regist
 			fibreComponents := ctx.Lemma(Statement{
 				Binders: "∀T:set(set(A)). " +
 					"∀U:set(A). " +
-					"∀S:set(morphism_triple(A → bool, bool)). " +
-					"∀P:((A → bool) → Z → bool). " +
-					"∀a:(morphism_triple(A → bool, bool) → Z → Z). " +
+					"∀S:set(morphism_triple(set(A), bool)). " +
+					"∀P:(set(A) → set(Z)). " +
+					"∀a:(morphism_triple(set(A), bool) → Z → Z). " +
 					"∀p:num.",
 				Hypotheses: []string{
 					"is_topology(T)",
@@ -1570,8 +1573,7 @@ var OpenCoverOverlapComponents = openCoverOverlapComponentsThm{family.Add(regist
 												P,
 												b.TermAs[Z]("snd(y(0))"),
 												p),
-											At(
-												ctx.AtTypeVars(representativeSource, TypeBinder.BindA[A]()),
+											representativeSource.At(
 												T,
 												p,
 												b.TermAs[Fun[Nat, inclusion]]("λj:num. «lift arrows»(y, j)"))))
@@ -1669,8 +1671,7 @@ var OpenCoverOverlapComponents = openCoverOverlapComponentsThm{family.Add(regist
 																Normalized,
 																sameMembers,
 																firstReading,
-																At(
-																	ctx.AtTypeVars(representativesAgree, TypeBinder.BindA[A]()),
+																membersDetermineRepresentative.At(
 																	p,
 																	members,
 																	b.TermAs[Fun[Nat, inclusion]]("λj:num. «lift arrows»(y, j)"))))

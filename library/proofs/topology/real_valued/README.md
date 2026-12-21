@@ -46,7 +46,10 @@ function of the line gives is `continuous.Compose` after
 `real_continuous`'s laws. On a nonempty compact set a continuous real
 function attains a least value and a greatest one:
 its values there form a compact, nonempty set of reals, which holds its
-infimum and its supremum.
+infimum and its supremum. So it attains a greatest value on the set cut
+out by continuous constraints F(j) ≤ 1, once that set is inhabited and
+lies in a compact set: each constraint cuts out a closed set, and their
+intersection, a closed subset of a compact set, is compact.
 
 | member | statement |
 |---|---|
@@ -72,6 +75,7 @@ infimum and its supremum.
 | `MetricDistanceContinuous` | `metric_space(M, d) ∧ a ∈ M ⇒ continuous_map(metric_topology, real_topology, λx. d(a, x))` |
 | `ContinuousCompactMinimum` | `continuous_map(T, real_topology, f) ∧ compact_in(T, K) ∧ K ≠ ∅ ⇒ ∃u. u ∈ K ∧ (∀v. v ∈ K ⇒ f(u) ≤ f(v))` |
 | `ContinuousCompactMaximum` | `continuous_map(T, real_topology, f) ∧ compact_in(T, K) ∧ K ≠ ∅ ⇒ ∃u. u ∈ K ∧ (∀v. v ∈ K ⇒ f(v) ≤ f(u))` |
+| `ConstrainedMaximum` | A continuous real function attains its maximum on an inhabited set cut out by continuous constraints F(j) ≤ 1 inside a compact set. |
 | `LocallyCompactUrysohn` | `is_topology(T) ∧ locally_compact_space(T) ∧ hausdorff(T) ∧ compact_in(T, k) ∧ w ∈ T ∧ k ⊆ w ⇒ ∃f l. continuous_map(T, real_topology, f) ∧ compact_in(T, l) ∧ l ⊆ w ∧ f ∈ ⟦0, 1⟧ on ⋃T, 1 on k, 0 off l` — card |
 
 ## Urysohn and Tietze (urysohn.go)

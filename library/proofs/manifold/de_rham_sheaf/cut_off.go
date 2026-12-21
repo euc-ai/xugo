@@ -40,11 +40,7 @@ var CutOffAtChart = cutOffAtChartThm{family.Add(registry.ProofEntry{
 	Name: "CutOffAtChart",
 	Key:  "prop_67d3870542728d03",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀W V:set(A). " +
-			"∀ψ:(A → real). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀c:prod(set(A), A → num → real).",
+		Binders:    "∀M:smooth_manifold_on(A). ∀W V:set(A). ∀ψ:(A → real). ∀ω:form(A). ∀c:chart(A).",
 		Hypotheses: []string{"W ∈ M.topology", "V ∈ M.topology", "compatible_chart(M, c)", "fst(c) ⊆ W"},
 		Conclusion: "«cutOff»(V, W, ω, c) = " +
 			"(λy:(num → real). λP:(num → num → real). " +
@@ -167,11 +163,7 @@ var CutOffForm = cutOffFormThm{family.Add(registry.ProofEntry{
 	Name: "CutOffForm",
 	Key:  "prop_a039459aad8c5b87",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀k:num. " +
-			"∀U W V:set(A). " +
-			"∀ψ:(A → real). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀k:num. ∀U W V:set(A). ∀ψ:(A → real). ∀ω:form(A).",
 		Hypotheses: []string{
 			"U ∈ M.topology",
 			"W ∈ M.topology",
@@ -189,7 +181,7 @@ var CutOffForm = cutOffFormThm{family.Add(registry.ProofEntry{
 			{Name: "trace", Text: "function_support(open_submanifold(M, U).topology, &0, ψ) ∩ W"},
 			{Name: "nonzero", Text: "{x:A | " +
 				"    x ∈ ⋃open_submanifold(M, W ∩ V).topology ∧ " +
-				"    (∃c:prod(set(A), A → num → real). " +
+				"    (∃c:chart(A). " +
 				"        compatible_chart(open_submanifold(M, W ∩ V), c) ∧ " +
 				"        x ∈ fst(c) ∧ " +
 				"        (∃P:(num → num → real). «weighted»(c, snd(c, x), P) ≠ &0))}"},
@@ -317,7 +309,7 @@ var CutOffForm = cutOffFormThm{family.Add(registry.ProofEntry{
 			"where the weighted form is not zero at a chart "+
 				"point, the point lies in W ∩ V and ψ is not zero there",
 			Statement{
-				Binders: "∀x:A. ∀c:prod(set(A), A → num → real). ∀P:(num → num → real).",
+				Binders: "∀x:A. ∀c:chart(A). ∀P:(num → num → real).",
 				Hypotheses: []string{
 					"compatible_chart(open_submanifold(M, W ∩ V), c)",
 					"x ∈ fst(c)",
@@ -425,20 +417,15 @@ var CutOffLinear = cutOffLinearThm{family.Add(registry.ProofEntry{
 	Key:  "prop_441c76b02584c8f2",
 	Build: family.Theorem(Statement{
 		Binders: "∀M:manifold_ops(A). ∀W V:set(A). ∀ψ:(A → real).",
-		Conclusion: "(∀ω η:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+		Conclusion: "(∀ω η:form(A). " +
 			"    «cutOff»(V, " +
 			"        W, " +
-			"        λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
-			"            ω(c, y, P) + η(c, y, P)) = " +
-			"    (λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
+			"        λc:chart(A). λy:(num → real). λP:(num → num → real). ω(c, y, P) + η(c, y, P)) = " +
+			"    (λc:chart(A). λy:(num → real). λP:(num → num → real). " +
 			"        «cutOff»(V, W, ω, c, y, P) + «cutOff»(V, W, η, c, y, P))) ∧ " +
-			"(∀r:real. ∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"    «cutOff»(V, " +
-			"        W, " +
-			"        λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
-			"            r * ω(c, y, P)) = " +
-			"    (λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
-			"        r * «cutOff»(V, W, ω, c, y, P)))",
+			"(∀r:real. ∀ω:form(A). " +
+			"    «cutOff»(V, W, λc:chart(A). λy:(num → real). λP:(num → num → real). r * ω(c, y, P)) = " +
+			"    (λc:chart(A). λy:(num → real). λP:(num → num → real). r * «cutOff»(V, W, ω, c, y, P)))",
 	}, func(
 		a *Argument,
 		M *Expr[smooth_manifold.ManifoldOps[A]],
@@ -485,10 +472,7 @@ var CutOffVanishes = cutOffVanishesThm{family.Add(registry.ProofEntry{
 	Name: "CutOffVanishes",
 	Key:  "prop_bdf53209738d551c",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀W V:set(A). " +
-			"∀ψ:(A → real). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders:    "∀M:manifold_ops(A). ∀W V:set(A). ∀ψ:(A → real). ∀ω:form(A).",
 		Hypotheses: []string{"∀x:A. x ∈ W ⇒ ψ(x) = &0"},
 		Conclusion: "«cutOff»(V, W, ω) = «zero family»",
 	}, func(
@@ -528,8 +512,8 @@ var CutOffRestrictionAtChart = cutOffRestrictionAtChartThm{family.Add(registry.P
 			"∀k:num. " +
 			"∀W V:set(A). " +
 			"∀ψ:(A → real). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀c:prod(set(A), A → num → real). " +
+			"∀ω:form(A). " +
+			"∀c:chart(A). " +
 			"∀y:(num → real). " +
 			"∀P:(num → num → real).",
 		Hypotheses: []string{
@@ -670,11 +654,7 @@ var CutOffNatural = cutOffNaturalThm{family.Add(registry.ProofEntry{
 	Name: "CutOffNatural",
 	Key:  "prop_27041211e915f263",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀k:num. " +
-			"∀U W W' V:set(A). " +
-			"∀ψ:(A → real). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀k:num. ∀U W W' V:set(A). ∀ψ:(A → real). ∀ω:form(A).",
 		Hypotheses: []string{
 			"U ∈ M.topology",
 			"W ∈ M.topology",
@@ -745,7 +725,7 @@ var CutOffNatural = cutOffNaturalThm{family.Add(registry.ProofEntry{
 		agree := a.Have(
 			"at each chart of W' both read ψ times ω at the chart cut down to V",
 			Statement{
-				Binders:    "∀c:prod(set(A), A → num → real).",
+				Binders:    "∀c:chart(A).",
 				Hypotheses: []string{"c ∈ open_submanifold(M, W').atlas"},
 				Conclusion: "manifold_form_restrict(M, W', «cutOff»(V, W, ω), c) = " +
 					"«cutOff»(V, W', manifold_form_restrict(M, W' ∩ V, ω), c)",
@@ -834,11 +814,7 @@ var FormPartitionOperators = formPartitionOperatorsThm{family.Add(registry.Proof
 			{Name: "nearSupports", Text: "{V:set(A) | " +
 				"    V ∈ image(λf:morphism_triple(set(A), bool). f.source, S) ∧ (∃y:A. y ∈ O ∧ φ(V, y) ≠ &0)}"},
 			{Name: "cutOffSum", Text: "module_sum( " +
-				"    λα β:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-				"    λc:prod(set(A), A → num → real). " +
-				"    λy:(num → real). " +
-				"    λP:(num → num → real). " +
-				"        α(c, y, P) + β(c, y, P), " +
+				"    λα β:form(A). λc:chart(A). λy:(num → real). λP:(num → num → real). α(c, y, P) + β(c, y, P), " +
 				"    «zero family», " +
 				"    K, " +
 				"    λf:morphism_triple(set(A), bool). " +
@@ -1004,17 +980,13 @@ var FormPartitionOperators = formPartitionOperatorsThm{family.Add(registry.Proof
 						vanish := b.Have(
 							"a member whose weight's support misses O has a cut-off vanishing on each open W' in O",
 							Statement{
-								Binders: "∀f:morphism_triple(set(A), bool). " +
-									"∀W':set(A). " +
-									"∀s:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+								Binders: "∀f:morphism_triple(set(A), bool). ∀W':set(A). ∀s:form(A).",
 								Hypotheses: []string{
 									"f ∈ S",
 									"f ∉ «meeting»",
 									"W' ∈ M.topology",
 									"W' ⊆ O",
-									"s ∈ " +
-										"{ω:prod(set(A), A → num → real) → (num → real) → (num → num → real) → real | " +
-										"    manifold_form_on(open_submanifold(M, W' ∩ f.source), j, ω)}",
+									"s ∈ {ω:form(A) | manifold_form_on(open_submanifold(M, W' ∩ f.source), j, ω)}",
 								},
 								Conclusion: "«operators»(f, W', s) = «zero family»",
 							},
@@ -1053,14 +1025,9 @@ var FormPartitionOperators = formPartitionOperatorsThm{family.Add(registry.Proof
 							"s is a j-form on W")
 						subW := b.TermAs[smooth_manifold.ManifoldOps[A]]("open_submanifold(M, W)")
 						forms := b.TermAs[Set[manifoldForm]](
-							"{ω:prod(set(A), A → num → real) → (num → real) → (num → num → real) → real | " +
-								"    manifold_form_on(open_submanifold(M, W), j, ω)}")
+							"{ω:form(A) | manifold_form_on(open_submanifold(M, W), j, ω)}")
 						plus := b.TermAs[Op[manifoldForm]](
-							"λα β:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-								"λc:prod(set(A), A → num → real). " +
-								"λy:(num → real). " +
-								"λP:(num → num → real). " +
-								"    α(c, y, P) + β(c, y, P)")
+							"λα β:form(A). λc:chart(A). λy:(num → real). λP:(num → num → real). α(c, y, P) + β(c, y, P)")
 						zeroForm := b.TermAs[manifoldForm](
 							"«zero family»")
 						pieces := b.TermAs[Fun[openArrow, manifoldForm]]("λf:morphism_triple(set(A), bool). " +
@@ -1132,8 +1099,7 @@ var FormPartitionOperators = formPartitionOperatorsThm{family.Add(registry.Proof
 								Binders:    "∀f:morphism_triple(set(A), bool).",
 								Hypotheses: []string{"f ∈ K"},
 								Conclusion: "«operators»(f, W, manifold_form_restrict(M, W ∩ f.source, s)) ∈ " +
-									"{ω:prod(set(A), A → num → real) → (num → real) → (num → num → real) → real | " +
-									"    manifold_form_on(open_submanifold(M, W), j, ω)}",
+									"{ω:form(A) | manifold_form_on(open_submanifold(M, W), j, ω)}",
 							},
 							BySets(given[3], pieceForms))
 						moduleW := b.Have(
@@ -1148,13 +1114,11 @@ var FormPartitionOperators = formPartitionOperatorsThm{family.Add(registry.Proof
 							By(moduleW, module.AddMonoidOn))
 						totalForm := b.Have(
 							"the sum over K is a j-form on W",
-							"«cutOffSum» ∈ "+
-								"{ω:prod(set(A), A → num → real) → (num → real) → (num → num → real) → real | "+
-								"    manifold_form_on(open_submanifold(M, W), j, ω)}",
+							"«cutOffSum» ∈ {ω:form(A) | manifold_form_on(open_submanifold(M, W), j, ω)}",
 							By(given[2], monoid, piecesIn, finite_sum.ModuleSumIn.At(forms, plus, zeroForm, K, pieces)))
 						agree := b.Have(
 							"at each chart of W the sum over K reads s",
-							"∀c:prod(set(A), A → num → real). c ∈ open_submanifold(M, W).atlas ⇒ «cutOffSum»(c) = s(c)",
+							"∀c:chart(A). c ∈ open_submanifold(M, W).atlas ⇒ «cutOffSum»(c) = s(c)",
 							Derive(func(e *Argument) {
 								c := e.FixAs[chart]("c")
 								inAtlas := e.Assume()
@@ -1167,7 +1131,7 @@ var FormPartitionOperators = formPartitionOperatorsThm{family.Add(registry.Proof
 								P := e.FixAs[Fun2[Nat, Nat, Real]]("P")
 								x := e.TermAs[A]("inverse_on(fst(c), snd(c), y)")
 								read := e.TermAs[Fun[manifoldForm, Real]](
-									"λα:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). α(c, y, P)")
+									"λα:form(A). α(c, y, P)")
 								evaluated := e.Have(
 									"read at c, y and P the sum over K is the sum of the readings",
 									"«cutOffSum»(c, y, P) = "+
@@ -1435,13 +1399,7 @@ var DifferentialFormSheafAcyclic = differentialFormSheafAcyclicThm{family.Add(re
 			Statement{
 				Binders:    "∀U:set(A). ∀S:set(morphism_triple(set(A), bool)).",
 				Hypotheses: []string{"U ∈ M.topology", "S ∈ open_site_coverage(M.topology, U)"},
-				Conclusion: "∃e:(morphism_triple(set(A), bool) → " +
-					"        set(A) → " +
-					"        (prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) → " +
-					"        prod(set(A), A → num → real) → " +
-					"        (num → real) → " +
-					"        (num → num → real) → " +
-					"        real). " +
+				Conclusion: "∃e:(morphism_triple(set(A), bool) → set(A) → form(A) → form(A)). " +
 					"    open_partition_operators(real_ring, " +
 					"        M.topology, " +
 					"        λW:set(A). complex_module(de_rham_sheaf(M, W), j), " +

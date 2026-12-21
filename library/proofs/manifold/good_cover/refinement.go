@@ -33,13 +33,12 @@ var ChartPartitionExists = chartPartitionExistsThm{family.Add(registry.ProofEntr
 	Build: family.Theorem(Statement{
 		Binders:    "∀M:smooth_manifold_on(A).",
 		Hypotheses: []string{"⋃M.topology ≠ ∅"},
-		Conclusion: "∃ρ:(num → A → real). ∃c:(num → prod(set(A), A → num → real)). " +
-			"    chart_partition(M, ρ, c)",
+		Conclusion: "∃ρ:(num → A → real). ∃c:(num → chart(A)). chart_partition(M, ρ, c)",
 	}, func(a *Argument, manifold, nonempty Fact) {
 		type chart = Prod[Set[A], Fun2[A, Nat, Real]]
 		M := a.TermAs[ManifoldOps[A]]("M")
 		D, domains := a.LetAs[Set[Set[A]]](
-			"D", "{V:set(A) | ∃e:prod(set(A), A → num → real). compatible_chart(M, e) ∧ fst(e) = V}")
+			"D", "{V:set(A) | ∃e:chart(A). compatible_chart(M, e) ∧ fst(e) = V}")
 		open := a.Have(
 			"the compatible chart domains are open",
 			"D ⊆ M.topology",
@@ -54,7 +53,7 @@ var ChartPartitionExists = chartPartitionExistsThm{family.Add(registry.ProofEntr
 				inSpace := b.Assume()
 				_, around := b.ObtainAs[chart](
 					"take a compatible chart e at x",
-					"∃e:prod(set(A), A → num → real). compatible_chart(M, e) ∧ x ∈ fst(e)",
+					"∃e:chart(A). compatible_chart(M, e) ∧ x ∈ fst(e)",
 					By(atlas, inSpace, smooth_manifold.CompatibleChartAround.At(M, x)))
 				inD := b.Have(
 					"the domain of e lies in D",
@@ -79,8 +78,7 @@ var ChartPartitionExists = chartPartitionExistsThm{family.Add(registry.ProofEntr
 			"the sum up to any vanishing tail is one")
 		supportingCharts := a.Have(
 			"each weight is supported in the domain of a compatible chart",
-			"∀k:num. ∃e:prod(set(A), A → num → real). "+
-				"    compatible_chart(M, e) ∧ function_support(M.topology, &0, ρ(k)) ⊆ fst(e)",
+			"∀k:num. ∃e:chart(A). compatible_chart(M, e) ∧ function_support(M.topology, &0, ρ(k)) ⊆ fst(e)",
 			Derive(func(b *Argument) {
 				k := b.FixAs[Nat]("k")
 				domain := b.Have(
@@ -93,7 +91,7 @@ var ChartPartitionExists = chartPartitionExistsThm{family.Add(registry.ProofEntr
 			}))
 		c, chosen := a.ObtainAs[Fun[Nat, chart]](
 			"choose a compatible chart for every weight",
-			"∃c:(num → prod(set(A), A → num → real)). ∀k:num. "+
+			"∃c:(num → chart(A)). ∀k:num. "+
 				"    compatible_chart(M, c(k)) ∧ function_support(M.topology, &0, ρ(k)) ⊆ fst(c(k))",
 			By(supportingCharts))
 		a.Take(ρ)
@@ -129,13 +127,9 @@ var ChordConvexNeighbourhood = chordConvexNeighbourhoodThm{family.Add(registry.P
 	Name: "ChordConvexNeighbourhood",
 	Key:  "prop_cb6ab0f4619a0e84",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
-			"∀V:set(A). " +
-			"∀x:A.",
+		Binders:    "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀V:set(A). ∀x:A.",
 		Hypotheses: []string{"chart_partition(M, ρ, c) ∧ V ∈ M.topology ∧ x ∈ V"},
-		Conclusion: "∃B W:set(A). ∃e:prod(set(A), A → num → real). " +
+		Conclusion: "∃B W:set(A). ∃e:chart(A). " +
 			"    B ∈ M.topology ∧ " +
 			"    x ∈ B ∧ " +
 			"    B ⊆ V ∧ " +
@@ -467,13 +461,9 @@ var PackedParameterRangeOpen = packedParameterRangeOpenThm{family.Add(registry.P
 		Hypotheses: []string{"U ∈ euclidean_topology(n) ∧ V ∈ euclidean_topology(n)"},
 		Conclusion: "«packed domain»(n, U, V, a, b) ∈ euclidean_topology(2 * n + 1)",
 		Abbrev: Abbrev{
-			{Name: "packed domain", Text: "λn:num. λU V:set(num → real). λa b:real. " +
-				"    {w:num → real | " +
-				"        vec⟨2 * n + 1⟩(w) ∧ " +
-				"        «first block»(n, w) ∈ U ∧ " +
-				"        «second block»(n, w) ∈ V ∧ " +
-				"        a < w(2 * n) ∧ " +
-				"        w(2 * n) < b}"},
+			{Name: "packed domain", Text: "λn:num. λU:set(num → real). λV:set(num → real). λa:real. λb:real. " +
+				"    {w:vec⟨2 * n + 1⟩(real) | " +
+				"        «first block»(n, w) ∈ U ∧ «second block»(n, w) ∈ V ∧ a < w(2 * n) ∧ w(2 * n) < b}"},
 		},
 	}, func(ctx *Script, headline string) *GoalStackNode {
 		type vector = Fun[Nat, Real]
@@ -562,7 +552,7 @@ var PackedParameterRangeOpen = packedParameterRangeOpenThm{family.Add(registry.P
 				By(tDef, euclidean_topology.EuclideanSpace.At(d)))
 			intersection := arg.Have(
 				"the packed domain is the intersection of the three preimages",
-				"{w:num → real | vec⟨2 * n + 1⟩(w) ∧ L(w) ∈ U ∧ R(w) ∈ V ∧ a < S(w) ∧ S(w) < b} = (P ∩ Q) ∩ J",
+				"{w:vec⟨2 * n + 1⟩(real) | L(w) ∈ U ∧ R(w) ∈ V ∧ a < S(w) ∧ S(w) < b} = P ∩ Q ∩ J",
 				Simp(Fwd(set_basic.Extension)),
 				Derive(func(c *Argument) {
 					c.FixAs[vector]("w")
@@ -613,8 +603,7 @@ var FixedFirstBlockCoordinates = fixedFirstBlockCoordinatesThm{family.Add(regist
 	Name: "FixedFirstBlockCoordinates",
 	Key:  "prop_b24d209e5b7f1e4b",
 	Build: family.Theorem(Statement{
-		Binders:    "∀n:num. ∀a x:(num → real). ∀t:real.",
-		Hypotheses: []string{"vec⟨n⟩(a) ∧ vec⟨n⟩(x)"},
+		Binders: "∀n:num. ∀a x:vec⟨n⟩(real). ∀t:real.",
 		Conclusion: "vec⟨2 * n + 1⟩(«packed point») ∧ " +
 			"«first block»(n, «packed point») = a ∧ " +
 			"«second block»(n, «packed point») = x ∧ " +
@@ -679,9 +668,9 @@ var ChordInvariantContractible = chordInvariantContractibleThm{family.Add(regist
 	Build: family.Theorem(Statement{
 		Binders: "∀M:manifold_ops(A). " +
 			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
+			"∀c:(num → chart(A)). " +
 			"∀V W:set(A). " +
-			"∀e:prod(set(A), A → num → real).",
+			"∀e:chart(A).",
 		Hypotheses: []string{
 			"chart_partition(M, ρ, c) ∧ " +
 				"V ∈ M.topology ∧ " +
@@ -697,8 +686,7 @@ var ChordInvariantContractible = chordInvariantContractibleThm{family.Add(regist
 				"    COND(i < n, a(i), COND(i < n + (n + 1), z(i - n), &0))"},
 			{Name: "timed vector", Text: "λy:(num → real). λt:real. «lift»(n, a, «append»(n, y, t))"},
 			{Name: "packed region", Text: "λn:num. λQ:set(num → real). " +
-				"    {w:num → real | " +
-				"        vec⟨2 * n + 1⟩(w) ∧ " +
+				"    {w:vec⟨2 * n + 1⟩(real) | " +
 				"        «first block»(n, w) ∈ Q ∧ " +
 				"        «second block»(n, w) ∈ Q ∧ " +
 				"        -(&1 / &2) < w(2 * n) ∧ " +
@@ -1317,7 +1305,7 @@ var ChartImageConnected = chartImageConnectedThm{family.Add(registry.ProofEntry{
 	Name: "ChartImageConnected",
 	Key:  "prop_92ef9ad87247775a",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:smooth_manifold_on(A). ∀e:prod(set(A), A → num → real). ∀V:set(A).",
+		Binders: "∀M:smooth_manifold_on(A). ∀e:chart(A). ∀V:set(A).",
 		Hypotheses: []string{
 			"compatible_chart(M, e) ∧ " +
 				"V ∈ M.topology ∧ " +
@@ -1439,10 +1427,7 @@ var ChordGoodIntersection = chordGoodIntersectionThm{family.Add(registry.ProofEn
 	Name: "ChordGoodIntersection",
 	Key:  "prop_f17c5b7aea4b0d4b",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
-			"∀𝒱:set(set(A)).",
+		Binders: "∀M:smooth_manifold_on(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀𝒱:set(set(A)).",
 		Hypotheses: []string{
 			"chart_partition(M, ρ, c) ∧ " +
 				"𝒱 ⊆ M.topology ∧ " +
@@ -1452,22 +1437,22 @@ var ChordGoodIntersection = chordGoodIntersectionThm{family.Add(registry.ProofEn
 				"(∀B:set(A). B ∈ 𝒱 ⇒ «charted set»(M, ρ, c, B) ∧ «chord stable»(M, ρ, c, B))",
 		},
 		Conclusion: "connected_in(M.topology, ⋂𝒱) ∧ " +
-			"(∃e:prod(set(A), A → num → real). " +
+			"(∃e:chart(A). " +
 			"    compatible_chart(M, e) ∧ ⋂𝒱 ⊆ fst(e) ∧ vec_smoothly_contractible⟨M.dim⟩(image(snd(e), ⋂𝒱)))",
 		Abbrev: Abbrev{
 			{Name: "chord stable", Text: "λM:manifold_ops(A). " +
 				"λρ:(num → A → real). " +
-				"λc:(num → prod(set(A), A → num → real)). " +
+				"λc:(num → chart(A)). " +
 				"λB:set(A). " +
 				"∀p q:A. " +
 				"∀s:real. " +
 				"    p ∈ B ∧ q ∈ B ∧ &0 ≤ s ∧ s ≤ &1 ⇒ chord_minimizer(M, ρ, c, p, q, s) ∈ B"},
 			{Name: "charted set", Text: "λM:manifold_ops(A). " +
 				"λρ:(num → A → real). " +
-				"λc:(num → prod(set(A), A → num → real)). " +
+				"λc:(num → chart(A)). " +
 				"λB:set(A). " +
 				"∃W:set(A). " +
-				"∃e:prod(set(A), A → num → real). " +
+				"∃e:chart(A). " +
 				"    B ⊆ W ∧ «minimizer chart»(M, ρ, c, W, e)"},
 		},
 	}, func(a *Argument, manifold Fact, ρ *Arrow2[Nat, A, Real],
@@ -1596,10 +1581,7 @@ var ChordGoodCover = chordGoodCoverThm{family.Add(registry.ProofEntry{
 	Name: "ChordGoodCover",
 	Key:  "prop_8da49e4d7523e7e2",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
-			"∀𝒟:set(set(A)).",
+		Binders: "∀M:smooth_manifold_on(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀𝒟:set(set(A)).",
 		Hypotheses: []string{
 			"chart_partition(M, ρ, c) ∧ " +
 				"𝒟 ⊆ M.topology ∧ " +
@@ -1609,17 +1591,17 @@ var ChordGoodCover = chordGoodCoverThm{family.Add(registry.ProofEntry{
 		Abbrev: Abbrev{
 			{Name: "chord stable", Text: "λM:manifold_ops(A). " +
 				"λρ:(num → A → real). " +
-				"λc:(num → prod(set(A), A → num → real)). " +
+				"λc:(num → chart(A)). " +
 				"λB:set(A). " +
 				"∀p q:A. " +
 				"∀s:real. " +
 				"    p ∈ B ∧ q ∈ B ∧ &0 ≤ s ∧ s ≤ &1 ⇒ chord_minimizer(M, ρ, c, p, q, s) ∈ B"},
 			{Name: "charted set", Text: "λM:manifold_ops(A). " +
 				"λρ:(num → A → real). " +
-				"λc:(num → prod(set(A), A → num → real)). " +
+				"λc:(num → chart(A)). " +
 				"λB:set(A). " +
 				"∃W:set(A). " +
-				"∃e:prod(set(A), A → num → real). " +
+				"∃e:chart(A). " +
 				"    B ⊆ W ∧ «minimizer chart»(M, ρ, c, W, e)"},
 		},
 	}, func(a *Argument, manifold Fact, ρ *Arrow2[Nat, A, Real],
@@ -1637,7 +1619,7 @@ var ChordGoodCover = chordGoodCoverThm{family.Add(registry.ProofEntry{
 				Binders:    "∀𝒱:set(set(A)).",
 				Hypotheses: []string{"finite(𝒱) ∧ 𝒱 ≠ ∅ ∧ 𝒱 ⊆ 𝒟 ∧ ⋂𝒱 ≠ ∅"},
 				Conclusion: "connected_in(M.topology, ⋂𝒱) ∧ " +
-					"(∃e:prod(set(A), A → num → real). " +
+					"(∃e:chart(A). " +
 					"    compatible_chart(M, e) ∧ ⋂𝒱 ⊆ fst(e) ∧ vec_smoothly_contractible⟨M.dim⟩(image(snd(e), ⋂𝒱)))",
 			},
 			Derive(func(b *Argument) {
@@ -1725,7 +1707,7 @@ var OpenGoodCoverAmbient = openGoodCoverAmbientThm{family.Add(registry.ProofEntr
 				Binders:    "∀𝒱:set(set(A)).",
 				Hypotheses: []string{"finite(𝒱) ∧ 𝒱 ≠ ∅ ∧ 𝒱 ⊆ 𝒟 ∧ ⋂𝒱 ≠ ∅"},
 				Conclusion: "connected_in(M.topology, ⋂𝒱) ∧ " +
-					"(∃e:prod(set(A), A → num → real). " +
+					"(∃e:chart(A). " +
 					"    compatible_chart(M, e) ∧ ⋂𝒱 ⊆ fst(e) ∧ vec_smoothly_contractible⟨M.dim⟩(image(snd(e), ⋂𝒱)))",
 			},
 			Derive(func(b *Argument) {
@@ -1742,7 +1724,7 @@ var OpenGoodCoverAmbient = openGoodCoverAmbientThm{family.Add(registry.ProofEntr
 					By(nonempty, conditions[2].At(𝒱)))
 				e, charted := b.ObtainAs[chart](
 					"take the chart in which the intersection contracts",
-					"∃e:prod(set(A), A → num → real). "+
+					"∃e:chart(A). "+
 						"    compatible_chart(N, e) ∧ ⋂𝒱 ⊆ fst(e) ∧ vec_smoothly_contractible⟨N.dim⟩(image(snd(e), ⋂𝒱))",
 					By(nonempty, conditions[2].At(𝒱)))
 				ambientChart := b.Have(
@@ -1793,17 +1775,17 @@ var CountableSmoothGoodCover = countableSmoothGoodCoverThm{family.Add(registry.P
 		Abbrev: Abbrev{
 			{Name: "chord stable", Text: "λM:manifold_ops(A). " +
 				"λρ:(num → A → real). " +
-				"λc:(num → prod(set(A), A → num → real)). " +
+				"λc:(num → chart(A)). " +
 				"λB:set(A). " +
 				"∀p q:A. " +
 				"∀s:real. " +
 				"    p ∈ B ∧ q ∈ B ∧ &0 ≤ s ∧ s ≤ &1 ⇒ chord_minimizer(M, ρ, c, p, q, s) ∈ B"},
 			{Name: "charted set", Text: "λM:manifold_ops(A). " +
 				"λρ:(num → A → real). " +
-				"λc:(num → prod(set(A), A → num → real)). " +
+				"λc:(num → chart(A)). " +
 				"λB:set(A). " +
 				"∃W:set(A). " +
-				"∃e:prod(set(A), A → num → real). " +
+				"∃e:chart(A). " +
 				"    B ⊆ W ∧ «minimizer chart»(M, ρ, c, W, e)"},
 		},
 	}, func(
@@ -1861,7 +1843,7 @@ var CountableSmoothGoodCover = countableSmoothGoodCoverThm{family.Add(registry.P
 			Refl())
 		ρ, c, partition := a.Obtain2As[Fun2[Nat, A, Real], Fun[Nat, chart]](
 			"choose a chart partition of N",
-			"∃ρ:(num → A → real). ∃c:(num → prod(set(A), A → num → real)). chart_partition(N, ρ, c)",
+			"∃ρ:(num → A → real). ∃c:(num → chart(A)). chart_partition(N, ρ, c)",
 			By(Normalized, manifoldN, carrier, nonempty, At(ChartPartitionExists, N)))
 		_, balls := a.LetAs[Set[Set[A]]]("D", "{B:set(A) | "+
 			"    B ∈ N.topology ∧ "+
@@ -1893,7 +1875,7 @@ var CountableSmoothGoodCover = countableSmoothGoodCoverThm{family.Add(registry.P
 					BySets(inU, containing))
 				B, W, e, ball := b.Obtain3As[Set[A], Set[A], chart](
 					"take a small chord ball around x inside the trace",
-					"∃B W:set(A). ∃e:prod(set(A), A → num → real). "+
+					"∃B W:set(A). ∃e:chart(A). "+
 						"    B ∈ N.topology ∧ "+
 						"    x ∈ B ∧ "+
 						"    B ⊆ C ∩ U ∧ "+

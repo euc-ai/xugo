@@ -107,7 +107,7 @@ func TestByRecords_StoredPlanIsReported(t *testing.T) {
 // TestByRecords_SessionAndRecorderAgreeOnOneSpelling is sighting 6's
 // negative control: the SAME premise list on the SAME leaf records the
 // SAME rows whether the env is a plain live one (the session's `by`) or
-// the recorder's (ByAuditReport wired, as record_cnf_test.go sets it).
+// the recorder's (ByAuditReport wired, as record_family_test.go sets it).
 // The By executor is one code path (fact.go: "executed by exactly the
 // code that will replay it"), so a session close and the recorder's run
 // of the SAME spelling never diverge — the sighted session-vs-recorder

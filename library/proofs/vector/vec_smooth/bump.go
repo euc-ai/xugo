@@ -507,8 +507,8 @@ var BumpFunction = bumpFunctionThm{family.Add(registry.ProofEntry{
 		Conclusion: "∃φ:((num → real) → real). " +
 			"    vec_smooth_on⟨n⟩({u:num → real | vec⟨n⟩(u)}, φ) ∧ " +
 			"    (∀x:(num → real). &0 ≤ φ(x) ∧ φ(x) ≤ &1) ∧ " +
-			"    (∀x:(num → real). vec⟨n⟩(x) ∧ ‖x - c‖_n ≤ r ⇒ φ(x) = &1) ∧ " +
-			"    ∀x:(num → real). vec⟨n⟩(x) ∧ R ≤ ‖x - c‖_n ⇒ φ(x) = &0",
+			"    (∀x:vec⟨n⟩(real). ‖x - c‖_n ≤ r ⇒ φ(x) = &1) ∧ " +
+			"    (∀x:vec⟨n⟩(real). R ≤ ‖x - c‖_n ⇒ φ(x) = &0)",
 		Abbrev: Abbrev{
 			{Name: "q", Text: "λx:(num → real). Σ_{i<n} (x(i) - c(i)) * (x(i) - c(i))"},
 		},
@@ -573,7 +573,7 @@ var BumpFunction = bumpFunctionThm{family.Add(registry.ProofEntry{
 				Basic())
 			inside := a.Have(
 				"within r of c, q(x) ≤ r², so ρ(q(x)) = 1",
-				"∀x:(num → real). vec⟨n⟩(x) ∧ ‖x - c‖_n ≤ r ⇒ ρ(«q»(x)) = &1",
+				"∀x:vec⟨n⟩(real). ‖x - c‖_n ≤ r ⇒ ρ(«q»(x)) = &1",
 				Derive(func(b *Argument) {
 					x := b.VecFixAs[Real, DimN]("x")
 					near := b.Assume()
@@ -587,7 +587,7 @@ var BumpFunction = bumpFunctionThm{family.Add(registry.ProofEntry{
 				}))
 			outside := a.Have(
 				"from R on, q(x) ≥ R², so ρ(q(x)) = 0",
-				"∀x:(num → real). vec⟨n⟩(x) ∧ R ≤ ‖x - c‖_n ⇒ ρ(«q»(x)) = &0",
+				"∀x:vec⟨n⟩(real). R ≤ ‖x - c‖_n ⇒ ρ(«q»(x)) = &0",
 				Derive(func(b *Argument) {
 					x := b.VecFixAs[Real, DimN]("x")
 					far := b.Assume()

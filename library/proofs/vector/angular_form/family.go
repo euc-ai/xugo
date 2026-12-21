@@ -1,8 +1,8 @@
 // family.go — the angular_form family manifest: the registry handle every
 // member registers into, and the family's ONE shared recorded CNF cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=angular_form.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=vector/angular_form go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=angular_form.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=vector/angular_form go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package angular_form
 

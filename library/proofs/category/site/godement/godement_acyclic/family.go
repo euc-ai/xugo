@@ -1,8 +1,8 @@
 // family.go — the godement_acyclic family manifest: the registry handle every member registers
 // into, and the family's ONE shared recorded CNF cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=godement_acyclic.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=category/site/godement/godement_acyclic go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=godement_acyclic.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=category/site/godement/godement_acyclic go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package godement_acyclic
 

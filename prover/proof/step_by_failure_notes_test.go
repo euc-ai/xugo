@@ -149,7 +149,7 @@ func TestBy_StrictMissThatBasicDoesNotCloseNamesTheShapeRepairs(t *testing.T) {
 	require.Contains(t, miss, "does NOT close under Basic()")
 	assert.Contains(t, miss, "DenotedAs(name, term)")
 	assert.Contains(t, miss, "RELOCATE the key")
-	assert.Contains(t, miss, "XUGO_RECORD_CNF_DRY_RUN=1")
+	assert.Contains(t, miss, "XUGO_RECORD_DRY_RUN=1")
 	assert.Contains(t, miss, "./library/integrity/gates/", "the recorder's package")
 	assert.NotContains(t, miss, "./library/proofs/)")
 }

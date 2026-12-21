@@ -4,13 +4,13 @@
 // InstallCNFCache — the replay harness installs familyCNF env-side
 // before every member's Build.
 //
-// pb maintenance (recipes in gates/record_cnf_test.go's header):
+// pb maintenance (recipes in gates/record_family_test.go's header):
 //
-//	XUGO_RECORD_FAMILY_CNF=simplex_integral.<Member> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=vector/simplex_integral go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=simplex_integral.<Member> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=vector/simplex_integral go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 //
-// The two envs take DIFFERENT forms: RECORD_CNF takes the registered
-// member name, which carries the family's BASE name; CNF_GC takes the
+// The two envs take DIFFERENT forms: XUGO_RECORD_FAMILY takes the registered
+// member name, which carries the family's BASE name; XUGO_FAMILY_GC takes the
 // family's FULL domain path.
 
 package simplex_integral
@@ -41,7 +41,7 @@ var family = registry.NewFamily("vector/simplex_integral", familyCNF).
 	WithOuterAbbrev(vec_form.ChapterAbbrev).
 	WithAbbrev(Abbrev{
 		{Name: "Δ", Text: "λk:num. λS:real. " +
-			"    {y:num → real | vec⟨k⟩(y) ∧ (∀i:num. i < k ⇒ &0 ≤ y(i)) ∧ Σ_{i<k} y(i) ≤ S}"},
+			"    {y:vec⟨k⟩(real) | (∀i:num. i < k ⇒ &0 ≤ y(i)) ∧ Σ_{i<k} y(i) ≤ S}"},
 		{Name: "∫Δ", Text: "λk:num. λS:real. λh:((num → real) → real). " +
 			"    vec_integral⟨k⟩(λx:(num → real). COND(x ∈ «Δ»(k, S), h(x), &0))"},
 		{Name: "bounded", Text: "λk:num. λS:real. λH:((num → real) → real). ∃B:real. ∀y:(num → real). " +

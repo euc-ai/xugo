@@ -15,7 +15,10 @@
 // DEP'S OWN STATED BINDER ORDER — the same left-to-right statement-slot
 // rule the section-boundary closure parameters follow — and the engine
 // computes the permutation onto the install prefix. The mapping is
-// name-based: Normalize mostly preserves binder names, so the install
+// name-based: Normalize gives each binder of its prefix back the name the
+// statement bound it by wherever that name captures nothing, also where a
+// binder below only rebinds the name, as an abbreviation's λs does under a
+// stated ∀s (restoreBinderRewrite, ext/prop/normalize.go), so the install
 // prefix's names locate their slots in the statement.
 //
 // Normalize does not ALWAYS preserve a name: a binder that rides the

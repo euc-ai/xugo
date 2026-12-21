@@ -8,10 +8,10 @@
 // eudoxus_slope/nonneg_real/nonneg_real_formal_diff. Each entry's Key is its statement's own
 // normalized key.
 //
-// pb maintenance (recipes in gates/record_cnf_test.go's header):
+// pb maintenance (recipes in gates/record_family_test.go's header):
 //
-//	XUGO_RECORD_FAMILY_CNF=<real_construction.MEMBER> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=real/tower/real_construction go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=<real_construction.MEMBER> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=real/tower/real_construction go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package real_construction
 

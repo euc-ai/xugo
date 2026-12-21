@@ -3,76 +3,11 @@ package disk_compression
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/relations/graph/certified_separator"
-	"github.com/euc-ai/xugo/library/proofs/relations/graph/port_map"
+	"github.com/euc-ai/xugo/library/proofs/relations/graph/port_map/disk_euler"
+	"github.com/euc-ai/xugo/library/proofs/relations/graph/port_map/port_map"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/diagonal_scale"
 	"github.com/euc-ai/xugo/library/registry"
 )
-
-var PolygonUncrossing = polygonUncrossingThm{family.Add(registry.ProofEntry{
-	Name: "PolygonUncrossing",
-	Key:  "prop_d88724a97d6c5126",
-	Reading: "Compile ordered ports on a polygon of 4K sites. A thick " +
-		"crossing has a common expansion for all exterior words with both " +
-		"errors controlled, nonincreasing loads and energy drop at least k.",
-	Deps: []registry.EntryLike{
-		port_map.PortContraction,
-		port_map.PortProjection,
-		port_map.PortAreaSplit,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀N C A D:num.",
-		Hypotheses: []string{
-			"disk_crossing_rule",
-			"0 < N",
-			"0 < A",
-			"0 < D",
-		},
-		Conclusion: "∃M B:num. ∀w:num. " +
-			"    M ≤ w ⇒ " +
-			"    0 < div(w, N ^ 2 + 1) ∧ " +
-			"    (∀K:num. " +
-			"    ∀V:set(num). " +
-			"    ∀σ:(prod(num, num) → prod(num, num)). " +
-			"    ∀s:num. " +
-			"    ∀b:(num → prod(num, num)). " +
-			"    ∀w:num. " +
-			"    ∀f:(num → (num → num) → int). " +
-			"        N = 4 * K ∧ " +
-			"        port_map_on(V, σ) ∧ " +
-			"        card(V) ≤ K ∧ " +
-			"        0 < s ∧ " +
-			"        injective_on({i:num | i < s}, b) ∧ " +
-			"        port_boundary(s, b) ⊆ port_open(V, σ) ∧ " +
-			"        (∀v:num. ∀y:(num → num). v ∈ V ⇒ |real_of_int(f(v, y))| ≤ &2 ^ w) ⇒ " +
-			"        ∃u:(prod(num, num) → num). ∃g:(num → num → (num → num) → real). " +
-			"            polygon_web(N, s, w, u, g, 8) ∧ " +
-			"            (∀x:(num → num). " +
-			"                (∀i:num. i < s ⇒ x(i) < 2 ^ w) ⇒ " +
-			"                polygon_value(N, s, w, u, g, x) = " +
-			"                real_of_int(disk_boundary_value(V, σ, s, b, w, f, x)))) ∧ " +
-			"    (∀s k:num. ∀u:(prod(num, num) → num). ∀g:(num → num → (num → num) → real). " +
-			"        k = div(w, N ^ 2 + 1) ∧ polygon_web(N, s, w, u, g, C) ∧ ¬polygon_straight(N, k, u) ⇒ " +
-			"        ∃m:num. ∃v:(num → prod(num, num) → num). ∃f:(num → num → num → (num → num) → real). " +
-			"            m ^ D ≤ 2 ^ k ∧ " +
-			"            (∀j:num. " +
-			"                j < m ⇒ " +
-			"                polygon_web(N, s, w, v(j), f(j), C + 4 * B + 4) ∧ " +
-			"                polygon_energy(N, v(j)) + k ≤ polygon_energy(N, u) ∧ " +
-			"                (∀i:num. i < N ⇒ polygon_load(N, v(j), i) ≤ polygon_load(N, u, i))) ∧ " +
-			"            (∀x:(num → num). " +
-			"                (∀i:num. i < s ⇒ x(i) < 2 ^ w) ⇒ " +
-			"                disk_near(A * w, " +
-			"                    real_of_num(1) / &2 ^ (A * w), " +
-			"                    polygon_value(N, s, w, u, g, x), " +
-			"                    real_sum({j:num | j < m}, λj:num. polygon_value(N, s, w, v(j), f(j), x)))))",
-	},
-		"Assign each vertex its own position and use the first s positions for the "+
-			"terminal words. Bundle parallel equality wires by concatenation and sum out loops "+
-			"locally. Extract k bits from each alternating diagonal. Apply the crossing rule "+
-			"at precision covering the product of all local heights and the number of interior "+
-			"assignments. Sum the new corner matrices into the four endpoint tables. Each side "+
-			"pairing strictly decreases the sum of chord length times complementary length."),
-})}
 
 var PatchWindows = patchWindowsThm{family.Add(registry.ProofEntry{
 	Name: "PatchWindows",
@@ -82,7 +17,7 @@ var PatchWindows = patchWindowsThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		port_map.PortContraction,
 		port_map.OpenRouting,
-		PolygonUncrossing,
+		PolygonCrossingTrade,
 		DiskGluing,
 		port_map.PortAreaSplit,
 	},
@@ -143,7 +78,7 @@ var PlanarPatch = planarPatchThm{family.Add(registry.ProofEntry{
 		port_map.PortContraction,
 		PatchWindows,
 		port_map.PortAreaSplit,
-		port_map.DiskEuler,
+		disk_euler.DiskEuler,
 		DiskGluing,
 	},
 	Build: family.Card(Statement{

@@ -14,7 +14,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/ideal_norm"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_lattice"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/relative_primes"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/phase_schedule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/rational_double_window"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/rational_window"
@@ -257,7 +258,7 @@ var WindowErrorUniformBound = windowErrorUniformBoundThm{family.Add(registry.Pro
 		double_window.WindowErrorFromComparison,
 		double_window.WindowPrimeSumEmpty,
 		field_extension.ExtensionDegreePositive,
-		number_field_places.ExtensionFinite,
+		relative_primes.ExtensionFinite,
 		real_exp_log.ExpLog,
 		real_exp_log.ExpLessIff,
 	},

@@ -14,6 +14,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_product"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/modular_base"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_local_price"
 	"github.com/euc-ai/xugo/library/registry"
@@ -180,7 +181,7 @@ var CutJoinBijection = cutJoinBijectionThm{family.Add(registry.ProofEntry{
 // product of the local maps splits along the cut, and each separated coefficient contracts on its own side.
 var ModularTermCutFactors = modularTermCutFactorsThm{family.Add(registry.ProofEntry{
 	Name: "ModularTermCutFactors",
-	Key:  "prop_6a84345aaa4ed505",
+	Key:  "prop_3279f1328399030e",
 	Build: family.Sections(Statement{
 		Binders: "∀S U:set(B). " +
 			"∀T:site_tensor(complex, B). " +
@@ -189,7 +190,7 @@ var ModularTermCutFactors = modularTermCutFactorsThm{family.Add(registry.ProofEn
 		Hypotheses: []string{
 			"site_tensor_on(field_ring(modular_base), S, T)",
 			"U ⊆ S",
-			"modular_cut(S, U, T, r)",
+			"site_cut_factorization(complex_ring, S, U, {i:num | i < r}, T)",
 		},
 		Conclusion: "∃A B:(num → (B → num → num) → complex). ∀x:(B → num → num). " +
 			"    modular_term(S, T, L, x) = " +
@@ -460,9 +461,9 @@ var ModularTermCutFactors = modularTermCutFactorsThm{family.Add(registry.ProofEn
 					L *Expr[Fun3[B, Fun[Nat, Nat], Fun[Nat, Nat], Complex]],
 					onT, UInS, cutT Fact,
 				) {
-					tensorLeftFactor, tensorRightFactor, coefficientSplits :=
+					tensorLeftFactor, tensorRightFactor, factorization :=
 						a.Unpack2As[Fun2[Nat, Fun2[B, Nat, Nat], Complex], Fun2[Nat, Fun2[B, Nat, Nat], Complex]](
-							a.Simplified(cutT, Fwd(ModularCutDef)),
+							a.Simplified(cutT, Fwd(site_tensor.SiteCutFactorizationDef)),
 							"tensorLeftFactor",
 							"tensorRightFactor",
 						)
@@ -567,7 +568,7 @@ var ModularTermCutFactors = modularTermCutFactorsThm{family.Add(registry.ProofEn
 							"    &0, "+
 							"    W, "+
 							"    λy:(B → num → num). T.coeff(y) * module_sum(complex_mul, &1, S, λi:B. L(i, x(i), y(i))))",
-						By(WDef, ModularTermDef.At(S, T, L, x)),
+						By(WDef, modular_base.ModularTermDef.At(S, T, L, x)),
 					)
 					reindexed := a.Have(
 						"reindex it by the pairs of side words",
@@ -647,6 +648,11 @@ var ModularTermCutFactors = modularTermCutFactorsThm{family.Add(registry.ProofEn
 								"j(p) ∈ W",
 								BySets(Normalized, inPairs, join[1], set_basic.InImage),
 							)
+							joinWord := b.Have(
+								"the join is a word on S",
+								"j(p) ∈ indexed_functions(S, λs:B. λk:num. 0, T.labels)",
+								BySets(Normalized, joined, WDef, tensor_local_price.ModularIndicesDef.At(S, T)),
+							)
 							separated := b.Have(
 								"so its coefficient is the sum of r separated terms at its two restrictions",
 								"T.coeff(j(p)) = "+
@@ -654,9 +660,9 @@ var ModularTermCutFactors = modularTermCutFactorsThm{family.Add(registry.ProofEn
 									"    &0, "+
 									"    {i:num | i < r}, "+
 									"    λi:num. "+
-									"        tensorLeftFactor(i, λj₀:B. COND(j₀ ∈ U, j(p, j₀), λk:num. 0)) * "+
-									"        tensorRightFactor(i, λj₀:B. COND(j₀ ∈ U, λk:num. 0, j(p, j₀))))",
-								By(joined, WDef, coefficientSplits.At(b.TermAs[Fun2[B, Nat, Nat]]("j(p)"))),
+									"        tensorLeftFactor(i, normalize_on(U, λk:num. 0, j(p))) * "+
+									"        tensorRightFactor(i, normalize_on(S ∖ U, λk:num. 0, j(p))))",
+								By(joinWord, factorization),
 							)
 							restrictions := b.Conjuncts(
 								b.Have(
@@ -677,37 +683,9 @@ var ModularTermCutFactors = modularTermCutFactorsThm{family.Add(registry.ProofEn
 								),
 								"the restriction to U is the first component",
 								"the restriction off U is the second")
-							joinWord := b.Have(
-								"the join is a word on S",
-								"j(p) ∈ indexed_functions(S, λs:B. λk:num. 0, T.labels)",
-								BySets(Normalized, joined, WDef, tensor_local_price.ModularIndicesDef.At(S, T)),
-							)
-							offU := b.Have(
-								"padding the join over U leaves the second component",
-								"(λi:B. COND(i ∈ U, λk:num. 0, j(p, i))) = snd(p)",
-								By(
-									joinWord,
-									restrictions[1],
-									CutComplement.At(
-										S,
-										U,
-										b.TermAs[Fun[Nat, Nat]]("λk:num. 0"),
-										b.TermAs[Fun2[B, Fun[Nat, Nat], Bool]]("T.labels"),
-										b.TermAs[Fun2[B, Nat, Nat]]("j(p)"))),
-							)
-							onU := b.Have(
-								"padding it off U leaves the first",
-								"(λi:B. COND(i ∈ U, j(p, i), λk:num. 0)) = fst(p)",
-								By(
-									restrictions[0],
-									functions.NormalizeOnDef.At(
-										U,
-										b.TermAs[Fun[Nat, Nat]]("λk:num. 0"),
-										b.TermAs[Fun2[B, Nat, Nat]]("j(p)"))),
-							)
 							b.Show(
 								"read the separated terms at the two components",
-								Simp(Fwd(separated), Fwd(onU), Fwd(offU)),
+								Simp(Fwd(separated), Fwd(restrictions[0]), Fwd(restrictions[1])),
 								Basic(),
 							)
 						}),
@@ -866,7 +844,7 @@ var ModularTermCutFactors = modularTermCutFactorsThm{family.Add(registry.ProofEn
 // term factors on its own, and its weight joins its left factor.
 var MixtureCutFactors = mixtureCutFactorsThm{family.Add(registry.ProofEntry{
 	Name: "MixtureCutFactors",
-	Key:  "prop_4ef9ae78753f68c5",
+	Key:  "prop_c0d282d729974825",
 	Build: family.Theorem(Statement{
 		Binders: "∀S U:set(B). " +
 			"∀T:site_tensor(complex, B). " +
@@ -876,7 +854,7 @@ var MixtureCutFactors = mixtureCutFactorsThm{family.Add(registry.ProofEntry{
 		Hypotheses: []string{
 			"site_tensor_on(field_ring(modular_base), S, T)",
 			"U ⊆ S",
-			"modular_cut(S, U, T, r)",
+			"site_cut_factorization(complex_ring, S, U, {i:num | i < r}, T)",
 		},
 		Conclusion: "∃A B:(prod(num, num) → (B → num → num) → complex). ∀x:(B → num → num). " +
 			"    module_sum(complex_add, &0, {i:num | i < m}, λi:num. a(i) * modular_term(S, T, L(i), x)) = " +

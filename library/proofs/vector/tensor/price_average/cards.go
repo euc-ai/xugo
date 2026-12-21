@@ -2,7 +2,9 @@ package price_average
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/galois_primes"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/relative_primes"
 	"github.com/euc-ai/xugo/library/proofs/measure/radon_representation"
 	"github.com/euc-ai/xugo/library/proofs/real/real_cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinal"
@@ -30,7 +32,7 @@ var TensorSampleAverage = tensorSampleAverageThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		tensor_local_price.LocalJointMotion,
 		tensor_local_price.ModularIndexMembership,
-		number_field_places.ProductFormula,
+		relative_primes.ProductFormula,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀H:(site_tensor(complex, num → real) → real). " +
@@ -197,7 +199,7 @@ var PriceEvaluationIntegrable = priceEvaluationIntegrableThm{family.Add(registry
 		"or p: the bounds that make the value bounded are part of what a price system is.",
 	Deps: []registry.EntryLike{
 		borel_space.ContinuousMapBorel,
-		number_field_places.ProductFormula,
+		relative_primes.ProductFormula,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀H:(site_tensor(complex, num → real) → real). " +
@@ -234,8 +236,8 @@ var TensorPriceLaw = tensorPriceLawThm{family.Add(registry.ProofEntry{
 		TensorSampleAverage,
 		PriceSystemDomination,
 		PriceSystemCompact,
-		number_field_places.ProductFormula,
-		number_field_places.PrimeWeightSum,
+		relative_primes.ProductFormula,
+		galois_primes.PrimeWeightSum,
 		ultrafilter.FilterExtension,
 		ultrafilter.CompactLimit,
 		radon_representation.PositiveExtension,
@@ -273,8 +275,8 @@ var PriceLawFibreWeights = priceLawFibreWeightsThm{family.Add(registry.ProofEntr
 		"the ratio of the local weights of W and P. The weights of the primes above P add up " +
 		"to the weight of P, so these are the weights of a probability on the fibre.",
 	Deps: []registry.EntryLike{
-		number_field_places.PrimeAboveContraction,
-		number_field_places.ExtensionSubfield,
+		relative_primes.PrimeAboveContraction,
+		relative_primes.ExtensionSubfield,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀H:(site_tensor(complex, num → real) → real). " +

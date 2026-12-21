@@ -46,6 +46,46 @@ func (th numberFieldDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]]) 
 	return th.Inst[Type0]().At(F)
 }
 
+type numberFieldFiniteOverRationalsThm struct{ entry *registry.ProofEntry }
+
+func (th numberFieldFiniteOverRationalsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th numberFieldFiniteOverRationalsThm) DepName() string { return th.entry.Name }
+
+func (th numberFieldFiniteOverRationalsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th numberFieldFiniteOverRationalsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th numberFieldFiniteOverRationalsThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(F)
+}
+
+type numberFieldFiniteOverRationalsReading struct{ fact Fact }
+
+func (th numberFieldFiniteOverRationalsReading) AsFact() Fact { return th.fact }
+
+func (th numberFieldFiniteOverRationalsThm) Read(instance any) numberFieldFiniteOverRationalsReading {
+	return numberFieldFiniteOverRationalsReading{fact: Read(th.entry, instance)}
+}
+
+type numberFieldRationalExtensionThm struct{ entry *registry.ProofEntry }
+
+func (th numberFieldRationalExtensionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th numberFieldRationalExtensionThm) DepName() string { return th.entry.Name }
+
+func (th numberFieldRationalExtensionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th numberFieldRationalExtensionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th numberFieldRationalExtensionThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(F)
+}
+
 type numberFieldScalarsThm struct{ entry *registry.ProofEntry }
 
 func (th numberFieldScalarsThm) Entry() *registry.ProofEntry { return th.entry }

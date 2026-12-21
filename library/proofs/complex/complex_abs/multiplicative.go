@@ -6,9 +6,13 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
+	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_product"
 	"github.com/euc-ai/xugo/library/proofs/real/real_field"
 	"github.com/euc-ai/xugo/library/proofs/real/real_pow"
+	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sgn_abs"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sqrt"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
@@ -129,6 +133,53 @@ var AbsPow = absPowThm{family.Add(registry.ProofEntry{
 				Simp(Fwd(real_pow.MonoidPow)),
 				By(Where(comm_monoid.MapPow, "h", a.Term("complex_abs")), one, AbsMul))
 		}),
+})}
+
+// ComplexAbsProduct — the modulus of a finite product is the product of the
+// moduli: the modulus keeps 1 and products, so it carries the fold of the
+// factors under ℂ's product to the fold of their moduli under ℝ's, and each
+// fold is the product over the index set.
+var ComplexAbsProduct = complexAbsProductThm{family.Add(registry.ProofEntry{
+	Name: "ComplexAbsProduct",
+	Key:  "prop_9d944151d53cfc03",
+	Build: family.Theorem(Statement{
+		Binders:    "∀s:set(A). ∀F:(A → complex).",
+		Hypotheses: []string{"finite(s)"},
+		Conclusion: "|Π_{x∈s} F(x)| = Π_{x∈s} |F(x)|",
+	}, func(a *Argument, s *Expr[Set[A]], F *Arrow[A, Complex], finite Fact) {
+		one := a.TermAs[Real]("&1")
+		realMul := a.TermAs[Op[Real]]("real_mul")
+		absOne := a.Have(
+			"|1| = 1",
+			"|complex_of_real(&1)| = &1",
+			ByArith(AbsOfNonnegReal.At(one)))
+		folds := a.Have(
+			"the modulus keeps 1 and products, so the modulus of "+
+				"the fold of the factors is the fold of their moduli",
+			"|module_sum(complex_mul, &1, s, F)| = module_sum(real_mul, &1, s, λx:A. |F(x)|)",
+			By(
+				absOne,
+				AbsMul,
+				set_basic.InUniv,
+				finite,
+				finite_sum.ModuleSumMonoidHomomorphism.Read(
+					comm_ring.MulMonoidOn.Read(complex_field.CommRingOn)).At(
+					realMul,
+					one,
+					a.TermAs[Fun[Complex, Real]]("λz:complex. |z|"),
+					s,
+					F),
+				complex_field.ComplexRingDef))
+		a.Show(
+			"both folds are the products",
+			By(
+				folds,
+				finite,
+				complex_field.ComplexProductModuleSum.At(F, s),
+				real_ring.MulMonoid,
+				real_product.RealProductDef,
+				finite_sum.ModuleSumIteratedOp.At(realMul, one, s, a.TermAs[Fun[A, Real]]("λx:A. |F(x)|"))))
+	}),
 })}
 
 // AbsRootOfUnity — a root of unity has modulus 1. Taking moduli, |z|ⁿ is

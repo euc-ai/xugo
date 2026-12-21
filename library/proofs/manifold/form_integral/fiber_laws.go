@@ -25,10 +25,7 @@ var FiberIntegralAdd = fiberIntegralAddThm{family.Add(registry.ProofEntry{
 		compact.ClosedSubsetCompact,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀N:oriented_manifold_on(B). " +
-			"∀k:num. " +
-			"∀ω η:(prod(set(prod(A, B)), prod(A, B) → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀N:oriented_manifold_on(B). ∀k:num. ∀ω η:form(prod(A, B)).",
 		Hypotheses: []string{
 			"compact_in(N.topology, ⋃N.topology)",
 			"manifold_form_on(product_manifold(M, N), k + N.dim, ω)",
@@ -37,9 +34,8 @@ var FiberIntegralAdd = fiberIntegralAddThm{family.Add(registry.ProofEntry{
 		Conclusion: "manifold_fiber_integral(M, " +
 			"    N, " +
 			"    k, " +
-			"    λc:prod(set(prod(A, B)), prod(A, B) → num → real). λy:(num → real). λP:(num → num → real). " +
-			"        ω(c, y, P) + η(c, y, P)) = " +
-			"λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
+			"    λc:chart(prod(A, B)). λy:(num → real). λP:(num → num → real). ω(c, y, P) + η(c, y, P)) = " +
+			"λc:chart(A). λy:(num → real). λP:(num → num → real). " +
 			"    manifold_fiber_integral(M, N, k, ω)(c, y, P) + manifold_fiber_integral(M, N, k, η)(c, y, P)",
 	},
 		"Slicing commutes with pointwise addition. Each slice has compact support "+
@@ -62,7 +58,7 @@ var FiberIntegralScale = fiberIntegralScaleThm{family.Add(registry.ProofEntry{
 		Binders: "∀M:smooth_manifold_on(A). " +
 			"∀N:oriented_manifold_on(B). " +
 			"∀k:num. " +
-			"∀ω:(prod(set(prod(A, B)), prod(A, B) → num → real) → (num → real) → (num → num → real) → real). " +
+			"∀ω:form(prod(A, B)). " +
 			"∀a:real.",
 		Hypotheses: []string{
 			"compact_in(N.topology, ⋃N.topology)",
@@ -71,9 +67,8 @@ var FiberIntegralScale = fiberIntegralScaleThm{family.Add(registry.ProofEntry{
 		Conclusion: "manifold_fiber_integral(M, " +
 			"    N, " +
 			"    k, " +
-			"    λc:prod(set(prod(A, B)), prod(A, B) → num → real). λy:(num → real). λP:(num → num → real). " +
-			"        a * ω(c, y, P)) = " +
-			"λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
+			"    λc:chart(prod(A, B)). λy:(num → real). λP:(num → num → real). a * ω(c, y, P)) = " +
+			"λc:chart(A). λy:(num → real). λP:(num → num → real). " +
 			"    a * manifold_fiber_integral(M, N, k, ω)(c, y, P)",
 	},
 		"Pull the constant real scalar through each fiber slice and apply IntegralScale "+
@@ -98,11 +93,7 @@ var FiberIntegralFiniteSum = fiberIntegralFiniteSumThm{family.Add(registry.Proof
 			"∀N:oriented_manifold_on(B). " +
 			"∀k:num. " +
 			"∀L:num. " +
-			"∀ω:(num → " +
-			"        prod(set(prod(A, B)), prod(A, B) → num → real) → " +
-			"        (num → real) → " +
-			"        (num → num → real) → " +
-			"        real).",
+			"∀ω:(num → form(prod(A, B))).",
 		Hypotheses: []string{
 			"compact_in(N.topology, ⋃N.topology)",
 			"∀i:num. i < L ⇒ manifold_form_on(product_manifold(M, N), k + N.dim, ω(i))",
@@ -110,9 +101,8 @@ var FiberIntegralFiniteSum = fiberIntegralFiniteSumThm{family.Add(registry.Proof
 		Conclusion: "manifold_fiber_integral(M, " +
 			"    N, " +
 			"    k, " +
-			"    λc:prod(set(prod(A, B)), prod(A, B) → num → real). λy:(num → real). λP:(num → num → real). " +
-			"        Σ_{i<L} ω(i, c, y, P)) = " +
-			"λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
+			"    λc:chart(prod(A, B)). λy:(num → real). λP:(num → num → real). Σ_{i<L} ω(i, c, y, P)) = " +
+			"λc:chart(A). λy:(num → real). λP:(num → num → real). " +
 			"    Σ_{i<L} manifold_fiber_integral(M, N, k, ω(i))(c, y, P)",
 	},
 		"The slice of a finite sum is the finite sum of its slices, and their "+
@@ -142,10 +132,7 @@ var FiberIntegralExteriorDerivative = fiberIntegralExteriorDerivativeThm{family.
 		vec_integral.IntegralSplit,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀N:oriented_manifold_on(B). " +
-			"∀k:num. " +
-			"∀ω:(prod(set(prod(A, B)), prod(A, B) → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀N:oriented_manifold_on(B). ∀k:num. ∀ω:form(prod(A, B)).",
 		Hypotheses: []string{
 			"compact_in(N.topology, ⋃N.topology)",
 			"manifold_form_on(product_manifold(M, N), k + N.dim, ω)",

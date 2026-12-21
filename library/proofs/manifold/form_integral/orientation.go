@@ -19,7 +19,7 @@ var AtlasMemberPositive = atlasMemberPositiveThm{family.Add(registry.ProofEntry{
 		smooth_manifold.AtlasMemberCompatible,
 	},
 	Build: family.Card(Statement{
-		Binders:    "∀M:oriented_manifold_on(A). ∀c:prod(set(A), A → num → real).",
+		Binders:    "∀M:oriented_manifold_on(A). ∀c:chart(A).",
 		Hypotheses: []string{"c ∈ M.atlas"},
 		Conclusion: "positive_manifold_chart(M, c)",
 	},
@@ -41,7 +41,7 @@ var PositiveTransition = positiveTransitionThm{family.Add(registry.ProofEntry{
 		vec_smooth.PartialDerivativeLocal,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:oriented_manifold_on(A). ∀c d:prod(set(A), A → num → real).",
+		Binders: "∀M:oriented_manifold_on(A). ∀c d:chart(A).",
 		Hypotheses: []string{
 			"positive_manifold_chart(M, c)",
 			"positive_manifold_chart(M, d)",
@@ -68,7 +68,7 @@ var PositiveChartRestrict = positiveChartRestrictThm{family.Add(registry.ProofEn
 		vec_smooth.PartialDerivativeLocal,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:oriented_manifold_on(A). ∀c:prod(set(A), A → num → real). ∀U:set(A).",
+		Binders: "∀M:oriented_manifold_on(A). ∀c:chart(A). ∀U:set(A).",
 		Hypotheses: []string{
 			"positive_manifold_chart(M, c)",
 			"U ∈ M.topology",
@@ -94,10 +94,10 @@ var PositiveAtlas = positiveAtlasThm{family.Add(registry.ProofEntry{
 	Build: family.Card(Statement{
 		Binders: "∀M:oriented_manifold_on(A).",
 		Conclusion: "oriented_manifold_on(mk_manifold(M.dim, M.topology, «positive atlas»(M))) ∧ " +
-			"(∀c:prod(set(A), A → num → real). " +
+			"(∀c:chart(A). " +
 			"    compatible_chart(mk_manifold(M.dim, M.topology, «positive atlas»(M)), c) ⇔ " +
 			"    compatible_chart(M, c)) ∧ " +
-			"(∀c:prod(set(A), A → num → real). " +
+			"(∀c:chart(A). " +
 			"    positive_manifold_chart(mk_manifold(M.dim, M.topology, «positive atlas»(M)), c) ⇔ " +
 			"    positive_manifold_chart(M, c))",
 	},
@@ -122,14 +122,14 @@ var OrientedAtlasChange = orientedAtlasChangeThm{family.Add(registry.ProofEntry{
 		vec_smooth.PartialDerivativeLocal,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:oriented_manifold_on(A). ∀ℬ:set(prod(set(A), A → num → real)).",
+		Binders: "∀M:oriented_manifold_on(A). ∀ℬ:set(chart(A)).",
 		Hypotheses: []string{
 			"oriented_manifold_on(mk_manifold(M.dim, M.topology, ℬ))",
-			"∀c:prod(set(A), A → num → real). c ∈ ℬ ⇒ positive_manifold_chart(M, c)",
+			"∀c:chart(A). c ∈ ℬ ⇒ positive_manifold_chart(M, c)",
 		},
-		Conclusion: "(∀c:prod(set(A), A → num → real). " +
+		Conclusion: "(∀c:chart(A). " +
 			"    compatible_chart(M, c) ⇔ compatible_chart(mk_manifold(M.dim, M.topology, ℬ), c)) ∧ " +
-			"(∀c:prod(set(A), A → num → real). " +
+			"(∀c:chart(A). " +
 			"    positive_manifold_chart(M, c) ⇔ " +
 			"    positive_manifold_chart(mk_manifold(M.dim, M.topology, ℬ), c))",
 	},
@@ -157,10 +157,10 @@ var OrientedOpenSubmanifold = orientedOpenSubmanifoldThm{family.Add(registry.Pro
 		Binders:    "∀M:oriented_manifold_on(A). ∀U:set(A).",
 		Hypotheses: []string{"U ∈ M.topology"},
 		Conclusion: "oriented_manifold_on(oriented_open_submanifold(M, U)) ∧ " +
-			"(∀c:prod(set(A), A → num → real). " +
+			"(∀c:chart(A). " +
 			"    compatible_chart(oriented_open_submanifold(M, U), c) ⇔ " +
 			"    compatible_chart(open_submanifold(M, U), c)) ∧ " +
-			"(∀c:prod(set(A), A → num → real). " +
+			"(∀c:chart(A). " +
 			"    positive_manifold_chart(oriented_open_submanifold(M, U), c) ⇔ " +
 			"    positive_manifold_chart(M, c) ∧ fst(c) ⊆ U)",
 	},
@@ -205,7 +205,7 @@ var OrientedZeroDimension = orientedZeroDimensionThm{family.Add(registry.ProofEn
 		Binders:    "∀M:smooth_manifold_on(A).",
 		Hypotheses: []string{"M.dim = 0"},
 		Conclusion: "oriented_manifold_on(M) ∧ " +
-			"(∀c:prod(set(A), A → num → real). compatible_chart(M, c) ⇒ positive_manifold_chart(M, c))",
+			"(∀c:chart(A). compatible_chart(M, c) ⇒ positive_manifold_chart(M, c))",
 	},
 		"Every zero-dimensional Jacobian has determinant one, so every smooth transition has positive "+
 			"determinant. Both orientation predicates therefore reduce to their underlying smooth conditions."),
@@ -230,9 +230,8 @@ var ReflectedAtlas = reflectedAtlasThm{family.Add(registry.ProofEntry{
 	Build: family.Card(Statement{
 		Binders: "∀M:oriented_manifold_on(A).",
 		Conclusion: "oriented_manifold_on(reflected_manifold(M)) ∧ " +
-			"(∀c:prod(set(A), A → num → real). " +
-			"    compatible_chart(M, c) ⇔ compatible_chart(reflected_manifold(M), c)) ∧ " +
-			"(∀c:prod(set(A), A → num → real). " +
+			"(∀c:chart(A). compatible_chart(M, c) ⇔ compatible_chart(reflected_manifold(M), c)) ∧ " +
+			"(∀c:chart(A). " +
 			"    positive_manifold_chart(M, c) ⇒ " +
 			"    positive_manifold_chart(reflected_manifold(M), «reflected chart»(c)))",
 	},

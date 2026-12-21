@@ -3,13 +3,13 @@
 // Proof files carry entry vars; they never call InstallCNFCache — the
 // replay harness installs familyCNF env-side before every member's Build.
 //
-// pb maintenance (recipes in gates/record_cnf_test.go's header):
+// pb maintenance (recipes in gates/record_family_test.go's header):
 //
-//	XUGO_RECORD_FAMILY_CNF=jordan_curve.<Member> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=vector/jordan_curve go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=jordan_curve.<Member> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=vector/jordan_curve go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 //
-// The two envs take DIFFERENT forms: RECORD_CNF takes the registered
-// member name, which carries the family's BASE name; CNF_GC takes the
+// The two envs take DIFFERENT forms: XUGO_RECORD_FAMILY takes the registered
+// member name, which carries the family's BASE name; XUGO_FAMILY_GC takes the
 // family's FULL domain path.
 
 package jordan_curve
@@ -39,7 +39,6 @@ var family = registry.NewFamily("vector/jordan_curve", familyCNF).
 	WithCoerceDomain(RealDomain).
 	WithAbbrev(Abbrev{
 		{Name: "I", Text: "subtopology(real_topology, ⟦&0, &1⟧)"},
-		{Name: "coordBox", Text: "λs:set(real). λt:set(real). " +
-			"    {q:(num → real) | vec⟨2⟩(q) ∧ q(0) ∈ s ∧ q(1) ∈ t}"},
+		{Name: "coordBox", Text: "λs:set(real). λt:set(real). {q:vec⟨2⟩(real) | q(0) ∈ s ∧ q(1) ∈ t}"},
 		{Name: "xy", Text: "λa:real. λb:real. λi:num. COND(i = 0, a, COND(i = 1, b, &0))"},
 	})

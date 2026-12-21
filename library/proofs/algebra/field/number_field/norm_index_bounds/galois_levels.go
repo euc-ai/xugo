@@ -13,7 +13,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_extension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/galois_correspondence"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/rational_image"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/separable_closure"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"

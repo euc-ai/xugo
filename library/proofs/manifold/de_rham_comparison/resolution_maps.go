@@ -144,9 +144,7 @@ var IntegrationResolutionMap = integrationResolutionMapThm{family.Add(registry.P
 		integrationNatural := a.Have(
 			"integrating the restriction of a form to a smaller open set restricts the class of its integral",
 			Statement{
-				Binders: "∀j:num. " +
-					"∀f:morphism_triple(set(A), bool). " +
-					"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+				Binders: "∀j:num. ∀f:morphism_triple(set(A), bool). ∀ω:form(A).",
 				Hypotheses: []string{
 					"f ∈ open_site(M.topology).morphisms",
 					"ω ∈ de_rham_sheaf(M, f.target).terms(j)",
@@ -270,7 +268,7 @@ var SheafIntegrationTriangle = sheafIntegrationTriangleThm{family.Add(registry.P
 		Hypotheses: []string{
 			"U ∈ M.topology",
 		},
-		Conclusion: "(∀c:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+		Conclusion: "(∀c:set(form(A)). " +
 			"    c ∈ «deRham»(U, k).carrier ⇒ «b_∞»(U, k, «I»(U, k, c)) = «α»(U, k, c)) ∧ " +
 			"(∀s:set(((num → real) → A) → real). " +
 			"    s ∈ «singularCohomology»(U, k).carrier ⇒ «b_∞»(U, k, «r»(U, k, s)) = «β»(U, k, s))",

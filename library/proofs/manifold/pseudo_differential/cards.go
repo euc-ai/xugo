@@ -27,7 +27,7 @@ var PseudoDifferentialBounded = pseudoDifferentialBoundedThm{family.Add(registry
 			"∀E F:projection_bundle_ops(A). " +
 			"∀L:sobolev_localization(A). " +
 			"∀m s:int. " +
-			"∀σ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
+			"∀σ:(prod(A, chart(A) → num → real) → num → num → complex). " +
 			"∀D:((A → num → complex) → A → num → complex).",
 		Hypotheses: []string{
 			"pseudo_differential_operator(M, E, F, m, σ, D)",
@@ -53,7 +53,7 @@ var RealizationOnSmooth = realizationOnSmoothThm{family.Add(registry.ProofEntry{
 			"∀E F:projection_bundle_ops(A). " +
 			"∀L:sobolev_localization(A). " +
 			"∀m s:int. " +
-			"∀σ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
+			"∀σ:(prod(A, chart(A) → num → real) → num → num → complex). " +
 			"∀D:((A → num → complex) → A → num → complex). " +
 			"∀f:(A → num → complex).",
 		Hypotheses: []string{
@@ -76,15 +76,15 @@ var FirstOrderPseudoDifferential = firstOrderPseudoDifferentialThm{family.Add(re
 	Build: family.Card(Statement{
 		Binders: "∀M:manifold_ops(A). " +
 			"∀E F:projection_bundle_ops(A). " +
-			"∀σ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
+			"∀σ:(prod(A, chart(A) → num → real) → num → num → complex). " +
 			"∀D:((A → num → complex) → A → num → complex). " +
-			"∀C:(prod(set(A), A → num → real) → num → A → num → num → complex). " +
-			"∀B:(prod(set(A), A → num → real) → A → num → num → complex).",
+			"∀C:(chart(A) → num → A → num → num → complex). " +
+			"∀B:(chart(A) → A → num → num → complex).",
 		Hypotheses: []string{
 			"compact_in(M.topology, ⋃M.topology)",
 			"ps_principal_symbol(M, E, F, int_of_num(1), σ)",
 			"∀f:(A → num → complex). smooth_projected_section(M, E, f) ⇒ smooth_projected_section(M, F, D(f))",
-			"∀c:prod(set(A), A → num → real). ∀h i j:num. " +
+			"∀c:chart(A). ∀h i j:num. " +
 				"    compatible_chart(M, c) ⇒ " +
 				"    vec_smooth_on⟨M.dim⟩(image(snd(c), fst(c)), " +
 				"        λy:(num → real). re(C(c, h, inverse_on(fst(c), snd(c), y), i, j))) ∧ " +
@@ -94,7 +94,7 @@ var FirstOrderPseudoDifferential = firstOrderPseudoDifferentialThm{family.Add(re
 				"        λy:(num → real). re(B(c, inverse_on(fst(c), snd(c), y), i, j))) ∧ " +
 				"    vec_smooth_on⟨M.dim⟩(image(snd(c), fst(c)), " +
 				"        λy:(num → real). im(B(c, inverse_on(fst(c), snd(c), y), i, j)))",
-			"∀c:prod(set(A), A → num → real). ∀f:(A → num → complex). ∀x:A. ∀i:num. " +
+			"∀c:chart(A). ∀f:(A → num → complex). ∀x:A. ∀i:num. " +
 				"    compatible_chart(M, c) ∧ x ∈ fst(c) ∧ smooth_projected_section(M, E, f) ∧ i < F.size ⇒ " +
 				"    D(f, x, i) = " +
 				"    module_sum(complex_add, " +
@@ -115,7 +115,7 @@ var FirstOrderPseudoDifferential = firstOrderPseudoDifferentialThm{family.Add(re
 				"                            h, " +
 				"                            snd(c, x)))) + " +
 				"            B(c, x, i, j) * f(x, j))",
-			"∀c:prod(set(A), A → num → real). ∀x:A. ∀u:(num → real). ∀i j:num. " +
+			"∀c:chart(A). ∀x:A. ∀u:(num → real). ∀i j:num. " +
 				"    compatible_chart(M, c) ∧ " +
 				"    x ∈ fst(c) ∧ " +
 				"    vec⟨M.dim⟩(&0, u) ∧ " +
@@ -144,7 +144,7 @@ var SymbolRealization = symbolRealizationThm{family.Add(registry.ProofEntry{
 		Binders: "∀M:manifold_ops(A). " +
 			"∀E F:projection_bundle_ops(A). " +
 			"∀m:int. " +
-			"∀σ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex).",
+			"∀σ:(prod(A, chart(A) → num → real) → num → num → complex).",
 		Hypotheses: []string{"compact_in(M.topology, ⋃M.topology)", "ps_principal_symbol(M, E, F, m, σ)"},
 		Conclusion: "∃D:((A → num → complex) → A → num → complex). " +
 			"    pseudo_differential_operator(M, E, F, m, σ, D)",
@@ -167,7 +167,7 @@ var NegativeOrderCompact = negativeOrderCompactThm{family.Add(registry.ProofEntr
 			"∀E F:projection_bundle_ops(A). " +
 			"∀L:sobolev_localization(A). " +
 			"∀m s:int. " +
-			"∀σ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
+			"∀σ:(prod(A, chart(A) → num → real) → num → num → complex). " +
 			"∀D:((A → num → complex) → A → num → complex).",
 		Hypotheses: []string{
 			"pseudo_differential_operator(M, E, F, m, σ, D)",
@@ -191,7 +191,7 @@ var EllipticFredholm = ellipticFredholmThm{family.Add(registry.ProofEntry{
 			"∀E F:projection_bundle_ops(A). " +
 			"∀L:sobolev_localization(A). " +
 			"∀m s:int. " +
-			"∀σ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
+			"∀σ:(prod(A, chart(A) → num → real) → num → num → complex). " +
 			"∀D:((A → num → complex) → A → num → complex).",
 		Hypotheses: []string{
 			"pseudo_differential_operator(M, E, F, m, σ, D)",
@@ -226,7 +226,7 @@ var PrincipalSymbolCompose = principalSymbolComposeThm{family.Add(registry.Proof
 		Binders: "∀M:manifold_ops(A). " +
 			"∀E F G:projection_bundle_ops(A). " +
 			"∀m l:int. " +
-			"∀σ τ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
+			"∀σ τ:(prod(A, chart(A) → num → real) → num → num → complex). " +
 			"∀D₁ D₂:((A → num → complex) → A → num → complex).",
 		Hypotheses: []string{
 			"pseudo_differential_operator(M, E, F, m, σ, D₁)",
@@ -236,7 +236,7 @@ var PrincipalSymbolCompose = principalSymbolComposeThm{family.Add(registry.Proof
 			"    E, " +
 			"    G, " +
 			"    m + l, " +
-			"    λp:prod(A, prod(set(A), A → num → real) → num → real). λi:num. λj:num. " +
+			"    λp:prod(A, chart(A) → num → real). λi:num. λj:num. " +
 			"        module_sum(complex_add, " +
 			"            complex_of_real(&0), " +
 			"            {k:num | k < F.size}, " +
@@ -278,7 +278,7 @@ var PrincipalSymbolAdjoint = principalSymbolAdjointThm{family.Add(registry.Proof
 			"∀E F:projection_bundle_ops(A). " +
 			"∀L:sobolev_localization(A). " +
 			"∀m:int. " +
-			"∀σ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
+			"∀σ:(prod(A, chart(A) → num → real) → num → num → complex). " +
 			"∀D:((A → num → complex) → A → num → complex).",
 		Hypotheses: []string{
 			"pseudo_differential_operator(M, E, F, m, σ, D)",
@@ -288,8 +288,7 @@ var PrincipalSymbolAdjoint = principalSymbolAdjointThm{family.Add(registry.Proof
 			"    F, " +
 			"    E, " +
 			"    m, " +
-			"    λp:prod(A, prod(set(A), A → num → real) → num → real). λi:num. λj:num. " +
-			"        complex_conj(σ(p, j, i)), " +
+			"    λp:prod(A, chart(A) → num → real). λi:num. λj:num. complex_conj(σ(p, j, i)), " +
 			"    ps_formal_adjoint(M, E, F, L, D))",
 	},
 		"By SmoothParseval the order-0 localization inner product integrates the ambient Hermitian "+
@@ -329,7 +328,7 @@ var SamePrincipalLowerOrder = samePrincipalLowerOrderThm{family.Add(registry.Pro
 			"∀E F:projection_bundle_ops(A). " +
 			"∀L:sobolev_localization(A). " +
 			"∀m s:int. " +
-			"∀σ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
+			"∀σ:(prod(A, chart(A) → num → real) → num → num → complex). " +
 			"∀D₁ D₂:((A → num → complex) → A → num → complex).",
 		Hypotheses: []string{
 			"pseudo_differential_operator(M, E, F, m, σ, D₁)",
@@ -376,18 +375,18 @@ var InverseSymbol = inverseSymbolThm{family.Add(registry.ProofEntry{
 		Binders: "∀M:manifold_ops(A). " +
 			"∀E F:projection_bundle_ops(A). " +
 			"∀m:int. " +
-			"∀σ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex).",
+			"∀σ:(prod(A, chart(A) → num → real) → num → num → complex).",
 		Hypotheses: []string{"ps_elliptic_symbol(M, E, F, m, σ)"},
-		Conclusion: "∃τ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
+		Conclusion: "∃τ:(prod(A, chart(A) → num → real) → num → num → complex). " +
 			"    ps_elliptic_symbol(M, F, E, -m, τ) ∧ " +
-			"    (∀p:prod(A, prod(set(A), A → num → real) → num → real). " +
+			"    (∀p:prod(A, chart(A) → num → real). " +
 			"        p ∈ cotangent_punctured(M) ⇒ " +
 			"        projection_inverse_on({p}, " +
 			"            projection_pullback(cotangent_manifold(M).topology, " +
-			"                λp:prod(A, prod(set(A), A → num → real) → num → real). fst(p), " +
+			"                λp:prod(A, chart(A) → num → real). fst(p), " +
 			"                E), " +
 			"            projection_pullback(cotangent_manifold(M).topology, " +
-			"                λp:prod(A, prod(set(A), A → num → real) → num → real). fst(p), " +
+			"                λp:prod(A, chart(A) → num → real). fst(p), " +
 			"                F), " +
 			"            σ, " +
 			"            τ))",
@@ -420,14 +419,14 @@ var EllipticParametrixModuloCompact = ellipticParametrixModuloCompactThm{family.
 			"∀E F:projection_bundle_ops(A). " +
 			"∀L:sobolev_localization(A). " +
 			"∀m s:int. " +
-			"∀σ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
+			"∀σ:(prod(A, chart(A) → num → real) → num → num → complex). " +
 			"∀D:((A → num → complex) → A → num → complex).",
 		Hypotheses: []string{
 			"pseudo_differential_operator(M, E, F, m, σ, D)",
 			"sobolev_localization_on(M, L)",
 			"ps_elliptic_symbol(M, E, F, m, σ)",
 		},
-		Conclusion: "∃τ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
+		Conclusion: "∃τ:(prod(A, chart(A) → num → real) → num → num → complex). " +
 			"∃Q:((A → num → complex) → A → num → complex). " +
 			"    pseudo_differential_operator(M, F, E, -m, τ, Q) ∧ " +
 			"    fredholm_parametrix(section_sobolev_module(M, E, L, s), " +
@@ -454,7 +453,7 @@ var EllipticKernelSmooth = ellipticKernelSmoothThm{family.Add(registry.ProofEntr
 			"∀E F:projection_bundle_ops(A). " +
 			"∀L:sobolev_localization(A). " +
 			"∀m s:int. " +
-			"∀σ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
+			"∀σ:(prod(A, chart(A) → num → real) → num → num → complex). " +
 			"∀D:((A → num → complex) → A → num → complex). " +
 			"∀u:(localization_index → complex).",
 		Hypotheses: []string{
@@ -482,7 +481,7 @@ var EllipticRegularity = ellipticRegularityThm{family.Add(registry.ProofEntry{
 			"∀E F:projection_bundle_ops(A). " +
 			"∀L:sobolev_localization(A). " +
 			"∀m s:int. " +
-			"∀σ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
+			"∀σ:(prod(A, chart(A) → num → real) → num → num → complex). " +
 			"∀D:((A → num → complex) → A → num → complex). " +
 			"∀t:int. " +
 			"∀u:(localization_index → complex).",

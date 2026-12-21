@@ -44,7 +44,7 @@ var AHatSquare = aHatSquareThm{family.Add(registry.ProofEntry{
 			"        λj:num. " +
 			"            de_rham_wedge(M, 2 * j, 2 * (k - j), a_hat_class(M, j), a_hat_class(M, k - j))) = " +
 			"    tangent_todd_class(M, k)) ∧ " +
-			"(∀b:(num → set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)). " +
+			"(∀b:(num → set(form(A))). " +
 			"    b(0) = de_rham_class(M, 0, manifold_form_unit(M)) ∧ " +
 			"    (∀k:num. b(k) ∈ de_rham_cohomology_module(M, 2 * k).carrier) ∧ " +
 			"    (∀k:num. " +
@@ -75,7 +75,7 @@ var DiracElliptic = diracEllipticThm{family.Add(registry.ProofEntry{
 		Binders: "∀M:manifold_ops(A). " +
 			"∀σ:spin_structure_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
-			"∀Δ:(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex).",
+			"∀Δ:(num → num → chart(A) → (num → real) → (num → num → real) → complex).",
 		Hypotheses: []string{
 			"spinor_connection(M, σ)",
 			"projection_connection(M, E, Δ)",
@@ -119,7 +119,7 @@ var TwistedDiracIndex = twistedDiracIndexThm{family.Add(registry.ProofEntry{
 		Binders: "∀M:manifold_ops(A). " +
 			"∀σ:spin_structure_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
-			"∀Δ:(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex).",
+			"∀Δ:(num → num → chart(A) → (num → real) → (num → num → real) → complex).",
 		Hypotheses: []string{
 			"spinor_connection(M, σ)",
 			"projection_connection(M, E, Δ)",

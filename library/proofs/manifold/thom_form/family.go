@@ -27,8 +27,8 @@ var family = registry.NewFamily("manifold/thom_form", familyCNF).
 		{Name: "punctured manifold",
 			Text: "open_submanifold(tangent_manifold(M), tangent_punctured(M))"},
 		{Name: "inner disk",
-			Text: "λg:(prod(set(A), A → num → real) → (num → real) → num → num → real). λa:real. " +
-				"    {p:prod(A, prod(set(A), A → num → real) → num → real) | " +
+			Text: "λg:(chart(A) → (num → real) → num → num → real). λa:real. " +
+				"    {p:prod(A, chart(A) → num → real) | " +
 				"        p ∈ tangent_bundle(M) ∧ riemannian_pairing(M, g, fst(p), snd(p), snd(p)) < a}"},
 		{Name: "first coordinates",
 			Text: "λz:(num → real). λi:num. COND(i < M.dim, z(i), &0)"},

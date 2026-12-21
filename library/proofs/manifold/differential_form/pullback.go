@@ -130,9 +130,7 @@ var PullbackIdentity = pullbackIdentityThm{family.Add(registry.ProofEntry{
 		vec_smooth.PartialDerivativeLocal,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders:    "∀M:manifold_ops(A). ∀k:num. ∀ω:form(A).",
 		Hypotheses: []string{"manifold_form_on(M, k, ω)"},
 		Conclusion: "manifold_form_pullback(M, M, k, identity_map, ω) = ω",
 	},
@@ -163,7 +161,7 @@ var PullbackCompose = pullbackComposeThm{family.Add(registry.ProofEntry{
 			"∀k:num. " +
 			"∀f:(A → B). " +
 			"∀g:(B → C). " +
-			"∀ω:(prod(set(C), C → num → real) → (num → real) → (num → num → real) → real).",
+			"∀ω:form(C).",
 		Hypotheses: []string{
 			"smooth_manifold_map(M, N, f)",
 			"smooth_manifold_map(N, L, g)",
@@ -215,11 +213,11 @@ var PullbackCompose = pullbackComposeThm{family.Add(registry.ProofEntry{
 				compatibleC, inImage := held[0], held[1]
 				d, aroundF := b.ObtainAs[Prod[Set[B], Fun2[B, Nat, Real]]](
 					"a compatible chart d of N has y in the map domain of c, d and f",
-					"∃d:prod(set(B), B → num → real). compatible_chart(N, d) ∧ y ∈ «map domain»(c, d, f)",
+					"∃d:chart(B). compatible_chart(N, d) ∧ y ∈ «map domain»(c, d, f)",
 					By(smoothF, compatibleC, inImage, smooth_manifold.TargetChartAround.At(M, N, f, c, y)))
 				e, aroundGF := b.ObtainAs[Prod[Set[C], Fun2[C, Nat, Real]]](
 					"and a compatible chart e of L has y in the map domain of c, e and g ∘ f",
-					"∃e:prod(set(C), C → num → real). compatible_chart(L, e) ∧ y ∈ «map domain»(c, e, g ∘ f)",
+					"∃e:chart(C). compatible_chart(L, e) ∧ y ∈ «map domain»(c, e, g ∘ f)",
 					By(smoothGF, compatibleC, inImage, smooth_manifold.TargetChartAround.At(M, L, gf, c, y)))
 				dHeld := b.Conjuncts(
 					aroundF,
@@ -449,11 +447,7 @@ var PullbackWedge = pullbackWedgeThm{family.Add(registry.ProofEntry{
 		vec_form.PullbackWedge,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀N:manifold_ops(B). " +
-			"∀p q:num. " +
-			"∀f:(A → B). " +
-			"∀α β:(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀p q:num. ∀f:(A → B). ∀α β:form(B).",
 		Hypotheses: []string{
 			"smooth_manifold_map(M, N, f)",
 			"manifold_form_on(N, p, α)",
@@ -490,11 +484,7 @@ var PullbackExteriorDerivative = pullbackExteriorDerivativeThm{family.Add(regist
 		"an open neighbourhood before differentiating. Differentiating the " +
 		"pointwise chart choice itself is neither required nor justified.",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀N:manifold_ops(B). " +
-			"∀k:num. " +
-			"∀f:(A → B). " +
-			"∀ω:(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀k:num. ∀f:(A → B). ∀ω:form(B).",
 		Hypotheses: []string{
 			"smooth_manifold_map(M, N, f)",
 			"manifold_form_on(N, k, ω)",
@@ -555,7 +545,7 @@ var PullbackExteriorDerivative = pullbackExteriorDerivativeThm{family.Add(regist
 					}))
 				d, around := b.ObtainAs[targetChart](
 					"a compatible chart d of N has y in its map domain W with c",
-					"∃d:prod(set(B), B → num → real). compatible_chart(N, d) ∧ y ∈ «map domain»(c, d, f)",
+					"∃d:chart(B). compatible_chart(N, d) ∧ y ∈ «map domain»(c, d, f)",
 					By(smooth, compatible, inImage, smooth_manifold.TargetChartAround.At(M, N, f, c, y)))
 				dHeld := b.Conjuncts(
 					around,
@@ -718,7 +708,7 @@ var PullbackFunctionForm = pullbackFunctionFormThm{family.Add(registry.ProofEntr
 						smooth_manifold.CompatibleChartDomainOpen.At(M, c)))
 				_, chosen := b.ObtainChosen(
 					"f carries x into N, so the pullback chooses a compatible chart of N around f(x)",
-					"∃d:prod(set(B), B → num → real). compatible_chart(N, d) ∧ f(«chart inverse»(c)(y)) ∈ fst(d)",
+					"∃d:chart(B). compatible_chart(N, d) ∧ f(«chart inverse»(c)(y)) ∈ fst(d)",
 					smooth_manifold.CompatibleChartAround.At(N, f.Apply(x)),
 					atlas,
 					into.At(x),

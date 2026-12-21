@@ -698,3 +698,17 @@ var AlgebraicallyClosed = algebraicallyClosedThm{family.Add(registry.ProofEntry{
 			By(root, set_basic.InUniv.At(z)))
 	}),
 })}
+
+// ComplexAlgebraicallyClosedFieldOn — ℂ is an algebraically closed field on
+// its whole carrier, the form in which a theorem about field extensions asks
+// for the field it embeds into: ℂ is a field there (complex_field.FieldOn),
+// and every nonconstant polynomial over it has a root (AlgebraicallyClosed).
+var ComplexAlgebraicallyClosedFieldOn = complexAlgebraicallyClosedFieldOnThm{family.Add(registry.ProofEntry{
+	Name: "ComplexAlgebraicallyClosedFieldOn",
+	Key:  "prop_2e5d7e2710c6b86a",
+	Build: family.Theorem("algebraically_closed_field_on(complex_field_ops)", func(a *Argument) {
+		a.Show(
+			"ℂ is a field on its carrier, and every nonconstant polynomial over it has a root",
+			By(algebraic_closure.AlgebraicallyClosedFieldOnIff, complex_field.FieldOn, AlgebraicallyClosed))
+	}),
+})}

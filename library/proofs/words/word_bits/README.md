@@ -24,6 +24,12 @@ which read the width-free binary operations, and `BitNot`, which reads
 the complement inside its explicit width. Consumers of these operators
 can work with their bit tables directly.
 
+Bits of a residue or a quotient by a power of two read off the bits of
+the number: below w the bits of rem(x, 2^w) are those of x
+(`LowWordBit`), bit j of div(x, 2^w) is bit w + j of x (`HighWordBit`),
+and the low k + 1 bits of x are its low k bits plus bit k at weight 2^k
+(`LowBitsSplit`).
+
 The constants are minted in `words/machine_word`. The equational algebra
 lives in `words/bitwise_algebra`, the arithmetic interpretation in
 `words/bit_arith`, the finite-set and weighted-sum interpretation in

@@ -47,7 +47,7 @@ func TestCheckAssumptionsRejectsTestDoor(t *testing.T) {
 		{"derived_from_axiom_and_test", []core.ThmCert{core.Deduct(axiom, fabricated).AsThmCert()}, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			err := checkAssumptions(member, deps, nil, tc.certs)
+			err := checkAssumptions(member, deps, nil, tc.certs, registry.EntriesStating)
 			if tc.wantRefuse {
 				if err == nil || !strings.Contains(err.Error(), "a TestThm of ") {
 					t.Fatalf("want the TestThm refused, got %v", err)
@@ -101,7 +101,7 @@ func TestCheckAssumptionsChecksEachStatementUnderOneKey(t *testing.T) {
 		return cert
 	}
 	for _, certs := range [][]core.ThmCert{{settle(one), settle(other)}, {settle(other), settle(one)}} {
-		err := checkAssumptions(member, member.DepEntries(), nil, certs)
+		err := checkAssumptions(member, member.DepEntries(), nil, certs, registry.EntriesStating)
 		if err == nil || strings.Count(err.Error(), "which no entry states") != 2 {
 			t.Fatalf("want each of the two statements refused, since no entry states either, got %v", err)
 		}

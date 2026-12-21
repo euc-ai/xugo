@@ -49,7 +49,7 @@ var ConnectionDef = connectionDefThm{family.Define(registry.DefEntry{
 		"set(num → real) → " +
 		"((num → real) → num → num → real) → " +
 		"((num → real) → num → num → real) → " +
-		"(num → num → (num → real) → (num → num → real) → real)",
+		"(num → num → vec_form)",
 	Dimensions: []string{"n"},
 	Deps:       []registry.EntryLike{structureCoefficientsDef, coframeDef},
 	Reading: "The coefficient of θ^d in A_ab is one half of c^a_bd + c^b_da " +

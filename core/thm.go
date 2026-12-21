@@ -249,6 +249,7 @@ type ThmCert struct{ *_Certificate }
 // _Certificate is the node a certificate is a handle over: the statement
 // it was minted saying, and what it stands on. certify makes every one.
 type _Certificate struct {
+	derivation Derivation
 	_Statement
 	// assumes is the statements this certificate stands on that no rule
 	// derived (ThmCert.Assumes).
@@ -338,6 +339,7 @@ type ThmPromise struct{ *_PromiseCell }
 // retrying the builder or parking waiters forever, so the fault gets debugged
 // immediately.
 type _PromiseCell struct {
+	derivation Derivation
 	// The promised statement, never written after the cell is made.
 	*_Statement
 	// derived — what the derivation stands on, neither written after the
@@ -598,7 +600,9 @@ func (c *_PromiseCell) forceDerived(parent *_PromiseCell, ctx context.Context, b
 		utils.Assert(cert.Proved())
 		assumes = assumes.union(cert.assumes)
 	}
-	c.settle(certify(*c._Statement, assumes))
+	cert := certify(*c._Statement, assumes)
+	cert.derivation = c.derivation
+	c.settle(cert)
 	return c.result()
 }
 
@@ -619,7 +623,9 @@ func (c *_PromiseCell) realizeIfRootsProved() {
 		}
 		assumes = assumes.union(cert.assumes)
 	}
-	c.settle(certify(*c._Statement, assumes))
+	cert := certify(*c._Statement, assumes)
+	cert.derivation = c.derivation
+	c.settle(cert)
 }
 
 // settle records the cell's certificate. The soundness gate: the thm must be a

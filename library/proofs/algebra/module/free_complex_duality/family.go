@@ -2,8 +2,8 @@
 // handle every member registers into, and the family's ONE shared
 // recorded CNF cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=free_complex_duality.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=algebra/module/free_complex_duality go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=free_complex_duality.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=algebra/module/free_complex_duality go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package free_complex_duality
 

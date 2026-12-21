@@ -5,13 +5,13 @@
 // InstallCNFCache — the replay harness installs familyCNF env-side
 // before every member's Build.
 //
-// pb maintenance (recipes in gates/record_cnf_test.go's header).
+// pb maintenance (recipes in gates/record_family_test.go's header).
 // Mind the two spellings: the per-member selectors take the REGISTERED
 // name (`option.<Member>`), the family-wide GC takes the family's full
 // domain path.
 //
-//	XUGO_RECORD_FAMILY_CNF=option.<Member> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=datatypes/option go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=option.<Member> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=datatypes/option go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 //
 // The first live-records one member and merges its keys in (what a
 // restructure needs); the second drops keys no member reaches any more.

@@ -54,7 +54,7 @@ var BoxAppendCoordinate = boxAppendCoordinateThm{family.Add(registry.ProofEntry{
 		Conclusion: "«box»(n + 1) = " +
 			"image(λp:prod(num → real, real). «append»(fst(p), snd(p)), set_cross(«box»(n), ⟦a, b⟧))",
 		Abbrev: Abbrev{
-			{Name: "box", Text: "λm:num. {u:(num → real) | vec⟨m⟩(u) ∧ ∀i:num. i < m ⇒ a ≤ u(i) ∧ u(i) ≤ b}"},
+			{Name: "box", Text: "λm:num. {u:vec⟨m⟩(real) | ∀i:num. i < m ⇒ a ≤ u(i) ∧ u(i) ≤ b}"},
 		},
 	},
 		func(arg *Argument, n *Expr[Nat], a, b *Expr[Real]) {
@@ -63,9 +63,8 @@ var BoxAppendCoordinate = boxAppendCoordinateThm{family.Add(registry.ProofEntry{
 			appended := arg.Have(
 				"appending a coordinate of ⟦a, b⟧ to a point of the n-box gives a point of the (n + 1)-box",
 				Statement{
-					Binders: "∀x:(num → real). ∀t:real.",
+					Binders: "∀x:vec⟨n⟩(real). ∀t:real.",
 					Hypotheses: []string{
-						"vec⟨n⟩(x)",
 						"∀i:num. i < n ⇒ a ≤ x(i) ∧ x(i) ≤ b",
 						"a ≤ t",
 						"t ≤ b",
@@ -206,7 +205,7 @@ var BoxCompact = boxCompactThm{family.Add(registry.ProofEntry{
 		Binders:    "∀n:num. ∀a b:real.",
 		Conclusion: "compact_in(euclidean_topology(n), «box»(n))",
 		Abbrev: Abbrev{
-			{Name: "box", Text: "λm:num. {u:(num → real) | vec⟨m⟩(u) ∧ ∀i:num. i < m ⇒ a ≤ u(i) ∧ u(i) ≤ b}"},
+			{Name: "box", Text: "λm:num. {u:vec⟨m⟩(real) | ∀i:num. i < m ⇒ a ≤ u(i) ∧ u(i) ≤ b}"},
 		},
 	},
 		func(arg *Argument, n *Expr[Nat], a, b *Expr[Real]) {
@@ -314,7 +313,7 @@ var HeineBorel = heineBorelThm{family.Add(registry.ProofEntry{
 		func(a *Argument, n *Expr[Nat], k *Expr[Set[Fun[Nat, Real]]], B *Expr[Real], closed, bounded Fact) {
 			inBox := a.Have(
 				"k lies in the box ⟦−B, B⟧ⁿ",
-				"k ⊆ {u:(num → real) | vec⟨n⟩(u) ∧ ∀i:num. i < n ⇒ -B ≤ u(i) ∧ u(i) ≤ B}",
+				"k ⊆ {u:vec⟨n⟩(real) | ∀i:num. i < n ⇒ -B ≤ u(i) ∧ u(i) ≤ B}",
 				Simp(Fwd(set_basic.SubsetDef)),
 				Derive(func(b *Argument) {
 					x := b.VecFixAs[Real, DimN]("x")
@@ -602,13 +601,11 @@ var NormContinuous = normContinuousThm{family.Add(registry.ProofEntry{
 			near := a.Have(
 				"within ε of x in ℝⁿ the norm is within ε of ‖x‖",
 				Statement{
-					Binders: "∀x:(num → real). ∀ε:real.",
+					Binders: "∀x:vec⟨n⟩(real). ∀ε:real.",
 					Hypotheses: []string{
-						"vec⟨n⟩(x)",
 						"&0 < ε",
 					},
-					Conclusion: "∃δ:real. " +
-						"    &0 < δ ∧ (∀y:(num → real). vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < δ ⇒ dist(‖x‖_n, ‖y‖_n) < ε)",
+					Conclusion: "∃δ:real. &0 < δ ∧ (∀y:vec⟨n⟩(real). dist⟨n⟩(x, y) < δ ⇒ dist(‖x‖_n, ‖y‖_n) < ε)",
 				},
 				Derive(func(b *Argument) {
 					x := b.FixAs[Fun[Nat, Real]]("x")
@@ -666,19 +663,14 @@ var BallCompact = ballCompactThm{family.Add(registry.ProofEntry{
 var ClosedBallCompact = closedBallCompactThm{family.Add(registry.ProofEntry{
 	Name: "ClosedBallCompact",
 	Key:  "prop_fb4830dcb75e9ef",
-	Build: family.Theorem(Statement{
-		Binders: "∀n:num. ∀c:(num → real). ∀r:real.",
-		Hypotheses: []string{
-			"vec⟨n⟩(c)",
-		},
-		Conclusion: "compact_in(euclidean_topology(n), {y:num → real | vec⟨n⟩(y) ∧ ‖y - c‖_n ≤ r})",
-	},
+	Build: family.Theorem("∀n:num. ∀c:vec⟨n⟩(real). ∀r:real. "+
+		"    compact_in(euclidean_topology(n), {y:vec⟨n⟩(real) | ‖y - c‖_n ≤ r})",
 		func(a *Argument, n *Expr[Nat], c *Vec[Real, DimN], r *Expr[Real], centre Fact) {
 			type point = Fun[Nat, Real]
-			ball := a.TermAs[Set[point]]("{y:num → real | vec⟨n⟩(y) ∧ ‖y - c‖_n ≤ r}")
+			ball := a.TermAs[Set[point]]("{y:vec⟨n⟩(real) | ‖y - c‖_n ≤ r}")
 			bounded := a.Have(
 				"its points have norm at most ‖c‖ + r",
-				"∀x:(num → real). x ∈ {y:num → real | vec⟨n⟩(y) ∧ ‖y - c‖_n ≤ r} ⇒ ‖x‖_n ≤ ‖c‖_n + r",
+				"∀x:(num → real). x ∈ {y:vec⟨n⟩(real) | ‖y - c‖_n ≤ r} ⇒ ‖x‖_n ≤ ‖c‖_n + r",
 				Derive(func(b *Argument) {
 					x := b.VecFixAs[Real, DimN]("x")
 					inBall := b.Assume()
@@ -692,13 +684,12 @@ var ClosedBallCompact = closedBallCompactThm{family.Add(registry.ProofEntry{
 				}))
 			isBall := a.Have(
 				"the set is the closed ball of the metric about c",
-				"{y:num → real | vec⟨n⟩(y) ∧ ‖y - c‖_n ≤ r} = "+
-					"closed_ball({u:num → real | vec⟨n⟩(u)}, vec_dist⟨n⟩, c, r)",
+				"{y:vec⟨n⟩(real) | ‖y - c‖_n ≤ r} = closed_ball({u:num → real | vec⟨n⟩(u)}, vec_dist⟨n⟩, c, r)",
 				Unfold(metric_space.ClosedBallDef),
 				BySets(euclidean.DistSym, euclidean.VecDistDef))
 			closed := a.Have(
 				"a closed ball is closed",
-				"closed_in(euclidean_topology(n), {y:num → real | vec⟨n⟩(y) ∧ ‖y - c‖_n ≤ r})",
+				"closed_in(euclidean_topology(n), {y:vec⟨n⟩(real) | ‖y - c‖_n ≤ r})",
 				isBall.Rw(),
 				Unfold(EuclideanTopologyDef),
 				By(
@@ -739,9 +730,7 @@ var BallMinusSphere = ballMinusSphereThm{family.Add(registry.ProofEntry{
 	Name: "BallMinusSphere",
 	Key:  "prop_aca5225afe012f4a",
 	Build: family.Theorem(
-		"∀n:num. "+
-			"    euclidean_ball(n + 1) ∖ euclidean_sphere(n) = "+
-			"    {u:(num → real) | vec⟨n + 1⟩(u) ∧ ‖u‖_(n + 1) < &1}",
+		"∀n:num. euclidean_ball(n + 1) ∖ euclidean_sphere(n) = {u:vec⟨n + 1⟩(real) | ‖u‖_(n + 1) < &1}",
 		func(a *Argument, n *Expr[Nat]) {
 			a.Show(
 				"a norm at most 1 and other than 1 is below 1",
@@ -820,17 +809,12 @@ var CompactExhaustion = compactExhaustionThm{family.Add(registry.ProofEntry{
 			K, kDef := a.LetAs[Fun[Nat, Set[Fun[Nat, Real]]]](
 				"K",
 				"λj:num. "+
-					"    {x:num → real | "+
-					"        vec⟨n⟩(x) ∧ "+
-					"        ‖x‖_n ≤ &j ∧ "+
-					"        ∀y:(num → real). vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < real_inv(&j + &1) ⇒ y ∈ U}")
+					"    {x:vec⟨n⟩(real) | ‖x‖_n ≤ &j ∧ (∀y:vec⟨n⟩(real). dist⟨n⟩(x, y) < real_inv(&j + &1) ⇒ y ∈ U)}")
 			inK := a.Have(
 				"x lies in K(j) when it is an n-vector of norm at most j whose ball of radius 1/(j + 1) lies in U",
 				"∀j:num. ∀x:(num → real). "+
 					"    x ∈ K(j) ⇔ "+
-					"    vec⟨n⟩(x) ∧ "+
-					"    ‖x‖_n ≤ &j ∧ "+
-					"    ∀y:(num → real). vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < real_inv(&j + &1) ⇒ y ∈ U",
+					"    vec⟨n⟩(x) ∧ ‖x‖_n ≤ &j ∧ (∀y:vec⟨n⟩(real). dist⟨n⟩(x, y) < real_inv(&j + &1) ⇒ y ∈ U)",
 				BySets(kDef))
 			radii := a.Have(
 				"the radii 1/(j + 1) are positive, at most 1, and decrease",
@@ -855,7 +839,7 @@ var CompactExhaustion = compactExhaustionThm{family.Add(registry.ProofEntry{
 					parts := b.Conjuncts(
 						b.Have(
 							"x is an n-vector about which a ball lies in U",
-							"vec⟨n⟩(x) ∧ ∃r:real. &0 < r ∧ ∀y:(num → real). vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < r ⇒ y ∈ U",
+							"vec⟨n⟩(x) ∧ (∃r:real. &0 < r ∧ (∀y:vec⟨n⟩(real). dist⟨n⟩(x, y) < r ⇒ y ∈ U))",
 							By(isOpen, inU, OpenIff.At(n, U))),
 						"x is an n-vector",
 						"a ball about x lies in U")
@@ -878,7 +862,7 @@ var CompactExhaustion = compactExhaustionThm{family.Add(registry.ProofEntry{
 								b.TermAs[Real]("&(i + k) + &1"))))
 					within := b.Have(
 						"so the ball of that radius about x lies in U",
-						"∀y:(num → real). vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < real_inv(&(i + k) + &1) ⇒ y ∈ U",
+						"∀y:vec⟨n⟩(real). dist⟨n⟩(x, y) < real_inv(&(i + k) + &1) ⇒ y ∈ U",
 						Derive(func(c *Argument) {
 							c.FixAs[Fun[Nat, Real]]("y")
 							near := c.Assume()
@@ -921,14 +905,7 @@ var CompactExhaustion = compactExhaustionThm{family.Add(registry.ProofEntry{
 						BySets(centre, inK))
 					escapes := b.Have(
 						"a point of ℝⁿ off K(j) has a ball about it off K(j)",
-						Statement{
-							Binders: "∀x:(num → real).",
-							Hypotheses: []string{
-								"vec⟨n⟩(x)",
-								"x ∉ K(j)",
-							},
-							Conclusion: "∃r:real. &0 < r ∧ ∀y:(num → real). vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < r ⇒ y ∉ K(j)",
-						},
+						"∀x:vec⟨n⟩(real). x ∉ K(j) ⇒ ∃r:real. &0 < r ∧ (∀y:vec⟨n⟩(real). dist⟨n⟩(x, y) < r ⇒ y ∉ K(j))",
 						Derive(func(c *Argument) {
 							x := c.VecFixAs[Real, DimN]("x")
 							outside := c.Assume()
@@ -938,7 +915,7 @@ var CompactExhaustion = compactExhaustionThm{family.Add(registry.ProofEntry{
 								func(d *Argument, small Fact) {
 									_, far := d.ObtainAs[Fun[Nat, Real]](
 										"some n-vector z within the radius of x lies off U",
-										"∃z:(num → real). vec⟨n⟩(z) ∧ dist⟨n⟩(x, z) < real_inv(&j + &1) ∧ z ∉ U",
+										"∃z:vec⟨n⟩(real). dist⟨n⟩(x, z) < real_inv(&j + &1) ∧ z ∉ U",
 										By(inK.At(j, x), small, outside))
 									z := d.VecAs[Real, DimN]("z")
 									d.Take(d.TermAs[Real]("real_inv(&j + &1) - dist⟨n⟩(x, z)"))
@@ -948,7 +925,7 @@ var CompactExhaustion = compactExhaustionThm{family.Add(registry.ProofEntry{
 										ByArith(far))
 									away := d.Have(
 										"z lies within 1/(j + 1) of every point within that radius of x",
-										"∀y:(num → real). vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < real_inv(&j + &1) - dist⟨n⟩(x, z) ⇒ y ∉ K(j)",
+										"∀y:vec⟨n⟩(real). dist⟨n⟩(x, y) < real_inv(&j + &1) - dist⟨n⟩(x, z) ⇒ y ∉ K(j)",
 										Derive(func(e *Argument) {
 											y := e.VecFixAs[Real, DimN]("y")
 											near := e.Assume()
@@ -974,7 +951,7 @@ var CompactExhaustion = compactExhaustionThm{family.Add(registry.ProofEntry{
 										ByArith(large))
 									away := d.Have(
 										"no point within that radius of x has norm at most j",
-										"∀y:(num → real). vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < ‖x‖_n - &j ⇒ y ∉ K(j)",
+										"∀y:vec⟨n⟩(real). dist⟨n⟩(x, y) < ‖x‖_n - &j ⇒ y ∉ K(j)",
 										Derive(func(e *Argument) {
 											y := e.VecFixAs[Real, DimN]("y")
 											near := e.Assume()
@@ -1018,21 +995,14 @@ var CompactExhaustion = compactExhaustionThm{family.Add(registry.ProofEntry{
 							member := c.Conjuncts(
 								c.Have(
 									"x is an n-vector of norm at most j whose ball of radius 1/(j + 1) lies in U",
-									"vec⟨n⟩(x) ∧ ‖x‖_n ≤ &j ∧ ∀y:(num → real). vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < real_inv(&j + &1) ⇒ y ∈ U",
+									"vec⟨n⟩(x) ∧ ‖x‖_n ≤ &j ∧ (∀y:vec⟨n⟩(real). dist⟨n⟩(x, y) < real_inv(&j + &1) ⇒ y ∈ U)",
 									By(inK.At(j, x), inKj)),
 								"x is an n-vector",
 								"of norm at most j",
 								"whose ball of radius 1/(j + 1) lies in U")
 							ball := c.Have(
 								"the ball of radius 1/(j + 1) − 1/(j + 2) about x lies in K(j + 1)",
-								Statement{
-									Binders: "∀y:(num → real).",
-									Hypotheses: []string{
-										"vec⟨n⟩(y)",
-										"dist⟨n⟩(x, y) < real_inv(&j + &1) - real_inv(&(j + 1) + &1)",
-									},
-									Conclusion: "y ∈ K(j + 1)",
-								},
+								"∀y:vec⟨n⟩(real). dist⟨n⟩(x, y) < real_inv(&j + &1) - real_inv(&(j + 1) + &1) ⇒ y ∈ K(j + 1)",
 								Derive(func(d *Argument) {
 									y := d.VecFixAs[Real, DimN]("y")
 									near := d.Assume()
@@ -1042,7 +1012,7 @@ var CompactExhaustion = compactExhaustionThm{family.Add(registry.ProofEntry{
 										ByArith(euclidean.NormLeAddDist.At(x, y), radii.At(j), member[1], near))
 									ballY := d.Have(
 										"the ball of radius 1/(j + 2) about y lies in the ball of radius 1/(j + 1) about x",
-										"∀z:(num → real). vec⟨n⟩(z) ∧ dist⟨n⟩(y, z) < real_inv(&(j + 1) + &1) ⇒ z ∈ U",
+										"∀z:vec⟨n⟩(real). dist⟨n⟩(y, z) < real_inv(&(j + 1) + &1) ⇒ z ∈ U",
 										Derive(func(e *Argument) {
 											z := e.VecFixAs[Real, DimN]("z")
 											nearZ := e.Assume()

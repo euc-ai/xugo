@@ -167,6 +167,65 @@ func TestProofScopeTrial(t *testing.T) {
 	none.acceptTrial(none.trial())
 }
 
+// An economy-audit probe reads only what the proof has read: a cite of
+// an entry the proof read is served, a cite of any other panics and is
+// remembered even where the probe's own stages recover the panic, and
+// nothing the probe reads or notes reaches the proof's record. Without
+// the bound a probe that drops a premise read entries the close never
+// did (module_homomorphism.CombinationClassValueFiber: group.GroupInvDef,
+// through a record reading on the probe's route), and the recorder wrote
+// them as the member's dependencies, which its replay does not read.
+func TestProofScopeAuditProbe(t *testing.T) {
+	installTestArith()
+	served := map[string]bool{}
+	scope := NewProofScope("prop_scope_audit_probe")
+	scope.cite = func(name string) ThmCert {
+		served[name] = true
+		scope.noteRead(name)
+		return ThmCert{}
+	}
+	scope.cite("zz_read")
+
+	probe, offRead := scope.auditProbe()
+	if probe.Target != scope.Target {
+		t.Fatalf("a probe answers for the proof's target: %s", probe.Target)
+	}
+	if libraryReader(probe) == libraryReader(scope) {
+		t.Fatal("a probe reads the library through a reader of its own")
+	}
+	probe.cite("zz_read")
+	if got := offRead(); got != "" {
+		t.Fatalf("an entry the proof read is the probe's to read; refused %q", got)
+	}
+	recovered := func() (r any) {
+		defer func() { r = recover() }()
+		probe.cite("zz_unread")
+		return nil
+	}()
+	if _, ok := recovered.(auditOffRead); !ok {
+		t.Fatalf("a read the proof did not make panics as the probe's failure; got %v", recovered)
+	}
+	if got := offRead(); got != "zz_unread" {
+		t.Fatalf("a recovered off read is still the probe's failure; offRead names %q", got)
+	}
+	if served["zz_unread"] {
+		t.Fatal("the probe's off read reached the proof's cite, which is the member's dependency record")
+	}
+	if got := scope.readSoFar(); len(got) != 1 || !got["zz_read"] {
+		t.Fatalf("the probe changed what the proof has read: %v", got)
+	}
+	probe.note(CapabilityArithNat)
+	probe.noteUnfolded("zz_scope_probe_constant")
+	if len(scope.Used()) != 0 || len(scope.Unfolded()) != 0 {
+		t.Fatalf("a probe's record reached the proof: %v %v", scope.Used(), scope.Unfolded())
+	}
+
+	var none *ProofScope
+	if p, off := none.auditProbe(); p != nil || off() != "" {
+		t.Fatal("a proof with no scope gives its probe none")
+	}
+}
+
 // With no table installed — the state library/cmd/policy_gen itself runs
 // in, since it builds the graph in order to COMPUTE the table — only the
 // raw foundation gates. It must not panic: not-installed is a legitimate

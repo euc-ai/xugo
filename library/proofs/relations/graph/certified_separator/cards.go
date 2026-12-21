@@ -2,77 +2,9 @@ package certified_separator
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/relations/graph/port_map"
-	"github.com/euc-ai/xugo/library/proofs/relations/graph/simple_graph"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/diagonal_scale"
 	"github.com/euc-ai/xugo/library/registry"
 )
-
-var PanelCertificate = panelCertificateThm{family.Add(registry.ProofEntry{
-	Name: "PanelCertificate",
-	Key:  "prop_a8d362094565ad24",
-	Reading: "For a connected patch with b > 0 marked terminals and at " +
-		"most M vertices, disk validity is equivalent to a unique radius-one " +
-		"certificate over an alphabet of size at most (M+b+2)^1000.",
-	Deps: []registry.EntryLike{
-		port_map.PortProjection,
-		LocalNames,
-		port_map.CornerRuns,
-		port_map.DiskEuler,
-	},
-	Build: family.Card(
-		"∀M n:num. "+
-			"∃t:(num → num → (num → num) → (num → num) → (num → num) → bool). "+
-			"∀V:(num → bool). "+
-			"∀σ:(prod(num, num) → prod(num, num)). "+
-			"∀b:(num → prod(num, num)). "+
-			"∀p:(num → num). "+
-			"    port_patch(V, σ, n, b) ∧ port_names(V, M, p) ⇒ "+
-			"    (port_disk(V, σ, n, b) ⇔ "+
-			"        ∃!z:(num → num). "+
-			"            port_checks(V, "+
-			"                σ, "+
-			"                λv:num. "+
-			"                    p(v) + "+
-			"                    M * "+
-			"                    nat_sum({j:num | j < 4}, "+
-			"                        λj:num. "+
-			"                            (n + 1) ^ j * "+
-			"                            nat_sum({i:num | i < n ∧ b(i) = (v, j)}, λi:num. i + 1)), "+
-			"                (M + n + 2) ^ 1000, "+
-			"                t, "+
-			"                z))",
-		"Root at terminal zero and use LocalNames for connectivity and numbering. "+
-			"Check the ordered openings, face orbits and Euler count in cyclic order. Show "+
-			"that the original patch determines every field, preventing repeated counts."),
-})}
-
-var CertifiedSeparator = certifiedSeparatorThm{family.Add(registry.ProofEntry{
-	Name: "CertifiedSeparator",
-	Key:  "prop_b66f0a912686c78c",
-	Reading: "For each compression factor a there are fixed K,e giving " +
-		"unique radius-one certificates for injectively named vertices. Clusters " +
-		"are connected of size at most K and Sparse(k) implies a·cross ≤ #V + Kk.",
-	Deps: []registry.EntryLike{
-		port_map.ClusterProjection,
-		port_map.DiskSparse,
-		LocalNames,
-		SeparatorRound,
-		SeparatorProgress,
-		simple_graph.ConnectedInducedSubtree,
-		simple_graph.TreeSplitsAtEdge,
-	},
-	Build: family.Card(
-		"∀a:num. "+
-			"∃K e:num. "+
-			"∀M:num. "+
-			"∃t:(num → num → (num → num) → (num → num) → (num → num) → bool). "+
-			"∃r:(num → num). "+
-			"    port_scheme(a, K, M, (M + 2) ^ e, t, r)",
-		"Maintain totals by connected subtrees and edge deletion. Check each round with "+
-			"SeparatorRound and iterate SeparatorProgress for 4096b rounds. Each cluster key "+
-			"is a name in the cluster. A name space of size M requires at most (M+2)^e labels."),
-})}
 
 var GrowingTables = growingTablesThm{family.Add(registry.ProofEntry{
 	Name: "GrowingTables",

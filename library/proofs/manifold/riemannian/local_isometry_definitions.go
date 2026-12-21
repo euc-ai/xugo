@@ -16,7 +16,7 @@ var localIsometryFrameChangeDef = localIsometryFrameChangeDefThm{family.Define(r
 		"((num → real) → num → num → real) → " +
 		"((num → real) → num → num → real) → " +
 		"((num → real) → num → num → real) → " +
-		"(num → num → (num → real) → (num → num → real) → real)",
+		"(num → num → vec_form)",
 	Dimensions: []string{"n"},
 	Reading: "For a smooth local isometry τ from U₁ to U₂ with Jacobian J and orthonormal " +
 		"frames E₁, E₂, this zero-form matrix is H = (J E₁)-transpose G₂(τ) E₂(τ) normalized on U₁. " +

@@ -52,7 +52,7 @@ var IntegralCongruence = integralCongruenceThm{family.Add(registry.ProofEntry{
 	Build: family.Theorem(Statement{
 		Binders: "∀n:num. ∀g h:((num → real) → real).",
 		Hypotheses: []string{
-			"∀x:(num → real). vec⟨n⟩(x) ⇒ g(x) = h(x)",
+			"∀x:vec⟨n⟩(real). g(x) = h(x)",
 		},
 		Conclusion: "vec_integral⟨n⟩(g) = vec_integral⟨n⟩(h)",
 	}, func(a *Argument, n *Expr[Nat]) {
@@ -78,7 +78,7 @@ var IntegralCongruence = integralCongruenceThm{family.Add(registry.ProofEntry{
 				agree := b.Assume()
 				onSlices := b.Have(
 					"g and h agree on every slice at the n-vectors",
-					"∀t:real. ∀x:(num → real). vec⟨n⟩(x) ⇒ g(«append»(x, t)) = h(«append»(x, t))",
+					"∀t:real. ∀x:vec⟨n⟩(real). g(«append»(x, t)) = h(«append»(x, t))",
 					Derive(func(c *Argument) {
 						t := c.FixAs[Real]("t")
 						x := c.VecFixAs[Real, DimN]("x")
@@ -181,7 +181,7 @@ var IntegralZero = integralZeroThm{family.Add(registry.ProofEntry{
 	Build: family.Theorem(Statement{
 		Binders: "∀n:num. ∀g:((num → real) → real).",
 		Hypotheses: []string{
-			"∀x:(num → real). vec⟨n⟩(x) ⇒ g(x) = &0",
+			"∀x:vec⟨n⟩(real). g(x) = &0",
 		},
 		Conclusion: "vec_integral⟨n⟩(g) = &0",
 	}, func(a *Argument, n *Expr[Nat], g *Arrow[Fun[Nat, Real], Real], vanishes Fact) {
@@ -209,8 +209,7 @@ var SlicesContinuous = slicesContinuousThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "(∀t:real. " +
 			"    continuous_map(euclidean_topology(n), real_topology, λx:(num → real). h(«append»(x, t)))) ∧ " +
-			"(∀x:(num → real). " +
-			"    vec⟨n⟩(x) ⇒ continuous_map(real_topology, real_topology, λt:real. h(«append»(x, t))))",
+			"(∀x:vec⟨n⟩(real). continuous_map(real_topology, real_topology, λt:real. h(«append»(x, t))))",
 	}, func(a *Argument, n *Expr[Nat], h *Arrow[Fun[Nat, Real], Real], continuity Fact) {
 		space := a.TermAs[Set[Set[Fun[Nat, Real]]]]("euclidean_topology(n)")
 		next := a.TermAs[Set[Set[Fun[Nat, Real]]]]("euclidean_topology(n + 1)")
@@ -274,15 +273,15 @@ func sliceIntegralEstimate(ctx *Script) *GoalStackNode {
 		Hypotheses: []string{
 			"∀h:((num → real) → real). ∀C:real. " +
 				"    continuous_map(euclidean_topology(n), real_topology, h) ∧ " +
-				"    (∀x:(num → real). vec⟨n⟩(x) ⇒ |h(x)| * «weight»(x) ≤ C) ⇒ " +
+				"    (∀x:vec⟨n⟩(real). |h(x)| * «weight»(x) ≤ C) ⇒ " +
 				"    |vec_integral⟨n⟩(h)| ≤ C * π ^ n",
 			"∀h:(num → (num → real) → real). ∀f:((num → real) → real). ∀C:real. " +
 				"    (∀k:num. continuous_map(euclidean_topology(n), real_topology, h(k))) ∧ " +
-				"    (∀k:num. ∀x:(num → real). vec⟨n⟩(x) ⇒ |h(k, x)| * «weight»(x) ≤ C) ∧ " +
-				"    (∀x:(num → real). vec⟨n⟩(x) ⇒ (λk:num. h(k, x)) ⟶ f(x)) ⇒ " +
+				"    (∀k:num. ∀x:vec⟨n⟩(real). |h(k, x)| * «weight»(x) ≤ C) ∧ " +
+				"    (∀x:vec⟨n⟩(real). (λk:num. h(k, x)) ⟶ f(x)) ⇒ " +
 				"    (λk:num. vec_integral⟨n⟩(h(k))) ⟶ vec_integral⟨n⟩(f)",
 			"continuous_map(euclidean_topology(n + 1), real_topology, g)",
-			"∀t:real. ∀x:(num → real). vec⟨n⟩(x) ⇒ (&1 + t ^ 2) * |g(«append»(x, t))| * «weight»(x) ≤ B",
+			"∀t:real. ∀x:vec⟨n⟩(real). (&1 + t ^ 2) * |g(«append»(x, t))| * «weight»(x) ≤ B",
 		},
 		Conclusion: "real_continuous_on(𝕌, «sliceIntegral»(g)) ∧ " +
 			"(∀t:real. |«sliceIntegral»(g, t)| ≤ B * π ^ n * (&1 / (&1 + t ^ 2)))",
@@ -308,7 +307,7 @@ func sliceIntegralEstimate(ctx *Script) *GoalStackNode {
 				t := b.FixAs[Real]("t")
 				dominated := b.Have(
 					"the slice at t obeys the weight B/(1 + t²)",
-					"∀x:(num → real). vec⟨n⟩(x) ⇒ |g(«append»(x, t))| * «weight»(x) ≤ B / (&1 + t ^ 2)",
+					"∀x:vec⟨n⟩(real). |g(«append»(x, t))| * «weight»(x) ≤ B / (&1 + t ^ 2)",
 					Derive(func(c *Argument) {
 						x := c.VecFixAs[Real, DimN]("x")
 						isVec := c.Assume()
@@ -351,7 +350,7 @@ func sliceIntegralEstimate(ctx *Script) *GoalStackNode {
 				approach := b.Assume()
 				uniform := b.Have(
 					"the slices along a obey the weight B, 1 + a(k)² being at least 1",
-					"∀k:num. ∀x:(num → real). vec⟨n⟩(x) ⇒ |g(«append»(x, a(k)))| * «weight»(x) ≤ B",
+					"∀k:num. ∀x:vec⟨n⟩(real). |g(«append»(x, a(k)))| * «weight»(x) ≤ B",
 					Derive(func(c *Argument) {
 						c.FixAs[Nat]("k")
 						x := c.VecFixAs[Real, DimN]("x")
@@ -369,7 +368,7 @@ func sliceIntegralEstimate(ctx *Script) *GoalStackNode {
 					}))
 				pointwise := b.Have(
 					"at each n-vector x the slices along a converge, t ↦ g(«append»(x, t)) being continuous",
-					"∀x:(num → real). vec⟨n⟩(x) ⇒ (λk:num. g(«append»(x, a(k)))) ⟶ g(«append»(x, c))",
+					"∀x:vec⟨n⟩(real). (λk:num. g(«append»(x, a(k)))) ⟶ g(«append»(x, c))",
 					Derive(func(c *Argument) {
 						x := c.VecFixAs[Real, DimN]("x")
 						isVec := c.Assume()
@@ -423,18 +422,19 @@ var IntegralWeighted = integralWeightedThm{family.Add(registry.ProofEntry{
 		"continuity included: dominated convergence on the line needs no measurability " +
 		"of the limit of the inner integrals. At n = 0 the weight is the empty product " +
 		"1 and the bound is |h(0)| ≤ C. Values off the n-vectors are not read.",
-	Build: family.Sections(Statement{
-		Binders: "∀n:num.",
-		Conclusion: "(∀h:((num → real) → real). ∀C:real. " +
-			"    continuous_map(euclidean_topology(n), real_topology, h) ∧ " +
-			"    (∀x:(num → real). vec⟨n⟩(x) ⇒ |h(x)| * «weight»(x) ≤ C) ⇒ " +
-			"    |vec_integral⟨n⟩(h)| ≤ C * π ^ n) ∧ " +
-			"(∀h:(num → (num → real) → real). ∀f:((num → real) → real). ∀C:real. " +
-			"    (∀k:num. continuous_map(euclidean_topology(n), real_topology, h(k))) ∧ " +
-			"    (∀k:num. ∀x:(num → real). vec⟨n⟩(x) ⇒ |h(k, x)| * «weight»(x) ≤ C) ∧ " +
-			"    (∀x:(num → real). vec⟨n⟩(x) ⇒ (λk:num. h(k, x)) ⟶ f(x)) ⇒ " +
-			"    (λk:num. vec_integral⟨n⟩(h(k))) ⟶ vec_integral⟨n⟩(f))",
-	}, func(ctx *Script, headline string) *GoalStackNode {
+	Build: family.Sections("∀n:num. "+
+		"    (∀h:((num → real) → real). ∀C:real. "+
+		"        continuous_map(euclidean_topology(n), real_topology, h) ∧ "+
+		"        (∀x:vec⟨n⟩(real). |h(x)| * «weight»(x) ≤ C) ⇒ "+
+		"        |vec_integral⟨n⟩(h)| ≤ C * π ^ n) ∧ "+
+		"    (∀h:(num → (num → real) → real). ∀f:((num → real) → real). ∀C:real. "+
+		"        (∀k:num. continuous_map(euclidean_topology(n), real_topology, h(k))) ∧ "+
+		"        (∀k:num. ∀x:vec⟨n⟩(real). |h(k, x)| * «weight»(x) ≤ C) ∧ "+
+		"        (∀x:vec⟨n⟩(real). (λk:num. h(k, x)) ⟶ f(x)) ⇒ "+
+		"        (λk:num. vec_integral⟨n⟩(h(k))) ⟶ vec_integral⟨n⟩(f))", func(
+		ctx *Script,
+		headline string,
+	) *GoalStackNode {
 		slice := sliceIntegralEstimate(ctx)
 		return ctx.Theorem(headline, func(a *Argument, n *Expr[Nat]) {
 			// h, f and C stay inside the property: the step reads both halves at
@@ -525,10 +525,9 @@ var IntegralWeighted = integralWeightedThm{family.Add(registry.ProofEntry{
 						Statement{
 							Binders: "∀h:((num → real) → real). ∀C:real.",
 							Hypotheses: []string{
-								"∀x:(num → real). vec⟨suc(n)⟩(x) ⇒ |h(x)| * Π_{i<suc(n)} (&1 + x(i) ^ 2) ≤ C",
+								"∀x:vec⟨suc(n)⟩(real). |h(x)| * (Π_{i<suc(n)} (&1 + x(i) ^ 2)) ≤ C",
 							},
-							Conclusion: "∀t:real. ∀x:(num → real). " +
-								"    vec⟨n⟩(x) ⇒ (&1 + t ^ 2) * |h(«append»(x, t))| * «weight»(x) ≤ C",
+							Conclusion: "∀t:real. ∀x:vec⟨n⟩(real). (&1 + t ^ 2) * |h(«append»(x, t))| * «weight»(x) ≤ C",
 						},
 						Derive(func(c *Argument) {
 							c.FixAs[Fun[Fun[Nat, Real], Real]]("h")
@@ -553,7 +552,7 @@ var IntegralWeighted = integralWeightedThm{family.Add(registry.ProofEntry{
 							Binders: "∀h:((num → real) → real). ∀C:real.",
 							Hypotheses: []string{
 								"continuous_map(euclidean_topology(suc(n)), real_topology, h)",
-								"∀x:(num → real). vec⟨suc(n)⟩(x) ⇒ |h(x)| * Π_{i<suc(n)} (&1 + x(i) ^ 2) ≤ C",
+								"∀x:vec⟨suc(n)⟩(real). |h(x)| * (Π_{i<suc(n)} (&1 + x(i) ^ 2)) ≤ C",
 							},
 							Conclusion: "real_continuous_on(𝕌, «sliceIntegral»(h)) ∧ " +
 								"(∀t:real. |«sliceIntegral»(h, t)| ≤ C * π ^ n * (&1 / (&1 + t ^ 2)))",
@@ -659,7 +658,7 @@ var IntegralWeighted = integralWeightedThm{family.Add(registry.ProofEntry{
 											}))
 										dominated := d.Have(
 											"the slices of the h(k) at t obey the weight C/(1 + t²)",
-											"∀k:num. ∀x:(num → real). vec⟨n⟩(x) ⇒ |h(k, «append»(x, t))| * «weight»(x) ≤ C / (&1 + t ^ 2)",
+											"∀k:num. ∀x:vec⟨n⟩(real). |h(k, «append»(x, t))| * «weight»(x) ≤ C / (&1 + t ^ 2)",
 											Derive(func(e *Argument) {
 												k := e.FixAs[Nat]("k")
 												x := e.VecFixAs[Real, DimN]("x")
@@ -673,7 +672,7 @@ var IntegralWeighted = integralWeightedThm{family.Add(registry.ProofEntry{
 											}))
 										pointwise := d.Have(
 											"at each n-vector x the h(k) converge at «append»(x, t), an (n + 1)-vector",
-											"∀x:(num → real). vec⟨n⟩(x) ⇒ (λk:num. h(k, «append»(x, t))) ⟶ f(«append»(x, t))",
+											"∀x:vec⟨n⟩(real). (λk:num. h(k, «append»(x, t))) ⟶ f(«append»(x, t))",
 											Derive(func(e *Argument) {
 												x := e.VecFixAs[Real, DimN]("x")
 												isVec := e.Assume()
@@ -821,7 +820,7 @@ var IntegralMono = integralMonoThm{family.Add(registry.ProofEntry{
 		Hypotheses: []string{
 			"«rapid»(n, g)",
 			"«rapid»(n, h)",
-			"∀x:(num → real). vec⟨n⟩(x) ⇒ g(x) ≤ h(x)",
+			"∀x:vec⟨n⟩(real). g(x) ≤ h(x)",
 		},
 		Conclusion: "vec_integral⟨n⟩(g) ≤ vec_integral⟨n⟩(h)",
 	},

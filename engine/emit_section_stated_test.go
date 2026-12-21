@@ -415,7 +415,7 @@ func TestEmitSection_StrictProbeReadsBareCertificate(t *testing.T) {
 // instance, expand), emits the family member ZzProbeAntisymAtNum
 // and writes the file there. The second half is the harness:
 //
-//	XUGO_REPLAY_ONE=set_order.ZzProbeAntisymAtNum go test ./library/integrity/gates/ -run TestReplayAll
+//	XUGO_SOURCE_ONE=set_order.ZzProbeAntisymAtNum go test ./library/integrity/gates/ -run TestSourceCheck
 //
 // then delete the file. Without the variable the test only checks the
 // emitted rendering.
@@ -514,7 +514,7 @@ func applyOnSoleGoal(t *testing.T, e *Engine, sid string, tactic TacticReq) *Ste
 // const wall — and declares the dep. With
 // XUGO_EMIT_PROBE_LEANRW_OUT=<file under library/proofs/sets/set_order/>
 // the family member is written out for the harness
-// (XUGO_REPLAY_ONE=set_order.ZzProbeLeanRwAtNum).
+// (XUGO_SOURCE_ONE=set_order.ZzProbeLeanRwAtNum).
 func TestEmitSection_LeanRwEntryAtTypeInstance(t *testing.T) {
 	e := newEngine(statedSessionEnv())
 	ctx := context.Background()
@@ -551,7 +551,7 @@ func TestEmitSection_LeanRwEntryAtTypeInstance(t *testing.T) {
 // both declared, where it once emitted as an unresolved TODO
 // placeholder. With XUGO_EMIT_PROBE_AC_OUT=<file under
 // library/proofs/nat_num/nat_arith/> the family member is written out
-// (XUGO_REPLAY_ONE=nat_arith.ZzProbeAcRegroup).
+// (XUGO_SOURCE_ONE=nat_arith.ZzProbeAcRegroup).
 func TestEmitSection_ACRegroupRenders(t *testing.T) {
 	e := newEngine(statedSessionEnv())
 	ctx := context.Background()

@@ -41,6 +41,7 @@ $\lvert a+b \rvert \cdot \lvert a+b \rvert^{p-1}$ and applies Hölder at $q = \f
 | `RealConvexOnDef` | `real_convex_on(s, f) ⇔ ∀x y t. x ∈ s ∧ y ∈ s ∧ &0 ≤ t ∧ t ≤ &1 ⇒ f(t · x + (&1 − t) · y) ≤ t · f(x) + (&1 − t) · f(y)` |
 | `ConvexChordSlopes` | `real_convex_on(s, f) ∧ x ∈ s ∧ z ∈ s ∧ x < y ∧ y < z ⇒ (f(y) − f(x)) / (y − x) ≤ (f(z) − f(x)) / (z − x) ∧ (f(z) − f(x)) / (z − x) ≤ (f(z) − f(y)) / (z − y)` |
 | `ConvexIffChordSlopes` | `real_convex_on(s, f) ⇔ ∀x y z. x ∈ s ∧ z ∈ s ∧ x < y ∧ y < z ⇒ (f(y) − f(x)) / (y − x) ≤ (f(z) − f(y)) / (z − y)` |
+| `ConvexBoundedAboveConstant` | `real_convex_on(𝕌, f) ∧ (∃B. ∀x. f(x) ≤ B) ⇒ f(s) = f(t)`: a convex function on the whole line that is bounded above is constant |
 | `DerivativeIncreasingConvex` | `real_interval(s) ∧ (∀x. x ∈ s ⇒ real_derivative_at(f, x, f'(x))) ∧ real_increasing_on(s, f') ⇒ real_convex_on(s, f)` |
 | `SecondDerivativeNonnegConvex` | `real_interval(s) ∧ (∀x. x ∈ s ⇒ real_derivative_at(f, x, f'(x)) ∧ real_derivative_at(f', x, f''(x)) ∧ &0 ≤ f''(x)) ⇒ real_convex_on(s, f)` |
 | `ExpConvex` | `real_convex_on(𝕌, real_exp)` |

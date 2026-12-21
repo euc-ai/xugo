@@ -2,7 +2,8 @@ package window_product_formula
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/relative_primes"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/gauss_extension"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/momentum_profile"
@@ -718,7 +719,7 @@ var WindowProductFormula = windowProductFormulaThm{family.Add(registry.ProofEntr
 		tensor_window.LocalSystemPlace,
 		momentum_profile.WindowProbeOn,
 		tensor_window.WindowReadingBound,
-		number_field_places.ProductFormula,
+		relative_primes.ProductFormula,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀H:(site_tensor(complex, num → real) → real). " +
@@ -959,7 +960,7 @@ var WindowMarkerCost = windowMarkerCostThm{family.Add(registry.ProofEntry{
 		WindowTestRaiseDef,
 		WindowTestMoveDef,
 		WindowTestData.Ext,
-		number_field_places.LocalizationSubring,
+		relative_primes.LocalizationSubring,
 		number_field_places.EmbeddingCount,
 	},
 	Build: family.Card(Statement{

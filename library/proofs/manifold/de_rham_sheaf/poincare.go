@@ -41,17 +41,15 @@ var OneChartForms = oneChartFormsThm{family.Add(registry.ProofEntry{
 	Name: "OneChartForms",
 	Key:  "prop_fb1e0efa196d1754",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:smooth_manifold_on(A). ∀c:prod(set(A), A → num → real). ∀k:num.",
+		Binders: "∀M:smooth_manifold_on(A). ∀c:chart(A). ∀k:num.",
 		Hypotheses: []string{
 			"c ∈ M.atlas",
 			"fst(c) = ⋃M.topology",
 		},
-		Conclusion: "(∀σ:((num → real) → (num → num → real) → real). " +
+		Conclusion: "(∀σ:vec_form. " +
 			"    vec_form_on⟨M.dim⟩(image(snd(c), fst(c)), k, σ) ⇒ " +
-			"    ∃ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"        manifold_form_on(M, k, ω) ∧ ω(c) = σ) ∧ " +
-			"(∀ω η:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"    manifold_form_on(M, k, ω) ∧ manifold_form_on(M, k, η) ∧ ω(c) = η(c) ⇒ ω = η)",
+			"    ∃ω:form(A). manifold_form_on(M, k, ω) ∧ ω(c) = σ) ∧ " +
+			"(∀ω η:form(A). manifold_form_on(M, k, ω) ∧ manifold_form_on(M, k, η) ∧ ω(c) = η(c) ⇒ ω = η)",
 	}, func(a *Argument, manifold Fact, c *Expr[chart], k *Expr[Nat], given Fact) {
 		M := a.TermAs[smooth_manifold.ManifoldOps[A]]("M")
 		parts := a.Conjuncts(
@@ -85,12 +83,11 @@ var OneChartForms = oneChartFormsThm{family.Add(registry.ProofEntry{
 				smooth_manifold.SmoothManifoldSecondCountable.Read(manifold)))
 		compatible := a.Have(
 			"a chart is compatible with {c} exactly when it is compatible with M",
-			"∀d:prod(set(A), A → num → real). "+
-				"    compatible_chart(mk_manifold(M.dim, M.topology, {c}), d) ⇔ compatible_chart(M, d)",
+			"∀d:chart(A). compatible_chart(mk_manifold(M.dim, M.topology, {c}), d) ⇔ compatible_chart(M, d)",
 			BySets(subcover[1]))
 		sameForms := a.Have(
 			"so the two manifolds have the same forms",
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). "+
+			"∀ω:form(A). "+
 				"    manifold_form_on(mk_manifold(M.dim, M.topology, {c}), k, ω) ⇔ manifold_form_on(M, k, ω)",
 			Derive(func(b *Argument) {
 				b.FixAs[manifoldForm]("ω")
@@ -145,7 +142,7 @@ var OneChartForms = oneChartFormsThm{family.Add(registry.ProofEntry{
 					overlap := b.Have(
 						"which is the overlap condition of the one-chart atlas",
 						Statement{
-							Binders:    "∀d e:prod(set(A), A → num → real).",
+							Binders:    "∀d e:chart(A).",
 							Hypotheses: []string{"d ∈ {c}", "e ∈ {c}"},
 							Conclusion: "normalize_on(image(snd(d), fst(d) ∩ fst(e)), λP:(num → num → real). &0, σ) = " +
 								"vec_form_pullback⟨M.dim, M.dim⟩(image(snd(d), fst(d) ∩ fst(e)), " +
@@ -156,12 +153,11 @@ var OneChartForms = oneChartFormsThm{family.Add(registry.ProofEntry{
 						By(self, set_basic.InSing))
 					components := b.Have(
 						"σ is a form on the image of the one chart",
-						"∀d:prod(set(A), A → num → real). d ∈ {c} ⇒ vec_form_on⟨M.dim⟩(image(snd(d), fst(d)), k, σ)",
+						"∀d:chart(A). d ∈ {c} ⇒ vec_form_on⟨M.dim⟩(image(snd(d), fst(d)), k, σ)",
 						BySets(form))
 					extended := b.Have(
 						"σ is the component of a form on the one-chart manifold",
-						"∃ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). "+
-							"    manifold_form_on(mk_manifold(M.dim, M.topology, {c}), k, ω) ∧ ω(c) = σ",
+						"∃ω:form(A). manifold_form_on(mk_manifold(M.dim, M.topology, {c}), k, ω) ∧ ω(c) = σ",
 						By(
 							oneChart,
 							overlap,
@@ -170,7 +166,7 @@ var OneChartForms = oneChartFormsThm{family.Add(registry.ProofEntry{
 							At(differential_form.FormAtlasExtension,
 								b.TermAs[smooth_manifold.ManifoldOps[A]]("mk_manifold(M.dim, M.topology, {c})"),
 								k,
-								b.TermAs[manifoldForm]("λd:prod(set(A), A → num → real). σ"))))
+								b.TermAs[manifoldForm]("λd:chart(A). σ"))))
 					b.Show(
 						"which is a form on M",
 						By(sameForms, extended))
@@ -207,7 +203,7 @@ var ChartPoincareLemma = chartPoincareLemmaThm{family.Add(registry.ProofEntry{
 	Name: "ChartPoincareLemma",
 	Key:  "prop_de825fc22bab1337",
 	Build: family.Sections(Statement{
-		Binders: "∀M:smooth_manifold_on(A). ∀c:prod(set(A), A → num → real). ∀W:set(A).",
+		Binders: "∀M:smooth_manifold_on(A). ∀c:chart(A). ∀W:set(A).",
 		Hypotheses: []string{
 			"compatible_chart(M, c)",
 			"W ∈ M.topology",
@@ -331,7 +327,7 @@ var ChartPoincareLemma = chartPoincareLemmaThm{family.Add(registry.ProofEntry{
 			component := a.Have(
 				"a form on W has a Euclidean form on the image of W as its component",
 				Statement{
-					Binders:    "∀k:num. ∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+					Binders:    "∀k:num. ∀ω:form(A).",
 					Hypotheses: []string{"manifold_form_on(open_submanifold(M, W), k, ω)"},
 					Conclusion: "vec_form_on⟨M.dim⟩(image(snd(c), W), k, ω((W, snd(c))))",
 				},
@@ -351,7 +347,7 @@ var ChartPoincareLemma = chartPoincareLemmaThm{family.Add(registry.ProofEntry{
 				}))
 			derivative := a.Have(
 				"and d acts on the component",
-				"∀k:num. ∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). "+
+				"∀k:num. ∀ω:form(A). "+
 					"    manifold_exterior_derivative(open_submanifold(M, W), k, ω, (W, snd(c))) = "+
 					"    vec_exterior_derivative⟨M.dim⟩(image(snd(c), W), k, ω((W, snd(c))))",
 				Derive(func(b *Argument) {
@@ -378,9 +374,9 @@ var ChartPoincareLemma = chartPoincareLemmaThm{family.Add(registry.ProofEntry{
 						qPlus := b.TermAs[Nat]("q + 1")
 						exact := b.Have(
 							"the coboundaries of degree q + 1 are the exact forms",
-							"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). "+
+							"∀ω:form(A). "+
 								"    ω ∈ coboundaries(de_rham_complex(open_submanifold(M, W)), q + 1) ⇔ "+
-								"    (∃η:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). "+
+								"    (∃η:form(A). "+
 								"        manifold_form_on(open_submanifold(M, W), q, η) ∧ "+
 								"        ω = manifold_exterior_derivative(open_submanifold(M, W), q, η))",
 							Simp(
@@ -406,14 +402,13 @@ var ChartPoincareLemma = chartPoincareLemmaThm{family.Add(registry.ProofEntry{
 									By(cocycle, de_rham.CocycleClosedForm))
 								_, primitive := d.ObtainAs[euclideanForm](
 									"its component in the chart is closed, so exact on the image",
-									"∃η:((num → real) → (num → num → real) → real). "+
+									"∃η:vec_form. "+
 										"    vec_form_on⟨M.dim⟩(image(snd(c), W), q, η) ∧ "+
 										"    vec_exterior_derivative⟨M.dim⟩(image(snd(c), W), q, η) = ω((W, snd(c)))",
 									By(contractible, closed, component, derivative, euclid[0]))
 								θ, extended := d.ObtainAs[manifoldForm](
 									"η is the component of a form θ on W",
-									"∃θ:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). "+
-										"    manifold_form_on(open_submanifold(M, W), q, θ) ∧ θ((W, snd(c))) = η",
+									"∃θ:form(A). manifold_form_on(open_submanifold(M, W), q, θ) ∧ θ((W, snd(c))) = η",
 									By(
 										subManifold,
 										inAtlas,
@@ -448,7 +443,7 @@ var ChartPoincareLemma = chartPoincareLemmaThm{family.Add(registry.ProofEntry{
 							func(d *Argument, coboundary Fact) {
 								θ, primitive := d.ObtainAs[manifoldForm](
 									"ω is dθ for a form θ of degree q",
-									"∃θ:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). "+
+									"∃θ:form(A). "+
 										"    manifold_form_on(open_submanifold(M, W), q, θ) ∧ "+
 										"    ω = manifold_exterior_derivative(open_submanifold(M, W), q, θ)",
 									By(coboundary, exact))
@@ -625,7 +620,7 @@ var CoordinateBall = coordinateBallThm{family.Add(registry.ProofEntry{
 	Build: family.Theorem(Statement{
 		Binders:    "∀M:smooth_manifold_on(A). ∀W:set(A). ∀x:A.",
 		Hypotheses: []string{"W ∈ M.topology", "x ∈ W"},
-		Conclusion: "∃c:prod(set(A), A → num → real). ∃B:set(A). " +
+		Conclusion: "∃c:chart(A). ∃B:set(A). " +
 			"    compatible_chart(M, c) ∧ " +
 			"    B ∈ M.topology ∧ " +
 			"    x ∈ B ∧ " +
@@ -637,7 +632,7 @@ var CoordinateBall = coordinateBallThm{family.Add(registry.ProofEntry{
 		dim := arg.TermAs[Nat]("M.dim")
 		c, B, convexBall := arg.Obtain2As[chart, Set[A]](
 			"x lies in an open B ⊆ W inside the domain of a compatible chart c, with open convex image",
-			"∃c:prod(set(A), A → num → real). ∃B:set(A). "+
+			"∃c:chart(A). ∃B:set(A). "+
 				"    compatible_chart(M, c) ∧ "+
 				"    B ∈ M.topology ∧ "+
 				"    x ∈ B ∧ "+
@@ -699,7 +694,7 @@ var LocalPrimitives = localPrimitivesThm{family.Add(registry.ProofEntry{
 			{Name: "balls", Text: "{B:set(A) | " +
 				"    B ∈ M.topology ∧ " +
 				"    B ⊆ W ∧ " +
-				"    (∃c:prod(set(A), A → num → real). " +
+				"    (∃c:chart(A). " +
 				"        compatible_chart(M, c) ∧ " +
 				"        B ⊆ fst(c) ∧ " +
 				"        vec_smoothly_contractible⟨M.dim⟩(image(snd(c), B)))}"},
@@ -729,7 +724,7 @@ var LocalPrimitives = localPrimitivesThm{family.Add(registry.ProofEntry{
 						inW := b.Assume()
 						_, B, ball := b.Obtain2As[chart, Set[A]](
 							"a ball B about x, contractible in a compatible chart c",
-							"∃c:prod(set(A), A → num → real). ∃B:set(A). "+
+							"∃c:chart(A). ∃B:set(A). "+
 								"    compatible_chart(M, c) ∧ "+
 								"    B ∈ M.topology ∧ "+
 								"    x ∈ B ∧ "+
@@ -761,7 +756,7 @@ var LocalPrimitives = localPrimitivesThm{family.Add(registry.ProofEntry{
 					Statement{
 						Binders:    "∀B:set(A).",
 						Hypotheses: []string{"B ∈ 𝔅"},
-						Conclusion: "∃v:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+						Conclusion: "∃v:form(A). " +
 							"    v ∈ de_rham_sheaf(M, B).terms(j) ∧ " +
 							"    de_rham_sheaf(M, B).d(j, v) = manifold_form_restrict(M, B, s)",
 					},
@@ -774,7 +769,7 @@ var LocalPrimitives = localPrimitivesThm{family.Add(registry.ProofEntry{
 							By(inBalls))
 						c, inChart := b.ObtainAs[chart](
 							"B lies in a compatible chart c where its image is smoothly contractible",
-							"∃c:prod(set(A), A → num → real). "+
+							"∃c:chart(A). "+
 								"    compatible_chart(M, c) ∧ B ⊆ fst(c) ∧ vec_smoothly_contractible⟨M.dim⟩(image(snd(c), B))",
 							By(inBalls))
 						closed := b.Have(

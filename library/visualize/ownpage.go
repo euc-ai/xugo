@@ -165,7 +165,7 @@ func (s *Site) ownSide(id, family, heading string, unit SiteUnit) string {
 
 // statedHTML is what a unit states, as the script's sidebar sets it out:
 // each member's statement, under the member's name where the unit has
-// several, with its abbreviations and its reading.
+// several, with its abbreviations, its type aliases and its reading.
 func statedHTML(unit SiteUnit) string {
 	var b strings.Builder
 	b.WriteString(`<div class="stated">`)
@@ -175,10 +175,13 @@ func statedHTML(unit SiteUnit) string {
 			fmt.Fprintf(&b, `<div class="stated-member mono">%s</div>`, html.EscapeString(st.Member))
 		}
 		fmt.Fprintf(&b, `<div class="statement">%s</div>`, html.EscapeString(st.Text))
-		if len(st.Abbreviations) > 0 {
+		if len(st.Abbreviations)+len(st.TypeAliases) > 0 {
 			b.WriteString(`<ul class="abbreviations mono">`)
 			for _, a := range st.Abbreviations {
 				fmt.Fprintf(&b, "<li>«%s» = %s</li>", html.EscapeString(a.Name), html.EscapeString(a.Text))
+			}
+			for _, a := range st.TypeAliases {
+				fmt.Fprintf(&b, "<li>%s = %s</li>", html.EscapeString(a.Alias), html.EscapeString(a.Type))
 			}
 			b.WriteString("</ul>")
 		}

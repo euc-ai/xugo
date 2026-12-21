@@ -29,7 +29,7 @@ var ImmersionAtlasCriterion = immersionAtlasCriterionThm{family.Add(registry.Pro
 		Binders:    "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀f:(A → B).",
 		Hypotheses: []string{"smooth_manifold_map(M, N, f)"},
 		Conclusion: "smooth_manifold_immersion(M, N, f) ⇔ " +
-			"(∀c:prod(set(A), A → num → real). ∀d:prod(set(B), B → num → real). ∀x:A. " +
+			"(∀c:chart(A). ∀d:chart(B). ∀x:A. " +
 			"    c ∈ M.atlas ∧ d ∈ N.atlas ∧ x ∈ fst(c) ∧ f(x) ∈ fst(d) ⇒ " +
 			"    injective_on({y:num → real | vec⟨M.dim⟩(y)}, " +
 			"        matrix_act⟨M.dim⟩( " +

@@ -76,7 +76,7 @@ var SimplexIntegralExtension = simplexIntegralExtensionThm{family.Add(registry.P
 			"∀k:num. " +
 			"∀σ:((num → real) → A). " +
 			"∀e:prod(set(num → real), (num → real) → A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+			"∀ω:form(A).",
 		Hypotheses: []string{
 			"σ ∈ smooth_singular_simplices(M, k)",
 			"smooth_simplex_extension(M, k, σ, e)",
@@ -97,7 +97,7 @@ var SimplexIntegralExtension = simplexIntegralExtensionThm{family.Add(registry.P
 					"∀k:num. " +
 					"∀σ:((num → real) → A). " +
 					"∀e:prod(set(num → real), (num → real) → A). " +
-					"∀d:prod(set(A), A → num → real). " +
+					"∀d:chart(A). " +
 					"∀y:(num → real).",
 				Hypotheses: []string{
 					"smooth_simplex_extension(M, k, σ, e)",
@@ -159,8 +159,8 @@ var SimplexIntegralExtension = simplexIntegralExtensionThm{family.Add(registry.P
 					"∀k:num. " +
 					"∀σ:((num → real) → A). " +
 					"∀e:prod(set(num → real), (num → real) → A). " +
-					"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-					"∀d:prod(set(A), A → num → real). " +
+					"∀ω:form(A). " +
+					"∀d:chart(A). " +
 					"∀y:(num → real).",
 				Hypotheses: []string{
 					"smooth_simplex_extension(M, k, σ, e)",
@@ -247,7 +247,7 @@ var SimplexIntegralExtension = simplexIntegralExtensionThm{family.Add(registry.P
 					"∀k:num. " +
 					"∀σ:((num → real) → A). " +
 					"∀e₁ e₂:prod(set(num → real), (num → real) → A). " +
-					"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+					"∀ω:form(A). " +
 					"∀y:(num → real).",
 				Hypotheses: []string{
 					"smooth_simplex_extension(M, k, σ, e₁)",
@@ -257,7 +257,7 @@ var SimplexIntegralExtension = simplexIntegralExtensionThm{family.Add(registry.P
 				},
 				Conclusion: "«pulled back»(e₁, ω, y) = «pulled back»(e₂, ω, y)",
 				Abbrev: Abbrev{
-					{Name: "common", Text: "λd:prod(set(A), A → num → real). «domain»(d, e₁) ∩ «domain»(d, e₂)"},
+					{Name: "common", Text: "λd:chart(A). «domain»(d, e₁) ∩ «domain»(d, e₂)"},
 				},
 			}, func(
 				a *Argument,
@@ -298,7 +298,7 @@ var SimplexIntegralExtension = simplexIntegralExtensionThm{family.Add(registry.P
 						continuous.MapsInto.Read(mapParts[2]).At(y)))
 				d, around := a.ObtainAs[chart](
 					"M has a compatible chart d around σ(y)",
-					"∃d:prod(set(A), A → num → real). compatible_chart(M, d) ∧ σ(y) ∈ fst(d)",
+					"∃d:chart(A). compatible_chart(M, d) ∧ σ(y) ∈ fst(d)",
 					By(
 						mapParts[1],
 						smooth_manifold.SmoothManifoldAtlas,
@@ -495,7 +495,7 @@ var SimplexIntegralExtension = simplexIntegralExtensionThm{family.Add(registry.P
 					"∀k:num. " +
 					"∀σ:((num → real) → A). " +
 					"∀e₁ e₂:prod(set(num → real), (num → real) → A). " +
-					"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+					"∀ω:form(A).",
 				Hypotheses: []string{
 					"smooth_simplex_extension(M, k, σ, e₁)",
 					"smooth_simplex_extension(M, k, σ, e₂)",
@@ -586,7 +586,7 @@ var SimplexFaceIntegral = simplexFaceIntegralThm{family.Add(registry.ProofEntry{
 			"∀k:num. " +
 			"∀σ:((num → real) → A). " +
 			"∀e:prod(set(num → real), (num → real) → A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			"∀ω:form(A). " +
 			"∀i:num.",
 		Hypotheses: []string{
 			"σ ∈ smooth_singular_simplices(M, k + 1)",
@@ -692,7 +692,7 @@ var SimplexFaceIntegral = simplexFaceIntegralThm{family.Add(registry.ProofEntry{
 			BySets())
 		landing := a.Have(
 			"δⁱ carries ℝᵏ⁺¹ into ℝᵏ⁺²",
-			"∀u:(num → real). vec⟨k + 1⟩(u) ⇒ vec⟨k + 1 + 1⟩(euclidean_coface(i, u))",
+			"∀u:vec⟨k + 1⟩(real). vec⟨k + 1 + 1⟩(euclidean_coface(i, u))",
 			BySets(continuous.MapsInto.Read(continuity), euclidean_topology.EuclideanSpace))
 		imageInto := a.Have(
 			"as an image",
@@ -859,30 +859,25 @@ var SimplexFaceIntegral = simplexFaceIntegralThm{family.Add(registry.ProofEntry{
 					a.Term("«chart form»"))))
 		integrands := a.Have(
 			"on the reduced k-simplex the two integrands agree",
-			Statement{
-				Binders: "∀y:(num → real).",
-				Hypotheses: []string{
-					"vec⟨k⟩(y)",
-				},
-				Conclusion: "COND(vec⟨k⟩(y) ∧ simplex_affine_coordinates(k, y) ∈ euclidean_simplex(k), " +
-					"    manifold_form_pullback(euclidean_open_manifold(k + 1, «face domain»), " +
-					"        M, " +
-					"        k, " +
-					"        snd(e) ∘ euclidean_coface(i), " +
-					"        ω, " +
-					"        («face domain», identity_map), " +
-					"        simplex_affine_coordinates(k, y), " +
-					"        «edge frame»(k)), " +
-					"    &0) = " +
-					"COND(vec⟨k⟩(y) ∧ simplex_affine_coordinates(k, y) ∈ euclidean_simplex(k), " +
-					"    vec_form_pullback⟨k + 1, k + 1 + 1⟩(«face domain», " +
-					"        k, " +
-					"        euclidean_coface(i), " +
-					"        «chart form», " +
-					"        simplex_affine_coordinates(k, y), " +
-					"        «edge frame»(k)), " +
-					"    &0)",
-			},
+			"∀y:vec⟨k⟩(real). "+
+				"    COND(vec⟨k⟩(y) ∧ simplex_affine_coordinates(k, y) ∈ euclidean_simplex(k), "+
+				"        manifold_form_pullback(euclidean_open_manifold(k + 1, «face domain»), "+
+				"            M, "+
+				"            k, "+
+				"            snd(e) ∘ euclidean_coface(i), "+
+				"            ω, "+
+				"            («face domain», identity_map), "+
+				"            simplex_affine_coordinates(k, y), "+
+				"            «edge frame»(k)), "+
+				"        &0) = "+
+				"    COND(vec⟨k⟩(y) ∧ simplex_affine_coordinates(k, y) ∈ euclidean_simplex(k), "+
+				"        vec_form_pullback⟨k + 1, k + 1 + 1⟩(«face domain», "+
+				"            k, "+
+				"            euclidean_coface(i), "+
+				"            «chart form», "+
+				"            simplex_affine_coordinates(k, y), "+
+				"            «edge frame»(k)), "+
+				"        &0)",
 			Derive(func(b *Argument) {
 				b.FixAs[point]("y")
 				vector := b.Assume()
@@ -1000,10 +995,7 @@ var SimplexStokes = simplexStokesThm{family.Add(registry.ProofEntry{
 		"The simplex is closed and has corners, but its extension is smooth on an open neighbourhood.",
 	Build: family.Theorem(
 		Statement{
-			Binders: "∀M:smooth_manifold_on(A). " +
-				"∀k:num. " +
-				"∀σ:((num → real) → A). " +
-				"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+			Binders: "∀M:smooth_manifold_on(A). ∀k:num. ∀σ:((num → real) → A). ∀ω:form(A).",
 			Hypotheses: []string{
 				"σ ∈ smooth_singular_simplices(M, k + 1)",
 				"manifold_form_on(M, k, ω)",
@@ -1188,11 +1180,7 @@ var SimplexIntegralScale = simplexIntegralScaleThm{family.Add(registry.ProofEntr
 	Key:  "prop_85838490e7d91b3",
 	Build: family.Theorem(
 		Statement{
-			Binders: "∀M:manifold_ops(A). " +
-				"∀k:num. " +
-				"∀r:real. " +
-				"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-				"∀σ:((num → real) → A).",
+			Binders:    "∀M:manifold_ops(A). ∀k:num. ∀r:real. ∀ω:form(A). ∀σ:((num → real) → A).",
 			Conclusion: "smooth_simplex_integral(M, k, «r·ω», σ) = r * smooth_simplex_integral(M, k, ω, σ)",
 		},
 		func(
@@ -1207,7 +1195,7 @@ var SimplexIntegralScale = simplexIntegralScaleThm{family.Add(registry.ProofEntr
 				"pulling r·ω back along any map is r times pulling ω back, at every chart and point",
 				"∀E:manifold_ops(num → real). "+
 					"∀e:((num → real) → A). "+
-					"∀d:prod(set(num → real), (num → real) → num → real). "+
+					"∀d:chart(num → real). "+
 					"∀y:(num → real). "+
 					"∀P:(num → num → real). "+
 					"    manifold_form_pullback(E, M, k, e, «r·ω», d, y, P) = "+
@@ -1255,10 +1243,7 @@ var SimplexIntegralAdd = simplexIntegralAddThm{family.Add(registry.ProofEntry{
 	Key:  "prop_85d1090c8d1d6e73",
 	Build: family.Theorem(
 		Statement{
-			Binders: "∀M:manifold_ops(A). " +
-				"∀k:num. " +
-				"∀α β:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-				"∀σ:((num → real) → A).",
+			Binders: "∀M:manifold_ops(A). ∀k:num. ∀α β:form(A). ∀σ:((num → real) → A).",
 			Hypotheses: []string{
 				"manifold_form_on(M, k, α)",
 				"manifold_form_on(M, k, β)",
@@ -1279,7 +1264,7 @@ var SimplexIntegralAdd = simplexIntegralAddThm{family.Add(registry.ProofEntry{
 				"pulling α + β back along any map adds the pullbacks of α and β, at every chart and point",
 				"∀E:manifold_ops(num → real). "+
 					"∀e:((num → real) → A). "+
-					"∀d:prod(set(num → real), (num → real) → num → real). "+
+					"∀d:chart(num → real). "+
 					"∀y:(num → real). "+
 					"∀P:(num → num → real). "+
 					"    manifold_form_pullback(E, M, k, e, «α+β», d, y, P) = "+
@@ -1310,7 +1295,7 @@ var SimplexIntegralAdd = simplexIntegralAddThm{family.Add(registry.ProofEntry{
 					one := b.TermAs[Real]("&1")
 					simplex := b.Have(
 						"the reduced simplex is the simplex of size 1",
-						"«reduced simplex» = {x:num → real | vec⟨k⟩(x) ∧ (∀i:num. i < k ⇒ &0 ≤ x(i)) ∧ Σ_{i<k} x(i) ≤ &1}",
+						"«reduced simplex» = {x:vec⟨k⟩(real) | (∀i:num. i < k ⇒ &0 ≤ x(i)) ∧ Σ_{i<k} x(i) ≤ &1}",
 						BySets(euclidean_simplex.SimplexReading))
 					b.Show(
 						"g and h are bounded and uniformly continuous on the compact simplex, so the integral adds",
@@ -1325,8 +1310,7 @@ var SimplexIntegralAdd = simplexIntegralAddThm{family.Add(registry.ProofEntry{
 			continuity := a.Have(
 				"read through any extension of σ, the integrand of a k-form is continuous on the reduced simplex",
 				Statement{
-					Binders: "∀e:prod(set(num → real), (num → real) → A). " +
-						"∀ψ:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+					Binders: "∀e:prod(set(num → real), (num → real) → A). ∀ψ:form(A).",
 					Hypotheses: []string{
 						"smooth_simplex_extension(M, k, σ, e)",
 						"manifold_form_on(M, k, ψ)",
@@ -1528,7 +1512,7 @@ var IntegrationCochain = integrationCochainThm{family.Add(registry.ProofEntry{
 			square := a.Have(
 				"integrating dω is taking the coboundary of the integral of ω",
 				Statement{
-					Binders: "∀n:num. ∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+					Binders: "∀n:num. ∀ω:form(A).",
 					Hypotheses: []string{
 						"manifold_form_on(M, n, ω)",
 					},
@@ -1650,11 +1634,7 @@ var IntegrationNaturality = integrationNaturalityThm{family.Add(registry.ProofEn
 	Name: "IntegrationNaturality",
 	Key:  "prop_dea41e606456605b",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀N:manifold_ops(B). " +
-			"∀f:(A → B). " +
-			"∀k:num. " +
-			"∀ω:(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real).",
+		Binders:    "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀f:(A → B). ∀k:num. ∀ω:form(B).",
 		Hypotheses: []string{"smooth_manifold_map(M, N, f)", "manifold_form_on(N, k, ω)"},
 		Conclusion: "de_rham_integration_cochain(M, k, manifold_form_pullback(M, N, k, f, ω)) = " +
 			"singular_cochain_pullback_of(smooth_singular_set(M), f, k, de_rham_integration_cochain(N, k, ω))",
@@ -1786,10 +1766,7 @@ var IntegrationRestriction = integrationRestrictionThm{family.Add(registry.Proof
 	Name: "IntegrationRestriction",
 	Key:  "prop_6abd9e77d12be83c",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀U:set(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀k:num. ∀U:set(A). ∀ω:form(A).",
 		Hypotheses: []string{
 			"manifold_form_on(M, k, ω)",
 			"U ∈ M.topology",
@@ -1879,10 +1856,7 @@ var NestedIntegrationRestriction = nestedIntegrationRestrictionThm{family.Add(re
 	Name: "NestedIntegrationRestriction",
 	Key:  "prop_ebbf4b7ed6d92fd0",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀k:num. " +
-			"∀U V:set(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀k:num. ∀U V:set(A). ∀ω:form(A).",
 		Hypotheses: []string{
 			"U ∈ M.topology",
 			"V ∈ M.topology",
@@ -2002,11 +1976,11 @@ var WholeOpenSubmanifold = wholeOpenSubmanifoldThm{family.Add(registry.ProofEntr
 		Binders: "∀M:smooth_manifold_on(A).",
 		Conclusion: "smooth_singular_set(open_submanifold(M, ⋃M.topology)) = smooth_singular_set(M) ∧ " +
 			"(∀k:num. " +
-			"    (∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			"    (∀ω:form(A). " +
 			"        manifold_form_on(M, k, ω) ⇒ " +
 			"        de_rham_integration_cochain(open_submanifold(M, ⋃M.topology), k, ω) = " +
 			"        de_rham_integration_cochain(M, k, ω)) ∧ " +
-			"    (∀c:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			"    (∀c:set(form(A)). " +
 			"        c ∈ de_rham_cohomology_module(M, k).carrier ⇒ " +
 			"        de_rham_integration_class(open_submanifold(M, ⋃M.topology), k, c) = " +
 			"        de_rham_integration_class(M, k, c)))",
@@ -2042,7 +2016,7 @@ var WholeOpenSubmanifold = wholeOpenSubmanifoldThm{family.Add(registry.ProofEntr
 		cochains := a.Have(
 			"the open submanifold integrates each form of the manifold as the manifold does",
 			Statement{
-				Binders:    "∀k:num. ∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+				Binders:    "∀k:num. ∀ω:form(A).",
 				Hypotheses: []string{"manifold_form_on(M, k, ω)"},
 				Conclusion: "de_rham_integration_cochain(open_submanifold(M, ⋃M.topology), k, ω) = " +
 					"de_rham_integration_cochain(M, k, ω)",
@@ -2081,8 +2055,7 @@ var WholeOpenSubmanifold = wholeOpenSubmanifoldThm{family.Add(registry.ProofEntr
 		classes := a.Have(
 			"so its integration class of a de Rham class is the manifold's",
 			Statement{
-				Binders: "∀k:num. " +
-					"∀c:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+				Binders:    "∀k:num. ∀c:set(form(A)).",
 				Hypotheses: []string{"c ∈ de_rham_cohomology_module(M, k).carrier"},
 				Conclusion: "de_rham_integration_class(open_submanifold(M, ⋃M.topology), k, c) = " +
 					"de_rham_integration_class(M, k, c)",

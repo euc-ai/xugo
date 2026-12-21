@@ -782,7 +782,7 @@ func (mode _SearchMode) abandonIfDone() {
 // termination of the fixpoint does not rest on any per-rule guard.
 //
 // Derivation: instrumenting this driver over the FULL corpus replay
-// (TestReplayAll) measured a maximum trajectory depth of 30; 128 ≈ 4×
+// (TestSourceCheck) measured a maximum trajectory depth of 30; 128 ≈ 4×
 // that maximum. The margin is deliberately wide because its only cost is
 // how many extra steps a divergent branch burns before being cut,
 // while the benefit is that no realistically-terminating trajectory —
@@ -816,7 +816,7 @@ var whistleBackstopDepth = 128
 // bound could not stand here.
 //
 // Derivation: instrumenting the driver over the FULL corpus replay
-// (TestReplayAll, 1968 entries) measured a maximum of 256 open leaves
+// (TestSourceCheck, 1968 entries) measured a maximum of 256 open leaves
 // in one invocation — bit_set.MaskAsBitSet's Basic, whose inner
 // case-split fixpoint (boolOpDivide) spreads 8 independent ⇔
 // hypotheses into 256 branches that the outer Basic then closes one by

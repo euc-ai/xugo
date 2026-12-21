@@ -26,12 +26,12 @@ var EulerAtlasInvariant = eulerAtlasInvariantThm{family.Add(registry.ProofEntry{
 		"the covering manifold condition would not determine the same global form.",
 	Build: family.Card(Statement{
 		Binders: "∀M:oriented_manifold_on(A). " +
-			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
-			"∀ℬ:set(prod(set(A), A → num → real)).",
+			"∀g:(chart(A) → (num → real) → num → num → real). " +
+			"∀ℬ:set(chart(A)).",
 		Hypotheses: []string{
 			"riemannian_metric_on(M, g)",
 			"oriented_manifold_on(mk_manifold(M.dim, M.topology, ℬ))",
-			"∀c:prod(set(A), A → num → real). c ∈ ℬ ⇒ positive_manifold_chart(M, c)",
+			"∀c:chart(A). c ∈ ℬ ⇒ positive_manifold_chart(M, c)",
 		},
 		Conclusion: "riemannian_metric_on(mk_manifold(M.dim, M.topology, ℬ), g) ∧ " +
 			"riemannian_euler_form(M, g) = riemannian_euler_form(mk_manifold(M.dim, M.topology, ℬ), g)",

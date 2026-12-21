@@ -625,6 +625,30 @@ func (th finiteInductFreshOnThm) At[Type0 TypePhantom](P ext.Typed[ext.Set[ext.S
 	return th.Inst[Type0]().At(P, Q, s)
 }
 
+type finiteInductLeastThm struct{ entry *registry.ProofEntry }
+
+func (th finiteInductLeastThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteInductLeastThm) DepName() string { return th.entry.Name }
+
+func (th finiteInductLeastThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteInductLeastThm) At(P ext.Typed[ext.Set[ext.Set[Nat]]], s ext.Typed[ext.Set[Nat]]) Fact {
+	return At(th.entry, P, s)
+}
+
+type finiteInductLeastReading struct{ fact Fact }
+
+func (th finiteInductLeastReading) AsFact() Fact { return th.fact }
+
+func (th finiteInductLeastThm) Read(instance any) finiteInductLeastReading {
+	return finiteInductLeastReading{fact: Read(th.entry, instance)}
+}
+
+func (th finiteInductLeastReading) At(P ext.Typed[ext.Set[ext.Set[Nat]]]) Fact {
+	return th.fact.At(P)
+}
+
 type finiteInductProperSubsetThm struct{ entry *registry.ProofEntry }
 
 func (th finiteInductProperSubsetThm) Entry() *registry.ProofEntry { return th.entry }

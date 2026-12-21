@@ -21,7 +21,7 @@ var ManifoldOpsData = family.DefineData(registry.DataEntry{
 	Constructors: []proof.DataConstructorSpec{
 		{
 			Name: "mk_manifold",
-			Args: []string{"num", "set(set(A))", "set(prod(set(A), A → num → real))"},
+			Args: []string{"num", "set(set(A))", "set(chart(A))"},
 		},
 	},
 	Fields: []registry.DataField{

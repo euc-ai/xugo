@@ -544,6 +544,38 @@ var ReflexiveTransitiveClosurePreserves = reflexiveTransitiveClosurePreservesThm
 	}),
 })}
 
+// ReflexiveTransitiveClosureReflects — a property that passes from the second point of each step of
+// a relation back to the first passes back along its reflexive-transitive closure: its failure
+// passes forward along each step, hence along the closure.
+var ReflexiveTransitiveClosureReflects = reflexiveTransitiveClosureReflectsThm{family.Add(registry.ProofEntry{
+	Name: "ReflexiveTransitiveClosureReflects",
+	Key:  "prop_3c109dd7b0b76b92",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:(A → A → bool). ∀P:(A → bool). ∀u v:A.",
+		Hypotheses: []string{
+			"∀x y:A. R(x, y) ∧ P(y) ⇒ P(x)",
+			"reflexive_transitive_closure(R, u, v)",
+			"P(v)",
+		},
+		Conclusion: "P(u)",
+	}, func(
+		a *Argument,
+		R *Arrow2[A, A, Bool],
+		P *Expr[Set[A]],
+		u, v *Expr[A],
+		back, chain, atEnd Fact,
+	) {
+		a.Show(
+			"the failure of the property passes forward along each step, so a failure at u would reach v",
+			By(
+				Normalized,
+				atEnd,
+				back,
+				chain,
+				ReflexiveTransitiveClosurePreserves.At(R, a.TermAs[Set[A]]("λx:A. ¬P(x)"), u, v)))
+	}),
+})}
+
 // ReflexiveTransitiveClosureInvariant — a map that no step of R out of S
 // changes, where those steps stay in S, takes the same value at both ends of
 // a walk that starts in S: the walk stays in the part of S where the map

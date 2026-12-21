@@ -2,8 +2,8 @@
 // every member registers into, and the family's ONE shared recorded CNF
 // cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=cotangent_complex.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=algebra/cotangent/cotangent_complex go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=cotangent_complex.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=algebra/cotangent/cotangent_complex go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package cotangent_complex
 

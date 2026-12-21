@@ -34,12 +34,11 @@ var ManifoldSard = manifoldSardThm{family.Add(registry.ProofEntry{
 		Conclusion: "manifold_null_set(N, image(f, «critical points»))",
 		Abbrev: Abbrev{
 			{Name: "critical points", Text: "{x:A | manifold_critical_point(M, N, f, x)}"},
-			{Name: "chart critical values", Text: "λd:prod(set(B), B → num → real). " +
+			{Name: "chart critical values", Text: "λd:chart(B). " +
 				"    image(snd(d), image(f, «critical points») ∩ fst(d))"},
-			{Name: "patch values", Text: "λd:prod(set(B), B → num → real). λU:set(A). " +
+			{Name: "patch values", Text: "λd:chart(B). λU:set(A). " +
 				"    image(snd(d), image(f, «critical points» ∩ U) ∩ fst(d))"},
-			{Name: "patch family", Text: "λd:prod(set(B), B → num → real). λD:set(set(A)). " +
-				"    image(«patch values»(d), D)"},
+			{Name: "patch family", Text: "λd:chart(B). λD:set(set(A)). image(«patch values»(d), D)"},
 		},
 	},
 		func(ctx *Script, headline string) *GoalStackNode {
@@ -51,11 +50,7 @@ var ManifoldSard = manifoldSardThm{family.Add(registry.ProofEntry{
 			// coordinate map (CriticalPointCoordinate), smooth on an open domain
 			// (CoordinateMapSmooth), so Euclidean Sard makes the patch null.
 			chartPairSard := ctx.Lemma(Statement{
-				Binders: "∀M:manifold_ops(A). " +
-					"∀N:manifold_ops(B). " +
-					"∀f:(A → B). " +
-					"∀c:prod(set(A), A → num → real). " +
-					"∀d:prod(set(B), B → num → real).",
+				Binders: "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀f:(A → B). ∀c:chart(A). ∀d:chart(B).",
 				Hypotheses: []string{
 					"smooth_manifold_map(M, N, f)",
 					"compatible_chart(M, c)",
@@ -226,11 +221,7 @@ var ManifoldSard = manifoldSardThm{family.Add(registry.ProofEntry{
 
 				nullInCharts := a.Have(
 					"Critical values are null in every compatible target chart",
-					Statement{
-						Binders:    "∀d:prod(set(B), B → num → real).",
-						Hypotheses: []string{"compatible_chart(N, d)"},
-						Conclusion: "vec_null_set⟨N.dim⟩(«chart critical values»(d))",
-					},
+					"∀d:chart(B). compatible_chart(N, d) ⇒ vec_null_set⟨N.dim⟩(«chart critical values»(d))",
 					Derive(func(b *Argument) {
 						d := b.FixAs[targetChart]("d")
 						targetCompatible := b.Assume()
@@ -264,7 +255,7 @@ var ManifoldSard = manifoldSardThm{family.Add(registry.ProofEntry{
 									"The domain is selected")
 								c, chartDomain := atV.ObtainAs[sourceChart](
 									"Choose an atlas chart on the selected domain",
-									"∃c:prod(set(A), A → num → real). U = fst(c) ∧ c ∈ M.atlas",
+									"∃c:chart(A). U = fst(c) ∧ c ∈ M.atlas",
 									BySets(patchParts[1], cover[0]),
 									Named("c"),
 								)

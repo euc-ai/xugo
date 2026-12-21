@@ -8,10 +8,11 @@ package idele_class
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_field_extension"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_field_extension/completion_product"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_field_extension/local_field_extension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_fields"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/unit_theorem"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/relative_primes"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -877,11 +878,7 @@ var IdeleDiagonalIn = ideleDiagonalInThm{family.Add(registry.ProofEntry{
 		nonzero := b.Have(
 			"a is a nonzero element of K",
 			"a ∈ K.carrier ∧ a ≠ &0",
-			By(
-				host,
-				unit,
-				local_field_extension.InFieldUnits.At(K, a),
-				number_field_places.HostOperations.At(K)))
+			By(host, unit, completion_product.InFieldUnits.At(K, a), number_field_places.HostOperations.At(K)))
 		local := b.Have(
 			"at each prime the image of a is a nonzero element of the completion, of the order of a",
 			Statement{
@@ -908,7 +905,7 @@ var IdeleDiagonalIn = ideleDiagonalInThm{family.Add(registry.ProofEntry{
 							c.TermAs[module_record.RingOps[Complex]]("field_ring(adic_field(K, P))"),
 							c.TermAs[Fun[Complex, Complex]]("adic_map(K, P)"),
 							a),
-						local_field_extension.InFieldUnits.At(completion, c.TermAs[Complex]("adic_map(K, P, a)")),
+						completion_product.InFieldUnits.At(completion, c.TermAs[Complex]("adic_map(K, P, a)")),
 						field.FieldRingDef))
 			}))
 		embeddings := b.Have(
@@ -927,7 +924,7 @@ var IdeleDiagonalIn = ideleDiagonalInThm{family.Add(registry.ProofEntry{
 						host,
 						embedding,
 						nonzero,
-						unit_theorem.EmbeddingAbsPositive.At(K, u, a),
+						number_field_places.EmbeddingAbsPositive.At(K, u, a),
 						number_field_places.ConjugateEmbedding.At(K, u)))
 			}))
 		finiteCoordinates := b.Have(
@@ -958,7 +955,7 @@ var IdeleDiagonalIn = ideleDiagonalInThm{family.Add(registry.ProofEntry{
 				host,
 				nonzero,
 				support,
-				number_field_places.ProductFormula.At(K, a),
+				relative_primes.ProductFormula.At(K, a),
 				finite_set.FiniteSubset.At(
 					b.TermAs[Set[Set[Complex]]]("«exceptions»"),
 					b.TermAs[Set[Set[Complex]]]("nf_support(K, a)"))))

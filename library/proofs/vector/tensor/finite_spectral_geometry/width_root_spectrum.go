@@ -12,7 +12,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/asymptotic_spectrum"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum_geometry"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/tensor_restriction"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -146,7 +146,7 @@ var WidthRootSpectrum = widthRootSpectrumThm{family.Add(registry.ProofEntry{
 					onT,
 					replaceZero,
 					site_tensor.RestrictionRefl.At(ring, S, T),
-					tensor_spectrum_geometry.DirectSumPreservesBothRestrictions.At(ring, S, T, T, U, empty)))
+					tensor_restriction.DirectSumPreservesBothRestrictions.At(ring, S, T, T, U, empty)))
 			sumRestricts := a.Have(
 				"the empty diagonal leaves just the first summand",
 				"site_restriction(R, S, «sum on S»(T, U), T)",
@@ -155,22 +155,17 @@ var WidthRootSpectrum = widthRootSpectrumThm{family.Add(registry.ProofEntry{
 					emptyDef,
 					onT,
 					replaceInSum,
-					tensor_spectrum_geometry.DirectSumWithEmptyDiagonal.At(ring, S, T),
+					tensor_restriction.DirectSumWithEmptyDiagonal.At(ring, S, T),
 					site_tensor.RestrictionTrans.At(ring, S, sum, sumWithEmpty, T)))
 			leftRestricts := a.Have(
 				"the first summand embeds in its tagged sum",
 				"site_restriction(R, S, T, «sum on S»(T, U))",
-				By(R, nonempty, onT, onU, tensor_spectrum_geometry.LeftSummandRestricts.At(ring, S, T, U)))
+				By(R, nonempty, onT, onU, tensor_restriction.LeftSummandRestricts.At(ring, S, T, U)))
 			swapRestricts := a.Have(
 				"the two tag orders restrict to each other",
 				"site_restriction(R, S, «sum on S»(U, T), «sum on S»(T, U)) ∧ "+
 					"site_restriction(R, S, «sum on S»(T, U), «sum on S»(U, T))",
-				By(
-					R,
-					nonempty,
-					onT,
-					onU,
-					tensor_spectrum_geometry.DirectSumCommutativeUpToRestriction.At(ring, S, T, U)))
+				By(R, nonempty, onT, onU, tensor_restriction.DirectSumCommutativeUpToRestriction.At(ring, S, T, U)))
 			monotone := asymptotic_spectrum.SpectralMonotone.Read(spectral)
 			sumValue := a.Have(
 				"mutual restriction equates the spectral values of the sum and the first summand",
@@ -325,7 +320,7 @@ var WidthRootSpectrum = widthRootSpectrumThm{family.Add(registry.ProofEntry{
 													nonempty,
 													onSummands,
 													nonzeroT,
-													tensor_spectrum_geometry.LeftSummandRestricts.At(ring, S, T, U),
+													tensor_restriction.LeftSummandRestricts.At(ring, S, T, U),
 													site_tensor.RestrictionNonzero.At(ring, S, T, sum)))
 											ambient := d.Have(
 												"the summands and their sum are tensors on the ambient sites",

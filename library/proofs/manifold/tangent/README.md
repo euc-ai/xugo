@@ -2,7 +2,7 @@
 
 For a manifold `M : manifold_ops(A)`, a tangent vector at x is a function
 
-    v : prod(set(A), A → num → real) → num → real.
+    v : chart(A) → num → real.
 
 It supplies a padded `M.dim`-vector in every compatible chart containing x.
 If c and d are two such charts, the components satisfy
@@ -27,7 +27,7 @@ tangent-vector instance of extension from a covering chart family.
 
 The total-space host type is
 
-    prod(A, prod(set(A), A → num → real) → num → real).
+    prod(A, chart(A) → num → real).
 
 `tangent_bundle(M)` consists of pairs (x,v) with v tangent at
 x. Keeping the base point is essential: the component function of a

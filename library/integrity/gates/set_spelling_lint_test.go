@@ -82,9 +82,9 @@ type dslSeg struct {
 // once, together; its other fields as any literal is.
 func walkDSLLiterals(t *testing.T, want func(string) bool, visit func(dslLiteral)) {
 	t.Helper()
-	fset := token.NewFileSet()
 	for _, file := range chapterProofFiles(t) {
-		src := chapterSource(t, file)
+		fset := token.NewFileSet()
+		src := readChapterSource(t, file)
 		if !want(string(src)) {
 			continue
 		}

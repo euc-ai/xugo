@@ -44,8 +44,8 @@ var ExternalProductConnecting = externalProductConnectingThm{family.Add(registry
 			"∀N:smooth_manifold_on(B). " +
 			"∀q p:num. " +
 			"∀U V:set(A). " +
-			"∀s:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀t:set(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real).",
+			"∀s:set(form(A)). " +
+			"∀t:set(form(B)).",
 		Hypotheses: []string{
 			"U ∈ M.topology",
 			"V ∈ M.topology",
@@ -116,9 +116,9 @@ var ConvexOpenKunneth = convexOpenKunnethThm{family.Add(registry.ProofEntry{
 		Binders: "∀M:smooth_manifold_on(A). " +
 			"∀N:smooth_manifold_on(B). " +
 			"∀U:set(A). " +
-			"∀c:prod(set(A), A → num → real). " +
+			"∀c:chart(A). " +
 			"∀k:num. " +
-			"∀E:set(prod(num, set(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real))).",
+			"∀E:set(prod(num, set(form(B)))).",
 		Hypotheses: []string{
 			"U ∈ M.topology",
 			"compatible_chart(M, c)",
@@ -168,7 +168,7 @@ var EuclideanUnionKunneth = euclideanUnionKunnethThm{family.Add(registry.ProofEn
 			"∀N:smooth_manifold_on(B). " +
 			"∀U V:set(A). " +
 			"∀k:num. " +
-			"∀E:set(prod(num, set(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real))).",
+			"∀E:set(prod(num, set(form(B)))).",
 		Hypotheses: []string{
 			"U ∈ M.topology",
 			"V ∈ M.topology",

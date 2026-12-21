@@ -398,6 +398,18 @@ func (th limitWithinImpSequentialReading) At(a ext.Typed[ext.Fun[Nat, Real]]) Fa
 	return th.fact.At(a)
 }
 
+type monotoneRightLimitThm struct{ entry *registry.ProofEntry }
+
+func (th monotoneRightLimitThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th monotoneRightLimitThm) DepName() string { return th.entry.Name }
+
+func (th monotoneRightLimitThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th monotoneRightLimitThm) At(g ext.Typed[ext.Fun[Real, Real]], R ext.Typed[Real]) Fact {
+	return At(th.entry, g, R)
+}
+
 type puncturedBallPointThm struct{ entry *registry.ProofEntry }
 
 func (th puncturedBallPointThm) Entry() *registry.ProofEntry { return th.entry }
@@ -472,6 +484,30 @@ func (th realLimitWithinDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th realLimitWithinDefThm) At(f ext.Typed[ext.Fun[Real, Real]], c ext.Typed[Real], s ext.Typed[ext.Set[Real]], l ext.Typed[Real]) Fact {
 	return At(th.entry, f, c, s, l)
+}
+
+type rightDerivativeDilationThm struct{ entry *registry.ProofEntry }
+
+func (th rightDerivativeDilationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rightDerivativeDilationThm) DepName() string { return th.entry.Name }
+
+func (th rightDerivativeDilationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rightDerivativeDilationThm) At(q ext.Typed[ext.Fun[Real, Real]], k, l, e ext.Typed[Real]) Fact {
+	return At(th.entry, q, k, l, e)
+}
+
+type rightLimitUniqueThm struct{ entry *registry.ProofEntry }
+
+func (th rightLimitUniqueThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rightLimitUniqueThm) DepName() string { return th.entry.Name }
+
+func (th rightLimitUniqueThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rightLimitUniqueThm) At(f ext.Typed[ext.Fun[Real, Real]], a, b ext.Typed[Real]) Fact {
+	return At(th.entry, f, a, b)
 }
 
 type sequentialImpLimitAtThm struct{ entry *registry.ProofEntry }

@@ -2,7 +2,7 @@ package arithmetic_jet
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/valuation_tilt"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/witt_evaluation"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/witt_vectors"

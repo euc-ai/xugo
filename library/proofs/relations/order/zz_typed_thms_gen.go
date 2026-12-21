@@ -559,6 +559,34 @@ func (th decreasingFromStepsReading) At[Type0 TypePhantom](s ext.Typed[ext.Fun2[
 	return th.fact.At(s)
 }
 
+type extensibleFamilyContainsWholeThm struct{ entry *registry.ProofEntry }
+
+func (th extensibleFamilyContainsWholeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th extensibleFamilyContainsWholeThm) DepName() string { return th.entry.Name }
+
+func (th extensibleFamilyContainsWholeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th extensibleFamilyContainsWholeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th extensibleFamilyContainsWholeThm) At[Type0 TypePhantom](J ext.Typed[ext.Set[Type0]], X ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(J, X)
+}
+
+type extensibleFamilyContainsWholeReading struct{ fact Fact }
+
+func (th extensibleFamilyContainsWholeReading) AsFact() Fact { return th.fact }
+
+func (th extensibleFamilyContainsWholeThm) Read(instance any) extensibleFamilyContainsWholeReading {
+	return extensibleFamilyContainsWholeReading{fact: Read(th.entry, instance)}
+}
+
+func (th extensibleFamilyContainsWholeReading) At[Type0 TypePhantom](X ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
+	return th.fact.At(X)
+}
+
 type finiteMaximalThm struct{ entry *registry.ProofEntry }
 
 func (th finiteMaximalThm) Entry() *registry.ProofEntry { return th.entry }

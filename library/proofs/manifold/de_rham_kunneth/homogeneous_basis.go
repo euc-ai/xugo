@@ -29,9 +29,7 @@ var HomogeneousBasisExists = homogeneousBasisExistsThm{family.Add(registry.Proof
 		Hypotheses: []string{
 			"∀q:num. finite_dimensional(real_ring, de_rham_cohomology_module(M, q))",
 		},
-		Conclusion: "∃E:set(prod(num, " +
-			"            set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real))). " +
-			"    de_rham_homogeneous_basis(M, E)",
+		Conclusion: "∃E:set(prod(num, set(form(A)))). de_rham_homogeneous_basis(M, E)",
 	},
 		"Choose finite bases in the finitely many degrees from zero through "+
 			"M.dim and take their degree-tagged union. CohomologyAboveDimension "+
@@ -47,10 +45,7 @@ var HomogeneousBasisDegreeBound = homogeneousBasisDegreeBoundThm{family.Add(regi
 		linear_independence.IndependentZeroNotIn,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀E:set(prod(num, " +
-			"            set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real))). " +
-			"∀e:prod(num, set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)).",
+		Binders: "∀M:manifold_ops(A). ∀E:set(prod(num, set(form(A)))). ∀e:prod(num, set(form(A))).",
 		Hypotheses: []string{
 			"de_rham_homogeneous_basis(M, E)",
 			"e ∈ E",
@@ -77,9 +72,7 @@ var KunnethCoefficientModule = kunnethCoefficientModuleThm{family.Add(registry.P
 		submodule.SubmoduleModuleOn,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀k:num. " +
-			"∀E:set(prod(num, set(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real))).",
+		Binders:    "∀M:smooth_manifold_on(A). ∀k:num. ∀E:set(prod(num, set(form(B)))).",
 		Conclusion: "module_on(real_ring, de_rham_kunneth_module(M, k, E))",
 	},
 		"For a label at most k use de_rham.Complex and CohomologyModuleOn in the difference "+

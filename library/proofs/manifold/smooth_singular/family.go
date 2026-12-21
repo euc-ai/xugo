@@ -25,7 +25,7 @@ var family = registry.NewFamily("manifold/smooth_singular", familyCNF).
 			"        junk, " +
 			"        λu:(num → real). H((σ(euclidean_codegeneracy(j, u)), «time point»(Σ_{k<j + 1} u(k)))))"},
 		{Name: "pulled back", Text: "λe:prod(set(num → real), (num → real) → A). " +
-			"λψ:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			"λψ:form(A). " +
 			"λx:(num → real). " +
 			"    manifold_form_pullback(euclidean_open_manifold(k + 1, fst(e)), " +
 			"        M, " +
@@ -36,13 +36,11 @@ var family = registry.NewFamily("manifold/smooth_singular", familyCNF).
 			"        x, " +
 			"        «edge frame»(k))"},
 		{Name: "frame", Text: "λi:num. λj:num. COND(i < k + 1 ∧ j < k, «edge frame»(k, i, j), &0)"},
-		{Name: "domain", Text: "λd:prod(set(A), A → num → real). " +
-			"λe:prod(set(num → real), (num → real) → A). " +
+		{Name: "domain", Text: "λd:chart(A). λe:prod(set(num → real), (num → real) → A). " +
 			"    image(identity_map, {x:(num → real) | x ∈ fst(e) ∧ snd(e)(x) ∈ fst(d)})"},
-		{Name: "coordinates", Text: "λd:prod(set(A), A → num → real). " +
-			"λe:prod(set(num → real), (num → real) → A). " +
+		{Name: "coordinates", Text: "λd:chart(A). λe:prod(set(num → real), (num → real) → A). " +
 			"    snd(d) ∘ snd(e) ∘ inverse_on(fst(e), identity_map)"},
-		{Name: "Jacobian", Text: "λd:prod(set(A), A → num → real). " +
+		{Name: "Jacobian", Text: "λd:chart(A). " +
 			"λe:prod(set(num → real), (num → real) → A). " +
 			"λx:(num → real). " +
 			"    vec_jacobian_matrix⟨k + 1, M.dim⟩(«coordinates»(d, e), x)"},
@@ -51,19 +49,13 @@ var family = registry.NewFamily("manifold/smooth_singular", familyCNF).
 		{Name: "simplex integral", Text: "λh:((num → real) → real). " +
 			"    vec_integral⟨k⟩(λx:(num → real). " +
 			"            COND(vec⟨k⟩(x) ∧ simplex_affine_coordinates(k, x) ∈ euclidean_simplex(k), h(x), &0))"},
-		{Name: "reduced simplex", Text: "{x:num → real | " +
-			"    vec⟨k⟩(x) ∧ simplex_affine_coordinates(k, x) ∈ euclidean_simplex(k)}"},
-		{Name: "coordinate integral", Text: "λU:set(num → real). " +
-			"λψ:(prod(set(num → real), (num → real) → num → real) → " +
-			"        (num → real) → " +
-			"        (num → num → real) → " +
-			"        real). " +
+		{Name: "reduced simplex", Text: "{x:vec⟨k⟩(real) | " +
+			"    simplex_affine_coordinates(k, x) ∈ euclidean_simplex(k)}"},
+		{Name: "coordinate integral", Text: "λU:set(num → real). λψ:form(num → real). " +
 			"    «simplex integral»(λx:(num → real). " +
 			"            ψ((U, identity_map), simplex_affine_coordinates(k, x), «edge frame»(k)))"},
 		{Name: "chosen", Text: "εe:prod(set(num → real), (num → real) → A). " +
 			"    smooth_simplex_extension(M, k, σ, e)"},
-		{Name: "α+β", Text: "λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
-			"    α(c, y, P) + β(c, y, P)"},
-		{Name: "r·ω", Text: "λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
-			"    r * ω(c, y, P)"},
+		{Name: "α+β", Text: "λc:chart(A). λy:(num → real). λP:(num → num → real). α(c, y, P) + β(c, y, P)"},
+		{Name: "r·ω", Text: "λc:chart(A). λy:(num → real). λP:(num → num → real). r * ω(c, y, P)"},
 	})

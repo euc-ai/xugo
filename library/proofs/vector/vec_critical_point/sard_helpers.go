@@ -34,7 +34,7 @@ var CriticalPointNotZeroTarget = criticalPointNotZeroTargetThm{family.Add(regist
 			contrary := a.SupposeNot()
 			y, missing := a.ObtainAs[Fun[Nat, Real]](
 				"a critical point would give a target vector y missed by the Jacobian",
-				"∃y:(num → real). vec⟨0⟩(y) ∧ (∀v:(num → real). vec⟨n⟩(v) ⇒ «action»(v) ≠ y)",
+				"∃y:vec⟨0⟩(real). ∀v:vec⟨n⟩(real). «action»(v) ≠ y",
 				By(contrary, At(CriticalPointDef, n, a.TermAs[Nat]("0"), f, x)))
 			facts := a.Conjuncts(
 				missing,

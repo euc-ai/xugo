@@ -178,7 +178,7 @@ fraction, two choices on one segment lie as far apart as their
 fractions do, the choices obey Busemann's inequality, and points at
 distance 0 have the same distances: Busemann's inequality for a segment
 and itself puts two choices at one fraction at distance 0. The wire
-geometry chapter (`vector/tensor/wire_geometry`) reads all of this on
+geometry chapter (`vector/wire_geometry`) reads all of this on
 its distances.
 
 | member | statement |
@@ -272,7 +272,7 @@ points.
 |---|---|
 | `MetrizableSpaceDef` | `metrizable_space(T) ⇔ ∃M. ∃d. metric_space(M, d) ∧ T = metric_topology` |
 | `MetrizableSubtopology` | `metrizable_space(T) ⇒ metrizable_space(subtopology(T, s))` |
-| `HomeomorphicMetrizable` | A space homeomorphic to a metrizable space is metrizable. — card |
+| `HomeomorphicMetrizable` | A space homeomorphic to a metrizable space is metrizable. |
 | `MetrizableProduct` | `metrizable_space(T) ∧ metrizable_space(S) ⇒ metrizable_space(product_topology(T, S))` |
 | `DiscreteMetrizable` | `metrizable_space({t \| t ⊆ X})` |
 ## Instances

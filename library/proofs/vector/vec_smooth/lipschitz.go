@@ -190,7 +190,7 @@ var CompactJacobianBound = compactJacobianBoundThm{family.Add(registry.ProofEntr
 		y := a.FixAs[point]("y")
 		inK := a.Assume()
 		A, normValues := a.LetAs[Set[Real]](
-			"A", "{‖matrix_act⟨n⟩(G(y), u)‖_m | u:num → real | vec⟨n⟩(u) ∧ ‖u‖_n ≤ &1}")
+			"A", "{‖matrix_act⟨n⟩(G(y), u)‖_m | u:vec⟨n⟩(real) | ‖u‖_n ≤ &1}")
 		origin := a.Have(
 			"the closed unit ball contains the origin",
 			"vec⟨n⟩(vec_zero) ∧ ‖vec_zero‖_n ≤ &1",
@@ -211,7 +211,7 @@ var CompactJacobianBound = compactJacobianBoundThm{family.Add(registry.ProofEntr
 				value := b.Assume()
 				u, represented := b.ObtainAs[point](
 					"the value comes from some vector u in the closed unit ball",
-					"∃u:(num → real). vec⟨n⟩(u) ∧ ‖u‖_n ≤ &1 ∧ w = ‖matrix_act⟨n⟩(G(y), u)‖_m",
+					"∃u:vec⟨n⟩(real). ‖u‖_n ≤ &1 ∧ w = ‖matrix_act⟨n⟩(G(y), u)‖_m",
 					BySets(normValues, value),
 					Named("u"))
 				pair := b.TermAs[pointPair]("(y, u)")
@@ -281,7 +281,7 @@ var ContinuouslyDifferentiableLocallyLipschitz = continuouslyDifferentiableLocal
 		type point = Fun[Nat, Real]
 		_, ball := a.ObtainAs[Real](
 			"the open domain contains a ball about x",
-			"∃r:real. &0 < r ∧ ∀y:(num → real). vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < r ⇒ y ∈ U",
+			"∃r:real. &0 < r ∧ (∀y:vec⟨n⟩(real). dist⟨n⟩(x, y) < r ⇒ y ∈ U)",
 			By(openU, inU, euclidean_topology.OpenIff.At(n, U)),
 			Named("r"))
 		radius := a.Conjuncts(
@@ -297,8 +297,8 @@ var ContinuouslyDifferentiableLocallyLipschitz = continuouslyDifferentiableLocal
 			"the half-radius is positive and smaller than r",
 			"&0 < ρ ∧ ρ < r",
 			ByArith(halfRadius, radius[0]))
-		K, closedBall := a.LetAs[Set[point]]("K", "{y:num → real | vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) ≤ ρ}")
-		V, openBall := a.LetAs[Set[point]]("V", "{y:num → real | vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < ρ}")
+		K, closedBall := a.LetAs[Set[point]]("K", "{y:vec⟨n⟩(real) | dist⟨n⟩(x, y) ≤ ρ}")
+		V, openBall := a.LetAs[Set[point]]("V", "{y:vec⟨n⟩(real) | dist⟨n⟩(x, y) < ρ}")
 		insideClosed := a.Have(
 			"the open ball lies in its closed ball",
 			"V ⊆ K",

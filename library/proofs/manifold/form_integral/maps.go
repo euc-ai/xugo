@@ -52,11 +52,7 @@ var DiffeomorphismPullbackSupport = diffeomorphismPullbackSupportThm{family.Add(
 		function_support.SupportHomeomorphism,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀N:manifold_ops(B). " +
-			"∀f:(A → B). " +
-			"∀k:num. " +
-			"∀ω:(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀f:(A → B). ∀k:num. ∀ω:form(B).",
 		Hypotheses: []string{
 			"oriented_diffeomorphism(M, N, f)",
 			"manifold_form_on(N, k, ω)",
@@ -91,10 +87,7 @@ var IntegralDiffeomorphism = integralDiffeomorphismThm{family.Add(registry.Proof
 		continuous.ImageCompact,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀N:manifold_ops(B). " +
-			"∀f:(A → B). " +
-			"∀ω:(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀f:(A → B). ∀ω:form(B).",
 		Hypotheses: []string{
 			"oriented_diffeomorphism(M, N, f)",
 			"manifold_form_on(N, N.dim, ω)",

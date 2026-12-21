@@ -92,10 +92,7 @@ var FiberIntegralExistsUnique = fiberIntegralExistsUniqueThm{family.Add(registry
 		Binders: "∀M:manifold_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
 			"∀r k:num. " +
-			"∀ω:(prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real) → " +
-			"        (num → real) → " +
-			"        (num → num → real) → " +
-			"        real).",
+			"∀ω:form(prod(A, num → complex)).",
 		Hypotheses: []string{
 			"smooth_projection_bundle(M, E)",
 			"∀x:A. x ∈ ⋃M.topology ⇒ projection_rank(E, x) = r",
@@ -108,7 +105,7 @@ var FiberIntegralExistsUnique = fiberIntegralExistsUniqueThm{family.Add(registry
 			"    k, " +
 			"    ω, " +
 			"    projection_fiber_integral(M, E, r, k, ω)) ∧ " +
-			"(∀β:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			"(∀β:form(A). " +
 			"    projection_has_fiber_integral(M, E, r, k, ω, β) ⇒ " +
 			"    β = projection_fiber_integral(M, E, r, k, ω))",
 	},
@@ -125,10 +122,7 @@ var FiberIntegralCompact = fiberIntegralCompactThm{family.Add(registry.ProofEntr
 		Binders: "∀M:manifold_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
 			"∀r k:num. " +
-			"∀ω:(prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real) → " +
-			"        (num → real) → " +
-			"        (num → num → real) → " +
-			"        real).",
+			"∀ω:form(prod(A, num → complex)).",
 		Hypotheses: []string{
 			"smooth_projection_bundle(M, E)",
 			"∀x:A. x ∈ ⋃M.topology ⇒ projection_rank(E, x) = r",
@@ -149,10 +143,7 @@ var FiberIntegralDifferential = fiberIntegralDifferentialThm{family.Add(registry
 		Binders: "∀M:manifold_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
 			"∀r k:num. " +
-			"∀ω:(prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real) → " +
-			"        (num → real) → " +
-			"        (num → num → real) → " +
-			"        real).",
+			"∀ω:form(prod(A, num → complex)).",
 		Hypotheses: []string{
 			"smooth_projection_bundle(M, E)",
 			"∀x:A. x ∈ ⋃M.topology ⇒ projection_rank(E, x) = r",
@@ -180,10 +171,7 @@ var FiberIntegralStokes = fiberIntegralStokesThm{family.Add(registry.ProofEntry{
 		Binders: "∀M:manifold_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
 			"∀r:num. " +
-			"∀η:(prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real) → " +
-			"        (num → real) → " +
-			"        (num → num → real) → " +
-			"        real).",
+			"∀η:form(prod(A, num → complex)).",
 		Hypotheses: []string{
 			"smooth_projection_bundle(M, E)",
 			"∀x:A. x ∈ ⋃M.topology ⇒ projection_rank(E, x) = r",
@@ -196,7 +184,7 @@ var FiberIntegralStokes = fiberIntegralStokesThm{family.Add(registry.ProofEntry{
 			"    r, " +
 			"    0, " +
 			"    manifold_exterior_derivative(projection_total_manifold(M, E, r), 2 * r - 1, η)) = " +
-			"λc:prod(set(A), A → num → real). λy:(num → real). λV:(num → num → real). &0",
+			"λc:chart(A). λy:(num → real). λV:(num → num → real). &0",
 	},
 		"On the 2r vertical coordinate vectors of a framed chart, dη is a sum of "+
 			"fibre partial derivatives of η's components, each compactly supported in the "+

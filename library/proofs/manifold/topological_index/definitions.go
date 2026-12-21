@@ -11,12 +11,12 @@ var TangentNormalDef = tangentNormalDefThm{family.Define(registry.DefEntry{
 	Type: "manifold_ops(A) → " +
 		"num → " +
 		"(A → num → real) → " +
-		"projection_bundle_ops(prod(A, prod(set(A), A → num → real) → num → real))",
+		"projection_bundle_ops(prod(A, chart(A) → num → real))",
 	Equations: []string{
 		"∀M:manifold_ops(A). ∀N:num. ∀f:(A → num → real). " +
 			"    index_tangent_normal(M, N, f) = " +
 			"    projection_pullback(tangent_manifold(M).topology, " +
-			"        λp:prod(A, prod(set(A), A → num → real) → num → real). fst(p), " +
+			"        λp:prod(A, chart(A) → num → real). fst(p), " +
 			"        embedding_normal_bundle(M, N, f))",
 	},
 })}
@@ -28,15 +28,11 @@ var tangentEmbeddingDef = tangentEmbeddingDefThm{family.Define(registry.DefEntry
 	Type: "manifold_ops(A) → " +
 		"num → " +
 		"(A → num → real) → " +
-		"prod(A, prod(set(A), A → num → real) → num → real) → " +
+		"prod(A, chart(A) → num → real) → " +
 		"num → " +
 		"complex",
 	Equations: []string{
-		"∀M:manifold_ops(A). " +
-			"∀N:num. " +
-			"∀f:(A → num → real). " +
-			"∀p:prod(A, prod(set(A), A → num → real) → num → real). " +
-			"∀i:num. " +
+		"∀M:manifold_ops(A). ∀N:num. ∀f:(A → num → real). ∀p:prod(A, chart(A) → num → real). ∀i:num. " +
 			"    index_tangent_embedding(M, N, f, p, i) = " +
 			"    COND(i < N, " +
 			"        complex_of_real(f(fst(p), i)) + " +
@@ -53,16 +49,12 @@ var normalDerivativeDef = normalDerivativeDefThm{family.Define(registry.DefEntry
 	Type: "manifold_ops(A) → " +
 		"num → " +
 		"(A → num → real) → " +
-		"prod(A, prod(set(A), A → num → real) → num → real) → " +
+		"prod(A, chart(A) → num → real) → " +
 		"num → " +
 		"num → " +
 		"real",
 	Equations: []string{
-		"∀M:manifold_ops(A). " +
-			"∀N:num. " +
-			"∀f:(A → num → real). " +
-			"∀p:prod(A, prod(set(A), A → num → real) → num → real). " +
-			"∀i j:num. " +
+		"∀M:manifold_ops(A). ∀N:num. ∀f:(A → num → real). ∀p:prod(A, chart(A) → num → real). ∀i j:num. " +
 			"    index_normal_derivative(M, N, f, p, i, j) = " +
 			"    manifold_euclidean_differential(M, " +
 			"        1, " +
@@ -81,14 +73,14 @@ var tangentGermDef = tangentGermDefThm{family.Define(registry.DefEntry{
 	Type: "manifold_ops(A) → " +
 		"num → " +
 		"(A → num → real) → " +
-		"prod(prod(A, prod(set(A), A → num → real) → num → real), num → complex) → " +
+		"prod(prod(A, chart(A) → num → real), num → complex) → " +
 		"num → " +
 		"complex",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
 			"∀N:num. " +
 			"∀f:(A → num → real). " +
-			"∀z:prod(prod(A, prod(set(A), A → num → real) → num → real), num → complex). " +
+			"∀z:prod(prod(A, chart(A) → num → real), num → complex). " +
 			"∀i:num. " +
 			"    index_tubular_germ(M, N, f, z, i) = " +
 			"    COND(i < N, " +
@@ -110,13 +102,13 @@ var TangentTubeDef = tangentTubeDefThm{family.Define(registry.DefEntry{
 	Type: "manifold_ops(A) → " +
 		"num → " +
 		"(A → num → real) → " +
-		"(prod(prod(A, prod(set(A), A → num → real) → num → real), num → complex) → num → complex) → " +
+		"(prod(prod(A, chart(A) → num → real), num → complex) → num → complex) → " +
 		"bool",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
 			"∀N:num. " +
 			"∀f:(A → num → real). " +
-			"∀h:(prod(prod(A, prod(set(A), A → num → real) → num → real), num → complex) → num → complex). " +
+			"∀h:(prod(prod(A, chart(A) → num → real), num → complex) → num → complex). " +
 			"    index_tangent_tube(M, N, f, h) ⇔ " +
 			"    k_tubular_presentation(tangent_manifold(M).topology, " +
 			"        complex_coordinate_topology(N), " +
@@ -125,7 +117,7 @@ var TangentTubeDef = tangentTubeDefThm{family.Define(registry.DefEntry{
 			"        h) ∧ " +
 			"    ∃ε:real. " +
 			"        &0 < ε ∧ " +
-			"        (∀z:prod(prod(A, prod(set(A), A → num → real) → num → real), num → complex). " +
+			"        (∀z:prod(prod(A, chart(A) → num → real), num → complex). " +
 			"            z ∈ " +
 			"            projection_total_space(tangent_manifold(M).topology, " +
 			"                index_tangent_normal(M, N, f)) ∧ " +
@@ -189,15 +181,15 @@ var EmbeddingIndexDef = embeddingIndexDefThm{family.Define(registry.DefEntry{
 	Type: "manifold_ops(A) → " +
 		"num → " +
 		"(A → num → real) → " +
-		"(prod(prod(A, prod(set(A), A → num → real) → num → real), num → complex) → num → complex) → " +
-		"set(relative_triple(prod(A, prod(set(A), A → num → real) → num → real))) → " +
+		"(prod(prod(A, chart(A) → num → real), num → complex) → num → complex) → " +
+		"set(relative_triple(prod(A, chart(A) → num → real))) → " +
 		"int",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
 			"∀N:num. " +
 			"∀f:(A → num → real). " +
-			"∀h:(prod(prod(A, prod(set(A), A → num → real) → num → real), num → complex) → num → complex). " +
-			"∀a:set(relative_triple(prod(A, prod(set(A), A → num → real) → num → real))). " +
+			"∀h:(prod(prod(A, chart(A) → num → real), num → complex) → num → complex). " +
+			"∀a:set(relative_triple(prod(A, chart(A) → num → real))). " +
 			"    embedding_topological_index(M, N, f, h, a) = " +
 			"    εk:int. " +
 			"        group_zpow(kc_group(complex_coordinate_topology(N)), " +
@@ -216,20 +208,15 @@ var IndexDef = indexDefThm{family.Define(registry.DefEntry{
 	Key:   "prop_9554919bcb2f00f2",
 	Deps:  []registry.EntryLike{TangentTubeDef, EmbeddingIndexDef},
 	Const: "topological_index",
-	Type: "manifold_ops(A) → " +
-		"set(relative_triple(prod(A, prod(set(A), A → num → real) → num → real))) → " +
-		"int",
+	Type:  "manifold_ops(A) → set(relative_triple(prod(A, chart(A) → num → real))) → int",
 	Equations: []string{
-		"∀M:manifold_ops(A). " +
-			"∀a:set(relative_triple(prod(A, prod(set(A), A → num → real) → num → real))). " +
+		"∀M:manifold_ops(A). ∀a:set(relative_triple(prod(A, chart(A) → num → real))). " +
 			"    topological_index(M, a) = " +
 			"    εk:int. " +
 			"    ∃N:num. " +
 			"    ∃f:(A → num → real). " +
-			"    ∃g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
-			"    ∃h:(prod(prod(A, prod(set(A), A → num → real) → num → real), num → complex) → " +
-			"            num → " +
-			"            complex). " +
+			"    ∃g:(chart(A) → (num → real) → num → num → real). " +
+			"    ∃h:(prod(prod(A, chart(A) → num → real), num → complex) → num → complex). " +
 			"        smooth_manifold_embedding(M, euclidean_manifold(N), f) ∧ " +
 			"        riemannian_metric_on(M, g) ∧ " +
 			"        index_tangent_tube(M, N, f, h) ∧ " +

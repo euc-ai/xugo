@@ -35,6 +35,7 @@ A real function is integrable when it is measurable and the integral of the embe
 | `IntegralIndicator` | `E ∈ S ⇒ measure_integral(Ω, S, μ, λx. COND(x ∈ E, c, &0)) = c * extended_to_real(μ(E))` under `measure_on(Ω, S, μ)`, μ(E) possibly infinite, both sides then 0 |
 | `IntegrableIndicator` | `E ∈ S ∧ μ(E) ≠ extended_infinity ⇒ real_integrable(Ω, S, μ, λx. COND(x ∈ E, c, &0))` under `measure_on(Ω, S, μ)` |
 | `IntegralEqualMeasures` | `(∀E. E ∈ S ⇒ μ(E) = ν(E)) ⇒ (real_integrable(Ω, S, μ, f) ⇔ real_integrable(Ω, S, ν, f)) ∧ measure_integral(Ω, S, μ, f) = measure_integral(Ω, S, ν, f)` under `sigma_algebra_on(Ω, S)` |
+| `NonnegIntegralEqualMeasures` | Two measures that agree on the measurable sets give every [0, ∞]-valued function the same nonnegative integral. |
 | `RealIntegralPushforward` | `measure_preserving(Ω, S, μ, V, T, ν, φ) ∧ real_measurable(V, T, h) ⇒ (real_integrable(V, T, ν, h) ⇔ real_integrable(Ω, S, μ, λx. h(φ(x)))) ∧ measure_integral(V, T, ν, h) = measure_integral(Ω, S, μ, λx. h(φ(x)))` under `measure_on(Ω, S, μ)` and `measure_on(V, T, ν)` |
 | `IntegralAE` | `measure_ae_eq(Ω, S, μ, f, g) ⇒ measure_integral(Ω, S, μ, f) = measure_integral(Ω, S, μ, g)` under `measure_on(Ω, S, μ)`, no measurability |
 | `AEBoundedIntegral` | `real_measurable(Ω, S, f) ∧ real_integrable(Ω, S, μ, g) ∧ measure_ae(Ω, S, μ, λx. \|f(x)\| ≤ g(x)) ⇒ real_integrable(Ω, S, μ, f) ∧ \|measure_integral(Ω, S, μ, f)\| ≤ measure_integral(Ω, S, μ, g)` under `measure_on(Ω, S, μ)` |

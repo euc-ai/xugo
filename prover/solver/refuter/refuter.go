@@ -384,20 +384,7 @@ func (r *_Refuter) search(ctx context.Context, s *_RefuteState) *_RefuteState {
 	if s.fault.recorded() != nil {
 		return nil
 	}
-	// FUNEXT enrichment (see ext/clause/funext.go): derive function-typed
-	// equality clauses from their pointwise initial-clause forms, so
-	// unit-equality Simplifies can paramodulate them into argument
-	// positions of opaque heads (the set_tac gap). Runs ONCE here, before
-	// the search (and before any divide-and-conquer cloning, so sub-states
-	// inherit the derived clauses); the initial clause set — and hence
-	// RefuteProp() and the cnf_proofs cache key — is untouched.
-	s.deriveInitFunext(ctx)
-	// ALPHA-MERGE enrichment (see ext/clause/alpha_merge.go): equate
-	// α-duplicated Skolem-abstraction symbols (the same ∃-under-λ body
-	// denoted apart across sibling hyps) and enter their rewritten twins,
-	// so the H, ¬H ⊢ ⊥ class closes at init. Same contract as FUNEXT
-	// above: derivations only, initial clause set and cache keys untouched.
-	s.deriveInitAlphaMerge(ctx)
+	s.deriveAtInit(ctx)
 	status := s.refute(ctx)
 	if s.fault.recorded() != nil {
 		return nil
@@ -459,6 +446,12 @@ type _RefuteState struct {
 	// stop; shared across the env and sub envs like cache. See
 	// search_fault.go.
 	fault *_FaultSlot
+
+	// the clauses the initial derivations (deriveInitFunext,
+	// deriveInitAlphaMerge) left in the passive set, in its order: the
+	// search's opening pass resolves them first (openingClauses). Set
+	// once, before the search; shared by sub states, never changed.
+	derivedAtInit []*Clause
 
 	// if filled, nothing needs to be done anymore.
 	proof *_Proof

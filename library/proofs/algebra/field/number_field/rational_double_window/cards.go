@@ -3,7 +3,7 @@ package rational_double_window
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/double_window"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/phase_schedule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/rational_window"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/short_row"

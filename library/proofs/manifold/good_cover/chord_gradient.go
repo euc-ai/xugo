@@ -25,7 +25,7 @@ var PackedGradientJacobianKernel = packedGradientJacobianKernelThm{family.Add(re
 			"∀i j:num. " +
 				"    i < n ∧ j < n ⇒ " +
 				"    partial_derivative(partial_derivative(«last-variable slice»(m, n, F, a), i), j, b) = H(i, j)",
-			"∀u:(num → real). vec⟨n⟩(u) ∧ u ≠ vec_zero ⇒ &0 < ⟪u, matrix_act⟨n⟩(H, u)⟫_n",
+			"∀u:vec⟨n⟩(real). u ≠ vec_zero ⇒ &0 < ⟪u, matrix_act⟨n⟩(H, u)⟫_n",
 			"vec⟨m + n⟩(v)",
 			"matrix_act⟨m + n⟩(«packed Jacobian»(m, n, F, «join vectors»(m, n, a, b)), v) = vec_zero",
 		},
@@ -178,7 +178,7 @@ var PackedGradientJacobianKernel = packedGradientJacobianKernelThm{family.Add(re
 				Hypotheses: []string{
 					"∀i j:num. i < m ∧ j < m + n ⇒ A(i, j) = COND(j = i, &1, &0)",
 					"∀i j:num. i < n ∧ j < n ⇒ A(m + i, m + j) = H(i, j)",
-					"∀u:(num → real). vec⟨n⟩(u) ∧ u ≠ vec_zero ⇒ &0 < ⟪u, matrix_act⟨n⟩(H, u)⟫_n",
+					"∀u:vec⟨n⟩(real). u ≠ vec_zero ⇒ &0 < ⟪u, matrix_act⟨n⟩(H, u)⟫_n",
 					"vec⟨m + n⟩(v)",
 					"matrix_act⟨m + n⟩(A, v) = vec_zero",
 				},

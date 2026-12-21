@@ -1,7 +1,7 @@
 // family.go — the real_discrete_subgroup family manifest: the registry
 // handle every member registers into, and the family's recorded CNF cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=real_discrete_subgroup.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=real_discrete_subgroup.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package real_discrete_subgroup
 

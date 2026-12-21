@@ -4,7 +4,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/double_window"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_lattice"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/phase_schedule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/valuation_tilt"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_congruence"

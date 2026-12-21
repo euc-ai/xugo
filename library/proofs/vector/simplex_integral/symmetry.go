@@ -108,13 +108,8 @@ var FirstCoordinateInnermost = firstCoordinateInnermostThm{family.Add(registry.P
 var ConsInSimplex = consInSimplexThm{family.Add(registry.ProofEntry{
 	Name: "ConsInSimplex",
 	Key:  "prop_cdd30e5e9323d2a6",
-	Build: family.Theorem(Statement{
-		Binders: "∀k:num. ∀R:real. ∀q:(num → real). ∀t:real.",
-		Hypotheses: []string{
-			"vec⟨k⟩(q)",
-		},
-		Conclusion: "«cons»(t, q) ∈ «Δ»(k + 1, R) ⇔ q ∈ «Δ»(k, R) ∧ &0 ≤ t ∧ t ≤ R - Σ_{j<k} q(j)",
-	}, func(
+	Build: family.Theorem("∀k:num. ∀R:real. ∀q:vec⟨k⟩(real). ∀t:real. "+
+		"    «cons»(t, q) ∈ «Δ»(k + 1, R) ⇔ q ∈ «Δ»(k, R) ∧ &0 ≤ t ∧ t ≤ R - Σ_{j<k} q(j)", func(
 		a *Argument,
 		k *Expr[Nat],
 		R *Expr[Real],
@@ -1673,7 +1668,7 @@ var IntegrateOutEverything = integrateOutEverythingThm{family.Add(registry.Proof
 	}, func(a *Argument, m *Expr[Nat], R *Expr[Real], g *Arrow[Fun[Nat, Real], Real]) {
 		joined := a.Have(
 			"joined to the zero vector, an m-vector is itself",
-			"∀x:(num → real). vec⟨m⟩(x) ⇒ «join»(m, x, vec_zero) = x",
+			"∀x:vec⟨m⟩(real). «join»(m, x, vec_zero) = x",
 			Derive(func(b *Argument) {
 				b.FixAs[Fun[Nat, Real]]("x")
 				vanishes := b.Unfolded(b.Assume(), vec_space.VecDef)
@@ -1689,14 +1684,9 @@ var IntegrateOutEverything = integrateOutEverythingThm{family.Add(registry.Proof
 			}))
 		agree := a.Have(
 			"the two integrands agree at every m-vector",
-			Statement{
-				Binders: "∀x:(num → real).",
-				Hypotheses: []string{
-					"vec⟨m⟩(x)",
-				},
-				Conclusion: "COND(x ∈ «Δ»(m, R - Σ_{j<0} vec_zero(j)), g(«join»(m, x, vec_zero)), &0) = " +
-					"COND(x ∈ «Δ»(m, R), g(x), &0)",
-			},
+			"∀x:vec⟨m⟩(real). "+
+				"    COND(x ∈ «Δ»(m, R - Σ_{j<0} vec_zero(j)), g(«join»(m, x, vec_zero)), &0) = "+
+				"    COND(x ∈ «Δ»(m, R), g(x), &0)",
 			Derive(func(b *Argument) {
 				x := b.FixAs[Fun[Nat, Real]]("x")
 				isVec := b.Assume()

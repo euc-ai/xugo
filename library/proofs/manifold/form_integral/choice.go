@@ -28,9 +28,7 @@ var ChartIntegralChange = chartIntegralChangeThm{family.Add(registry.ProofEntry{
 		vec_integral.ChangeOfVariables,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:oriented_manifold_on(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀c d:prod(set(A), A → num → real).",
+		Binders: "∀M:oriented_manifold_on(A). ∀ω:form(A). ∀c d:chart(A).",
 		Hypotheses: []string{
 			"manifold_form_on(M, M.dim, ω)",
 			"compact_in(M.topology, manifold_form_support(M, ω))",
@@ -62,7 +60,7 @@ var IntegralPartitionExists = integralPartitionExistsThm{family.Add(registry.Pro
 	Build: family.Card(Statement{
 		Binders:    "∀M:oriented_manifold_on(A). ∀K:set(A).",
 		Hypotheses: []string{"compact_in(M.topology, K)"},
-		Conclusion: "∃N:num. ∃c:(num → prod(set(A), A → num → real)). ∃ψ:(num → A → real). " +
+		Conclusion: "∃N:num. ∃c:(num → chart(A)). ∃ψ:(num → A → real). " +
 			"    manifold_integral_partition(M, K, N, c, ψ)",
 	},
 		"Positive chart domains form an open cover because they include every original chart domain. "+
@@ -92,9 +90,9 @@ var IntegralPartitionIndependent = integralPartitionIndependentThm{family.Add(re
 	},
 	Build: family.Card(Statement{
 		Binders: "∀M:oriented_manifold_on(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			"∀ω:form(A). " +
 			"∀N L:num. " +
-			"∀c d:(num → prod(set(A), A → num → real)). " +
+			"∀c d:(num → chart(A)). " +
 			"∀ψ χ:(num → A → real).",
 		Hypotheses: []string{
 			"manifold_form_on(M, M.dim, ω)",
@@ -115,8 +113,7 @@ var HasIntegralExists = hasIntegralExistsThm{family.Add(registry.ProofEntry{
 	Key:  "prop_8f2d85564b618ca",
 	Deps: []registry.EntryLike{HasIntegralDef, IntegralPartitionExists},
 	Build: family.Card(Statement{
-		Binders: "∀M:oriented_manifold_on(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:oriented_manifold_on(A). ∀ω:form(A).",
 		Hypotheses: []string{
 			"manifold_form_on(M, M.dim, ω)",
 			"compact_in(M.topology, manifold_form_support(M, ω))",
@@ -132,9 +129,7 @@ var HasIntegralUnique = hasIntegralUniqueThm{family.Add(registry.ProofEntry{
 	Key:  "prop_bfce639170c3689b",
 	Deps: []registry.EntryLike{HasIntegralDef, IntegralPartitionIndependent},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀I J:real.",
+		Binders: "∀M:manifold_ops(A). ∀ω:form(A). ∀I J:real.",
 		Hypotheses: []string{
 			"has_manifold_form_integral(M, ω, I)",
 			"has_manifold_form_integral(M, ω, J)",
@@ -150,8 +145,7 @@ var IntegralSpec = integralSpecThm{family.Add(registry.ProofEntry{
 	Key:  "prop_3bc48d49f1b3c288",
 	Deps: []registry.EntryLike{IntegralDef, HasIntegralExists},
 	Build: family.Card(Statement{
-		Binders: "∀M:oriented_manifold_on(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:oriented_manifold_on(A). ∀ω:form(A).",
 		Hypotheses: []string{
 			"manifold_form_on(M, M.dim, ω)",
 			"compact_in(M.topology, manifold_form_support(M, ω))",
@@ -167,9 +161,7 @@ var IntegralValue = integralValueThm{family.Add(registry.ProofEntry{
 	Key:  "prop_80ed850e1068349",
 	Deps: []registry.EntryLike{HasIntegralDef, IntegralSpec, HasIntegralUnique},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀I:real.",
+		Binders:    "∀M:manifold_ops(A). ∀ω:form(A). ∀I:real.",
 		Hypotheses: []string{"has_manifold_form_integral(M, ω, I)"},
 		Conclusion: "manifold_form_integral(M, ω) = I",
 	},
@@ -191,9 +183,9 @@ var IntegralByPartition = integralByPartitionThm{family.Add(registry.ProofEntry{
 	Build: family.Card(Statement{
 		Binders: "∀M:oriented_manifold_on(A). " +
 			"∀K:set(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			"∀ω:form(A). " +
 			"∀N:num. " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
+			"∀c:(num → chart(A)). " +
 			"∀ψ:(num → A → real).",
 		Hypotheses: []string{
 			"manifold_form_on(M, M.dim, ω)",

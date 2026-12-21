@@ -27,6 +27,18 @@ func (th amGmThm) At(x ext.Typed[ext.Fun[Nat, Real]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, x, n)
 }
 
+type convexBoundedAboveConstantThm struct{ entry *registry.ProofEntry }
+
+func (th convexBoundedAboveConstantThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th convexBoundedAboveConstantThm) DepName() string { return th.entry.Name }
+
+func (th convexBoundedAboveConstantThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th convexBoundedAboveConstantThm) At(f ext.Typed[ext.Fun[Real, Real]], s, t ext.Typed[Real]) Fact {
+	return At(th.entry, f, s, t)
+}
+
 type convexChordSlopesThm struct{ entry *registry.ProofEntry }
 
 func (th convexChordSlopesThm) Entry() *registry.ProofEntry { return th.entry }

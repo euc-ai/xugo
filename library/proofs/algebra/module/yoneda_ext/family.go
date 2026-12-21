@@ -2,8 +2,8 @@
 // every member registers into, and the family's ONE shared recorded CNF
 // cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=yoneda_ext.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=algebra/module/yoneda_ext go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=yoneda_ext.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=algebra/module/yoneda_ext go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package yoneda_ext
 

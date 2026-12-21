@@ -28,6 +28,37 @@ type (
 	SiteTensor[X, Y TypePhantom] = site_tensor.SiteTensor[X, Y]
 )
 
+type commonFractionConvexityThm struct{ entry *registry.ProofEntry }
+
+func (th commonFractionConvexityThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th commonFractionConvexityThm) DepName() string { return th.entry.Name }
+
+func (th commonFractionConvexityThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th commonFractionConvexityThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th commonFractionConvexityThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], I ext.Typed[ext.Set[Nat]], T ext.Typed[SiteTensor[Type0, Nat]], x, y, z ext.Typed[ext.Fun[Nat, Type1]], t ext.Typed[Real]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, H, I, T, x, y, z, t)
+}
+
+type commonFractionConvexityReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th commonFractionConvexityReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th commonFractionConvexityThm) Read[S interface {
+	proof.StructurePhantom
+	integral_domain.IntegralDomainStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) commonFractionConvexityReading[Car0] {
+	return commonFractionConvexityReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th commonFractionConvexityReading[Car0]) At[Type0, Type1 TypePhantom](M ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], I ext.Typed[ext.Set[Nat]], T ext.Typed[SiteTensor[Type0, Nat]], x, y, z ext.Typed[ext.Fun[Nat, Type1]], t ext.Typed[Real]) Fact {
+	return th.fact.At(M, H, I, T, x, y, z, t)
+}
+
 type independentRelocationThm struct{ entry *registry.ProofEntry }
 
 func (th independentRelocationThm) Entry() *registry.ProofEntry { return th.entry }
@@ -57,6 +88,37 @@ func (th independentRelocationThm) Read[S interface {
 
 func (th independentRelocationReading[Car0]) At[Type0, Type1 TypePhantom](M ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], I, K ext.Typed[ext.Set[Nat]], T ext.Typed[SiteTensor[Type0, Nat]], x, a, b, z ext.Typed[ext.Fun[Nat, Type1]], t ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(M, H, I, K, T, x, a, b, z, t)
+}
+
+type jointMotionThm struct{ entry *registry.ProofEntry }
+
+func (th jointMotionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th jointMotionThm) DepName() string { return th.entry.Name }
+
+func (th jointMotionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th jointMotionThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th jointMotionThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], I ext.Typed[ext.Set[Nat]], T ext.Typed[SiteTensor[Type0, Nat]], x, y, z ext.Typed[ext.Fun[Nat, Type1]], t ext.Typed[Real]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, H, I, T, x, y, z, t)
+}
+
+type jointMotionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th jointMotionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th jointMotionThm) Read[S interface {
+	proof.StructurePhantom
+	integral_domain.IntegralDomainStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) jointMotionReading[Car0] {
+	return jointMotionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th jointMotionReading[Car0]) At[Type0, Type1 TypePhantom](M ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], I ext.Typed[ext.Set[Nat]], T ext.Typed[SiteTensor[Type0, Nat]], x, y, z ext.Typed[ext.Fun[Nat, Type1]], t ext.Typed[Real]) Fact {
+	return th.fact.At(M, H, I, T, x, y, z, t)
 }
 
 type nearAdditiveMeanThm struct{ entry *registry.ProofEntry }

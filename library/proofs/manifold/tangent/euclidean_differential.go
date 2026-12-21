@@ -24,8 +24,8 @@ var EuclideanDifferentialCoordinate = euclideanDifferentialCoordinateThm{family.
 			"∀N:num. " +
 			"∀i:(A → num → real). " +
 			"∀x:A. " +
-			"∀v:(prod(set(A), A → num → real) → num → real). " +
-			"∀c:prod(set(A), A → num → real).",
+			"∀v:(chart(A) → num → real). " +
+			"∀c:chart(A).",
 		Hypotheses: []string{
 			"smooth_manifold_map(M, euclidean_manifold(N), i)",
 			"tangent_vector_on(M, x, v)",
@@ -109,7 +109,7 @@ var EuclideanDifferentialBundleSmooth = euclideanDifferentialBundleSmoothThm{fam
 		},
 		Conclusion: "smooth_manifold_map(tangent_manifold(M), " +
 			"    euclidean_manifold(N), " +
-			"    (λp:prod(A, prod(set(A), A → num → real) → num → real). " +
+			"    (λp:prod(A, chart(A) → num → real). " +
 			"        manifold_euclidean_differential(M, N, i)(fst(p), snd(p))))",
 	},
 		"TangentMapSmooth gives a smooth map to the Euclidean tangent bundle. Its "+

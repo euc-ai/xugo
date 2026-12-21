@@ -103,6 +103,7 @@ bound lying in it.
 | `LeastDef` | `least(R, s, m) ⇔ m ∈ s ∧ lower_bound(R, s, m)` |
 | `MaximalGreatest` | `total_order(R) ⇒ (maximal(R, s, m) ⇒ greatest(R, s, m))` |
 | `FiniteMaximal` | `preorder(R) ⇒ (finite(s) ∧ s ≠ ∅ ⇒ ∃m. maximal(R, s, m))` |
+| `ExtensibleFamilyContainsWhole` | a nonempty family of subsets of a finite set J in which every member other than J lies strictly inside another member contains J: a member maximal under inclusion is J |
 
 `FiniteMaximal` is Zorn's lemma where no choice is needed.
 

@@ -40,13 +40,13 @@ var GraphDerivativeAlongLine = graphDerivativeAlongLineThm{family.Add(registry.P
 				"    &0 < ε ⇒ " +
 				"    ∃δ:real. " +
 				"        &0 < δ ∧ " +
-				"        ∀x y:(num → real). " +
-				"            vec⟨n⟩(x) ∧ vec⟨m⟩(y) ∧ ‖x - a‖_n < δ ∧ ‖y - b‖_m < δ ⇒ " +
-				"            |f(x, y) - f(a, b) - ⟪p, x - a⟫_n - ⟪q, y - b⟫_m| ≤ ε * (‖x - a‖_n + ‖y - b‖_m)",
+				"        (∀x:vec⟨n⟩(real). ∀y:vec⟨m⟩(real). " +
+				"            ‖x - a‖_n < δ ∧ ‖y - b‖_m < δ ⇒ " +
+				"            |f(x, y) - f(a, b) - ⟪p, x - a⟫_n - ⟪q, y - b⟫_m| ≤ ε * (‖x - a‖_n + ‖y - b‖_m))",
 			"vec_derivative_at⟨n, m⟩(g, a, L)",
 			"g(a) = b",
 			"&0 < ρ",
-			"∀x:(num → real). vec⟨n⟩(x) ∧ ‖x - a‖_n < ρ ⇒ vec⟨m⟩(g(x))",
+			"∀x:vec⟨n⟩(real). ‖x - a‖_n < ρ ⇒ vec⟨m⟩(g(x))",
 			"vec⟨n⟩(u)",
 		},
 		Conclusion: "real_derivative_at(λt:real. f(a + t • u, g(a + t • u)), &0, ⟪p, u⟫_n + ⟪q, L(u)⟫_m)",
@@ -88,8 +88,8 @@ var GraphDerivativeAlongLine = graphDerivativeAlongLineThm{family.Add(registry.P
 					},
 					Conclusion: "∃δ:real. " +
 						"    &0 < δ ∧ " +
-						"    (∀x:(num → real). " +
-						"        vec⟨n⟩(x) ∧ ‖x - a‖_n < δ ⇒ " +
+						"    (∀x:vec⟨n⟩(real). " +
+						"        ‖x - a‖_n < δ ⇒ " +
 						"        |f(x, g(x)) - f(a, b) - (⟪p, x - a⟫_n + ⟪q, L(x - a)⟫_m)| ≤ ε * ‖x - a‖_n)",
 				},
 				Derive(func(d *Argument) {
@@ -337,46 +337,43 @@ var LagrangeMultiplier = lagrangeMultiplierThm{family.Add(registry.ProofEntry{
 	Build: family.Theorem(Statement{
 		Binders: "∀n m:num. " +
 			"∀f:((num → real) → (num → real) → real). " +
-			"∀G:((num → real) → (num → real) → (num → real)). " +
-			"∀Dy:((num → real) → (num → real) → (num → real) → (num → real)). " +
-			"∀Lx K:((num → real) → (num → real)). " +
-			"∀p q a b:(num → real). " +
+			"∀G:((num → real) → (num → real) → num → real). " +
+			"∀Dy:((num → real) → (num → real) → (num → real) → num → real). " +
+			"∀Lx K:((num → real) → num → real). " +
+			"∀p q:(num → real). " +
+			"∀a:vec⟨n⟩(real). " +
+			"∀b:vec⟨m⟩(real). " +
 			"∀r:real.",
 		Hypotheses: []string{
-			"vec⟨n⟩(a)",
-			"vec⟨m⟩(b)",
 			"&0 < r",
 			"G(a, b) = vec_zero",
-			"∀x y:(num → real). vec⟨n⟩(x) ∧ vec⟨m⟩(y) ⇒ vec⟨m⟩(G(x, y))",
-			"∀x y:(num → real). " +
-				"    vec⟨n⟩(x) ∧ vec⟨m⟩(y) ∧ ‖x - a‖_n < r ∧ ‖y - b‖_m < r ⇒ " +
+			"∀x:vec⟨n⟩(real). ∀y:vec⟨m⟩(real). vec⟨m⟩(G(x, y))",
+			"∀x:vec⟨n⟩(real). ∀y:vec⟨m⟩(real). " +
+				"    ‖x - a‖_n < r ∧ ‖y - b‖_m < r ⇒ " +
 				"    vec_derivative_at⟨m, m⟩(λv:(num → real). G(x, v), y, Dy(x, y))",
 			"∀ε:real. " +
 				"    &0 < ε ⇒ " +
 				"    ∃δ:real. " +
 				"        &0 < δ ∧ " +
-				"        ∀x y:(num → real). " +
-				"            vec⟨n⟩(x) ∧ vec⟨m⟩(y) ∧ ‖x - a‖_n < δ ∧ ‖y - b‖_m < δ ⇒ " +
-				"            vec_op_norm⟨m, m⟩(λv:(num → real). Dy(x, y, v) - Dy(a, b, v)) ≤ ε",
+				"        (∀x:vec⟨n⟩(real). ∀y:vec⟨m⟩(real). " +
+				"            ‖x - a‖_n < δ ∧ ‖y - b‖_m < δ ⇒ " +
+				"            vec_op_norm⟨m, m⟩(λv:(num → real). Dy(x, y, v) - Dy(a, b, v)) ≤ ε)",
 			"vec_derivative_at⟨n, m⟩(λu:(num → real). G(u, b), a, Lx)",
 			"vec_inverse_on⟨m⟩(Dy(a, b), K)",
 			"∀ε:real. " +
 				"    &0 < ε ⇒ " +
 				"    ∃δ:real. " +
 				"        &0 < δ ∧ " +
-				"        ∀x y:(num → real). " +
-				"            vec⟨n⟩(x) ∧ vec⟨m⟩(y) ∧ ‖x - a‖_n < δ ∧ ‖y - b‖_m < δ ⇒ " +
-				"            |f(x, y) - f(a, b) - ⟪p, x - a⟫_n - ⟪q, y - b⟫_m| ≤ ε * (‖x - a‖_n + ‖y - b‖_m)",
+				"        (∀x:vec⟨n⟩(real). ∀y:vec⟨m⟩(real). " +
+				"            ‖x - a‖_n < δ ∧ ‖y - b‖_m < δ ⇒ " +
+				"            |f(x, y) - f(a, b) - ⟪p, x - a⟫_n - ⟪q, y - b⟫_m| ≤ ε * (‖x - a‖_n + ‖y - b‖_m))",
 			"∃ρ:real. " +
 				"    &0 < ρ ∧ " +
-				"    ∀x y:(num → real). " +
-				"        vec⟨n⟩(x) ∧ vec⟨m⟩(y) ∧ ‖x - a‖_n < ρ ∧ ‖y - b‖_m < ρ ∧ G(x, y) = vec_zero ⇒ " +
-				"        f(a, b) ≤ f(x, y)",
+				"    (∀x:vec⟨n⟩(real). ∀y:vec⟨m⟩(real). " +
+				"        ‖x - a‖_n < ρ ∧ ‖y - b‖_m < ρ ∧ G(x, y) = vec_zero ⇒ f(a, b) ≤ f(x, y))",
 		},
-		Conclusion: "∃μ:(num → real). " +
-			"    vec⟨m⟩(μ) ∧ " +
-			"    (∀u:(num → real). vec⟨n⟩(u) ⇒ ⟪p, u⟫_n = ⟪μ, Lx(u)⟫_m) ∧ " +
-			"    (∀v:(num → real). vec⟨m⟩(v) ⇒ ⟪q, v⟫_m = ⟪μ, Dy(a, b, v)⟫_m)",
+		Conclusion: "∃μ:vec⟨m⟩(real). " +
+			"    (∀u:vec⟨n⟩(real). ⟪p, u⟫_n = ⟪μ, Lx(u)⟫_m) ∧ (∀v:vec⟨m⟩(real). ⟪q, v⟫_m = ⟪μ, Dy(a, b, v)⟫_m)",
 	},
 		func(arg *Argument, n, m *Expr[Nat], f *Arrow2[Fun[Nat, Real], Fun[Nat, Real], Real],
 			G *Arrow2[Fun[Nat, Real], Fun[Nat, Real], Fun[Nat, Real]],
@@ -418,7 +415,7 @@ var LagrangeMultiplier = lagrangeMultiplierThm{family.Add(registry.ProofEntry{
 			multiplier := arg.VecAs[Real, DimM]("μ")
 			transfers := arg.Have(
 				"⟪q, K(w)⟫ = ⟪μ, w⟫ for w in ℝᵐ",
-				"∀w:(num → real). vec⟨m⟩(w) ⇒ ⟪q, K(w)⟫_m = ⟪μ, w⟫_m",
+				"∀w:vec⟨m⟩(real). ⟪q, K(w)⟫_m = ⟪μ, w⟫_m",
 				Derive(func(d *Argument) {
 					w := d.VecFixAs[Real, DimM]("w")
 					wIn := d.Assume()
@@ -452,7 +449,7 @@ var LagrangeMultiplier = lagrangeMultiplierThm{family.Add(registry.ProofEntry{
 				"and near b, G(a, y) − G(a, b) is Dy(a, b)(y − b) to within ε‖y − b‖")[2]
 			yEquation := arg.Have(
 				"⟪q, v⟫ = ⟪q, K(Dy(a, b)(v))⟫ = ⟪μ, Dy(a, b)(v)⟫ for v in ℝᵐ",
-				"∀v:(num → real). vec⟨m⟩(v) ⇒ ⟪q, v⟫_m = ⟪μ, Dy(a, b, v)⟫_m",
+				"∀v:vec⟨m⟩(real). ⟪q, v⟫_m = ⟪μ, Dy(a, b, v)⟫_m",
 				Derive(func(d *Argument) {
 					v := d.VecFixAs[Real, DimM]("v")
 					vIn := d.Assume()
@@ -496,7 +493,7 @@ var LagrangeMultiplier = lagrangeMultiplierThm{family.Add(registry.ProofEntry{
 				"and near a, G(x, b) − G(a, b) is Lx(x − a) to within ε‖x − a‖")[2]
 			xEquation := arg.Have(
 				"⟪p, u⟫ = ⟪μ, Lx(u)⟫ for u in ℝⁿ",
-				"∀u:(num → real). vec⟨n⟩(u) ⇒ ⟪p, u⟫_n = ⟪μ, Lx(u)⟫_m",
+				"∀u:vec⟨n⟩(real). ⟪p, u⟫_n = ⟪μ, Lx(u)⟫_m",
 				Derive(func(d *Argument) {
 					u := d.VecFixAs[Real, DimN]("u")
 					uIn := d.Assume()

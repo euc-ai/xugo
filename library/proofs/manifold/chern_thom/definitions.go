@@ -20,14 +20,11 @@ var InverseToddDef = inverseToddDefThm{family.Define(registry.DefEntry{
 	Name:  "InverseToddDef",
 	Key:   "prop_14282a89a5d0417d",
 	Const: "inverse_todd_class",
-	Type: "manifold_ops(A) → " +
-		"projection_bundle_ops(A) → " +
-		"num → " +
-		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)",
+	Type:  "manifold_ops(A) → projection_bundle_ops(A) → num → set(form(A))",
 	Equations: []string{
 		"∀M:manifold_ops(A). ∀E:projection_bundle_ops(A). " +
 			"    inverse_todd_class(M, E) = " +
-			"    εb:(num → set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)). " +
+			"    εb:(num → set(form(A))). " +
 			"        (∀k:num. b(k) ∈ de_rham_cohomology_module(M, 2 * k).carrier) ∧ " +
 			"        (∀k:num. " +
 			"            module_sum(de_rham_cohomology_module(M, 2 * k).add, " +
@@ -49,7 +46,7 @@ var correctedCharacterDef = correctedCharacterDefThm{family.Define(registry.DefE
 		"projection_bundle_ops(A) → " +
 		"set(relative_triple(A)) → " +
 		"num → " +
-		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)",
+		"set(form(A))",
 	Equations: []string{
 		"∀M:manifold_ops(A). ∀E:projection_bundle_ops(A). ∀a:set(relative_triple(A)). ∀k:num. " +
 			"    thom_corrected_character(M, E, a, k) = " +

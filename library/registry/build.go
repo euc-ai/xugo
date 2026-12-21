@@ -35,6 +35,9 @@ type BuildFunc = func(*proof.ProverEnv) (proof.Thm, *proof.Proof)
 // carry only Fn — Bare wraps those.
 type BuildSpec struct {
 	Fn BuildFunc
+	// declaration marks an authored proof omitted from this link. Its
+	// registered Fn refuses every force beyond the statement boundary.
+	declaration bool
 	// Headline is the statement literal the member's constructor
 	// (Theorem / Sections / Derived) parses, with the per-section const
 	// overrides it parses under. Empty when the member shape does not
@@ -52,6 +55,16 @@ type BuildSpec struct {
 	// abbrev is the member's abbreviation table as the member and its
 	// build share it (memberAbbrev); nil for a Bare build.
 	abbrev *memberAbbrev
+	// equations are the equations a definition door computed the
+	// member's statement from, as their author wrote them, each on one
+	// line; nil for every other build. The statement is the door's, not
+	// a text of the author's, and its print takes from these the binder
+	// types the author spelled as a set or under a chapter's alias.
+	equations []string
+	// binders are the binders of a statement a datatype door derived,
+	// typed as the datatype's author typed the constructors' arguments
+	// they stand for; nil for every other build.
+	binders []dsl.AuthoredBinder
 
 	// Deps the constructor KNOWS the member has, because the constructor
 	// wrote the statement or the body from them: a structure's Law and

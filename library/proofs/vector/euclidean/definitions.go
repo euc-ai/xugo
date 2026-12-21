@@ -69,8 +69,8 @@ var VecOpNormDef = vecOpNormDefThm{family.Define(registry.DefEntry{
 	SourceDim: "n",
 	TargetDim: "m",
 	Equations: []string{
-		"∀n m:num. ∀L:((num → real) → (num → real)). " +
-			"    vec_op_norm⟨n, m⟩(L) = sup({‖L(u)‖_m | u:(num → real) | vec⟨n⟩(u) ∧ ‖u‖_n ≤ &1})",
+		"∀n m:num. ∀L:((num → real) → num → real). " +
+			"    vec_op_norm⟨n, m⟩(L) = sup({‖L(u)‖_m | u:vec⟨n⟩(real) | ‖u‖_n ≤ &1})",
 	},
 	Deps: []registry.EntryLike{VecNormDef},
 })}

@@ -20,9 +20,9 @@ var ChartPartitionDef = chartPartitionDefThm{family.Define(registry.DefEntry{
 	Name:  "ChartPartitionDef",
 	Key:   "prop_e8052b86a8f2fa3c",
 	Const: "chart_partition",
-	Type:  "manifold_ops(A) → (num → A → real) → (num → prod(set(A), A → num → real)) → bool",
+	Type:  "manifold_ops(A) → (num → A → real) → (num → chart(A)) → bool",
 	Equations: []string{
-		"∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → prod(set(A), A → num → real)). " +
+		"∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). " +
 			"    chart_partition(M, ρ, c) ⇔ " +
 			"    smooth_manifold_on(M) ∧ " +
 			"    (∀k:num. " +
@@ -47,10 +47,10 @@ var ChordDistanceDef = chordDistanceDefThm{family.Define(registry.DefEntry{
 	Name:  "ChordDistanceDef",
 	Key:   "prop_c1915e0fdb9fc69a",
 	Const: "chord_distance",
-	Type:  "num → (num → A → real) → (num → prod(set(A), A → num → real)) → A → A → real",
+	Type:  "num → (num → A → real) → (num → chart(A)) → A → A → real",
 	Dim:   "n",
 	Equations: []string{
-		"∀n:num. ∀ρ:(num → A → real). ∀c:(num → prod(set(A), A → num → real)). ∀p z:A. " +
+		"∀n:num. ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀p z:A. " +
 			"    chord_distance⟨n⟩(ρ, c, p, z) = " +
 			"    Σ_{k∈{k:num | ¬(ρ(k, p) = &0) ∨ ¬(ρ(k, z) = &0)}} ((ρ(k, p) - ρ(k, z)) * (ρ(k, p) - ρ(k, z)) + Σ_{i<n} (ρ(k, p) * snd(c(k))(p, i) - ρ(k, z) * snd(c(k))(z, i)) * (ρ(k, p) * snd(c(k))(p, i) - ρ(k, z) * snd(c(k))(z, i)))",
 	},
@@ -66,20 +66,10 @@ var ChordMinimizerDef = chordMinimizerDefThm{family.Define(registry.DefEntry{
 	Name:  "ChordMinimizerDef",
 	Key:   "prop_8c47b913abb38063",
 	Const: "chord_minimizer",
-	Type: "manifold_ops(A) → " +
-		"(num → A → real) → " +
-		"(num → prod(set(A), A → num → real)) → " +
-		"A → " +
-		"A → " +
-		"real → " +
-		"A",
-	Deps: []registry.EntryLike{ChordDistanceDef},
+	Type:  "manifold_ops(A) → (num → A → real) → (num → chart(A)) → A → A → real → A",
+	Deps:  []registry.EntryLike{ChordDistanceDef},
 	Equations: []string{
-		"∀M:manifold_ops(A). " +
-			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
-			"∀p q:A. " +
-			"∀s:real. " +
+		"∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀p q:A. ∀s:real. " +
 			"    chord_minimizer(M, ρ, c, p, q, s) = " +
 			"    εz:A. " +
 			"        z ∈ ⋃M.topology ∧ " +
@@ -101,19 +91,10 @@ var ChordBallDef = chordBallDefThm{family.Define(registry.DefEntry{
 	Name:  "ChordBallDef",
 	Key:   "prop_b0057b9b4246a4ef",
 	Const: "chord_ball",
-	Type: "manifold_ops(A) → " +
-		"(num → A → real) → " +
-		"(num → prod(set(A), A → num → real)) → " +
-		"A → " +
-		"real → " +
-		"set(A)",
-	Deps: []registry.EntryLike{ChordDistanceDef},
+	Type:  "manifold_ops(A) → (num → A → real) → (num → chart(A)) → A → real → set(A)",
+	Deps:  []registry.EntryLike{ChordDistanceDef},
 	Equations: []string{
-		"∀M:manifold_ops(A). " +
-			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
-			"∀x:A. " +
-			"∀r:real. " +
+		"∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀x:A. ∀r:real. " +
 			"    chord_ball(M, ρ, c, x, r) = {z:A | z ∈ ⋃M.topology ∧ chord_distance⟨M.dim⟩(ρ, c, x, z) < r}",
 	},
 	Reading: "The radius bounds the squared distance. Points off the manifold " +
@@ -137,7 +118,7 @@ var SmoothGoodCoverDef = smoothGoodCoverDefThm{family.Define(registry.DefEntry{
 			"    (∀𝒱:set(set(A)). " +
 			"        finite(𝒱) ∧ ¬(𝒱 = ∅) ∧ 𝒱 ⊆ 𝒮 ∧ ¬(⋂𝒱 = ∅) ⇒ " +
 			"        connected_in(M.topology, ⋂𝒱) ∧ " +
-			"        (∃e:prod(set(A), A → num → real). " +
+			"        (∃e:chart(A). " +
 			"            compatible_chart(M, e) ∧ " +
 			"            ⋂𝒱 ⊆ fst(e) ∧ " +
 			"            vec_smoothly_contractible⟨M.dim⟩(image(snd(e), ⋂𝒱))))",

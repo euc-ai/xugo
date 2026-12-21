@@ -21,9 +21,7 @@ var GaugeConnectionSkew = gaugeConnectionSkewThm{family.Add(registry.ProofEntry{
 		FormModule,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n r:num. " +
-			"∀U:set(num → real). " +
-			"∀H A:(num → num → (num → real) → (num → num → real) → real).",
+		Binders: "∀n r:num. ∀U:set(num → real). ∀H A:(num → num → vec_form).",
 		Hypotheses: []string{
 			"vec_form_orthogonal_on⟨n⟩(U, r, H)",
 			"vec_form_skew_matrix_on⟨n⟩(U, 1, r, A)",
@@ -51,9 +49,7 @@ var CurvatureGauge = curvatureGaugeThm{family.Add(registry.ProofEntry{
 	Reading: "A need not be skew. Degree-one factors must keep their graded signs during " +
 		"cancellation; orthogonality is required on U only, where the differential calculation is local.",
 	Build: family.Card(Statement{
-		Binders: "∀n r:num. " +
-			"∀U:set(num → real). " +
-			"∀H A:(num → num → (num → real) → (num → num → real) → real).",
+		Binders:    "∀n r:num. ∀U:set(num → real). ∀H A:(num → num → vec_form).",
 		Hypotheses: []string{"vec_form_orthogonal_on⟨n⟩(U, r, H)", "vec_form_matrix_on⟨n⟩(U, 1, r, r, A)"},
 		Conclusion: "vec_form_curvature⟨n⟩(U, r, vec_form_gauge_connection⟨n⟩(U, r, H, A)) = " +
 			"vec_form_matrix_conjugate⟨n⟩(U, 2, r, H, vec_form_curvature⟨n⟩(U, r, A))",
@@ -74,9 +70,7 @@ var PfaffianCurvatureGauge = pfaffianCurvatureGaugeThm{family.Add(registry.Proof
 		FormOrthogonalOnDef,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n m:num. " +
-			"∀U:set(num → real). " +
-			"∀H A:(num → num → (num → real) → (num → num → real) → real).",
+		Binders: "∀n m:num. ∀U:set(num → real). ∀H A:(num → num → vec_form).",
 		Hypotheses: []string{
 			"vec_form_orthogonal_on⟨n⟩(U, 2 * m, H)",
 			"vec_form_skew_matrix_on⟨n⟩(U, 1, 2 * m, A)",
@@ -111,9 +105,7 @@ var PfaffianCurvatureClosed = pfaffianCurvatureClosedThm{family.Add(registry.Pro
 		"the even-form ring: dΩ has degree three and A has degree one. No dimension equality or " +
 		"nonempty-domain assumption is needed; when r exceeds n the form already vanishes.",
 	Build: family.Card(Statement{
-		Binders: "∀n r:num. " +
-			"∀U:set(num → real). " +
-			"∀A:(num → num → (num → real) → (num → num → real) → real).",
+		Binders:    "∀n r:num. ∀U:set(num → real). ∀A:(num → num → vec_form).",
 		Hypotheses: []string{"vec_form_skew_matrix_on⟨n⟩(U, 1, r, A)"},
 		Conclusion: "vec_exterior_derivative⟨n⟩(U, " +
 			"    r, " +

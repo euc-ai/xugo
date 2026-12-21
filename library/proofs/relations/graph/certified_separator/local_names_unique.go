@@ -5,7 +5,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_sum"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_div_mod"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
-	"github.com/euc-ai/xugo/library/proofs/relations/graph/port_map"
+	"github.com/euc-ai/xugo/library/proofs/relations/graph/port_map/port_map"
 	"github.com/euc-ai/xugo/library/proofs/relations/well_founded"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -35,11 +35,6 @@ var TreeLabelsUnique = treeLabelsUniqueThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "y = z",
 		Abbrev: Abbrev{
-			{Name: "root", Text: "λx:num. rem(div(x, B), B)"},
-			{Name: "depth", Text: "λx:num. rem(div(div(x, B), B), B)"},
-			{Name: "port", Text: "λx:num. rem(div(div(div(x, B), B), B), B)"},
-			{Name: "total", Text: "λx:num. div(div(div(div(x, B), B), B), B)"},
-			{Name: "far", Text: "λu i:num. fst(σ((u, i)))"},
 			{Name: "up", Text: "λx:(num → num). λw:num. «far»(w, «port»(x(w)))"},
 			{
 				Name: "end",
@@ -63,7 +58,7 @@ var TreeLabelsUnique = treeLabelsUniqueThm{family.Add(registry.ProofEntry{
 					"        λi:num. x(«far»(u, i)))",
 			},
 			{
-				Name: "child",
+				Name: "tree child",
 				Text: "λx:(num → num). λu i:num. " +
 					"    COND(p(«far»(u, i)) ≠ p(u) ∧ " +
 					"        «depth»(x(«far»(u, i))) = «depth»(x(u)) + 1 ∧ " +
@@ -377,7 +372,7 @@ var TreeLabelsUnique = treeLabelsUniqueThm{family.Add(registry.ProofEntry{
 							level := c.Assume()
 							pointwise := c.Have(
 								"each port contributes the same child total under y and under z",
-								"∀i:num. i < 4 ⇒ «child»(y, w, i) = «child»(z, w, i)",
+								"∀i:num. i < 4 ⇒ «tree child»(y, w, i) = «tree child»(z, w, i)",
 								Derive(func(d *Argument) {
 									i := d.FixAs[Nat]()
 									below := d.Assume()
@@ -400,12 +395,12 @@ var TreeLabelsUnique = treeLabelsUniqueThm{family.Add(registry.ProofEntry{
 								}))
 							children := c.Have(
 								"so the children's totals agree",
-								"sum({i:num | i < 4}, «child»(y, w)) = sum({i:num | i < 4}, «child»(z, w))",
+								"sum({i:num | i < 4}, «tree child»(y, w)) = sum({i:num | i < 4}, «tree child»(z, w))",
 								By(pointwise, nat_sum.Congruence))
 							recursions := c.Have(
 								"each total is one more than its children's",
-								"«total»(y(w)) = 1 + sum({i:num | i < 4}, «child»(y, w)) ∧ "+
-									"«total»(z(w)) = 1 + sum({i:num | i < 4}, «child»(z, w))",
+								"«total»(y(w)) = 1 + sum({i:num | i < 4}, «tree child»(y, w)) ∧ "+
+									"«total»(z(w)) = 1 + sum({i:num | i < 4}, «tree child»(z, w))",
 								By(level, passY.At(w), passZ.At(w), PortTreeTestDef))
 							c.Show(
 								"the totals at w agree",

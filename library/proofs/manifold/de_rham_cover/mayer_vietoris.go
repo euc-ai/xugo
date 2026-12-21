@@ -26,12 +26,7 @@ var ConnectingClass = connectingClassThm{family.Add(registry.ProofEntry{
 		cohomology_long_exact.ShortExactCochainDegreewise,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀U V:set(A). " +
-			"∀ω η:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀z:prod(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real, " +
-			"        prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀k:num. ∀U V:set(A). ∀ω η:form(A). ∀z:prod(form(A), form(A)).",
 		Hypotheses: []string{
 			"«cover exact»",
 			"ω ∈ «open complex»(U ∩ V).terms(k)",

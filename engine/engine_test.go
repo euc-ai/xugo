@@ -202,6 +202,73 @@ func TestCheckDerivation_CancelledIsUnknown(t *testing.T) {
 	assert.Equal(t, "timeout", res.CapabilityHint.Reason)
 }
 
+// endsAtLookup is a request's context that ends at the n-th value
+// lookup that reaches it: a deadline that passes at a chosen point of a
+// run, with no clock in it. lookups counts the lookups it was asked;
+// with n zero the context ends only when the test does.
+type endsAtLookup struct {
+	context.Context
+	n       int
+	lookups *int
+	end     context.CancelFunc
+}
+
+func (c endsAtLookup) Value(key any) any {
+	*c.lookups++
+	if *c.lookups == c.n {
+		c.end()
+	}
+	return c.Context.Value(key)
+}
+
+// transitiveChain is `R(a,b), R(b,c) ⊢ R(a,c)` under the transitivity
+// of R: a leaf the refuter closes at once and whose certificate key is
+// the normal form of the whole leaf.
+func transitiveChain() (transitive, ab, bc, ac ext.Term) {
+	typeB := core.MakeVarType("B")
+	x, y, z := ext.Var("x", typeB), ext.Var("y", typeB), ext.Var("z", typeB)
+	a, b, c := ext.Var("a", typeB), ext.Var("b", typeB), ext.Var("c", typeB)
+	R := ext.Var("R", core.MakeFun(typeB, typeB, core.TypeBool()))
+	transitive = ext.ForAll(x, y, z)(R.Apply(x, y).And(R.Apply(y, z)).Imply(R.Apply(x, z)))
+	return transitive, R.Apply(a, b), R.Apply(b, c), R.Apply(a, c)
+}
+
+// TestCheckDerivation_AnswersWhereverTheRequestEnds: the request is
+// ended at each value lookup of a run in turn. A run cut short answers
+// unknown with the timeout hint, a run that ended first answers valid,
+// and none panics: a deadline that passes inside the normalization of a
+// leaf is raised there as a utils.Cut, which the check answers as it
+// answers a deadline it reads itself.
+func TestCheckDerivation_AnswersWhereverTheRequestEnds(t *testing.T) {
+	transitive, ab, bc, ac := transitiveChain()
+	goal := prop.MakeProp(ac, transitive, ab, bc)
+	run := func(n int) (*CheckDerivationResult, int) {
+		e := newEngine(testEnv())
+		inner, end := context.WithCancel(t.Context())
+		defer end()
+		lookups := 0
+		res, err := e.CheckDerivation(endsAtLookup{Context: inner, n: n, lookups: &lookups, end: end},
+			&CheckDerivationRequest{Conclusion: goal, TimeoutMs: 5000})
+		require.NoError(t, err)
+		return res, lookups
+	}
+	whole, lookups := run(0)
+	require.Equal(t, ResultValid, whole.Result)
+	require.NotZero(t, lookups, "the run asks its context for nothing: no lookup ends it")
+	cutShort := 0
+	for n := 1; n <= lookups; n++ {
+		res, _ := run(n)
+		if res.Result == ResultValid {
+			continue
+		}
+		require.Equal(t, ResultUnknown, res.Result, "the request ended at lookup %d", n)
+		require.NotNil(t, res.CapabilityHint, "the request ended at lookup %d", n)
+		require.Equal(t, "timeout", res.CapabilityHint.Reason, "the request ended at lookup %d", n)
+		cutShort++
+	}
+	require.NotZero(t, cutShort, "no lookup of the run cut it short")
+}
+
 // ---------------------------------------------------------------------------
 // Stateless checks: CheckConsistency
 // ---------------------------------------------------------------------------
@@ -285,6 +352,42 @@ func TestCheckConsistency_CancelledIsUnknown(t *testing.T) {
 	assert.Equal(t, ConsistencyUnknown, res.Result)
 	require.NotNil(t, res.CapabilityHint)
 	assert.Equal(t, "timeout", res.CapabilityHint.Reason)
+}
+
+// TestCheckConsistency_AnswersWhereverTheRequestEnds: the request is
+// ended at each value lookup of a run in turn. A run cut short answers
+// unknown with the timeout hint, a run that ended first answers
+// inconsistent, and none panics.
+func TestCheckConsistency_AnswersWhereverTheRequestEnds(t *testing.T) {
+	transitive, ab, bc, ac := transitiveChain()
+	statements := []core.Prop{
+		prop.MakeProp(transitive), prop.MakeProp(ab), prop.MakeProp(bc), prop.MakeProp(ext.Not(ac)),
+	}
+	run := func(n int) (*CheckConsistencyResult, int) {
+		e := newEngine(testEnv())
+		inner, end := context.WithCancel(t.Context())
+		defer end()
+		lookups := 0
+		res, err := e.CheckConsistency(endsAtLookup{Context: inner, n: n, lookups: &lookups, end: end},
+			&CheckConsistencyRequest{Statements: statements, TimeoutMs: 5000})
+		require.NoError(t, err)
+		return res, lookups
+	}
+	whole, lookups := run(0)
+	require.Equal(t, ConsistencyInconsistent, whole.Result)
+	require.NotZero(t, lookups, "the run asks its context for nothing: no lookup ends it")
+	cutShort := 0
+	for n := 1; n <= lookups; n++ {
+		res, _ := run(n)
+		if res.Result == ConsistencyInconsistent {
+			continue
+		}
+		require.Equal(t, ConsistencyUnknown, res.Result, "the request ended at lookup %d", n)
+		require.NotNil(t, res.CapabilityHint, "the request ended at lookup %d", n)
+		require.Equal(t, "timeout", res.CapabilityHint.Reason, "the request ended at lookup %d", n)
+		cutShort++
+	}
+	require.NotZero(t, cutShort, "no lookup of the run cut it short")
 }
 
 // ---------------------------------------------------------------------------

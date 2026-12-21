@@ -224,11 +224,19 @@ func resolveType(t astType) core.HolType {
 	switch t := t.(type) {
 	case *astTypeNamed:
 		name := t.name
+		if len(t.dims) > 0 {
+			panic(fmt.Sprintf("dsl: the predicate binder %s⟨…⟩ read as a type: expandPredicateBinders writes it out before any type is resolved", name))
+		}
 		// The DSL's own alias: `set(τ)` IS `τ → bool` (typenames.go).
 		// It lowers here, so nothing downstream — keys, matching, the
 		// printers — ever sees a type named set.
 		if t.name == typeAliasSet && len(t.args) == 1 {
 			return core.MakeFun(resolveType(t.args[0]), core.TypeBool())
+		}
+		// A chapter's alias is the type it stands for at these
+		// arguments (typealias.go), lowered here as set is.
+		if alias := lookupTypeAlias(name); alias != nil && len(t.args) == len(alias.Params) {
+			return resolveType(alias.at(t.args))
 		}
 		// n-ary composite type application: `name(t1, t2, ...)`.
 		// Recursively resolve each arg and assemble the composite.

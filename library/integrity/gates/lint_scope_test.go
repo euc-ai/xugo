@@ -17,7 +17,7 @@ import (
 
 // envLintScope narrows the lint battery to the families it names: a
 // comma- or whitespace-separated list of family names, a member's name
-// standing for its family, read as XUGO_REPLAY_SCOPE reads them. Unset,
+// standing for its family, read as XUGO_SOURCE_SCOPE reads them. Unset,
 // the battery reads the whole corpus.
 //
 // A lint is a judgement of one of three things, and the scope reaches

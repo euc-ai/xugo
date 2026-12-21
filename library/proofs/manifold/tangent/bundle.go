@@ -24,10 +24,12 @@ var TangentChartImage = tangentChartImageThm{family.Add(registry.ProofEntry{
 		functions.InverseOnRight,
 	},
 	Build: family.Card(Statement{
-		Binders:    "∀M:smooth_manifold_on(A). ∀c:prod(set(A), A → num → real).",
-		Hypotheses: []string{"compatible_chart(M, c)"},
+		Binders: "∀M:smooth_manifold_on(A). ∀c:chart(A).",
+		Hypotheses: []string{
+			"compatible_chart(M, c)",
+		},
 		Conclusion: "image(snd(«lift»(M, c)), fst(«lift»(M, c))) = " +
-			"{z:(num → real) | vec⟨2 * M.dim⟩(z) ∧ «base block»(M.dim, z) ∈ image(snd(c), fst(c))}",
+			"{z:vec⟨2 * M.dim⟩(real) | «base block»(M.dim, z) ∈ image(snd(c), fst(c))}",
 	},
 		"The forward inclusion reads the two blocks of an induced coordinate vector. Conversely recover "+
 			"the base point with the chart inverse and propagate the padded fiber block by TangentFromChart. "+
@@ -44,7 +46,7 @@ var TangentChartInverse = tangentChartInverseThm{family.Add(registry.ProofEntry{
 		functions.InverseOnUnique,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). ∀c:prod(set(A), A → num → real). ∀z:(num → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀c:chart(A). ∀z:(num → real).",
 		Hypotheses: []string{
 			"compatible_chart(M, c)",
 			"z ∈ image(snd(«lift»(M, c)), fst(«lift»(M, c)))",
@@ -75,7 +77,7 @@ var TangentChartTransition = tangentChartTransitionThm{family.Add(registry.Proof
 		functions.InverseOnRight,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). ∀c d:prod(set(A), A → num → real). ∀z:(num → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀c d:chart(A). ∀z:(num → real).",
 		Hypotheses: []string{
 			"compatible_chart(M, c)",
 			"compatible_chart(M, d)",

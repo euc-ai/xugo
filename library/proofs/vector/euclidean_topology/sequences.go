@@ -199,7 +199,7 @@ var EuclideanComplete = euclideanCompleteThm{family.Add(registry.ProofEntry{
 				}))
 			l, limitVector := a.ObtainAs[Fun[Nat, Real]](
 				"the n limits, extended by 0 from n on, are an n-vector l",
-				"∃l:(num → real). vec⟨n⟩(l) ∧ ∀i:num. i < n ⇒ (λk:num. x(k)(i)) ⟶ l(i)",
+				"∃l:vec⟨n⟩(real). ∀i:num. i < n ⇒ (λk:num. x(k)(i)) ⟶ l(i)",
 				Derive(func(b *Argument) {
 					_, limits := b.ObtainAs[Fun[Nat, Real]](
 						"a Cauchy sequence of reals converges, so choosing "+
@@ -235,13 +235,8 @@ var EuclideanComplete = euclideanCompleteThm{family.Add(registry.ProofEntry{
 var ClosedBallComplete = closedBallCompleteThm{family.Add(registry.ProofEntry{
 	Name: "ClosedBallComplete",
 	Key:  "prop_edbcfe8176733e7c",
-	Build: family.Theorem(Statement{
-		Binders: "∀n:num. ∀c:(num → real). ∀r:real.",
-		Hypotheses: []string{
-			"vec⟨n⟩(c)",
-		},
-		Conclusion: "metric_complete({u:(num → real) | vec⟨n⟩(u) ∧ ‖u - c‖_n ≤ r}, vec_dist⟨n⟩)",
-	},
+	Build: family.Theorem("∀n:num. ∀c:vec⟨n⟩(real). ∀r:real. "+
+		"    metric_complete({u:vec⟨n⟩(real) | ‖u - c‖_n ≤ r}, vec_dist⟨n⟩)",
 		func(a *Argument, n *Expr[Nat], c *Vec[Real, DimN], r *Expr[Real], centre Fact) {
 			space := a.TermAs[Set[Fun[Nat, Real]]]("{u:(num → real) | vec⟨n⟩(u)}")
 			distance := a.TermAs[Fun2[Fun[Nat, Real], Fun[Nat, Real], Real]]("vec_dist⟨n⟩")
@@ -253,8 +248,7 @@ var ClosedBallComplete = closedBallCompleteThm{family.Add(registry.ProofEntry{
 				By(Normalized, euclidean.DistSym, euclidean.VecDistDef))
 			isBall := a.Have(
 				"so the set is the closed ball of ℝⁿ about c",
-				"{u:(num → real) | vec⟨n⟩(u) ∧ ‖u - c‖_n ≤ r} = "+
-					"closed_ball({u:(num → real) | vec⟨n⟩(u)}, vec_dist⟨n⟩, c, r)",
+				"{u:vec⟨n⟩(real) | ‖u - c‖_n ≤ r} = closed_ball({u:num → real | vec⟨n⟩(u)}, vec_dist⟨n⟩, c, r)",
 				Unfold(metric_space.ClosedBallDef),
 				BySets(symmetric))
 			a.Show(

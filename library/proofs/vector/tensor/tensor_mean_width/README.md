@@ -23,6 +23,11 @@ The triangle bound itself is a degeneration. Over an infinite field the diagonal
 |---|---|
 | `ConvexPolygonPerimeter` | [Proof](polygon_perimeter.go) A finite nonempty set has a cyclic normal fan in the plane, and when it is symmetric through the origin its support function on the plane is a sum of absolute values of linear forms. |
 | `PlaneWidth` | [Proof](plane_width.go) Twice the planar width of a finite nonempty set equals the sum of the edge lengths of a cyclic normal fan. |
+| `PlaneDotTranslate` | [Proof](width_translate.go) The plane dot product adds over a translation of its first argument. |
+| `TranslateFiniteNonempty` | [Proof](width_translate.go) The translate of a finite nonempty set is finite and nonempty. |
+| `PlaneSupportTranslate` | [Proof](width_translate.go) Translating a finite nonempty set by v raises its support in every direction by the dot product with v. |
+| `DistTranslate` | [Proof](width_translate.go) Translating two points by the same vector keeps their distance. |
+| `PlaneWidthTranslate` | [Proof](width_translate.go) The width of a finite nonempty set does not change under translation. |
 | `CopyWidth` | The price of a shared bit is monotone and submodular on intersecting finite sets of spectral sites. — card |
 | `FlatWidthLower` | A half-perimeter upper bound throughout a flat convex region also implies the matching lower bound for the shared-bit price. — card |
 | `FlatLaw` | In an isometrically embedded convex planar region, every finite nonempty configuration has shared-bit price equal to its planar width. — card |

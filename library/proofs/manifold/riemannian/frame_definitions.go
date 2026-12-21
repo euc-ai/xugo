@@ -24,7 +24,7 @@ var LocalMetricDef = localMetricDefThm{family.Define(registry.DefEntry{
 			"    (∀y:(num → real). " +
 			"        y ∈ U ⇒ " +
 			"        transpose(G(y)) = G(y) ∧ " +
-			"        (∀v:(num → real). vec⟨n⟩(v) ∧ v ≠ (λi:num. &0) ⇒ &0 < ⟪v, matrix_act⟨n⟩(G(y), v)⟫_n))",
+			"        (∀v:vec⟨n⟩(real). v ≠ (λi:num. &0) ⇒ &0 < ⟪v, matrix_act⟨n⟩(G(y), v)⟫_n))",
 	},
 })}
 
@@ -63,8 +63,8 @@ var PositiveFrameDef = positiveFrameDefThm{family.Define(registry.DefEntry{
 	Key:   "prop_a87f62c83b72c858",
 	Const: "riemannian_positive_frame",
 	Type: "manifold_ops(A) → " +
-		"(prod(set(A), A → num → real) → (num → real) → num → num → real) → " +
-		"prod(set(A), A → num → real) → " +
+		"(chart(A) → (num → real) → num → num → real) → " +
+		"chart(A) → " +
 		"((num → real) → num → num → real) → " +
 		"bool",
 	Deps: []registry.EntryLike{MetricDef},
@@ -74,8 +74,8 @@ var PositiveFrameDef = positiveFrameDefThm{family.Define(registry.DefEntry{
 		"Values outside the coordinate image are zero, with no boundary smoothness requirement.",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
-			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
-			"∀c:prod(set(A), A → num → real). " +
+			"∀g:(chart(A) → (num → real) → num → num → real). " +
+			"∀c:chart(A). " +
 			"∀E:((num → real) → num → num → real). " +
 			"    riemannian_positive_frame(M, g, c, E) ⇔ " +
 			"    riemannian_metric_on(M, g) ∧ " +
@@ -104,7 +104,7 @@ var coframeDef = coframeDefThm{family.Define(registry.DefEntry{
 		"set(num → real) → " +
 		"((num → real) → num → num → real) → " +
 		"((num → real) → num → num → real) → " +
-		"(num → num → (num → real) → (num → num → real) → real)",
+		"(num → num → vec_form)",
 	Dimensions: []string{"n"},
 	Reading: "The coframe on an open Euclidean set U is an n by 1 matrix of " +
 		"one-forms. Its coefficient matrix is E-transpose times G; for an " +

@@ -3,14 +3,12 @@ package fock_space
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_div_rem"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_pow"
 	"github.com/euc-ai/xugo/library/proofs/iterate/int/int_sum"
 	"github.com/euc-ai/xugo/library/proofs/iterate/monoidal"
 	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_sum"
-	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
-	"github.com/euc-ai/xugo/library/proofs/nat_num/peano"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
-	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -48,6 +46,104 @@ var FockRemoveSite = fockRemoveSiteThm{family.Add(registry.ProofEntry{
 				nat_sum.NatSumDef,
 				FockWeightDef))
 	}),
+})}
+
+// FockSignInsert — occupying a vacant site s flips the sign at a site r exactly when
+// s lies below r: the occupied sites below r gain s in that case and are unchanged
+// otherwise.
+var FockSignInsert = fockSignInsertThm{family.Add(registry.ProofEntry{
+	Name: "FockSignInsert",
+	Key:  "prop_590edb09c44e8885",
+	Build: family.Theorem(Statement{
+		Binders:    "∀U:set(num). ∀s r:num.",
+		Hypotheses: []string{"finite(U)", "s ∉ U"},
+		Conclusion: "fock_sign(r, insert(s, U)) = COND(s < r, -fock_sign(r, U), fock_sign(r, U))",
+	}, func(a *Argument, U *Expr[Set[Nat]], s, r *Expr[Nat], finite, vacant Fact) {
+		a.Cases(a.Term("s < r"))
+		a.When(
+			"s lies below r and joins the occupied sites below r",
+			func(b *Argument, below Fact) {
+				joins := b.Have(
+					"the occupied sites below r gain s",
+					"{j:num | j ∈ insert(s, U) ∧ j < r} = insert(s, {j:num | j ∈ U ∧ j < r})",
+					BySets(below))
+				counted := b.Have(
+					"so there is one more of them",
+					"card({j:num | j ∈ insert(s, U) ∧ j < r}) = suc(card({j:num | j ∈ U ∧ j < r}))",
+					By(
+						joins,
+						finite,
+						vacant,
+						cardinality.CardClauses,
+						At(finite_set.FiniteRestrict.Inst[Nat](), U, b.TermAs[Set[Nat]]("λj:num. j < r"))))
+				b.Show(
+					"one more occupied site below r flips the sign",
+					ByArith(
+						below,
+						counted,
+						At(FockSignDef, r, U),
+						At(FockSignDef, r, b.TermAs[Set[Nat]]("insert(s, U)")),
+						At(int_pow.PowClauses, b.TermAs[Int]("-int_of_num(1)"))))
+			})
+		a.Otherwise(
+			"s does not lie below r",
+			func(b *Argument, above Fact) {
+				same := b.Have(
+					"the occupied sites below r are unchanged",
+					"{j:num | j ∈ insert(s, U) ∧ j < r} = {j:num | j ∈ U ∧ j < r}",
+					BySets(above))
+				b.Show(
+					"so is the sign",
+					By(above, same, FockSignDef))
+			})
+	}),
+})}
+
+// SignDelete — taking a site k out of a finite set of sites changes the sign of a site l
+// exactly when k lies below l: J is J ∖ {k} with k put back, and putting k back flips
+// the sign at l exactly when k lies below l (FockSignInsert).
+var SignDelete = signDeleteThm{family.Add(registry.ProofEntry{
+	Name: "SignDelete",
+	Key:  "prop_f80378d084cd72ee",
+	Build: family.Theorem(Statement{
+		Binders:    "∀J:set(num). ∀k l:num.",
+		Hypotheses: []string{"finite(J)", "k ∈ J"},
+		Conclusion: "fock_sign(l, J ∖ {k}) = COND(k < l, -fock_sign(l, J), fock_sign(l, J))",
+	}, func(a *Argument, J *Expr[Set[Nat]], k, l *Expr[Nat], finite, occupied Fact) {
+		rest := a.TermAs[Set[Nat]]("J ∖ {k}")
+		putBack := a.Have(
+			"putting k back into J ∖ {k} flips the sign at l exactly when k < l",
+			"fock_sign(l, J) = COND(k < l, -fock_sign(l, J ∖ {k}), fock_sign(l, J ∖ {k}))",
+			By(
+				a.Have(
+					"J is J ∖ {k} with k put back",
+					"J = insert(k, J ∖ {k})",
+					BySets(occupied)),
+				a.Have(
+					"k is vacant in J ∖ {k}",
+					"k ∉ J ∖ {k}",
+					BySets()),
+				At(finite_set.FiniteDiff, J, a.TermAs[Set[Nat]]("{k}")),
+				finite,
+				At(FockSignInsert, rest, k, l)))
+		a.Show(
+			"so taking k out flips it back",
+			ByArith(putBack))
+	}),
+})}
+
+// fockSignSquare — a sign squares to one: it is a power of −1.
+var fockSignSquare = fockSignSquareThm{family.Add(registry.ProofEntry{
+	Name: "fockSignSquare",
+	Key:  "prop_bf5f7432b5c2db73",
+	Build: family.Theorem("∀r:num. ∀U:set(num). fock_sign(r, U) * fock_sign(r, U) = &1",
+		func(a *Argument, r *Expr[Nat], U *Expr[Set[Nat]]) {
+			a.Show(
+				"the sign is 1 or −1",
+				ByArith(
+					At(FockSignDef, r, U),
+					At(int_pow.NegOnePowValues, a.TermAs[Nat]("card({j:num | j ∈ U ∧ j < r})"))))
+		}),
 })}
 
 // FockModesExist — the recursion that defines the Fock mode coefficients has a
@@ -89,9 +185,9 @@ var FockModesExist = fockModesExistThm{family.Add(registry.ProofEntry{
 })}
 
 // FockModesHomogeneous — a Fock mode coefficient is homogeneous: Y(I, b, U, V) vanishes
-// unless 2b = w(U) − w(V) − w(I). By induction on the number of modes. With none, Y is
-// the identity at shift 0. Otherwise expand Y along the least mode j: a nonzero
-// coefficient has a nonzero term, either a creation at some site r of U, at shift
+// unless 2b = w(U) − w(V) − w(I). By induction on the modes, removing the least one.
+// With none, Y is the identity at shift 0. Otherwise expand Y along the least mode j: a
+// nonzero coefficient has a nonzero term, either a creation at some site r of U, at shift
 // b − r + j between U ∖ {r} and V, or a contraction at some site r of V, at shift
 // b + r + 1 + j between U and V ∖ {r}; the hypothesis of induction balances that term,
 // and putting the sites r and j back restores the balance at b.
@@ -120,85 +216,57 @@ var FockModesHomogeneous = fockModesHomogeneousThm{family.Add(registry.ProofEntr
 		})
 		return ctx.Theorem(headline, func(arg *Argument, Y Term, I, U, V *Expr[Set[Nat]], b *Expr[Int],
 			modes, finI, finU, finV, nonzero Fact) {
-			byCount := arg.Have(
-				"the balance holds at every number of modes",
+			balanced := arg.Have(
+				"the balance holds on the modes I at every pair of states and every shift",
 				Statement{
-					Binders: "∀n:num. ∀J W X:set(num). ∀t:int.",
-					Hypotheses: []string{
-						"card(J) = n",
-						"finite(J)",
-						"finite(W)",
-						"finite(X)",
-						"Y(J, t, W, X) ≠ &0",
-					},
-					Conclusion: "&2 * t = &fock_weight(W) - &fock_weight(X) - &fock_weight(J)",
+					Binders:    "∀W X:set(num). ∀t:int.",
+					Hypotheses: []string{"finite(W)", "finite(X)", "Y(I, t, W, X) ≠ &0"},
+					Conclusion: "&2 * t = &fock_weight(W) - &fock_weight(X) - &fock_weight(I)",
 				},
-				Derive(func(d *Argument) {
-					d.Induct("n")
-					d.Base(
+				ByInduction(finite_set.FiniteInductLeast, finI,
+					Case(
 						"with no modes the coefficient is the identity at shift 0",
-						func(e *Argument) {
-							J := e.FixAs[Set[Nat]]("J")
+						Derive(func(e *Argument) {
 							W := e.FixAs[Set[Nat]]("W")
 							X := e.FixAs[Set[Nat]]("X")
 							t := e.FixAs[Int]("t")
 							parts := e.Conjuncts(
 								e.Assume(),
-								"J has no modes",
-								"J is finite",
 								"W is finite",
 								"X is finite",
 								"the coefficient is nonzero")
-							empty := e.Have(
-								"J is empty",
-								"J = ∅",
-								By(parts[1], parts[0], At(cardinality.CardEqZero, J)))
 							diagonal := e.Have(
 								"a nonzero identity coefficient sits at shift 0 on the diagonal",
 								"t = &0 ∧ W = X",
-								By(parts[4], empty, FockModesEmpty.Read(modes).At(t, W, X)))
+								By(Normalized, parts[2], FockModesEmpty.Read(modes).At(t, W, X)))
 							e.Show(
 								"the empty set of modes weighs nothing",
-								ByArith(empty, diagonal, At(FockWeightDef, e.TermAs[Set[Nat]]("∅")), nat_sum.Clauses))
-						})
-					d.Step(
+								ByArith(diagonal, At(FockWeightDef, e.TermAs[Set[Nat]]("∅")), nat_sum.Clauses))
+						})),
+					Case(
 						"expand along the least mode j and balance the nonzero term",
-						func(e *Argument, ih Fact) {
+						Derive(func(e *Argument) {
 							J := e.FixAs[Set[Nat]]("J")
+							j := e.FixAs[Nat]("j")
+							facts := e.Conjuncts(
+								e.Assume(),
+								"J is finite",
+								"j is a mode of J",
+								"no mode of J lies below j",
+								"the balance holds on the modes J ∖ {j}")
+							lowest, ih := facts[:3], facts[3]
 							W := e.FixAs[Set[Nat]]("W")
 							X := e.FixAs[Set[Nat]]("X")
 							t := e.FixAs[Int]("t")
 							parts := e.Conjuncts(
 								e.Assume(),
-								"J has n + 1 modes",
-								"J is finite",
 								"W is finite",
 								"X is finite",
 								"the coefficient is nonzero")
-							occupied := e.Have(
-								"J has a mode",
-								"∃m:num. m ∈ J",
-								By(
-									// Normalized: card = n + 1 reads through CardEqZero and MemberNotEmpty as the claim.
-									Normalized,
-									parts[1],
-									parts[0],
-									At(cardinality.CardEqZero, J),
-									peano.SucNotZero,
-									set_basic.MemberNotEmpty))
-							j, least := e.ObtainAs[Nat](
-								"so J has a least mode j",
-								"∃j:num. j ∈ J ∧ (∀i:num. i ∈ J ⇒ j ≤ i)",
-								By(occupied, At(nat_order.WellOrdering, e.Term("λm:num. m ∈ J")), nat_order.NotLessThan),
-								Named("j"))
-							lowest := e.Conjuncts(
-								least,
-								"j is a mode of J",
-								"no mode of J lies below j")
 							rest := e.Have(
-								"J ∖ {j} is finite, has n modes and weighs 2j + 1 less",
-								"finite(J ∖ {j}) ∧ card(J ∖ {j}) = n ∧ fock_weight(J) = fock_weight(J ∖ {j}) + 2 * j + 1",
-								ByArith(parts[0], At(FockRemoveSite, J, j), parts[1], lowest[0]))
+								"J ∖ {j} weighs 2j + 1 less",
+								"fock_weight(J) = fock_weight(J ∖ {j}) + 2 * j + 1",
+								ByArith(At(FockRemoveSite, J, j), lowest[0], lowest[1]))
 							expansion := e.Have(
 								"expand the coefficient along j",
 								"Y(J, t, W, X) = "+
@@ -209,11 +277,11 @@ var FockModesHomogeneous = fockModesHomogeneousThm{family.Add(registry.ProofEntr
 									"Y(J ∖ {j}, t + &(r + 1 + j), W, X ∖ {r})",
 								By(
 									FockModesExpand.Read(modes).At(J, W, X, j, t),
-									parts[1],
-									parts[2],
-									parts[3],
 									lowest[0],
-									lowest[1]))
+									parts[0],
+									parts[1],
+									lowest[1],
+									lowest[2]))
 							e.Cases(
 								e.Term("Σ_{r∈W} &binomial(r, j) * fock_sign(r, W) * Y(J ∖ {j}, t - &r + &j, W ∖ {r}, X) = &0"))
 							e.Otherwise(
@@ -238,12 +306,11 @@ var FockModesHomogeneous = fockModesHomogeneousThm{family.Add(registry.ProofEntr
 									g.Show(
 										"the hypothesis of induction balances it, and r and j are put back",
 										ByArith(
-											ih.At(
-												g.TermAs[Set[Nat]]("J ∖ {j}"), g.TermAs[Set[Nat]]("W ∖ {r}"), X, g.TermAs[Int]("t - &r + &j")),
+											ih.At(g.TermAs[Set[Nat]]("W ∖ {r}"), X, g.TermAs[Int]("t - &r + &j")),
 											rest,
 											shorter,
-											parts[2],
-											parts[3],
+											parts[0],
+											parts[1],
 											At(FockRemoveSite, W, g.TermAs[Nat]("r")),
 											removed[0]))
 								})
@@ -253,7 +320,7 @@ var FockModesHomogeneous = fockModesHomogeneousThm{family.Add(registry.ProofEntr
 									contracted := g.Have(
 										"the contraction sum is nonzero",
 										"Σ_{r∈X} &binomial(r + j, j) * fock_sign(r, X) * Y(J ∖ {j}, t + &(r + 1 + j), W, X ∖ {r}) ≠ &0",
-										ByArith(parts[4], expansion, cancelled))
+										ByArith(parts[2], expansion, cancelled))
 									_, term := g.Obtain(
 										"at some site r of X",
 										"∃r:num. "+
@@ -275,20 +342,18 @@ var FockModesHomogeneous = fockModesHomogeneousThm{family.Add(registry.ProofEntr
 									g.Show(
 										"the hypothesis of induction balances it, and r and j are put back",
 										ByArith(
-											ih.At(
-												g.TermAs[Set[Nat]]("J ∖ {j}"), W, g.TermAs[Set[Nat]]("X ∖ {r}"), g.TermAs[Int]("t + &(r + 1 + j)")),
+											ih.At(W, g.TermAs[Set[Nat]]("X ∖ {r}"), g.TermAs[Int]("t + &(r + 1 + j)")),
 											rest,
 											shorter,
-											parts[2],
-											parts[3],
+											parts[0],
+											parts[1],
 											At(FockRemoveSite, X, g.TermAs[Nat]("r")),
 											removed[0]))
 								})
-						})
-				}))
+						}))))
 			arg.Show(
-				"read the balance at the number of modes of I",
-				By(byCount.At(arg.TermAs[Nat]("card(I)"), I, U, V, b), finI, finU, finV, nonzero))
+				"read the balance at U, V and b",
+				By(balanced.At(U, V, b), finU, finV, nonzero))
 		})
 	}),
 })}

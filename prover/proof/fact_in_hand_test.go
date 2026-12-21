@@ -310,6 +310,92 @@ func TestFactInHand_GroupSplicesAReadingGroup(t *testing.T) {
 	})
 }
 
+// A group listed in a group stays one: its instance's guards are
+// discharged from its own facts, and those facts travel with it into the
+// outer list, where the outer instance's guards may read them. A fact
+// the inner instance needs is never reported, so one group may travel
+// inside several; one it does not need is the outer instance's to need,
+// as a fact listed beside the group is, so a group of resident facts
+// splices into the list, and a fact neither instance needs is refused.
+func TestFactInHand_GroupListedInAGroup(t *testing.T) {
+	ctx := NewScript(makeStepTestEnv())
+	sec := provesInHand(t, func() *GoalStackNode {
+		return ctx.Theorem("∀s:(num → bool). ∀P Q R:num → bool. ∀u:num. "+
+			"(∀x. x ∈ s ⇒ Q(x)) ⇒ (∀x. Q(x) ⇒ P(x) ∧ R(x)) ⇒ u ∈ s ⇒ R(u) ∧ P(u)",
+			func(a *Argument, s *ext.Expr[natSet], P, Q, R *ext.Expr[natSet], u *ext.Expr[ext.Nat], toQ, both, inS Fact) {
+				atQ := GroupPremises(inS, toQ.At(u))
+				parts := a.Conjuncts(GroupPremises(atQ, both.At(u)), "P at u", "R at u")
+				a.Show("both parts", By(parts[1], parts[0]))
+			})
+	})
+	require.True(t, sec != nil && sec.Proved(), "Conjuncts of an instance travelling with a group")
+	const shared = "∀s:(num → bool). ∀P Q R T V:num → bool. ∀u:num. " +
+		"(∀x. x ∈ s ⇒ Q(x)) ⇒ (∀x. Q(x) ⇒ T(x)) ⇒ (∀x. Q(x) ⇒ V(x)) ⇒ " +
+		"(∀x. x ∈ s ⇒ Q(x) ⇒ T(x) ⇒ V(x) ⇒ P(x) ∧ R(x)) ⇒ u ∈ s ⇒ R(u) ∧ P(u)"
+	sec = provesInHand(t, func() *GoalStackNode {
+		return ctx.Theorem(shared,
+			func(a *Argument, s *ext.Expr[natSet], P, Q, R, T, V *ext.Expr[natSet], u *ext.Expr[ext.Nat],
+				toQ, toT, toV, both, inS Fact) {
+				atQ := GroupPremises(inS, toQ.At(u))
+				atT := GroupPremises(atQ, toT.At(u))
+				atV := GroupPremises(atQ, toV.At(u))
+				parts := a.Conjuncts(GroupPremises(atT, atV, both.At(u)), "P at u", "R at u")
+				a.Show("both parts", By(parts[1], parts[0]))
+			})
+	})
+	require.True(t, sec != nil && sec.Proved(), "a group's facts read by the outer instance, one group inside two")
+	requirePanicContains(t, "is listed with facts it does not need — every guard of it the discharge met is stated by "+
+		"the other facts listed:\n  Q₀(u₀)", func() {
+		ctx.Theorem(shared,
+			func(a *Argument, s *ext.Expr[natSet], P, Q, R, T, V *ext.Expr[natSet], u *ext.Expr[ext.Nat],
+				toQ, toT, toV, both, inS Fact) {
+				atQ := GroupPremises(inS, toQ.At(u))
+				atT := GroupPremises(atQ, toT.At(u))
+				atV := GroupPremises(atQ, toV.At(u))
+				a.Conjuncts(GroupPremises(atQ, atT, atV, both.At(u)), "P at u", "R at u")
+			})
+	})
+	sec = provesInHand(t, func() *GoalStackNode {
+		return ctx.Theorem("∀s L c:(num → bool). ∀F:num → num. ∀X:num. "+
+			"(∀Y. Y ∈ s ⇒ Y ∈ L) ⇒ (∀Y. Y ∈ L ⇒ ∃r. r ∈ c ∧ Y = F(r)) ⇒ X ∈ s ⇒ ∃r. X = F(r)",
+			func(a *Argument, s, L, c *ext.Expr[natSet], F *ext.Expr[natFun], X *ext.Expr[ext.Nat], sub, fraction, xIn Fact) {
+				inL := GroupPremises(xIn, sub.At(X))
+				r, spec := a.UnpackAs[ext.Nat](GroupPremises(inL, fraction.At(X)), "r")
+				a.Take(r)
+				a.Show("the witness", By(spec))
+			})
+	})
+	require.True(t, sec != nil && sec.Proved(), "UnpackAs of an instance travelling with a group")
+	sec = provesInHand(t, func() *GoalStackNode {
+		return ctx.Theorem("∀s:(num → bool). ∀P Q R:num → bool. ∀u:num. "+
+			"(∀x. x ∈ s ⇒ Q(x)) ⇒ (∀x. Q(x) ⇒ P(x) ∧ R(x)) ⇒ u ∈ s ⇒ R(u) ∧ P(u)",
+			func(a *Argument, s *ext.Expr[natSet], P, Q, R *ext.Expr[natSet], u *ext.Expr[ext.Nat], toQ, both, inS Fact) {
+				atQ := GroupPremises(inS, toQ.At(u))
+				a.Show("both parts", By(GroupPremises(atQ, both.At(u))))
+			})
+	})
+	require.True(t, sec != nil && sec.Proved(), "the same group as a By premise")
+	sec = provesInHand(t, func() *GoalStackNode {
+		return ctx.Theorem("∀s:(num → bool). ∀P Q R:num → bool. ∀u:num. "+
+			"(∀x. x ∈ s ⇒ Q(x) ⇒ P(x) ∧ R(x)) ⇒ u ∈ s ⇒ Q(u) ⇒ R(u) ∧ P(u)",
+			func(a *Argument, s *ext.Expr[natSet], P, Q, R *ext.Expr[natSet], u *ext.Expr[ext.Nat], both, inS, atQ Fact) {
+				held := GroupPremises(inS, atQ)
+				parts := a.Conjuncts(GroupPremises(held, both.At(u)), "P at u", "R at u")
+				a.Show("both parts", By(parts[1], parts[0]))
+			})
+	})
+	require.True(t, sec != nil && sec.Proved(), "a group of resident facts, read by the outer instance alone")
+	requirePanicContains(t, "Fact.Conjuncts: the instance of hyp \"assumption\" at (u₀) is listed with facts it does not need — "+
+		"every guard of it the discharge met is stated by the other facts listed:\n  R₀(u₀) — hyp \"assumption\"", func() {
+		ctx.Theorem("∀s:(num → bool). ∀P Q R:num → bool. ∀u:num. "+
+			"(∀x. x ∈ s ⇒ Q(x)) ⇒ (∀x. Q(x) ⇒ P(x) ∧ R(x)) ⇒ u ∈ s ⇒ R(u) ⇒ R(u) ∧ P(u)",
+			func(a *Argument, s *ext.Expr[natSet], P, Q, R *ext.Expr[natSet], u *ext.Expr[ext.Nat], toQ, both, inS, atR Fact) {
+				atQ := GroupPremises(inS, atR, toQ.At(u))
+				a.Conjuncts(GroupPremises(atQ, both.At(u)), "P at u", "R at u")
+			})
+	})
+}
+
 // A guard the context does not hold stays on the instance, and the verb
 // that needs the instance's own shape names it: nothing is assumed.
 func TestFactInHand_UnsuppliedGuardIsNamed(t *testing.T) {

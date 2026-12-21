@@ -73,12 +73,7 @@ var SpinConnectionExists = spinConnectionExistsThm{family.Add(registry.ProofEntr
 	Build: family.Card(Statement{
 		Binders:    "∀M:manifold_ops(A). ∀σ:spin_structure_ops(A).",
 		Hypotheses: []string{"spinor_realization(M, σ)"},
-		Conclusion: "∃Γ:(num → " +
-			"        num → " +
-			"        prod(set(A), A → num → real) → " +
-			"        (num → real) → " +
-			"        (num → num → real) → " +
-			"        complex). " +
+		Conclusion: "∃Γ:(num → num → chart(A) → (num → real) → (num → num → real) → complex). " +
 			"    spinor_connection(M, " +
 			"        mk_spin_structure(σ.half_dim, " +
 			"            σ.ambient_dim, " +

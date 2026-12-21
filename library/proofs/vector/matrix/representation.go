@@ -394,7 +394,7 @@ var MatrixCompose = matrixComposeThm{family.Add(registry.ProofEntry{
 			Binders: "∀m n:num. ∀f g:((num → A) → num → A).",
 			Hypotheses: []string{
 				"vec_linear(g)",
-				"∀u:(num → A). vec⟨m⟩(u) ⇒ vec⟨n⟩(f(u))",
+				"∀u:vec⟨m⟩(A). vec⟨n⟩(f(u))",
 			},
 			Conclusion: "matrix_of(m, g ∘ f) = matrix_mul(n, matrix_of(n, g), matrix_of(m, f))",
 		},
@@ -467,12 +467,11 @@ var SurjectiveMatrixRightInverse = surjectiveMatrixRightInverseThm{family.Add(re
 	Key:  "prop_5e20ec1780ae4b7f",
 	Build: comm_ring.CommRing.Law(
 		Statement{
-			Binders: "∀n m:num. ∀P:(num → num → A).",
+			Binders: "∀n m:num. ∀P:matrix⟨m, n⟩(A).",
 			Hypotheses: []string{
-				"matrix⟨m, n⟩(P)",
-				"∀y:(num → A). vec⟨m⟩(y) ⇒ ∃x:(num → A). vec⟨n⟩(x) ∧ matrix_act⟨n⟩(P, x) = y",
+				"∀y:vec⟨m⟩(A). ∃x:vec⟨n⟩(A). matrix_act⟨n⟩(P, x) = y",
 			},
-			Conclusion: "∃Q:(num → num → A). matrix⟨n, m⟩(Q) ∧ matrix_mul(n, P, Q) = matrix_identity(R, m)",
+			Conclusion: "∃Q:matrix⟨n, m⟩(A). matrix_mul(n, P, Q) = matrix_identity(R, m)",
 		},
 		func(a *Argument, ring Fact, n, m *Expr[Nat], P *Arrow2[Nat, Nat, A], given Fact) {
 			type point = Fun[Nat, A]
@@ -483,7 +482,7 @@ var SurjectiveMatrixRightInverse = surjectiveMatrixRightInverseThm{family.Add(re
 			isMatrix, onto := parts[0], parts[1]
 			h, preimages := a.ObtainAs[Fun2[point, Nat, A]](
 				"choose for every m-vector y an n-vector h(y) that P takes to y",
-				"∃h:((num → A) → num → A). ∀y:(num → A). vec⟨m⟩(y) ⇒ vec⟨n⟩(h(y)) ∧ matrix_act⟨n⟩(P, h(y)) = y",
+				"∃h:((num → A) → num → A). ∀y:vec⟨m⟩(A). vec⟨n⟩(h(y)) ∧ matrix_act⟨n⟩(P, h(y)) = y",
 				By(onto))
 			zero, one := a.TermAs[A]("R.zero"), a.TermAs[A]("R.one")
 			sized := a.Have(

@@ -6,30 +6,100 @@ mostly held by tests; this page says where.
 
 ## The checks
 
-CI (`.github/workflows/ci.yml`) runs on every change. By hand, its
-checks are, in this order:
+### Daily development
+
+Choose the checks by what changed. Run from the module root, one heavy
+suite at a time. Keep the complete output and check each exit status.
+
+**Adding mathematics.** Run `go generate ./library/...` when adding or
+changing registrations, then
+[record the changed proofs](library/integrity/proof-linking.md#family-certificate-files).
+On the assembled tree, run **Integrity** once.
 
 ```sh
-gofmt -l .                  # prints nothing
-go mod tidy -diff           # prints nothing
-go build ./... && go vet ./...
-git ls-files -s | awk '$1 != "100644"'   # prints nothing
-go test -count=1 -p 1 -timeout 30m -skip '^TestReplayAll$' ./library/integrity/... &&
-  go test -count=1 -p 1 -timeout 30m $(go list ./... | grep -v /library/integrity/) &&
-  go test -count=1 -v -timeout 720m -run '^TestReplayAll$' ./library/integrity/gates/
+sh library/integrity/prooflink.sh check >integrity.out 2>&1
 ```
 
-The first and the last of the three test commands are the battery the
-corpus stands on: the lints, statement identity, the dependency graph
-and the gates that hold the generated files current, then every member
-replayed through the kernel. The replay is most of the time the checks
-take, so it runs last, and each test command runs only when the one
-before it passed: a failing gate stops the checks before the replay
-starts. One `go test ./library/integrity/...` runs the same battery, but
-there a gate's failure is known only after the replay, which shares its
-package. Several tests hold a wall-clock budget, so the commands run one
-package at a time and the replay runs alone. On a machine with cores to
-spare, `go test ./...` is the same tests in one command.
+Integrity checks lint, statement identity, dependencies and generated
+files. It also replays every proved member's committed certificate
+through the kernel. A missing or stale certificate fails the run.
+For a pure addition, this completes the corpus checks. Skip the
+engine suite. Renaming a constant or restating a theorem can break goals
+written as text in engine tests. Follow the
+[verification contract](library/chapter_constitution.md#verification-contract)
+for those changes.
+
+**Changing the engine or kernel.** Start with the tests for the code
+you changed. Use the relevant command below and include affected
+callers. For a single test, narrow the run with `-run` while iterating.
+
+```sh
+# Kernel
+go test -count=1 -v ./core >core-test.out 2>&1
+# Engine and CLI
+go test -count=1 -v -p 1 -timeout 180m ./engine/... >engine-test.out 2>&1
+```
+
+Run Integrity to check the corpus against the changed code. A saved
+certificate can pass even if a Go proof no longer builds. Check
+[affected proofs from source](library/integrity/proof-linking.md#ci-source-check)
+when changing proof construction. For a kernel change or a change to
+a path shared by all proofs, run the full source check on the assembled
+tree. A mixed change also needs the updated family files.
+
+### GitHub CI
+
+On pushes to `master` and on pull requests, [CI](.github/workflows/ci.yml)
+runs three jobs in parallel.
+
+| Job | Coverage |
+|---|---|
+| Format, build, vet, generated code | Formatting, module files, build, vet, file modes and protobuf generation |
+| Tests | Integrity including kernel replay of all committed proof certificates, then the Go packages outside `library/integrity/`, including engine and kernel |
+| Source check | Regenerate every proof certificate from Go and verify it against the stored proof |
+
+The `Tests` job runs its two steps serially to avoid CPU contention.
+A failed Integrity check still fails the job, and the other packages
+can report their results. On pull requests, Integrity compares names
+and claim text against the target branch's base commit.
+
+The independent `Source check` job uses the recorded CNF inputs to
+build every proof. It regenerates each certificate in memory and checks
+the roots and assumptions against the stored proof. Neither prooflink
+command writes family files.
+
+To reproduce the main CI stages locally, run one heavy suite at a time.
+
+```sh
+# Format, build, vet, generated code
+gofmt -l .                  # prints nothing
+go mod tidy -diff           # prints nothing
+go build -p 1 -ldflags='-s -w' ./... && go vet ./...
+git ls-files -s | awk '$1 != "100644"'   # prints nothing
+
+# Tests
+sh library/integrity/prooflink.sh check
+go test -count=1 -p 1 -timeout 180m $(go list ./... | grep -v /library/integrity/)
+
+# Source check
+sh library/integrity/prooflink.sh source-check
+```
+
+Both [prooflink commands](library/integrity/proof-linking.md) register
+the whole corpus. Integrity omits most proof bodies and releases each
+group's caches before starting the next. Source check links proof bodies
+in batches and gives each family a fresh process. A direct
+`go test -count=1 -v ./library/integrity/...` also includes certificate
+replay. It links all proofs and leaves source regeneration opt-in.
+
+### Test conventions
+
+A lint that reads the chapter syntax trees joins the
+[chapter checks](library/integrity/gates/chapter_checks_test.go). Give
+it a top-level test so it can run by name. A visit may share a package's
+trees, scopes and source with other checks. Keep only findings, counts
+and the names needed for cross-package lookups between visits. Check
+whole-corpus totals when the walk finishes.
 
 The corpus-wide typed-statement check is `TestServedStatementSurface` in
 `library/integrity/gates`: every member's final served text must read back
@@ -42,9 +112,8 @@ time ceiling, or that a read returns inside a latency bound. Their
 verdict depends on the machine: they pass on the one the ceilings were
 measured on and fail on a slower one, with no defect in the code. Such a
 test opens with `wallclock.SkipOnSlowMachine(t)` (`utils/wallclock`) and
-is skipped where `XUGO_SLOW_MACHINE=1`, which CI sets for the runners of
-the code's tests and of the corpus gates; `git grep SkipOnSlowMachine`
-lists them.
+is skipped where `XUGO_SLOW_MACHINE=1`. CI sets it only in the `Tests`
+job. Run `git grep SkipOnSlowMachine` to list these tests.
 
 A test red at its ceiling is first a question about the code — work
 done twice, a cost the change added — and the answer is to remove it,
@@ -74,10 +143,13 @@ of one already added.
 CI also regenerates the protobuf code and compares (see "Generated
 files").
 
-While iterating, replay the member you touched:
+For a quick check of one Go proof while editing, regenerate and verify
+its certificate in memory. This direct check works before a program has
+been saved. Use the [member recorder](library/integrity/proof-linking.md#family-certificate-files)
+to update the family files after editing the proof.
 
 ```sh
-XUGO_REPLAY_ONE=<family>.<Name> go test -v ./library/integrity/gates/ -run '^TestReplayAll$' -count=1
+XUGO_SOURCE_ONE=<family>.<Name> go test -v ./library/integrity/gates/ -run '^TestSourceCheck$' -count=1
 ```
 
 The constitution's §"Verification contract" says which edits need a
@@ -109,13 +181,19 @@ What a first contribution meets:
   proved member spells no `Deps`, and a definition's edges are read off
   its equation, its `Deps` naming only its own family's mints that Go
   must initialize first. Replay reads the record and never
-  searches. A member is recorded when it lands and again when its
-  proof changes what it cites, and the run ends by replaying the member
+  searches. A member is recorded when it lands and after each change
+  to its proof. The run ends by replaying the member
   against the record it leaves, so a passing run is also its replay:
 
   ```sh
-  XUGO_RECORD_FAMILY_CNF=<family>.<Name> go test -count=1 -v -run TestRecordFamilyCNF ./library/integrity/gates/
+  XUGO_RECORD_FAMILY=<family>.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
   ```
+
+  The same run checks and saves the strict proof in the sibling
+  `<family>.proof.pb`, even for a keyless member. Include both files'
+  changes in the landing. Check for a new untracked proof file.
+  [Family certificate commands](library/integrity/proof-linking.md#family-certificate-files)
+  cover backfill and kernel replay.
 
   The variable takes several members, separated by commas. One process
   records them in the order given, each as a run of its own would, and
@@ -127,23 +205,25 @@ What a first contribution meets:
   names, directly or through a local bound to a citation, that the
   replay recorded no read of.
 
-  The header of `library/integrity/gates/record_cnf_test.go` and the
+  The header of `library/integrity/gates/record_family_test.go` and the
   manual's §"The recorder's two gates" say what the run writes and what
   it refuses to. The record names entries by their registered names, so
   an entry renamed in the source is carried into every blob with
-  `go run ./library/cmd/rekey_cnf_blob -rename-entries <old>=<new>`,
+  `go run ./library/cmd/rekey_family_blobs -rename-entries <old>=<new>`,
   an entry deleted from the source is taken out of every blob with
-  `go run ./library/cmd/rekey_cnf_blob -drop-entries <old>` (until it
+  `go run ./library/cmd/rekey_family_blobs -drop-entries <old>` (until it
   is, every reader of the dependency graph panics on the stale name,
   the recorder of any family among them), and a landing made in another
   tree is brought into this one with
-  `go run ./library/cmd/merge_cnf_blob -base <commit> -theirs <root>`,
-  a set merge of the blobs that runs no proof. A blob also names each
+  `go run ./library/cmd/merge_family_blobs -base <commit> -theirs <root>`,
+  which merges both files without running a proof. Re-record surviving
+  members whose kernel programs a rename, deletion or merge invalidates.
+  A CNF blob also names each
   certificate by the key of its refute prop as the CNF conversion builds
   it, the row a replay finds the certificate by before it normalizes
   anything. A change to the CNF conversion or to its naming moves those
   keys, and the replay then finds every certificate by its normal form,
-  as slowly as before the table: `go run ./library/cmd/rekey_cnf_blob`,
+  as slowly as before the table: `go run ./library/cmd/rekey_family_blobs`,
   over every blob, writes the rows again and runs no proof.
 - **Defects below the chapter.** A defect in the engine, or in the Go
   that `emit-section` renders, is a change of its own. It is fixed at
@@ -272,7 +352,7 @@ robust over time, not by whether today's recordings stay green.
 
 **A red member.** After an engine change a member fails its replay for
 one of three reasons, read from the failure's own text and checked
-with a dry record (`XUGO_RECORD_CNF_DRY_RUN`) of one member of each
+with a dry record (`XUGO_RECORD_DRY_RUN`) of one member of each
 kind: its recording no longer matches — the change moved a leaf, and a
 recorded key or plan misses — and it is recorded again; the change is
 wrong, and the change is fixed; or its proof closed because the engine
@@ -339,24 +419,27 @@ Verifying and recording (all read by tests under
 
 | Variable | Effect |
 |---|---|
-| `XUGO_REPLAY_ONE` | `TestReplayAll` replays the members named, each alone: no consumer is added. One member, `<family>.<Name>`, is replayed in the test's own process; several — separated by commas or whitespace, a family's path, `<domain>/<family>`, standing for its every member, as `XUGO_REPLAY_SCOPE` reads them — through a process per family, as the whole replay runs. A name that names nothing is fatal, and the variable is refused beside `XUGO_REPLAY_SCOPE` |
-| `XUGO_REPLAY_SCOPE` | `TestReplayAll` replays a subset: a comma-separated list of family paths (`<domain>/<family>`) and member names (`<family>.<Name>`), each with its direct consumers |
-| `XUGO_LINT_SCOPE` | the lint battery (`-run TestLint`) judges the families named and no other: a comma-separated list of family paths, a member's name standing for its family, as `XUGO_REPLAY_SCOPE` reads them. A lint of the chapters reads those families' proof files, members, blobs and READMEs; a gate of the module, the site or the corpus's layout is skipped, and says so. The battery over the whole corpus is the landing's |
-| `XUGO_RECORD_FAMILY_CNF` | `TestRecordFamilyCNF` records the named member's refutations live and merges them into its family's `.cnf.pb`; a comma-separated list of members is recorded in the order given, by one process |
-| `XUGO_FAMILY_CNF_GC` | `TestRecordFamilyCNF` collects the named family's `.cnf.pb` to the rows its members' row records name, running no proof; a member the blob holds no record for is measured |
-| `XUGO_RECORD_CNF_DRY_RUN` | `=1`, beside either of the two above: the run lists the rows it would touch and writes nothing. Unset or `=0` the run writes; a value that is no boolean stops it |
+| `XUGO_SOURCE_ONE` | Select only the named members or families for `TestSourceCheck`, separated by commas or whitespace. A single member on a full link runs in the test process. A prooflink build or a larger selection uses one process per family. An unknown name or a simultaneous `XUGO_SOURCE_SCOPE` fails |
+| `XUGO_SOURCE_SCOPE` | Check the named families (`<domain>/<family>`) or members (`<family>.<Name>`) and their direct consumers from source |
+| `XUGO_REPLAY_ONE`, `XUGO_REPLAY_SCOPE` | Select just the named members or families, or include their direct consumers, respectively, for `certificates.sh`. Integrity always replays the whole corpus |
+| `XUGO_CERT_MODE`, `XUGO_CERT_DIR`, `XUGO_CERT_PIN` | [Certificate tools](library/integrity/proof-linking.md#family-certificate-files) for family backfill and verification (`family-record`, `family-verify`) or a separate build audit (`source`, `record`, `verify`) |
+| `XUGO_REPLAY_HISTORY` | Absolute path for [family scheduling samples](library/integrity/proof-linking.md#source-check-timings-and-order). Source check defaults to `data/replay-history.json`. An empty string disables history. Direct Go tests use it only when set |
+| `XUGO_LINT_SCOPE` | the lint battery (`-run TestLint`) judges the families named and no other: a comma-separated list of family paths, a member's name standing for its family, as `XUGO_SOURCE_SCOPE` reads them. A lint of the chapters reads those families' proof files, members, blobs and READMEs; a gate of the module, the site or the corpus's layout is skipped, and says so. The battery over the whole corpus is the landing's |
+| `XUGO_RECORD_FAMILY` | `TestRecordFamily` updates the named member in its family's `.cnf.pb` and `.proof.pb`. A comma-separated list of members is recorded in the order given, by one process |
+| `XUGO_FAMILY_GC` | `TestRecordFamily` collects the named family's live CNF rows, prunes retired kernel programs and measures members missing a CNF record |
+| `XUGO_RECORD_DRY_RUN` | `=1`, beside either of the two above or with `family-record` reports changes without writing either file. Unset or `=0` the run writes; a value that is no boolean stops it |
 | `XUGO_GATE_BASE` | the git ref the gates that compare the tree against a commit read: the re-pointed-name report (`TestLintRepointedNames`) and the claim-text gate (`TestLintClaimTextIsData`, which refuses a claim text assembled from Go strings — a const, a local string, a helper or a builder spliced in — that the base does not have, and counts the ones it has); `HEAD` unset, and CI sets it to the base of the change |
-| `XUGO_PASTE_KEYS` | `TestEntryKeyIsOwnKey` writes each missing or moved `Key` of the entries named — a family as `<domain>/<family>`, a member as `<family>.<Name>`, as `XUGO_REPLAY_SCOPE` reads them — into its entry's source and reports what it wrote; the run passes once every named key is written, and only reports (never writes) another entry's missing or moved key, which the gate's run without the variable fails on |
+| `XUGO_PASTE_KEYS` | `TestEntryKeyIsOwnKey` writes each missing or moved `Key` of the entries named — a family as `<domain>/<family>`, a member as `<family>.<Name>`, as `XUGO_SOURCE_SCOPE` reads them — into its entry's source and reports what it wrote; the run passes once every named key is written, and only reports (never writes) another entry's missing or moved key, which the gate's run without the variable fails on |
 | `XUGO_RECORD_EMIT_CNF` | `=1`: the tests of `library/emit` re-record their own refutation fixture, `testdata/cnf_replay.gob` |
-| `XUGO_EMIT_REPLAY` | `=1`: the emit-section tests of `engine` that call `replayEmittedInFamily` land the member they emit in its family through a build overlay — the member file and the family's blob with the member recorded, the tree untouched — and replay it with `TestReplayAll`; unset, those tests check the rendering alone. Scratch-member replays queued by `replayEmitted` always run |
-| `XUGO_SLOW_MACHINE` | `=1`: the tests that open with `wallclock.SkipOnSlowMachine` are skipped (`utils/wallclock`): their verdict depends on the machine's speed. CI sets it for the runners of the code's tests and of the corpus gates |
+| `XUGO_EMIT_REPLAY` | `=1`: the emit-section tests of `engine` that call `replayEmittedInFamily` land the member they emit in its family through a build overlay — the member file and the family's blob with the member recorded, the tree untouched — and check it with `TestSourceCheck`; unset, those tests check the rendering alone. Scratch-member replays queued by `replayEmitted` always run |
+| `XUGO_SLOW_MACHINE` | `=1`: the tests that open with `wallclock.SkipOnSlowMachine` are skipped (`utils/wallclock`): their verdict depends on the machine's speed. CI sets it for the `Tests` job only |
 
 Diagnostics. Each prints or writes something and changes no verdict,
 except the sweep, which edits proof files:
 
 | Variable | Effect |
 |---|---|
-| `XUGO_DUMP_STEPS` | beside `XUGO_REPLAY_ONE`: prints the replayed member's proof tree, every node's step and goal |
+| `XUGO_DUMP_STEPS` | beside `XUGO_SOURCE_ONE`: prints the built member's proof tree, every node's step and goal |
 | `XUGO_RECURATE_PROBE` | `TestZZRecurateProbe` replays the one named member without recovering a panic, so a failing edit shows its full stack |
 | `XUGO_REPLAY_TRACE` | beside `XUGO_RECURATE_PROBE`: every `Apply` and `Do` on a section the replay runs is logged with its goal; a step a closer runs inside one is not |
 | `XUGO_WITNESS_PROBE_DEP` | `TestZZWitnessOrderProbe` prints the named member's statement, its installed form and a ground cite at distinguishable numerals: which stated slot fills which binder |
@@ -380,7 +463,9 @@ Set by the tests for the processes they start, and never by hand:
 
 | Variable | Effect |
 |---|---|
-| `XUGO_REPLAY_FAMILY`, `XUGO_REPLAY_ENTRIES`, `XUGO_REPLAY_RESULTS` | `TestReplayAll` hands each family's child process its family, the entries to replay and the file to report into |
+| `XUGO_SOURCE_FAMILY`, `XUGO_SOURCE_ENTRIES`, `XUGO_SOURCE_RESULTS` | `TestSourceCheck` hands each family's child process its family, the entries to replay and the file to report into |
+| `XUGO_SOURCE_START` | the source scheduler stamps each family child with its launch time, in Unix nanoseconds; the child reports the time from launch to its first replay as its process startup |
+| `XUGO_SOURCE_EVIDENCE` | the differential source check sets it to `1` in its reference and incremental children; each then records per member what the replay read (certificates, library reads, unfolded definitions, scope), which the comparison holds equal |
 | `XUGO_TEST_READ_LATENCY_CHILD` | marks the fresh child process of the corpus gates' read-latency test |
 | `XUGO_TEST_ENGINE_INIT_CHILD` | marks the fresh child process of the command's production-startup test |
 | `XUGO_TEST_ENGINE_FREE_LINE` | the command line the child process of the `xugo` command's engine-free test runs `main` on |

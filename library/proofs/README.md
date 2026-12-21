@@ -208,9 +208,9 @@ statement's letter can be the Go variable that holds it.
 
 ## Framework, in one line
 
-Members register as typed entry vars in a family sub-package
-(compiler-checked dep DAG, one shared `<family>.cnf.pb`, force-replay
-as `TestReplayAll/<family>/…` underneath) — mechanics in the
+Members register as typed entry vars in a family sub-package. Integrity
+replays the family's `<family>.proof.pb` with the kernel. CI regenerates
+each proof from Go using the family's `<family>.cnf.pb`. See the
 constitution §Families and `library/registry/registry.go`.
 
 ## The index

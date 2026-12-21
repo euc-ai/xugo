@@ -30,9 +30,7 @@ var WedgeClassCongruence = wedgeClassCongruenceThm{family.Add(registry.ProofEntr
 		differential_form.ExteriorDerivativeLinear,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀p q:num. " +
-			"∀α α' β β':(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀p q:num. ∀α α' β β':form(A).",
 		Hypotheses: []string{
 			"manifold_form_on(M, p, α)",
 			"manifold_exterior_derivative(M, p, α) = de_rham_complex(M).zero",
@@ -68,9 +66,7 @@ var WedgeClass = wedgeClassThm{family.Add(registry.ProofEntry{
 		cochain_complex.CohomologyClassOfMember,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀p q:num. " +
-			"∀α β:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀p q:num. ∀α β:form(A).",
 		Hypotheses: []string{
 			"manifold_form_on(M, p, α)",
 			"manifold_exterior_derivative(M, p, α) = de_rham_complex(M).zero",
@@ -135,9 +131,7 @@ var WedgeAssociative = wedgeAssociativeThm{family.Add(registry.ProofEntry{
 		differential_form.ExteriorDerivativeLeibniz,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀p q r:num. " +
-			"∀s t u:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀p q r:num. ∀s t u:set(form(A)).",
 		Hypotheses: []string{
 			"s ∈ de_rham_cohomology_module(M, p).carrier",
 			"t ∈ de_rham_cohomology_module(M, q).carrier",
@@ -169,9 +163,7 @@ var WedgeGradedCommutative = wedgeGradedCommutativeThm{family.Add(registry.Proof
 		differential_form.ExteriorDerivativeLeibniz,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀p q:num. " +
-			"∀s t:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀p q:num. ∀s t:set(form(A)).",
 		Hypotheses: []string{
 			"s ∈ de_rham_cohomology_module(M, p).carrier",
 			"t ∈ de_rham_cohomology_module(M, q).carrier",
@@ -202,9 +194,7 @@ var WedgeUnit = wedgeUnitThm{family.Add(registry.ProofEntry{
 		differential_form.ExteriorDerivativeLeibniz,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀k:num. " +
-			"∀s:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀k:num. ∀s:set(form(A)).",
 		Hypotheses: []string{
 			"s ∈ de_rham_cohomology_module(M, k).carrier",
 		},
@@ -236,11 +226,7 @@ var PullbackWedge = pullbackWedgeThm{family.Add(registry.ProofEntry{
 		differential_form.PullbackExteriorDerivative,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀N:manifold_ops(B). " +
-			"∀p q:num. " +
-			"∀f:(A → B). " +
-			"∀s t:set(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀p q:num. ∀f:(A → B). ∀s t:set(form(B)).",
 		Hypotheses: []string{
 			"smooth_manifold_map(M, N, f)",
 			"s ∈ de_rham_cohomology_module(N, p).carrier",

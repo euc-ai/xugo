@@ -270,8 +270,8 @@ func TestExportSurface(t *testing.T) {
 			}
 		}
 	}
-	if handles != 11 {
-		findings = append(findings, "the package declares 11 handle types — four terms, the constant's meta, three types, the certificate, the promise and the forcer — and the reading found a different number")
+	if handles != 12 {
+		findings = append(findings, "the package declares 12 handle types — four terms, the constant's meta, three types, the certificate, the promise, the forcer and the derivation — and the reading found a different number")
 	}
 
 	sort.Strings(findings)

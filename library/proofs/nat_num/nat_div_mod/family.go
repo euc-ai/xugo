@@ -4,10 +4,10 @@
 // they never call InstallCNFCache — the replay harness installs
 // familyCNF env-side before every member's Define.
 //
-// pb maintenance (recipes in gates/record_cnf_test.go's header):
+// pb maintenance (recipes in gates/record_family_test.go's header):
 //
-//	XUGO_RECORD_FAMILY_CNF=nat_div_mod.<Member> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=nat_num/nat_div_mod go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=nat_div_mod.<Member> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=nat_num/nat_div_mod go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package nat_div_mod
 

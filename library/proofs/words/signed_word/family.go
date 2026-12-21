@@ -13,10 +13,10 @@
 // legacy chapter retires, this directory moves to words/signed_word and
 // every registered name, key and pb byte stays put.
 //
-// pb maintenance (recipes in gates/record_cnf_test.go's header):
+// pb maintenance (recipes in gates/record_family_test.go's header):
 //
-//	XUGO_RECORD_FAMILY_CNF=signed_word.<Member> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=words/signed_word go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=signed_word.<Member> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=words/signed_word go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package signed_word
 

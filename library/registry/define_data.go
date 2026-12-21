@@ -309,6 +309,27 @@ func (f *Family) DefineData(e DataEntry) *DatatypeEntries {
 				e.Name, principlesFieldName(k), e.Principles.name(k), k))
 		}
 	}
+	// A principle binds constructor arguments as a0, a1, … and, where
+	// it states two constructions, a0', a1', …: each is typed as the
+	// author typed the argument. The recursion principle binds, for a
+	// constructor C, the function C' that takes its place: C's
+	// arguments, then the motive once per recursive argument, into the
+	// motive (proof.MintedDatatype.RecursionStmt).
+	var argBinders []dsl.AuthoredBinder
+	for j, c := range e.Constructors {
+		for i, argType := range c.Args {
+			for _, suffix := range []string{"", "'"} {
+				argBinders = append(argBinders, dsl.AuthoredBinder{Name: fmt.Sprintf("a%d%s", i, suffix), Type: argType})
+			}
+		}
+		domains := slices.Clone(c.Args)
+		for range md.Def.Ctors[j].RecPositions() {
+			domains = append(domains, md.MotiveLetter())
+		}
+		if replaced, err := dsl.FunctionTypeText(domains, md.MotiveLetter()); err == nil {
+			argBinders = append(argBinders, dsl.AuthoredBinder{Name: c.Name + "'", Type: replaced})
+		}
+	}
 	minted := false
 	for _, k := range md.Kinds() {
 		kind := k
@@ -331,6 +352,18 @@ func (f *Family) DefineData(e DataEntry) *DatatypeEntries {
 			}
 			deps = withDep(deps, dep)
 		}
+		build := Bare(func(env *proof.ProverEnv) (proof.Thm, *proof.Proof) {
+			ctx := f.NewScript(env)
+			sec := ctx.Section(stmt)
+			sec.Do(proof.DefineDataStep(md.Mk, ctorTerms...))
+			if !sec.Proved() {
+				panic(fmt.Sprintf(
+					"registry.DefineData(%s): the %v derivation did not close — are "+
+						"the recspace rows preloaded (Deps)?", e.Name, kind))
+			}
+			return sec.PromisedThm(), &ctx.Proof
+		})
+		build.binders = argBinders
 		entry := f.addDeclared(ProofEntry{
 			Name:        e.Principles.name(kind),
 			Key:         string(normalized.AlphaKey()),
@@ -343,17 +376,7 @@ func (f *Family) DefineData(e DataEntry) *DatatypeEntries {
 			// statement and the Build's section goal are one value (the
 			// Define precedent).
 			stated: stmt,
-			Build: Bare(func(env *proof.ProverEnv) (proof.Thm, *proof.Proof) {
-				ctx := f.NewScript(env)
-				sec := ctx.Section(stmt)
-				sec.Do(proof.DefineDataStep(md.Mk, ctorTerms...))
-				if !sec.Proved() {
-					panic(fmt.Sprintf(
-						"registry.DefineData(%s): the %v derivation did not close — are "+
-							"the recspace rows preloaded (Deps)?", e.Name, kind))
-				}
-				return sec.PromisedThm(), &ctx.Proof
-			}),
+			Build:  build,
 		})
 		entry.goRef = e.Name + "Data." + map[proof.DataTheoremKind]string{
 			proof.DataInduct: "Induct", proof.DataRecursion: "Recursion", proof.DataInj: "Inj", proof.DataDistinct: "Distinct",

@@ -1,7 +1,8 @@
 // coordinate_boxes.go — the closed ray of the reals at most zero, a closed
-// interval as a subspace of the line, and the compact boxes of the power
-// of the line: the functions lying between two bounds coordinate by
-// coordinate, at every index, or at each index of a set and fixed off it.
+// interval as a subspace of the line, the compact boxes of the power of
+// the line — the functions lying between two bounds coordinate by
+// coordinate, at every index, or at each index of a set and fixed off it —
+// and the plane, the product of two lines, whose space is every pair.
 
 package real_topology
 
@@ -12,6 +13,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/indexed_functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_product"
 	"github.com/euc-ai/xugo/library/proofs/topology/compact"
 	"github.com/euc-ai/xugo/library/proofs/topology/continuous"
 	"github.com/euc-ai/xugo/library/proofs/topology/product_topology"
@@ -278,5 +280,34 @@ var IntervalBoxCompact = intervalBoxCompactThm{family.Add(registry.ProofEntry{
 					a.TermAs[Fun2[A, Real, Bool]]("λi:A. ⟦l(i), h(i)⟧")),
 				At(continuous.ImageCompact.Read(inclusion), points),
 				set_image.ImageIdentity.At(points)))
+	}),
+})}
+
+// PlaneTopologyWhole — the product topology on the plane is a topology whose space is the whole
+// plane: a product of topologies is one, and its space ℝ × ℝ holds every pair of reals.
+var PlaneTopologyWhole = planeTopologyWholeThm{family.Add(registry.ProofEntry{
+	Name: "PlaneTopologyWhole",
+	Key:  "prop_6aa3c4bafd606b42",
+	Build: family.Theorem(Statement{
+		Conclusion: "is_topology(product_topology(real_topology, real_topology)) ∧ " +
+			"⋃product_topology(real_topology, real_topology) = 𝕌",
+	}, func(a *Argument) {
+		line := a.TermAs[Set[Set[Real]]]("real_topology")
+		a.Show(
+			"the plane carries the product of two copies of the real line",
+			SplitConj(
+				Case(
+					"a product of topologies is a topology",
+					By(product_topology.ProductTopology.At(line, line), RealTopology),
+				),
+				Case(
+					"every pair of reals lies in 𝕌 × 𝕌, the product of the spaces of its factors",
+					BySets(
+						set_product.InCrossProjections.Inst(TypeBinder.BindA[Real](), TypeBinder.BindB[Real]()),
+						product_topology.ProductSpace.At(line, line),
+						RealSpace),
+				),
+			),
+		)
 	}),
 })}

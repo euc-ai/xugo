@@ -15,4 +15,9 @@ var family = registry.NewFamily(
 	RealDomain).WithAbbrev(Abbrev{
 	{Name: "dual", Text: "λX:set(complex). " +
 		"    trace_dual(K, rational_image(K), X, integer_image(field_ring(K)))"},
+	{Name: "idealClass", Text: "λI:set(complex). " +
+		"    ideal_class(field_ring(K), nf_integers(K).carrier, I)"},
+	{Name: "idealInvertible", Text: "λI:set(complex). " +
+		"    invertible_fractional(field_ring(K), nf_integers(K).carrier, I)"},
+	{Name: "invertibles", Text: "invertible_ideals(field_ring(K), nf_integers(K).carrier)"},
 })

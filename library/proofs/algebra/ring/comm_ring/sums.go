@@ -1021,3 +1021,95 @@ var SitewiseDeltaProduct = sitewiseDeltaProductThm{family.Add(registry.ProofEntr
 			})
 	}),
 })}
+
+// IndicatorProduct — in a commutative ring the product of the indicators of two conditions is the
+// indicator of their conjunction: each indicator is one or zero as its condition holds or fails.
+var IndicatorProduct = indicatorProductThm{family.Add(registry.ProofEntry{
+	Name: "IndicatorProduct",
+	Key:  "prop_be56f2a711ae751b",
+	Build: family.Theorem("∀R:comm_ring_on(A). ∀p q:bool. "+
+		"    COND(p, R.one, R.zero) * COND(q, R.one, R.zero) = COND(p ∧ q, R.one, R.zero)",
+		func(a *Argument, R CommRingFact[on.R], p, q *Expr[Bool]) {
+			a.Cases(p)
+			a.When(
+				"p holds, so the first indicator is one",
+				func(b *Argument) {
+					b.Cases(q)
+					b.When(
+						"q holds too: one times one is one",
+						TrivialSimplify(),
+						ByArith(Normalized, R))
+					b.Otherwise(
+						"q fails: one times zero is zero",
+						TrivialSimplify(),
+						ByArith(Normalized, R))
+				})
+			a.Otherwise(
+				"p fails, so the first indicator is zero",
+				func(b *Argument) {
+					b.Cases(q)
+					b.When(
+						"zero times one is zero",
+						TrivialSimplify(),
+						ByArith(Normalized, R))
+					b.Otherwise(
+						"zero times zero is zero",
+						TrivialSimplify(),
+						ByArith(Normalized, R))
+				})
+		}),
+})}
+
+// IndicatorSumAtMostOne — in a commutative ring, summing the indicator of a condition over a finite
+// set on which it holds at most once gives the indicator that it holds somewhere there: the one term
+// where it holds is one, and every other term is zero.
+var IndicatorSumAtMostOne = indicatorSumAtMostOneThm{family.Add(registry.ProofEntry{
+	Name: "IndicatorSumAtMostOne",
+	Key:  "prop_ab03a0a7f9ffa616",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀K:set(B). ∀P:(B → bool).",
+		Hypotheses: []string{
+			"finite(K)",
+			"∀x y:B. x ∈ K ∧ y ∈ K ∧ P(x) ∧ P(y) ⇒ x = y",
+		},
+		Conclusion: "module_sum(R.add, R.zero, K, λk:B. COND(P(k), R.one, R.zero)) = " +
+			"COND(∃k:B. k ∈ K ∧ P(k), R.one, R.zero)",
+	}, func(
+		a *Argument,
+		R CommRingFact[on.R],
+		K *Expr[Set[B]],
+		P *Expr[Set[B]],
+		finiteK, atMostOnce Fact,
+	) {
+		additive := AddMonoidOn.Read(R)
+		indicator := a.TermAs[Fun[B, A]]("λk:B. COND(P(k), R.one, R.zero)")
+		a.Cases(a.TermAs[Bool]("∃k:B. k ∈ K ∧ P(k)"))
+		a.When(
+			"P holds at some k of K, and only there",
+			func(b *Argument, somewhere Fact) {
+				b.Do(TrivialSimplify())
+				k, atK := b.UnpackAs[B](somewhere, "k")
+				b.Show(
+					"the sum is its one term at k, which is one",
+					By(
+						OneIn.Read(R),
+						ZeroIn.Read(R),
+						finiteK,
+						atMostOnce,
+						atK,
+						finite_sum.ModuleSumAtOneIndex.Read(additive).AsFact().At(K, k, indicator)))
+			})
+		a.Otherwise(
+			"P holds nowhere in K, so every term is zero",
+			func(b *Argument, nowhere Fact) {
+				never := b.Have(
+					"the condition is false",
+					"(∃k:B. k ∈ K ∧ P(k)) ⇔ ⊥",
+					By(nowhere))
+				b.Show(
+					"a sum of zeros is zero",
+					never.Rw(),
+					By(finiteK, never, finite_sum.ModuleSumIdentity.Read(additive).AsFact().At(K, indicator)))
+			})
+	}),
+})}

@@ -168,6 +168,20 @@ func TestRespellSets(t *testing.T) {
 	}
 }
 
+// An abbreviation's name is verbatim to the normalizer, its subscript
+// included, so a type written after it is spliced where it stands.
+func TestRespellSetsAfterASubscriptedAbbreviation(t *testing.T) {
+	in := "«R₀» ⊆ t₁ ∧ (∀s:(A → bool). s ⊆ t₁)"
+	want := "«R₀» ⊆ t₁ ∧ (∀s:set(A). s ⊆ t₁)"
+	got, rep := RespellSets(in)
+	if len(rep.Errors) > 0 {
+		t.Fatal(rep.Errors[0].Message)
+	}
+	if got != want {
+		t.Errorf("RespellSets(%s)\n got  %s\n want %s", in, got, want)
+	}
+}
+
 func TestSpelledAsPredicateFinding(t *testing.T) {
 	find := func(text, name string) SetBinder {
 		t.Helper()

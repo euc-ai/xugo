@@ -166,18 +166,13 @@ var TorusQuotient = torusQuotientThm{family.Add(registry.ProofEntry{
 						At(CircleMapFibres, b.TermAs[Real]("fst(q)"), b.TermAs[Real]("fst(p)")),
 						At(CircleMapFibres, b.TermAs[Real]("snd(q)"), b.TermAs[Real]("snd(p)"))))
 			}))
-		planePoints := a.Have(
-			"every pair of reals is a point of the plane ℝ × ℝ",
-			"⋃product_topology(real_topology, real_topology) = 𝕌",
-			Simp(Fwd(product_topology.ProductSpace), Fwd(real_topology.RealSpace)),
-			BySets(set_product.InCrossProjections))
 		classes := a.Have(
 			"so the fibre of the map through p is the class of p modulo the lattice",
 			"(λp:prod(real, real). "+
 				"    {q:prod(real, real) | "+
 				"        q ∈ ⋃product_topology(real_topology, real_topology) ∧ «torus»(q) = «torus»(p)}) = "+
 				"(λp:prod(real, real). {q:prod(real, real) | integer(fst(q) - fst(p)) ∧ integer(snd(q) - snd(p))})",
-			By(sameImage, planePoints, set_basic.InUniv))
+			By(sameImage, real_topology.PlaneTopologyWhole, set_basic.InUniv))
 		a.Show(
 			"so the quotient of the plane by the lattice is the torus",
 			classes.RwRev(),
@@ -187,8 +182,7 @@ var TorusQuotient = torusQuotientThm{family.Add(registry.ProofEntry{
 				continuity,
 				compactSquare,
 				onTorus,
-				real_topology.RealTopology,
-				product_topology.ProductTopology.At(line, line),
+				real_topology.PlaneTopologyWhole,
 				continuous.FibreQuotientHomeomorphic.At(
 					a.TermAs[Set[Set[Prod[Real, Real]]]]("product_topology(real_topology, real_topology)"),
 					a.TermAs[Set[Set[pair]]](

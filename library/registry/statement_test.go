@@ -23,13 +23,19 @@ func TestStatement_KeyIsComputedOnAsk(t *testing.T) {
 		Name:  "Member",
 		Build: BuildSpec{Fn: statementStub.Fn, Headline: "P:bool → bool ⊢ ∀a b:bool. P(a) ⇒ P(b)"},
 	})
+	first := entry.UncachedStatement()
+	own := first.Key()
+	require.Nil(t, entry.stmt.value, "a single pass leaves the entry cache empty")
 	st := entry.Statement()
+	require.True(t, first.Prop.AlphaEquals(st.Prop))
+
 	require.NotNil(t, st.Prop)
 	require.Empty(t, st.key, "reading the statement computes no key")
 	require.Same(t, st, entry.Statement(), "read once")
 
 	key := st.Key()
 	require.NotEmpty(t, key)
+	require.Equal(t, own, key)
 	require.NotEmpty(t, st.key, "asked once, the key is kept")
 	require.Equal(t, key, entry.Statement().Key())
 	require.Equal(t, key, KeyOf(st.Prop), "KeyOf is the statement's own key")
@@ -59,6 +65,7 @@ func TestStatement_RefusesTheKeyOfTautologyOnAsk(t *testing.T) {
 		Build: BuildSpec{Fn: statementStub.Fn, Headline: "∀a:bool. a ⇒ a"},
 	})
 	require.NotPanics(t, func() { entry.Statement() }, "reading is not asking")
+	require.Panics(t, func() { entry.UncachedStatement().Key() }, "an uncached read keeps the member key guard")
 	require.PanicsWithValue(t,
 		"proof registry: zz_statement_tautology.Trivial states a tautology (its normalized statement is ⊤): "+
 			"normalization closes such a statement everywhere, so no member can prove it and none can be cited for it",

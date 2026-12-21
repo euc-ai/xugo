@@ -10,7 +10,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_product"
 	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
 	"github.com/euc-ai/xugo/library/proofs/measure/complex_measure_integral"
-	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates"
+	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates/linear_change"
+	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates/product_coordinates"
 	"github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
 	"github.com/euc-ai/xugo/library/proofs/real/real_exp_log"
 	"github.com/euc-ai/xugo/library/proofs/real/real_int"
@@ -698,7 +699,7 @@ var IndicesCountable = indicesCountableThm{family.Add(registry.ProofEntry{
 			a.Show(
 				"the index vectors of dimension n are the integer vectors vanishing from n on",
 				Simp(Fwd(PoissonIndicesDef)),
-				By(product_coordinates.LatticeCountable.At(n)))
+				By(linear_change.LatticeCountable.At(n)))
 		}),
 })}
 

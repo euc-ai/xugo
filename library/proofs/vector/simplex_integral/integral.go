@@ -108,14 +108,9 @@ var NestedIntegral = nestedIntegralThm{family.Add(registry.ProofEntry{
 						func(c *Argument, after Fact) {
 							agree := c.Have(
 								"the two integrands agree at every m-vector",
-								Statement{
-									Binders: "∀x:(num → real).",
-									Hypotheses: []string{
-										"vec⟨m⟩(x)",
-									},
-									Conclusion: "COND(«append at»(m, x, t) ∈ «Δ»(m + 1, R), g(«append at»(m, x, t)), &0) = " +
-										"COND(x ∈ «Δ»(m, R - t), g(«append at»(m, x, t)), &0)",
-								},
+								"∀x:vec⟨m⟩(real). "+
+									"    COND(«append at»(m, x, t) ∈ «Δ»(m + 1, R), g(«append at»(m, x, t)), &0) = "+
+									"    COND(x ∈ «Δ»(m, R - t), g(«append at»(m, x, t)), &0)",
 								Derive(func(d *Argument) {
 									x := d.FixAs[Fun[Nat, Real]]("x")
 									isVec := d.Assume()
@@ -140,13 +135,7 @@ var NestedIntegral = nestedIntegralThm{family.Add(registry.ProofEntry{
 						func(c *Argument, before Fact) {
 							vanishes := c.Have(
 								"the integrand vanishes at every m-vector",
-								Statement{
-									Binders: "∀x:(num → real).",
-									Hypotheses: []string{
-										"vec⟨m⟩(x)",
-									},
-									Conclusion: "COND(«append at»(m, x, t) ∈ «Δ»(m + 1, R), g(«append at»(m, x, t)), &0) = &0",
-								},
+								"∀x:vec⟨m⟩(real). COND(«append at»(m, x, t) ∈ «Δ»(m + 1, R), g(«append at»(m, x, t)), &0) = &0",
 								Derive(func(d *Argument) {
 									x := d.FixAs[Fun[Nat, Real]]("x")
 									isVec := d.Assume()
@@ -180,7 +169,7 @@ var NestedIntegral = nestedIntegralThm{family.Add(registry.ProofEntry{
 						}))
 					vanishes := b.Have(
 						"so the integrand of the slice integral vanishes",
-						"∀x:(num → real). vec⟨m⟩(x) ⇒ COND(x ∈ «Δ»(m, R - t), g(«append at»(m, x, t)), &0) = &0",
+						"∀x:vec⟨m⟩(real). COND(x ∈ «Δ»(m, R - t), g(«append at»(m, x, t)), &0) = &0",
 						By(empty))
 					b.Show(
 						"so its integral is 0",
@@ -234,13 +223,14 @@ var NestedIntegral = nestedIntegralThm{family.Add(registry.ProofEntry{
 // size S − s: the appended coordinates are those of x and s, and they sum to
 // Σ x + s.
 func appendedPoint(ctx *Script) *GoalStackNode {
-	return ctx.Lemma(Statement{
-		Binders: "∀k:num. ∀y:(num → real). ∀s S:real.",
-		Hypotheses: []string{
-			"vec⟨k⟩(y)",
-		},
-		Conclusion: "«append at»(k, y, s) ∈ «Δ»(k + 1, S) ⇔ &0 ≤ s ∧ y ∈ «Δ»(k, S - s)",
-	}, func(a *Argument, k *Expr[Nat], y *Vec[Real, DimK], s, S *Expr[Real], isVec Fact) {
+	return ctx.Lemma("∀k:num. ∀y:vec⟨k⟩(real). ∀s S:real. "+
+		"    «append at»(k, y, s) ∈ «Δ»(k + 1, S) ⇔ &0 ≤ s ∧ y ∈ «Δ»(k, S - s)", func(
+		a *Argument,
+		k *Expr[Nat],
+		y *Vec[Real, DimK],
+		s, S *Expr[Real],
+		isVec Fact,
+	) {
 		sum := a.Have(
 			"the coordinates of the appended point sum to Σ y + s",
 			"Σ_{i<k + 1} «append at»(k, y, s, i) = Σ_{i<k} y(i) + s",
@@ -1252,7 +1242,7 @@ var ReducedSimplexIntegralAdd = reducedSimplexIntegralAddThm{family.Add(registry
 					vec_space.VecZero.At(a.TermAs[Real]("&0"), a.TermAs[Nat]("0"))))
 			joined := a.Have(
 				"joined to the zero vector, an m-vector is itself",
-				"∀x:(num → real). vec⟨m⟩(x) ⇒ «join»(m, x, vec_zero) = x",
+				"∀x:vec⟨m⟩(real). «join»(m, x, vec_zero) = x",
 				Derive(func(b *Argument) {
 					b.FixAs[Fun[Nat, Real]]("x")
 					vanishes := b.Unfolded(b.Assume(), vec_space.VecDef)
@@ -1273,14 +1263,9 @@ var ReducedSimplexIntegralAdd = reducedSimplexIntegralAddThm{family.Add(registry
 					b.FixAs[Fun[Fun[Nat, Real], Real]]("g")
 					agree := b.Have(
 						"the two integrands agree at every m-vector",
-						Statement{
-							Binders: "∀x:(num → real).",
-							Hypotheses: []string{
-								"vec⟨m⟩(x)",
-							},
-							Conclusion: "COND(x ∈ «Δ»(m, R - Σ_{j<0} vec_zero(j)), g(«join»(m, x, vec_zero)), &0) = " +
-								"COND(x ∈ «Δ»(m, R), g(x), &0)",
-						},
+						"∀x:vec⟨m⟩(real). "+
+							"    COND(x ∈ «Δ»(m, R - Σ_{j<0} vec_zero(j)), g(«join»(m, x, vec_zero)), &0) = "+
+							"    COND(x ∈ «Δ»(m, R), g(x), &0)",
 						Derive(func(c *Argument) {
 							x := c.FixAs[Fun[Nat, Real]]("x")
 							isVec := c.Assume()
@@ -1902,8 +1887,7 @@ var ReducedSimplexIntegralSum = reducedSimplexIntegralSumThm{family.Add(registry
 			"∀i:num. " +
 				"    i < N ⇒ " +
 				"    continuous_map(subtopology(euclidean_topology(m), " +
-				"            {x:num → real | " +
-				"                vec⟨m⟩(x) ∧ simplex_affine_coordinates(m, x) ∈ euclidean_simplex(m)}), " +
+				"            {x:vec⟨m⟩(real) | simplex_affine_coordinates(m, x) ∈ euclidean_simplex(m)}), " +
 				"        real_topology, " +
 				"        h(i))",
 		},
@@ -1923,8 +1907,8 @@ var ReducedSimplexIntegralSum = reducedSimplexIntegralSumThm{family.Add(registry
 			simplex := a.Have(
 				"the points whose affine coordinates lie in the "+
 					"standard simplex form the reduced simplex of size 1",
-				"{x:num → real | vec⟨m⟩(x) ∧ simplex_affine_coordinates(m, x) ∈ euclidean_simplex(m)} = "+
-					"{x:num → real | vec⟨m⟩(x) ∧ (∀i:num. i < m ⇒ &0 ≤ x(i)) ∧ Σ_{i<m} x(i) ≤ &1}",
+				"{x:vec⟨m⟩(real) | simplex_affine_coordinates(m, x) ∈ euclidean_simplex(m)} = "+
+					"{x:vec⟨m⟩(real) | (∀i:num. i < m ⇒ &0 ≤ x(i)) ∧ Σ_{i<m} x(i) ≤ &1}",
 				BySets(euclidean_simplex.SimplexReading))
 			a.Show(
 				"read through the reduced simplex, this is the sum over it",

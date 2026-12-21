@@ -49,7 +49,7 @@
 <section class="section wrap" id="about">
   <div class="prose">
     <!-- from README.md -->
-    <p>On 20 November 2026, Levent Alpöge, working with AI, delivered a formal proof of the Riemann hypothesis in Lean code, and it passed verification by the machine kernel and by independent checkers.</p>
+    <p>At the end of 2026, teams at Anthropic and OpenAI each proved the Riemann hypothesis.</p>
     <p>The hard question that comes next has moved from verification to understanding and coexistence: once the correctness of a proof can be left to a machine to confirm, how are people to read it, digest it, and go on doing mathematics on top of it?</p>
     <p>XuGo is infrastructure designed from the ground up for this, for people and AI doing mathematics together:</p>
     <div class="pillars">
@@ -59,7 +59,7 @@
       </div>
       <div class="pillar">
         <h3>Compression and distillation: from proofs that swell once to structure that keeps being compacted.</h3>
-        <p>Mathematics advances in the long run by distilling scattered techniques into reusable foundations. XuGo's design turns the software-engineering skill of restructuring that AI is good at (finding repeated code, extracting common abstractions, changing the call sites) directly into the distillation of mathematical concepts: structures are built on carrier sets, with no burden of transport across types; the dependencies of theorems are fully explicit in the source; and the fields it covers, from the Peano axioms to the complete Weil conjectures for curves, the finiteness of the class group, deformation theory, quasi-categories, probability and causal analysis, use only ten thousand-odd members in all. With fast replay that a multicore home computer can run, agents can deduplicate across chapters, strip redundant hypotheses and promote local stepping stones to shared foundational theorems again and again.</p>
+        <p>Mathematics advances in the long run by distilling scattered techniques into reusable foundations. XuGo's design turns the software-engineering skill of restructuring that AI is good at (finding repeated code, extracting common abstractions, changing the call sites) directly into the distillation of mathematical concepts: structures are built on carrier sets, with no burden of transport across types, and the dependencies of theorems are fully explicit in the source. With fast replay that a multicore home computer can run, agents can deduplicate across chapters, strip redundant hypotheses and promote local stepping stones to shared foundational theorems again and again.</p>
       </div>
       <div class="pillar">
         <h3>Interaction and human agency: people are architects, not spectators.</h3>
@@ -206,6 +206,18 @@
     <details>
       <summary>How do I install XuGo and use it for the first time?</summary>
       <div class="answer">
+        <h4>Browse the whole library in a browser</h4>
+        <p>The whole library is published as a website that needs no installation, the
+        <a href="corpus/">corpus browser</a>, written from the latest commit of the master
+        branch.</p>
+        <p>Its first page is the dependency graph of the library's chapters: click a chapter
+        and the right side shows its introduction and the lists of its definitions and
+        theorems. Click a theorem to open its page, with its statement, its explanation and
+        the results its proof depends on, and follow the dependencies further; click a
+        definition to see what it is built from and which theorems use it. The search box at
+        the top searches the library's theorems by name, chapter or statement.</p>
+        <p>You can also browse <a href="corpus/member/algebra/field/number_field/dedekind_critical_line/RiemannHypothesis">the page of the Riemann hypothesis</a>
+        to understand its proof in an interactive view.</p>
         <h4>Let an AI install it</h4>
         <p>Send the following to an AI that can run terminal commands:</p>
         <blockquote>Please install XuGo for me. Clone https://github.com/euc-ai/xugo.git, read the
@@ -221,19 +233,8 @@
         <p>In a terminal:</p>
 <pre>git clone https://github.com/euc-ai/xugo.git
 cd xugo
-go build -o xugo ./engine/cmd/xugo/</pre>
-        <h4>Browse the whole library in a browser</h4>
-        <p>The whole library is published as a website that needs no installation, the
-        <a href="corpus/">corpus browser</a>, written from the latest commit of the master
-        branch.</p>
-        <p>Its first page is the dependency graph of the library's chapters: click a chapter
-        and the right side shows its introduction and the lists of its definitions and
-        theorems. Click a theorem to open its page, with its statement, its explanation and
-        the results its proof depends on, and follow the dependencies further; click a
-        definition to see what it is built from and which theorems use it. The search box at
-        the top searches the library's theorems by name, chapter or statement.</p>
-        <p>The same pages open locally too, showing the code you checked out:</p>
-<pre>./xugo browse</pre>
+go build -o xugo ./engine/cmd/xugo/
+./xugo browse</pre>
         <p>Reading the library takes a few seconds; it then prints the address, by default
         <code>http://127.0.0.1:8717/</code>, to open in a browser. Ctrl-C stops it; if the port
         is taken, choose another with <code>--port</code>.</p>
@@ -401,7 +402,7 @@ a.Show(
         ensure that 1. the whole dependency graph is acyclic; 2. the automatic computation
         tools (such as the arithmetic tool Omega) cannot depend on cards; 3. the definition of a
         new constant (such as an object constructed with the choice operator) cannot be built on
-        cards. Together with the requirement at replay that the dependencies a proof
+        cards. Together with the source check that the dependencies a proof
         actually reads match its record, the cards in a theorem's dependency list are all the
         unproved assumptions its proof is recorded to use.</p>
         <p>For how cards are used, see
@@ -521,7 +522,7 @@ a.Show(
           forbidding an automaton to depend in turn on the theorems it is proving.</li>
           <li><b>Transparent tracking of unproved cards:</b> the library's statements that are
           not yet proved exist as cards. The system records the dependencies each proof
-          actually reads, requires a replay to match the record exactly, and from it publishes
+          actually reads, requires the source check to match the record exactly, and from it publishes
           the dependency chain of every theorem: whether a theorem is fully proved or still
           stands on an unproved card can be seen at a glance in the index, and unproved cards
           are strictly barred from the trusted base of the automation tools.</li>
@@ -573,6 +574,12 @@ a.Show(
         it should go next, or use it to write mathematics and tell us how that went.
         <a href="https://github.com/euc-ai/xugo/discussions">Discussions</a> is the place for
         all of these.</p>
+        <p>When adding mathematics, run <code>sh library/integrity/prooflink.sh check</code>.
+        Integrity includes kernel replay of every proved member's certificate.
+        For engine or kernel changes, also run the affected package tests.
+        CI runs both suites in <code>Tests</code> alongside an independent <code>Source check</code> job. See the
+        <a href="https://github.com/euc-ai/xugo/blob/master/CONTRIBUTING.md#daily-development">daily checks</a>
+        for commands.</p>
         <p>A defect, above all a way to make the kernel accept something false, is an issue with
         the smallest Go test that shows it.</p>
         <p>To write to us directly, the address is

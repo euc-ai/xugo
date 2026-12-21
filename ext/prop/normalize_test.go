@@ -71,7 +71,6 @@ func TestDisjunctNormalizeRewrite(t *testing.T) {
 
 	b := Var("b", TypeA)
 	c := Var("c", TypeA)
-	d := Var("d", TypeA)
 	P := Var("P", MakeFun(TypeA, TypeBool))
 	Q := Var("Q", MakeFun(TypeA, TypeBool))
 	R := Var("R", MakeFun(TypeA, TypeA, TypeBool))
@@ -161,9 +160,11 @@ func TestDisjunctNormalizeRewrite(t *testing.T) {
 	assertRewrite(t, rewrite, s,
 		ForAll(b)(ForAll(c)(P.Apply(c)).Or(ForAll(c)(R.Apply(b, c)))))
 
+	// The inner ∀b only shadows the outer one (P(b) is its own b), so the
+	// outer binder comes back as b.
 	s = ForAll(b)(ForAll(c)(R.Apply(b, c)).Or(ForAll(b)(P.Apply(b))))
 	assertRewrite(t, rewrite, s,
-		ForAll(d)(ForAll(b)(P.Apply(b)).Or(ForAll(c)(R.Apply(d, c)))))
+		ForAll(b)(ForAll(b)(P.Apply(b)).Or(ForAll(c)(R.Apply(b, c)))))
 
 	assertNoPanicAndValidEq := func(msg string, s Term) {
 		var r *PropWrapper
@@ -1636,6 +1637,52 @@ func hasBoolEqDeep(t Term) bool {
 		l, _, ok := MatchesEQ(sub)
 		return ok && l.Type().Equals(TypeBool)
 	})
+}
+
+// TestRestoreBinderRewrite pins the restoration's rename: the binder takes
+// the name back unless the name would capture, and only then the variant
+// BoundVarRewrite gives.
+func TestRestoreBinderRewrite(t *testing.T) {
+	a := Var("a", TypeBool).AssertVar()
+	b := Var("b", TypeBool).AssertVar()
+	c := Var("c", TypeBool).AssertVar()
+	P := Var("P", MakeFun(TypeBool, TypeBool))
+	Q := Var("Q", MakeFun(TypeBool, TypeBool, TypeBool))
+
+	// A binder below that only shadows the name keeps it from nothing.
+	s := ForAll(a)(Q.Apply(a, ForAll(b)(P.Apply(b))))
+	assertTermEqual(t, Rhs(restoreBinderRewrite(a, b)(s)), ForAll(b)(Q.Apply(b, ForAll(b)(P.Apply(b)))))
+	assertTermEqual(t, Rhs(BoundVarRewrite(a, b)(s)), ForAll(c)(Q.Apply(c, ForAll(b)(P.Apply(b)))))
+
+	// A binder below whose scope holds the renamed variable would capture it.
+	s = ForAll(a)(ForAll(b)(Q.Apply(a, b)))
+	assertTermEqual(t, Rhs(restoreBinderRewrite(a, b)(s)), ForAll(c)(ForAll(b)(Q.Apply(c, b))))
+
+	// A free variable of that name, and an enclosing binder of it.
+	s = ForAll(a)(Q.Apply(a, b))
+	assertTermEqual(t, Rhs(restoreBinderRewrite(a, b)(s)), ForAll(c)(Q.Apply(c, b)))
+	s = ForAll(b)(ForAll(a)(Q.Apply(a, b)))
+	assertTermEqual(t, Rhs(restoreBinderRewrite(a, b)(s)), ForAll(b)(ForAll(c)(Q.Apply(c, b))))
+}
+
+// TestNormalizeKeepsShadowedBinderNames: a stated binder whose name a λ
+// below rebinds (an abbreviation's λs under ∀s) keeps its name through
+// the normal form and the install form, each of two same-typed binders so
+// shadowed included; a ground cite's witness map reads those names.
+func TestNormalizeKeepsShadowedBinderNames(t *testing.T) {
+	s, u, k, m := Var("s", TypeA), Var("t", TypeA), Var("k", TypeA), Var("m", TypeA)
+	R := Var("R", MakeFun(TypeA, TypeA, MakeFun(TypeA, TypeA), TypeBool))
+	Q := Var("Q", MakeFun(TypeA, TypeA, TypeBool))
+	constant := func(v, c *ext.TermWrapper) *ext.TermWrapper { return WrapTerm(Abs(v.AssertVar(), c.Core())) }
+	stated := testThm(ForAll(s, u)(
+		R.Apply(s, u, constant(s, k)).And(R.Apply(s, u, constant(u, m))).Imply(Q.Apply(s, u))))
+	normal, _ := Normalize(stated)
+	install, _ := NormalizeKeepingSharing(stated)
+	for _, n := range []Prop{normal, install} {
+		vars, _ := DecomposesFORALL(n.Conclusion())
+		assert.True(t, vars.HasName("s") && vars.HasName("t"),
+			"the prefix must bind s and t by name: %s", PrintProp(n))
+	}
 }
 
 // TestNormalizeHypExistsAbsorbsSibling regression-covers the "Should not

@@ -13,7 +13,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/measure/measurable_function"
 	"github.com/euc-ai/xugo/library/proofs/measure/measure_integral"
 	"github.com/euc-ai/xugo/library/proofs/measure/measure_space"
-	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates"
+	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates/linear_change"
+	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates/product_coordinates"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
 	"github.com/euc-ai/xugo/library/proofs/real/rational"
@@ -434,7 +435,7 @@ var CubeIntegrable = cubeIntegrableThm{family.Add(registry.ProofEntry{
 				"    borel_sets(euclidean_topology(n)), "+
 				"    λx:(num → real). COND(x ∈ «cube», im(g(x)), &0))",
 			By(
-				product_coordinates.ClosedCubeBorel.At(n),
+				linear_change.ClosedCubeBorel.At(n),
 				euclidean_topology.UnitCubeDef.At(n),
 				sigma,
 				measurable,
@@ -506,8 +507,8 @@ var CubeIntegrable = cubeIntegrableThm{family.Add(registry.ProofEntry{
 			"«cube» ∈ borel_sets(euclidean_topology(n)) ∧ product_lebesgue(n, «cube») ≠ extended_infinity",
 			By(
 				euclidean_topology.UnitCubeDef.At(n),
-				product_coordinates.ClosedCubeBorel.At(n),
-				product_coordinates.ClosedUnitCubeMeasure.At(n),
+				linear_change.ClosedCubeBorel.At(n),
+				linear_change.ClosedUnitCubeMeasure.At(n),
 				extended_nonneg_real.OfRealNotInfinity))
 		majorant := a.TermAs[Fun[Fun[Nat, Real], Real]]("λx:(num → real). COND(x ∈ «cube», |B|, &0)")
 		indicator := a.Have(
@@ -1553,8 +1554,8 @@ var PeakedIntegralPositive = peakedIntegralPositiveThm{family.Add(registry.Proof
 			"«cube» ∈ borel_sets(euclidean_topology(n)) ∧ product_lebesgue(n, «cube») = extended_of_real(&1)",
 			By(
 				euclidean_topology.UnitCubeDef.At(n),
-				product_coordinates.ClosedCubeBorel.At(n),
-				product_coordinates.ClosedUnitCubeMeasure.At(n)))
+				linear_change.ClosedCubeBorel.At(n),
+				linear_change.ClosedUnitCubeMeasure.At(n)))
 		peakFunction := arg.TermAs[Fun[Fun[Nat, Real], Real]](
 			"λy:(num → real). COND(y ∈ «box», c * A ^ (2 * m), &0)")
 		cubeFunction := arg.TermAs[Fun[Fun[Nat, Real], Real]]("λy:(num → real). COND(y ∈ «cube», M, &0)")

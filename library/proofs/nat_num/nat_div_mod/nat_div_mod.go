@@ -2627,3 +2627,25 @@ var ModDoubleSplit = modDoubleSplitThm{family.Add(registry.ProofEntry{
 					DivMod))
 		}),
 })}
+
+// ModAddCases — the residue of a sum is the sum of the residues, less the modulus when they
+// reach it.
+var ModAddCases = modAddCasesThm{family.Add(registry.ProofEntry{
+	Name: "ModAddCases",
+	Key:  "prop_dc68ab3327530d94",
+	Build: family.Theorem(Statement{
+		Binders:    "∀u v n:num.",
+		Hypotheses: []string{"n ≠ 0"},
+		Conclusion: "rem(u + v, n) = " +
+			"COND(rem(u, n) + rem(v, n) < n, rem(u, n) + rem(v, n), rem(u, n) + rem(v, n) - n)",
+	}, func(a *Argument, u, v, n *Expr[Nat], positive Fact) {
+		a.Show(
+			"the two residues add to less than twice the modulus",
+			ByArith(
+				positive,
+				ModAddMod.At(u, v, n),
+				ModSmallCases.At(a.TermAs[Nat]("rem(u, n) + rem(v, n)"), n),
+				Division.At(u, n),
+				Division.At(v, n)))
+	}),
+})}

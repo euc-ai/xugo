@@ -1779,6 +1779,37 @@ func (th invertibleMulCancelReading[Car0]) At[Type0 TypePhantom](S, M, X, Y ext.
 	return th.fact.At(S, M, X, Y)
 }
 
+type invertibleMulCancelSubsetThm struct{ entry *registry.ProofEntry }
+
+func (th invertibleMulCancelSubsetThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th invertibleMulCancelSubsetThm) DepName() string { return th.entry.Name }
+
+func (th invertibleMulCancelSubsetThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th invertibleMulCancelSubsetThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th invertibleMulCancelSubsetThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, M, X, Y ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(L, S, M, X, Y)
+}
+
+type invertibleMulCancelSubsetReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th invertibleMulCancelSubsetReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th invertibleMulCancelSubsetThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) invertibleMulCancelSubsetReading[Car0] {
+	return invertibleMulCancelSubsetReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th invertibleMulCancelSubsetReading[Car0]) At[Type0 TypePhantom](S, M, X, Y ext.Typed[ext.Set[Type0]]) Fact {
+	return th.fact.At(S, M, X, Y)
+}
+
 type invertibleStableChainStepThm struct{ entry *registry.ProofEntry }
 
 func (th invertibleStableChainStepThm) Entry() *registry.ProofEntry { return th.entry }

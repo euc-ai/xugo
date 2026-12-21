@@ -37,44 +37,43 @@ var ImplicitSolution = implicitSolutionThm{family.Add(registry.ProofEntry{
 	Key:  "prop_9b3776776ea95125",
 	Build: family.Theorem(Statement{
 		Binders: "∀n m:num. " +
-			"∀F:((num → real) → (num → real) → (num → real)). " +
-			"∀Dy:((num → real) → (num → real) → (num → real) → (num → real)). " +
-			"∀K:((num → real) → (num → real)). " +
-			"∀a b:(num → real). " +
+			"∀F:((num → real) → (num → real) → num → real). " +
+			"∀Dy:((num → real) → (num → real) → (num → real) → num → real). " +
+			"∀K:((num → real) → num → real). " +
+			"∀a:vec⟨n⟩(real). " +
+			"∀b:vec⟨m⟩(real). " +
 			"∀r:real.",
 		Hypotheses: []string{
-			"vec⟨n⟩(a)",
-			"vec⟨m⟩(b)",
 			"&0 < r",
 			"F(a, b) = vec_zero",
-			"∀x y:(num → real). vec⟨n⟩(x) ∧ vec⟨m⟩(y) ⇒ vec⟨m⟩(F(x, y))",
-			"∀x y:(num → real). " +
-				"    vec⟨n⟩(x) ∧ vec⟨m⟩(y) ∧ ‖x - a‖_n < r ∧ ‖y - b‖_m < r ⇒ " +
+			"∀x:vec⟨n⟩(real). ∀y:vec⟨m⟩(real). vec⟨m⟩(F(x, y))",
+			"∀x:vec⟨n⟩(real). ∀y:vec⟨m⟩(real). " +
+				"    ‖x - a‖_n < r ∧ ‖y - b‖_m < r ⇒ " +
 				"    vec_derivative_at⟨m, m⟩(λv:(num → real). F(x, v), y, Dy(x, y))",
 			"∀ε:real. " +
 				"    &0 < ε ⇒ " +
 				"    ∃δ:real. " +
 				"        &0 < δ ∧ " +
-				"        ∀x y:(num → real). " +
-				"            vec⟨n⟩(x) ∧ vec⟨m⟩(y) ∧ ‖x - a‖_n < δ ∧ ‖y - b‖_m < δ ⇒ " +
-				"            vec_op_norm⟨m, m⟩(λv:(num → real). Dy(x, y, v) - Dy(a, b, v)) ≤ ε",
+				"        (∀x:vec⟨n⟩(real). ∀y:vec⟨m⟩(real). " +
+				"            ‖x - a‖_n < δ ∧ ‖y - b‖_m < δ ⇒ " +
+				"            vec_op_norm⟨m, m⟩(λv:(num → real). Dy(x, y, v) - Dy(a, b, v)) ≤ ε)",
 			"vec_inverse_on⟨m⟩(Dy(a, b), K)",
-			"∀ε:real. &0 < ε ⇒ ∃δ:real. &0 < δ ∧ ∀x:(num → real). vec⟨n⟩(x) ∧ ‖x - a‖_n < δ ⇒ ‖F(x, b)‖_m < ε",
+			"∀ε:real. &0 < ε ⇒ ∃δ:real. &0 < δ ∧ (∀x:vec⟨n⟩(real). ‖x - a‖_n < δ ⇒ ‖F(x, b)‖_m < ε)",
 		},
-		Conclusion: "∃ρ σ:real. ∃g:((num → real) → (num → real)). " +
+		Conclusion: "∃ρ σ:real. ∃g:((num → real) → num → real). " +
 			"    &0 < ρ ∧ " +
 			"    &0 < σ ∧ " +
 			"    g(a) = b ∧ " +
-			"    (∀x:(num → real). " +
-			"        vec⟨n⟩(x) ∧ ‖x - a‖_n < ρ ⇒ " +
+			"    (∀x:vec⟨n⟩(real). " +
+			"        ‖x - a‖_n < ρ ⇒ " +
 			"        vec⟨m⟩(g(x)) ∧ " +
 			"        ‖g(x) - b‖_m < σ ∧ " +
 			"        F(x, g(x)) = vec_zero ∧ " +
 			"        ‖g(x) - b‖_m ≤ &2 * ‖K(F(x, b))‖_m) ∧ " +
-			"    (∀x y:(num → real). " +
-			"        vec⟨n⟩(x) ∧ vec⟨m⟩(y) ∧ ‖x - a‖_n < ρ ∧ ‖y - b‖_m < σ ∧ F(x, y) = vec_zero ⇒ y = g(x))",
+			"    (∀x:vec⟨n⟩(real). ∀y:vec⟨m⟩(real). " +
+			"        ‖x - a‖_n < ρ ∧ ‖y - b‖_m < σ ∧ F(x, y) = vec_zero ⇒ y = g(x))",
 		Abbrev: Abbrev{
-			{Name: "M", Text: "{u:(num → real) | vec⟨m⟩(u) ∧ ‖u - b‖_m ≤ σ}"},
+			{Name: "M", Text: "{u:vec⟨m⟩(real) | ‖u - b‖_m ≤ σ}"},
 			{Name: "T", Text: "λw:(num → real). w - K(F(x, w))"},
 		},
 	},
@@ -116,7 +115,7 @@ var ImplicitSolution = implicitSolutionThm{family.Add(registry.ProofEntry{
 			linear := inverts[0]
 			kValues := arg.Have(
 				"K carries ℝᵐ into ℝᵐ",
-				"∀h:(num → real). vec⟨m⟩(h) ⇒ vec⟨m⟩(K(h))",
+				"∀h:vec⟨m⟩(real). vec⟨m⟩(K(h))",
 				By(inverts[1]))
 			kZero := arg.Have(
 				"K, being linear, keeps zero",
@@ -186,17 +185,15 @@ var ImplicitSolution = implicitSolutionThm{family.Add(registry.ProofEntry{
 				"for x within min(δ, δ₂) of a, F(x, ·) has a zero p within σ "+
 					"of b, at most 2‖K(F(x, b))‖ from b, the only zero within σ of b",
 				Statement{
-					Binders: "∀x:(num → real).",
+					Binders: "∀x:vec⟨n⟩(real).",
 					Hypotheses: []string{
-						"vec⟨n⟩(x)",
 						"‖x - a‖_n < min(δ, δ₂)",
 					},
-					Conclusion: "∃p:(num → real). " +
-						"    vec⟨m⟩(p) ∧ " +
+					Conclusion: "∃p:vec⟨m⟩(real). " +
 						"    ‖p - b‖_m < σ ∧ " +
 						"    F(x, p) = vec_zero ∧ " +
 						"    ‖p - b‖_m ≤ &2 * ‖K(F(x, b))‖_m ∧ " +
-						"    (∀w:(num → real). vec⟨m⟩(w) ∧ ‖w - b‖_m < σ ∧ F(x, w) = vec_zero ⇒ w = p)",
+						"    (∀w:vec⟨m⟩(real). ‖w - b‖_m < σ ∧ F(x, w) = vec_zero ⇒ w = p)",
 				},
 				Derive(func(d *Argument) {
 					x := d.VecFixAs[Real, DimN]("x")
@@ -379,7 +376,7 @@ var ImplicitSolution = implicitSolutionThm{family.Add(registry.ProofEntry{
 						ByArith(detour.At(pv), nearFixed))
 					only := d.Have(
 						"a zero of F(x, ·) within σ of b is a fixed point of T in M, so it is p",
-						"∀w:(num → real). vec⟨m⟩(w) ∧ ‖w - b‖_m < σ ∧ F(x, w) = vec_zero ⇒ w = p",
+						"∀w:vec⟨m⟩(real). ‖w - b‖_m < σ ∧ F(x, w) = vec_zero ⇒ w = p",
 						Derive(func(e *Argument) {
 							w := e.VecFixAs[Real, DimM]("w")
 							atW := e.Conjuncts(
@@ -407,13 +404,13 @@ var ImplicitSolution = implicitSolutionThm{family.Add(registry.ProofEntry{
 
 			g, chosen := arg.ObtainAs[Fun[Fun[Nat, Real], Fun[Nat, Real]]](
 				"choose the zero g(x) at each x",
-				"∃g:((num → real) → (num → real)). ∀x:(num → real). "+
-					"    vec⟨n⟩(x) ∧ ‖x - a‖_n < min(δ, δ₂) ⇒ "+
+				"∃g:((num → real) → num → real). ∀x:vec⟨n⟩(real). "+
+					"    ‖x - a‖_n < min(δ, δ₂) ⇒ "+
 					"    vec⟨m⟩(g(x)) ∧ "+
 					"    ‖g(x) - b‖_m < σ ∧ "+
 					"    F(x, g(x)) = vec_zero ∧ "+
 					"    ‖g(x) - b‖_m ≤ &2 * ‖K(F(x, b))‖_m ∧ "+
-					"    (∀w:(num → real). vec⟨m⟩(w) ∧ ‖w - b‖_m < σ ∧ F(x, w) = vec_zero ⇒ w = g(x))",
+					"    (∀w:vec⟨m⟩(real). ‖w - b‖_m < σ ∧ F(x, w) = vec_zero ⇒ w = g(x))",
 				By(solution))
 			atA := arg.Conjuncts(
 				GroupPremises(aIn, selfClose, chosen.At(a)),

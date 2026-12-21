@@ -97,6 +97,7 @@ m, and the sums over those holding m, or holding a point of J, fold onto the sub
 | `SubsetsSumHoldingOld` | a sum over the subsets of insert(m, J) holding a point i of J folds onto the subsets of J holding i |
 | `SubsetsSumPair` | a sum over the subsets of a pair {i, j} of distinct points is its four terms f(∅) + f({i}) + f({j}) + f({i, j}) |
 | `InterleavedSum` | A sum over s + 2t indices split into the first s and the t pairs. |
+| `FourfoldSum` | A sum over the words of four digits, the i-th from X(i), is the fourfold sum over the digits, one coordinate at a time. |
 
 ## A bound on naturals
 

@@ -2,15 +2,16 @@ package chunk_boundary
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/balanced_monoid"
 	"github.com/euc-ai/xugo/library/proofs/topology/real_valued"
 	"github.com/euc-ai/xugo/library/proofs/topology/spectral_separation"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/finite_spectral_geometry"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/placement_convexity"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_blocked_spectrum"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_cube"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_mean_width"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum_geometry"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/spectral_comparison"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -22,7 +23,7 @@ var DyadicTile = dyadicTileThm{family.Add(registry.ProofEntry{
 		"≤ α gives mean log norm at most −100 and t ≥ α gives mean price at most H(T)−100W★.",
 	Deps: []registry.EntryLike{
 		tensor_blocked_spectrum.MinimalModularPlane,
-		tensor_spectrum_geometry.JointMotion,
+		placement_convexity.JointMotion,
 		number_field_places.Places,
 	},
 	Build: family.Card(Statement{
@@ -86,7 +87,7 @@ var ChunkPriceBudget = chunkPriceBudgetThm{family.Add(registry.ProofEntry{
 		tensor_cube.CubeScaffold,
 		tensor_mean_width.FlatLaw,
 		finite_spectral_geometry.SoftDirectSum,
-		tensor_spectrum_geometry.SpectralComparison,
+		spectral_comparison.SpectralComparison,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀A:set(num). ∀H β M C J l W m p:real. ∀u v e:(num → real). ∀α:real.",
@@ -125,7 +126,7 @@ var BoundaryComparison = boundaryComparisonThm{family.Add(registry.ProofEntry{
 		tensor_cube.CubeScaffold,
 		ChunkPriceBudget,
 		tensor_blocked_spectrum.BlockedComparison,
-		tensor_spectrum_geometry.SpectralComparison,
+		spectral_comparison.SpectralComparison,
 		tensor_mean_width.FlatLaw,
 		tensor_blocked_spectrum.ExtendModularPoint,
 		spectral_separation.LogLatticeSeparation,
@@ -189,7 +190,7 @@ var FiniteChunkMaps = finiteChunkMapsThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		BoundaryComparison,
 		balanced_monoid.BalancedMonoid,
-		tensor_spectrum_geometry.SpectralComparison,
+		spectral_comparison.SpectralComparison,
 		DyadicTile,
 	},
 	Build: family.Card(Statement{

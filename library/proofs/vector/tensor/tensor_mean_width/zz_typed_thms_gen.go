@@ -9,6 +9,7 @@ package tensor_mean_width
 import (
 	"github.com/euc-ai/xugo/core"
 	"github.com/euc-ai/xugo/ext"
+	"github.com/euc-ai/xugo/ext/dimtypes"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -76,6 +77,18 @@ func (th copyWidthThm) Read(instance any) copyWidthReading {
 
 func (th copyWidthReading) At[Type1 TypePhantom](S, T ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(S, T)
+}
+
+type distTranslateThm struct{ entry *registry.ProofEntry }
+
+func (th distTranslateThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th distTranslateThm) DepName() string { return th.entry.Name }
+
+func (th distTranslateThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th distTranslateThm) At[DimN DimPhantom](x, y *dimtypes.Vec[Real, DimN], w ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, proof.SameDimension(x.Dim(), y.Dim()), x, y, w)
 }
 
 type flatLawThm struct{ entry *registry.ProofEntry }
@@ -210,6 +223,42 @@ func (th pairDiagonalCoefficientReading) At[Type0, Type1 TypePhantom](R ext.Type
 	return th.fact.At(R, x, y, v)
 }
 
+type planeDotTranslateThm struct{ entry *registry.ProofEntry }
+
+func (th planeDotTranslateThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planeDotTranslateThm) DepName() string { return th.entry.Name }
+
+func (th planeDotTranslateThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th planeDotTranslateThm) At(x, v, d ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, x, v, d)
+}
+
+type planeSupportTranslateThm struct{ entry *registry.ProofEntry }
+
+func (th planeSupportTranslateThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planeSupportTranslateThm) DepName() string { return th.entry.Name }
+
+func (th planeSupportTranslateThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th planeSupportTranslateThm) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], v, d ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, S, v, d)
+}
+
+type planeSupportTranslateReading struct{ fact Fact }
+
+func (th planeSupportTranslateReading) AsFact() Fact { return th.fact }
+
+func (th planeSupportTranslateThm) Read(instance any) planeSupportTranslateReading {
+	return planeSupportTranslateReading{fact: Read(th.entry, instance)}
+}
+
+func (th planeSupportTranslateReading) At(v, d ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return th.fact.At(v, d)
+}
+
 type planeWidthThm struct{ entry *registry.ProofEntry }
 
 func (th planeWidthThm) Entry() *registry.ProofEntry { return th.entry }
@@ -248,6 +297,30 @@ func (th planeWidthDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th planeWidthDefThm) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, S)
+}
+
+type planeWidthTranslateThm struct{ entry *registry.ProofEntry }
+
+func (th planeWidthTranslateThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planeWidthTranslateThm) DepName() string { return th.entry.Name }
+
+func (th planeWidthTranslateThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th planeWidthTranslateThm) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], v ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, S, v)
+}
+
+type planeWidthTranslateReading struct{ fact Fact }
+
+func (th planeWidthTranslateReading) AsFact() Fact { return th.fact }
+
+func (th planeWidthTranslateThm) Read(instance any) planeWidthTranslateReading {
+	return planeWidthTranslateReading{fact: Read(th.entry, instance)}
+}
+
+func (th planeWidthTranslateReading) At(v ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return th.fact.At(v)
 }
 
 type polarDirectionPeriodicThm struct{ entry *registry.ProofEntry }
@@ -412,6 +485,30 @@ func (th siteProductNonzeroThm) Read[S interface {
 
 func (th siteProductNonzeroReading[Car0]) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.fact.At(J, T, U)
+}
+
+type translateFiniteNonemptyThm struct{ entry *registry.ProofEntry }
+
+func (th translateFiniteNonemptyThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th translateFiniteNonemptyThm) DepName() string { return th.entry.Name }
+
+func (th translateFiniteNonemptyThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th translateFiniteNonemptyThm) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], v ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, S, v)
+}
+
+type translateFiniteNonemptyReading struct{ fact Fact }
+
+func (th translateFiniteNonemptyReading) AsFact() Fact { return th.fact }
+
+func (th translateFiniteNonemptyThm) Read(instance any) translateFiniteNonemptyReading {
+	return translateFiniteNonemptyReading{fact: Read(th.entry, instance)}
+}
+
+func (th translateFiniteNonemptyReading) At(v ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return th.fact.At(v)
 }
 
 type triangleDegenerationThm struct{ entry *registry.ProofEntry }

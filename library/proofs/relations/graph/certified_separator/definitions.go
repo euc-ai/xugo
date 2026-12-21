@@ -1,7 +1,6 @@
 package certified_separator
 
 import (
-	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -228,11 +227,5 @@ var PortTreeTestDef = portTreeTestDefThm{family.Define(registry.DefEntry{
 			"            COND(Q(i) ≠ a ∧ «depth»(Z(i)) = «depth»(x) + 1 ∧ «port»(Z(i)) = P(i), " +
 			"                «total»(Z(i)), " +
 			"                0))",
-	},
-	Abbrev: Abbrev{
-		{Name: "root", Text: "λy:num. rem(div(y, B), B)"},
-		{Name: "depth", Text: "λy:num. rem(div(div(y, B), B), B)"},
-		{Name: "port", Text: "λy:num. rem(div(div(div(y, B), B), B), B)"},
-		{Name: "total", Text: "λy:num. div(div(div(div(y, B), B), B), B)"},
 	},
 })}

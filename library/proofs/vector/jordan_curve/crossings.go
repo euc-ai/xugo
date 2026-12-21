@@ -680,8 +680,7 @@ var ClosedBarrierMeetsRegion = closedBarrierMeetsRegionThm{family.Add(registry.P
 		Conclusion: "w ∩ p ≠ ∅",
 		Abbrev: Abbrev{
 			{Name: "segment", Text: "λa:(num → real). λx:(num → real). λs:real. a + s • (x - a)"},
-			{Name: "around", Text: "λc:(num → real). λρ:real. " +
-				"    {z:(num → real) | vec⟨2⟩(z) ∧ dist⟨2⟩(c, z) < ρ}"},
+			{Name: "around", Text: "λc:(num → real). λρ:real. {z:vec⟨2⟩(real) | dist⟨2⟩(c, z) < ρ}"},
 			{Name: "nearby", Text: "λc:(num → real). λρ:real. " +
 				"    {z:(num → real) | z ∈ «coordBox»(⟦l, r⟧, ⟦b, t⟧) ∧ ‖z - c‖_2 < ρ}"},
 			{Name: "join", Text: "λf:(real → num → real). λg:(real → num → real). λs:real. " +
@@ -834,7 +833,7 @@ var ClosedBarrierMeetsRegion = closedBarrierMeetsRegionThm{family.Add(registry.P
 				BySets(complement, vector, aOutside))
 			ρ, radius := arg.ObtainAs[Real](
 				"take a positive radius of a ball within that neighbourhood",
-				"∃ρ:real. &0 < ρ ∧ (∀z:(num → real). vec⟨2⟩(z) ∧ dist⟨2⟩(a, z) < ρ ⇒ z ∈ u)",
+				"∃ρ:real. &0 < ρ ∧ (∀z:vec⟨2⟩(real). dist⟨2⟩(a, z) < ρ ⇒ z ∈ u)",
 				By(open, separated, euclidean_topology.OpenIff.At(two, u)))
 			ballOpen := arg.Have(
 				"the ball is open",

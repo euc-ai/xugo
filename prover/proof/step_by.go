@@ -2824,8 +2824,8 @@ func (step _ByStep) terminalClose(root *GoalStackNode, claims *[]*GoalStackNode,
 						"Compare the installed instances in the premise list above against what you " +
 						"intended BEFORE recording — recording a wrong instance mints a key for a proof " +
 						"the member does not claim, and the panic then stops. If the instances are right, " +
-						"record the key (XUGO_RECORD_FAMILY_CNF=<family>.<Member> go test -count=1 " +
-						"-run TestRecordFamilyCNF ./library/integrity/gates/), then re-run the replay. " +
+						"record the key (XUGO_RECORD_FAMILY=<family>.<Member> go test -count=1 -v " +
+						"-run '^TestRecordFamily$' ./library/integrity/gates/), then re-run the replay. " +
 						"(Checked: this leaf does NOT close under Basic(), so By(Normalized, …) is " +
 						"not the fix.) The two causes are not the only readings. Between them sits the SHAPE: " +
 						"a compound term standing in several of the premises at once wants " +
@@ -2833,7 +2833,7 @@ func (step _ByStep) terminalClose(root *GoalStackNode, claims *[]*GoalStackNode,
 						"as clauses until it is grounded (At(…)). A shaping can RELOCATE the key instead of " +
 						"removing it: after adding one, replay again — a MISS at a different key is the same " +
 						"refutation moved. To see which keys a spelling would add without writing any, run " +
-						"the recorder with XUGO_RECORD_CNF_DRY_RUN=1." + basicNote
+						"the recorder with XUGO_RECORD_DRY_RUN=1." + basicNote
 				}
 			} else if adv := byBudgetAdvice(closerName == "CnfRefute",
 				step.env.effectiveCnfTimeout(step.ctx), closeElapsed); adv != "" {
@@ -3534,18 +3534,23 @@ func verifyPlanEntryRoundTrip(entry *ByConditionPlanProto, pend byPendingPlan, e
 //   - inert → each shape element, the Broadcast flag and each premise
 //     of the set driver taken out one at a time: the WHOLE composite
 //     re-runs without it through the recorder's ladder, held to the rows
-//     this close touched (auditProbeReplays). A close means the element
-//     is inert — a recording of the By without it touches no row this
-//     one does not, so the drop costs no key and no plan.
+//     this close touched and to the library theorems the proof has read
+//     (auditProbeReplays). A close means the element is inert — a
+//     recording of the By without it touches no row this one does not
+//     and reads no entry the proof does not, so the drop costs no key, no
+//     plan and no dependency.
 //
 // A finding is reported and never applied: findings are MESSAGES through
 // env.ByAuditReport; the recording and the member text stay untouched, and
 // applying a finding is an authored edit. The FAILURE path reports the same
 // discovery as a message too (byClosesUnderBasic's MISS diagnostic).
 //
-// The probes write nothing, and the replay probes are served no row but
-// the ones this close touched, so an audited run leaves the store, and
-// a capturing store's record of the member, as an unaudited run does.
+// The probes write nothing, the replay probes are served no row but
+// the ones this close touched, and they read no library theorem the
+// proof has not read and note nothing in its scope (ProofScope.auditProbe),
+// so an audited run leaves the store, a capturing store's record of the
+// member, and the member's recorded dependencies and capabilities, as an
+// unaudited run does.
 func (step _ByStep) runEconomyAudit(p Prop) {
 	report := step.env.ByAuditReport
 	if report == nil {
@@ -3632,15 +3637,18 @@ func (step _ByStep) runEconomyAudit(p Prop) {
 
 // auditInertReason is what every "inert" finding says of the By without
 // the element it names (auditProbeReplays).
-const auditInertReason = "the close succeeds without it on the rows it already records, no new key and no new plan"
+const auditInertReason = "the close succeeds without it on the rows it already records and the entries it already reads, no new key, no new plan and no new dependency"
 
 // auditProbeReplays is the audit's one test of "inert": the By the
 // caller built — the audited step with a shape element, the Broadcast
 // flag or a premise taken out — run through the recorder's ladder, held
-// to the rows the audited close touched (auditReplayProbeKey). It closes
+// to the rows the audited close touched (auditReplayProbeKey) and to the
+// library theorems the proof has read (ProofScope.auditProbe). It closes
 // at the keyless rung, at the bare rung on certificates among those
 // rows, or at the conditioned rung on a plan and certificates among
-// them; every failure is "not inert" (rungFailure).
+// them, reading no other entry; every failure is "not inert"
+// (rungFailure), and so is a read of another entry, even one a stage of
+// the ladder recovers from.
 //
 // The test is what a recording of that By would touch, so it searches
 // for no refutation and reads no clock. A live refute is not the test:
@@ -3659,6 +3667,8 @@ func auditProbeReplays(probe _ByStep, p Prop, rows *byCloseTrace) (closed bool) 
 // probe's spelling touches, never more than the audited close's rows.
 func auditProbeRows(probe _ByStep, p Prop, rows *byCloseTrace) (read int, closed bool) {
 	probe.ctx = withAuditReplayProbe(probe.ctx, rows)
+	var offRead func() string
+	probe.scope, offRead = probe.scope.auditProbe()
 	replay := auditReplayOf(probe.ctx)
 	probe.condition, probe.keyless = false, false
 	probe.s4, probe.audit = nil, nil
@@ -3668,7 +3678,7 @@ func auditProbeRows(probe _ByStep, p Prop, rows *byCloseTrace) (read int, closed
 			closed = false
 		}
 	}()
-	closed = probe.applyLadder(p) != nil
+	closed = probe.applyLadder(p) != nil && offRead() == ""
 	return len(replay.read.keys) + len(replay.read.plans), closed
 }
 

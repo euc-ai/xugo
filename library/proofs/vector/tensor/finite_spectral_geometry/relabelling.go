@@ -13,7 +13,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/asymptotic_spectrum"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/index_placement"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum_geometry"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/tensor_restriction"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -1391,7 +1391,7 @@ var relabelledSpectrum = relabelledSpectrumThm{family.Add(registry.ProofEntry{
 							parts,
 							onX,
 							site_tensor.WordsOfFormat.At(r, S, X),
-							tensor_spectrum_geometry.ProductWordComponents.At(r, T, U, y)))
+							tensor_restriction.ProductWordComponents.At(r, T, U, y)))
 					selectedValue := b.Have(
 						"the selected product multiplies the two selected coefficient values",
 						"Q.coeff(z) = PT.coeff(λb:B. λk:num. z(b, 2 * k)) * PU.coeff(λb:B. λk:num. z(b, 2 * k + 1))",
@@ -1402,7 +1402,7 @@ var relabelledSpectrum = relabelledSpectrumThm{family.Add(registry.ProofEntry{
 							selectedWord,
 							site_tensor.ProductOn.At(r, J, PT, PU),
 							site_tensor.WordsOfFormat.At(r, J, b.TermAs[SiteTensor[A, B]]("site_product(R, PT, PU)")),
-							tensor_spectrum_geometry.ProductWordComponents.At(r, PT, PU, z)))
+							tensor_restriction.ProductWordComponents.At(r, PT, PU, z)))
 					b.Show(
 						"multiply the equal coefficients",
 						By(left, right, originalValue, selectedValue))
@@ -1596,7 +1596,7 @@ var relabelledSpectrum = relabelledSpectrumThm{family.Add(registry.ProofEntry{
 							"    COND(∀c:C. c ∈ S ⇒ (λk:num. «source word»(z, c, 2 * k)) = number_label(1), "+
 							"        U.coeff(λc:C. λk:num. «source word»(z, c, 2 * k + 1)), "+
 							"        R.zero))",
-						By(parts, tensor_spectrum_geometry.DirectSumCoefficientByTags.At(r, S, T, U, y)))
+						By(parts, tensor_restriction.DirectSumCoefficientByTags.At(r, S, T, U, y)))
 					selectedValue := b.Have(
 						"read both selected tag tests and the selected payload coefficients",
 						"Q.coeff(z) = "+
@@ -1606,7 +1606,7 @@ var relabelledSpectrum = relabelledSpectrumThm{family.Add(registry.ProofEntry{
 							"        PU.coeff(λb:B. λk:num. z(b, 2 * k + 1)), "+
 							"        R.zero))",
 						qDef.Rw(),
-						By(selectedWord, tensor_spectrum_geometry.DirectSumCoefficientByTags.At(r, J, PT, PU, z)))
+						By(selectedWord, tensor_restriction.DirectSumCoefficientByTags.At(r, J, PT, PU, z)))
 					tagZero := b.Have(
 						"tag zero occurs uniformly in the selected word exactly when it does in the source word",
 						"(∀b:B. b ∈ image(u, S) ⇒ (λk:num. z(b, 2 * k)) = number_label(0)) ⇔ "+
@@ -1847,7 +1847,7 @@ var relabelledSpectrum = relabelledSpectrumThm{family.Add(registry.ProofEntry{
 							"    R.zero, "+
 							"    T.labels(s), "+
 							"    λv:(num → num). M(y(s), v) * T.coeff(λc:C. COND(c = s, v, y(c))))",
-						By(onT, sIn, parts, tensor_spectrum_geometry.SiteMapCoefficient.At(r, S, T, s, L, M, y)))
+						By(onT, sIn, parts, tensor_restriction.SiteMapCoefficient.At(r, S, T, s, L, M, y)))
 					selectedSum := b.Have(
 						"the selected map's coefficient is the sum in selected coordinates",
 						"Q.coeff(z) = "+
@@ -1856,11 +1856,7 @@ var relabelledSpectrum = relabelledSpectrumThm{family.Add(registry.ProofEntry{
 							"    PT.labels(u(s)), "+
 							"    λv:(num → num). M(z(u(s)), v) * PT.coeff(λb:B. COND(b = u(s), v, z(b))))",
 						qDef.Rw(),
-						By(
-							active,
-							selectedWord,
-							onPT,
-							tensor_spectrum_geometry.SiteMapCoefficient.At(r, J, PT, us, L, M, z)))
+						By(active, selectedWord, onPT, tensor_restriction.SiteMapCoefficient.At(r, J, PT, us, L, M, z)))
 					b.Show(
 						"both sums have the same alphabet and summands",
 						sourceSum.Rw(),

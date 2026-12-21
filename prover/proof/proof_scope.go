@@ -3,6 +3,7 @@ package proof
 import (
 	"context"
 	"fmt"
+	"maps"
 	"sort"
 	"sync"
 
@@ -192,7 +193,7 @@ func RefineDependencyCapabilityFoundations(foundations map[string]map[core.PropK
 //
 // Nobody declares a capability. A proof USES one — an Arith step consults
 // a bundle, a diagram chase runs — and the use is observed on the
-// proof's ProofScope, recorded by the family CNF recorder into the
+// proof's ProofScope, recorded by the family recorder into the
 // family's blob (CNFCache.member_capabilities), and read from there by
 // the dependency manifest (manifest.Build) as the proof's capability
 // edges. The policy records, per target, what its recorded proof used and
@@ -291,6 +292,10 @@ type ProofScope struct {
 	// instance normal form takes its record equations through
 	// (libraryRead).
 	cite func(name string) ThmCert
+	// read is the library theorems the proof has read by name
+	// (Script.LibraryThm), shared by every scope derived from this one:
+	// what the economy audit's probe may read (auditProbe).
+	read *readEntries
 	// reader is the proof's reading of the record equations for the
 	// closers (libraryReader): cite, with the structure rings built
 	// through it kept for the proof. Made at the first closer's read.
@@ -306,7 +311,7 @@ type ProofScope struct {
 // NewProofScope arms proof identity for target; the policy witness's
 // verdict for target, when the table has one, is consulted on every use.
 func NewProofScope(target core.PropKey) *ProofScope {
-	s := &ProofScope{Target: target, used: map[string]bool{}}
+	s := &ProofScope{Target: target, used: map[string]bool{}, read: &readEntries{names: map[string]bool{}}}
 	if p, ok := LookupProofPolicy(target); ok {
 		s.denied = make(map[string]bool, len(p.Denied))
 		for _, capability := range p.Denied {
@@ -368,7 +373,81 @@ func (s *ProofScope) trial() *ProofScope {
 	if s == nil {
 		return nil
 	}
-	return &ProofScope{Target: s.Target, denied: s.denied, cite: s.cite, reader: libraryReader(s), used: map[string]bool{}}
+	return &ProofScope{Target: s.Target, denied: s.denied, cite: s.cite, read: s.read, reader: libraryReader(s), used: map[string]bool{}}
+}
+
+// readEntries is a proof's record of the library theorems it read.
+type readEntries struct {
+	mu    sync.Mutex
+	names map[string]bool
+}
+
+// noteRead records that the proof read the library theorem name. A nil
+// scope, or one made without NewProofScope, records nothing.
+func (s *ProofScope) noteRead(name string) {
+	if s == nil || s.read == nil {
+		return
+	}
+	s.read.mu.Lock()
+	s.read.names[name] = true
+	s.read.mu.Unlock()
+}
+
+// auditProbe is the scope of one economy-audit probe (auditProbeRows):
+// s's target and denials, a record of its own of the capabilities used
+// and the constants unfolded, which reaches s never, and a cite that
+// serves only the library theorems the proof has read so far. A read of
+// any other panics (auditOffRead) and is noted, and offRead names the
+// first such read: a recording of the probe's spelling would read that
+// entry, and the member's recorded dependencies would take it in, so the
+// probe fails even where a stage inside it recovers the panic and closes
+// another way. The probe's library reader is its own, built through that
+// cite. A nil scope gives a nil probe scope and an offRead that names
+// nothing.
+func (s *ProofScope) auditProbe() (probe *ProofScope, offRead func() string) {
+	if s == nil {
+		return nil, func() string { return "" }
+	}
+	probe = &ProofScope{Target: s.Target, denied: s.denied, read: s.read, used: map[string]bool{}}
+	var mu sync.Mutex
+	var first string
+	if s.cite != nil {
+		read := s.readSoFar()
+		probe.cite = func(name string) ThmCert {
+			if !read[name] {
+				mu.Lock()
+				if first == "" {
+					first = name
+				}
+				mu.Unlock()
+				panic(auditOffRead{name: name})
+			}
+			return s.cite(name)
+		}
+	}
+	return probe, func() string {
+		mu.Lock()
+		defer mu.Unlock()
+		return first
+	}
+}
+
+// readSoFar is a copy of the names the proof has read.
+func (s *ProofScope) readSoFar() map[string]bool {
+	if s.read == nil {
+		return nil
+	}
+	s.read.mu.Lock()
+	defer s.read.mu.Unlock()
+	return maps.Clone(s.read.names)
+}
+
+// auditOffRead is an audit probe's read of a library theorem the proof
+// has not read: the probe's failure (auditProbe).
+type auditOffRead struct{ name string }
+
+func (r auditOffRead) String() string {
+	return fmt.Sprintf("the audit probe reads %s, which the proof has not read", r.name)
 }
 
 // acceptTrial makes the record of trial, a scope s.trial() made, s's
@@ -388,7 +467,7 @@ func (s *ProofScope) acceptTrial(trial *ProofScope) {
 }
 
 // Used returns the capabilities this proof has used so far, sorted — what
-// the family CNF recorder writes as the member's declaration.
+// the family recorder writes as the member's declaration.
 func (s *ProofScope) Used() []string {
 	if s == nil {
 		return nil
@@ -419,7 +498,7 @@ func (s *ProofScope) noteUnfolded(constant core.TermName) {
 }
 
 // Unfolded returns the constants this proof has opened by their
-// definitions so far, sorted — what the family CNF recorder reads the
+// definitions so far, sorted — what the family recorder reads the
 // member's definition edges from.
 func (s *ProofScope) Unfolded() []string {
 	if s == nil {

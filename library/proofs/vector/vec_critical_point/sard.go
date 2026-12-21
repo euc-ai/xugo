@@ -251,7 +251,7 @@ var SmoothSard = smoothSardThm{family.Add(registry.ProofEntry{
 							vec_space.VecBasisVector.At(a.TermAs[Real]("&0"), a.TermAs[Real]("&1"), m, a.TermAs[Nat]("0"))))
 					never := a.Have(
 						"the zero Jacobian takes every n-vector to zero, never to e₀",
-						"∀v:(num → real). vec⟨n⟩(v) ⇒ matrix_act⟨n⟩(vec_jacobian_matrix⟨n, m⟩(F, x), v) ≠ basis_vector(0)",
+						"∀v:vec⟨n⟩(real). matrix_act⟨n⟩(vec_jacobian_matrix⟨n, m⟩(F, x), v) ≠ basis_vector(0)",
 						Derive(func(b *Argument) {
 							v := b.VecFixAs[Real, DimN]("v")
 							b.Assume()
@@ -277,9 +277,7 @@ var SmoothSard = smoothSardThm{family.Add(registry.ProofEntry{
 						}))
 					missed := a.Have(
 						"so the Jacobian misses an m-vector, e₀",
-						"∃y:(num → real). "+
-							"    vec⟨m⟩(y) ∧ "+
-							"    (∀v:(num → real). vec⟨n⟩(v) ⇒ matrix_act⟨n⟩(vec_jacobian_matrix⟨n, m⟩(F, x), v) ≠ y)",
+						"∃y:vec⟨m⟩(real). ∀v:vec⟨n⟩(real). matrix_act⟨n⟩(vec_jacobian_matrix⟨n, m⟩(F, x), v) ≠ y",
 						Witness(a.TermAs[Fun[Nat, Real]]("basis_vector(0)")),
 						By(inTarget, never))
 					a.Show(
@@ -348,7 +346,7 @@ var SmoothSard = smoothSardThm{family.Add(registry.ProofEntry{
 					// P = K ∘ E parametrizes the zero set of g near a, and Q = F ∘ P is F read on the slice.
 					E, appendZero := arg.LetAs[Fun2[Fun[Nat, Real], Nat, Real]](
 						"E", "λu:(num → real). «append»(u, &0)")
-					T, slice := arg.LetAs[Set[Fun[Nat, Real]]]("T", "{u:num → real | vec⟨n⟩(u) ∧ E(u) ∈ W}")
+					T, slice := arg.LetAs[Set[Fun[Nat, Real]]]("T", "{u:vec⟨n⟩(real) | E(u) ∈ W}")
 					P, parametrization := arg.LetAs[Fun2[Fun[Nat, Real], Nat, Real]]("P", "K ∘ E")
 					Q, restriction := arg.LetAs[Fun2[Fun[Nat, Real], Nat, Real]]("Q", "F ∘ P")
 					sliceOpen := arg.Have(

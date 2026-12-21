@@ -37,59 +37,33 @@ var VecZero = vecZeroThm{family.Add(registry.ProofEntry{
 // VecAdd — the sum of two n-vectors is an n-vector: VecAddOn on the
 // whole type.
 var VecAdd = vecAddThm{family.Add(registry.ProofEntry{
-	Name: "VecAdd",
-	Key:  "prop_323ddabea50a743e",
-	Build: comm_ring.CommRingAtUniverse.Law(Statement{
-		Binders: "∀n:num. ∀u v:(num → A).",
-		Hypotheses: []string{
-			"vec⟨n⟩(u)",
-			"vec⟨n⟩(v)",
-		},
-		Conclusion: "vec⟨n⟩(u + v)",
-	}, VecAddOn),
+	Name:  "VecAdd",
+	Key:   "prop_323ddabea50a743e",
+	Build: comm_ring.CommRingAtUniverse.Law("∀n:num. ∀u v:vec⟨n⟩(A). vec⟨n⟩(u + v)", VecAddOn),
 })}
 
 // VecNeg — the negation of an n-vector is an n-vector: VecNegOn on the
 // whole type.
 var VecNeg = vecNegThm{family.Add(registry.ProofEntry{
-	Name: "VecNeg",
-	Key:  "prop_c4fb8bdc847b2ef3",
-	Build: comm_ring.CommRingAtUniverse.Law(Statement{
-		Binders: "∀n:num. ∀u:(num → A).",
-		Hypotheses: []string{
-			"vec⟨n⟩(u)",
-		},
-		Conclusion: "vec⟨n⟩(-u)",
-	}, VecNegOn),
+	Name:  "VecNeg",
+	Key:   "prop_c4fb8bdc847b2ef3",
+	Build: comm_ring.CommRingAtUniverse.Law("∀n:num. ∀u:vec⟨n⟩(A). vec⟨n⟩(-u)", VecNegOn),
 })}
 
 // VecSmul — a scalar multiple of an n-vector is an n-vector: VecSmulOn
 // on the whole type.
 var VecSmul = vecSmulThm{family.Add(registry.ProofEntry{
-	Name: "VecSmul",
-	Key:  "prop_11568fd3e05cfd0e",
-	Build: comm_ring.CommRingAtUniverse.Law(Statement{
-		Binders: "∀n:num. ∀c:A. ∀u:(num → A).",
-		Hypotheses: []string{
-			"vec⟨n⟩(u)",
-		},
-		Conclusion: "vec⟨n⟩(c • u)",
-	}, VecSmulOn),
+	Name:  "VecSmul",
+	Key:   "prop_11568fd3e05cfd0e",
+	Build: comm_ring.CommRingAtUniverse.Law("∀n:num. ∀c:A. ∀u:vec⟨n⟩(A). vec⟨n⟩(c • u)", VecSmulOn),
 })}
 
 // VecSub — the difference of two n-vectors is an n-vector: VecSubOn on
 // the whole type.
 var VecSub = vecSubThm{family.Add(registry.ProofEntry{
-	Name: "VecSub",
-	Key:  "prop_8446349768a2f84b",
-	Build: comm_ring.CommRingAtUniverse.Law(Statement{
-		Binders: "∀n:num. ∀u v:(num → A).",
-		Hypotheses: []string{
-			"vec⟨n⟩(u)",
-			"vec⟨n⟩(v)",
-		},
-		Conclusion: "vec⟨n⟩(u - v)",
-	}, VecSubOn),
+	Name:  "VecSub",
+	Key:   "prop_8446349768a2f84b",
+	Build: comm_ring.CommRingAtUniverse.Law("∀n:num. ∀u v:vec⟨n⟩(A). vec⟨n⟩(u - v)", VecSubOn),
 })}
 
 // VecBasisVector — a basis vector whose index lies inside the range is a
@@ -197,14 +171,7 @@ var Extensionality = extensionalityThm{family.Add(registry.ProofEntry{
 var VecAddOn = vecAddOnThm{family.Add(registry.ProofEntry{
 	Name: "VecAddOn",
 	Key:  "prop_83cbf49a4ca0b59b",
-	Build: comm_ring.CommRingOn.Law(Statement{
-		Binders: "∀n:num. ∀u v:(num → A).",
-		Hypotheses: []string{
-			"vec⟨n⟩(u)",
-			"vec⟨n⟩(v)",
-		},
-		Conclusion: "vec⟨n⟩(u + v)",
-	},
+	Build: comm_ring.CommRingOn.Law("∀n:num. ∀u v:vec⟨n⟩(A). vec⟨n⟩(u + v)",
 		func(a *Argument, ring comm_ring.CommRingFact[on.R], n *Expr[Nat], u, v *Vec[A, DimN], both Fact) {
 			uPast := a.Have(
 				"u is zero past the range",
@@ -233,13 +200,7 @@ var VecAddOn = vecAddOnThm{family.Add(registry.ProofEntry{
 var VecNegOn = vecNegOnThm{family.Add(registry.ProofEntry{
 	Name: "VecNegOn",
 	Key:  "prop_a3d4c9f7506f0324",
-	Build: comm_ring.CommRingOn.Law(Statement{
-		Binders: "∀n:num. ∀u:(num → A).",
-		Hypotheses: []string{
-			"vec⟨n⟩(u)",
-		},
-		Conclusion: "vec⟨n⟩(-u)",
-	},
+	Build: comm_ring.CommRingOn.Law("∀n:num. ∀u:vec⟨n⟩(A). vec⟨n⟩(-u)",
 		func(a *Argument, ring comm_ring.CommRingFact[on.R], n *Expr[Nat], u *Vec[A, DimN], member Fact) {
 			additive := abelian_group.GroupOn.Read(comm_ring.AddGroupOn.Read(ring))
 			past := a.Have(
@@ -301,14 +262,7 @@ var VecSmulOn = vecSmulOnThm{family.Add(registry.ProofEntry{
 var VecSubOn = vecSubOnThm{family.Add(registry.ProofEntry{
 	Name: "VecSubOn",
 	Key:  "prop_894b584b3b0b3039",
-	Build: comm_ring.CommRingOn.Law(Statement{
-		Binders: "∀n:num. ∀u v:(num → A).",
-		Hypotheses: []string{
-			"vec⟨n⟩(u)",
-			"vec⟨n⟩(v)",
-		},
-		Conclusion: "vec⟨n⟩(u - v)",
-	},
+	Build: comm_ring.CommRingOn.Law("∀n:num. ∀u v:vec⟨n⟩(A). vec⟨n⟩(u - v)",
 		func(a *Argument, ring comm_ring.CommRingFact[on.R], n *Expr[Nat], u, v *Vec[A, DimN], both Fact) {
 			uPast := a.Have(
 				"u is zero past the range",

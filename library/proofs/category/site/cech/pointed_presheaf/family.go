@@ -1,8 +1,8 @@
 // family.go — the pointed_presheaf family manifest: the registry handle every
 // member registers into, and the family's ONE shared recorded CNF cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=pointed_presheaf.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=category/site/cech/pointed_presheaf go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=pointed_presheaf.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=category/site/cech/pointed_presheaf go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package pointed_presheaf
 

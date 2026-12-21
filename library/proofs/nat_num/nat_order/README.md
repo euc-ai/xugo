@@ -210,11 +210,13 @@ Within one part, siblings are mirror pairs proved mutatis mutandis;
 where one member's proof is the other's with AddSym (or the ≤/<
 flip) composed in, the file says so instead of abstracting it away.
 
-Two facts other chapters read stand at the end. LeastChoice: the choice of
+Three facts other chapters read stand at the end. LeastChoice: the choice of
 a least number with a property is that number wherever there is one, two
 least numbers lying below each other. PowTwoOvertakesLinear: past 4C the
 powers of two lie above C(i + 1), the bound holding at 4C and the power
-doubling while the line grows by C.
+doubling while the line grows by C. PowBernoulli is Bernoulli's inequality
+on the naturals with the denominators cleared, (b + n)·bⁿ ≤ b·(b + 1)ⁿ,
+by induction on n.
 
 ## Reading the proofs
 
@@ -265,6 +267,6 @@ bounds tier runs on stay internal.
 
 Framework, in one line: members register as typed entry vars in a
 family sub-package (compiler-checked dep DAG, one shared
-`nat_order.cnf.pb`, force-replay as `TestReplayAll/nat_order/…`
+`nat_order.cnf.pb`, source checks under `TestSourceCheck/nat_num/nat_order/…`
 underneath) — mechanics in the constitution §Families and
 `library/registry/registry.go`.

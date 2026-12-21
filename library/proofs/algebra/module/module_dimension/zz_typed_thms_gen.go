@@ -1308,6 +1308,37 @@ func (th idempotentTraceIsRankReading[Car0, Car1]) At[Type0, Type1 TypePhantom](
 	return th.fact.At(invR, f)
 }
 
+type identityMatrixFactorBoundThm struct{ entry *registry.ProofEntry }
+
+func (th identityMatrixFactorBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th identityMatrixFactorBoundThm) DepName() string { return th.entry.Name }
+
+func (th identityMatrixFactorBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th identityMatrixFactorBoundThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th identityMatrixFactorBoundThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], inv ext.Typed[ext.Fun[Type0, Type0]], X ext.Typed[ext.Set[Type1]], Y ext.Typed[ext.Set[Type2]], p ext.Typed[ext.Fun2[Type1, Type2, Type0]], q ext.Typed[ext.Fun2[Type2, Type1, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, inv, X, Y, p, q)
+}
+
+type identityMatrixFactorBoundReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th identityMatrixFactorBoundReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th identityMatrixFactorBoundThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) identityMatrixFactorBoundReading[Car0] {
+	return identityMatrixFactorBoundReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th identityMatrixFactorBoundReading[Car0]) At[Type0, Type1, Type2 TypePhantom](inv ext.Typed[ext.Fun[Type0, Type0]], X ext.Typed[ext.Set[Type1]], Y ext.Typed[ext.Set[Type2]], p ext.Typed[ext.Fun2[Type1, Type2, Type0]], q ext.Typed[ext.Fun2[Type2, Type1, Type0]]) Fact {
+	return th.fact.At(inv, X, Y, p, q)
+}
+
 type imageChainStabilizesThm struct{ entry *registry.ProofEntry }
 
 func (th imageChainStabilizesThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1734,6 +1765,37 @@ func (th indexedImageCoordinatesThm) Read[S interface {
 
 func (th indexedImageCoordinatesReading[Car0, Car1]) At[Type1 TypePhantom](E ext.Typed[ext.Set[Type1]], n ext.Typed[Nat], e ext.Typed[ext.Fun[Nat, Type1]], f ext.Typed[ext.Fun[Type1, Type1]], v *proof.Member[Type1, Car1], d ext.Typed[Type1]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(E, n, e, f, v, d), v)
+}
+
+type injectiveFreeModuleMapBoundThm struct{ entry *registry.ProofEntry }
+
+func (th injectiveFreeModuleMapBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th injectiveFreeModuleMapBoundThm) DepName() string { return th.entry.Name }
+
+func (th injectiveFreeModuleMapBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th injectiveFreeModuleMapBoundThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th injectiveFreeModuleMapBoundThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], inv ext.Typed[ext.Fun[Type0, Type0]], X ext.Typed[ext.Set[Type1]], Y ext.Typed[ext.Set[Type2]], f ext.Typed[ext.Fun2[ext.Fun[Type1, Type0], Type2, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, inv, X, Y, f)
+}
+
+type injectiveFreeModuleMapBoundReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th injectiveFreeModuleMapBoundReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th injectiveFreeModuleMapBoundThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) injectiveFreeModuleMapBoundReading[Car0] {
+	return injectiveFreeModuleMapBoundReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th injectiveFreeModuleMapBoundReading[Car0]) At[Type0, Type1, Type2 TypePhantom](inv ext.Typed[ext.Fun[Type0, Type0]], X ext.Typed[ext.Set[Type1]], Y ext.Typed[ext.Set[Type2]], f ext.Typed[ext.Fun2[ext.Fun[Type1, Type0], Type2, Type0]]) Fact {
+	return th.fact.At(inv, X, Y, f)
 }
 
 type injectiveImageDimThm struct{ entry *registry.ProofEntry }

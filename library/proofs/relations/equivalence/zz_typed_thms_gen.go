@@ -766,6 +766,22 @@ func (th forallInQuotientOnPairThm) At[Type0 TypePhantom](c ext.Typed[ext.Set[Ty
 	return th.Inst[Type0]().At(c, R, P)
 }
 
+type forallInQuotientOnTripleThm struct{ entry *registry.ProofEntry }
+
+func (th forallInQuotientOnTripleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th forallInQuotientOnTripleThm) DepName() string { return th.entry.Name }
+
+func (th forallInQuotientOnTripleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th forallInQuotientOnTripleThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th forallInQuotientOnTripleThm) At[Type0 TypePhantom](c ext.Typed[ext.Set[Type0]], R ext.Typed[ext.Fun2[Type0, Type0, Bool]], P ext.Typed[ext.Fun3[ext.Set[Type0], ext.Set[Type0], ext.Set[Type0], Bool]]) Fact {
+	return th.Inst[Type0]().At(c, R, P)
+}
+
 type inClassThm struct{ entry *registry.ProofEntry }
 
 func (th inClassThm) Entry() *registry.ProofEntry { return th.entry }

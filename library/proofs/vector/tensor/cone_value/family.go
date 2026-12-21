@@ -8,7 +8,7 @@ import (
 
 	. "github.com/euc-ai/xugo/library/authoring"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/field"
-	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	_ "github.com/euc-ai/xugo/library/proofs/analysis/finite_polyhedra"
 	_ "github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"

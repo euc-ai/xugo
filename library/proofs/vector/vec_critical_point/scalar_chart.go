@@ -256,7 +256,7 @@ func chartMatrixSurjective(ctx *Script) *GoalStackNode {
 			"∀i:num. i < n ⇒ P(i) = basis_vector(COND(i = j, n, i))",
 			"vec⟨n + 1⟩(y)",
 		},
-		Conclusion: "∃v:(num → real). vec⟨n + 1⟩(v) ∧ matrix_act⟨n + 1⟩(P, v) = y",
+		Conclusion: "∃v:vec⟨n + 1⟩(real). matrix_act⟨n + 1⟩(P, v) = y",
 	},
 		func(
 			a *Argument,

@@ -373,7 +373,7 @@ var StandardVerticesRealize = standardVerticesRealizeThm{family.Add(registry.Pro
 	Key:  "prop_71f5cb329827b3dd",
 	Build: family.Theorem("∀k:num. "+
 		"    standard_vertices(k) ∈ affine_simplices(euclidean_simplex(k), k) ∧ "+
-		"    (∀t:(num → real). vec⟨k + 1⟩(t) ⇒ affine_map(k, standard_vertices(k), t) = t)",
+		"    (∀t:vec⟨k + 1⟩(real). affine_map(k, standard_vertices(k), t) = t)",
 		func(a *Argument, k *Expr[Nat]) {
 			size := a.TermAs[Nat]("k + 1")
 			vertices := a.Have(
@@ -407,7 +407,7 @@ var StandardVerticesRealize = standardVerticesRealizeThm{family.Add(registry.Pro
 				ByArith(num_segment.BelowStrict.At(size)))
 			identity := a.Have(
 				"and they realize a sequence zero past k as itself",
-				"∀t:(num → real). vec⟨k + 1⟩(t) ⇒ affine_map(k, standard_vertices(k), t) = t",
+				"∀t:vec⟨k + 1⟩(real). affine_map(k, standard_vertices(k), t) = t",
 				Derive(func(b *Argument) {
 					t := b.FixAs[Fun[Nat, Real]]("t")
 					vector := b.Assume()

@@ -19,8 +19,8 @@ var family = registry.NewFamily("manifold/riemannian", familyCNF).
 	WithOuterAbbrev(smooth_manifold.ChapterAbbrev, vec_form.ChapterAbbrev).
 	WithAbbrev(Abbrev{
 		{Name: "zero real matrix", Text: "λi:num. λj:num. &0"},
-		{Name: "zero tangent", Text: "λc:prod(set(A), A → num → real). λi:num. &0"},
-		{Name: "source chart", Text: "λM:manifold_ops(A). λx:A. εc:prod(set(A), A → num → real). " +
+		{Name: "zero tangent", Text: "λc:chart(A). λi:num. &0"},
+		{Name: "source chart", Text: "λM:manifold_ops(A). λx:A. εc:chart(A). " +
 			"    compatible_chart(M, c) ∧ x ∈ fst(c)"},
 		{Name: "dual matrix", Text: "λn:num. " +
 			"λG:((num → real) → num → num → real). " +

@@ -32,8 +32,8 @@ var DiffeomorphismOrientationAtPoint = diffeomorphismOrientationAtPointThm{famil
 			"∀N:oriented_manifold_on(B). " +
 			"∀f:(A → B). " +
 			"∀x:A. " +
-			"∀c:prod(set(A), A → num → real). " +
-			"∀d:prod(set(B), B → num → real).",
+			"∀c:chart(A). " +
+			"∀d:chart(B).",
 		Hypotheses: []string{
 			"smooth_manifold_diffeomorphism(M, N, f)",
 			"connected_in(M.topology, ⋃M.topology)",

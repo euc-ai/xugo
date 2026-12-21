@@ -165,8 +165,7 @@ var IntegrandCarrier = integrandCarrierThm{family.Add(registry.ProofEntry{
 		compact_de_rham.ProductClass,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀a:set(relative_triple(prod(A, prod(set(A), A → num → real) → num → real))).",
+		Binders: "∀M:smooth_manifold_on(A). ∀a:set(relative_triple(prod(A, chart(A) → num → real))).",
 		Hypotheses: []string{
 			"compact_in(M.topology, ⋃M.topology)",
 			"a ∈ kc_group(cotangent_manifold(M).topology).carrier",
@@ -198,8 +197,7 @@ var AtiyahSingerCohomological = atiyahSingerCohomologicalThm{family.Add(registry
 		compact_de_rham.IntegralClass,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀a:set(relative_triple(prod(A, prod(set(A), A → num → real) → num → real))).",
+		Binders: "∀M:smooth_manifold_on(A). ∀a:set(relative_triple(prod(A, chart(A) → num → real))).",
 		Hypotheses: []string{
 			"compact_in(M.topology, ⋃M.topology)",
 			"a ∈ kc_group(cotangent_manifold(M).topology).carrier",

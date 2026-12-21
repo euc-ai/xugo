@@ -47,10 +47,22 @@
 // congruence and determinant identities, and vanishing on a unimodular
 // kernel vector over any commutative carrier ring.
 // - fock_space — fermions on the sites 0, 1, 2, …: occupation states and
-// their Fock weights, the Fock mode coefficients and binomial minors,
-// Wick's identity, minors of set-indexed integer matrices with
+// their Fock weights, the Fock mode coefficients and binomial minors, and
+// Wick's identity.
+// - fermion_channels — minors of set-indexed integer matrices with
 // Cauchy–Binet and the Pascal left inverse, and the factorization of the
-// identity on pairs of states through channels of higher energy.
+// identity on pairs of fermion states through channels of higher energy.
+// - price_crossing — the fermion state counts: their crossings through
+// two channels of higher energy, and their bit rates, log D(H)/√H tending
+// to 2√A.
+// - plane_norm — a norm on the plane: the laws of seminorms of the plane,
+// the compact unit disk, and the linear image of the disk of largest
+// determinant inside the unit ball, in whose coordinates the norm is below
+// the Euclidean length.
+// - wire_geometry — wire-distance families of finite distance tables:
+// their admissible ultralimits, tangent cones and sector seminorms, the
+// Euclidean norms their crossing law forces, and the squared CAT(0)
+// comparison and tripod law they obey.
 // - euclidean — the reals: positivity of `dot`, the norm as its
 // square root, the distance, and the inequalities (Cauchy–Schwarz,
 // the triangle inequality) that make ℝⁿ a metric space.
@@ -153,9 +165,16 @@
 // sits above vec_smooth and real/lebesgue_integral, its one-variable
 // integral being Lebesgue's; simplex_integral above vec_integral, vec_form
 // and euclidean_simplex, whose integral, forms and affine coordinates it
-// reads. fock_space sits above matrix, whose set-indexed inverses its
-// Pascal inverse reads, and reads nothing of tensor/; the tensor chapter
-// wire_geometry reads it. lattice sits above ℤ, at whose ring it
+// reads. fermion_channels sits above fock_space, whose states, minors and
+// Wick identity it reads, and above matrix, whose set-indexed inverses its
+// Pascal inverse reads; price_crossing reads both, and none of the three
+// reads anything of tensor/: the crossing law its channels give the
+// prices of placed tensors is tensor/price_distance_crossing's. plane_norm
+// sits above euclidean and the product topology and compactness of
+// topology/: its maximal inscribed ellipse maximizes the determinant over
+// a compact box of matrices. wire_geometry reads it and the real
+// ultralimits of topology/metric_ultralimit, and nothing of tensor/.
+// lattice sits above ℤ, at whose ring it
 // reads the generic chapters, and above euclidean, whose order facts
 // are the ones it carries back to the integer vectors.
 // None of them is a chapter of `cartesian/`: that domain's term-level
@@ -177,6 +196,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/vector/euclidean"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/euclidean_simplex"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/euclidean_topology"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/fermion_channels"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/fock_space"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/form_homotopy"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/inverse_function"
@@ -185,6 +205,8 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/vector/matrix"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/matrix_norm"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/pfaffian"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/plane_norm"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/price_crossing"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/simplex_integral"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/sphere"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/standard_quotient_spaces"
@@ -196,4 +218,5 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/vector/vec_null"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/vec_smooth"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/vec_space"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/wire_geometry"
 )

@@ -10,7 +10,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/double_window"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/galois_window"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/galois_primes"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/short_row"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/valuation_tilt"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/prime_distribution"
@@ -454,7 +454,7 @@ var ShortRowExtraPlaces = shortRowExtraPlacesThm{family.Add(registry.ProofEntry{
 		ShortRowZeroScaleError,
 		short_row.ShortRowPoleBounds,
 		prime_distribution.PsiLinearBound,
-		number_field_places.PrimeWeightSum,
+		galois_primes.PrimeWeightSum,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀𝒲:double_window. ∀k:num. ∀U t:real.",
@@ -989,8 +989,8 @@ var ScalarOldMarkerLoss = scalarOldMarkerLossThm{family.Add(registry.ProofEntry{
 		window_supply.WindowFrobeniusSupply,
 		probe_lattice.ProbeDefectBound,
 		window_product_formula.WindowTestDomination,
-		number_field_places.FrobeniusWeight,
-		number_field_places.PrimeWeightSum,
+		galois_primes.FrobeniusWeight,
+		galois_primes.PrimeWeightSum,
 		double_window.WindowBandWidthMass,
 	},
 	Build: family.Card(Statement{
@@ -1325,7 +1325,7 @@ var ScalarLossLowerBound = scalarLossLowerBoundThm{family.Add(registry.ProofEntr
 		window_product_formula.WindowTestDomination,
 		WindowCrossTermValue,
 		valuation_tilt.PlaceFrobeniusCongruence,
-		number_field_places.PrimeWeightSum,
+		galois_primes.PrimeWeightSum,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀𝒲:double_window. ∀k:num. ∀F:set(num). ∀U t ε:real.",
@@ -1433,7 +1433,7 @@ var WindowCrossTermPrime = windowCrossTermPrimeThm{family.Add(registry.ProofEntr
 		WindowCrossTermValue,
 		galois_window.GaloisTowerRestriction,
 		galois_window.GaloisTowerFrobeniusWeights,
-		number_field_places.FrobeniusWeight,
+		galois_primes.FrobeniusWeight,
 		valuation_tilt.PlaceFrobeniusCongruence,
 		valuation_tilt.UnramifiedFrobenius,
 		valuation_tilt.AlgebraicValuationRestriction,

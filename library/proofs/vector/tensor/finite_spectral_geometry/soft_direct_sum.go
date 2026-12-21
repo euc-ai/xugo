@@ -18,7 +18,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/asymptotic_spectrum"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum_geometry"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/spectral_comparison"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/tensor_restriction"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -376,7 +377,7 @@ var SoftDirectSum = softDirectSumThm{family.Add(registry.ProofEntry{
 											restricts := a.Have(
 												"C is a restriction of the direct sum",
 												"site_restriction(R, S, C, site_direct_sum(R, S, C, X(suc(n))))",
-												By(R, onS, nextOn, tensor_spectrum_geometry.LeftSummandRestricts.At(ring, S, C, next)))
+												By(R, onS, nextOn, tensor_restriction.LeftSummandRestricts.At(ring, S, C, next)))
 											a.Show(
 												"a tensor with a nonzero restriction is nonzero",
 												By(R, restricts, nonzeroC, site_tensor.RestrictionNonzero.At(ring, S, C, sum)))
@@ -467,7 +468,7 @@ var SoftDirectSum = softDirectSumThm{family.Add(registry.ProofEntry{
 							R,
 							onT,
 							site_tensor.PowerOn.At(ring, S, T, k),
-							tensor_spectrum_geometry.SitePowerDef.At(ring, T, k)))
+							tensor_restriction.SitePowerDef.At(ring, T, k)))
 					secondPowerOn := a.Have(
 						"and Uⁿ⁻ᵏ",
 						"site_tensor_on(R, S, site_power(R, U, n - k))",
@@ -475,7 +476,7 @@ var SoftDirectSum = softDirectSumThm{family.Add(registry.ProofEntry{
 							R,
 							onU,
 							site_tensor.PowerOn.At(ring, S, U, complement),
-							tensor_spectrum_geometry.SitePowerDef.At(ring, U, complement)))
+							tensor_restriction.SitePowerDef.At(ring, U, complement)))
 					a.Show(
 						"products of tensors on S lie on S",
 						By(
@@ -533,11 +534,11 @@ var SoftDirectSum = softDirectSumThm{family.Add(registry.ProofEntry{
 							R,
 							firstOnJ,
 							site_tensor.PowerOn.At(ring, J, T, k),
-							tensor_spectrum_geometry.SitePowerDef.At(ring, T, k)))
+							tensor_restriction.SitePowerDef.At(ring, T, k)))
 					firstPowerPrice := a.Have(
 						"F prices Tᵏ at F(T)ᵏ",
 						"F(site_power(R, T, k)) = F(T) ^ k",
-						By(R, firstOnJ, spectral, tensor_spectrum_geometry.SpectralPowerValue.At(ring, J, F, T, k)))
+						By(R, firstOnJ, spectral, tensor_restriction.SpectralPowerValue.At(ring, J, F, T, k)))
 					secondOnJ := a.Have(
 						"U lies on J",
 						"site_tensor_on(R, J, U)",
@@ -549,15 +550,11 @@ var SoftDirectSum = softDirectSumThm{family.Add(registry.ProofEntry{
 							R,
 							secondOnJ,
 							site_tensor.PowerOn.At(ring, J, U, complement),
-							tensor_spectrum_geometry.SitePowerDef.At(ring, U, complement)))
+							tensor_restriction.SitePowerDef.At(ring, U, complement)))
 					secondPowerPrice := a.Have(
 						"F prices Uⁿ⁻ᵏ at F(U)ⁿ⁻ᵏ",
 						"F(site_power(R, U, n - k)) = F(U) ^ (n - k)",
-						By(
-							R,
-							secondOnJ,
-							spectral,
-							tensor_spectrum_geometry.SpectralPowerValue.At(ring, J, F, U, complement)))
+						By(R, secondOnJ, spectral, tensor_restriction.SpectralPowerValue.At(ring, J, F, U, complement)))
 					diagonalOn := a.Have(
 						"the diagonal lies on J",
 						"site_tensor_on(R, J, site_diagonal(R, S, number_labels(binomial(n, k))))",
@@ -660,7 +657,7 @@ var SoftDirectSum = softDirectSumThm{family.Add(registry.ProofEntry{
 					powerValue := a.Have(
 						"G prices (T ⊕ U)ⁿ at G(T ⊕ U)ⁿ",
 						"G(«powered sum»(R, S, T, U, n)) = G(site_direct_sum(R, S, T, U)) ^ n",
-						By(R, sumOn, spectral, tensor_spectrum_geometry.SpectralPowerValue.At(ring, S, G, sum, n)))
+						By(R, sumOn, spectral, tensor_restriction.SpectralPowerValue.At(ring, S, G, sum, n)))
 					a.Show(
 						"G is additive on T ⊕ U, and the binomial theorem expands (G(T) + G(U))ⁿ",
 						By(
@@ -943,7 +940,7 @@ var SoftDirectSum = softDirectSumThm{family.Add(registry.ProofEntry{
 							restricts := a.Have(
 								"T is a restriction of T ⊕ U",
 								"site_restriction(R, S, T, site_direct_sum(R, S, T, U))",
-								By(commutative, onT, onU, tensor_spectrum_geometry.LeftSummandRestricts.At(R, S, T, U)))
+								By(commutative, onT, onU, tensor_restriction.LeftSummandRestricts.At(R, S, T, U)))
 							a.Show(
 								"a tensor with a nonzero restriction is nonzero",
 								By(commutative, restricts, nonzeroT, site_tensor.RestrictionNonzero.At(R, S, T, sum)))
@@ -997,11 +994,11 @@ var SoftDirectSum = softDirectSumThm{family.Add(registry.ProofEntry{
 							commutative,
 							sumOnS,
 							site_tensor.PowerOn.At(R, S, sum, n),
-							tensor_spectrum_geometry.SitePowerDef.At(R, sum, n)))
+							tensor_restriction.SitePowerDef.At(R, sum, n)))
 					powerPrice := a.Have(
 						"F prices (T ⊕ U)ⁿ at F(T ⊕ U)ⁿ",
 						"F(«powered sum»(R, S, T, U, n)) = F(site_direct_sum(R, S, T, U)) ^ n",
-						By(commutative, sumOnJ, spectral, tensor_spectrum_geometry.SpectralPowerValue.At(R, J, F, sum, n)))
+						By(commutative, sumOnJ, spectral, tensor_restriction.SpectralPowerValue.At(R, J, F, sum, n)))
 					powerPositive := a.Have(
 						"so (T ⊕ U)ⁿ has a positive price",
 						"&0 < F(«powered sum»(R, S, T, U, n))",
@@ -1100,7 +1097,7 @@ var SoftDirectSum = softDirectSumThm{family.Add(registry.ProofEntry{
 						},
 						Derive(func(a *Argument) {
 							G := a.FixAs[Fun[SiteTensor[A, B], Real]]()
-							normalized := a.Simplified(a.Assume(), Fwd(tensor_spectrum_geometry.CompactSpectrumDef))
+							normalized := a.Simplified(a.Assume(), Fwd(spectral_comparison.CompactSpectrumDef))
 							local := a.Have(
 								"a normalized spectral point on S is a spectral point on S",
 								"asymptotic_spectrum(R, S, G)",

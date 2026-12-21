@@ -1329,7 +1329,7 @@ var LinearSmoothMap = linearSmoothMapThm{family.Add(registry.ProofEntry{
 		Hypotheses: []string{
 			"U ⊆ {u:num → real | vec⟨n⟩(u)}",
 			"vec_linear(L)",
-			"∀u:(num → real). vec⟨n⟩(u) ⇒ vec⟨m⟩(L(u))",
+			"∀u:vec⟨n⟩(real). vec⟨m⟩(L(u))",
 		},
 		Conclusion: "vec_smooth_map_on⟨n, m⟩(U, L) ∧ " +
 			"∀x:(num → real). x ∈ U ⇒ vec_jacobian_matrix⟨n, m⟩(L, x) = matrix_of(n, L)",

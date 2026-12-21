@@ -41,10 +41,7 @@ var PullbackForm = pullbackFormThm{family.Add(registry.ProofEntry{
 	Name: "PullbackForm",
 	Key:  "prop_fde4d8e760795cfe",
 	Build: family.Theorem(Statement{
-		Binders: "∀n m k:num. " +
-			"∀U V:set(num → real). " +
-			"∀f:((num → real) → num → real). " +
-			"∀ω:((num → real) → (num → num → real) → real).",
+		Binders: "∀n m k:num. ∀U V:set(num → real). ∀f:((num → real) → num → real). ∀ω:vec_form.",
 		Hypotheses: []string{
 			"U ∈ euclidean_topology(n)",
 			"vec_smooth_map_on⟨n, m⟩(U, f)",
@@ -466,7 +463,7 @@ var PullbackIdentity = pullbackIdentityThm{family.Add(registry.ProofEntry{
 	Name: "PullbackIdentity",
 	Key:  "prop_f80639affd38c74c",
 	Build: family.Theorem(Statement{
-		Binders:    "∀n k:num. ∀U:set(num → real). ∀ω:((num → real) → (num → num → real) → real).",
+		Binders:    "∀n k:num. ∀U:set(num → real). ∀ω:vec_form.",
 		Hypotheses: []string{"vec_form_on⟨n⟩(U, k, ω)"},
 		Conclusion: "vec_form_pullback⟨n, n⟩(U, k, λx:(num → real). x, ω) = ω",
 	}, func(
@@ -575,10 +572,7 @@ var PullbackCompose = pullbackComposeThm{family.Add(registry.ProofEntry{
 		"where g sends V: both sides evaluate ω at g(f(x)). The open sets and the " +
 		"smoothness of f and g are what the chain rule J_{g∘f} = J_g·J_f needs.",
 	Build: family.Theorem(Statement{
-		Binders: "∀n m l k:num. " +
-			"∀U V W:set(num → real). " +
-			"∀f g:((num → real) → num → real). " +
-			"∀ω:((num → real) → (num → num → real) → real).",
+		Binders: "∀n m l k:num. ∀U V W:set(num → real). ∀f g:((num → real) → num → real). ∀ω:vec_form.",
 		Hypotheses: []string{
 			"U ∈ euclidean_topology(n)", "V ∈ euclidean_topology(m)",
 			"vec_smooth_map_on⟨n, m⟩(U, f)", "vec_smooth_map_on⟨m, l⟩(V, g)",
@@ -739,10 +733,7 @@ var PullbackWedge = pullbackWedgeThm{family.Add(registry.ProofEntry{
 	Name: "PullbackWedge",
 	Key:  "prop_c5d3c045c7dcb826",
 	Build: family.Sections(Statement{
-		Binders: "∀n m p q:num. " +
-			"∀U V:set(num → real). " +
-			"∀f:((num → real) → num → real). " +
-			"∀α β:((num → real) → (num → num → real) → real).",
+		Binders: "∀n m p q:num. ∀U V:set(num → real). ∀f:((num → real) → num → real). ∀α β:vec_form.",
 		Hypotheses: []string{
 			"∀x:(num → real). x ∈ U ⇒ f(x) ∈ V",
 			"vec_form_on⟨m⟩(V, p, α)", "vec_form_on⟨m⟩(V, q, β)",
@@ -1019,10 +1010,7 @@ var PullbackExteriorDerivative = pullbackExteriorDerivativeThm{family.Add(regist
 	Name: "PullbackExteriorDerivative",
 	Key:  "prop_7b2106aebab1e77c",
 	Build: family.Sections(Statement{
-		Binders: "∀n m k:num. " +
-			"∀U V:set(num → real). " +
-			"∀f:((num → real) → num → real). " +
-			"∀ω:((num → real) → (num → num → real) → real).",
+		Binders: "∀n m k:num. ∀U V:set(num → real). ∀f:((num → real) → num → real). ∀ω:vec_form.",
 		Hypotheses: []string{
 			"U ∈ euclidean_topology(n)", "vec_smooth_map_on⟨n, m⟩(U, f)",
 			"∀x:(num → real). x ∈ U ⇒ f(x) ∈ V",
@@ -1172,7 +1160,7 @@ var PullbackExteriorDerivative = pullbackExteriorDerivativeThm{family.Add(regist
 			Binders: "∀n m k:num. " +
 				"∀U V:set(num → real). " +
 				"∀f:((num → real) → num → real). " +
-				"∀ω:((num → real) → (num → num → real) → real). " +
+				"∀ω:vec_form. " +
 				"∀x:(num → real). " +
 				"∀P:(num → num → real). " +
 				"∀j:num.",
@@ -1658,7 +1646,7 @@ var PullbackExteriorDerivative = pullbackExteriorDerivativeThm{family.Add(regist
 			Binders: "∀n m k:num. " +
 				"∀U V:set(num → real). " +
 				"∀f:((num → real) → num → real). " +
-				"∀ω:((num → real) → (num → num → real) → real). " +
+				"∀ω:vec_form. " +
 				"∀x:(num → real). " +
 				"∀P:(num → num → real).",
 			Hypotheses: []string{
@@ -1936,10 +1924,7 @@ var PullbackRestrict = pullbackRestrictThm{family.Add(registry.ProofEntry{
 		"the Jacobian reads each coordinate of the map only near that point. With g = f this says " +
 		"that pulling back over U and then restricting to an open V ⊆ U is pulling back over V.",
 	Build: family.Theorem(Statement{
-		Binders: "∀n m k:num. " +
-			"∀U V:set(num → real). " +
-			"∀f g:((num → real) → num → real). " +
-			"∀ω:((num → real) → (num → num → real) → real).",
+		Binders: "∀n m k:num. ∀U V:set(num → real). ∀f g:((num → real) → num → real). ∀ω:vec_form.",
 		Hypotheses: []string{
 			"V ∈ euclidean_topology(n)",
 			"V ⊆ U",
@@ -2004,10 +1989,7 @@ var PullbackNormalizeTarget = pullbackNormalizeTargetThm{family.Add(registry.Pro
 	Name: "PullbackNormalizeTarget",
 	Key:  "prop_6e36ebb3c5d9155c",
 	Build: family.Theorem(Statement{
-		Binders: "∀n m k:num. " +
-			"∀U V:set(num → real). " +
-			"∀f:((num → real) → num → real). " +
-			"∀ω:((num → real) → (num → num → real) → real).",
+		Binders:    "∀n m k:num. ∀U V:set(num → real). ∀f:((num → real) → num → real). ∀ω:vec_form.",
 		Hypotheses: []string{"∀x:(num → real). x ∈ U ⇒ f(x) ∈ V"},
 		Conclusion: "vec_form_pullback⟨n, m⟩(U, k, f, normalize_on(V, λP:(num → num → real). &0, ω)) = " +
 			"vec_form_pullback⟨n, m⟩(U, k, f, ω)",
@@ -2046,7 +2028,7 @@ var PullbackAtJacobian = pullbackAtJacobianThm{family.Add(registry.ProofEntry{
 		Binders: "∀m n l:num. " +
 			"∀U W V:set(num → real). " +
 			"∀g h:((num → real) → num → real). " +
-			"∀β:((num → real) → (num → num → real) → real). " +
+			"∀β:vec_form. " +
 			"∀y:(num → real).",
 		Hypotheses: []string{
 			"U ∈ euclidean_topology(m)",
@@ -2104,7 +2086,7 @@ var PullbackIdentityFrame = pullbackIdentityFrameThm{family.Add(registry.ProofEn
 		Binders: "∀n m:num. " +
 			"∀V:set(num → real). " +
 			"∀f:((num → real) → num → real). " +
-			"∀β:((num → real) → (num → num → real) → real). " +
+			"∀β:vec_form. " +
 			"∀x:(num → real).",
 		Hypotheses: []string{"x ∈ V"},
 		Conclusion: "vec_form_pullback⟨n, m⟩(V, n, f, β, x, λi:num. λj:num. COND(i = j, &1, &0)) = " +
@@ -2161,7 +2143,7 @@ var PullbackLocalFactor = pullbackLocalFactorThm{family.Add(registry.ProofEntry{
 		Binders: "∀n m l k:num. " +
 			"∀U V W X:set(num → real). " +
 			"∀f g h:((num → real) → num → real). " +
-			"∀ω:((num → real) → (num → num → real) → real).",
+			"∀ω:vec_form.",
 		Hypotheses: []string{
 			"W ∈ euclidean_topology(n)",
 			"W ⊆ U",

@@ -11,25 +11,25 @@ var extensionDef = extensionDefThm{family.Define(registry.DefEntry{
 	Type: "manifold_ops(A) → " +
 		"projection_bundle_ops(A) → " +
 		"projection_bundle_ops(A) → " +
-		"(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex) → " +
-		"(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex) → " +
+		"(prod(A, chart(A) → num → real) → num → num → complex) → " +
+		"(prod(A, chart(A) → num → real) → num → num → complex) → " +
 		"bool",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
 			"∀E F:projection_bundle_ops(A). " +
-			"∀σ τ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
+			"∀σ τ:(prod(A, chart(A) → num → real) → num → num → complex). " +
 			"    ps_symbol_extension(M, E, F, σ, τ) ⇔ " +
 			"    continuous_projection_map(cotangent_manifold(M).topology, " +
 			"        projection_pullback(cotangent_manifold(M).topology, " +
-			"            λp:prod(A, prod(set(A), A → num → real) → num → real). fst(p), " +
+			"            λp:prod(A, chart(A) → num → real). fst(p), " +
 			"            E), " +
 			"        projection_pullback(cotangent_manifold(M).topology, " +
-			"            λp:prod(A, prod(set(A), A → num → real) → num → real). fst(p), " +
+			"            λp:prod(A, chart(A) → num → real). fst(p), " +
 			"            F), " +
 			"        τ) ∧ " +
-			"    ∃K:set(prod(A, prod(set(A), A → num → real) → num → real)). " +
+			"    ∃K:set(prod(A, chart(A) → num → real)). " +
 			"        compact_in(cotangent_manifold(M).topology, K) ∧ " +
-			"        (∀p:prod(A, prod(set(A), A → num → real) → num → real). ∀i j:num. " +
+			"        (∀p:prod(A, chart(A) → num → real). ∀i j:num. " +
 			"            p ∈ cotangent_bundle(M) ∧ p ∉ K ⇒ τ(p, i, j) = σ(p, i, j))",
 	},
 })}
@@ -42,20 +42,20 @@ var tripleDef = tripleDefThm{family.Define(registry.DefEntry{
 	Type: "manifold_ops(A) → " +
 		"projection_bundle_ops(A) → " +
 		"projection_bundle_ops(A) → " +
-		"(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex) → " +
-		"relative_triple(prod(A, prod(set(A), A → num → real) → num → real))",
+		"(prod(A, chart(A) → num → real) → num → num → complex) → " +
+		"relative_triple(prod(A, chart(A) → num → real))",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
 			"∀E F:projection_bundle_ops(A). " +
-			"∀σ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
+			"∀σ:(prod(A, chart(A) → num → real) → num → num → complex). " +
 			"    ps_symbol_triple(M, E, F, σ) = " +
 			"    mk_kc_triple(projection_pullback(cotangent_manifold(M).topology, " +
-			"            λp:prod(A, prod(set(A), A → num → real) → num → real). fst(p), " +
+			"            λp:prod(A, chart(A) → num → real). fst(p), " +
 			"            E), " +
 			"        projection_pullback(cotangent_manifold(M).topology, " +
-			"            λp:prod(A, prod(set(A), A → num → real) → num → real). fst(p), " +
+			"            λp:prod(A, chart(A) → num → real). fst(p), " +
 			"            F), " +
-			"        ετ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
+			"        ετ:(prod(A, chart(A) → num → real) → num → num → complex). " +
 			"            ps_symbol_extension(M, E, F, σ, τ))",
 	},
 })}
@@ -68,12 +68,12 @@ var classDef = classDefThm{family.Define(registry.DefEntry{
 	Type: "manifold_ops(A) → " +
 		"projection_bundle_ops(A) → " +
 		"projection_bundle_ops(A) → " +
-		"(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex) → " +
-		"set(relative_triple(prod(A, prod(set(A), A → num → real) → num → real)))",
+		"(prod(A, chart(A) → num → real) → num → num → complex) → " +
+		"set(relative_triple(prod(A, chart(A) → num → real)))",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
 			"∀E F:projection_bundle_ops(A). " +
-			"∀σ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
+			"∀σ:(prod(A, chart(A) → num → real) → num → num → complex). " +
 			"    ps_symbol_class(M, E, F, σ) = " +
 			"    kc_class(cotangent_manifold(M).topology, ps_symbol_triple(M, E, F, σ))",
 	},
@@ -137,17 +137,14 @@ var AnalyticIndexDef = analyticIndexDefThm{family.Define(registry.DefEntry{
 		"Its value is justified by SymbolClassRealization and IndexClassIndependent.",
 	Deps:  []registry.EntryLike{classDef, OperatorIndexDef},
 	Const: "analytic_index",
-	Type: "manifold_ops(A) → " +
-		"set(relative_triple(prod(A, prod(set(A), A → num → real) → num → real))) → " +
-		"int",
+	Type:  "manifold_ops(A) → set(relative_triple(prod(A, chart(A) → num → real))) → int",
 	Equations: []string{
-		"∀M:manifold_ops(A). " +
-			"∀a:set(relative_triple(prod(A, prod(set(A), A → num → real) → num → real))). " +
+		"∀M:manifold_ops(A). ∀a:set(relative_triple(prod(A, chart(A) → num → real))). " +
 			"    analytic_index(M, a) = " +
 			"    εz:int. " +
 			"    ∃E F:projection_bundle_ops(A). " +
 			"    ∃L:sobolev_localization(A). " +
-			"    ∃σ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
+			"    ∃σ:(prod(A, chart(A) → num → real) → num → num → complex). " +
 			"    ∃D:((A → num → complex) → A → num → complex). " +
 			"        sobolev_localization_on(M, L) ∧ " +
 			"        pseudo_differential_operator(M, E, F, int_of_num(0), σ, D) ∧ " +

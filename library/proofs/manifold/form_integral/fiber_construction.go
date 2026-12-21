@@ -29,8 +29,8 @@ var FiberSliceForm = fiberSliceFormThm{family.Add(registry.ProofEntry{
 		Binders: "∀M:smooth_manifold_on(A). " +
 			"∀N:smooth_manifold_on(B). " +
 			"∀k:num. " +
-			"∀ω:(prod(set(prod(A, B)), prod(A, B) → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀c:prod(set(A), A → num → real). " +
+			"∀ω:form(prod(A, B)). " +
+			"∀c:chart(A). " +
 			"∀y:(num → real). " +
 			"∀P:(num → num → real).",
 		Hypotheses: []string{
@@ -60,8 +60,8 @@ var FiberSliceBaseChange = fiberSliceBaseChangeThm{family.Add(registry.ProofEntr
 		Binders: "∀M:smooth_manifold_on(A). " +
 			"∀N:smooth_manifold_on(B). " +
 			"∀k:num. " +
-			"∀ω:(prod(set(prod(A, B)), prod(A, B) → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀c e:prod(set(A), A → num → real). " +
+			"∀ω:form(prod(A, B)). " +
+			"∀c e:chart(A). " +
 			"∀y:(num → real). " +
 			"∀P:(num → num → real).",
 		Hypotheses: []string{
@@ -108,12 +108,12 @@ var FiberIntegralCoordinate = fiberIntegralCoordinateThm{family.Add(registry.Pro
 		Binders: "∀M:smooth_manifold_on(A). " +
 			"∀N:oriented_manifold_on(B). " +
 			"∀k:num. " +
-			"∀ω:(prod(set(prod(A, B)), prod(A, B) → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀c:prod(set(A), A → num → real). " +
+			"∀ω:form(prod(A, B)). " +
+			"∀c:chart(A). " +
 			"∀y:(num → real). " +
 			"∀P:(num → num → real). " +
 			"∀L:num. " +
-			"∀d:(num → prod(set(B), B → num → real)). " +
+			"∀d:(num → chart(B)). " +
 			"∀ψ:(num → B → real).",
 		Hypotheses: []string{
 			"compact_in(N.topology, ⋃N.topology)",
@@ -153,10 +153,7 @@ var FiberIntegralForm = fiberIntegralFormThm{family.Add(registry.ProofEntry{
 		vec_integral.IntegralSplit,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀N:oriented_manifold_on(B). " +
-			"∀k:num. " +
-			"∀ω:(prod(set(prod(A, B)), prod(A, B) → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀N:oriented_manifold_on(B). ∀k:num. ∀ω:form(prod(A, B)).",
 		Hypotheses: []string{
 			"compact_in(N.topology, ⋃N.topology)",
 			"manifold_form_on(product_manifold(M, N), k + N.dim, ω)",

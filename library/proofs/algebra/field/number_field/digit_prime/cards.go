@@ -6,7 +6,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/hecke_analysis"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/idele_class"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_lattice"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/relative_primes"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/unit_theorem"
 	"github.com/euc-ai/xugo/library/proofs/complex/group_character"
 	"github.com/euc-ai/xugo/library/registry"
@@ -18,7 +19,7 @@ var BalancedGenerators = balancedGeneratorsThm{family.Add(registry.ProofEntry{
 	Reading: "For a principal prime of norm q one can choose generators βⱼ of all " +
 		"powers, with β₀ = 1 and each logarithmic modulus within a fixed radius of j log(q)/d.",
 	Deps: []registry.EntryLike{
-		number_field_places.ProductFormula,
+		relative_primes.ProductFormula,
 		unit_theorem.UnitLattice,
 	},
 	Build: family.Card(Statement{

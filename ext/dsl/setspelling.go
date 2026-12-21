@@ -48,6 +48,8 @@ type SetBinder struct {
 	// a parenthesized type spans its parens.
 	TypeStart, TypeEnd int
 	TypeText           string
+	// ty is the declared type as parsed.
+	ty astType
 
 	// Applied is the largest argument count the variable is applied to
 	// in its scope; 0 when it only ever stands whole.
@@ -124,7 +126,7 @@ func AnalyzeSetSpelling(raw string) SetSpellingReport {
 			continue
 		}
 		b := SetBinder{Name: r.name, Pos: r.pos, TypeStart: r.ty.typePos(), TypeEnd: r.ty.typeEnd(),
-			Applied: r.applied, Evidence: r.evidence}
+			Applied: r.applied, Evidence: r.evidence, ty: r.ty}
 		b.TypeText = normalized[b.TypeStart:b.TypeEnd]
 		folds, domainFold := foldPlan(r.ty, r.applied)
 		if len(folds) > 0 {
@@ -219,17 +221,23 @@ func RespellSets(raw string) (string, SetSpellingReport) {
 }
 
 // normalizedOffsetMap replays NormalizeTextSymbols' two passes — the
-// subscript denormalization (`t₁` → `t_1`) and the ASCII symbol
-// rewrites (`->` → `→`) — as an offset map from the normalized text
-// back to raw. A byte inside a rewritten stretch maps to that stretch's
+// subscript denormalization (`t₁` → `t_1`, an abbreviation's name
+// `«R₀»` left as written) and the ASCII symbol rewrites (`->` → `→`) —
+// as an offset map from the normalized text back to raw. A byte inside a rewritten stretch maps to that stretch's
 // start; the byte after it maps to the byte after the raw stretch.
 func normalizedOffsetMap(raw string) func(int) int {
 	// Pass 1: subscripts. midToRaw[i] is the raw offset of mid byte i.
 	var mid strings.Builder
 	var midToRaw []int
-	inRun := false
+	inRun, inAbbrev := false, false
 	for off, r := range raw {
-		if r >= '₀' && r <= '₉' {
+		switch {
+		case r == abbrevOpen:
+			inAbbrev = true
+		case r == abbrevClose:
+			inAbbrev = false
+		}
+		if r >= '₀' && r <= '₉' && !inAbbrev {
 			if !inRun {
 				mid.WriteByte('_')
 				midToRaw = append(midToRaw, off)
@@ -527,7 +535,7 @@ func (w *surfaceWalker) surfaceAfter(n astNode) (string, astType) {
 	case *astApp:
 		name, cur := w.surfaceAfter(n.fun)
 		for range n.args {
-			fun, ok := cur.(*astTypeFun)
+			fun, ok := unaliased(cur).(*astTypeFun)
 			if !ok {
 				return name, nil
 			}
@@ -541,6 +549,9 @@ func (w *surfaceWalker) surfaceAfter(n astNode) (string, astType) {
 func (w *surfaceWalker) checkApplied(name string, ty astType, n *astApp) {
 	cur := ty
 	for i := range n.args {
+		// A chapter's alias is read through: `p:polynomial` applied is
+		// a function applied, and an alias of a set is a set.
+		cur = unaliased(cur)
 		if named, ok := cur.(*astTypeNamed); ok && named.name == typeAliasSet {
 			consumed := ""
 			if i > 0 {

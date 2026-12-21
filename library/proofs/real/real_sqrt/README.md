@@ -34,6 +34,7 @@ monotonicity itself.
 | `SqrtOfPow` | `&0 ≤ x ⇒ real_pow(real_sqrt(x), m) = real_sqrt(real_pow(x, m))` — the power of the root is nonnegative and squares back to the power of x | `SqrtUnique`, `SqrtPowTwo`, `SqrtNonneg` |
 | `SqrtMul` | `real_sqrt(x) * real_sqrt(y) = real_sqrt(x * y)` — for every x and y, the root being odd: the product has the sign and the square of `real_sqrt(x * y)`, and two reals with one sign and one square are equal | `Works`, `real_sgn_abs.SgnMul` and `real_sgn_abs.AbsMul` |
 | `SqrtLowerBound` | `real_pow(x, 2) ≤ y ⇒ x ≤ real_sqrt(y)` — the order law: x is a lower bound for the root exactly when x² is one for the radicand. x is not assumed nonnegative and need not be, since the hypothesis already puts y above a square, so the root is nonnegative and settles a negative x outright | `SqrtPowTwo`, `SqrtNonneg`, and `real_pow.AbsLessEqIffPowTwoLessEq` |
+| `SqrtUpperBound` | `&0 ≤ x ∧ &0 ≤ y ∧ x ≤ real_pow(y, 2) ⇒ real_sqrt(x) ≤ y` — the bound from above on the nonnegative half: the root squares back to x ≤ y², and a root above y would square to more than y², squaring being strictly increasing on the nonnegative reals | `SqrtPowTwo`, `real_pow.PowMonoBaseStrict` |
 | `SqrtZero` | `&0 = real_sqrt(&0)` — one application of `SqrtUnique` at zero; a uniqueness fact, not a definitional one, since the choice alone does not say which root it named |
 
 ## The approximation lemmas (approach.go)

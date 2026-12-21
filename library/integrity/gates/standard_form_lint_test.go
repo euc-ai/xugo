@@ -74,25 +74,32 @@ func TestLintStatementStandardForm(t *testing.T) {
 // Nothing else observes the rule: a string with a premise registers,
 // binds and keys as its parts do. The census of the statements read, by
 // form, is logged.
-func TestLintStatementInParts(t *testing.T) {
-	fset := chapterFileSet(t)
+func TestLintStatementInParts(t *testing.T) { checkChapters(t) }
+
+func lintStatementInParts(t *chapterRule) {
 	forms := map[string]int{}
-	for _, f := range chapterProofFiles(t) {
-		af := chapterAST(t, f)
-		for _, refusal := range statementsOutOfParts(fset, af, forms) {
-			t.Error(refusal)
+
+	t.visit = func(pkg *chapterPackage) {
+		fset := pkg.fset
+		for _, f := range pkg.files {
+			af := pkg.asts[f]
+			for _, refusal := range statementsOutOfParts(fset, af, forms) {
+				t.Errorf("%s", refusal)
+			}
 		}
 	}
-	if wholeCorpus(t) && (forms[statementFormParts] == 0 || forms[statementFormString] == 0) {
-		t.Fatalf("no statements read in parts or as strings (%v) — the reader broke, the gate is vacuous", forms)
-	}
-	names := make([]string, 0, len(forms))
-	for name := range forms {
-		names = append(names, name)
-	}
-	sort.Strings(names)
-	for _, name := range names {
-		t.Logf("statements written as %-44s %5d", name, forms[name])
+	t.finish = func(t *testing.T) {
+		if wholeCorpus(t) && (forms[statementFormParts] == 0 || forms[statementFormString] == 0) {
+			t.Fatalf("no statements read in parts or as strings (%v) — the reader broke, the gate is vacuous", forms)
+		}
+		names := make([]string, 0, len(forms))
+		for name := range forms {
+			names = append(names, name)
+		}
+		sort.Strings(names)
+		for _, name := range names {
+			t.Logf("statements written as %-44s %5d", name, forms[name])
+		}
 	}
 }
 

@@ -9,10 +9,10 @@
 // lists themselves, so none of those may import back. That is why this
 // package's blank import lives in `sets/sets.go` and not in the parent.
 //
-// pb maintenance (recipes in gates/record_cnf_test.go's header):
+// pb maintenance (recipes in gates/record_family_test.go's header):
 //
-//	XUGO_RECORD_FAMILY_CNF=<listing.MEMBER> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=sets/listing go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=<listing.MEMBER> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=sets/listing go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package listing
 

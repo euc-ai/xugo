@@ -8,10 +8,10 @@
 // the entries it cites, so nothing here may import it back; its blank import
 // lives in sets/sets.go.
 //
-// pb maintenance (recipes in gates/record_cnf_test.go's header):
+// pb maintenance (recipes in gates/record_family_test.go's header):
 //
-//	XUGO_RECORD_FAMILY_CNF=<finite_set.MEMBER> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=sets/finite_set go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=<finite_set.MEMBER> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=sets/finite_set go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package finite_set
 

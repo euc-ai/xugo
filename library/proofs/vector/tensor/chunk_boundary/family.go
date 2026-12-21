@@ -19,9 +19,9 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	_ "github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	_ "github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/modular_base"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_local_price"
-	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_rational_modular"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/vec_space"
 
 	_ "embed"

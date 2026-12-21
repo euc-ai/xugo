@@ -2,8 +2,8 @@
 // every member registers into and the family's shared recorded CNF
 // cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=mixed_graph.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=relations/graph/mixed_graph go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=mixed_graph.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=relations/graph/mixed_graph go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package mixed_graph
 

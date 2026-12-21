@@ -168,7 +168,7 @@ var CriticalPointsClosed = criticalPointsClosedThm{family.Add(registry.ProofEntr
 						"P acts onto the m-vectors")[0]
 					Q, rightInverse := a.ObtainAs[Fun2[Nat, Nat, Real]](
 						"a matrix acting onto has a right inverse Q",
-						"∃Q:(num → num → real). matrix⟨n, m⟩(Q) ∧ matrix_mul(n, P, Q) = matrix_identity(real_ring, m)",
+						"∃Q:matrix⟨n, m⟩(real). matrix_mul(n, P, Q) = matrix_identity(real_ring, m)",
 						By(
 							onto,
 							matrix.SurjectiveMatrixRightInverse.Read(real_ring.CommRing).At(

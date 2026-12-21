@@ -2,8 +2,8 @@
 // every member registers into, and the family's one shared recorded
 // CNF cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=simplicial_set.<Member> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=simplicial/simplicial_set go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=simplicial_set.<Member> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=simplicial/simplicial_set go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package simplicial_set
 

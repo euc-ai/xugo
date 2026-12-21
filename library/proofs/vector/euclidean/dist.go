@@ -20,13 +20,7 @@ import (
 var NormEqZero = normEqZeroThm{family.Add(registry.ProofEntry{
 	Name: "NormEqZero",
 	Key:  "prop_403da0d8c8ef68ac",
-	Build: family.Theorem(Statement{
-		Binders: "∀n:num. ∀u:(num → real).",
-		Hypotheses: []string{
-			"vec⟨n⟩(u)",
-		},
-		Conclusion: "‖u‖_n = &0 ⇔ u = vec_zero",
-	},
+	Build: family.Theorem("∀n:num. ∀u:vec⟨n⟩(real). ‖u‖_n = &0 ⇔ u = vec_zero",
 		func(a *Argument, n *Expr[Nat], u *Vec[Real, DimN], member Fact) {
 			formZero := a.Have(
 				"the norm vanishes exactly where the form does",
@@ -63,14 +57,7 @@ var NormEqZero = normEqZeroThm{family.Add(registry.ProofEntry{
 var DistEqZero = distEqZeroThm{family.Add(registry.ProofEntry{
 	Name: "DistEqZero",
 	Key:  "prop_15f70479cfea323",
-	Build: family.Theorem(Statement{
-		Binders: "∀n:num. ∀u v:(num → real).",
-		Hypotheses: []string{
-			"vec⟨n⟩(u)",
-			"vec⟨n⟩(v)",
-		},
-		Conclusion: "dist⟨n⟩(u, v) = &0 ⇔ u = v",
-	},
+	Build: family.Theorem("∀n:num. ∀u v:vec⟨n⟩(real). dist⟨n⟩(u, v) = &0 ⇔ u = v",
 		func(a *Argument, n *Expr[Nat], u, v *Vec[Real, DimN], members Fact) {
 			diff := a.VecAs[Real, DimN]("u - v")
 			inDim := a.Have(
@@ -109,15 +96,9 @@ var NormSubRefl = normSubReflThm{family.Add(registry.ProofEntry{
 var LineThroughPoint = lineThroughPointThm{family.Add(registry.ProofEntry{
 	Name: "LineThroughPoint",
 	Key:  "prop_40540b79137a0ed7",
-	Build: family.Theorem(Statement{
-		Binders: "∀n:num. ∀c u:(num → real).",
-		Hypotheses: []string{
-			"vec⟨n⟩(c)",
-			"vec⟨n⟩(u)",
-		},
-		Conclusion: "c + &0 • u = c ∧ " +
-			"(∀t:real. vec⟨n⟩(c + t • u) ∧ c + t • u - c = t • u ∧ ‖c + t • u - c‖_n = |t| * ‖u‖_n)",
-	},
+	Build: family.Theorem("∀n:num. ∀c u:vec⟨n⟩(real). "+
+		"    c + &0 • u = c ∧ "+
+		"    (∀t:real. vec⟨n⟩(c + t • u) ∧ c + t • u - c = t • u ∧ ‖c + t • u - c‖_n = |t| * ‖u‖_n)",
 		func(a *Argument, n *Expr[Nat], c, u *Vec[Real, DimN], cIn, uIn Fact) {
 			a.Do(SplitConj(
 				Case(

@@ -32,7 +32,7 @@ var UnitCubeDef = unitCubeDefThm{family.Define(registry.DefEntry{
 	Const: "unit_cube",
 	Type:  "num → set(num → real)",
 	Equations: []string{
-		"∀n:num. unit_cube(n) = {u:(num → real) | vec⟨n⟩(u) ∧ ∀i:num. i < n ⇒ &0 ≤ u(i) ∧ u(i) ≤ &1}",
+		"∀n:num. unit_cube(n) = {u:vec⟨n⟩(real) | ∀i:num. i < n ⇒ &0 ≤ u(i) ∧ u(i) ≤ &1}",
 	},
 })}
 
@@ -46,7 +46,7 @@ var EuclideanSphereDef = euclideanSphereDefThm{family.Define(registry.DefEntry{
 	Const: "euclidean_sphere",
 	Type:  "num → set(num → real)",
 	Equations: []string{
-		"∀n:num. euclidean_sphere(n) = {u:(num → real) | vec⟨n + 1⟩(u) ∧ vec_norm⟨n + 1⟩(u) = &1}",
+		"∀n:num. euclidean_sphere(n) = {u:vec⟨n + 1⟩(real) | vec_norm⟨n + 1⟩(u) = &1}",
 	},
 })}
 
@@ -73,6 +73,6 @@ var EuclideanBallDef = euclideanBallDefThm{family.Define(registry.DefEntry{
 	Const: "euclidean_ball",
 	Type:  "num → set(num → real)",
 	Equations: []string{
-		"∀n:num. euclidean_ball(n) = {u:(num → real) | vec⟨n⟩(u) ∧ vec_norm⟨n⟩(u) ≤ &1}",
+		"∀n:num. euclidean_ball(n) = {u:vec⟨n⟩(real) | vec_norm⟨n⟩(u) ≤ &1}",
 	},
 })}

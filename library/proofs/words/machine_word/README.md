@@ -89,6 +89,9 @@ val-face reading, or a `word_not` whose window is the statement's subject.
   the window with the operation and the operands as parameters, whose
   entries state the clauses every window member cites) and the four
   bitwise operators (`word_and` · `word_or` · `word_xor` · `word_not`).
+- **two_words.go** — the two w-bit words of an input of 2w bits: the
+  high word lies below 2^w (`HighWordBelow`), and both words are their
+  own residues modulo 2^w (`TwoWordsReduced`).
 - **vocab.go** — the vocabulary (the `VocabSpec` rows), which is the
   substrate: each of the four bit-face families embeds it whole
   (`Embed(machine_word.Bundle)`). (`words/signed_word` declares

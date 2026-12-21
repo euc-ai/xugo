@@ -331,7 +331,7 @@ func flatCompactNeighborhood(ctx *Script) *GoalStackNode {
 			By(given[0], given[1], openIff))
 		_, radius := a.ObtainAs[Real](
 			"an open ball about c lies inside U",
-			"∃r:real. &0 < r ∧ ∀z:(num → real). vec⟨n⟩(z) ∧ ‖z - c‖_n < r ⇒ z ∈ U",
+			"∃r:real. &0 < r ∧ (∀z:vec⟨n⟩(real). ‖z - c‖_n < r ⇒ z ∈ U)",
 			By(given[0], given[1], openIff))
 		radiusFacts := a.Conjuncts(
 			radius,
@@ -339,8 +339,8 @@ func flatCompactNeighborhood(ctx *Script) *GoalStackNode {
 			"the radius lies inside U")
 		positive, contained := radiusFacts[0], radiusFacts[1]
 		ρ, half := a.LetAs[Real]("ρ", "r / &2")
-		K, closedBall := a.LetAs[Set[point]]("K", "{z:(num → real) | vec⟨n⟩(z) ∧ ‖z - c‖_n ≤ ρ}")
-		V, openBall := a.LetAs[Set[point]]("V", "{z:(num → real) | vec⟨n⟩(z) ∧ ‖z - c‖_n < ρ}")
+		K, closedBall := a.LetAs[Set[point]]("K", "{z:vec⟨n⟩(real) | ‖z - c‖_n ≤ ρ}")
+		V, openBall := a.LetAs[Set[point]]("V", "{z:vec⟨n⟩(real) | ‖z - c‖_n < ρ}")
 		R, rDef := a.LetAs[Real]("R", "&1 + ‖c‖_n + ρ")
 		inner := a.Have(
 			"the half-radius is positive and smaller than r",
@@ -375,7 +375,7 @@ func flatCompactNeighborhood(ctx *Script) *GoalStackNode {
 			By(Normalized, At(euclidean.DistSym, n), At(euclidean.VecDistDef, n)))
 		asOpen := a.Have(
 			"V is the Euclidean metric open ball",
-			"V = {z:(num → real) | vec⟨n⟩(z) ∧ dist⟨n⟩(c, z) < ρ}",
+			"V = {z:vec⟨n⟩(real) | dist⟨n⟩(c, z) < ρ}",
 			BySets(openBall, distance))
 		open := a.Have(
 			"the Euclidean metric ball is open",

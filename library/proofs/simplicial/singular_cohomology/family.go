@@ -2,8 +2,8 @@
 // every member registers into, the real ring's instance, the chapter's
 // abbreviations, and the family's ONE shared recorded CNF cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=singular_cohomology.<Member> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=simplicial/singular_cohomology go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=singular_cohomology.<Member> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=simplicial/singular_cohomology go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package singular_cohomology
 

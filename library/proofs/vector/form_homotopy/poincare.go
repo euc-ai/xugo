@@ -33,11 +33,10 @@ var PoincareLemma = poincareLemmaThm{family.Add(registry.ProofEntry{
 	Build: family.Sections(Statement{
 		Binders:    "∀n:num. ∀O:set(num → real).",
 		Hypotheses: []string{"vec_smoothly_contractible⟨n⟩(O)"},
-		Conclusion: "(∀k:num. ∀ω:((num → real) → (num → num → real) → real). " +
+		Conclusion: "(∀k:num. ∀ω:vec_form. " +
 			"    vec_form_on⟨n⟩(O, k + 1, ω) ∧ vec_exterior_derivative⟨n⟩(O, k + 1, ω) = «zero» ⇒ " +
-			"    ∃η:((num → real) → (num → num → real) → real). " +
-			"        vec_form_on⟨n⟩(O, k, η) ∧ vec_exterior_derivative⟨n⟩(O, k, η) = ω) ∧ " +
-			"(∀ω:((num → real) → (num → num → real) → real). " +
+			"    ∃η:vec_form. vec_form_on⟨n⟩(O, k, η) ∧ vec_exterior_derivative⟨n⟩(O, k, η) = ω) ∧ " +
+			"(∀ω:vec_form. " +
 			"    vec_form_on⟨n⟩(O, 0, ω) ∧ vec_exterior_derivative⟨n⟩(O, 0, ω) = «zero» ⇒ " +
 			"    ∃a:real. ω = λx:(num → real). λP:(num → num → real). COND(x ∈ O, a, &0))",
 	}, func(ctx *Script, headline string) *GoalStackNode {
@@ -79,10 +78,7 @@ var PoincareLemma = poincareLemmaThm{family.Add(registry.ProofEntry{
 						}))))
 		})
 		constantPullback := ctx.Lemma(Statement{
-			Binders: "∀n m k:num. " +
-				"∀U V:set(num → real). " +
-				"∀p:(num → real). " +
-				"∀ω:((num → real) → (num → num → real) → real).",
+			Binders:    "∀n m k:num. ∀U V:set(num → real). ∀p:(num → real). ∀ω:vec_form.",
 			Hypotheses: []string{"vec_form_on⟨m⟩(V, k + 1, ω)"},
 			Conclusion: "vec_form_pullback⟨n, m⟩(U, k + 1, λx:(num → real). p, ω) = «zero»",
 		}, func(
@@ -142,10 +138,7 @@ var PoincareLemma = poincareLemmaThm{family.Add(registry.ProofEntry{
 				By(image, form, vanishes, vec_form.PullbackDef))
 		})
 		agreeingPullback := ctx.Lemma(Statement{
-			Binders: "∀n m k:num. " +
-				"∀U:set(num → real). " +
-				"∀f g:((num → real) → num → real). " +
-				"∀ω:((num → real) → (num → num → real) → real).",
+			Binders: "∀n m k:num. ∀U:set(num → real). ∀f g:((num → real) → num → real). ∀ω:vec_form.",
 			Hypotheses: []string{
 				"U ∈ euclidean_topology(n)",
 				"∀x:(num → real). x ∈ U ⇒ f(x) = g(x)",
@@ -234,7 +227,7 @@ var PoincareLemma = poincareLemmaThm{family.Add(registry.ProofEntry{
 				"the pullback of a form along h is a form on N; at time 1 it is "+
 					"the form, and at time 0 its pullback along the constant map to p",
 				Statement{
-					Binders:    "∀k:num. ∀ω:((num → real) → (num → num → real) → real).",
+					Binders:    "∀k:num. ∀ω:vec_form.",
 					Hypotheses: []string{"vec_form_on⟨n⟩(O, k, ω)"},
 					Conclusion: "vec_form_on⟨n + 1⟩(N, k, vec_form_pullback⟨n + 1, n⟩(N, k, h, ω)) ∧ " +
 						"vec_form_pullback⟨n, n + 1⟩(O, " +
@@ -341,7 +334,7 @@ var PoincareLemma = poincareLemmaThm{family.Add(registry.ProofEntry{
 			closedTransport := a.Have(
 				"the pullback along h of a closed form is closed",
 				Statement{
-					Binders: "∀k:num. ∀ω:((num → real) → (num → num → real) → real).",
+					Binders: "∀k:num. ∀ω:vec_form.",
 					Hypotheses: []string{
 						"vec_form_on⟨n⟩(O, k, ω)",
 						"vec_exterior_derivative⟨n⟩(O, k, ω) = «zero»",
@@ -366,13 +359,12 @@ var PoincareLemma = poincareLemmaThm{family.Add(registry.ProofEntry{
 			positive := a.Have(
 				"a closed form of positive degree is exact",
 				Statement{
-					Binders: "∀k:num. ∀ω:((num → real) → (num → num → real) → real).",
+					Binders: "∀k:num. ∀ω:vec_form.",
 					Hypotheses: []string{
 						"vec_form_on⟨n⟩(O, k + 1, ω)",
 						"vec_exterior_derivative⟨n⟩(O, k + 1, ω) = «zero»",
 					},
-					Conclusion: "∃η:((num → real) → (num → num → real) → real). " +
-						"    vec_form_on⟨n⟩(O, k, η) ∧ vec_exterior_derivative⟨n⟩(O, k, η) = ω",
+					Conclusion: "∃η:vec_form. vec_form_on⟨n⟩(O, k, η) ∧ vec_exterior_derivative⟨n⟩(O, k, η) = ω",
 				},
 				Derive(func(b *Argument) {
 					k := b.FixAs[Nat]("k")
@@ -449,7 +441,7 @@ var PoincareLemma = poincareLemmaThm{family.Add(registry.ProofEntry{
 			degreeZero := a.Have(
 				"a closed 0-form is constant",
 				Statement{
-					Binders: "∀ω:((num → real) → (num → num → real) → real).",
+					Binders: "∀ω:vec_form.",
 					Hypotheses: []string{
 						"vec_form_on⟨n⟩(O, 0, ω)",
 						"vec_exterior_derivative⟨n⟩(O, 0, ω) = «zero»",

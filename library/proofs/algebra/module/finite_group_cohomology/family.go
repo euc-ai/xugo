@@ -2,8 +2,8 @@
 // handle every member registers into, and the family's ONE shared
 // recorded CNF cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=finite_group_cohomology.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=algebra/module/finite_group_cohomology go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=finite_group_cohomology.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=algebra/module/finite_group_cohomology go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package finite_group_cohomology
 

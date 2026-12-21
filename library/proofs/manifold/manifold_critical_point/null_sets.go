@@ -75,8 +75,7 @@ var NullAtlasCriterion = nullAtlasCriterionThm{family.Add(registry.ProofEntry{
 	Build: family.Card(Statement{
 		Binders: "∀M:smooth_manifold_on(A). ∀K:set(A).",
 		Conclusion: "manifold_null_set(M, K) ⇔ " +
-			"K ⊆ ⋃M.topology ∧ " +
-			"(∀c:prod(set(A), A → num → real). c ∈ M.atlas ⇒ vec_null_set⟨M.dim⟩(image(snd(c), K ∩ fst(c))))",
+			"K ⊆ ⋃M.topology ∧ (∀c:chart(A). c ∈ M.atlas ⇒ vec_null_set⟨M.dim⟩(image(snd(c), K ∩ fst(c))))",
 	},
 		"The forward implication uses AtlasMemberCompatible. Choose a countable subatlas for the "+
 			"converse; each part of a compatible chart image is the image of a null coordinate subset "+
@@ -96,10 +95,10 @@ var NullAtlasInvariant = nullAtlasInvariantThm{family.Add(registry.ProofEntry{
 		vec_smooth.SmoothLocal,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). ∀ℬ:set(prod(set(A), A → num → real)). ∀K:set(A).",
+		Binders: "∀M:smooth_manifold_on(A). ∀ℬ:set(chart(A)). ∀K:set(A).",
 		Hypotheses: []string{
 			"smooth_manifold_on(mk_manifold(M.dim, M.topology, ℬ))",
-			"∀c:prod(set(A), A → num → real). c ∈ ℬ ⇒ compatible_chart(M, c)",
+			"∀c:chart(A). c ∈ ℬ ⇒ compatible_chart(M, c)",
 		},
 		Conclusion: "manifold_null_set(M, K) ⇔ manifold_null_set(mk_manifold(M.dim, M.topology, ℬ), K)",
 	},

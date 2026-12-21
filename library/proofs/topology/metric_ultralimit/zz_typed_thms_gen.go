@@ -3,7 +3,7 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package metric_ultralimit — pointed ultralimits and tangent triangles.
+// Package metric_ultralimit — real ultralimits, pointed ultralimits and tangent triangles.
 package metric_ultralimit
 
 import (
@@ -13,6 +13,13 @@ import (
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
+
+// I is the statement letter this family's statements bind beyond
+// the shared A–E: the phantom of the HOL type variable :I, declared
+// here for every proof file of the family.
+type I struct{}
+
+func (I) Reify() HolType { return MakeVarType("I") }
 
 type boundedSectionDefThm struct{ entry *registry.ProofEntry }
 
@@ -96,4 +103,104 @@ func (th pointedUltralimitThm) Read(instance any) pointedUltralimitReading {
 
 func (th pointedUltralimitReading) At(M ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Real], Bool]], d ext.Typed[ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun[Nat, Real], Real]], o ext.Typed[ext.Fun2[Nat, Nat, Real]], a ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(M, d, o, a)
+}
+
+type realUltralimitInIntervalThm struct{ entry *registry.ProofEntry }
+
+func (th realUltralimitInIntervalThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th realUltralimitInIntervalThm) DepName() string { return th.entry.Name }
+
+func (th realUltralimitInIntervalThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th realUltralimitInIntervalThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th realUltralimitInIntervalThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun[Type0, Real]], a, b ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(U, f, a, b)
+}
+
+type realUltralimitInIntervalReading struct{ fact Fact }
+
+func (th realUltralimitInIntervalReading) AsFact() Fact { return th.fact }
+
+func (th realUltralimitInIntervalThm) Read(instance any) realUltralimitInIntervalReading {
+	return realUltralimitInIntervalReading{fact: Read(th.entry, instance)}
+}
+
+func (th realUltralimitInIntervalReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Real]], a, b ext.Typed[Real]) Fact {
+	return th.fact.At(f, a, b)
+}
+
+type realUltralimitUniqueThm struct{ entry *registry.ProofEntry }
+
+func (th realUltralimitUniqueThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th realUltralimitUniqueThm) DepName() string { return th.entry.Name }
+
+func (th realUltralimitUniqueThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th realUltralimitUniqueThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th realUltralimitUniqueThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun[Type0, Real]], a, b ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(U, f, a, b)
+}
+
+type realUltralimitUniqueReading struct{ fact Fact }
+
+func (th realUltralimitUniqueReading) AsFact() Fact { return th.fact }
+
+func (th realUltralimitUniqueThm) Read(instance any) realUltralimitUniqueReading {
+	return realUltralimitUniqueReading{fact: Read(th.entry, instance)}
+}
+
+func (th realUltralimitUniqueReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Real]], a, b ext.Typed[Real]) Fact {
+	return th.fact.At(f, a, b)
+}
+
+type ultralimitNeighborhoodThm struct{ entry *registry.ProofEntry }
+
+func (th ultralimitNeighborhoodThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th ultralimitNeighborhoodThm) DepName() string { return th.entry.Name }
+
+func (th ultralimitNeighborhoodThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th ultralimitNeighborhoodThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th ultralimitNeighborhoodThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun[Type0, Real]], x, e ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(U, f, x, e)
+}
+
+type ultralimitProportionThm struct{ entry *registry.ProofEntry }
+
+func (th ultralimitProportionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th ultralimitProportionThm) DepName() string { return th.entry.Name }
+
+func (th ultralimitProportionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th ultralimitProportionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th ultralimitProportionThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], f, g ext.Typed[ext.Fun[Type0, Real]], a, b, t ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(U, f, g, a, b, t)
+}
+
+type ultralimitProportionReading struct{ fact Fact }
+
+func (th ultralimitProportionReading) AsFact() Fact { return th.fact }
+
+func (th ultralimitProportionThm) Read(instance any) ultralimitProportionReading {
+	return ultralimitProportionReading{fact: Read(th.entry, instance)}
+}
+
+func (th ultralimitProportionReading) At[Type0 TypePhantom](f, g ext.Typed[ext.Fun[Type0, Real]], a, b, t ext.Typed[Real]) Fact {
+	return th.fact.At(f, g, a, b, t)
 }

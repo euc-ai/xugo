@@ -3,13 +3,13 @@
 // Proof files carry entry vars; they never call InstallCNFCache — the
 // replay harness installs familyCNF env-side before every member's Build.
 //
-// pb maintenance (recipes in gates/record_cnf_test.go's header):
+// pb maintenance (recipes in gates/record_family_test.go's header):
 //
-//	XUGO_RECORD_FAMILY_CNF=vec_integral.<Member> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=vector/vec_integral go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=vec_integral.<Member> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=vector/vec_integral go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 //
-// The two envs take DIFFERENT forms: RECORD_CNF takes the registered
-// member name, which carries the family's BASE name; CNF_GC takes the
+// The two envs take DIFFERENT forms: XUGO_RECORD_FAMILY takes the registered
+// member name, which carries the family's BASE name; XUGO_FAMILY_GC takes the
 // family's FULL domain path.
 
 package vec_integral
@@ -55,7 +55,7 @@ var family = registry.NewFamily("vector/vec_integral", familyCNF).
 	WithAbbrev(Abbrev{
 		{Name: "rapid", Text: "λk:num. λg:((num → real) → real). " +
 			"    continuous_map(euclidean_topology(k), real_topology, g) ∧ " +
-			"    (∀p:num. ∃C:real. ∀x:(num → real). vec⟨k⟩(x) ⇒ real_pow(&1 + ⟪x, x⟫_k, p) * |g(x)| ≤ C)"},
+			"    (∀p:num. ∃C:real. ∀x:vec⟨k⟩(real). real_pow(&1 + ⟪x, x⟫_k, p) * |g(x)| ≤ C)"},
 		{Name: "Cc", Text: "λk:num. λg:((num → real) → real). " +
 			"    continuous_map(euclidean_topology(k), real_topology, g) ∧ " +
 			"    vec_compactly_supported_in⟨k⟩({u:num → real | vec⟨k⟩(u)}, g)"},

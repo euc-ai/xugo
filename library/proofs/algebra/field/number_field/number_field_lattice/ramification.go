@@ -12,7 +12,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/discriminant"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/integral_closure"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/relative_primes"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/ring_of_integers"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/characteristic_zero"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
@@ -257,7 +258,7 @@ var UnramifiedUnlessSquare = unramifiedUnlessSquareThm{family.Add(registry.Proof
 					"(∀W:set(complex). " +
 					"    W ∈ nf_fibre(K, K, P) ⇒ x = &0 ∨ &(r * nf_rel_e(K, K, P, W)) ≤ nf_order(K, W, x))",
 			},
-			By(extension, primeP[0], number_field_places.LocalizedIntegerModule.At(K, K, P)))
+			By(extension, primeP[0], relative_primes.LocalizedIntegerModule.At(K, K, P)))
 
 		subring := a.Have(
 			"the algebraic integers form a subring 𝒪 of K",

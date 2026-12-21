@@ -17,7 +17,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/asymptotic_spectrum"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/spectral_prices"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum_geometry"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/tensor_restriction"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -55,7 +55,7 @@ var TensorPowerPrice = tensorPowerPriceThm{family.Add(registry.ProofEntry{
 				prices,
 				twoSites,
 				commutative,
-				tensor_spectrum_geometry.SitePowerClauses.At(ops, U, a.TermAs[Nat]("0")),
+				tensor_restriction.SitePowerClauses.At(ops, U, a.TermAs[Nat]("0")),
 				spectral_prices.PriceUnit.At(ops, M, H),
 			))
 		a.Step(
@@ -69,7 +69,7 @@ var TensorPowerPrice = tensorPowerPriceThm{family.Add(registry.ProofEntry{
 						Normalized,
 						commutative,
 						tensorOnSites,
-						tensor_spectrum_geometry.SitePowerDef.At(ops, U, n),
+						tensor_restriction.SitePowerDef.At(ops, U, n),
 						site_tensor.PowerOn.At(ops, J, U, n)))
 				nonzeroPower := b.Have(
 					"the preceding power is nonzero",
@@ -78,7 +78,7 @@ var TensorPowerPrice = tensorPowerPriceThm{family.Add(registry.ProofEntry{
 						R,
 						tensorOnSites,
 						nonzeroTensor,
-						tensor_spectrum_geometry.SitePowerDef.At(ops, U, n),
+						tensor_restriction.SitePowerDef.At(ops, U, n),
 						site_tensor.SiteNonzeroDef.At(ops, U),
 						site_tensor.PowerNonzero.AsFact()))
 				successorPrice := b.Have(
@@ -93,7 +93,7 @@ var TensorPowerPrice = tensorPowerPriceThm{family.Add(registry.ProofEntry{
 						nonzeroTensor,
 						powerOnSites,
 						nonzeroPower,
-						tensor_spectrum_geometry.SitePowerClauses.At(ops, U, n),
+						tensor_restriction.SitePowerClauses.At(ops, U, n),
 						spectral_prices.PriceProduct.At(ops, M, H, J, U, power)))
 				b.Show(
 					"add one further copy of the factor price",
@@ -147,7 +147,7 @@ var poweredDiagonalPrice = poweredDiagonalPriceThm{family.Add(registry.ProofEntr
 				powerDef,
 				tensorOnSites,
 				nonzeroTensor,
-				tensor_spectrum_geometry.SitePowerDef.At(ops, U, n),
+				tensor_restriction.SitePowerDef.At(ops, U, n),
 				site_tensor.SiteNonzeroDef.At(ops, U),
 				site_tensor.PowerNonzero.AsFact(),
 				site_tensor.PowerOn.At(ops, J, U, n)))

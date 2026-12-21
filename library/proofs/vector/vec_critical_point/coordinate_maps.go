@@ -130,13 +130,13 @@ var coordinateSliceDomain = coordinateSliceDomainThm{family.Add(registry.ProofEn
 		Hypotheses: []string{
 			"U ∈ euclidean_topology(n + 1)",
 		},
-		Conclusion: "{x:num → real | vec⟨n⟩(x) ∧ «append»(x, t) ∈ U} ∈ euclidean_topology(n) ∧ " +
-			"vec_smooth_map_on⟨n, n + 1⟩({x:num → real | vec⟨n⟩(x) ∧ «append»(x, t) ∈ U}, " +
+		Conclusion: "{x:vec⟨n⟩(real) | «append»(x, t) ∈ U} ∈ euclidean_topology(n) ∧ " +
+			"vec_smooth_map_on⟨n, n + 1⟩({x:vec⟨n⟩(real) | «append»(x, t) ∈ U}, " +
 			"    λx:(num → real). «append»(x, t))",
 	},
 		func(a *Argument, n *Expr[Nat], t *Expr[Real], U *Expr[Set[Fun[Nat, Real]]], open Fact) {
 			E, appending := a.LetAs[Fun2[Fun[Nat, Real], Nat, Real]]("E", "λx:(num → real). «append»(x, t)")
-			W, slice := a.LetAs[Set[Fun[Nat, Real]]]("W", "{x:num → real | vec⟨n⟩(x) ∧ E(x) ∈ U}")
+			W, slice := a.LetAs[Set[Fun[Nat, Real]]]("W", "{x:vec⟨n⟩(real) | E(x) ∈ U}")
 			space := a.TermAs[Set[Fun[Nat, Real]]]("{x:num → real | vec⟨n⟩(x)}")
 			preimage := a.Have(
 				"W is the preimage of U under E, the n-vectors filling the Euclidean space",

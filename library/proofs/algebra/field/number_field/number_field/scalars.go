@@ -4,8 +4,10 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_extension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/rational_image"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/int_lattice"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -63,4 +65,63 @@ var NumberFieldScalars = numberFieldScalarsThm{family.Add(registry.ProofEntry{
 			"the scalar rings of a number field",
 			By(characteristic, subfield, integers[0], ringZ, integers[2], modules[0], modules[1]))
 	}),
+})}
+
+// NumberFieldRationalExtension — a number field is a field of characteristic zero that is a
+// finite extension of its rational image, the whole field as the extension: the regular module
+// restricted to the field's own carrier is the regular module, so finite dimension over the
+// rational image is the finite extension at the carrier.
+var NumberFieldRationalExtension = numberFieldRationalExtensionThm{family.Add(registry.ProofEntry{
+	Name: "NumberFieldRationalExtension",
+	Key:  "prop_9b720f66c2c075a4",
+	Build: family.Theorem("∀F:field_ops(A). "+
+		"    number_field(F) ⇔ "+
+		"    field_on(F) ∧ "+
+		"    characteristic_zero(field_ring(F)) ∧ "+
+		"    finite_extension(F, rational_image(F), F.carrier)",
+		func(a *Argument, F *Expr[FieldOps[A]]) {
+			a.Show(
+				"read the full extension at the field carrier",
+				Simp(
+					Fwd(NumberFieldDef),
+					Fwd(field_extension.FiniteExtensionDef),
+					Fwd(field.FieldRingDef),
+					Fwd(module_record.RegularModuleDef),
+					Fwd(module_record.RingCarrierDef),
+					Fwd(module_record.RingAddDef),
+					Fwd(module_record.RingZeroDef),
+					Fwd(module_record.RingNegDef),
+					Fwd(module_record.RingMulDef),
+					Fwd(module_record.RestrictModuleDef),
+					Fwd(module_record.ModAddDef),
+					Fwd(module_record.ModZeroDef),
+					Fwd(module_record.ModNegDef),
+					Fwd(module_record.ModSmulDef)),
+				Basic(),
+			)
+		}),
+})}
+
+// NumberFieldFiniteOverRationals — a number field is a field of characteristic
+// zero whose rational image is a subfield over which it is finite: read the
+// number field as a finite extension at its own carrier, and its rational image
+// as one of its scalar fields.
+var NumberFieldFiniteOverRationals = numberFieldFiniteOverRationalsThm{family.Add(registry.ProofEntry{
+	Name: "NumberFieldFiniteOverRationals",
+	Key:  "prop_2b50f89ef3b85a81",
+	Build: family.Theorem(Statement{
+		Binders: "∀F:field_ops(A).",
+		Hypotheses: []string{
+			"number_field(F)",
+		},
+		Conclusion: "field_on(F) ∧ " +
+			"characteristic_zero(field_ring(F)) ∧ " +
+			"subfield(F, rational_image(F)) ∧ " +
+			"finite_extension(F, rational_image(F), F.carrier)",
+	},
+		func(a *Argument, F *Expr[FieldOps[A]], numberField Fact) {
+			a.Show(
+				"a number field is finite over its rational image, which is a subfield",
+				By(numberField, NumberFieldRationalExtension.At(F), NumberFieldScalars.At(F)))
+		}),
 })}

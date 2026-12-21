@@ -6,7 +6,7 @@ The embedding formulas (`TraceNormEmbeddings`) are read on a basis e of L over T
 
 Restrict the embeddings to the intermediate field and group the sum or product over those fibres. The embedding formulas identify each fibre contribution with the image of the corresponding trace or norm. Injectivity of the base embedding gives the tower formulas. [Tower proof](tower.go)
 
-`TraceNormComposite` reads the relative trace and norm in the image subfields, where the tower formulas compose them along the two embeddings. A field isomorphism preserves trace and norm (`TraceNormIsomorphism`): in an algebraic closure, pulling the embedding set of the image extension back along the isomorphism matches it one for one with the original set, so the sums and products agree. Across a commuting square of isomorphisms (`TraceNormTransport`) the relative trace and norm follow, and conjugation carries the automorphisms across.
+`TraceNormComposite` reads the relative trace and norm in the image subfields, where the tower formulas compose them along the two embeddings. A field isomorphism preserves trace and norm (`TraceNormIsomorphism`): in an algebraic closure, pulling the embedding set of the image extension back along the isomorphism matches it one for one with the original set, so the sums and products agree. Across a commuting square of isomorphisms (`TraceNormTransport`) the relative trace and norm follow, and conjugation carries the automorphisms across. A relation between two fields that holds (1, 1), is closed under the field operations, projects onto both fields and relates zero only to zero is the graph of an isomorphism (`RelationGraphIsomorphism`), and an isomorphism of the upper fields compatible with the two embeddings of the base field preserves the relative norm and trace (`RelativeNormTraceIsomorphism`).
 
 ## Definitions
 
@@ -34,3 +34,5 @@ Restrict the embeddings to the intermediate field and group the sum or product o
 | `TraceNormIsomorphism` | A field isomorphism j carries the trace and the norm over S to the trace and the norm over j(S). |
 | `TraceNormComposite` | For finite extensions represented by embeddings, the composite is a finite extension, the degrees multiply, and relative traces and norms compose along the tower. |
 | `TraceNormTransport` | Through field isomorphisms commuting with the two embeddings, the degree, the relative trace and norm, and the automorphisms carry across. |
+| `RelationGraphIsomorphism` | [Proof](field_isomorphisms.go) A relation between two fields that holds (1, 1), is closed under the field operations, projects onto both fields and relates zero only to zero is the graph of a field isomorphism. |
+| `RelativeNormTraceIsomorphism` | An isomorphism of the upper fields compatible with the two embeddings of the base field preserves relative norm and trace. |

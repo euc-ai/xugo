@@ -5,7 +5,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/analysis/finite_polyhedra"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
-	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates"
+	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates/polar_coordinates"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/real/real_continuous"
@@ -376,7 +376,7 @@ var ConvexPolygonPerimeter = convexPolygonPerimeterThm{family.Add(registry.Proof
 						"read the two coordinates of the polar direction",
 						Simp(
 							Fwd(finite_polyhedra.PlaneDotCoordinates),
-							Fwd(product_coordinates.PolarDirectionDef),
+							Fwd(polar_coordinates.PolarDirectionDef),
 							Fwd(nat_arith.OneNotZero)),
 						ByArith())
 				})
@@ -1692,7 +1692,7 @@ var ConvexPolygonPerimeter = convexPolygonPerimeterThm{family.Add(registry.Proof
 				func(a *Argument, t *Expr[Real]) {
 					a.Show(
 						"read the two coordinates of the polar direction",
-						Simp(Fwd(product_coordinates.PolarDirectionDef), Fwd(nat_arith.OneNotZero)),
+						Simp(Fwd(polar_coordinates.PolarDirectionDef), Fwd(nat_arith.OneNotZero)),
 						ByArith())
 				})
 			oppositeSupport := ctx.Lemma(Statement{

@@ -80,13 +80,11 @@ var CoordinateContinuous = coordinateContinuousThm{family.Add(registry.ProofEntr
 					near := b.Have(
 						"within ε of x in ℝⁿ the coordinate is within ε of x(i)",
 						Statement{
-							Binders: "∀x:(num → real). ∀ε:real.",
+							Binders: "∀x:vec⟨n⟩(real). ∀ε:real.",
 							Hypotheses: []string{
-								"vec⟨n⟩(x)",
 								"&0 < ε",
 							},
-							Conclusion: "∃δ:real. " +
-								"    &0 < δ ∧ (∀y:(num → real). vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < δ ⇒ dist(x(i), y(i)) < ε)",
+							Conclusion: "∃δ:real. &0 < δ ∧ (∀y:vec⟨n⟩(real). dist⟨n⟩(x, y) < δ ⇒ dist(x(i), y(i)) < ε)",
 						},
 						Derive(func(c *Argument) {
 							x := c.FixAs[Fun[Nat, Real]]("x")
@@ -328,7 +326,7 @@ var ContinuousAtCoordinates = continuousAtCoordinatesThm{family.Add(registry.Pro
 				around := b.Assume()
 				r, ball := b.ObtainAs[Real](
 					"v holds the ball of some radius r about f(x)",
-					"∃r:real. &0 < r ∧ (∀y:(num → real). vec⟨n⟩(y) ∧ dist⟨n⟩(f(x), y) < r ⇒ y ∈ v)",
+					"∃r:real. &0 < r ∧ (∀y:vec⟨n⟩(real). dist⟨n⟩(f(x), y) < r ⇒ y ∈ v)",
 					By(around, OpenIff.At(n, v)))
 				radius := b.Conjuncts(
 					ball,
@@ -423,7 +421,7 @@ var LinearContinuous = linearContinuousThm{family.Add(registry.ProofEntry{
 		Binders: "∀m n:num. ∀f:((num → real) → num → real).",
 		Hypotheses: []string{
 			"vec_linear(f)",
-			"∀x:(num → real). vec⟨m⟩(x) ⇒ vec⟨n⟩(f(x))",
+			"∀x:vec⟨m⟩(real). vec⟨n⟩(f(x))",
 		},
 		Conclusion: "continuous_map(euclidean_topology(m), euclidean_topology(n), f)",
 	}, func(a *Argument, m, n *Expr[Nat], f *VecFun[Real, DimM, DimN], linear, landing Fact) {
@@ -433,7 +431,7 @@ var LinearContinuous = linearContinuousThm{family.Add(registry.ProofEntry{
 
 		matrixForm := a.Have(
 			"on ℝᵐ the coordinate i of f is the i-th row of its matrix against the point",
-			"∀i:num. ∀x:(num → real). vec⟨m⟩(x) ⇒ f(x)(i) = Σ_{j<m} matrix_of(m, f, i, j) * x(j)",
+			"∀i:num. ∀x:vec⟨m⟩(real). f(x)(i) = Σ_{j<m} matrix_of(m, f, i, j) * x(j)",
 			Derive(func(b *Argument) {
 				b.FixAs[Nat]("i")
 				b.FixAs[point]("x")
@@ -582,13 +580,13 @@ var CombinationContinuous = combinationContinuousThm{family.Add(registry.ProofEn
 var AppendCoordinateVec = appendCoordinateVecThm{family.Add(registry.ProofEntry{
 	Name: "AppendCoordinateVec",
 	Key:  "prop_3bfe0aef2e766df1",
-	Build: family.Theorem(Statement{
-		Binders: "∀n:num. ∀a:(num → real). ∀t:real.",
-		Hypotheses: []string{
-			"vec⟨n⟩(a)",
-		},
-		Conclusion: "vec⟨n + 1⟩(«append»(a, t))",
-	}, func(arg *Argument, n *Expr[Nat], a *Expr[Fun[Nat, Real]], t *Expr[Real], short Fact) {
+	Build: family.Theorem("∀n:num. ∀a:vec⟨n⟩(real). ∀t:real. vec⟨n + 1⟩(«append»(a, t))", func(
+		arg *Argument,
+		n *Expr[Nat],
+		a *Expr[Fun[Nat, Real]],
+		t *Expr[Real],
+		short Fact,
+	) {
 		arg.Show(
 			"past n both are zero",
 			Unfold(vec_space.VecDef),
@@ -604,9 +602,8 @@ var AppendTruncation = appendTruncationThm{family.Add(registry.ProofEntry{
 	Name: "AppendTruncation",
 	Key:  "prop_660301148b2de81c",
 	Build: family.Theorem(Statement{
-		Binders: "∀n:num. ∀a:(num → real). ∀t:real.",
+		Binders: "∀n:num. ∀a:vec⟨n + 1⟩(real). ∀t:real.",
 		Hypotheses: []string{
-			"vec⟨n + 1⟩(a)",
 			"a(n) = t",
 		},
 		Conclusion: "vec⟨n⟩(λi:num. COND(i < n, a(i), &0)) ∧ " +
@@ -778,16 +775,16 @@ var AppendCoordinateContinuous = appendCoordinateContinuousThm{family.Add(regist
 var AppendContinuous = appendContinuousThm{family.Add(registry.ProofEntry{
 	Name: "AppendContinuous",
 	Key:  "prop_6fc706211da78279",
-	Build: family.Theorem(Statement{
-		Binders: "∀n:num.",
-		Conclusion: "(∀t:real. " +
-			"    continuous_map(euclidean_topology(n), " +
-			"        euclidean_topology(n + 1), " +
-			"        λx:(num → real). «append»(x, t))) ∧ " +
-			"(∀x:(num → real). " +
-			"    vec⟨n⟩(x) ⇒ " +
-			"    continuous_map(real_topology, euclidean_topology(n + 1), λt:real. «append»(x, t)))",
-	}, func(a *Argument, n *Expr[Nat]) {
+	Build: family.Theorem("∀n:num. "+
+		"    (∀t:real. "+
+		"        continuous_map(euclidean_topology(n), "+
+		"            euclidean_topology(n + 1), "+
+		"            λx:(num → real). «append»(x, t))) ∧ "+
+		"    (∀x:vec⟨n⟩(real). "+
+		"        continuous_map(real_topology, euclidean_topology(n + 1), λt:real. «append»(x, t)))", func(
+		a *Argument,
+		n *Expr[Nat],
+	) {
 		type point = Fun[Nat, Real]
 		type pair = Prod[point, Real]
 		space := a.TermAs[Set[Set[point]]]("euclidean_topology(n)")
@@ -871,9 +868,8 @@ var AppendSliceContinuous = appendSliceContinuousThm{family.Add(registry.ProofEn
 	Name: "AppendSliceContinuous",
 	Key:  "prop_60414eb9f18c3543",
 	Build: family.Theorem(Statement{
-		Binders: "∀n:num. ∀W:set(num → real). ∀G:((num → real) → real). ∀y:(num → real). ∀a b:real.",
+		Binders: "∀n:num. ∀W:set(num → real). ∀G:((num → real) → real). ∀y:vec⟨n⟩(real). ∀a b:real.",
 		Hypotheses: []string{
-			"vec⟨n⟩(y)",
 			"∀t:real. a ≤ t ∧ t ≤ b ⇒ «append»(y, t) ∈ W",
 			"∀z:(num → real). z ∈ W ⇒ continuous_map_at(euclidean_topology(n + 1), real_topology, G, z)",
 		},
@@ -1087,9 +1083,8 @@ var CompactCylinderAbout = compactCylinderAboutThm{family.Add(registry.ProofEntr
 		},
 		Conclusion: "∃ρ:real. ∃T:set(num → real). " +
 			"    &0 < ρ ∧ " +
-			"    (∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n ≤ ρ ⇒ y ∈ U) ∧ " +
-			"    (∀y:(num → real). ∀t:real. " +
-			"        vec⟨n⟩(y) ∧ ‖y - x‖_n ≤ ρ ∧ &0 ≤ t ∧ t ≤ &1 ⇒ «append»(y, t) ∈ T) ∧ " +
+			"    (∀y:vec⟨n⟩(real). ‖y - x‖_n ≤ ρ ⇒ y ∈ U) ∧ " +
+			"    (∀y:vec⟨n⟩(real). ∀t:real. ‖y - x‖_n ≤ ρ ∧ &0 ≤ t ∧ t ≤ &1 ⇒ «append»(y, t) ∈ T) ∧ " +
 			"    compact_in(euclidean_topology(n + 1), T) ∧ " +
 			"    (∀z:(num → real). z ∈ T ⇒ z ∈ W)",
 	},
@@ -1112,7 +1107,7 @@ var CompactCylinderAbout = compactCylinderAboutThm{family.Add(registry.ProofEntr
 				BySets(openU, inU, OpenSubsetSpace.At(n, U)))
 			_, open := a.ObtainAs[Real](
 				"U holds an open ball about x",
-				"∃r:real. &0 < r ∧ ∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n < r ⇒ y ∈ U",
+				"∃r:real. &0 < r ∧ (∀y:vec⟨n⟩(real). ‖y - x‖_n < r ⇒ y ∈ U)",
 				By(openU, inU, OpenIffNorm),
 				Named("r"))
 			radius := a.Conjuncts(
@@ -1120,16 +1115,16 @@ var CompactCylinderAbout = compactCylinderAboutThm{family.Add(registry.ProofEntr
 				"its radius is positive",
 				"and it lies in U")
 			ρ, half := a.LetAs[Real]("ρ", "r / &2")
-			ball := a.TermAs[Set[point]]("{y:num → real | vec⟨n⟩(y) ∧ ‖y - x‖_n ≤ ρ}")
+			ball := a.TermAs[Set[point]]("{y:vec⟨n⟩(real) | ‖y - x‖_n ≤ ρ}")
 			cross := a.TermAs[Set[Prod[point, Real]]](
-				"set_cross({y:num → real | vec⟨n⟩(y) ∧ ‖y - x‖_n ≤ ρ}, ⟦&0, &1⟧)")
+				"set_cross({y:vec⟨n⟩(real) | ‖y - x‖_n ≤ ρ}, ⟦&0, &1⟧)")
 			T, TDef := a.LetAs[Set[point]](
 				"T",
 				"image(λp:prod(num → real, real). «append»(fst(p), snd(p)), "+
-					"    set_cross({y:num → real | vec⟨n⟩(y) ∧ ‖y - x‖_n ≤ ρ}, ⟦&0, &1⟧))")
+					"    set_cross({y:vec⟨n⟩(real) | ‖y - x‖_n ≤ ρ}, ⟦&0, &1⟧))")
 			inside := a.Have(
 				"the closed ball of radius ρ lies in U, ρ being below r",
-				"∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n ≤ ρ ⇒ y ∈ U",
+				"∀y:vec⟨n⟩(real). ‖y - x‖_n ≤ ρ ⇒ y ∈ U",
 				Derive(func(b *Argument) {
 					y := b.FixAs[point]("y")
 					near := b.Assume()
@@ -1139,7 +1134,7 @@ var CompactCylinderAbout = compactCylinderAboutThm{family.Add(registry.ProofEntr
 				}))
 			onCylinder := a.Have(
 				"T holds «append»(y, t) for y in the closed ball and t ∈ ⟦0, 1⟧",
-				"∀y:(num → real). ∀t:real. vec⟨n⟩(y) ∧ ‖y - x‖_n ≤ ρ ∧ &0 ≤ t ∧ t ≤ &1 ⇒ «append»(y, t) ∈ T",
+				"∀y:vec⟨n⟩(real). ∀t:real. ‖y - x‖_n ≤ ρ ∧ &0 ≤ t ∧ t ≤ &1 ⇒ «append»(y, t) ∈ T",
 				Derive(func(b *Argument) {
 					y := b.FixAs[point]("y")
 					t := b.FixAs[Real]("t")
@@ -1169,7 +1164,7 @@ var CompactCylinderAbout = compactCylinderAboutThm{family.Add(registry.ProofEntr
 						Statement{
 							Binders: "∀p:prod(num → real, real).",
 							Hypotheses: []string{
-								"p ∈ set_cross({y:num → real | vec⟨n⟩(y) ∧ ‖y - x‖_n ≤ ρ}, ⟦&0, &1⟧)",
+								"p ∈ set_cross({y:vec⟨n⟩(real) | ‖y - x‖_n ≤ ρ}, ⟦&0, &1⟧)",
 							},
 							Conclusion: "«append»(fst(p), snd(p)) ∈ W",
 						},

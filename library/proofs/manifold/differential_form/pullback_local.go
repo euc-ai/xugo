@@ -36,9 +36,9 @@ var PullbackTargetChange = pullbackTargetChangeThm{family.Add(registry.ProofEntr
 			"∀N:manifold_ops(B). " +
 			"∀k:num. " +
 			"∀f:(A → B). " +
-			"∀ω:(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀c:prod(set(A), A → num → real). " +
-			"∀d e:prod(set(B), B → num → real). " +
+			"∀ω:form(B). " +
+			"∀c:chart(A). " +
+			"∀d e:chart(B). " +
 			"∀y:(num → real). " +
 			"∀P:(num → num → real).",
 		Hypotheses: []string{
@@ -266,9 +266,9 @@ var PullbackCoordinate = pullbackCoordinateThm{family.Add(registry.ProofEntry{
 			"∀N:manifold_ops(B). " +
 			"∀k:num. " +
 			"∀f:(A → B). " +
-			"∀ω:(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀c:prod(set(A), A → num → real). " +
-			"∀d:prod(set(B), B → num → real). " +
+			"∀ω:form(B). " +
+			"∀c:chart(A). " +
+			"∀d:chart(B). " +
 			"∀V:set(num → real).",
 		Hypotheses: []string{
 			"smooth_manifold_map(M, N, f)",
@@ -322,7 +322,7 @@ var PullbackCoordinate = pullbackCoordinateThm{family.Add(registry.ProofEntry{
 							By(inV, into.At(y)))
 						_, chosen := br.ObtainChosen(
 							"d is a compatible chart around f(x), so the pullback chooses one",
-							"∃e:prod(set(B), B → num → real). compatible_chart(N, e) ∧ f(«chart inverse»(c)(y)) ∈ fst(e)",
+							"∃e:chart(B). compatible_chart(N, e) ∧ f(«chart inverse»(c)(y)) ∈ fst(e)",
 							compatibleD,
 							inD)
 						held := br.Conjuncts(
@@ -374,10 +374,7 @@ var CoordinateMapInChartImage = coordinateMapInChartImageThm{family.Add(registry
 	Name: "CoordinateMapInChartImage",
 	Key:  "prop_ac5146e711d9cf3d",
 	Build: family.Theorem(Statement{
-		Binders: "∀c:prod(set(A), A → num → real). " +
-			"∀d:prod(set(B), B → num → real). " +
-			"∀f:(A → B). " +
-			"∀z:(num → real).",
+		Binders: "∀c:chart(A). ∀d:chart(B). ∀f:(A → B). ∀z:(num → real).",
 		Hypotheses: []string{
 			"injective_on(fst(c), snd(c))",
 			"z ∈ «map domain»(c, d, f)",
@@ -419,9 +416,9 @@ var PullbackOnMapDomain = pullbackOnMapDomainThm{family.Add(registry.ProofEntry{
 			"∀N:manifold_ops(B). " +
 			"∀k:num. " +
 			"∀f:(A → B). " +
-			"∀ω:(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀c:prod(set(A), A → num → real). " +
-			"∀d:prod(set(B), B → num → real).",
+			"∀ω:form(B). " +
+			"∀c:chart(A). " +
+			"∀d:chart(B).",
 		Hypotheses: []string{
 			"smooth_manifold_map(M, N, f)",
 			"manifold_form_on(N, k, ω)",
@@ -481,12 +478,7 @@ var PullbackChartForm = pullbackChartFormThm{family.Add(registry.ProofEntry{
 	Name: "PullbackChartForm",
 	Key:  "prop_1f9ccda34aa26a28",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀N:manifold_ops(B). " +
-			"∀k:num. " +
-			"∀f:(A → B). " +
-			"∀ω:(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀c:prod(set(A), A → num → real).",
+		Binders: "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀k:num. ∀f:(A → B). ∀ω:form(B). ∀c:chart(A).",
 		Hypotheses: []string{
 			"smooth_manifold_map(M, N, f)",
 			"manifold_form_on(N, k, ω)",
@@ -536,7 +528,7 @@ var PullbackChartForm = pullbackChartFormThm{family.Add(registry.ProofEntry{
 				inImage := l.Assume()
 				e, around := l.ObtainAs[targetChart](
 					"a compatible chart e of N has y in its map domain with c",
-					"∃e:prod(set(B), B → num → real). compatible_chart(N, e) ∧ y ∈ «map domain»(c, e, f)",
+					"∃e:chart(B). compatible_chart(N, e) ∧ y ∈ «map domain»(c, e, f)",
 					By(smooth, compatible, inImage, smooth_manifold.TargetChartAround.At(M, N, f, c, y)))
 				held := l.Conjuncts(
 					around,
@@ -606,8 +598,8 @@ var PullbackOverlap = pullbackOverlapThm{family.Add(registry.ProofEntry{
 			"∀N:manifold_ops(B). " +
 			"∀k:num. " +
 			"∀f:(A → B). " +
-			"∀ω:(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀c d:prod(set(A), A → num → real).",
+			"∀ω:form(B). " +
+			"∀c d:chart(A).",
 		Hypotheses: []string{
 			"smooth_manifold_map(M, N, f)",
 			"manifold_form_on(N, k, ω)",
@@ -668,7 +660,7 @@ var PullbackOverlap = pullbackOverlapThm{family.Add(registry.ProofEntry{
 							BySets(inOverlap))
 						e, around := q.ObtainAs[targetChart](
 							"a compatible chart e of N has y in its map domain with c",
-							"∃e:prod(set(B), B → num → real). compatible_chart(N, e) ∧ y ∈ «map domain»(c, e, f)",
+							"∃e:chart(B). compatible_chart(N, e) ∧ y ∈ «map domain»(c, e, f)",
 							By(smooth, cCompatible, inImage, smooth_manifold.TargetChartAround.At(M, N, f, c, y)))
 						held := q.Conjuncts(
 							around,
@@ -880,11 +872,7 @@ var PullbackForm = pullbackFormThm{family.Add(registry.ProofEntry{
 	Name: "PullbackForm",
 	Key:  "prop_5769d97c09efa042",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀N:manifold_ops(B). " +
-			"∀k:num. " +
-			"∀f:(A → B). " +
-			"∀ω:(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀k:num. ∀f:(A → B). ∀ω:form(B).",
 		Hypotheses: []string{
 			"smooth_manifold_map(M, N, f)",
 			"manifold_form_on(N, k, ω)",
@@ -905,11 +893,7 @@ var PullbackForm = pullbackFormThm{family.Add(registry.ProofEntry{
 			By(smooth, smooth_manifold.SmoothMapDef))
 		vanishes := a.Have(
 			"off the compatible charts the expression is zero",
-			Statement{
-				Binders:    "∀c:prod(set(A), A → num → real).",
-				Hypotheses: []string{"¬compatible_chart(M, c)"},
-				Conclusion: "manifold_form_pullback(M, N, k, f, ω, c) = «zero»",
-			},
+			"∀c:chart(A). ¬compatible_chart(M, c) ⇒ manifold_form_pullback(M, N, k, f, ω, c) = «zero»",
 			Derive(func(b *Argument) {
 				b.FixAs[Prod[Set[A], Fun2[A, Nat, Real]]]("c")
 				incompatible := b.Assume()

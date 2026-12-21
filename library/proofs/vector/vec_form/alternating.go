@@ -139,7 +139,7 @@ var FormDeleteEqualColumns = formDeleteEqualColumnsThm{family.Add(registry.Proof
 	Build: family.Theorem(Statement{
 		Binders: "∀n k:num. " +
 			"∀U:set(num → real). " +
-			"∀ω:((num → real) → (num → num → real) → real). " +
+			"∀ω:vec_form. " +
 			"∀z:(num → real). " +
 			"∀S:(num → num → real). " +
 			"∀a b:num.",
@@ -307,7 +307,7 @@ var FormColumnShear = formColumnShearThm{family.Add(registry.ProofEntry{
 	Build: family.Theorem(Statement{
 		Binders: "∀n k:num. " +
 			"∀U:set(num → real). " +
-			"∀ω:((num → real) → (num → num → real) → real). " +
+			"∀ω:vec_form. " +
 			"∀x:(num → real). " +
 			"∀X:(num → num → real). " +
 			"∀c:real. " +
@@ -396,10 +396,7 @@ var EdgeFrameExpansion = edgeFrameExpansionThm{family.Add(registry.ProofEntry{
 	Name: "EdgeFrameExpansion",
 	Key:  "prop_c26f24a71292cf0d",
 	Build: family.Sections(Statement{
-		Binders: "∀k:num. " +
-			"∀U:set(num → real). " +
-			"∀ω:((num → real) → (num → num → real) → real). " +
-			"∀x:(num → real).",
+		Binders: "∀k:num. ∀U:set(num → real). ∀ω:vec_form. ∀x:(num → real).",
 		Hypotheses: []string{
 			"vec_form_on⟨k + 1⟩(U, k, ω)",
 		},
@@ -420,11 +417,7 @@ var EdgeFrameExpansion = edgeFrameExpansionThm{family.Add(registry.ProofEntry{
 		// columns are e_(b+1), a form is the alternating sum of its values at the
 		// coordinate frames without e_j, j ≤ r.
 		partial := ctx.Lemma(Statement{
-			Binders: "∀k:num. " +
-				"∀U:set(num → real). " +
-				"∀ω:((num → real) → (num → num → real) → real). " +
-				"∀x:(num → real). " +
-				"∀r:num.",
+			Binders: "∀k:num. ∀U:set(num → real). ∀ω:vec_form. ∀x:(num → real). ∀r:num.",
 			Hypotheses: []string{
 				"vec_form_on⟨k + 1⟩(U, k, ω)",
 				"r ≤ k",

@@ -293,8 +293,7 @@ func lipschitzImageCover(
 		"λj:num. λx:(num → real). x ∈ S ∧ (∀i:num. i < n ⇒ |x(i) - c(j, i)| < r(j))")
 	centres := a.Have(
 		"each source cube has a centre for its enlarged image cube",
-		"∀j:num. ∃d:(num → real). "+
-			"    vec⟨n⟩(d) ∧ (∀x:(num → real). P(j, x) ⇒ ∀i:num. i < n ⇒ |f(x, i) - d(i)| < L * r(j))",
+		"∀j:num. ∃d:vec⟨n⟩(real). ∀x:(num → real). P(j, x) ⇒ ∀i:num. i < n ⇒ |f(x, i) - d(i)| < L * r(j)",
 		Derive(func(b *Argument) {
 			b.FixAs[Nat]("j")
 			b.Cases(b.TermAs[Bool]("∃y:(num → real). P(j, y)"))
@@ -492,7 +491,7 @@ var NullSwapCoordinates = nullSwapCoordinatesThm{family.Add(registry.ProofEntry{
 	) {
 		swapVector := a.Have(
 			"the exchange fixes each coordinate outside the active range",
-			"∀x:(num → real). vec⟨n⟩(x) ⇒ vec⟨n⟩(«swap»(x))",
+			"∀x:vec⟨n⟩(real). vec⟨n⟩(«swap»(x))",
 			Derive(func(b *Argument) {
 				b.FixAs[Fun[Nat, Real]]("x")
 				vector := b.Assume()
@@ -638,7 +637,7 @@ var LowerDimensionalImageNull = lowerDimensionalImageNullThm{family.Add(registry
 			_, projection := d.LetAs[Fun2[Fun[Nat, Real], Nat, Real]]("p",
 				"λx:(num → real). λi:num. COND(i < a, x(i), &0)")
 			_, cylinder := d.LetAs[Fun[Set[Fun[Nat, Real]], Set[Fun[Nat, Real]]]]("W",
-				"λV:set(num → real). {x:num → real | vec⟨b⟩(x) ∧ p(x) ∈ V}")
+				"λV:set(num → real). {x:vec⟨b⟩(real) | p(x) ∈ V}")
 			F, extension := d.LetAs[Fun[Fun[Nat, Real], Fun[Nat, Real]]]("F", "λx:(num → real). f(p(x))")
 			vector, fixed, distance := coordinateProjection(d, a, b, lower, projection)
 			openCylinder := coordinateCylinderOpen(d, cylinder, vector, distance)
@@ -770,7 +769,7 @@ func coordinateProjection(
 		}))
 	fixed := d.Have(
 		"truncation fixes every a-vector",
-		"∀x:(num → real). vec⟨a⟩(x) ⇒ p(x) = x",
+		"∀x:vec⟨a⟩(real). p(x) = x",
 		Derive(func(e *Argument) {
 			x := e.FixAs[Fun[Nat, Real]]("x")
 			inSource := e.Assume()

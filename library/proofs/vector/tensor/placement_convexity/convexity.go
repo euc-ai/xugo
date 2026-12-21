@@ -13,6 +13,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/real_archimedean"
 	"github.com/euc-ai/xugo/library/proofs/real/real_exp_log"
 	"github.com/euc-ai/xugo/library/proofs/real/real_pow"
+	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sequences"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
@@ -20,6 +21,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/proofs/topology/metric_space"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/index_convexity"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/index_placement"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/placed_networks"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/spectral_prices"
@@ -817,6 +819,220 @@ var PlacementJointConvexity = placementJointConvexityThm{family.Add(registry.Pro
 						total,
 						real_sum.ScalarRight.At(h, μ, c.TermAs[Set[Set[Nat]]]("{X:set(num) | X ⊆ K}"))))
 			})
+	}),
+})}
+
+// CommonFractionConvexity — moving every marked index of a nonzero tensor over an integral domain
+// the same fraction t of the way along its geodesic puts the price at most at the combination of the
+// endpoint prices with weights 1 − t and t: joint convexity at the law that puts weight 1 − t on the
+// corner moving no index and t on the corner moving all of them.
+var CommonFractionConvexity = commonFractionConvexityThm{family.Add(registry.ProofEntry{
+	Name: "CommonFractionConvexity",
+	Key:  "prop_e4a4cdb4b4e5fbaa",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:integral_domain_on(A). " +
+			"∀M:set(B). " +
+			"∀H:(site_tensor(A, B) → real). " +
+			"∀I:set(num). " +
+			"∀T:site_tensor(A, num). " +
+			"∀x y z:(num → B). " +
+			"∀t:real.",
+		Hypotheses: []string{
+			"spectral_prices(R, M, H)",
+			"site_tensor_on(R, I, T)",
+			"site_nonzero(R, T)",
+			"&0 ≤ t",
+			"t ≤ &1",
+			"∀i:num. " +
+				"    i ∈ I ⇒ " +
+				"    x(i) ∈ M ∧ " +
+				"    y(i) ∈ M ∧ " +
+				"    z(i) ∈ M ∧ " +
+				"    price_distance(R, H, x(i), z(i)) = t * price_distance(R, H, x(i), y(i)) ∧ " +
+				"    price_distance(R, H, z(i), y(i)) = (&1 - t) * price_distance(R, H, x(i), y(i))",
+		},
+		Conclusion: "H(site_group(R, T, z)) ≤ " +
+			"(&1 - t) * H(site_group(R, T, x)) + t * H(site_group(R, T, y))",
+		Abbrev: Abbrev{
+			{Name: "price", Text: "λu:(num → B). H(site_group(R, T, u))"},
+			{Name: "moved", Text: "λJ:set(num). λp q:(num → B). λi:num. COND(i ∈ J, q(i), p(i))"},
+			{Name: "corners", Text: "{X:set(num) | X ⊆ I}"},
+			{Name: "weight", Text: "λX:set(num). COND(X = ∅, &1 - t, COND(X = I, t, &0))"},
+			{Name: "corner", Text: "λX:set(num). λj:num. COND(j ∈ I, COND(j ∈ X, y(j), x(j)), x(j))"},
+		},
+	}, func(
+		a *Argument,
+		R integral_domain.IntegralDomainFact[on.R],
+		M *Expr[Set[B]],
+		H *Arrow[SiteTensor[A, B], Real],
+		I *Expr[Set[Nat]],
+		T *Expr[SiteTensor[A, Nat]],
+		x, y, z *Arrow[Nat, B],
+		t *Expr[Real],
+		prices, onT, nonzero, tNonneg, tAtMostOne, geodesics Fact,
+	) {
+		ringOps := a.TermAs[module_record.RingOps[A]]("R")
+		outside := a.Have(
+			"labels outside I are trivial",
+			"∀i:num. i ∉ I ⇒ T.labels(i) = {λk:num. 0}",
+			By(onT, site_tensor.OnOutside))
+		active := a.Unless(
+			a.TermAs[Bool]("I = ∅"),
+			"with no marked index all three groupings agree",
+			Given(func(b *Argument, empty Fact) {
+				sameY := b.Have(
+					"the second endpoint groups the same tensor",
+					"site_group(R, T, y) = site_group(R, T, x)",
+					By(
+						Normalized,
+						outside,
+						empty,
+						set_basic.NotInEmpty,
+						index_placement.GroupCongruence.At(ringOps, I, T, y, x)))
+				sameZ := b.Have(
+					"the intermediate placement also gives that tensor",
+					"site_group(R, T, z) = site_group(R, T, x)",
+					By(
+						Normalized,
+						outside,
+						empty,
+						set_basic.NotInEmpty,
+						index_placement.GroupCongruence.At(ringOps, I, T, z, x)))
+				b.Show(
+					"the two weights add to one",
+					ByArith(sameY, sameZ))
+			}))
+		nonnegative := a.Have(
+			"the weights on the two endpoint corners are nonnegative",
+			"∀X:set(num). X ⊆ I ⇒ &0 ≤ «weight»(X)",
+			ByArith(tNonneg, tAtMostOne))
+		between := a.Have(
+			"each marked index is at the common fraction of its geodesic",
+			"∀i:num. i ∈ I ⇒ metric_between(M, price_distance(R, H), x(i), y(i), t, z(i))",
+			Derive(func(b *Argument) {
+				i := b.FixAs[Nat]("i")
+				b.Show(
+					"read the distance equalities for i",
+					By(tNonneg, tAtMostOne, geodesics.At(i), metric_space.MetricBetweenDef))
+			}))
+		atomsIn := a.Have(
+			"the two endpoint corners are subsets of I",
+			"{∅⟨A:num⟩, I} ⊆ «corners»",
+			BySets())
+		mean := a.Have(
+			"integrating over the corners averages the two endpoint values",
+			"∀f:(set(num) → real). (Σ_{X∈«corners»} «weight»(X) * f(X)) = (&1 - t) * f(∅) + t * f(I)",
+			Derive(func(b *Argument) {
+				b.FixAs[Fun[Set[Nat], Real]]("f")
+				off := b.Have(
+					"every other corner contributes zero",
+					"∀X:set(num). X ∈ «corners» ∧ X ∉ {∅⟨A:num⟩, I} ⇒ «weight»(X) * f(X) = &0",
+					BySets(real_ring.MulLeftZero))
+				restrict := b.Have(
+					"retain only the two endpoint corners",
+					"(Σ_{X∈{∅⟨A:num⟩, I}} «weight»(X) * f(X)) = Σ_{X∈«corners»} «weight»(X) * f(X)",
+					By(
+						atomsIn,
+						off,
+						real_sum.Superset.At(
+							b.TermAs[Set[Set[Nat]]]("{∅⟨A:num⟩, I}"), b.TermAs[Set[Set[Nat]]]("«corners»"),
+							b.TermAs[Fun[Set[Nat], Real]]("λX:set(num). «weight»(X) * f(X)"))))
+				distinct := b.Have(
+					"the two corners are distinct",
+					"∅⟨A:num⟩ ≠ I",
+					By(active))
+				b.Show(
+					"the empty corner has weight one minus t and the full corner has weight t",
+					restrict.RwRev(),
+					Simp(
+						Fwd(real_sum.Clauses),
+						Fwd(finite_set.FiniteSing),
+						Fwd(finite_set.FiniteRules),
+						Fwd(set_basic.InSing),
+						Fwd(set_basic.NotInEmpty)),
+					ByArith(distinct))
+			}))
+		mass := a.Have(
+			"the weights sum to one",
+			"(Σ_{X∈«corners»} «weight»(X)) = &1",
+			ByArith(mean.At(a.TermAs[Fun[Set[Nat], Real]]("λX:set(num). &1")), real_ring.MulRightId))
+		marginals := a.Have(
+			"each marked index lies in corners of total weight t",
+			"∀i:num. i ∈ I ⇒ (Σ_{X∈{X:set(num) | X ⊆ I ∧ i ∈ X}} «weight»(X)) = t",
+			Derive(func(b *Argument) {
+				b.FixAs[Nat]("i")
+				inI := b.Assume()
+				full := b.Have(
+					"the full corner contains i",
+					"{I} ⊆ {X:set(num) | X ⊆ I ∧ i ∈ X}",
+					BySets(inI))
+				off := b.Have(
+					"among the corners containing i only I can carry weight",
+					"∀X:set(num). X ∈ {X:set(num) | X ⊆ I ∧ i ∈ X} ∧ X ∉ {I} ⇒ «weight»(X) = &0",
+					BySets())
+				restrict := b.Have(
+					"the marginal sum reduces to the full corner alone",
+					"(Σ_{X∈{I}} «weight»(X)) = Σ_{X∈{X:set(num) | X ⊆ I ∧ i ∈ X}} «weight»(X)",
+					By(
+						full,
+						off,
+						real_sum.Superset.At(
+							b.TermAs[Set[Set[Nat]]]("{I}"),
+							b.TermAs[Set[Set[Nat]]]("{X:set(num) | X ⊆ I ∧ i ∈ X}"),
+							b.TermAs[Fun[Set[Nat], Real]]("«weight»"))))
+				b.Show(
+					"that corner has weight t",
+					restrict.RwRev(),
+					Simp(Fwd(real_sum.Clauses), Fwd(finite_set.FiniteRules), Fwd(set_basic.NotInEmpty)),
+					ByArith(active))
+			}))
+		// Joint convexity is applied with K = I, every index marked, and x serving as both the
+		// rest placement and the first endpoint, so its hypothesis on the unmarked indices is vacuous.
+		unmarked := a.Have(
+			"no index of I is unmarked",
+			"∀i:num. i ∈ I ∧ i ∉ I ⇒ x(i) ∈ M",
+			BySets())
+		atMid := a.TermAs[Fun[Nat, B]]("«moved»(I, x, z)")
+		convex := a.Have(
+			"with every index of I marked, joint convexity bounds the intermediate price by the corner mean",
+			"«price»(«moved»(I, x, z)) ≤ Σ_{X∈«corners»} «weight»(X) * «price»(«corner»(X))",
+			By(
+				prices,
+				onT,
+				nonzero,
+				site_tensor.SiteNonzeroDef,
+				set_order.SubsetRefl.At(I),
+				unmarked,
+				between,
+				nonnegative,
+				mass,
+				marginals,
+				PlacementJointConvexity.Read(R).At(M, H, I, I, T, x, x, y, z,
+					a.TermAs[Fun[Nat, Real]]("λi:num. t"), a.TermAs[Fun[Set[Nat], Real]]("«weight»"))))
+		sameZ := a.Have(
+			"on every index of I the common interpolation is z",
+			"site_group(R, T, «moved»(I, x, z)) = site_group(R, T, z)",
+			By(outside, index_placement.GroupCongruence.At(ringOps, I, T, atMid, z)))
+		sameX := a.Have(
+			"the empty corner puts every index at its first endpoint",
+			"site_group(R, T, «corner»(∅)) = site_group(R, T, x)",
+			Simp(Fwd(set_basic.NotInEmpty)),
+			Basic())
+		sameY := a.Have(
+			"the full corner puts every index at its second endpoint",
+			"site_group(R, T, «corner»(I)) = site_group(R, T, y)",
+			By(
+				outside,
+				index_placement.GroupCongruence.At(ringOps, I, T, a.TermAs[Fun[Nat, B]]("«corner»(I)"), y)))
+		a.Show(
+			"the corner mean is the required convex combination",
+			ByArith(
+				convex,
+				sameX,
+				sameY,
+				sameZ,
+				mean.At(
+					a.TermAs[Fun[Set[Nat], Real]]("λX:set(num). «price»(«corner»(X))"))))
 	}),
 })}
 

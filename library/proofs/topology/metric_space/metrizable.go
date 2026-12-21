@@ -1,12 +1,13 @@
 // metrizable.go — metrizable spaces: a topology that is the topology of
-// some distance. A subspace of one is one, the product of two is one, and
-// a discrete space is one.
+// some distance. A subspace of one is one, the product of two is one, a
+// discrete space is one, and so is a space homeomorphic to one.
 
 package metric_space
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+	"github.com/euc-ai/xugo/library/proofs/topology/continuous"
 	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -217,3 +218,228 @@ var DiscreteMetrizable = discreteMetrizableThm{family.Add(registry.ProofEntry{
 			))
 		}),
 })}
+
+// HomeomorphicMetrizable — a space homeomorphic to a metrizable space is
+// metrizable. With S the topology of a distance d on M and g the inverse
+// of f, the distance ρ of two points of T is d between their images: a
+// distance, since f is one-to-one on the points of T. f keeps every
+// distance, so f and g are continuous between the topology of ρ and S;
+// and a topology on the points of T is fixed by one such pair of inverse
+// continuous maps to S, so T is the topology of ρ.
+var HomeomorphicMetrizable = homeomorphicMetrizableThm{family.Add(registry.ProofEntry{
+	Name: "HomeomorphicMetrizable",
+	Key:  "prop_e5e87cb775b4b6cd",
+	Reading: "T is not assumed to be a topology: homeomorphic_map asks only that f " +
+		"and an inverse g be continuous and undo each other on the points ⋃T and ⋃S, " +
+		"and T is a topology because it is the topology of a distance. The types A and " +
+		"B may hold points outside the two spaces, and nothing is asked of f there.",
+	Build: family.Sections(Statement{
+		Binders: "∀T:set(set(A)). ∀S:set(set(B)). ∀f:(A → B).",
+		Hypotheses: []string{
+			"homeomorphic_map(T, S, f)",
+			"metrizable_space(S)",
+		},
+		Conclusion: "metrizable_space(T)",
+	}, func(ctx *Script, headline string) *GoalStackNode {
+		determined := topologyFixedByInverses(ctx)
+		return ctx.Theorem(headline, func(
+			a *Argument,
+			T *Expr[Set[Set[A]]],
+			S *Expr[Set[Set[B]]],
+			f *Arrow[A, B],
+			homeomorphic, metrizable Fact,
+		) {
+			M, d, given := a.Unpack2As[Set[B], Fun2[B, B, Real]](
+				a.Unfolded(metrizable, MetrizableSpaceDef), "M", "d")
+			parts := a.Conjuncts(
+				given,
+				"d is a distance on M",
+				"S is its topology")
+			g, inverse := a.UnpackAs[Fun[B, A]](continuous.HomeomorphismInverseMaps.Read(homeomorphic), "g")
+			inv := a.Conjuncts(
+				inverse,
+				"g is continuous",
+				"g undoes f on the points of T",
+				"f undoes g on the points of S")
+			fContinuous := continuous.HomeomorphismContinuous.Read(homeomorphic)
+			points := a.Have(
+				"the points of S are M",
+				"⋃S = M",
+				By(Normalized, parts[1], MetricTopologySpace.At(M, d)))
+			into := a.Have(
+				"f carries the points of T into M",
+				"∀x:A. x ∈ ⋃T ⇒ f(x) ∈ M",
+				By(Normalized, points, continuous.MapsInto.Read(fContinuous)))
+			carrier := a.TermAs[Set[A]]("⋃T")
+			rho, rhoDef := a.LetAs[Fun2[A, A, Real]]("ρ", "λx y:A. d(f(x), f(y))")
+			metric := a.Have(
+				"ρ is a distance on the points of T",
+				"metric_space(⋃T, ρ)",
+				Simp(Fwd(MetricSpace)),
+				SplitConjAll(
+					Case(
+						"ρ vanishes exactly between a point and itself, g recovering each point from its image",
+						Derive(func(b *Argument) {
+							x := b.FixAs[A]("x")
+							y := b.FixAs[A]("y")
+							both := b.Assume()
+							b.Show(
+								"d(f(x), f(y)) vanishes exactly when f(x) is f(y)",
+								By(
+									both,
+									rhoDef,
+									into.At(x),
+									into.At(y),
+									inv[1].At(x),
+									inv[1].At(y),
+									DistZeroIff.Read(parts[0]).AsFact().At(b.TermAs[B]("f(x)"), b.TermAs[B]("f(y)"))))
+						})),
+					Case(
+						"ρ is symmetric, as d is",
+						Derive(func(b *Argument) {
+							x := b.FixAs[A]("x")
+							y := b.FixAs[A]("y")
+							both := b.Assume()
+							b.Show(
+								"d(f(x), f(y)) is d(f(y), f(x))",
+								By(
+									Normalized,
+									both,
+									rhoDef,
+									into.At(x),
+									into.At(y),
+									DistSym.Read(parts[0]).AsFact().At(b.TermAs[B]("f(x)"), b.TermAs[B]("f(y)"))))
+						})),
+					Case(
+						"ρ obeys the triangle inequality, as d does at the images",
+						Derive(func(b *Argument) {
+							x := b.FixAs[A]("x")
+							y := b.FixAs[A]("y")
+							z := b.FixAs[A]("z")
+							all := b.Assume()
+							b.Show(
+								"d(f(x), f(z)) is at most d(f(x), f(y)) + d(f(y), f(z))",
+								By(
+									Normalized,
+									all,
+									rhoDef,
+									into.At(x),
+									into.At(y),
+									into.At(z),
+									DistTriangle.Read(parts[0]).AsFact().At(
+										b.TermAs[B]("f(x)"),
+										b.TermAs[B]("f(y)"),
+										b.TermAs[B]("f(z)"))))
+						})),
+				))
+			forth := a.Have(
+				"f is continuous from the topology of ρ to S: it keeps every distance",
+				"continuous_map(metric_topology(⋃T, ρ), S, f)",
+				By(parts[1], parts[0], into, rhoDef, ContinuousMapIff.At(carrier, rho, M, d, f)))
+			back := a.Have(
+				"g is continuous from S to the topology of ρ: f(g(y)) is y on M",
+				"continuous_map(S, metric_topology(⋃T, ρ), g)",
+				By(
+					parts[1],
+					metric,
+					inv[0],
+					points,
+					inv[2],
+					rhoDef,
+					continuous.MapsInto.Read(inv[0]),
+					ContinuousMapIff.At(M, d, carrier, rho, g)))
+			equal := a.Have(
+				"so T is the topology of ρ, both having the points of T",
+				"T = metric_topology(⋃T, ρ)",
+				By(
+					fContinuous,
+					inv[0],
+					forth,
+					back,
+					MetricTopologySpace.At(carrier, rho),
+					inv[1],
+					At(determined, T, a.TermAs[Set[Set[A]]]("metric_topology(⋃T, ρ)"), S, f, g)))
+			a.Do(Simp(Fwd(MetrizableSpaceDef)))
+			a.Take(carrier)
+			a.Take(rho)
+			a.Show(
+				"the points of T with the distance ρ",
+				By(metric, equal))
+		})
+	}),
+})}
+
+// topologyFixedByInverses — two topologies T and T' on the same points
+// coincide when f is continuous from each to S and g, which undoes f on
+// those points, is continuous from S to each. A set u of points is the
+// preimage under f of its preimage under g; so an open u of one topology
+// has an open preimage under g, and its preimage under f is u, open in the
+// other.
+func topologyFixedByInverses(ctx *Script) *GoalStackNode {
+	return ctx.Lemma(Statement{
+		Binders: "∀T T':set(set(A)). ∀S:set(set(B)). ∀f:(A → B). ∀g:(B → A).",
+		Hypotheses: []string{
+			"continuous_map(T, S, f)",
+			"continuous_map(S, T, g)",
+			"continuous_map(T', S, f)",
+			"continuous_map(S, T', g)",
+			"⋃T' = ⋃T",
+			"∀x:A. x ∈ ⋃T ⇒ g(f(x)) = x",
+		},
+		Conclusion: "T = T'",
+	}, func(
+		a *Argument,
+		T, TPrime *Expr[Set[Set[A]]],
+		S *Expr[Set[Set[B]]],
+		f *Arrow[A, B],
+		g *Arrow[B, A],
+		fOnT, gOnT, fOnTPrime, gOnTPrime, points, undo Fact,
+	) {
+		recovered := a.Have(
+			"a set of points of T is the preimage under f of its preimage under g",
+			"∀u:set(A). u ⊆ ⋃T ⇒ preimage_on(⋃T, f, preimage_on(⋃S, g, u)) = u",
+			Derive(func(b *Argument) {
+				b.FixAs[Set[A]]("u")
+				within := b.Assume()
+				b.Show(
+					"a point x of T lies in u exactly when g(f(x)) does",
+					BySets(fOnT, undo, within, continuous.MapsInto.Read(fOnT)))
+			}))
+		a.Do(Simp(Fwd(set_basic.Extension.Inst[Set[A]]())))
+		u := a.FixAs[Set[A]]("u")
+		a.Iff()
+		a.Forward(
+			"an open set of T is open in T'",
+			func(b *Argument, open Fact) {
+				within := b.Have(
+					"u consists of points of T",
+					"u ⊆ ⋃T",
+					BySets(open))
+				b.Show(
+					"its preimage under g is open in S, and u is the preimage of that under f, open in T'",
+					By(
+						points,
+						within,
+						recovered.At(u),
+						open,
+						continuous.PreimageOpen.Read(gOnT),
+						continuous.PreimageOpen.Read(fOnTPrime)))
+			})
+		a.Backward(
+			"an open set of T' is open in T",
+			func(b *Argument, open Fact) {
+				within := b.Have(
+					"u consists of points of T', which are those of T",
+					"u ⊆ ⋃T",
+					BySets(open, points))
+				b.Show(
+					"its preimage under g is open in S, and u is the preimage of that under f, open in T",
+					By(
+						within,
+						recovered.At(u),
+						open,
+						continuous.PreimageOpen.Read(gOnTPrime),
+						continuous.PreimageOpen.Read(fOnT)))
+			})
+	})
+}

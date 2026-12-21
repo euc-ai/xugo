@@ -1026,8 +1026,8 @@ message CNFCache {
     // proto3 map compatibility (core.PropKey is a defined string
     // type that round-trips through `string` losslessly).
     map<string, refuter.CNFRefuteProofProto> entries = 1;
-    // Chapter members whose refute sets the family CNF recorder
-    // has measured (library/integrity/gates/record_cnf_test.go), sorted.
+    // Chapter members whose refute sets the family recorder
+    // has measured (library/integrity/gates/record_family_test.go), sorted.
     // A member whose recording captures ZERO refutes still lands here,
     // so a measured family's blob is non-empty even with no entries —
     // that is what arms the replay harness's strict gate
@@ -1048,7 +1048,7 @@ message CNFCache {
     // The compound-mechanism capabilities each recorded member's proof
     // was OBSERVED to use (arith:nat / arith:real / arith:int /
     // int_of_real:<source key>), keyed by the member's registered name
-    // — written by the family CNF recorder from the member's ProofScope
+    // — written by the family recorder from the member's ProofScope
     // after its build, read by the dependency manifest (manifest.Build)
     // as the member's capability edges. Nobody declares a capability:
     // this table IS the declaration, and the replay harness fails a
@@ -1059,7 +1059,7 @@ message CNFCache {
     // read — every library theorem its build read by name that a corpus
     // entry serves: a cite, an induction or recursion principle, a
     // served row — keyed by the member's registered name, each value the
-    // entries' registered names. Written by the family CNF recorder for a
+    // entries' registered names. Written by the family recorder for a
     // proved chapter member, read by the registry as that member's
     // dependencies (ProofEntry.DepEntries). Nobody declares these: this
     // table IS the declaration, and the replay harness serves a member
@@ -1071,7 +1071,7 @@ message CNFCache {
     // The rows each recorded member's proof touched — the certificate
     // keys and the plan keys its recording read or wrote, the member's
     // own rows in the two tables above — keyed by the member's
-    // registered name. Written by the family CNF recorder beside the
+    // registered name. Written by the family recorder beside the
     // member's capability and dependency rows; read by the family GC,
     // which keeps exactly the rows some member's row names and drops the
     // rest, running no proof. A member with no row here, or whose row
@@ -1084,7 +1084,7 @@ message CNFCache {
     // keyed by the member's registered name, each value the defining
     // entries' registered names, sorted. A constant the logic defines
     // before any chapter has no entry and is not listed. Written by the
-    // family CNF recorder for a proved chapter member beside its
+    // family recorder for a proved chapter member beside its
     // dependency row, read by the registry as edges of the member's
     // dependency graph (ProofEntry.DepEntries): a proof that opens a
     // constant stands on its definition. The step reads the definition
@@ -1101,7 +1101,7 @@ message CNFCache {
     // row of the refute prop it was searched for, which is a function
     // of its stored goal — the stored goal is restated so that its cold
     // CNF is the CNF that was searched — and so is rebuilt from
-    // `entries` with no proof run (rekey_cnf_blob), and a row for every
+    // `entries` with no proof run (rekey_family_blobs), and a row for every
     // other spelling of the leaf that read it by its key, which only a
     // run of the member that spells it so writes. tryCNFRefute asks the
     // table first: a leaf whose refute prop has a row reaches its

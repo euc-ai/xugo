@@ -3,7 +3,7 @@ package tensor_mean_width
 import (
 	_ "embed"
 	. "github.com/euc-ai/xugo/library/authoring"
-	_ "github.com/euc-ai/xugo/library/proofs/measure/product_coordinates"
+	_ "github.com/euc-ai/xugo/library/proofs/measure/product_coordinates/polar_coordinates"
 	"github.com/euc-ai/xugo/library/registry"
 )
 

@@ -9,23 +9,34 @@ import (
 // SurfaceForm is a printed statement in the chapter's surface spelling
 // beyond what ChapterSpelling folds: a set binder spelled `set(τ)`, by
 // the fold rule (RespellSets) — `∀s:(A → bool). … s ⊆ t` is
-// `∀s:set(A). …` — and a constant's instance tie `⟨A:τ⟩` dropped where
-// the constant's arguments fix the instance, as the statement door
-// reads every occurrence with fresh letters (`finite⟨A:A⟩(s)` is
-// `finite(s)` for s:set(A)). The printer writes both — the binder's
-// type as the kernel holds it, a tie on every occurrence of a constant
-// the statement holds at two instances — and a chapter writes neither.
+// `∀s:set(A). …` — and what the reading restores left unwritten
+// (LeaveImplicit). The printer writes a binder's type as the kernel
+// holds it, and a chapter writes the set.
 //
 // Each rewrite is kept only where reads accepts the text it makes: the
 // caller's read-back check at the door the text is served for, so the
-// result states what the input stated. Numeric embeddings are omitted
-// where the reading restores them, with integer arithmetic and natural
-// arithmetic kept distinct. An embedding needed to select the domain
-// keeps its spelling, or takes `&` where that reads identically.
+// result states what the input stated.
 func SurfaceForm(text string, reads func(string) bool) string {
 	if respelled, _ := RespellSets(text); respelled != text && reads(respelled) {
 		text = respelled
 	}
+	return LeaveImplicit(text, reads)
+}
+
+// LeaveImplicit is a printed statement without the spellings its
+// reading restores: a constant's instance tie `⟨A:τ⟩` dropped where
+// the constant's arguments fix the instance, as the statement door
+// reads every occurrence with fresh letters (`finite⟨A:A⟩(s)` is
+// `finite(s)` for s:set(A)) — the printer writes a tie on every
+// occurrence of a constant the statement holds at two instances, and a
+// chapter writes none — and a numeric embedding omitted where the
+// reading restores it, with integer arithmetic and natural arithmetic
+// kept distinct. An embedding needed to select the domain keeps its
+// spelling, or takes `&` where that reads identically. The binders'
+// types stand as text writes them.
+//
+// Each rewrite is kept only where reads accepts the text it makes.
+func LeaveImplicit(text string, reads func(string) bool) string {
 	ties := instanceTies(text)
 	if len(ties) > 0 {
 		if bare := dropSpans(text, ties); reads(bare) {

@@ -11,7 +11,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/field_extension"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/double_window"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_lattice"
-	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/phase_schedule"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/ring_of_integers"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/short_row"

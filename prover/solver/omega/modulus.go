@@ -271,7 +271,7 @@ func (m *modulusReading) moduli(t Term, atoms []Term) []Term {
 // its argument zero, `&0 < |u|` where it shows it not zero, and `&0 ≤ |u|`
 // otherwise — less the ones resident already states. carrier is the zero
 // test's evidence (modulus_zero.go), nil where the policy reads none.
-func (m *modulusReading) facts(resident []Term, carrier modulusEvidence, terms ...Term) []*prop.PropWrapper {
+func (m *modulusReading) facts(resident []Term, carrier *modulusEvidence, terms ...Term) []*prop.PropWrapper {
 	var atoms []Term
 	for _, t := range terms {
 		atoms = m.moduli(t, atoms)
@@ -313,7 +313,7 @@ func (m *modulusReading) facts(resident []Term, carrier modulusEvidence, terms .
 // the facts of the moduli of the hypotheses and the goal join the
 // hypotheses, and are cut from the proof. A decision that re-enters
 // finds them resident and adds nothing.
-func modulusProver(prove proveFn, carrier modulusEvidence) proveFn {
+func modulusProver(prove proveFn, carrier *modulusEvidence) proveFn {
 	return func(hyps iter.Seq[Term], goal Term) (*prop.PropWrapper, bool) {
 		m := installedModulus
 		if m == nil {

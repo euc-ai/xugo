@@ -159,6 +159,37 @@ func (th moduleSumAlternatingPairsCancelReading[Car0]) At[Type0 TypePhantom](L e
 	return th.fact.At(L, k)
 }
 
+type moduleSumAsFoldThm struct{ entry *registry.ProofEntry }
+
+func (th moduleSumAsFoldThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th moduleSumAsFoldThm) DepName() string { return th.entry.Name }
+
+func (th moduleSumAsFoldThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th moduleSumAsFoldThm) Inst(bindA, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindD)
+}
+
+func (th moduleSumAsFoldThm) At[Type0, Type1 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], s ext.Typed[ext.Set[Type1]], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(c, op, e, s, F)
+}
+
+type moduleSumAsFoldReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th moduleSumAsFoldReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th moduleSumAsFoldThm) Read[S interface {
+	proof.StructurePhantom
+	comm_monoid.CommMonoidStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) moduleSumAsFoldReading[Car0] {
+	return moduleSumAsFoldReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th moduleSumAsFoldReading[Car0]) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type1]], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
+	return th.fact.At(s, F)
+}
+
 type moduleSumAtOneIndexThm struct{ entry *registry.ProofEntry }
 
 func (th moduleSumAtOneIndexThm) Entry() *registry.ProofEntry { return th.entry }

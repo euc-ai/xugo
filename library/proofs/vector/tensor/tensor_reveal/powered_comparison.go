@@ -17,7 +17,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum_geometry"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/tensor_restriction"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/tensor_scalar_extension"
 )
 
 // liftedDiagonalProduct lifts the coefficients of a product with the diagonal on S over any label
@@ -206,7 +207,7 @@ func revealSelectedCurve(ctx *Script, arithmetic *GoalStackNode) *GoalStackNode 
 			By(
 				pivotAlphabet,
 				site_tensor.NumberLabelsCard.At(d),
-				tensor_spectrum_geometry.SitePowerDef.At(R, Q, n),
+				tensor_restriction.SitePowerDef.At(R, Q, n),
 				site_tensor.PowerLabelsCard.At(R, Q, n, x)))
 		alphabet := a.TermAs[Set[Fun[Nat, Nat]]]("«poweredAlphabet»")
 		c, numbered := a.UnpackAs[Fun[Fun[Nat, Nat], Nat]](
@@ -222,8 +223,8 @@ func revealSelectedCurve(ctx *Script, arithmetic *GoalStackNode) *GoalStackNode 
 				finiteSites,
 				originalFormat,
 				copiedFormat,
-				tensor_spectrum_geometry.SitePowerDef.At(R, X, n),
-				tensor_spectrum_geometry.SitePowerDef.At(R, Y, n),
+				tensor_restriction.SitePowerDef.At(R, X, n),
+				tensor_restriction.SitePowerDef.At(R, Y, n),
 				site_tensor.PowerOn.At(R, J, X, n),
 				site_tensor.PowerOn.At(R, J, Y, n)))
 		fieldOps := a.TermAs[field.FieldOps[C]]("F")
@@ -300,7 +301,7 @@ func revealSelectedCurve(ctx *Script, arithmetic *GoalStackNode) *GoalStackNode 
 				projectedWord := b.Have(
 					"the projected labels give an indexed word on J",
 					"«projection»(y) ∈ «words»(«originalPower»)",
-					By(powersOn, projectedLabels, tensor_spectrum_geometry.LabelledWordOnSites.At(R, J, Xn, projected)))
+					By(powersOn, projectedLabels, tensor_restriction.LabelledWordOnSites.At(R, J, Xn, projected)))
 				zeroOrCommon := b.Have(
 					"a nonzero projected coefficient forces a common numbered old signal",
 					"i(«originalPower».coeff(«projection»(y))) ≠ F.zero ⇒ "+
@@ -535,7 +536,7 @@ func revealPoweredComparison(ctx *Script, selectedCurve *GoalStackNode) *GoalSta
 				extension,
 				injective,
 				spectrum,
-				tensor_spectrum_geometry.ScalarExtension.At(R, J, F, ι, f)))
+				tensor_scalar_extension.ScalarExtension.At(R, J, F, ι, f)))
 		liftTarget := a.TermAs[SiteTensor[algebraic_closure.ClosurePoint[A], Fun[Nat, Real]]](
 			"«coefficientLift»(«closureEmbedding», «paddedCopiedPower»)")
 		liftSource := a.TermAs[SiteTensor[algebraic_closure.ClosurePoint[A], Fun[Nat, Real]]](
@@ -574,7 +575,7 @@ func revealPoweredComparison(ctx *Script, selectedCurve *GoalStackNode) *GoalSta
 				formats,
 				extendedSpectrum,
 				curve,
-				tensor_spectrum_geometry.PolynomialCurve.At(F, J, g, liftTarget, liftSource, P)))
+				tensor_scalar_extension.PolynomialCurve.At(F, J, g, liftTarget, liftSource, P)))
 		a.Show(
 			"the extended point agrees with the original one on the two lifted tensors",
 			By(paddedFormats, extendedSpectrum, comparison))

@@ -18,25 +18,32 @@ const argumentDepthBound = 6
 // is nested as it stands in the source. The argument one past the bound
 // is the one reported, once for a declaration: it is the one to state as
 // a section of the member (`ctx.Lemma`) and cite.
-func TestLintArgumentDepth(t *testing.T) {
+func TestLintArgumentDepth(t *testing.T) { checkChapters(t) }
+
+func lintArgumentDepth(t *chapterRule) {
 	deepest := 0
-	for _, f := range chapterProofFiles(t) {
-		fset := chapterFileSet(t)
-		file := chapterAST(t, f)
-		for _, decl := range file.Decls {
-			depth, past := argumentDepth(decl)
-			if depth > deepest {
-				deepest = depth
-			}
-			if depth > argumentDepthBound {
-				t.Errorf("%s:%d: %s nests its arguments %d deep, past %d — state the argument that opens here "+
-					"as a section of the member (ctx.Lemma) and cite it",
-					f, fset.Position(past).Line, declaredName(decl), depth, argumentDepthBound)
+
+	t.visit = func(pkg *chapterPackage) {
+		for _, f := range pkg.files {
+			fset := pkg.fset
+			file := pkg.asts[f]
+			for _, decl := range file.Decls {
+				depth, past := argumentDepth(decl)
+				if depth > deepest {
+					deepest = depth
+				}
+				if depth > argumentDepthBound {
+					t.Errorf("%s:%d: %s nests its arguments %d deep, past %d — state the argument that opens here "+
+						"as a section of the member (ctx.Lemma) and cite it",
+						f, fset.Position(past).Line, declaredName(decl), depth, argumentDepthBound)
+				}
 			}
 		}
 	}
-	if wholeCorpus(t) && deepest < 2 {
-		t.Fatalf("no argument read inside another (deepest %d) — the reader broke, the gate is vacuous", deepest)
+	t.finish = func(t *testing.T) {
+		if wholeCorpus(t) && deepest < 2 {
+			t.Fatalf("no argument read inside another (deepest %d) — the reader broke, the gate is vacuous", deepest)
+		}
 	}
 }
 

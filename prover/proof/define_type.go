@@ -278,7 +278,7 @@ func MintTypeDefinition(env *ProverEnv, td *TypeDefinition, typeName TypeName, a
 		return nil, fmt.Errorf("define typedef: env carries no const-meta registry")
 	}
 	if _, alias := dsl.TypeAliasArity(string(typeName)); alias {
-		return nil, fmt.Errorf("define typedef: %q is the text DSL's spelling of τ → bool, not a name a type may take", typeName)
+		return nil, fmt.Errorf("define typedef: %q is a type alias (%s), not a name a type may take", typeName, dsl.TypeAliasMeaning(string(typeName)))
 	}
 	if source == nil || source.NumHyps() != 0 || !source.Conclusion().AlphaEquals(td.Applied.Conclusion()) {
 		panic(fmt.Sprintf("define typedef: the mint's source must state %s", PrintTerm(td.Applied.Conclusion())))

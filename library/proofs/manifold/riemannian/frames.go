@@ -27,9 +27,7 @@ var PositiveFrameExists = positiveFrameExistsThm{family.Add(registry.ProofEntry{
 		"contractibility of that image is needed. Positivity is relative to this chart, not a " +
 		"choice of global manifold orientation. At dimension zero the empty determinant is one.",
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
-			"∀c:prod(set(A), A → num → real).",
+		Binders:    "∀M:manifold_ops(A). ∀g:(chart(A) → (num → real) → num → num → real). ∀c:chart(A).",
 		Hypotheses: []string{"riemannian_metric_on(M, g)", "compatible_chart(M, c)"},
 		Conclusion: "∃E:((num → real) → num → num → real). riemannian_positive_frame(M, g, c, E)",
 	},
@@ -143,10 +141,7 @@ var CoframeTwoFormExpansion = coframeTwoFormExpansionThm{family.Add(registry.Pro
 	Reading: "The factor one half is required because both index orders are summed. In dimensions " +
 		"zero and one every two-form is zero, and arbitrary unused frame columns do not contribute.",
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀U:set(num → real). " +
-			"∀G E:((num → real) → num → num → real). " +
-			"∀ω:((num → real) → (num → num → real) → real).",
+		Binders: "∀n:num. ∀U:set(num → real). ∀G E:((num → real) → num → num → real). ∀ω:vec_form.",
 		Hypotheses: []string{
 			"riemannian_local_frame⟨n⟩(U, G, E)",
 			"vec_form_on⟨n⟩(U, 2, ω)",

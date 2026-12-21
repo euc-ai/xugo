@@ -19,7 +19,7 @@ var ToddRecurrence = toddRecurrenceThm{family.Add(registry.ProofEntry{
 	Build: family.Card(
 		"∀M:manifold_ops(A). "+
 			"∀E:projection_bundle_ops(A). "+
-			"∀Γ:(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). "+
+			"∀Γ:(num → num → chart(A) → (num → real) → (num → num → real) → complex). "+
 			"    todd_form(M, E, Γ, 0) = manifold_form_unit(M) ∧ "+
 			"    (∀k:num. "+
 			"        todd_form(M, E, Γ, suc(k)) = "+
@@ -56,8 +56,7 @@ var GrassmannConnection = grassmannConnectionThm{family.Add(registry.ProofEntry{
 		Hypotheses: []string{"smooth_projection_bundle(M, E)"},
 		Conclusion: "projection_connection(M, " +
 			"    E, " +
-			"    (λi:num. λj:num. λc:prod(set(A), A → num → real). λy:(num → real). λV:(num → num → real). " +
-			"        complex_of_real(&0)))",
+			"    (λi:num. λj:num. λc:chart(A). λy:(num → real). λV:(num → num → real). complex_of_real(&0)))",
 	}, "The zero matrix is a matrix of zero one-forms (FormModule, FormModulePointwise). "+
 		"In E.projection·(0·E.projection) every term is a complex wedge with a zero factor "+
 		"and a matrix entry of E.projection, a zero-form by FunctionForm; WedgeZeroRight "+
@@ -78,7 +77,7 @@ var MatrixProductForm = matrixProductFormThm{family.Add(registry.ProofEntry{
 	Build: family.Card(Statement{
 		Binders: "∀M:smooth_manifold_on(A). " +
 			"∀r p q:num. " +
-			"∀U W:(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
+			"∀U W:(num → num → chart(A) → (num → real) → (num → num → real) → complex). " +
 			"∀i j:num.",
 		Hypotheses: []string{
 			"∀k l:num. k < r ∧ l < r ⇒ complex_form_on(M, p, U(k, l))",
@@ -107,7 +106,7 @@ var CurvatureForm = curvatureFormThm{family.Add(registry.ProofEntry{
 	Build: family.Card(Statement{
 		Binders: "∀M:manifold_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
-			"∀Γ:(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
+			"∀Γ:(num → num → chart(A) → (num → real) → (num → num → real) → complex). " +
 			"∀i j:num.",
 		Hypotheses: []string{"projection_connection(M, E, Γ)"},
 		Conclusion: "complex_form_on(M, 2, projection_curvature(M, E, Γ, i, j))",
@@ -125,12 +124,12 @@ var ChernClosed = chernClosedThm{family.Add(registry.ProofEntry{
 	Build: family.Card(Statement{
 		Binders: "∀M:manifold_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
-			"∀Γ:(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
+			"∀Γ:(num → num → chart(A) → (num → real) → (num → num → real) → complex). " +
 			"∀k:num.",
 		Hypotheses: []string{"projection_connection(M, E, Γ)"},
 		Conclusion: "manifold_form_on(M, 2 * k, chern_character_form(M, E, Γ, k)) ∧ " +
 			"manifold_exterior_derivative(M, 2 * k, chern_character_form(M, E, Γ, k)) = " +
-			"(λc:prod(set(A), A → num → real). λy:(num → real). λV:(num → num → real). &0)",
+			"(λc:chart(A). λy:(num → real). λV:(num → num → real). &0)",
 	},
 		"By induction on k, MatrixProductForm applied to the normalized curvature (CurvatureForm) "+
 			"makes every curvature power a matrix of complex 2k-forms, so the real part of its trace "+
@@ -165,7 +164,7 @@ var ChernConnectionIndependent = chernConnectionIndependentThm{family.Add(regist
 	Build: family.Card(Statement{
 		Binders: "∀M:manifold_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
-			"∀Γ:(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
+			"∀Γ:(num → num → chart(A) → (num → real) → (num → num → real) → complex). " +
 			"∀k:num.",
 		Hypotheses: []string{"projection_connection(M, E, Γ)"},
 		Conclusion: "de_rham_class(M, 2 * k, chern_character_form(M, E, Γ, k)) = chern_character(M, E, k)",
@@ -181,12 +180,12 @@ var ToddClosed = toddClosedThm{family.Add(registry.ProofEntry{
 	Build: family.Card(Statement{
 		Binders: "∀M:manifold_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
-			"∀Γ:(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
+			"∀Γ:(num → num → chart(A) → (num → real) → (num → num → real) → complex). " +
 			"∀k:num.",
 		Hypotheses: []string{"projection_connection(M, E, Γ)"},
 		Conclusion: "manifold_form_on(M, 2 * k, todd_form(M, E, Γ, k)) ∧ " +
 			"manifold_exterior_derivative(M, 2 * k, todd_form(M, E, Γ, k)) = " +
-			"(λc:prod(set(A), A → num → real). λy:(num → real). λV:(num → num → real). &0)",
+			"(λc:chart(A). λy:(num → real). λV:(num → num → real). &0)",
 	},
 		"The Bianchi identity and graded cyclic trace close every Chern "+
 			"component; finite sums and wedges close every Todd component."),
@@ -199,7 +198,7 @@ var ToddConnectionIndependent = toddConnectionIndependentThm{family.Add(registry
 	Build: family.Card(Statement{
 		Binders: "∀M:manifold_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
-			"∀Γ:(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
+			"∀Γ:(num → num → chart(A) → (num → real) → (num → num → real) → complex). " +
 			"∀k:num.",
 		Hypotheses: []string{"projection_connection(M, E, Γ)"},
 		Conclusion: "de_rham_class(M, 2 * k, todd_form(M, E, Γ, k)) = todd_class(M, E, k)",
@@ -296,20 +295,12 @@ var ToddDirectSum = toddDirectSumThm{family.Add(registry.ProofEntry{
 			"                2 * (k - j), " +
 			"                todd_form(M, " +
 			"                    E, " +
-			"                    (λi:num. " +
-			"                    λj:num. " +
-			"                    λc:prod(set(A), A → num → real). " +
-			"                    λy:(num → real). " +
-			"                    λV:(num → num → real). " +
+			"                    (λi:num. λj:num. λc:chart(A). λy:(num → real). λV:(num → num → real). " +
 			"                        complex_of_real(&0)), " +
 			"                    j), " +
 			"                todd_form(M, " +
 			"                    F, " +
-			"                    (λi:num. " +
-			"                    λj:num. " +
-			"                    λc:prod(set(A), A → num → real). " +
-			"                    λy:(num → real). " +
-			"                    λV:(num → num → real). " +
+			"                    (λi:num. λj:num. λc:chart(A). λy:(num → real). λV:(num → num → real). " +
 			"                        complex_of_real(&0)), " +
 			"                    k - j))))",
 	},

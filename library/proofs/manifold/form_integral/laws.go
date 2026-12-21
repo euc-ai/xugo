@@ -28,9 +28,7 @@ var IntegralSingleChart = integralSingleChartThm{family.Add(registry.ProofEntry{
 		vec_integral.CcRapid,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:oriented_manifold_on(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀c:prod(set(A), A → num → real).",
+		Binders: "∀M:oriented_manifold_on(A). ∀ω:form(A). ∀c:chart(A).",
 		Hypotheses: []string{
 			"manifold_form_on(M, M.dim, ω)",
 			"compact_in(M.topology, manifold_form_support(M, ω))",
@@ -82,8 +80,7 @@ var IntegralAdd = integralAddThm{family.Add(registry.ProofEntry{
 		vec_integral.CcRapid,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:oriented_manifold_on(A). " +
-			"∀ω η:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:oriented_manifold_on(A). ∀ω η:form(A).",
 		Hypotheses: []string{
 			"manifold_form_on(M, M.dim, ω)",
 			"manifold_form_on(M, M.dim, η)",
@@ -91,8 +88,7 @@ var IntegralAdd = integralAddThm{family.Add(registry.ProofEntry{
 			"compact_in(M.topology, manifold_form_support(M, η))",
 		},
 		Conclusion: "manifold_form_integral(M, " +
-			"    λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
-			"        ω(c, y, P) + η(c, y, P)) = " +
+			"    λc:chart(A). λy:(num → real). λP:(num → num → real). ω(c, y, P) + η(c, y, P)) = " +
 			"manifold_form_integral(M, ω) + manifold_form_integral(M, η)",
 	},
 		"Use one finite positive-chart partition near the compact union of the "+
@@ -118,15 +114,13 @@ var IntegralScale = integralScaleThm{family.Add(registry.ProofEntry{
 		vec_integral.CcRapid,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:oriented_manifold_on(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀a:real.",
+		Binders: "∀M:oriented_manifold_on(A). ∀ω:form(A). ∀a:real.",
 		Hypotheses: []string{
 			"manifold_form_on(M, M.dim, ω)",
 			"compact_in(M.topology, manifold_form_support(M, ω))",
 		},
 		Conclusion: "manifold_form_integral(M, " +
-			"    λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). a * ω(c, y, P)) = " +
+			"    λc:chart(A). λy:(num → real). λP:(num → num → real). a * ω(c, y, P)) = " +
 			"a * manifold_form_integral(M, ω)",
 	},
 		"The scaled form has support inside the original compact support, "+
@@ -149,17 +143,14 @@ var IntegralFiniteSum = integralFiniteSumThm{family.Add(registry.ProofEntry{
 		compact.ClosedSubsetCompact,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:oriented_manifold_on(A). " +
-			"∀N:num. " +
-			"∀ω:(num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:oriented_manifold_on(A). ∀N:num. ∀ω:(num → form(A)).",
 		Hypotheses: []string{
 			"∀i:num. " +
 				"    i < N ⇒ " +
 				"    manifold_form_on(M, M.dim, ω(i)) ∧ compact_in(M.topology, manifold_form_support(M, ω(i)))",
 		},
 		Conclusion: "manifold_form_integral(M, " +
-			"    λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
-			"        Σ_{i<N} ω(i, c, y, P)) = " +
+			"    λc:chart(A). λy:(num → real). λP:(num → num → real). Σ_{i<N} ω(i, c, y, P)) = " +
 			"Σ_{i<N} manifold_form_integral(M, ω(i))",
 	},
 		"Induct on the number of summands using IntegralZero and IntegralAdd. At each stage the sum "+
@@ -182,12 +173,10 @@ var IntegralAtlasInvariant = integralAtlasInvariantThm{family.Add(registry.Proof
 		smooth_manifold.PartitionOfUnityDef,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:oriented_manifold_on(A). " +
-			"∀ℬ:set(prod(set(A), A → num → real)). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:oriented_manifold_on(A). ∀ℬ:set(chart(A)). ∀ω:form(A).",
 		Hypotheses: []string{
 			"oriented_manifold_on(mk_manifold(M.dim, M.topology, ℬ))",
-			"∀c:prod(set(A), A → num → real). c ∈ ℬ ⇒ positive_manifold_chart(M, c)",
+			"∀c:chart(A). c ∈ ℬ ⇒ positive_manifold_chart(M, c)",
 			"manifold_form_on(M, M.dim, ω)",
 			"compact_in(M.topology, manifold_form_support(M, ω))",
 		},
@@ -220,9 +209,7 @@ var IntegralRestriction = integralRestrictionThm{family.Add(registry.ProofEntry{
 		compact.CompactInSubtopology,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:oriented_manifold_on(A). " +
-			"∀U:set(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:oriented_manifold_on(A). ∀U:set(A). ∀ω:form(A).",
 		Hypotheses: []string{
 			"U ∈ M.topology",
 			"manifold_form_on(M, M.dim, ω)",
@@ -253,9 +240,7 @@ var IntegralExtension = integralExtensionThm{family.Add(registry.ProofEntry{
 		compact.CompactClosed,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:oriented_manifold_on(A). " +
-			"∀U:set(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:oriented_manifold_on(A). ∀U:set(A). ∀ω:form(A).",
 		Hypotheses: []string{
 			"U ∈ M.topology",
 			"manifold_form_on(oriented_open_submanifold(M, U), M.dim, ω)",
@@ -291,8 +276,7 @@ var IntegralReverseOrientation = integralReverseOrientationThm{family.Add(regist
 		determinant.DeterminantDef,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:oriented_manifold_on(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:oriented_manifold_on(A). ∀ω:form(A).",
 		Hypotheses: []string{
 			"0 < M.dim",
 			"manifold_form_on(M, M.dim, ω)",

@@ -86,29 +86,6 @@ var IndexedProductMeasurableIff = indexedProductMeasurableIffThm{family.Add(regi
 			"a member of T(i) under the i-th coordinate of h (MeasurableGenerated)."),
 })}
 
-var PairedMeasurableIff = pairedMeasurableIffThm{family.Add(registry.ProofEntry{
-	Name: "PairedMeasurableIff",
-	Reading: "V ∈ T, from sigma_algebra_on(V, T), makes " +
-		"s × V a rectangle for ⇒; the σ-algebra U serves ⇐.",
-	Key:  "prop_301e38d218a5e0d1",
-	Deps: []registry.EntryLike{MeasurableGenerated, MeasurableCompose, MeasurableMapDef},
-	Build: family.Card(Statement{
-		Binders: "∀W:set(C). " +
-			"∀U:set(set(C)). " +
-			"∀Ω:set(A). " +
-			"∀S:set(set(A)). " +
-			"∀V:set(B). " +
-			"∀T:set(set(B)). " +
-			"∀h:(C → prod(A, B)).",
-		Hypotheses: []string{"sigma_algebra_on(W, U)", "sigma_algebra_on(Ω, S)", "sigma_algebra_on(V, T)"},
-		Conclusion: "measurable_map(W, U, set_cross(Ω, V), product_sigma(Ω, S, V, T), h) ⇔ " +
-			"measurable_map(W, U, Ω, S, λw:C. fst(h(w))) ∧ measurable_map(W, U, V, T, λw:C. snd(h(w)))",
-	},
-		"The shape of PairedContinuousIff. ⇒: the projections are measurable from the product, "+
-			"since the preimage of s under fst is the rectangle s × V. ⇐: a rectangle's preimage "+
-			"is the intersection of the two components' preimages, and the rectangles generate."),
-})}
-
 var AgreeOnMeasurable = agreeOnMeasurableThm{family.Add(registry.ProofEntry{
 	Name: "AgreeOnMeasurable",
 	Reading: "finite(K) is load-bearing: a point of an uncountable product is not measurable. K " +

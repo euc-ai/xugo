@@ -3,7 +3,7 @@ package short_row
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_lattice"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/valuation_tilt"
 	"github.com/euc-ai/xugo/library/proofs/real/real_archimedean"
 	"github.com/euc-ai/xugo/library/proofs/real/real_exp_log"

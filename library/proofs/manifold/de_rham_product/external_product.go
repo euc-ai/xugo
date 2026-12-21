@@ -31,11 +31,7 @@ var ExternalProductClass = externalProductClassThm{family.Add(registry.ProofEntr
 		smooth_manifold.SmoothProductProjections,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀N:manifold_ops(B). " +
-			"∀p q:num. " +
-			"∀α:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀β:(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀p q:num. ∀α:form(A). ∀β:form(B).",
 		Hypotheses: []string{
 			"manifold_form_on(M, p, α)",
 			"manifold_exterior_derivative(M, p, α) = de_rham_complex(M).zero",
@@ -117,8 +113,8 @@ var ExternalProductNaturality = externalProductNaturalityThm{family.Add(registry
 			"∀p q:num. " +
 			"∀f:(A → C). " +
 			"∀g:(B → D). " +
-			"∀s:set(prod(set(C), C → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀t:set(prod(set(D), D → num → real) → (num → real) → (num → num → real) → real).",
+			"∀s:set(form(C)). " +
+			"∀t:set(form(D)).",
 		Hypotheses: []string{
 			"smooth_manifold_map(M, L, f)",
 			"smooth_manifold_map(N, K, g)",
@@ -165,8 +161,8 @@ var ExternalProductSwap = externalProductSwapThm{family.Add(registry.ProofEntry{
 		Binders: "∀M:smooth_manifold_on(A). " +
 			"∀N:smooth_manifold_on(B). " +
 			"∀p q:num. " +
-			"∀s:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀t:set(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real).",
+			"∀s:set(form(A)). " +
+			"∀t:set(form(B)).",
 		Hypotheses: []string{
 			"s ∈ de_rham_cohomology_module(M, p).carrier",
 			"t ∈ de_rham_cohomology_module(N, q).carrier",
@@ -204,8 +200,8 @@ var ExternalProductMultiplicative = externalProductMultiplicativeThm{family.Add(
 		Binders: "∀M:smooth_manifold_on(A). " +
 			"∀N:smooth_manifold_on(B). " +
 			"∀p q r h:num. " +
-			"∀s u:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀t v:set(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real).",
+			"∀s u:set(form(A)). " +
+			"∀t v:set(form(B)).",
 		Hypotheses: []string{
 			"s ∈ de_rham_cohomology_module(M, p).carrier",
 			"t ∈ de_rham_cohomology_module(N, q).carrier",
@@ -248,11 +244,11 @@ var ExternalProductUnit = externalProductUnitThm{family.Add(registry.ProofEntry{
 	},
 	Build: family.Card(Statement{
 		Binders: "∀M:smooth_manifold_on(A). ∀N:smooth_manifold_on(B). ∀k:num.",
-		Conclusion: "(∀s:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+		Conclusion: "(∀s:set(form(A)). " +
 			"    s ∈ de_rham_cohomology_module(M, k).carrier ⇒ " +
 			"    de_rham_external_product(M, N, k, 0, s, de_rham_class(N, 0, manifold_form_unit(N))) = " +
 			"    de_rham_pullback(product_manifold(M, N), M, k, fst)(s)) ∧ " +
-			"(∀t:set(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real). " +
+			"(∀t:set(form(B)). " +
 			"    t ∈ de_rham_cohomology_module(N, k).carrier ⇒ " +
 			"    de_rham_external_product(M, N, 0, k, de_rham_class(M, 0, manifold_form_unit(M)), t) = " +
 			"    de_rham_pullback(product_manifold(M, N), N, k, snd)(t))",
@@ -284,9 +280,7 @@ var ExternalProductDiagonal = externalProductDiagonalThm{family.Add(registry.Pro
 		smooth_manifold.SmoothMapIdentity,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀p q:num. " +
-			"∀s t:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀p q:num. ∀s t:set(form(A)).",
 		Hypotheses: []string{
 			"s ∈ de_rham_cohomology_module(M, p).carrier",
 			"t ∈ de_rham_cohomology_module(M, q).carrier",

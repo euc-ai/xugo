@@ -21,7 +21,7 @@ var EuclideanSimplexDef = euclideanSimplexDefThm{family.Define(registry.DefEntry
 	Equations: []string{
 		"∀n:num. " +
 			"    euclidean_simplex(n) = " +
-			"    {t:(num → real) | vec⟨n + 1⟩(t) ∧ (∀i:num. i ≤ n ⇒ &0 ≤ t(i)) ∧ Σ_{i<n + 1} t(i) = &1}",
+			"    {t:vec⟨n + 1⟩(real) | (∀i:num. i ≤ n ⇒ &0 ≤ t(i)) ∧ Σ_{i<n + 1} t(i) = &1}",
 	},
 })}
 

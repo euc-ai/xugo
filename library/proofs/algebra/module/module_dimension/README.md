@@ -91,6 +91,8 @@ dimensions.
 | `FreeModuleDim` | over a field, `finite(S) ⇒ module_dim(R, free_module_record(R, S)) = card(S)` |
 | `FreeModuleFiniteDim` | over a field, `finite(S) ⇒` `free_module_record(R, S)` is finite-dimensional of dimension `card(S)`: the point masses are a finite basis |
 | `IndependentEmbeddingBound` | over a field, a set that a one-to-one map carries onto independent vectors of the free module on a finite `S` is finite with at most `card(S)` members |
+| `InjectiveFreeModuleMapBound` | over a field, a one-to-one linear map from the free module on a finite `X` to the free module on a finite `Y` gives `card(X) ≤ card(Y)` |
+| `IdentityMatrixFactorBound` | over a field, an `X × Y` matrix times a `Y × X` matrix that is the identity on `X`, for finite `X` and `Y`, gives `card(X) ≤ card(Y)` |
 
 The homomorphism in `RankNullity` is
 `module_homomorphism(R, M, N, f)` between two module records over one

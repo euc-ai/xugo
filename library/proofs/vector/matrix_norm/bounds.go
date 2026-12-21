@@ -69,7 +69,7 @@ var CompactPositiveHomogeneousBounds = compactPositiveHomogeneousBoundsThm{famil
 			"        x ∈ K ∧ vec⟨n⟩(v) ⇒ a * ‖v‖_n ^ d ≤ f(x, v) ∧ f(x, v) ≤ b * ‖v‖_n ^ d)",
 		Abbrev: Abbrev{
 			{Name: "K × ℝⁿ", Text: "product_topology(subtopology(T, K), euclidean_topology(n))"},
-			{Name: "sphere", Text: "{u:num → real | vec⟨n⟩(u) ∧ ‖u‖_n = &1}"},
+			{Name: "sphere", Text: "{u:vec⟨n⟩(real) | ‖u‖_n = &1}"},
 			{Name: "K × sphere", Text: "set_cross(K, «sphere»)"},
 		},
 	}, func(

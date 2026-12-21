@@ -76,7 +76,7 @@ var CompactEmbeddedTangentDisk = compactEmbeddedTangentDiskThm{family.Add(regist
 			"compact_in(M.topology, ⋃M.topology)",
 		},
 		Conclusion: "compact_in(tangent_manifold(M).topology, " +
-			"    {p:prod(A, prod(set(A), A → num → real) → num → real) | " +
+			"    {p:prod(A, chart(A) → num → real) | " +
 			"        p ∈ tangent_bundle(M) ∧ " +
 			"        ‖manifold_euclidean_differential(M, N, i)(fst(p), snd(p))‖_N ≤ δ})",
 	},
@@ -108,7 +108,7 @@ var CompactZeroSectionDisk = compactZeroSectionDiskThm{family.Add(registry.Proof
 		Binders: "∀M:manifold_ops(A). " +
 			"∀N:num. " +
 			"∀i:(A → num → real). " +
-			"∀O:set(prod(A, prod(set(A), A → num → real) → num → real)).",
+			"∀O:set(prod(A, chart(A) → num → real)).",
 		Hypotheses: []string{
 			"smooth_manifold_immersion(M, euclidean_manifold(N), i)",
 			"compact_in(M.topology, ⋃M.topology)",

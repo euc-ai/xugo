@@ -65,7 +65,7 @@ var MoveCoordinateContinuous = moveCoordinateContinuousThm{family.Add(registry.P
 			Unfold(vec_space.VecScalarMulDef))
 		keeps := a.Have(
 			"it keeps m-vectors, place j lying below m",
-			"∀x:(num → real). vec⟨m⟩(x) ⇒ vec⟨m⟩(«put»(j, x))",
+			"∀x:vec⟨m⟩(real). vec⟨m⟩(«put»(j, x))",
 			Derive(func(b *Argument) {
 				b.FixAs[point]("x")
 				vanish := b.Unfolded(b.Assume(), vec_space.VecDef)
@@ -318,18 +318,13 @@ var CoordinateDivergence = coordinateDivergenceThm{family.Add(registry.ProofEntr
 				"and uniformly continuous there")
 			added := a.Have(
 				"adding f at the face back to the difference gives f at the slanted face",
-				Statement{
-					Binders: "∀x:(num → real).",
-					Hypotheses: []string{
-						"vec⟨k⟩(x)",
-					},
-					Conclusion: "COND(x ∈ «Δ»(k, &1), " +
-						"    f(«put»(j, simplex_affine_coordinates(k, x))) - " +
-						"    f(euclidean_coface(j, x)) + " +
-						"    f(euclidean_coface(j, x)), " +
-						"    &0) = " +
-						"COND(x ∈ «Δ»(k, &1), f(«put»(j, simplex_affine_coordinates(k, x))), &0)",
-				},
+				"∀x:vec⟨k⟩(real). "+
+					"    COND(x ∈ «Δ»(k, &1), "+
+					"        f(«put»(j, simplex_affine_coordinates(k, x))) - "+
+					"        f(euclidean_coface(j, x)) + "+
+					"        f(euclidean_coface(j, x)), "+
+					"        &0) = "+
+					"    COND(x ∈ «Δ»(k, &1), f(«put»(j, simplex_affine_coordinates(k, x))), &0)",
 				ByArith())
 			sum := a.Have(
 				"so the integral of the difference plus that of f "+
@@ -1107,8 +1102,7 @@ var SimplexDivergence = simplexDivergenceThm{family.Add(registry.ProofEntry{
 	Build: family.Theorem(Statement{
 		Binders: "∀k j:num. ∀U:set(num → real). ∀f:((num → real) → real).",
 		Hypotheses: []string{
-			"∀x:(num → real). " +
-				"    vec⟨k + 1⟩(x) ∧ simplex_affine_coordinates(k + 1, x) ∈ euclidean_simplex(k + 1) ⇒ x ∈ U",
+			"∀x:vec⟨k + 1⟩(real). simplex_affine_coordinates(k + 1, x) ∈ euclidean_simplex(k + 1) ⇒ x ∈ U",
 			"vec_smooth_on⟨k + 1⟩(U, f)",
 			"j ≤ k",
 		},

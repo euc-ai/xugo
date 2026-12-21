@@ -31,7 +31,7 @@ var MatrixRightInverseOnto = matrixRightInverseOntoThm{family.Add(registry.Proof
 			"determinant(field_ring(L), m, matrix_mul(n, P, Q)) ≠ L.zero",
 			"vec⟨m⟩(y)",
 		},
-		Conclusion: "∃x:(num → A). vec⟨n⟩(x) ∧ matrix_act⟨n⟩(P, x) = y",
+		Conclusion: "∃x:vec⟨n⟩(A). matrix_act⟨n⟩(P, x) = y",
 	}, func(
 		a *Argument,
 		L field.FieldFact[on.L],

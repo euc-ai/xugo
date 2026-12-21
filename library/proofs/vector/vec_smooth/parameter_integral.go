@@ -542,13 +542,7 @@ var ParameterIntegralContinuous = parameterIntegralContinuousThm{family.Add(regi
 
 			closeness := a.Have(
 				"given ε, H's uniform continuity on T gives a δ for «F» at x",
-				Statement{
-					Binders: "∀ε:real.",
-					Hypotheses: []string{
-						"&0 < ε",
-					},
-					Conclusion: "∃δ:real. &0 < δ ∧ ∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n < δ ⇒ |«F»(y) - «F»(x)| < ε",
-				},
+				"∀ε:real. &0 < ε ⇒ ∃δ:real. &0 < δ ∧ (∀y:vec⟨n⟩(real). ‖y - x‖_n < δ ⇒ |«F»(y) - «F»(x)| < ε)",
 				Derive(func(b *Argument) {
 					b.FixAs[Real]("ε")
 					positive := b.Assume()

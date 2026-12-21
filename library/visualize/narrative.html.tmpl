@@ -8,7 +8,8 @@
 <script>document.documentElement.classList.add("scripted");</script>
 <style>
   /* The site's colours, and with them a hue for each stream of the
-     watershed that is not the root's own. */
+     watershed that is not the root's own and the red of the line that
+     sends a phone's reader to a wider screen (.wider). */
   :root, :root.light, :root[data-theme="light"] {
     --bg: #ffffff;
     --foreground: #0f172a;
@@ -25,6 +26,7 @@
     --band: #f1f5f9;
     --stem: #334155;
     --h1: #2f6fdb; --h2: #0f8a6d; --h3: #d2691e; --h4: #7c55d4; --h5: #cf4777; --h6: #1290a3; --h7: #a3830f;
+    --notice: #b4473a;
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
@@ -44,6 +46,7 @@
       --band: #1c2940;
       --stem: #cbd5e1;
       --h1: #7aa7f5; --h2: #4cc9a4; --h3: #f0a35e; --h4: #b79cf5; --h5: #ee8db1; --h6: #5ccbdc; --h7: #d8be55;
+      --notice: #f0907e;
       color-scheme: dark;
     }
   }
@@ -63,6 +66,7 @@
     --band: #1c2940;
     --stem: #cbd5e1;
     --h1: #7aa7f5; --h2: #4cc9a4; --h3: #f0a35e; --h4: #b79cf5; --h5: #ee8db1; --h6: #5ccbdc; --h7: #d8be55;
+    --notice: #f0907e;
     color-scheme: dark;
   }
   * { box-sizing: border-box; }
@@ -101,7 +105,8 @@
   @media (max-width: 859px) { .qa .n { position: static; display: inline-block; width: auto; margin-right: 0.6em; } }
   /* The card in the pane's bottom left corner, which stays where it is
      as the narrative is scrolled under it: where a reader's own
-     questions go. */
+     questions go. It is written at the narrative's end and placed in the
+     frame around it (.canvas-pane), which does not scroll. */
   .ask {
     position: absolute;
     left: 16px;
@@ -182,6 +187,31 @@
   .sh p { margin: 0 0 6px; }
   .sh p:last-child { margin: 0; }
   #gauge { position: absolute; left: -9999px; top: 0; visibility: hidden; }
+  /* Where the watershed is not drawn: a line in its place, in the tongue
+     of the page's questions and in a red that stands out, that sends the
+     reader to a wider screen for it. */
+  .wider { display: none; margin: 0; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--notice) 45%, var(--bg)); border-radius: 6px; background: color-mix(in srgb, var(--notice) 7%, var(--bg)); color: var(--notice); font-size: 15px; font-weight: 500; line-height: 1.6; }
+  /* Where the window is too narrow for the sidebar beside the pane (the
+     site's breakpoint, NARROW in the script), the sidebar stands under
+     the pane, shut as the page opens, and the card of the reader's own
+     questions closes the column of questions in its place in it. */
+  @media (max-width: 860px) {
+    .story { --room: calc(100vw - 32px); padding: 22px 16px 32px; }
+    .story-head { margin-bottom: 18px; }
+    .story-head h1 { font-size: 23px; }
+    .figure { margin: 0 0 32px; padding: 0 0 28px; }
+    .ask { position: static; width: min(720px, var(--room)); max-width: none; margin: 0 0 0 max(0px, calc((var(--room) - 720px) / 2)); box-shadow: none; font-size: 14px; }
+    .scripted .ask-close { display: none; }
+  }
+  /* A phone's width: the watershed is not drawn, and the line that
+     sends the reader to a wider screen stands in its place. A tablet
+     held upright is wider and has the watershed. */
+  @media (max-width: 640px) {
+    #river { display: none; }
+    .figure { overflow: visible; }
+    .wider[lang="en"], [data-tongue="zh"] .wider[lang="zh"] { display: block; }
+    [data-tongue="zh"] .wider[lang="en"] { display: none; }
+  }
   /* The page holds its sidebar as written (visualize.ownSide) for a
      reader that runs no script; a page whose script runs writes the
      sidebar itself. */
@@ -209,11 +239,11 @@
       <header class="story-head">
         <h1 id="title"></h1>
       </header>
-      <div class="figure"><svg id="river" role="img" aria-label="The proof's outline drawn downward: a stream a column, premises flowing into the results that cite them"></svg></div>
+      <div class="figure"><svg id="river" role="img" aria-label="The proof's outline drawn downward: a stream a column, premises flowing into the results that cite them"></svg><p class="wider" lang="en">Open this page on a desktop or a tablet to see the full proof diagram.</p><p class="wider" lang="zh">请在 desktop 或者 tablet 上打开本页面以浏览可视化证明全图</p></div>
       <div class="text" id="text"></div>
+      <p class="ask" lang="en"><button class="ask-close" type="button" aria-label="Close" title="Close">×</button>If you have other questions about this proof, ask your AI assistant to read <a class="proof-data">proof_data.json</a>. It holds the proof's complete citation graph, the definitions its statements use, and a structural analysis; your assistant can analyze it and answer. If the assistant needs other statements, glosses or cards, have it visit the corresponding XuGo pages.</p>
+      <p class="ask" lang="zh"><button class="ask-close" type="button" aria-label="关闭" title="关闭">×</button>如果你有关于这个证明的其它问题，请让你的 AI 助手读取这份 <a class="proof-data">proof_data.json</a>，里面有完整的证明引用图、命题用到的定义和结构分析，你的 AI 助手会分析其内容并回答。如果 AI 助手需要查阅其它相关命题、说明和卡片的内容，请让它访问对应的 XuGo 页面。</p>
     </div>
-    <p class="ask" lang="en"><button class="ask-close" type="button" aria-label="Close" title="Close">×</button>If you have other questions about this proof, ask your AI assistant to read <a class="proof-data">proof_data.json</a>. It holds the proof's complete citation graph, the definitions its statements use, and a structural analysis; your assistant can analyze it and answer. If the assistant needs other statements, glosses or cards, have it visit the corresponding XuGo pages.</p>
-    <p class="ask" lang="zh"><button class="ask-close" type="button" aria-label="关闭" title="关闭">×</button>如果你有关于这个证明的其它问题，请让你的 AI 助手读取这份 <a class="proof-data">proof_data.json</a>，里面有完整的证明引用图、命题用到的定义和结构分析，你的 AI 助手会分析其内容并回答。如果 AI 助手需要查阅其它相关命题、说明和卡片的内容，请让它访问对应的 XuGo 页面。</p>
   </div>
 
   <div class="divider" role="separator" aria-orientation="vertical" aria-label="Resize the sidebar" tabindex="0"
@@ -277,14 +307,20 @@
   // whole.
   const short = k => k.length > 28 ? k.slice(0, 27) + "…" : k;
 
+  // The window too narrow for the sidebar beside the pane: the site's
+  // breakpoint (site.html.tmpl), where the sidebar stands under the
+  // pane.
+  const NARROW = matchMedia("(max-width: 860px)");
+
   // The member locked, by its key, and the row of it kept in sight; a
   // member the text names that is not on the watershed, held in the
-  // sidebar by its ID; the sidebar, a drawer, out as the page opens; what
-  // the search asks; and what is under the pointer (light).
+  // sidebar by its ID; the sidebar, a drawer, out as the page opens
+  // where the window is wide; what the search asks; and what is under
+  // the pointer (light).
   let pinned = null;
   let anchor = null;
   let beside = null;
-  let sideOpen = true;
+  let sideOpen = !NARROW.matches;
   let query = "";
   let shown = [[], []];
   let sideKey = null;
@@ -720,13 +756,16 @@
   // A click on a member, on its row or on words that name it, locks it
   // and brings the sidebar out on it; on the locked member, lets it go.
   // Words that name a member not on the watershed hold it the same way.
-  // A click anywhere else in the pane but on a link, unless it ends a
-  // selection of text, clears the focus and takes the sidebar in; where
-  // the sidebar is in, it brings it out, on the theorem. Escape takes it
-  // in. A row clicked twice opens its member's page.
+  // A click anywhere else in the pane but on a link or the card, unless
+  // it ends a selection of text, clears the
+  // focus and takes the sidebar in; where the sidebar is in, it brings it
+  // out, on the theorem. Escape takes it in. A row clicked twice opens
+  // its member's page. Where the sidebar stands under the pane, the
+  // words clicked are kept in sight above it.
   const toggle = at => {
     if (at.dataset.id !== undefined) hold(at.dataset.id === beside ? null : at.dataset.id);
     else pin(at.dataset.k === pinned ? null : at.dataset.k, at.matches(".hit") ? at : null);
+    if (NARROW.matches && at.matches(".ref")) at.scrollIntoView({ block: "nearest" });
   };
   story.addEventListener("click", e => {
     const at = e.target.closest(".hit, .ref[data-k], .ref[data-id]");
@@ -734,7 +773,7 @@
       toggle(at);
       return;
     }
-    if (e.target.closest("a") || !getSelection().isCollapsed) return;
+    if (e.target.closest("a, .ask") || !getSelection().isCollapsed) return;
     release(!sideOpen);
   });
   svg.addEventListener("dblclick", e => {

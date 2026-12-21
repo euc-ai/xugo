@@ -440,27 +440,6 @@ func isArgumentType(e ast.Expr) bool {
 }
 
 func TestLintNoTranscriptionMarks(t *testing.T) {
-	declared := proverDeclaredNames(t)
-	for _, name := range []string{"ConstAt", "Conjuncts", "StripQuant", "StripImp"} {
-		if !declared[name] {
-			t.Errorf("%s is not declared in %s — renamed? the lint would no longer see its calls", name, proverSourceDir)
-		}
-	}
-
-	fset := chapterFileSet(t)
-	read := 0
-	for _, path := range chapterProofFiles(t) {
-		marks, n := transcriptionMarks(fset, chapterAST(t, path))
-		read += n
-		for _, m := range marks {
-			t.Errorf("%s — the transcription of a session, not a curated proof (.claude/agents/xugo-prover.md, Phase 2)", m)
-		}
-	}
-	t.Logf("declarations read: %d", read)
-	if wholeCorpus(t) && read == 0 {
-		t.Fatalf("no declaration read in any proof file — the reader broke, the gate is vacuous")
-	}
-
 	// The negative control: each mark is found, and each curated use of
 	// a digit, a Var, a strip and a split is not — a strip later in a
 	// body or inside a Have's steps among them.
@@ -540,5 +519,35 @@ var U = group.GroupOn.Law("∀x:A. x = x", func(a *Argument, group Fact) {
 	}
 	if got := control("good.go", good); len(got) != 0 {
 		t.Fatalf("positive control: curated uses were refused:\n  %s", strings.Join(got, "\n  "))
+	}
+	declared := proverDeclaredNames(t)
+	for _, name := range []string{"ConstAt", "Conjuncts", "StripQuant", "StripImp"} {
+		if !declared[name] {
+			t.Errorf("%s is not declared in %s — renamed? the lint would no longer see its calls", name, proverSourceDir)
+		}
+	}
+
+	checkChapters(t)
+}
+
+func lintNoTranscriptionMarks(t *chapterRule) {
+
+	read := 0
+
+	t.visit = func(pkg *chapterPackage) {
+		fset := pkg.fset
+		for _, path := range pkg.files {
+			marks, n := transcriptionMarks(fset, pkg.asts[path])
+			read += n
+			for _, m := range marks {
+				t.Errorf("%s — the transcription of a session, not a curated proof (.claude/agents/xugo-prover.md, Phase 2)", m)
+			}
+		}
+	}
+	t.finish = func(t *testing.T) {
+		t.Logf("declarations read: %d", read)
+		if wholeCorpus(t) && read == 0 {
+			t.Fatalf("no declaration read in any proof file — the reader broke, the gate is vacuous")
+		}
 	}
 }

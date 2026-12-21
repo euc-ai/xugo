@@ -8,7 +8,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/relations/closure"
 	"github.com/euc-ai/xugo/library/proofs/relations/equivalence"
-	"github.com/euc-ai/xugo/library/proofs/relations/graph/port_map"
+	"github.com/euc-ai/xugo/library/proofs/relations/graph/port_map/port_map"
 	"github.com/euc-ai/xugo/library/proofs/relations/graph/simple_graph"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
@@ -20,11 +20,12 @@ import (
 	"github.com/euc-ai/xugo/library/registry"
 )
 
-// SeparatorProgress bounds the next round's loads and the number of crossings
-// left after the heavy stars have been merged.
+// SeparatorProgress bounds the next round's loads and, at every k the map is
+// sparse at, the number of crossings left after the heavy stars have been
+// merged.
 var SeparatorProgress = separatorProgressThm{family.Add(registry.ProofEntry{
 	Name: "SeparatorProgress",
-	Key:  "prop_c164ce795082544d",
+	Key:  "prop_f5f56db3bc2aa57d",
 	Reading: "Merging connected port clusters along heavy stars keeps the clusters connected " +
 		"and their loads within 1025 times the old cap, and under quotient sparsity it shrinks the " +
 		"Q-scaled crossing count whenever that count exceeds the number of vertices plus m times k.",
@@ -34,18 +35,19 @@ var SeparatorProgress = separatorProgressThm{family.Add(registry.ProofEntry{
 			"∀p:(num → num). " +
 			"∀Q:num. " +
 			"∀f:(num → num). " +
-			"∀m k:num.",
+			"∀m:num.",
 		Hypotheses: []string{
 			"port_map_on(V, σ)",
 			"port_clusters(V, σ, p)",
 			"port_merge(V, σ, p, Q, f)",
-			"port_sparse(V, σ, k)",
 			"∀i:num. i ∈ image(p, V) ⇒ «old load»(i) ≤ m",
 		},
 		Conclusion: "port_clusters(V, σ, «merged labels») ∧ " +
 			"(∀i:num. i ∈ image(«merged labels», V) ⇒ port_load(V, σ, «merged labels», Q, i) ≤ 1025 * m) ∧ " +
-			"Q * port_cross(V, σ, p) + 4096 * Q * port_cross(V, σ, «merged labels») ≤ " +
-			"4096 * (Q * port_cross(V, σ, p)) + card(V) + m * k",
+			"(∀k:num. " +
+			"    port_sparse(V, σ, k) ⇒ " +
+			"    Q * port_cross(V, σ, p) + 4096 * Q * port_cross(V, σ, «merged labels») ≤ " +
+			"    4096 * (Q * port_cross(V, σ, p)) + card(V) + m * k)",
 		Abbrev: Abbrev{
 			{Name: "old load", Text: "port_load(V, σ, p, Q)"},
 			{Name: "merged labels", Text: "λu:num. f(p(u))"},
@@ -1869,8 +1871,7 @@ var SeparatorProgress = separatorProgressThm{family.Add(registry.ProofEntry{
 			Q *Expr[Nat],
 			f *Arrow[Nat, Nat],
 			m *Expr[Nat],
-			k *Expr[Nat],
-			portMap, oldConnected, mergeRule, quotientSparse, oldLoadBound Fact,
+			portMap, oldConnected, mergeRule, oldLoadBound Fact,
 		) {
 			arg.Show(
 				"establish connectedness, the load cap, and crossing progress",
@@ -1896,8 +1897,10 @@ var SeparatorProgress = separatorProgressThm{family.Add(registry.ProofEntry{
 								ByArith(oldLoadBound.At(i), fixedCentre, centreBound))
 						})),
 					Case(
-						"enough old crossing darts are absorbed",
+						"at a k the map is sparse at, enough old crossing darts are absorbed",
 						Derive(func(part *Argument) {
+							k := part.FixAs[Nat]("k")
+							quotientSparse := part.Assume()
 							C, cDef := part.LetAs[Set[Nat]]("C", "{i:num | i ∈ image(p, V) ∧ f(i) = i}")
 							T, tDef := part.LetAs[Set[Nat]]("T", "{i:num | i ∈ image(p, V) ∧ f(i) ≠ i}")
 							X, xDef := part.LetAs[Set[Prod[Nat, Nat]]](

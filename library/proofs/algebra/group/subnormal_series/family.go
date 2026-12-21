@@ -2,8 +2,8 @@
 // every member registers into, and the family's ONE shared recorded CNF
 // cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=subnormal_series.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=algebra/group/subnormal_series go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=subnormal_series.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=algebra/group/subnormal_series go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package subnormal_series
 

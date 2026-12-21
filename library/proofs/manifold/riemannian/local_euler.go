@@ -72,8 +72,8 @@ var LocalEulerFrameIndependent = localEulerFrameIndependentThm{family.Add(regist
 	},
 	Build: family.Card(Statement{
 		Binders: "∀M:manifold_ops(A). " +
-			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
-			"∀c:prod(set(A), A → num → real). " +
+			"∀g:(chart(A) → (num → real) → num → num → real). " +
+			"∀c:chart(A). " +
 			"∀E F:((num → real) → num → num → real).",
 		Hypotheses: []string{
 			"riemannian_positive_frame(M, g, c, E)",
@@ -111,8 +111,8 @@ var LocalEulerOverlap = localEulerOverlapThm{family.Add(registry.ProofEntry{
 		"sign cannot be discarded. Normalization is to the actual overlap image.",
 	Build: family.Card(Statement{
 		Binders: "∀M:oriented_manifold_on(A). " +
-			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
-			"∀c d:prod(set(A), A → num → real). " +
+			"∀g:(chart(A) → (num → real) → num → num → real). " +
+			"∀c d:chart(A). " +
 			"∀E F:((num → real) → num → num → real).",
 		Hypotheses: []string{
 			"riemannian_positive_frame(M, g, c, E)",

@@ -22,8 +22,7 @@ var NullSetDef = nullSetDefThm{family.Define(registry.DefEntry{
 		"∀M:manifold_ops(A). ∀K:set(A). " +
 			"    manifold_null_set(M, K) ⇔ " +
 			"    K ⊆ ⋃M.topology ∧ " +
-			"    (∀c:prod(set(A), A → num → real). " +
-			"        compatible_chart(M, c) ⇒ vec_null_set⟨M.dim⟩(image(snd(c), K ∩ fst(c))))",
+			"    (∀c:chart(A). compatible_chart(M, c) ⇒ vec_null_set⟨M.dim⟩(image(snd(c), K ∩ fst(c))))",
 	},
 })}
 
@@ -41,7 +40,7 @@ var CriticalPointDef = criticalPointDefThm{family.Define(registry.DefEntry{
 		"∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀f:(A → B). ∀x:A. " +
 			"    manifold_critical_point(M, N, f, x) ⇔ " +
 			"    x ∈ ⋃M.topology ∧ " +
-			"    (∃c:prod(set(A), A → num → real). ∃d:prod(set(B), B → num → real). " +
+			"    (∃c:chart(A). ∃d:chart(B). " +
 			"        compatible_chart(M, c) ∧ " +
 			"        compatible_chart(N, d) ∧ " +
 			"        x ∈ fst(c) ∧ " +

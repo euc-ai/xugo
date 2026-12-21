@@ -8,27 +8,15 @@ var thomFormDef = thomFormDefThm{family.Define(registry.DefEntry{
 	Name:  "thomFormDef",
 	Key:   "prop_54734426a13b3326",
 	Const: "projection_thom_form",
-	Type: "manifold_ops(A) → " +
-		"projection_bundle_ops(A) → " +
-		"num → " +
-		"prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real) → " +
-		"(num → real) → " +
-		"(num → num → real) → " +
-		"real",
+	Type:  "manifold_ops(A) → projection_bundle_ops(A) → num → form(prod(A, num → complex))",
 	Equations: []string{
 		"∀M:manifold_ops(A). ∀E:projection_bundle_ops(A). ∀r:num. " +
 			"    projection_thom_form(M, E, r) = " +
-			"    ετ:(prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real) → " +
-			"            (num → real) → " +
-			"            (num → num → real) → " +
-			"            real). " +
+			"    ετ:form(prod(A, num → complex)). " +
 			"        manifold_form_on(projection_total_manifold(M, E, r), 2 * r, τ) ∧ " +
 			"        projection_fiber_proper(M, E, r, τ) ∧ " +
 			"        manifold_exterior_derivative(projection_total_manifold(M, E, r), 2 * r, τ) = " +
-			"        (λc:prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real). " +
-			"        λy:(num → real). " +
-			"        λV:(num → num → real). " +
-			"            &0) ∧ " +
+			"        (λc:chart(prod(A, num → complex)). λy:(num → real). λV:(num → num → real). &0) ∧ " +
 			"        projection_fiber_integral(M, E, r, 0, τ) = manifold_form_unit(M)",
 	},
 })}
@@ -42,18 +30,12 @@ var ThomMapDef = thomMapDefThm{family.Define(registry.DefEntry{
 		"projection_bundle_ops(A) → " +
 		"num → " +
 		"num → " +
-		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) → " +
-		"set(prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real) → " +
-		"    (num → real) → " +
-		"    (num → num → real) → " +
-		"    real)",
+		"set(form(A)) → " +
+		"set(form(prod(A, num → complex)))",
 	Equations: []string{
-		"∀M:manifold_ops(A). " +
-			"∀E:projection_bundle_ops(A). " +
-			"∀r k:num. " +
-			"∀a:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+		"∀M:manifold_ops(A). ∀E:projection_bundle_ops(A). ∀r k:num. ∀a:set(form(A)). " +
 			"    compact_de_rham_thom(M, E, r, k, a) = " +
-			"    induced_map(λω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			"    induced_map(λω:form(A). " +
 			"            compact_de_rham_class(projection_total_manifold(M, E, r), " +
 			"                k + 2 * r, " +
 			"                manifold_form_wedge(projection_total_manifold(M, E, r), " +
@@ -77,24 +59,15 @@ var fiberMapDef = fiberMapDefThm{family.Define(registry.DefEntry{
 		"projection_bundle_ops(A) → " +
 		"num → " +
 		"num → " +
-		"set(prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real) → " +
-		"    (num → real) → " +
-		"    (num → num → real) → " +
-		"    real) → " +
-		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)",
+		"set(form(prod(A, num → complex))) → " +
+		"set(form(A))",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
 			"∀r k:num. " +
-			"∀a:set(prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real) → " +
-			"        (num → real) → " +
-			"        (num → num → real) → " +
-			"        real). " +
+			"∀a:set(form(prod(A, num → complex))). " +
 			"    compact_de_rham_fiber(M, E, r, k, a) = " +
-			"    induced_map(λω:(prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real) → " +
-			"                (num → real) → " +
-			"                (num → num → real) → " +
-			"                real). " +
+			"    induced_map(λω:form(prod(A, num → complex)). " +
 			"            compact_de_rham_class(M, k, projection_fiber_integral(M, E, r, k, ω)), " +
 			"        a)",
 	},

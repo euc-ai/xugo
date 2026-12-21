@@ -22,7 +22,9 @@
 // and dirichlet_l_function (their L-series); group_fourier (the Fourier
 // coefficients of a function on a finite abelian group) and group_cm_type
 // (CM types of such a group and the rational spaces of their
-// differences). A complex
+// differences); mellin_integral (entire Mellin integrals, the line
+// integrals of exponential zero modes, and the decay estimates they
+// read). A complex
 // number is a pair of reals, so every family here sits above real/ and
 // reads ℝ through its public chapters.
 package complex
@@ -53,6 +55,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/complex/group_character"
 	_ "github.com/euc-ai/xugo/library/proofs/complex/group_cm_type"
 	_ "github.com/euc-ai/xugo/library/proofs/complex/group_fourier"
+	_ "github.com/euc-ai/xugo/library/proofs/complex/mellin_integral"
 	_ "github.com/euc-ai/xugo/library/proofs/complex/path_integral"
 	_ "github.com/euc-ai/xugo/library/proofs/complex/residue"
 	_ "github.com/euc-ai/xugo/library/proofs/complex/riemann_zeta"

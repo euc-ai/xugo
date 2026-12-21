@@ -5,14 +5,14 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/dedekind_zeta"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/idele_class"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_lattice"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/unit_theorem"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_power_series"
 	"github.com/euc-ai/xugo/library/proofs/complex/dirichlet_series"
 	"github.com/euc-ai/xugo/library/proofs/complex/gamma_factors"
 	"github.com/euc-ai/xugo/library/proofs/complex/holomorphic_integral"
 	"github.com/euc-ai/xugo/library/proofs/complex/lattice_poisson"
-	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates"
+	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates/linear_change"
 	"github.com/euc-ai/xugo/library/proofs/measure/product_measure"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -25,7 +25,7 @@ var RayUnitDomain = rayUnitDomainThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		idele_class.RayClass,
 		unit_theorem.UnitLattice,
-		product_coordinates.LinearChange,
+		linear_change.LinearChange,
 		product_measure.ProductIntegral,
 	},
 	Build: family.Card(Statement{

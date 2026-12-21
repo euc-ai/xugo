@@ -109,32 +109,37 @@ func discardedActions(fset *token.FileSet, af *ast.File, surface actionSurface) 
 	return sites
 }
 
-func TestLintNoDiscardedAction(t *testing.T) {
-	surface := proverActionSurface(t)
-	fset := chapterFileSet(t)
-	for _, path := range chapterProofFiles(t) {
-		af := chapterAST(t, path)
-		for _, site := range discardedActions(fset, af, surface) {
-			t.Errorf("%s — an Action built as a statement and dropped: the step never runs; "+
-				"put it in an action list (a.Do(…), a Show, a Case)", site)
+func TestLintNoDiscardedAction(t *testing.T) { checkChapters(t) }
+
+func lintNoDiscardedAction(t *chapterRule) {
+	surface := proverActionSurface(t.setup)
+	t.visit = func(pkg *chapterPackage) {
+		fset := pkg.fset
+		for _, path := range pkg.files {
+			af := pkg.asts[path]
+			for _, site := range discardedActions(fset, af, surface) {
+				t.Errorf("%s — an Action built as a statement and dropped: the step never runs; "+
+					"put it in an action list (a.Do(…), a Show, a Case)", site)
+			}
 		}
 	}
-
-	// The negative control: the lint fires on both spellings.
-	const bad = `package x
+	t.finish = func(t *testing.T) {
+		// The negative control: the lint fires on both spellings.
+		const bad = `package x
 func f(a *Argument, parts []Fact) {
 	parts[0].Rw()
 	Unfold("ball")
 	a.Do(parts[0].Rw(), Unfold("ball"))
 }
 `
-	badSet := token.NewFileSet()
-	af, err := parser.ParseFile(badSet, "bad.go", bad, 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	sites := discardedActions(badSet, af, surface)
-	if len(sites) != 2 {
-		t.Fatalf("negative control: want 2 sites, got %d: %v", len(sites), sites)
+		badSet := token.NewFileSet()
+		af, err := parser.ParseFile(badSet, "bad.go", bad, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		sites := discardedActions(badSet, af, surface)
+		if len(sites) != 2 {
+			t.Fatalf("negative control: want 2 sites, got %d: %v", len(sites), sites)
+		}
 	}
 }

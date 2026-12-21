@@ -28,11 +28,8 @@ var FiberIntegrandCompact = fiberIntegrandCompactThm{family.Add(registry.ProofEn
 		Binders: "∀M:manifold_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
 			"∀r k:num. " +
-			"∀ω:(prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real) → " +
-			"        (num → real) → " +
-			"        (num → num → real) → " +
-			"        real). " +
-			"∀c:prod(set(A), A → num → real). " +
+			"∀ω:form(prod(A, num → complex)). " +
+			"∀c:chart(A). " +
 			"∀F:(A → num → num → complex). " +
 			"∀y:(num → real). " +
 			"∀V:(num → num → real).",

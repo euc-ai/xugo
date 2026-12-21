@@ -3,7 +3,7 @@ package window_transform
 import (
 	_ "embed"
 	. "github.com/euc-ai/xugo/library/authoring"
-	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	_ "github.com/euc-ai/xugo/library/proofs/complex/complex_cpow"
 	_ "github.com/euc-ai/xugo/library/proofs/complex/complex_derivative"
 	_ "github.com/euc-ai/xugo/library/proofs/complex/complex_exp"

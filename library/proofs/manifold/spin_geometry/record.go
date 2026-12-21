@@ -35,7 +35,7 @@ var SpinStructureOpsData = family.DefineData(registry.DataEntry{
 				"num → num → A → num → real",
 				"projection_bundle_ops(A)",
 				"num → A → num → num → complex",
-				"num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex",
+				"num → num → chart(A) → (num → real) → (num → num → real) → complex",
 			},
 		},
 	},

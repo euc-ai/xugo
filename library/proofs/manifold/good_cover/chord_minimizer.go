@@ -33,24 +33,22 @@ var ChordMinimizerMap = chordMinimizerMapThm{family.Add(registry.ProofEntry{
 	Name: "ChordMinimizerMap",
 	Key:  "prop_9c6b01f43703abaa",
 	Build: family.Sections(Statement{
-		Binders:    "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → prod(set(A), A → num → real)).",
+		Binders:    "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)).",
 		Hypotheses: []string{"chart_partition(M, ρ, c)"},
 		Conclusion: "(∀p q:A. " +
 			"    p ∈ ⋃M.topology ∧ q ∈ ⋃M.topology ⇒ " +
 			"    chord_minimizer(M, ρ, c, p, q, &0) = p ∧ chord_minimizer(M, ρ, c, p, q, &1) = q) ∧ " +
 			"(∀p:A. ∀s:real. p ∈ ⋃M.topology ⇒ chord_minimizer(M, ρ, c, p, p, s) = p) ∧ " +
-			"(∀x:A. " +
-			"    x ∈ ⋃M.topology ⇒ " +
-			"    ∃W:set(A). ∃e:prod(set(A), A → num → real). x ∈ W ∧ «minimizer chart»(M, ρ, c, W, e))",
+			"(∀x:A. x ∈ ⋃M.topology ⇒ ∃W:set(A). ∃e:chart(A). x ∈ W ∧ «minimizer chart»(M, ρ, c, W, e))",
 		Abbrev: Abbrev{
 			{Name: "parameter vector", Text: "λn:num. λu v:(num → real). λs:real. λi:num. " +
 				"    COND(i = 2 * n, s, COND(i < n, u(i), COND(i < n + n, v(i - n), &0)))"},
-			{Name: "chart preimage", Text: "λe:prod(set(A), A → num → real). λU:set(num → real). " +
+			{Name: "chart preimage", Text: "λe:chart(A). λU:set(num → real). " +
 				"    {p:A | p ∈ fst(e) ∧ snd(e, p) ∈ U}"},
 			{Name: "decoded chord minimizer", Text: "λM:manifold_ops(A). " +
 				"λρ:(num → A → real). " +
-				"λc:(num → prod(set(A), A → num → real)). " +
-				"λe:prod(set(A), A → num → real). " +
+				"λc:(num → chart(A)). " +
+				"λe:chart(A). " +
 				"λu:(num → real). " +
 				"    chord_minimizer(M, " +
 				"        ρ, " +
@@ -60,8 +58,8 @@ var ChordMinimizerMap = chordMinimizerMapThm{family.Add(registry.ProofEntry{
 				"        u(2 * M.dim))"},
 			{Name: "strictly minimizing coordinates", Text: "λM:manifold_ops(A). " +
 				"λρ:(num → A → real). " +
-				"λc:(num → prod(set(A), A → num → real)). " +
-				"λe:prod(set(A), A → num → real). " +
+				"λc:(num → chart(A)). " +
+				"λe:chart(A). " +
 				"λw:(num → real). " +
 				"    «decoded chord minimizer»(M, ρ, c, e, w) ∈ fst(e) ∧ " +
 				"    (∀z:A. " +
@@ -80,12 +78,12 @@ var ChordMinimizerMap = chordMinimizerMapThm{family.Add(registry.ProofEntry{
 				"            inverse_on(fst(e), snd(e), «second block»(M.dim, w)), " +
 				"            w(2 * M.dim), " +
 				"            z))"},
-			{Name: "parameter interval domain", Text: "λd i:num. " +
-				"    {u:num → real | vec⟨d⟩(u) ∧ -(&1 / &2) < u(i) ∧ u(i) < &3 / &2}"},
+			{Name: "parameter interval domain", Text: "λd:num. λi:num. " +
+				"    {u:vec⟨d⟩(real) | -(&1 / &2) < u(i) ∧ u(i) < &3 / &2}"},
 			{Name: "minimizer patch", Text: "λM:manifold_ops(A). " +
 				"λρ:(num → A → real). " +
-				"λc:(num → prod(set(A), A → num → real)). " +
-				"λe:prod(set(A), A → num → real). " +
+				"λc:(num → chart(A)). " +
+				"λe:chart(A). " +
 				"λO:set(num → real). " +
 				"    O ∈ euclidean_topology(2 * M.dim + 1) ∧ " +
 				"    (∀w:(num → real). " +
@@ -96,14 +94,11 @@ var ChordMinimizerMap = chordMinimizerMapThm{family.Add(registry.ProofEntry{
 				"        λw:(num → real). snd(e, «decoded chord minimizer»(M, ρ, c, e, w)))"},
 			{Name: "minimizer patch family", Text: "λM:manifold_ops(A). " +
 				"λρ:(num → A → real). " +
-				"λc:(num → prod(set(A), A → num → real)). " +
-				"λe:prod(set(A), A → num → real). " +
+				"λc:(num → chart(A)). " +
+				"λe:chart(A). " +
 				"    {O:set(num → real) | «minimizer patch»(M, ρ, c, e, O)}"},
-			{Name: "packed minimizer domain", Text: "λM:manifold_ops(A). " +
-				"λe:prod(set(A), A → num → real). " +
-				"λW:set(A). " +
-				"    {w:num → real | " +
-				"        vec⟨2 * M.dim + 1⟩(w) ∧ " +
+			{Name: "packed minimizer domain", Text: "λM:manifold_ops(A). λe:chart(A). λW:set(A). " +
+				"    {w:vec⟨2 * M.dim + 1⟩(real) | " +
 				"        «first block»(M.dim, w) ∈ image(snd(e), W) ∧ " +
 				"        «second block»(M.dim, w) ∈ image(snd(e), W) ∧ " +
 				"        -(&1 / &2) < w(2 * M.dim) ∧ " +
@@ -111,11 +106,7 @@ var ChordMinimizerMap = chordMinimizerMapThm{family.Add(registry.ProofEntry{
 		},
 	}, func(ctx *Script, headline string) *GoalStackNode {
 		choice := ctx.Lemma(Statement{
-			Binders: "∀M:manifold_ops(A). " +
-				"∀ρ:(num → A → real). " +
-				"∀c:(num → prod(set(A), A → num → real)). " +
-				"∀p q:A. " +
-				"∀s:real.",
+			Binders: "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀p q:A. ∀s:real.",
 			Hypotheses: []string{
 				"∃z:A. " +
 					"    z ∈ ⋃M.topology ∧ " +
@@ -136,11 +127,7 @@ var ChordMinimizerMap = chordMinimizerMapThm{family.Add(registry.ProofEntry{
 				Unfold(ChordMinimizerDef))
 		})
 		endpoint := ctx.Lemma(Statement{
-			Binders: "∀M:manifold_ops(A). " +
-				"∀ρ:(num → A → real). " +
-				"∀c:(num → prod(set(A), A → num → real)). " +
-				"∀p q r:A. " +
-				"∀s:real.",
+			Binders: "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀p q r:A. ∀s:real.",
 			Hypotheses: []string{
 				"chart_partition(M, ρ, c)", "r ∈ ⋃M.topology",
 				"∀z:A. " +
@@ -214,11 +201,7 @@ var ChordMinimizerMap = chordMinimizerMapThm{family.Add(registry.ProofEntry{
 				ByArith(bound, separates))
 		})
 		chartNeighborhood := ctx.Lemma(Statement{
-			Binders: "∀M:manifold_ops(A). " +
-				"∀ρ:(num → A → real). " +
-				"∀c:(num → prod(set(A), A → num → real)). " +
-				"∀e:prod(set(A), A → num → real). " +
-				"∀x:A.",
+			Binders:    "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀e:chart(A). ∀x:A.",
 			Hypotheses: []string{"chart_partition(M, ρ, c)", "compatible_chart(M, e)", "x ∈ fst(e)"},
 			Conclusion: "∃W:set(A). x ∈ W ∧ «minimizer chart»(M, ρ, c, W, e)",
 		}, func(
@@ -601,7 +584,7 @@ var ChordMinimizerMap = chordMinimizerMapThm{family.Add(registry.ProofEntry{
 								By(smooth, At(smooth_manifold.SmoothManifoldOn, M)))
 							e, chart := b.ObtainAs[Prod[Set[A], Fun2[A, Nat, Real]]](
 								"take a compatible chart containing x",
-								"∃e:prod(set(A), A → num → real). compatible_chart(M, e) ∧ x ∈ fst(e)",
+								"∃e:chart(A). compatible_chart(M, e) ∧ x ∈ fst(e)",
 								Named("e"),
 								By(atlas, carrier, At(smooth_manifold.CompatibleChartAround, M, x)))
 							W, suitable := b.ObtainAs[Set[A]](
@@ -629,11 +612,7 @@ var ChordMinimizerEscapeBound = chordMinimizerEscapeBoundThm{family.Add(registry
 	Name: "ChordMinimizerEscapeBound",
 	Key:  "prop_ce705ff2b265ddc4",
 	Build: family.Sections(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
-			"∀p q z:A. " +
-			"∀s:real.",
+		Binders: "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀p q z:A. ∀s:real.",
 		Hypotheses: []string{
 			"chart_partition(M, ρ, c)",
 			"p ∈ ⋃M.topology",
@@ -688,12 +667,7 @@ var ChordMinimizerEscapeBound = chordMinimizerEscapeBoundThm{family.Add(registry
 						arg.TermAs[Fun[Nat, Real]]("λi:num. a * f(i) + b * g(i) + c * h(i)"))))
 		})
 		block := ctx.Lemma(
-			"∀M:manifold_ops(A). "+
-				"∀ρ:(num → A → real). "+
-				"∀c:(num → prod(set(A), A → num → real)). "+
-				"∀p q z:A. "+
-				"∀s:real. "+
-				"∀k:num. "+
+			"∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀p q z:A. ∀s:real. ∀k:num. "+
 				"    &0 ≤ "+
 				"    «escape combination»(s, «chord term»(k, p, z), «chord term»(k, q, z), «chord term»(k, p, q))",
 			func(
@@ -757,12 +731,7 @@ var ChordMinimizerEscapeBound = chordMinimizerEscapeBoundThm{family.Add(registry
 					ByArith(weight, coordinateSum))
 			})
 		prefix := ctx.Lemma(
-			"∀M:manifold_ops(A). "+
-				"∀ρ:(num → A → real). "+
-				"∀c:(num → prod(set(A), A → num → real)). "+
-				"∀p q z:A. "+
-				"∀s:real. "+
-				"∀N:num. "+
+			"∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀p q z:A. ∀s:real. ∀N:num. "+
 				"    &0 ≤ "+
 				"    «escape combination»(s, "+
 				"        Σ_{k<N} «chord term»(k, p, z), "+
@@ -806,10 +775,7 @@ var ChordMinimizerEscapeBound = chordMinimizerEscapeBoundThm{family.Add(registry
 							a.TermAs[Real]("&4 * s * s - &2 * s"))))
 			})
 		tail := ctx.Lemma(Statement{
-			Binders: "∀M:manifold_ops(A). " +
-				"∀ρ:(num → A → real). " +
-				"∀c:(num → prod(set(A), A → num → real)). " +
-				"∀p:A.",
+			Binders:    "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀p:A.",
 			Hypotheses: []string{"chart_partition(M, ρ, c)", "p ∈ ⋃M.topology"},
 			Conclusion: "∃N:num. ∀k:num. N ≤ k ⇒ ρ(k, p) = &0",
 		}, func(
@@ -954,7 +920,7 @@ var ChordDistanceContinuous = chordDistanceContinuousThm{family.Add(registry.Pro
 	Name: "ChordDistanceContinuous",
 	Key:  "prop_983c5f1d8d4242a9",
 	Build: family.Sections(Statement{
-		Binders:    "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → prod(set(A), A → num → real)).",
+		Binders:    "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)).",
 		Hypotheses: []string{"chart_partition(M, ρ, c)"},
 		Conclusion: "continuous_map(product_topology(M.topology, M.topology), " +
 			"    real_topology, " +
@@ -1020,10 +986,7 @@ var ChordDistanceContinuous = chordDistanceContinuousThm{family.Add(registry.Pro
 				By(topology, difference, productIsTopology, real_valued.ContinuousRealMul.At(product, d, d)))
 		})
 		prefix := ctx.Lemma(Statement{
-			Binders: "∀M:manifold_ops(A). " +
-				"∀ρ:(num → A → real). " +
-				"∀c:(num → prod(set(A), A → num → real)). " +
-				"∀N:num.",
+			Binders:    "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀N:num.",
 			Hypotheses: []string{"chart_partition(M, ρ, c)"},
 			Conclusion: "continuous_map(product_topology(M.topology, M.topology), " +
 				"    real_topology, " +
@@ -1314,11 +1277,7 @@ var ChordMinimizerLocalized = chordMinimizerLocalizedThm{family.Add(registry.Pro
 	Name: "ChordMinimizerLocalized",
 	Key:  "prop_1ccdc695577861af",
 	Build: family.Sections(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
-			"∀x:A. " +
-			"∀V:set(A).",
+		Binders:    "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀x:A. ∀V:set(A).",
 		Hypotheses: []string{"chart_partition(M, ρ, c)", "V ∈ M.topology", "x ∈ V"},
 		Conclusion: "∃W:set(A). " +
 			"    W ∈ M.topology ∧ " +
@@ -1342,11 +1301,7 @@ var ChordMinimizerLocalized = chordMinimizerLocalizedThm{family.Add(registry.Pro
 		},
 	}, func(ctx *Script, headline string) *GoalStackNode {
 		nearDiagonal := ctx.Lemma(Statement{
-			Binders: "∀M:manifold_ops(A). " +
-				"∀ρ:(num → A → real). " +
-				"∀c:(num → prod(set(A), A → num → real)). " +
-				"∀x:A. " +
-				"∀δ:real.",
+			Binders:    "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀x:A. ∀δ:real.",
 			Hypotheses: []string{"chart_partition(M, ρ, c)", "x ∈ ⋃M.topology", "&0 < δ"},
 			Conclusion: "∃B:set(A). " +
 				"    B ∈ M.topology ∧ x ∈ B ∧ (∀p q:A. p ∈ B ∧ q ∈ B ⇒ chord_distance⟨M.dim⟩(ρ, c, p, q) < δ)",
@@ -1465,11 +1420,7 @@ var ChordMinimizerLocalized = chordMinimizerLocalizedThm{family.Add(registry.Pro
 					}))))
 		})
 		choice := ctx.Lemma(Statement{
-			Binders: "∀M:manifold_ops(A). " +
-				"∀ρ:(num → A → real). " +
-				"∀c:(num → prod(set(A), A → num → real)). " +
-				"∀p q:A. " +
-				"∀s:real.",
+			Binders: "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀p q:A. ∀s:real.",
 			Hypotheses: []string{
 				"∃z:A. " +
 					"    z ∈ ⋃M.topology ∧ " +
@@ -1490,11 +1441,7 @@ var ChordMinimizerLocalized = chordMinimizerLocalizedThm{family.Add(registry.Pro
 				Unfold(ChordMinimizerDef))
 		})
 		weightedContinuous := ctx.Lemma(Statement{
-			Binders: "∀M:manifold_ops(A). " +
-				"∀ρ:(num → A → real). " +
-				"∀c:(num → prod(set(A), A → num → real)). " +
-				"∀p q:A. " +
-				"∀s:real.",
+			Binders:    "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀p q:A. ∀s:real.",
 			Hypotheses: []string{"chart_partition(M, ρ, c)", "p ∈ ⋃M.topology", "q ∈ ⋃M.topology"},
 			Conclusion: "continuous_map(M.topology, " +
 				"    real_topology, " +
@@ -1853,10 +1800,10 @@ var ChordMinimumStationaryInChart = chordMinimumStationaryInChartThm{family.Add(
 	Build: family.Sections(Statement{
 		Binders: "∀M:manifold_ops(A). " +
 			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
+			"∀c:(num → chart(A)). " +
 			"∀p q u:A. " +
 			"∀s:real. " +
-			"∀e:prod(set(A), A → num → real). " +
+			"∀e:chart(A). " +
 			"∀i:num.",
 		Hypotheses: []string{
 			"compatible_chart(M, e)",
@@ -1873,10 +1820,7 @@ var ChordMinimumStationaryInChart = chordMinimumStationaryInChartThm{family.Add(
 			"    snd(e, u)) = " +
 			"&0",
 		Abbrev: Abbrev{
-			{Name: "weighted chart slice", Text: "λe:prod(set(A), A → num → real). " +
-				"λp q:A. " +
-				"λs:real. " +
-				"λy:(num → real). " +
+			{Name: "weighted chart slice", Text: "λe:chart(A). λp q:A. λs:real. λy:(num → real). " +
 				"    «weighted distance»(M, ρ, c, p, q, s, inverse_on(fst(e), snd(e), y))"},
 			{Name: "coordinate line", Text: "λt:real. x + t • basis_vector(i)"},
 		},
@@ -1902,7 +1846,7 @@ var ChordMinimumStationaryInChart = chordMinimumStationaryInChartThm{family.Add(
 			openNorm := euclidean_topology.OpenIffNorm.At(n, U)
 			r, ball := a.ObtainAs[Real](
 				"take a ball around x inside the domain",
-				"∃r:real. &0 < r ∧ (∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n < r ⇒ y ∈ U)",
+				"∃r:real. &0 < r ∧ (∀y:vec⟨n⟩(real). ‖y - x‖_n < r ⇒ y ∈ U)",
 				Named("r"),
 				By(inU, open, openNorm))
 			neighborhood := a.Conjuncts(
@@ -2081,11 +2025,13 @@ var SmoothStationaryBranch = smoothStationaryBranchThm{family.Add(registry.Proof
 				"    preimage_on(⋃euclidean_topology(m), «append zero»(m, n), W)"},
 		},
 	}, func(ctx *Script, headline string) *GoalStackNode {
-		firstBlock := ctx.Lemma(Statement{
-			Binders:    "∀m n:num. ∀u v:(num → real).",
-			Hypotheses: []string{"vec⟨m⟩(u)"},
-			Conclusion: "«first vector block»(m, «join vectors»(m, n, u, v)) = u",
-		}, func(a *Argument, m, n *Expr[Nat], u, v *Arrow[Nat, Real], vector Fact) {
+		firstBlock := ctx.Lemma("∀m n:num. ∀u:vec⟨m⟩(real). ∀v:(num → real). "+
+			"    «first vector block»(m, «join vectors»(m, n, u, v)) = u", func(
+			a *Argument,
+			m, n *Expr[Nat],
+			u, v *Arrow[Nat, Real],
+			vector Fact,
+		) {
 			vanishes := a.Unfolded(vector, vec_space.VecDef)
 			a.Show(
 				"the first block recovers u coordinate by coordinate",
@@ -2113,11 +2059,13 @@ var SmoothStationaryBranch = smoothStationaryBranchThm{family.Add(registry.Proof
 						})
 				}))
 		})
-		lastBlock := ctx.Lemma(Statement{
-			Binders:    "∀m n:num. ∀u v:(num → real).",
-			Hypotheses: []string{"vec⟨n⟩(v)"},
-			Conclusion: "«last vector block»(m, n, «join vectors»(m, n, u, v)) = v",
-		}, func(a *Argument, m, n *Expr[Nat], u, v *Arrow[Nat, Real], vector Fact) {
+		lastBlock := ctx.Lemma("∀m n:num. ∀u:(num → real). ∀v:vec⟨n⟩(real). "+
+			"    «last vector block»(m, n, «join vectors»(m, n, u, v)) = v", func(
+			a *Argument,
+			m, n *Expr[Nat],
+			u, v *Arrow[Nat, Real],
+			vector Fact,
+		) {
 			vanishes := a.Unfolded(vector, vec_space.VecDef)
 			a.Show(
 				"the last block recovers v coordinate by coordinate",
@@ -2327,9 +2275,8 @@ var SmoothStationaryBranch = smoothStationaryBranchThm{family.Add(registry.Proof
 						a.TermAs[Fun2[Fun[Nat, Real], Nat, Real]]("«last partial vector»(m, n, F)"))))
 		})
 		stationaryImage := ctx.Lemma(Statement{
-			Binders: "∀m n:num. ∀F:((num → real) → real). ∀u v:(num → real).",
+			Binders: "∀m n:num. ∀F:((num → real) → real). ∀u:vec⟨m⟩(real). ∀v:(num → real).",
 			Hypotheses: []string{
-				"vec⟨m⟩(u)",
 				"∀i:num. i < n ⇒ partial_derivative(«last-variable slice»(m, n, F, u), i, v) = &0",
 			},
 			Conclusion: "«gradient chart map»(m, n, F, «join vectors»(m, n, u, v)) = «append zero»(m, n, u)",
@@ -2759,14 +2706,12 @@ var ChordParameterPacking = chordParameterPackingThm{family.Add(registry.ProofEn
 	Key:  "prop_d8a00d26374f1018",
 	Build: family.Theorem(Statement{
 		Binders: "∀n:num.",
-		Conclusion: "(∀u v:(num → real). ∀s:real. " +
-			"    vec⟨n⟩(u) ∧ vec⟨n⟩(v) ⇒ " +
+		Conclusion: "(∀u v:vec⟨n⟩(real). ∀s:real. " +
 			"    vec⟨2 * n + 1⟩(«parameter vector»(n, u, v, s)) ∧ " +
 			"    «first block»(n, «parameter vector»(n, u, v, s)) = u ∧ " +
 			"    «second block»(n, «parameter vector»(n, u, v, s)) = v ∧ " +
 			"    «parameter vector»(n, u, v, s, 2 * n) = s) ∧ " +
-			"(∀w:(num → real). " +
-			"    vec⟨2 * n + 1⟩(w) ⇒ " +
+			"(∀w:vec⟨2 * n + 1⟩(real). " +
 			"    «parameter vector»(n, «first block»(n, w), «second block»(n, w), w(2 * n)) = w)",
 		Abbrev: Abbrev{
 			{Name: "parameter vector", Text: "λn:num. λu v:(num → real). λs:real. λi:num. " +
@@ -2914,8 +2859,8 @@ var ChordMinimizerLocalPatch = chordMinimizerLocalPatchThm{family.Add(registry.P
 	Build: family.Sections(Statement{
 		Binders: "∀M:manifold_ops(A). " +
 			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
-			"∀e:prod(set(A), A → num → real). " +
+			"∀c:(num → chart(A)). " +
+			"∀e:chart(A). " +
 			"∀x:A. " +
 			"∀s:real.",
 		Hypotheses: []string{"chart_partition(M, ρ, c)", "compatible_chart(M, e)", "x ∈ fst(e)"},
@@ -2925,43 +2870,40 @@ var ChordMinimizerLocalPatch = chordMinimizerLocalPatchThm{family.Add(registry.P
 			{Name: "join vectors", Text: "λm n:num. λu v:(num → real). λi:num. " +
 				"    COND(i < m, u(i), COND(i < m + n, v(i - m), &0))"},
 			{Name: "coordinate block", Text: "λk n:num. λw:(num → real). λi:num. COND(i < n, w(k + i), &0)"},
-			{Name: "block preimage", Text: "λd k n:num. λV:set(num → real). " +
-				"    {w:num → real | vec⟨d⟩(w) ∧ «coordinate block»(k, n, w) ∈ V}"},
+			{Name: "block preimage", Text: "λd:num. λk:num. λn:num. λV:set(num → real). " +
+				"    {w:vec⟨d⟩(real) | «coordinate block»(k, n, w) ∈ V}"},
 			{Name: "pair domain", Text: "λn:num. λV:set(num → real). " +
-				"    {w:num → real | vec⟨n + n⟩(w) ∧ «first block»(n, w) ∈ V ∧ «second block»(n, w) ∈ V}"},
-			{Name: "joint chart domain", Text: "λe:prod(set(A), A → num → real). " +
-				"    {w:num → real | " +
-				"        vec⟨2 * M.dim + 1 + M.dim⟩(w) ∧ " +
+				"    {w:vec⟨n + n⟩(real) | «first block»(n, w) ∈ V ∧ «second block»(n, w) ∈ V}"},
+			{Name: "joint chart domain", Text: "λe:chart(A). " +
+				"    {w:vec⟨2 * M.dim + 1 + M.dim⟩(real) | " +
 				"        «coordinate block»(0, M.dim, w) ∈ image(snd(e), fst(e)) ∧ " +
 				"        «coordinate block»(M.dim, M.dim, w) ∈ image(snd(e), fst(e)) ∧ " +
 				"        «coordinate block»(2 * M.dim + 1, M.dim, w) ∈ image(snd(e), fst(e))}"},
-			{Name: "chart pair distance", Text: "λe:prod(set(A), A → num → real). λw:(num → real). " +
+			{Name: "chart pair distance", Text: "λe:chart(A). λw:(num → real). " +
 				"    chord_distance⟨M.dim⟩(ρ, " +
 				"        c, " +
 				"        inverse_on(fst(e), snd(e), «first block»(M.dim, w)), " +
 				"        inverse_on(fst(e), snd(e), «second block»(M.dim, w)))"},
-			{Name: "first pair distance", Text: "λe:prod(set(A), A → num → real). λw:(num → real). " +
+			{Name: "first pair distance", Text: "λe:chart(A). λw:(num → real). " +
 				"    «chart pair distance»(e, " +
 				"        «join vectors»(M.dim, " +
 				"            M.dim, " +
 				"            «coordinate block»(0, M.dim, w), " +
 				"            «coordinate block»(2 * M.dim + 1, M.dim, w)))"},
-			{Name: "second pair distance", Text: "λe:prod(set(A), A → num → real). λw:(num → real). " +
+			{Name: "second pair distance", Text: "λe:chart(A). λw:(num → real). " +
 				"    «chart pair distance»(e, " +
 				"        «join vectors»(M.dim, " +
 				"            M.dim, " +
 				"            «coordinate block»(M.dim, M.dim, w), " +
 				"            «coordinate block»(2 * M.dim + 1, M.dim, w)))"},
-			{Name: "packed weighted distance", Text: "λe:prod(set(A), A → num → real). λw:(num → real). " +
+			{Name: "packed weighted distance", Text: "λe:chart(A). λw:(num → real). " +
 				"    (&1 - w(2 * M.dim)) * «first pair distance»(e, w) + " +
 				"    w(2 * M.dim) * «second pair distance»(e, w)"},
-			{Name: "first chart point", Text: "λe:prod(set(A), A → num → real). λu:(num → real). " +
+			{Name: "first chart point", Text: "λe:chart(A). λu:(num → real). " +
 				"    inverse_on(fst(e), snd(e), «first block»(M.dim, u))"},
-			{Name: "second chart point", Text: "λe:prod(set(A), A → num → real). λu:(num → real). " +
+			{Name: "second chart point", Text: "λe:chart(A). λu:(num → real). " +
 				"    inverse_on(fst(e), snd(e), «second block»(M.dim, u))"},
-			{Name: "weighted chart objective", Text: "λe:prod(set(A), A → num → real). " +
-				"λu:(num → real). " +
-				"λz:A. " +
+			{Name: "weighted chart objective", Text: "λe:chart(A). λu:(num → real). λz:A. " +
 				"    «weighted distance»(M, " +
 				"        ρ, " +
 				"        c, " +
@@ -2969,18 +2911,17 @@ var ChordMinimizerLocalPatch = chordMinimizerLocalPatchThm{family.Add(registry.P
 				"        «second chart point»(e, u), " +
 				"        u(2 * M.dim), " +
 				"        z)"},
-			{Name: "weighted chart slice", Text: "λe:prod(set(A), A → num → real). λu y:(num → real). " +
+			{Name: "weighted chart slice", Text: "λe:chart(A). λu y:(num → real). " +
 				"    «weighted chart objective»(e, u, inverse_on(fst(e), snd(e), y))"},
-			{Name: "packed chart slice", Text: "λe:prod(set(A), A → num → real). λu v:(num → real). " +
+			{Name: "packed chart slice", Text: "λe:chart(A). λu v:(num → real). " +
 				"    «packed weighted distance»(e, «join vectors»(2 * M.dim + 1, M.dim, u, v))"},
-			{Name: "chart parameters", Text: "λe:prod(set(A), A → num → real). " +
-				"    {u:num → real | " +
-				"        vec⟨2 * M.dim + 1⟩(u) ∧ " +
+			{Name: "chart parameters", Text: "λe:chart(A). " +
+				"    {u:vec⟨2 * M.dim + 1⟩(real) | " +
 				"        «first block»(M.dim, u) ∈ image(snd(e), fst(e)) ∧ " +
 				"        «second block»(M.dim, u) ∈ image(snd(e), fst(e))}"},
 			{Name: "parameter vector", Text: "λn:num. λu v:(num → real). λs:real. λi:num. " +
 				"    COND(i = 2 * n, s, COND(i < n, u(i), COND(i < n + n, v(i - n), &0)))"},
-			{Name: "diagonal parameters", Text: "λe:prod(set(A), A → num → real). λx:A. λs:real. " +
+			{Name: "diagonal parameters", Text: "λe:chart(A). λx:A. λs:real. " +
 				"    «parameter vector»(M.dim, snd(e, x), snd(e, x), s)"},
 			{Name: "last partial vector", Text: "λm n:num. " +
 				"λF:((num → real) → real). " +
@@ -2989,25 +2930,22 @@ var ChordMinimizerLocalPatch = chordMinimizerLocalPatchThm{family.Add(registry.P
 				"    COND(i < n, partial_derivative(F, m + i, w), &0)"},
 			{Name: "gradient chart map", Text: "λm n:num. λF:((num → real) → real). λw:(num → real). " +
 				"    «join vectors»(m, n, «first block»(m, w), «last partial vector»(m, n, F, w))"},
-			{Name: "diagonal slice", Text: "λe:prod(set(A), A → num → real). λx:A. λy:(num → real). " +
+			{Name: "diagonal slice", Text: "λe:chart(A). λx:A. λy:(num → real). " +
 				"    chord_distance⟨M.dim⟩(ρ, c, x, inverse_on(fst(e), snd(e), y))"},
-			{Name: "diagonal Hessian", Text: "λe:prod(set(A), A → num → real). λx:A. λi j:num. " +
+			{Name: "diagonal Hessian", Text: "λe:chart(A). λx:A. λi j:num. " +
 				"    partial_derivative(partial_derivative(«diagonal slice»(e, x), i), j, snd(e, x))"},
-			{Name: "chart preimage", Text: "λe:prod(set(A), A → num → real). λQ:set(num → real). " +
+			{Name: "chart preimage", Text: "λe:chart(A). λQ:set(num → real). " +
 				"    {z:A | z ∈ fst(e) ∧ snd(e, z) ∈ Q}"},
 			{Name: "parameter neighborhood", Text: "λd n:num. λP I:set(num → real). " +
 				"    P ∩ «block preimage»(d, 0, n, I) ∩ «block preimage»(d, n, n, I)"},
-			{Name: "minimizes weighted objective", Text: "λe:prod(set(A), A → num → real). " +
-				"λu:(num → real). " +
-				"λz:A. " +
-				"∀y:A. " +
+			{Name: "minimizes weighted objective", Text: "λe:chart(A). λu:(num → real). λz:A. ∀y:A. " +
 				"    y ∈ ⋃M.topology ⇒ «weighted chart objective»(e, u, z) ≤ «weighted chart objective»(e, u, y)"},
-			{Name: "parameter interval domain", Text: "λd i:num. " +
-				"    {u:num → real | vec⟨d⟩(u) ∧ -(&1 / &2) < u(i) ∧ u(i) < &3 / &2}"},
+			{Name: "parameter interval domain", Text: "λd:num. λi:num. " +
+				"    {u:vec⟨d⟩(real) | -(&1 / &2) < u(i) ∧ u(i) < &3 / &2}"},
 			{Name: "decoded chord minimizer", Text: "λM:manifold_ops(A). " +
 				"λρ:(num → A → real). " +
-				"λc:(num → prod(set(A), A → num → real)). " +
-				"λe:prod(set(A), A → num → real). " +
+				"λc:(num → chart(A)). " +
+				"λe:chart(A). " +
 				"λu:(num → real). " +
 				"    chord_minimizer(M, " +
 				"        ρ, " +
@@ -3017,8 +2955,8 @@ var ChordMinimizerLocalPatch = chordMinimizerLocalPatchThm{family.Add(registry.P
 				"        u(2 * M.dim))"},
 			{Name: "strictly minimizing coordinates", Text: "λM:manifold_ops(A). " +
 				"λρ:(num → A → real). " +
-				"λc:(num → prod(set(A), A → num → real)). " +
-				"λe:prod(set(A), A → num → real). " +
+				"λc:(num → chart(A)). " +
+				"λe:chart(A). " +
 				"λw:(num → real). " +
 				"    «decoded chord minimizer»(M, ρ, c, e, w) ∈ fst(e) ∧ " +
 				"    (∀z:A. " +
@@ -3039,8 +2977,8 @@ var ChordMinimizerLocalPatch = chordMinimizerLocalPatchThm{family.Add(registry.P
 				"            z))"},
 			{Name: "minimizer patch", Text: "λM:manifold_ops(A). " +
 				"λρ:(num → A → real). " +
-				"λc:(num → prod(set(A), A → num → real)). " +
-				"λe:prod(set(A), A → num → real). " +
+				"λc:(num → chart(A)). " +
+				"λe:chart(A). " +
 				"λO:set(num → real). " +
 				"    O ∈ euclidean_topology(2 * M.dim + 1) ∧ " +
 				"    (∀w:(num → real). " +
@@ -3051,13 +2989,15 @@ var ChordMinimizerLocalPatch = chordMinimizerLocalPatchThm{family.Add(registry.P
 				"        λw:(num → real). snd(e, «decoded chord minimizer»(M, ρ, c, e, w)))"},
 		},
 	}, func(ctx *Script, headline string) *GoalStackNode {
-		joinBlocks := ctx.Lemma(Statement{
-			Binders:    "∀m n:num. ∀u v:(num → real).",
-			Hypotheses: []string{"vec⟨m⟩(u)", "vec⟨n⟩(v)"},
-			Conclusion: "vec⟨m + n⟩(«join vectors»(m, n, u, v)) ∧ " +
-				"«first block»(m, «join vectors»(m, n, u, v)) = u ∧ " +
-				"«coordinate block»(m, n, «join vectors»(m, n, u, v)) = v",
-		}, func(a *Argument, m, n *Expr[Nat], u, v *Arrow[Nat, Real], given Fact) {
+		joinBlocks := ctx.Lemma("∀m n:num. ∀u:vec⟨m⟩(real). ∀v:vec⟨n⟩(real). "+
+			"    vec⟨m + n⟩(«join vectors»(m, n, u, v)) ∧ "+
+			"    «first block»(m, «join vectors»(m, n, u, v)) = u ∧ "+
+			"    «coordinate block»(m, n, «join vectors»(m, n, u, v)) = v", func(
+			a *Argument,
+			m, n *Expr[Nat],
+			u, v *Arrow[Nat, Real],
+			given Fact,
+		) {
 			vectors := a.Conjuncts(
 				given,
 				"u is an m-vector",
@@ -3307,24 +3247,24 @@ var ChordMinimizerLocalPatch = chordMinimizerLocalPatchThm{family.Add(registry.P
 					parts[5],
 					At(vec_smooth.SmoothCompose, d, nn, U, pairSet, joinMap, D)))
 		})
-		threeBlocks := ctx.Lemma(Statement{
-			Binders: "∀d n k l h:num. ∀V:set(num → real).",
-			Conclusion: "{w:num → real | " +
-				"    vec⟨d⟩(w) ∧ " +
-				"    «coordinate block»(k, n, w) ∈ V ∧ " +
-				"    «coordinate block»(l, n, w) ∈ V ∧ " +
-				"    «coordinate block»(h, n, w) ∈ V} = " +
-				"«block preimage»(d, k, n, V) ∩ «block preimage»(d, l, n, V) ∩ «block preimage»(d, h, n, V)",
-		}, func(a *Argument, d, n, k, l, h *Expr[Nat], V *Expr[Set[Fun[Nat, Real]]]) {
+		threeBlocks := ctx.Lemma("∀d n k l h:num. ∀V:set(num → real). "+
+			"    {w:vec⟨d⟩(real) | "+
+			"        «coordinate block»(k, n, w) ∈ V ∧ "+
+			"        «coordinate block»(l, n, w) ∈ V ∧ "+
+			"        «coordinate block»(h, n, w) ∈ V} = "+
+			"    «block preimage»(d, k, n, V) ∩ "+
+			"    «block preimage»(d, l, n, V) ∩ "+
+			"    «block preimage»(d, h, n, V)", func(
+			a *Argument,
+			d, n, k, l, h *Expr[Nat],
+			V *Expr[Set[Fun[Nat, Real]]],
+		) {
 			a.Show(
 				"the three membership tests are those of the intersection",
 				BySets())
 		})
 		packedSmooth := ctx.Lemma(Statement{
-			Binders: "∀M:manifold_ops(A). " +
-				"∀ρ:(num → A → real). " +
-				"∀c:(num → prod(set(A), A → num → real)). " +
-				"∀e:prod(set(A), A → num → real).",
+			Binders:    "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀e:chart(A).",
 			Hypotheses: []string{"chart_partition(M, ρ, c)", "compatible_chart(M, e)"},
 			Conclusion: "«joint chart domain»(e) ∈ euclidean_topology(2 * M.dim + 1 + M.dim) ∧ " +
 				"vec_smooth_on⟨2 * M.dim + 1 + M.dim⟩(«joint chart domain»(e), «packed weighted distance»(e))",
@@ -3511,18 +3451,23 @@ var ChordMinimizerLocalPatch = chordMinimizerLocalPatchThm{family.Add(registry.P
 						a.TermAs[Fun[Fun[Nat, Real], Real]](
 							"λw:(num → real). w(2 * M.dim) * «second pair distance»(e, w)"))))
 		})
-		pairValue := ctx.Lemma(Statement{
-			Binders: "∀M:manifold_ops(A). " +
-				"∀ρ:(num → A → real). " +
-				"∀c:(num → prod(set(A), A → num → real)). " +
-				"∀e:prod(set(A), A → num → real). " +
-				"∀v w:(num → real).",
-			Hypotheses: []string{"vec⟨M.dim⟩(v)", "vec⟨M.dim⟩(w)"},
-			Conclusion: "«chart pair distance»(e, «join vectors»(M.dim, M.dim, v, w)) = " +
-				"chord_distance⟨M.dim⟩(ρ, c, inverse_on(fst(e), snd(e), v), inverse_on(fst(e), snd(e), w))",
-		}, func(a *Argument, M *Expr[ManifoldOps[A]], ρ *Arrow2[Nat, A, Real],
-			c *Arrow[Nat, Prod[Set[A], Fun2[A, Nat, Real]]], e *Expr[Prod[Set[A], Fun2[A, Nat, Real]]],
-			v, w *Arrow[Nat, Real], given Fact,
+		pairValue := ctx.Lemma("∀M:manifold_ops(A). "+
+			"∀ρ:(num → A → real). "+
+			"∀c:(num → chart(A)). "+
+			"∀e:chart(A). "+
+			"∀v w:vec⟨M.dim⟩(real). "+
+			"    «chart pair distance»(e, «join vectors»(M.dim, M.dim, v, w)) = "+
+			"    chord_distance⟨M.dim⟩(ρ, "+
+			"        c, "+
+			"        inverse_on(fst(e), snd(e), v), "+
+			"        inverse_on(fst(e), snd(e), w))", func(
+			a *Argument,
+			M *Expr[ManifoldOps[A]],
+			ρ *Arrow2[Nat, A, Real],
+			c *Arrow[Nat, Prod[Set[A], Fun2[A, Nat, Real]]],
+			e *Expr[Prod[Set[A], Fun2[A, Nat, Real]]],
+			v, w *Arrow[Nat, Real],
+			given Fact,
 		) {
 			n := a.TermAs[Nat]("M.dim")
 			blocks := a.Have(
@@ -3537,8 +3482,8 @@ var ChordMinimizerLocalPatch = chordMinimizerLocalPatchThm{family.Add(registry.P
 		sliceValue := ctx.Lemma(Statement{
 			Binders: "∀M:manifold_ops(A). " +
 				"∀ρ:(num → A → real). " +
-				"∀c:(num → prod(set(A), A → num → real)). " +
-				"∀e:prod(set(A), A → num → real). " +
+				"∀c:(num → chart(A)). " +
+				"∀e:chart(A). " +
 				"∀u v:(num → real).",
 			Hypotheses: []string{
 				"compatible_chart(M, e)",
@@ -3700,8 +3645,8 @@ var ChordMinimizerLocalPatch = chordMinimizerLocalPatchThm{family.Add(registry.P
 		sliceSmooth := ctx.Lemma(Statement{
 			Binders: "∀M:manifold_ops(A). " +
 				"∀ρ:(num → A → real). " +
-				"∀c:(num → prod(set(A), A → num → real)). " +
-				"∀e:prod(set(A), A → num → real). " +
+				"∀c:(num → chart(A)). " +
+				"∀e:chart(A). " +
 				"∀u:(num → real).",
 			Hypotheses: []string{
 				"chart_partition(M, ρ, c)",
@@ -3821,8 +3766,8 @@ var ChordMinimizerLocalPatch = chordMinimizerLocalPatchThm{family.Add(registry.P
 		stationarity := ctx.Lemma(Statement{
 			Binders: "∀M:manifold_ops(A). " +
 				"∀ρ:(num → A → real). " +
-				"∀c:(num → prod(set(A), A → num → real)). " +
-				"∀e:prod(set(A), A → num → real). " +
+				"∀c:(num → chart(A)). " +
+				"∀e:chart(A). " +
 				"∀u:(num → real). " +
 				"∀z:A.",
 			Hypotheses: []string{
@@ -3895,11 +3840,15 @@ var ChordMinimizerLocalPatch = chordMinimizerLocalPatchThm{family.Add(registry.P
 		centre := ctx.Lemma(Statement{
 			Binders: "∀M:manifold_ops(A). " +
 				"∀ρ:(num → A → real). " +
-				"∀c:(num → prod(set(A), A → num → real)). " +
-				"∀e:prod(set(A), A → num → real). " +
+				"∀c:(num → chart(A)). " +
+				"∀e:chart(A). " +
 				"∀x:A. " +
 				"∀s:real.",
-			Hypotheses: []string{"chart_partition(M, ρ, c)", "compatible_chart(M, e)", "x ∈ fst(e)"},
+			Hypotheses: []string{
+				"chart_partition(M, ρ, c)",
+				"compatible_chart(M, e)",
+				"x ∈ fst(e)",
+			},
 			Conclusion: "vec⟨2 * M.dim + 1⟩(«diagonal parameters»(e, x, s)) ∧ " +
 				"vec⟨M.dim⟩(snd(e, x)) ∧ " +
 				"«join vectors»(2 * M.dim + 1, M.dim, «diagonal parameters»(e, x, s), snd(e, x)) ∈ " +
@@ -3908,8 +3857,7 @@ var ChordMinimizerLocalPatch = chordMinimizerLocalPatchThm{family.Add(registry.P
 				"    i < M.dim ⇒ " +
 				"    partial_derivative(«packed chart slice»(e, «diagonal parameters»(e, x, s)), i, snd(e, x)) = " +
 				"    &0) ∧ " +
-				"(∀v:(num → real). " +
-				"    vec⟨2 * M.dim + 1 + M.dim⟩(v) ∧ " +
+				"(∀v:vec⟨2 * M.dim + 1 + M.dim⟩(real). " +
 				"    matrix_act⟨2 * M.dim + 1 + M.dim⟩( " +
 				"        vec_jacobian_matrix⟨2 * M.dim + 1 + M.dim, 2 * M.dim + 1 + M.dim⟩( " +
 				"            «gradient chart map»(2 * M.dim + 1, M.dim, «packed weighted distance»(e)), " +
@@ -4128,7 +4076,9 @@ var ChordMinimizerLocalPatch = chordMinimizerLocalPatchThm{family.Add(registry.P
 			positive := a.Have(
 				"the diagonal chart Hessian is positive definite",
 				Statement{
-					Binders: "∀v:(num → real).", Hypotheses: []string{"vec⟨M.dim⟩(v)", "v ≠ vec_zero"},
+					Binders: "∀v:vec⟨M.dim⟩(real).", Hypotheses: []string{
+						"v ≠ vec_zero",
+					},
 					Conclusion: "&0 < ⟪v, matrix_act⟨M.dim⟩(«diagonal Hessian»(e, x), v)⟫_(M.dim)",
 				},
 				Derive(func(b *Argument) {
@@ -4195,9 +4145,8 @@ var ChordMinimizerLocalPatch = chordMinimizerLocalPatchThm{family.Add(registry.P
 					"    i < M.dim ⇒ "+
 					"    partial_derivative(«packed chart slice»(e, «diagonal parameters»(e, x, s)), i, snd(e, x)) = "+
 					"    &0) ∧ "+
-					"(∀v:(num → real). "+
-					"    vec⟨2 * M.dim + 1 + M.dim⟩(v) ∧ matrix_act⟨2 * M.dim + 1 + M.dim⟩(J, v) = vec_zero ⇒ "+
-					"    v = vec_zero)",
+					"(∀v:vec⟨2 * M.dim + 1 + M.dim⟩(real). "+
+					"    matrix_act⟨2 * M.dim + 1 + M.dim⟩(J, v) = vec_zero ⇒ v = vec_zero)",
 				jacDef.Rw(),
 				By(given, At(ctx.AtTypeVars(centre, TypeBinder.BindA[A]()), M, ρ, c, e, x, s)))
 			central := a.Conjuncts(

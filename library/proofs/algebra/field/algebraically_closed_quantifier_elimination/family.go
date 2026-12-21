@@ -2,7 +2,7 @@
 // manifest: the registry handle every member registers into, the family's
 // one shared recorded CNF cache, and the chapter's table of abbreviations.
 //
-//	XUGO_RECORD_FAMILY_CNF=algebraically_closed_quantifier_elimination.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=algebraically_closed_quantifier_elimination.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package algebraically_closed_quantifier_elimination
 

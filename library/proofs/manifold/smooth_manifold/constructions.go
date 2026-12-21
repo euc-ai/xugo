@@ -182,7 +182,7 @@ var EmptyManifold = emptyManifoldThm{family.Add(registry.ProofEntry{
 	Name: "EmptyManifold",
 	Key:  "prop_652a5b7907a19381",
 	Build: family.Theorem(
-		"∀n:num. smooth_manifold_on(mk_manifold(n, {∅⟨A:A⟩}, ∅⟨A:prod(set(A), A → num → real)⟩))",
+		"∀n:num. smooth_manifold_on(mk_manifold(n, {∅⟨A:A⟩}, ∅⟨A:chart(A)⟩))",
 		func(a *Argument, n *Expr[Nat]) {
 			topology := a.Have(
 				"{∅} is a topology: every intersection and every union of its members is ∅",
@@ -209,7 +209,7 @@ var EmptyManifold = emptyManifoldThm{family.Add(registry.ProofEntry{
 			atlas := a.Have(
 				"the empty atlas is a smooth atlas of it, covering its empty "+
 					"carrier, its chart and transition clauses asking nothing",
-				"smooth_atlas⟨n⟩({∅⟨A:A⟩}, ∅⟨A:prod(set(A), A → num → real)⟩)",
+				"smooth_atlas⟨n⟩({∅⟨A:A⟩}, ∅⟨A:chart(A)⟩)",
 				Simp(Fwd(AtlasDef)),
 				BySets(topology))
 			a.Show(
@@ -227,7 +227,7 @@ var OpenSubspaceChart = openSubspaceChartThm{family.Add(registry.ProofEntry{
 	Name: "OpenSubspaceChart",
 	Key:  "prop_e0b73af8ad37a0d5",
 	Build: family.Theorem(Statement{
-		Binders:    "∀n:num. ∀T:set(set(A)). ∀c:prod(set(A), A → num → real). ∀U:set(A).",
+		Binders:    "∀n:num. ∀T:set(set(A)). ∀c:chart(A). ∀U:set(A).",
 		Hypotheses: []string{"is_topology(T)", "U ∈ T"},
 		Conclusion: "manifold_chart⟨n⟩(subtopology(T, U), c) ⇔ manifold_chart⟨n⟩(T, c) ∧ fst(c) ⊆ U",
 	},
@@ -311,8 +311,7 @@ var OpenSubmanifold = openSubmanifoldThm{family.Add(registry.ProofEntry{
 		Hypotheses: []string{"U ∈ M.topology"},
 		Conclusion: "smooth_manifold_on(open_submanifold(M, U))",
 		Abbrev: Abbrev{
-			{Name: "atlas in U", Text: "{c:prod(set(A), A → num → real) | " +
-				"    compatible_chart(M, c) ∧ fst(c) ⊆ U}"},
+			{Name: "atlas in U", Text: "{c:chart(A) | compatible_chart(M, c) ∧ fst(c) ⊆ U}"},
 		},
 	},
 		func(a *Argument, manifold Fact, U *Expr[Set[A]], uOpen Fact) {
@@ -337,7 +336,7 @@ var OpenSubmanifold = openSubmanifoldThm{family.Add(registry.ProofEntry{
 			charts := a.Have(
 				"a compatible chart inside U is a chart of the subspace",
 				Statement{
-					Binders:    "∀c:prod(set(A), A → num → real).",
+					Binders:    "∀c:chart(A).",
 					Hypotheses: []string{"compatible_chart(M, c)", "fst(c) ⊆ U"},
 					Conclusion: "manifold_chart⟨M.dim⟩(subtopology(M.topology, U), c)",
 				},
@@ -346,7 +345,7 @@ var OpenSubmanifold = openSubmanifoldThm{family.Add(registry.ProofEntry{
 				}))
 			around := a.Have(
 				"every point of U lies in the domain of a compatible chart inside U",
-				"∀x:A. x ∈ U ⇒ ∃c:prod(set(A), A → num → real). compatible_chart(M, c) ∧ fst(c) ⊆ U ∧ x ∈ fst(c)",
+				"∀x:A. x ∈ U ⇒ ∃c:chart(A). compatible_chart(M, c) ∧ fst(c) ⊆ U ∧ x ∈ fst(c)",
 				Derive(func(b *Argument) {
 					x := b.FixAs[A]("x")
 					inU := b.Assume()
@@ -356,7 +355,7 @@ var OpenSubmanifold = openSubmanifoldThm{family.Add(registry.ProofEntry{
 						BySets(inU, uOpen))
 					c, chartAround := b.ObtainAs[Prod[Set[A], Fun2[A, Nat, Real]]](
 						"a compatible chart of M holds x",
-						"∃c:prod(set(A), A → num → real). compatible_chart(M, c) ∧ x ∈ fst(c)",
+						"∃c:chart(A). compatible_chart(M, c) ∧ x ∈ fst(c)",
 						By(atlas, inSpace, CompatibleChartAround.At(M, x)),
 						Named("c"))
 					held := b.Conjuncts(
@@ -430,7 +429,7 @@ var OpenCompatibleChart = openCompatibleChartThm{family.Add(registry.ProofEntry{
 		"domain also open in the original space. The formula uses exactly the same " +
 		"chart pair and makes no choice of an extension of its coordinate function.",
 	Build: family.Theorem(Statement{
-		Binders:    "∀M:manifold_ops(A). ∀U:set(A). ∀c:prod(set(A), A → num → real).",
+		Binders:    "∀M:manifold_ops(A). ∀U:set(A). ∀c:chart(A).",
 		Hypotheses: []string{"smooth_atlas⟨M.dim⟩(M.topology, M.atlas)", "U ∈ M.topology"},
 		Conclusion: "compatible_chart(open_submanifold(M, U), c) ⇔ compatible_chart(M, c) ∧ fst(c) ⊆ U",
 	},
@@ -458,7 +457,7 @@ var OpenCompatibleChart = openCompatibleChartThm{family.Add(registry.ProofEntry{
 						b.Have(
 							"compatibility with the open submanifold, read on its fields",
 							"manifold_chart⟨M.dim⟩(subtopology(M.topology, U), c) ∧ "+
-								"(∀e:prod(set(A), A → num → real). "+
+								"(∀e:chart(A). "+
 								"    compatible_chart(M, e) ∧ fst(e) ⊆ U ⇒ "+
 								"    vec_smooth_map_on⟨M.dim, M.dim⟩(«overlap»(c, e), «transition»(c, e)) ∧ "+
 								"    vec_smooth_map_on⟨M.dim, M.dim⟩(«overlap»(e, c), «transition»(e, c)))",
@@ -477,7 +476,7 @@ var OpenCompatibleChart = openCompatibleChartThm{family.Add(registry.ProofEntry{
 					transitions := b.Have(
 						"c has smooth transitions both ways with every chart of M.atlas",
 						Statement{
-							Binders:    "∀d:prod(set(A), A → num → real).",
+							Binders:    "∀d:chart(A).",
 							Hypotheses: []string{"d ∈ M.atlas"},
 							Conclusion: "vec_smooth_map_on⟨M.dim, M.dim⟩(«overlap»(c, d), «transition»(c, d)) ∧ " +
 								"vec_smooth_map_on⟨M.dim, M.dim⟩(«overlap»(d, c), «transition»(d, c))",
@@ -607,7 +606,7 @@ var OpenCompatibleChart = openCompatibleChartThm{family.Add(registry.ProofEntry{
 					transitions := b.Have(
 						"its transitions with every chart compatible with M are smooth both ways",
 						Statement{
-							Binders:    "∀d:prod(set(A), A → num → real).",
+							Binders:    "∀d:chart(A).",
 							Hypotheses: []string{"compatible_chart(M, d)"},
 							Conclusion: "vec_smooth_map_on⟨M.dim, M.dim⟩(«overlap»(c, d), «transition»(c, d)) ∧ " +
 								"vec_smooth_map_on⟨M.dim, M.dim⟩(«overlap»(d, c), «transition»(d, c))",
@@ -674,8 +673,8 @@ var NestedOpenSubmanifold = nestedOpenSubmanifoldThm{family.Add(registry.ProofEn
 						BySets(inside))))
 			atlas := a.Have(
 				"a chart compatible with V that lies in U is a chart compatible with the manifold that lies in U",
-				"{c:prod(set(A), A → num → real) | compatible_chart(open_submanifold(M, V), c) ∧ fst(c) ⊆ U} = "+
-					"{c:prod(set(A), A → num → real) | compatible_chart(M, c) ∧ fst(c) ⊆ U}",
+				"{c:chart(A) | compatible_chart(open_submanifold(M, V), c) ∧ fst(c) ⊆ U} = "+
+					"{c:chart(A) | compatible_chart(M, c) ∧ fst(c) ⊆ U}",
 				Simp(Fwd(set_basic.Extension)),
 				Derive(func(b *Argument) {
 					c := b.FixAs[Prod[Set[A], Fun2[A, Nat, Real]]]("c")

@@ -41,7 +41,7 @@ var DeRhamSheafTheorem = deRhamSheafTheoremThm{family.Add(registry.ProofEntry{
 			"    de_rham_cohomology_module(open_submanifold(M, U), k), " +
 			"    «sheafCohomology»(U, k), " +
 			"    de_rham_sheaf_comparison(M, U, k)) ∧ " +
-			"(∀V:set(A). ∀c:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			"(∀V:set(A). ∀c:set(form(A)). " +
 			"    V ∈ M.topology ∧ V ⊆ U ∧ c ∈ de_rham_cohomology_module(open_submanifold(M, U), k).carrier ⇒ " +
 			"    de_rham_sheaf_comparison(M, " +
 			"        V, " +

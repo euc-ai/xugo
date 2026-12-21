@@ -9,20 +9,14 @@ var FormMatrixOnDef = formMatrixOnDefThm{family.Define(registry.DefEntry{
 	Name:  "FormMatrixOnDef",
 	Key:   "prop_aa764da1a7230afd",
 	Const: "vec_form_matrix_on",
-	Type: "num → " +
-		"set(num → real) → " +
-		"num → " +
-		"num → " +
-		"num → " +
-		"(num → num → (num → real) → (num → num → real) → real) → " +
-		"bool",
-	Dim:  "n",
-	Deps: []registry.EntryLike{FormOnDef},
+	Type:  "num → set(num → real) → num → num → num → (num → num → vec_form) → bool",
+	Dim:   "n",
+	Deps:  []registry.EntryLike{FormOnDef},
 	Reading: "The row and column counts describe a matrix of forms, separately from " +
 		"ambient dimension n and entry degree k. Inactive entries are the whole zero form, not " +
 		"merely zero at one point. Openness is explicit even when a matrix has no active entries.",
 	Equations: []string{
-		"∀n k r s:num. ∀U:set(num → real). ∀A:(num → num → (num → real) → (num → num → real) → real). " +
+		"∀n k r s:num. ∀U:set(num → real). ∀A:(num → num → vec_form). " +
 			"    vec_form_matrix_on⟨n⟩(U, k, r, s, A) ⇔ " +
 			"    U ∈ euclidean_topology(n) ∧ " +
 			"    matrix⟨r, s⟩(«zero», A) ∧ " +
@@ -41,19 +35,17 @@ var FormMatrixProductDef = formMatrixProductDefThm{family.Define(registry.DefEnt
 		"num → " +
 		"num → " +
 		"num → " +
-		"(num → num → (num → real) → (num → num → real) → real) → " +
-		"(num → num → (num → real) → (num → num → real) → real) → " +
+		"(num → num → vec_form) → " +
+		"(num → num → vec_form) → " +
 		"num → " +
 		"num → " +
-		"(num → real) → " +
-		"(num → num → real) → " +
-		"real",
+		"vec_form",
 	Dim:  "n",
 	Deps: []registry.EntryLike{WedgeDef},
 	Equations: []string{
 		"∀n p q r s t:num. " +
 			"∀U:set(num → real). " +
-			"∀A B:(num → num → (num → real) → (num → num → real) → real). " +
+			"∀A B:(num → num → vec_form). " +
 			"∀i j:num. " +
 			"∀x:(num → real). " +
 			"∀P:(num → num → real). " +
@@ -71,18 +63,16 @@ var FormMatrixDerivativeDef = formMatrixDerivativeDefThm{family.Define(registry.
 		"num → " +
 		"num → " +
 		"num → " +
-		"(num → num → (num → real) → (num → num → real) → real) → " +
+		"(num → num → vec_form) → " +
 		"num → " +
 		"num → " +
-		"(num → real) → " +
-		"(num → num → real) → " +
-		"real",
+		"vec_form",
 	Dim:  "n",
 	Deps: []registry.EntryLike{ExteriorDerivativeDef},
 	Equations: []string{
 		"∀n k r s:num. " +
 			"∀U:set(num → real). " +
-			"∀A:(num → num → (num → real) → (num → num → real) → real). " +
+			"∀A:(num → num → vec_form). " +
 			"∀i j:num. " +
 			"∀x:(num → real). " +
 			"∀P:(num → num → real). " +
@@ -102,12 +92,10 @@ var FormMatrixPullbackDef = formMatrixPullbackDefThm{family.Define(registry.DefE
 		"num → " +
 		"num → " +
 		"((num → real) → num → real) → " +
-		"(num → num → (num → real) → (num → num → real) → real) → " +
+		"(num → num → vec_form) → " +
 		"num → " +
 		"num → " +
-		"(num → real) → " +
-		"(num → num → real) → " +
-		"real",
+		"vec_form",
 	Dim:       "n",
 	SourceDim: "n",
 	TargetDim: "m",
@@ -116,7 +104,7 @@ var FormMatrixPullbackDef = formMatrixPullbackDefThm{family.Define(registry.DefE
 		"∀n m k r s:num. " +
 			"∀U:set(num → real). " +
 			"∀f:((num → real) → num → real). " +
-			"∀A:(num → num → (num → real) → (num → num → real) → real). " +
+			"∀A:(num → num → vec_form). " +
 			"∀i j:num. " +
 			"∀x:(num → real). " +
 			"∀P:(num → num → real). " +
@@ -129,16 +117,9 @@ var formMatrixTraceDef = formMatrixTraceDefThm{family.Define(registry.DefEntry{
 	Name:  "formMatrixTraceDef",
 	Key:   "prop_58f9847243351012",
 	Const: "vec_form_matrix_trace",
-	Type: "num → " +
-		"(num → num → (num → real) → (num → num → real) → real) → " +
-		"(num → real) → " +
-		"(num → num → real) → " +
-		"real",
+	Type:  "num → (num → num → vec_form) → vec_form",
 	Equations: []string{
-		"∀r:num. " +
-			"∀A:(num → num → (num → real) → (num → num → real) → real). " +
-			"∀x:(num → real). " +
-			"∀P:(num → num → real). " +
+		"∀r:num. ∀A:(num → num → vec_form). ∀x:(num → real). ∀P:(num → num → real). " +
 			"    vec_form_matrix_trace(r, A, x, P) = Σ_{i<r} A(i, i, x, P)",
 	},
 })}
@@ -147,19 +128,14 @@ var FormSkewMatrixOnDef = formSkewMatrixOnDefThm{family.Define(registry.DefEntry
 	Name:  "FormSkewMatrixOnDef",
 	Key:   "prop_474ef252a0599997",
 	Const: "vec_form_skew_matrix_on",
-	Type: "num → " +
-		"set(num → real) → " +
-		"num → " +
-		"num → " +
-		"(num → num → (num → real) → (num → num → real) → real) → " +
-		"bool",
-	Dim:  "n",
-	Deps: []registry.EntryLike{FormMatrixOnDef},
+	Type:  "num → set(num → real) → num → num → (num → num → vec_form) → bool",
+	Dim:   "n",
+	Deps:  []registry.EntryLike{FormMatrixOnDef},
 	Reading: "Skew symmetry is equality of the real-valued form entries with their " +
 		"negatives, so it also forces the diagonal to vanish. It does not make matrix " +
 		"multiplication commutative; exchanging form factors still carries their degree sign.",
 	Equations: []string{
-		"∀n k r:num. ∀U:set(num → real). ∀A:(num → num → (num → real) → (num → num → real) → real). " +
+		"∀n k r:num. ∀U:set(num → real). ∀A:(num → num → vec_form). " +
 			"    vec_form_skew_matrix_on⟨n⟩(U, k, r, A) ⇔ " +
 			"    vec_form_matrix_on⟨n⟩(U, k, r, r, A) ∧ " +
 			"    (∀i j:num. " +
@@ -171,21 +147,13 @@ var FormCurvatureDef = formCurvatureDefThm{family.Define(registry.DefEntry{
 	Name:  "FormCurvatureDef",
 	Key:   "prop_e8216450a27bc83e",
 	Const: "vec_form_curvature",
-	Type: "num → " +
-		"set(num → real) → " +
-		"num → " +
-		"(num → num → (num → real) → (num → num → real) → real) → " +
-		"num → " +
-		"num → " +
-		"(num → real) → " +
-		"(num → num → real) → " +
-		"real",
-	Dim:  "n",
-	Deps: []registry.EntryLike{FormMatrixDerivativeDef, FormMatrixProductDef},
+	Type:  "num → set(num → real) → num → (num → num → vec_form) → num → num → vec_form",
+	Dim:   "n",
+	Deps:  []registry.EntryLike{FormMatrixDerivativeDef, FormMatrixProductDef},
 	Equations: []string{
 		"∀n r:num. " +
 			"∀U:set(num → real). " +
-			"∀A:(num → num → (num → real) → (num → num → real) → real). " +
+			"∀A:(num → num → vec_form). " +
 			"∀i j:num. " +
 			"∀x:(num → real). " +
 			"∀P:(num → num → real). " +

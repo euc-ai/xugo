@@ -114,11 +114,11 @@ var DerivativeSegmentAgree = derivativeSegmentAgreeThm{family.Add(registry.Proof
 		) {
 			valuesL := a.Have(
 				"L takes the n-vectors to m-vectors",
-				"∀v:(num → real). vec⟨n⟩(v) ⇒ vec⟨m⟩(L(v))",
+				"∀v:vec⟨n⟩(real). vec⟨m⟩(L(v))",
 				By(a.Unfolded(ofF, VecDerivativeAtDef)))
 			valuesK := a.Have(
 				"and so does K",
-				"∀v:(num → real). vec⟨n⟩(v) ⇒ vec⟨m⟩(K(v))",
+				"∀v:vec⟨n⟩(real). vec⟨m⟩(K(v))",
 				By(a.Unfolded(ofG, VecDerivativeAtDef)))
 			direction := proof.Inhabit(w, member)
 			inL := a.Have(
@@ -186,8 +186,7 @@ var VecDerivativeIncrementBound = vecDerivativeIncrementBoundThm{family.Add(regi
 		},
 		Conclusion: "∃δ:real. " +
 			"    &0 < δ ∧ " +
-			"    ∀x:(num → real). " +
-			"        vec⟨n⟩(x) ∧ ‖x - c‖_n < δ ⇒ ‖f(x) - f(c)‖_m ≤ (vec_op_norm⟨n, m⟩(L) + &1) * ‖x - c‖_n",
+			"    (∀x:vec⟨n⟩(real). ‖x - c‖_n < δ ⇒ ‖f(x) - f(c)‖_m ≤ (vec_op_norm⟨n, m⟩(L) + &1) * ‖x - c‖_n)",
 	},
 		func(
 			a *Argument,
@@ -340,11 +339,10 @@ var VecDerivativeExactIncrement = vecDerivativeExactIncrementThm{family.Add(regi
 	Name: "VecDerivativeExactIncrement",
 	Key:  "prop_fc0c64eae8182e3d",
 	Build: family.Theorem(Statement{
-		Binders: "∀n m:num. ∀f L:((num → real) → (num → real)). ∀c:(num → real).",
+		Binders: "∀n m:num. ∀f L:((num → real) → num → real). ∀c:vec⟨n⟩(real).",
 		Hypotheses: []string{
-			"vec⟨n⟩(c)",
 			"vec_linear(L)",
-			"∀u:(num → real). vec⟨n⟩(u) ⇒ vec⟨m⟩(L(u))",
+			"∀u:vec⟨n⟩(real). vec⟨m⟩(L(u))",
 			"∀x:(num → real). f(x) - f(c) = L(x - c)",
 		},
 		Conclusion: "vec_derivative_at⟨n, m⟩(f, c, L)",
@@ -391,13 +389,8 @@ var VecDerivativeExactIncrement = vecDerivativeExactIncrementThm{family.Add(regi
 var VecDerivativeConst = vecDerivativeConstThm{family.Add(registry.ProofEntry{
 	Name: "VecDerivativeConst",
 	Key:  "prop_9b7f1f1d584f86f8",
-	Build: family.Theorem(Statement{
-		Binders: "∀n m:num. ∀k c:(num → real).",
-		Hypotheses: []string{
-			"vec⟨n⟩(c)",
-		},
-		Conclusion: "vec_derivative_at⟨n, m⟩(λx:(num → real). k, c, λu:(num → real). vec_zero)",
-	},
+	Build: family.Theorem("∀n m:num. ∀k:(num → real). ∀c:vec⟨n⟩(real). "+
+		"    vec_derivative_at⟨n, m⟩(λx:(num → real). k, c, λu:(num → real). vec_zero)",
 		func(a *Argument, n, m *Expr[Nat], k *Expr[Fun[Nat, Real]], c *Vec[Real, DimN], point Fact) {
 			constant := a.VecFunAs[Real, DimN, DimM]("λx:(num → real). k")
 			zeroMap := a.VecFunAs[Real, DimN, DimM]("λu:(num → real). vec_zero")
@@ -425,11 +418,10 @@ var VecDerivativeLinear = vecDerivativeLinearThm{family.Add(registry.ProofEntry{
 	Name: "VecDerivativeLinear",
 	Key:  "prop_3d403a7b30a16891",
 	Build: family.Theorem(Statement{
-		Binders: "∀n m:num. ∀L:((num → real) → (num → real)). ∀c:(num → real).",
+		Binders: "∀n m:num. ∀L:((num → real) → num → real). ∀c:vec⟨n⟩(real).",
 		Hypotheses: []string{
-			"vec⟨n⟩(c)",
 			"vec_linear(L)",
-			"∀u:(num → real). vec⟨n⟩(u) ⇒ vec⟨m⟩(L(u))",
+			"∀u:vec⟨n⟩(real). vec⟨m⟩(L(u))",
 		},
 		Conclusion: "vec_derivative_at⟨n, m⟩(L, c, L)",
 	},
@@ -457,13 +449,8 @@ var VecDerivativeLinear = vecDerivativeLinearThm{family.Add(registry.ProofEntry{
 var VecDerivativeIdentity = vecDerivativeIdentityThm{family.Add(registry.ProofEntry{
 	Name: "VecDerivativeIdentity",
 	Key:  "prop_22b6fbfd5e9c0d3",
-	Build: family.Theorem(Statement{
-		Binders: "∀n:num. ∀c:(num → real).",
-		Hypotheses: []string{
-			"vec⟨n⟩(c)",
-		},
-		Conclusion: "vec_derivative_at⟨n, n⟩(λu:(num → real). u, c, λu:(num → real). u)",
-	},
+	Build: family.Theorem("∀n:num. ∀c:vec⟨n⟩(real). "+
+		"    vec_derivative_at⟨n, n⟩(λu:(num → real). u, c, λu:(num → real). u)",
 		func(a *Argument, n *Expr[Nat], c *Vec[Real, DimN], point Fact) {
 			linear := a.Have(
 				"the identity is linear",
@@ -743,7 +730,7 @@ var VecDerivativeLocal = vecDerivativeLocalThm{family.Add(registry.ProofEntry{
 		Binders: "∀n m:num. ∀f g L:((num → real) → (num → real)). ∀c:(num → real). ∀r:real.",
 		Hypotheses: []string{
 			"&0 < r",
-			"∀x:(num → real). vec⟨n⟩(x) ∧ ‖x - c‖_n < r ⇒ f(x) = g(x)",
+			"∀x:vec⟨n⟩(real). ‖x - c‖_n < r ⇒ f(x) = g(x)",
 			"vec_derivative_at⟨n, m⟩(g, c, L)",
 		},
 		Conclusion: "vec_derivative_at⟨n, m⟩(f, c, L)",
@@ -827,8 +814,7 @@ var VecDerivativeTangent = vecDerivativeTangentThm{family.Add(registry.ProofEntr
 				"    &0 < ε ⇒ " +
 				"    ∃δ:real. " +
 				"        &0 < δ ∧ " +
-				"        ∀x:(num → real). " +
-				"            vec⟨n⟩(x) ∧ ‖x - c‖_n < δ ⇒ ‖f(x) - f(c) - (g(x) - g(c))‖_m ≤ ε * ‖x - c‖_n",
+				"        (∀x:vec⟨n⟩(real). ‖x - c‖_n < δ ⇒ ‖f(x) - f(c) - (g(x) - g(c))‖_m ≤ ε * ‖x - c‖_n)",
 		},
 		Conclusion: "vec_derivative_at⟨n, m⟩(f, c, L)",
 	},
@@ -926,7 +912,7 @@ var VecDerivativeChain = vecDerivativeChainThm{family.Add(registry.ProofEntry{
 			"vec_derivative_at⟨n, m⟩(f, c, L)",
 			"vec_derivative_at⟨m, k⟩(g, f(c), K)",
 			"&0 < r",
-			"∀x:(num → real). vec⟨n⟩(x) ∧ ‖x - c‖_n < r ⇒ vec⟨m⟩(f(x))",
+			"∀x:vec⟨n⟩(real). ‖x - c‖_n < r ⇒ vec⟨m⟩(f(x))",
 		},
 		Conclusion: "vec_derivative_at⟨n, k⟩(g ∘ f, c, K ∘ L)",
 	},
@@ -981,8 +967,8 @@ var VecDerivativeChain = vecDerivativeChainThm{family.Add(registry.ProofEntry{
 					},
 					Conclusion: "∃δ:real. " +
 						"    &0 < δ ∧ " +
-						"    (∀x:(num → real). " +
-						"        vec⟨n⟩(x) ∧ ‖x - c‖_n < δ ⇒ ‖(g ∘ f)(x) - (g ∘ f)(c) - (K ∘ L)(x - c)‖_k ≤ ε * ‖x - c‖_n)",
+						"    (∀x:vec⟨n⟩(real). " +
+						"        ‖x - c‖_n < δ ⇒ ‖(g ∘ f)(x) - (g ∘ f)(c) - (K ∘ L)(x - c)‖_k ≤ ε * ‖x - c‖_n)",
 				},
 				Derive(func(b *Argument) {
 					b.FixAs[Real]("ε")
@@ -1141,7 +1127,7 @@ var VecDerivativeChain = vecDerivativeChainThm{family.Add(registry.ProofEntry{
 				}))
 			values := a.Have(
 				"K ∘ L carries the n-vectors to k-vectors",
-				"∀u:(num → real). vec⟨n⟩(u) ⇒ vec⟨k⟩((K ∘ L)(u))",
+				"∀u:vec⟨n⟩(real). vec⟨k⟩((K ∘ L)(u))",
 				Unfold(functions.ComposeApply),
 				By(byF[2], byG[2]))
 			a.Do(
@@ -1428,10 +1414,8 @@ var MeanValueInequality = meanValueInequalityThm{family.Add(registry.ProofEntry{
 	Name: "MeanValueInequality",
 	Key:  "prop_39a7d2c0781e18bb",
 	Build: family.Theorem(Statement{
-		Binders: "∀n m:num. ∀f:((num → real) → (num → real)). ∀x y:(num → real). ∀B:real.",
+		Binders: "∀n m:num. ∀f:((num → real) → num → real). ∀x y:vec⟨n⟩(real). ∀B:real.",
 		Hypotheses: []string{
-			"vec⟨n⟩(x)",
-			"vec⟨n⟩(y)",
 			"∀t:real. " +
 				"    &0 ≤ t ∧ t ≤ &1 ⇒ " +
 				"    ∃L:((num → real) → (num → real)). " +

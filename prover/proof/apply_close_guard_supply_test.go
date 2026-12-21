@@ -386,6 +386,28 @@ func TestApplyClose_GroundedLawInItsClauseForm(t *testing.T) {
 			with(lawAt(insertSum, "C"))...))
 }
 
+// A law whose statement rebinds its own binders' names below them (λa
+// and λb under ∀a b, as an abbreviation's text expands) installs its
+// clause form with the stated names, so its full tuple, read in the
+// stated order, grounds a at x and b at n, though a and b share a type.
+// The guard, an insert over C's spelling, is no resident as written, so
+// the premise takes its clause form. The transposed tuple is mapped too,
+// and its instance ok(n + x·x) is not the goal.
+//
+//	¬(x = n),  finite(C),  C = insert(x, class(λa b. a = b + b, n))  ⊢  ok(x + n·n)
+func TestBy_GroundedClauseFormMapsShadowedBindersByName(t *testing.T) {
+	law := "∀a b:num. ¬(a = b) ∧ zz_gs_finite(zz_gs_insert(a, zz_gs_class(λa:num. λb:num. a = zz_gs_add(b, b), b))) ⇒ " +
+		"zz_gs_ok(zz_gs_add(a, zz_gs_smul(b, b)))"
+	hyps := []string{"¬(x = n)", "zz_gs_finite(C)", "C = zz_gs_insert(x, zz_gs_class(λa:num. λb:num. a = zz_gs_add(b, b), n))"}
+	goal := "zz_gs_ok(zz_gs_add(x, zz_gs_smul(n, n)))"
+	residents := []gsPremise{residentAt(0), residentAt(1), residentAt(2)}
+	out := runGuardSupply(t, hyps, goal, append(residents, lawAt(law, "x", "n"))...)
+	assert.True(t, out.live, "the cite grounds a at x and b at n: %s", out.liveFailure)
+	transposed := runGuardSupply(t, hyps, goal, append(residents, lawAt(law, "n", "x"))...)
+	assert.False(t, transposed.live, "control: the tuple (n, x) grounds ok(n + x·x)")
+	assert.NotContains(t, transposed.liveFailure, "failed to materialize", "control: the transposed tuple is mapped, not refused")
+}
+
 // A law's guard `phi(x) ∈ C` is the conclusion of a resident
 // ∀-membership over S, whose own guard `x ∈ S` the context holds
 // through an inclusion (free_module.FreeLiftHom's scalings): at a set

@@ -81,9 +81,6 @@ func envScopeFindings(scope *dsl.ParseScope, vocab, scriptVars map[string]bool, 
 // TestLintClaimVarScope is B3. Ships as a census unless the corpus
 // measures clean — see the file header's gate rule.
 func TestLintClaimVarScope(t *testing.T) {
-	scopes := claimScopes()
-	col := collectEnvSites(t)
-
 	// Instrument guard: a claim over an unknown free name, in a closed
 	// env binding something else, must produce a finding.
 	probeStmt := dsl.ParsePropText("∀n:num. n = n")
@@ -108,48 +105,59 @@ func TestLintClaimVarScope(t *testing.T) {
 		t.Fatalf("instrument guard: the mint spelling of a bound base was flagged: %v", mf)
 	}
 
-	namedObtainGuard(t, scopes)
+	namedObtainGuard(t, claimScopes())
 
+	checkChapters(t)
+}
+
+func lintClaimVarScope(t *chapterRule) {
 	closed, open := 0, 0
 	openReasons := map[string]int{}
 	censusKinds := map[string]int{}
 	var findings []string
-	for _, s := range col.sites {
-		if s.env == nil {
-			open++
-			reason := s.openReason
-			if reason == "" {
-				reason = "(unclassified)"
+
+	t.visit = func(pkg *chapterPackage) {
+		scopes := pkg.claimScopes()
+		col := pkg.envSites(scopes)
+		for _, s := range col.sites {
+			if s.env == nil {
+				open++
+				reason := s.openReason
+				if reason == "" {
+					reason = "(unclassified)"
+				}
+				openReasons[reason]++
+				continue
 			}
-			openReasons[reason]++
-			continue
-		}
-		closed++
-		vocab := scopes.vocabVars(s.fam)
-		f, c := envScopeFindings(scopes.scope(s.fam), vocab, col.scriptVars[s.dir], s)
-		for _, msg := range f {
-			findings = append(findings, fmt.Sprintf("%s: %s claim %q: %s", s.where(), s.verb, s.text, msg))
-		}
-		for _, msg := range c {
-			key, _, _ := strings.Cut(msg, ":")
-			censusKinds[key]++
+			closed++
+			vocab := scopes.vocabVars(s.fam)
+			f, c := envScopeFindings(scopes.scope(s.fam), vocab, col.scriptVars[s.dir], s)
+			for _, msg := range f {
+				findings = append(findings, fmt.Sprintf("%s: %s claim %q: %s", s.where(), s.verb, s.text, msg))
+			}
+			for _, msg := range c {
+				key, _, _ := strings.Cut(msg, ":")
+				censusKinds[key]++
+			}
 		}
 	}
-	t.Logf("B3: %d claim sites in CLOSED envs checked; %d sites in open/unclassified regions skipped", closed, open)
-	for _, k := range envSortedKeys(openReasons) {
-		t.Logf("B3 open: %-58s %4d", k, openReasons[k])
+	t.finish = func(t *testing.T) {
+		t.Logf("B3: %d claim sites in CLOSED envs checked; %d sites in open/unclassified regions skipped", closed, open)
+		for _, k := range envSortedKeys(openReasons) {
+			t.Logf("B3 open: %-58s %4d", k, openReasons[k])
+		}
+		for _, k := range envSortedKeys(censusKinds) {
+			t.Logf("B3 census (not gated): %-45s %4d", k, censusKinds[k])
+		}
+		// GATED at zero. A finding here is an out-of-scope name in a claim —
+		// the typo'd variable shape, or a claim leaning on another section's
+		// mint.
+		sort.Strings(findings)
+		for _, f := range findings {
+			t.Errorf("B3 finding: %s", f)
+		}
+		t.Logf("B3 findings (out-of-scope claim names): %d", len(findings))
 	}
-	for _, k := range envSortedKeys(censusKinds) {
-		t.Logf("B3 census (not gated): %-45s %4d", k, censusKinds[k])
-	}
-	// GATED at zero. A finding here is an out-of-scope name in a claim —
-	// the typo'd variable shape, or a claim leaning on another section's
-	// mint.
-	sort.Strings(findings)
-	for _, f := range findings {
-		t.Errorf("B3 finding: %s", f)
-	}
-	t.Logf("B3 findings (out-of-scope claim names): %d", len(findings))
 }
 
 // namedObtainGuardSource is an Obtain whose Named marker spells its
@@ -214,45 +222,51 @@ func envSortedKeys(m map[string]int) []string {
 
 // TestClaimSweepableCensus reports the sweep worklist: closed-env
 // claims carrying mint spellings whose base is unambiguously in scope.
-func TestClaimSweepableCensus(t *testing.T) {
-	scopes := claimScopes()
-	col := collectEnvSites(t)
-	bodyMints := envBodyMints(col, scopes)
+func TestClaimSweepableCensus(t *testing.T) { checkChapters(t) }
 
+func claimSweepableCensus(t *chapterRule) {
 	perFamily := map[string]int{}
 	perFamilyMintTotal := map[string]int{}
 	sweepable, closedWithMints, openWithMints := 0, 0, 0
-	for _, s := range col.sites {
-		hasMintToken := false
-		for _, tk := range envTokenize(s.text) {
-			if b := proof.SurfaceBase(tk.norm); b != tk.norm && b != "" {
-				hasMintToken = true
-				break
+
+	t.visit = func(pkg *chapterPackage) {
+		scopes := pkg.claimScopes()
+		col := pkg.envSites(scopes)
+		bodyMints := envBodyMints(col, scopes)
+		for _, s := range col.sites {
+			hasMintToken := false
+			for _, tk := range envTokenize(s.text) {
+				if b := proof.SurfaceBase(tk.norm); b != tk.norm && b != "" {
+					hasMintToken = true
+					break
+				}
 			}
-		}
-		if s.env == nil {
-			if hasMintToken {
-				openWithMints++
+			if s.env == nil {
+				if hasMintToken {
+					openWithMints++
+				}
+				continue
 			}
-			continue
+			if !hasMintToken {
+				continue
+			}
+			closedWithMints++
+			perFamilyMintTotal[s.fam.Name]++
+			out := envSeededParse(scopes.scope(s.fam), col.scriptVars[s.dir], s)
+			cands := envSweepCandidates(s, out, bodyMints[s.bodyID], scopes.scope(s.fam), col.scriptVars[s.dir])
+			if len(cands) == 0 || s.lit == nil {
+				continue
+			}
+			sweepable++
+			perFamily[s.fam.Name]++
 		}
-		if !hasMintToken {
-			continue
-		}
-		closedWithMints++
-		perFamilyMintTotal[s.fam.Name]++
-		out := envSeededParse(scopes.scope(s.fam), col.scriptVars[s.dir], s)
-		cands := envSweepCandidates(s, out, bodyMints[s.bodyID], scopes.scope(s.fam), col.scriptVars[s.dir])
-		if len(cands) == 0 || s.lit == nil {
-			continue
-		}
-		sweepable++
-		perFamily[s.fam.Name]++
 	}
-	for _, fam := range envSortedKeys(perFamilyMintTotal) {
-		t.Logf("sweepable census: %-28s %3d sweepable of %3d closed claims carrying mint spellings",
-			fam, perFamily[fam], perFamilyMintTotal[fam])
+	t.finish = func(t *testing.T) {
+		for _, fam := range envSortedKeys(perFamilyMintTotal) {
+			t.Logf("sweepable census: %-28s %3d sweepable of %3d closed claims carrying mint spellings",
+				fam, perFamily[fam], perFamilyMintTotal[fam])
+		}
+		t.Logf("sweepable census totals: %d sweepable / %d closed-with-mints / %d open-with-mints (unreachable)",
+			sweepable, closedWithMints, openWithMints)
 	}
-	t.Logf("sweepable census totals: %d sweepable / %d closed-with-mints / %d open-with-mints (unreachable)",
-		sweepable, closedWithMints, openWithMints)
 }

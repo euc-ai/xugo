@@ -98,6 +98,7 @@ The three laws are views of the axioms of the equivalence on a set at
 | `ClassInQuotientOn` | `x ∈ c ⇒ equivalence_class(relation_on(c, R), x) ∈ quotient_on(c, R)` |
 | `ForallInQuotientOn` | `(∀s. s ∈ quotient_on(c, R) ⇒ P(s)) ⇔ ∀x. x ∈ c ⇒ P(equivalence_class(relation_on(c, R), x))` |
 | `ForallInQuotientOnPair` | the same for two members and two points |
+| `ForallInQuotientOnTriple` | the same for three members and three points |
 | `ExistsInQuotientOn` | `(∃s. s ∈ quotient_on(c, R) ∧ P(s)) ⇔ ∃x. x ∈ c ∧ P(equivalence_class(relation_on(c, R), x))` |
 | `QuotientOnFinite` | `finite(c) ⇒ finite(quotient_on(c, R))` |
 

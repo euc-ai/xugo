@@ -215,10 +215,11 @@ func AnalyzeDataDefinition(
 	// that type a meaning: every statement that spells it, a card's or
 	// the postulate's among them, then says something else. The kernel
 	// refuses only the name of a type a definition introduced, so every
-	// available probe runs. The text DSL's own alias (set) is refused
-	// first: a type minted under it could never be spelled.
+	// available probe runs. A type alias — the text DSL's own set, or one
+	// a chapter declared — is refused first: a type minted under it
+	// could never be spelled.
 	if _, alias := dsl.TypeAliasArity(typeName); alias {
-		return nil, fmt.Errorf("define data: %q is the text DSL's spelling of τ → bool, not a name a type may take", typeName)
+		return nil, fmt.Errorf("define data: %q is a type alias (%s), not a name a type may take", typeName, dsl.TypeAliasMeaning(typeName))
 	}
 	for _, half := range []string{"mk_", "dest_"} {
 		if lookupConst != nil && !lookupConst(TermName(half+typeName)).IsZero() {
@@ -807,6 +808,10 @@ func (md *MintedDatatype) inductCase(P VarTerm, j int) Term {
 	}
 	return body
 }
+
+// MotiveLetter is the type letter the recursion principle states its
+// motive at (motiveLetter), as a text spells it.
+func (md *MintedDatatype) MotiveLetter() string { return string(md.motiveLetter().Name()) }
 
 // motiveLetter picks the recursion motive's type letter: the first of
 // Z, Y, X, … not used as a param.

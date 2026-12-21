@@ -4,7 +4,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/analysis/finite_polyhedra"
 	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
-	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates"
+	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates/polar_coordinates"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/real/real_continuous"
 	"github.com/euc-ai/xugo/library/proofs/real/real_derivative"
@@ -47,7 +47,7 @@ var PlaneWidth = planeWidthThm{family.Add(registry.ProofEntry{
 				func(a *Argument, u *Arrow[Nat, Real], t *Expr[Real]) {
 					a.Show(
 						"read the two coordinates of the polar direction",
-						Simp(Fwd(finite_polyhedra.PlaneDotCoordinates), Fwd(product_coordinates.PolarDirectionDef)),
+						Simp(Fwd(finite_polyhedra.PlaneDotCoordinates), Fwd(polar_coordinates.PolarDirectionDef)),
 						Basic(),
 						Simp(Fwd(nat_arith.OneNotZero)),
 						Basic())
@@ -58,7 +58,7 @@ var PlaneWidth = planeWidthThm{family.Add(registry.ProofEntry{
 					a.Show(
 						"both polar coordinates repeat after one turn",
 						Simp(
-							Fwd(product_coordinates.PolarDirectionDef),
+							Fwd(polar_coordinates.PolarDirectionDef),
 							Fwd(real_trigonometry.SinPeriodic),
 							Fwd(real_trigonometry.CosPeriodic)),
 						Basic())

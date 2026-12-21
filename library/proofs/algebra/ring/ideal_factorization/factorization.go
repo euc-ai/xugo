@@ -1686,6 +1686,103 @@ var InvertibleMulCancel = invertibleMulCancelThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
+// InvertibleMulCancelSubset — an invertible fractional factor cancels from a
+// product containment: multiplying both sides by the inverse keeps the
+// containment, and the inverse times the factor is the unit S.
+var InvertibleMulCancelSubset = invertibleMulCancelSubsetThm{family.Add(registry.ProofEntry{
+	Name: "InvertibleMulCancelSubset",
+	Key:  "prop_8b5610ac696c6b29",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀S M X Y:set(A).",
+		Hypotheses: []string{
+			"subring(field_ring(L), S)",
+			"invertible_fractional(field_ring(L), S, M)",
+			"submodule(restrict_ring(field_ring(L), S), regular_module(field_ring(L)), X)",
+			"submodule(restrict_ring(field_ring(L), S), regular_module(field_ring(L)), Y)",
+			"fractional_mul(field_ring(L), S, M, X) ⊆ fractional_mul(field_ring(L), S, M, Y)",
+		},
+		Conclusion: "X ⊆ Y",
+	}, func(a *Argument, L field.FieldFact[on.L], S, M, X, Y *Expr[Set[A]], h Fact) {
+		p := a.Conjuncts(
+			h,
+			"S is a subring of L",
+			"M is invertible",
+			"X is fractional",
+			"Y is fractional",
+			"the product with X lies in the product with Y")
+		r := a.TermAs[RingOps[A]]("«R»")
+		ambientRing := a.TermAs[RingOps[A]]("field_ring(L)")
+		vectors := a.TermAs[module_record.ModuleOps[A, A]]("regular_module(field_ring(L))")
+		inverse := a.TermAs[Set[A]]("fractional_inverse(field_ring(L), S, M)")
+		mInL := a.Have(
+			"M lies in L",
+			"M ⊆ L.carrier",
+			By(
+				p[1],
+				fractional_ideal.InvertibleFractionalDef.At(ambientRing, S, M),
+				submodule.SubmoduleSubset.At(r, vectors, M)))
+		inverseInL := a.Have(
+			"the inverse lies in L",
+			"fractional_inverse(field_ring(L), S, M) ⊆ L.carrier",
+			By(fractional_ideal.FractionalInverseSubset.Read(L).At(S, M)))
+		leftInverse := a.Have(
+			"the inverse times M is S",
+			"fractional_mul(field_ring(L), S, fractional_inverse(field_ring(L), S, M), M) = S",
+			By(
+				mInL,
+				inverseInL,
+				p[1],
+				fractional_ideal.InvertibleFractionalDef.At(ambientRing, S, M),
+				fractional_ideal.FractionalMulComm.Read(L).At(S, inverse, M)))
+		recoverX := a.Have(
+			"the inverse recovers X from its product with M",
+			"X = "+
+				"fractional_mul(field_ring(L), "+
+				"    S, "+
+				"    fractional_inverse(field_ring(L), S, M), "+
+				"    fractional_mul(field_ring(L), S, M, X))",
+			By(
+				leftInverse,
+				p[0],
+				p[2],
+				mInL,
+				inverseInL,
+				submodule.SubmoduleSubset.At(r, vectors, X),
+				fractional_ideal.FractionalMulOne.Read(L).At(S, X),
+				fractional_ideal.FractionalMulAssoc.Read(L).At(S, inverse, M, X)))
+		recoverY := a.Have(
+			"and Y from its product with M",
+			"Y = "+
+				"fractional_mul(field_ring(L), "+
+				"    S, "+
+				"    fractional_inverse(field_ring(L), S, M), "+
+				"    fractional_mul(field_ring(L), S, M, Y))",
+			By(
+				leftInverse,
+				p[0],
+				p[3],
+				mInL,
+				inverseInL,
+				submodule.SubmoduleSubset.At(r, vectors, Y),
+				fractional_ideal.FractionalMulOne.Read(L).At(S, Y),
+				fractional_ideal.FractionalMulAssoc.Read(L).At(S, inverse, M, Y)))
+		a.Show(
+			"multiplying the containment by the inverse keeps it",
+			By(
+				Normalized,
+				recoverX,
+				recoverY,
+				p[4],
+				set_order.SubsetRefl.At(inverse),
+				fractional_ideal.FractionalMulMono.Read(L).At(
+					S,
+					inverse,
+					inverse,
+					a.TermAs[Set[A]]("fractional_mul(field_ring(L), S, M, X)"),
+					a.TermAs[Set[A]]("fractional_mul(field_ring(L), S, M, Y)"))))
+	}),
+})}
+
 // IntegralFractionalProduct — the fractional product of two integral ideals is
 // integral and lies in either factor: monotonicity against the scalar unit
 // bounds it by the second factor, and commuting the factors by the first.
@@ -4152,6 +4249,264 @@ var IdealFactorizationUnique = idealFactorizationUniqueThm{family.Add(registry.P
 	}),
 })}
 
+// IdealContainmentByExponents — for two finite exponent vectors supported on
+// invertible maximal ideals, the product of v lies in the product of w exactly
+// when every exponent of w is at most the matching exponent of v. Backward,
+// v is the excess v − w plus w, so its product is the product of the excess
+// times the product of w. Forward, v and w are their common part min(v, w)
+// plus their excesses; the product of the common part is invertible and
+// cancels from the containment. A maximal m where w exceeds v would then hold
+// the product of the excess of v, hence one of its factors; maximality makes
+// that factor m itself, yet the two excesses are never both positive at m.
+var IdealContainmentByExponents = idealContainmentByExponentsThm{family.Add(registry.ProofEntry{
+	Name: "IdealContainmentByExponents",
+	Key:  "prop_6884d229deaf20f8",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀S:set(A). ∀v w:(set(A) → num).",
+		Hypotheses: []string{
+			"subring(field_ring(L), S)",
+			"finite(fun_support(0, v))",
+			"∀m:set(A). " +
+				"    v(m) ≠ 0 ⇒ " +
+				"    maximal_ideal(restrict_ring(field_ring(L), S), m) ∧ " +
+				"    invertible_fractional(field_ring(L), S, m)",
+			"finite(fun_support(0, w))",
+			"∀m:set(A). " +
+				"    w(m) ≠ 0 ⇒ " +
+				"    maximal_ideal(restrict_ring(field_ring(L), S), m) ∧ " +
+				"    invertible_fractional(field_ring(L), S, m)",
+		},
+		Conclusion: "ideal_exponent_product(restrict_ring(field_ring(L), S), v) ⊆ " +
+			"ideal_exponent_product(restrict_ring(field_ring(L), S), w) ⇔ " +
+			"∀m:set(A). w(m) ≤ v(m)",
+		Abbrev: Abbrev{
+			{Name: "Common", Text: "λm:set(A). min(v(m), w(m))"},
+			{Name: "VExcess", Text: "λm:set(A). v(m) - w(m)"},
+			{Name: "WExcess", Text: "λm:set(A). w(m) - v(m)"},
+		},
+	}, func(a *Argument, L field.FieldFact[on.L], S *Expr[Set[A]], v, w *Arrow[Set[A], Nat], h Fact) {
+		p := a.Conjuncts(
+			h,
+			"S is a subring of L",
+			"v has finite support",
+			"v has invertible maximal factors",
+			"w has finite support",
+			"w has invertible maximal factors")
+		subring, vFinite, vFactors, wFinite, wFactors := p[0], p[1], p[2], p[3], p[4]
+		ringS := a.Have(
+			"S is a ring under L's operations",
+			"comm_ring_on(«R»)",
+			By(subring, comm_ring.SubringRingOn.Read(field.RingOn.Read(L)).At(S)))
+		r := a.TermAs[RingOps[A]]("«R»")
+		common := a.TermAs[Fun[Set[A], Nat]]("«Common»")
+		vExcess := a.TermAs[Fun[Set[A], Nat]]("«VExcess»")
+		wExcess := a.TermAs[Fun[Set[A], Nat]]("«WExcess»")
+		parts := a.Have(
+			"min(t, s) and t − s keep the finite support of t, and their factors are factors of t",
+			Statement{
+				Binders: "∀t s:(set(A) → num).",
+				Hypotheses: []string{
+					"finite(fun_support(0, t))",
+					"∀m:set(A). t(m) ≠ 0 ⇒ maximal_ideal(«R», m) ∧ invertible_fractional(field_ring(L), S, m)",
+				},
+				Conclusion: "finite(fun_support(0, λm:set(A). min(t(m), s(m)))) ∧ " +
+					"finite(fun_support(0, λm:set(A). t(m) - s(m))) ∧ " +
+					"(∀m:set(A). min(t(m), s(m)) ≠ 0 ⇒ ring_ideal(«R», m)) ∧ " +
+					"(∀m:set(A). t(m) - s(m) ≠ 0 ⇒ ring_ideal(«R», m)) ∧ " +
+					"(∀m:set(A). " +
+					"    min(t(m), s(m)) ≠ 0 ⇒ maximal_ideal(«R», m) ∧ invertible_fractional(field_ring(L), S, m)) ∧ " +
+					"(∀m:set(A). t(m) - s(m) ≠ 0 ⇒ maximal_ideal(«R», m) ∧ invertible_fractional(field_ring(L), S, m))",
+			},
+			Derive(func(b *Argument) {
+				b.FixAs[Fun[Set[A], Nat]]("t")
+				b.FixAs[Fun[Set[A], Nat]]("s")
+				given := b.Assume()
+				vanish := b.Have(
+					"both vanish wherever t does",
+					"∀m:set(A). (min(t(m), s(m)) ≠ 0 ⇒ t(m) ≠ 0) ∧ (t(m) - s(m) ≠ 0 ⇒ t(m) ≠ 0)",
+					ByArith())
+				supports := b.Have(
+					"so both are supported inside the support of t",
+					"fun_support(0, λm:set(A). min(t(m), s(m))) ⊆ fun_support(0, t) ∧ "+
+						"fun_support(0, λm:set(A). t(m) - s(m)) ⊆ fun_support(0, t)",
+					BySets(vanish))
+				b.Show(
+					"subsets of a finite support, with the factors of t",
+					By(given, vanish, supports, finite_set.FiniteSubset, ring_ideal.MaximalIdealIdeal))
+			}))
+		vSplit := a.Conjuncts(
+			GroupPremises(vFinite, vFactors, parts.At(v, w)),
+			"min(v, w) has finite support",
+			"v − w has finite support",
+			"min(v, w) has integral factors",
+			"v − w has integral factors",
+			"min(v, w) has invertible maximal factors",
+			"v − w has invertible maximal factors")
+		commonFinite, vExcessFinite, commonIntegral, vExcessIntegral, commonFactors, vExcessFactors :=
+			vSplit[0], vSplit[1], vSplit[2], vSplit[3], vSplit[4], vSplit[5]
+		a.Iff()
+		a.Backward(
+			"v is its excess over w plus w, so its product lies in the product of w",
+			func(b *Argument, dominated Fact) {
+				integral := b.Have(
+					"the factors of w are integral ideals",
+					"∀m:set(A). w(m) ≠ 0 ⇒ ring_ideal(«R», m)",
+					By(wFactors, ring_ideal.MaximalIdealIdeal))
+				guard := b.Have(
+					"every factor of v − w or of w is integral",
+					"∀m:set(A). «VExcess»(m) ≠ 0 ∨ w(m) ≠ 0 ⇒ ring_ideal(«R», m)",
+					By(vExcessIntegral, integral))
+				pointwise := b.Have(
+					"each exponent of v is its excess over w plus that of w",
+					"∀m:set(A). v(m) = «VExcess»(m) + w(m)",
+					ByArith(dominated))
+				sum := b.Have(
+					"so v is the sum of the two vectors",
+					"v = (λm:set(A). «VExcess»(m) + w(m))",
+					By(pointwise))
+				product := b.Have(
+					"the product of v is the product of v − w times the product of w",
+					"ideal_exponent_product(«R», v) = "+
+						"ideal_mul(«R», ideal_exponent_product(«R», «VExcess»), ideal_exponent_product(«R», w))",
+					By(sum, vExcessFinite, wFinite, guard, IdealExponentProductAdd.Read(ringS).At(vExcess, w)))
+				b.Show(
+					"a product of two integral ideals lies in each factor",
+					BySets(
+						product,
+						vExcessFinite,
+						vExcessIntegral,
+						wFinite,
+						integral,
+						IdealExponentProductIntegral.Read(ringS).At(vExcess),
+						IdealExponentProductIntegral.Read(ringS).At(w),
+						ring_ideal.IdealMulSubsetInter.Read(ringS).At(
+							b.TermAs[Set[A]]("ideal_exponent_product(«R», «VExcess»)"),
+							b.TermAs[Set[A]]("ideal_exponent_product(«R», w)"))))
+			})
+		a.Forward(
+			"cancel the common part; a maximal factor left on the right would hold a factor left on the left",
+			func(b *Argument, contained Fact) {
+				wParts := b.Conjuncts(
+					GroupPremises(wFinite, wFactors, parts.At(w, v)),
+					"min(w, v) has finite support",
+					"w − v has finite support",
+					"min(w, v) has integral factors",
+					"w − v has integral factors",
+					"min(w, v) has invertible maximal factors",
+					"w − v has invertible maximal factors")
+				wExcessFinite, wExcessIntegral := wParts[1], wParts[3]
+				pointwise := b.Have(
+					"each exponent of v and of w is the common one plus its excess",
+					"∀m:set(A). v(m) = «Common»(m) + «VExcess»(m) ∧ w(m) = «Common»(m) + «WExcess»(m)",
+					ByArith())
+				sums := b.Have(
+					"so v and w are the common part plus their excesses",
+					"v = (λm:set(A). «Common»(m) + «VExcess»(m)) ∧ w = (λm:set(A). «Common»(m) + «WExcess»(m))",
+					By(pointwise))
+				guards := b.Have(
+					"the factors of the common part and of either excess are integral",
+					"(∀m:set(A). «Common»(m) ≠ 0 ∨ «VExcess»(m) ≠ 0 ⇒ ring_ideal(«R», m)) ∧ "+
+						"(∀m:set(A). «Common»(m) ≠ 0 ∨ «WExcess»(m) ≠ 0 ⇒ ring_ideal(«R», m))",
+					By(commonIntegral, vExcessIntegral, wExcessIntegral))
+				products := b.Have(
+					"both products split off the product of the common part",
+					"ideal_exponent_product(«R», v) = "+
+						"ideal_mul(«R», ideal_exponent_product(«R», «Common»), ideal_exponent_product(«R», «VExcess»)) ∧ "+
+						"ideal_exponent_product(«R», w) = "+
+						"ideal_mul(«R», ideal_exponent_product(«R», «Common»), ideal_exponent_product(«R», «WExcess»))",
+					By(
+						sums,
+						commonFinite,
+						vExcessFinite,
+						wExcessFinite,
+						guards,
+						IdealExponentProductAdd.Read(ringS).At(common, vExcess),
+						IdealExponentProductAdd.Read(ringS).At(common, wExcess)))
+				commonProduct := b.TermAs[Set[A]]("ideal_exponent_product(«R», «Common»)")
+				vProduct := b.TermAs[Set[A]]("ideal_exponent_product(«R», «VExcess»)")
+				wProduct := b.TermAs[Set[A]]("ideal_exponent_product(«R», «WExcess»)")
+				integralProducts := b.Have(
+					"the three products are integral",
+					"ring_ideal(«R», ideal_exponent_product(«R», «Common»)) ∧ "+
+						"ring_ideal(«R», ideal_exponent_product(«R», «VExcess»)) ∧ "+
+						"ring_ideal(«R», ideal_exponent_product(«R», «WExcess»))",
+					By(
+						commonFinite,
+						vExcessFinite,
+						wExcessFinite,
+						commonIntegral,
+						vExcessIntegral,
+						wExcessIntegral,
+						IdealExponentProductIntegral.Read(ringS).At(common),
+						IdealExponentProductIntegral.Read(ringS).At(vExcess),
+						IdealExponentProductIntegral.Read(ringS).At(wExcess)))
+				invertible := b.Have(
+					"the product of the common part is invertible",
+					"invertible_fractional(field_ring(L), S, ideal_exponent_product(«R», «Common»))",
+					By(
+						subring,
+						commonFinite,
+						commonIntegral,
+						commonFactors,
+						IdealExponentProductInvertible.Read(L).At(S, common)))
+				cancelled := b.Have(
+					"cancelling it leaves the product of v − w inside the product of w − v",
+					"ideal_exponent_product(«R», «VExcess») ⊆ ideal_exponent_product(«R», «WExcess»)",
+					By(
+						contained,
+						products,
+						subring,
+						integralProducts,
+						invertible,
+						IntegralMulAsFractional.Read(L).At(S, commonProduct, vProduct),
+						IntegralMulAsFractional.Read(L).At(S, commonProduct, wProduct),
+						fractional_ideal.IntegralIdealFractional.Read(L).At(S, vProduct),
+						fractional_ideal.IntegralIdealFractional.Read(L).At(S, wProduct),
+						InvertibleMulCancelSubset.Read(L).At(S, commonProduct, vProduct, wProduct)))
+				m := b.FixAs[Set[A]]("m")
+				exceeds := b.SupposeNot()
+				positive := b.Have(
+					"w exceeds v at m, so w − v is positive there",
+					"«WExcess»(m) ≠ 0 ∧ w(m) ≠ 0",
+					ByArith(exceeds))
+				proper := b.Have(
+					"m is a factor of w: an integral prime ideal omitting one",
+					"maximal_ideal(«R», m) ∧ ring_ideal(«R», m) ∧ prime_ideal(«R», m) ∧ L.one ∉ m",
+					By(
+						positive,
+						wFactors.At(m),
+						ring_ideal.MaximalIdealIdeal.At(r, m),
+						ring_ideal.MaximalIdealProper.At(r, m),
+						ring_ideal.MaximalIsPrime.Read(ringS).At(m)))
+				inside := b.Have(
+					"the product of v − w lies in m, through the product of w − v",
+					"ideal_exponent_product(«R», «VExcess») ⊆ m",
+					BySets(
+						cancelled,
+						wExcessFinite,
+						wExcessIntegral,
+						positive,
+						IdealExponentProductInFactor.Read(ringS).At(wExcess, m)))
+				q, divisor := b.ObtainAs[Set[A]](
+					"the prime m holds a factor of v − w",
+					"∃q:set(A). «VExcess»(q) ≠ 0 ∧ q ⊆ m",
+					By(
+						proper,
+						vExcessFinite,
+						vExcessIntegral,
+						inside,
+						IdealProductSubsetPrime.Read(ringS).At(m, vExcess)))
+				same := b.Have(
+					"maximality identifies that factor with m",
+					"q = m",
+					By(vExcessFactors.At(q), divisor, proper, ring_ideal.MaximalIdealMaximal.At(r, q, m)))
+				b.Show(
+					"v − w and w − v cannot both be positive at m",
+					ByArith(same, divisor, positive))
+			})
+	}),
+})}
+
 // NonzeroIdealInvertible — finite height and invertibility of nonzero maximal
 // ideals make every nonzero ideal invertible: its finite maximal factorization
 // is an invertible exponent product.
@@ -4226,40 +4581,6 @@ var NonzeroIdealInvertible = nonzeroIdealInvertibleThm{family.Add(registry.Proof
 			Simp(Fwd(f[2])),
 			By(invertible))
 	}),
-})}
-
-// IdealContainmentByExponents — for two finite exponent vectors supported on
-// invertible maximal ideals, the product of v lies in the product of w exactly
-// when every exponent of w is at most the matching exponent of v. Backward,
-// factor out the nonnegative exponent difference; forward, cancel the common
-// factors: a maximal factor left on the right would contain a product of
-// maximal factors on the left distinct from it.
-var IdealContainmentByExponents = idealContainmentByExponentsThm{family.Add(registry.ProofEntry{
-	Name: "IdealContainmentByExponents",
-	Key:  "prop_6884d229deaf20f8",
-	Deps: []registry.EntryLike{IdealFactorizationUnique, IdealProductSubsetPrime},
-	Build: family.Card(Statement{
-		Binders: "∀L:field_on(A). ∀S:set(A). ∀v w:(set(A) → num).",
-		Hypotheses: []string{
-			"subring(field_ring(L), S)",
-			"finite(fun_support(0, v))",
-			"∀m:set(A). " +
-				"    v(m) ≠ 0 ⇒ " +
-				"    maximal_ideal(restrict_ring(field_ring(L), S), m) ∧ " +
-				"    invertible_fractional(field_ring(L), S, m)",
-			"finite(fun_support(0, w))",
-			"∀m:set(A). " +
-				"    w(m) ≠ 0 ⇒ " +
-				"    maximal_ideal(restrict_ring(field_ring(L), S), m) ∧ " +
-				"    invertible_fractional(field_ring(L), S, m)",
-		},
-		Conclusion: "ideal_exponent_product(restrict_ring(field_ring(L), S), v) ⊆ " +
-			"ideal_exponent_product(restrict_ring(field_ring(L), S), w) ⇔ " +
-			"∀m:set(A). w(m) ≤ v(m)",
-	},
-		"For the reverse direction factor out the nonnegative exponent difference. "+
-			"For the forward direction cancel common factors; a remaining maximal factor "+
-			"on the right would contain a product of distinct maximal factors on the left."),
 })}
 
 // IdealExponentProductInvertible — a finite exponent product of invertible

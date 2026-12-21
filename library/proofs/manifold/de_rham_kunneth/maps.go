@@ -30,11 +30,10 @@ var KunnethMapHom = kunnethMapHomThm{family.Add(registry.ProofEntry{
 		Binders: "∀M:smooth_manifold_on(A). " +
 			"∀N:smooth_manifold_on(B). " +
 			"∀k:num. " +
-			"∀E:set(prod(num, set(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real))).",
+			"∀E:set(prod(num, set(form(B)))).",
 		Hypotheses: []string{
 			"finite(E)",
-			"∀e:prod(num, set(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real)). " +
-				"    e ∈ E ⇒ snd(e) ∈ de_rham_cohomology_module(N, fst(e)).carrier",
+			"∀e:prod(num, set(form(B))). e ∈ E ⇒ snd(e) ∈ de_rham_cohomology_module(N, fst(e)).carrier",
 		},
 		Conclusion: "module_homomorphism(real_ring, " +
 			"    de_rham_kunneth_module(M, k, E), " +
@@ -70,21 +69,17 @@ var KunnethNaturality = kunnethNaturalityThm{family.Add(registry.ProofEntry{
 			"∀N:smooth_manifold_on(B). " +
 			"∀L:manifold_ops(C). " +
 			"∀k:num. " +
-			"∀E:set(prod(num, " +
-			"            set(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real))). " +
+			"∀E:set(prod(num, set(form(B)))). " +
 			"∀f:(C → A). " +
-			"∀a:(prod(num, set(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real)) → " +
-			"        set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)). " +
-			"∀b:(prod(num, set(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real)) → " +
-			"        set(prod(set(C), C → num → real) → (num → real) → (num → num → real) → real)).",
+			"∀a:(prod(num, set(form(B))) → set(form(A))). " +
+			"∀b:(prod(num, set(form(B))) → set(form(C))).",
 		Hypotheses: []string{
 			"smooth_manifold_map(L, M, f)",
 			"finite(E)",
-			"∀e:prod(num, set(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real)). " +
-				"    e ∈ E ⇒ snd(e) ∈ de_rham_cohomology_module(N, fst(e)).carrier",
+			"∀e:prod(num, set(form(B))). e ∈ E ⇒ snd(e) ∈ de_rham_cohomology_module(N, fst(e)).carrier",
 			"a ∈ de_rham_kunneth_module(M, k, E).carrier",
 			"b ∈ de_rham_kunneth_module(L, k, E).carrier",
-			"∀e:prod(num, set(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real)). " +
+			"∀e:prod(num, set(form(B))). " +
 				"    e ∈ E ∧ fst(e) ≤ k ⇒ b(e) = de_rham_pullback(L, M, k - fst(e), f)(a(e))",
 		},
 		Conclusion: "de_rham_pullback(product_manifold(L, N), " +

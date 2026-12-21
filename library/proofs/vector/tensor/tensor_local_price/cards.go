@@ -3,45 +3,10 @@ package tensor_local_price
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_convex"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/index_placement"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/placed_networks"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_mean_width"
 	"github.com/euc-ai/xugo/library/registry"
 )
-
-var IntegralRestriction = integralRestrictionThm{family.Add(registry.ProofEntry{
-	Name: "IntegralRestriction",
-	Key:  "prop_81bc1063b9a341f3",
-	Reading: "Restrictions by matrices integral at a finite " +
-		"place are closed under composition, products and grouping.",
-	Deps: []registry.EntryLike{
-		site_tensor.SiteMapDef,
-		index_placement.NetworkRestriction,
-		site_tensor.RestrictionByLabelMap,
-		site_tensor.LabelPairInjective,
-		site_tensor.LabelPairDef,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀K:field_ops(complex). ∀P:set(complex). ∀S:set(B). ∀X Y Z U:site_tensor(complex, B).",
-		Hypotheses: []string{
-			"nf_host(K)",
-			"nf_prime(K, P)",
-			"integral_restriction(K, P, S, X, Y)",
-			"integral_restriction(K, P, S, Z, U)",
-		},
-		Conclusion: "integral_restriction(K, " +
-			"    P, " +
-			"    S, " +
-			"    site_product(complex_ring, X, Z), " +
-			"    site_product(complex_ring, Y, U)) ∧ " +
-			"(integral_restriction(K, P, S, Y, Z) ⇒ integral_restriction(K, P, S, X, U))",
-	},
-		"Track integrality entry by entry. Scalars act reversibly for local units. Price "+
-			"nonzero tensors only. Delete zero blocks before applying the soft sum, using the "+
-			"maximum at width zero. Integral inclusions and projections preserve a single "+
-			"block. Inverse permutation matrices preserve prices under relabelling at a site."),
-})}
 
 var LocalJointMotion = localJointMotionThm{family.Add(registry.ProofEntry{
 	Name: "LocalJointMotion",

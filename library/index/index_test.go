@@ -45,6 +45,33 @@ func TestIndexHoldsTheRegistry(t *testing.T) {
 	require.False(t, ok)
 }
 
+// A member carries the type aliases its statement spells and those the
+// terms of its abbreviations spell, each with the type it stands for.
+func TestMembersCarryTheTypeAliasesTheySpell(t *testing.T) {
+	c := load(t)
+	chart := []TypeAlias{{Alias: "chart(A)", Type: "prod(set(A), A → num → real)"}}
+
+	stated, ok := c.Resolve("manifold/smooth_manifold.ChartDomainOpen")
+	require.True(t, ok)
+	require.Contains(t, stated.Statement, "chart(A)")
+	require.Equal(t, chart, stated.TypeAliases)
+
+	abbreviated, ok := c.Resolve("manifold/smooth_manifold.CompatibleAtlas")
+	require.True(t, ok)
+	require.NotContains(t, abbreviated.Statement, "chart(")
+	require.Len(t, abbreviated.Abbreviations, 1)
+	require.Contains(t, abbreviated.Abbreviations[0].Text, "chart(A)")
+	require.Equal(t, chart, abbreviated.TypeAliases)
+
+	both, ok := c.Resolve("manifold/form_integral.PositiveAtlas")
+	require.True(t, ok)
+	require.Equal(t, chart, both.TypeAliases, "an alias is listed once")
+
+	none, ok := c.Resolve("algebra/field/number_field/dedekind_critical_line.RiemannHypothesis")
+	require.True(t, ok)
+	require.Empty(t, none.TypeAliases)
+}
+
 // A bare name — the name after the family's — is no reference: it
 // finds every member under it, family by family. A question of one
 // member takes a bare name one member alone has and refuses one

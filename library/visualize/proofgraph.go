@@ -173,7 +173,8 @@ type ProofNode struct {
 // the member's bare name, Text the statement as its chapter states it
 // (index.Member.Statement), Parts the same statement in its parts, set
 // out a line each, Abbreviations the names Text spells as «Name», each
-// with the term it stands for, and Reading the statement read in this
+// with the term it stands for, TypeAliases the type aliases it spells,
+// each with the type it stands for, and Reading the statement read in this
 // encoding, where its author wrote one (index.Member.Reading). A card's
 // Note is the route its proof is to take (index.Member.Note), and
 // NoteLinks the member names the note mentions that resolve, each with
@@ -185,6 +186,7 @@ type ProofStatement struct {
 	Text          string            `json:"text"`
 	Parts         *ProofParts       `json:"parts,omitempty"`
 	Abbreviations dsl.Abbrev        `json:"abbreviations,omitempty"`
+	TypeAliases   []index.TypeAlias `json:"type_aliases,omitempty"`
 	Reading       string            `json:"reading,omitempty"`
 	Note          string            `json:"note,omitempty"`
 	NoteLinks     map[string]string `json:"note_links,omitempty"`
@@ -675,7 +677,7 @@ func (fold *_Fold) statements(u string) []ProofStatement {
 	stated := make([]ProofStatement, len(members))
 	for i, m := range members {
 		stated[i] = ProofStatement{Member: m.ID[strings.LastIndex(m.ID, ".")+1:], Text: m.Statement, Parts: statementParts(m.Statement),
-			Abbreviations: m.Abbreviations, Reading: m.Reading, Note: m.Note, NoteLinks: noteLinks(m), Shape: m.Shape, Type: m.DefinesType}
+			Abbreviations: m.Abbreviations, TypeAliases: m.TypeAliases, Reading: m.Reading, Note: m.Note, NoteLinks: noteLinks(m), Shape: m.Shape, Type: m.DefinesType}
 		for _, name := range m.Defines {
 			d := fold.corpus.DefinitionOf(name)
 			if d == nil {

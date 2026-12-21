@@ -93,19 +93,21 @@ func TestBy_AProjectionOfALetNamedRecord(t *testing.T) {
 
 // TestBy_TheSetDriversFailureNamesThePlainClose: the set driver reads an
 // equation between sets pointwise, and a leaf that closes by the equation
-// itself fails under it — two names of one set-builder whose predicate
-// holds a set equation; a set under card. The failure says so and names
-// By, as a refuter's failure on a leaf of set vocabulary names BySets; and
-// By closes the leaf.
+// itself fails under it — here two names of one set-builder whose
+// predicate holds a set equation, and a fact about the one name under a
+// predicate the driver keeps opaque. The failure says so and names By, as
+// a refuter's failure on a leaf of set vocabulary names BySets; and By
+// closes the leaf.
 func TestBy_TheSetDriversFailureNamesThePlainClose(t *testing.T) {
 	if testing.Short() {
 		t.Skip("needs the corpus")
 	}
-	const stmt = "∀C H:set(A). ∀f:(A → A → A). ∀X Y:set(A). X = {g:A | g ∈ C ∧ image(f(g), H) = H} ⇒ " +
-		"Y = {g:A | g ∈ C ∧ image(f(g), H) = H} ⇒ X = Y"
-	strips := []string{"strip_quant", "strip_imp", "strip_imp"}
+	const stmt = "∀C H:set(A). ∀f:(A → A → A). ∀X Y:set(A). ∀P:(set(A) → bool). " +
+		"X = {g:A | g ∈ C ∧ image(f(g), H) = H} ⇒ Y = {g:A | g ∈ C ∧ image(f(g), H) = H} ⇒ P(X) ⇒ P(Y)"
+	strips := []string{"strip_quant", "strip_imp", "strip_imp", "strip_imp"}
+	premises := []string{"X₀ =", "Y₀ =", "P₀("}
 	e, s := stateAndStrip(t, "sets/set_image", stmt, strips, nil)
-	failed := byOver(t, e, s, true, "X₀ =", "Y₀ =")
+	failed := byOver(t, e, s, true, premises...)
 	require.False(t, failed.Success, "the set driver closed the leaf: the note's example is stale")
 	require.NotEmpty(t, failed.Diagnostics)
 	message := failed.Diagnostics[0].Message
@@ -113,7 +115,7 @@ func TestBy_TheSetDriversFailureNamesThePlainClose(t *testing.T) {
 		strings.Contains(message, "By(…) over the same premises"), "the failure does not name the plain close:\n%s", message)
 
 	e, s = stateAndStrip(t, "sets/set_image", stmt, strips, nil)
-	closed := byOver(t, e, s, false, "X₀ =", "Y₀ =")
+	closed := byOver(t, e, s, false, premises...)
 	require.True(t, closed.Success, "diagnostics: %+v", closed.Diagnostics)
 	require.Equal(t, "close", closed.Effect)
 }

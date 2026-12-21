@@ -5,7 +5,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_automorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_norm"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/galois_correspondence"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_field_extension"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_field_extension/completion_product"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_field_extension/local_decomposition_group"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_field_extension/local_field_extension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_fields"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/separable_trace_norm"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/herbrand_quotient"
@@ -78,7 +80,7 @@ var LocalHerbrand = localHerbrandThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		DeepPrincipalUnits,
 		herbrand_quotient.HerbrandQuotient,
-		local_field_extension.DecompositionAction,
+		local_decomposition_group.DecompositionAction,
 		galois_correspondence.CyclicNormalBasis,
 		separable_trace_norm.TraceNormTransport,
 		field_automorphism.Hilbert90ForGenerator,
@@ -119,13 +121,13 @@ var LocalNorm = localNormThm{family.Add(registry.ProofEntry{
 	Reading: "In a cyclic local extension the norm image is open, has index " +
 		"ef and contains all base units as unit norms in the unramified case.",
 	Deps: []registry.EntryLike{
-		local_field_extension.LocalNormOrder,
+		completion_product.LocalNormOrder,
 		herbrand_quotient.HerbrandQuotient,
 		DeepPrincipalUnits,
 		LocalHerbrand,
 		local_field_extension.CompletionDegree,
-		local_field_extension.LocalGlobalDecomposition,
-		local_field_extension.DecompositionAction,
+		completion_product.LocalGlobalDecomposition,
+		local_decomposition_group.DecompositionAction,
 		separable_trace_norm.RelativeTraceNormValues,
 		field_norm.FieldNormScalar,
 	},

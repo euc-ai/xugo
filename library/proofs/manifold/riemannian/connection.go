@@ -139,7 +139,7 @@ var ConnectionUnique = connectionUniqueThm{family.Add(registry.ProofEntry{
 		Binders: "∀n:num. " +
 			"∀U:set(num → real). " +
 			"∀G E:((num → real) → num → num → real). " +
-			"∀B:(num → num → (num → real) → (num → num → real) → real).",
+			"∀B:(num → num → vec_form).",
 		Hypotheses: []string{
 			"riemannian_local_frame⟨n⟩(U, G, E)",
 			"vec_form_skew_matrix_on⟨n⟩(U, 1, n, B)",

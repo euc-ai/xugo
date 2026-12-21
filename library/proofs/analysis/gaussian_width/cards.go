@@ -2,7 +2,8 @@ package gaussian_width
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates"
+	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates/linear_change"
+	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates/polar_coordinates"
 	"github.com/euc-ai/xugo/library/proofs/measure/product_measure"
 	"github.com/euc-ai/xugo/library/proofs/probability/normal_distribution"
 	"github.com/euc-ai/xugo/library/proofs/probability/normal_moments"
@@ -18,8 +19,8 @@ var GaussianPlane = gaussianPlaneThm{family.Add(registry.ProofEntry{
 		"Gaussian is orthogonally invariant and the second moment of a projection equals its rank.",
 	Deps: []registry.EntryLike{
 		tensor_mean_width.PlaneWidth,
-		product_coordinates.LinearChange,
-		product_coordinates.PlanePolar,
+		linear_change.LinearChange,
+		polar_coordinates.PlanePolar,
 		normal_distribution.NormalDistributionProbability,
 		product_measure.ProductIntegral,
 		normal_moments.NormalDistributionMoments,

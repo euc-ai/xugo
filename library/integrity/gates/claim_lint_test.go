@@ -151,23 +151,18 @@ type claimScopeCache struct {
 	vars   map[*registry.Family]map[string]bool // vocab-declared free vars
 }
 
-var (
-	claimScopesOnce sync.Once
-	claimScopesVal  *claimScopeCache
-)
-
-// claimScopes is the one scope cache every claim lint reads, over
-// claimLintEnv: a family's scope is built for the first lint that asks
-// for it and read by every lint after.
 func claimScopes() *claimScopeCache {
-	claimScopesOnce.Do(func() {
-		claimScopesVal = &claimScopeCache{
-			env:    claimLintEnv(),
-			scopes: map[*registry.Family]*dsl.ParseScope{},
-			vars:   map[*registry.Family]map[string]bool{},
-		}
-	})
-	return claimScopesVal
+	return &claimScopeCache{
+		env: claimLintEnv(), scopes: map[*registry.Family]*dsl.ParseScope{},
+		vars: map[*registry.Family]map[string]bool{},
+	}
+}
+
+func (p *chapterPackage) claimScopes() *claimScopeCache {
+	if p.scopes == nil {
+		p.scopes = claimScopes()
+	}
+	return p.scopes
 }
 
 func (c *claimScopeCache) scope(f *registry.Family) *dsl.ParseScope {
@@ -637,132 +632,91 @@ type claimCollection struct {
 	asts map[string]*ast.File
 }
 
-var (
-	claimSitesOnce sync.Once
-	claimSitesVal  *claimCollection
-)
-
-// collectClaimSites is the walk of the corpus's claim literals, made
-// for the first lint that asks and read by every lint after it; a lint
-// reads the collection and does not write it.
-func collectClaimSites(t *testing.T) *claimCollection {
-	t.Helper()
-	claimSitesOnce.Do(func() { claimSitesVal = walkClaimSites(t) })
-	if claimSitesVal == nil {
-		t.Fatalf("the walk of the claim literals failed in the test that made it")
+func (p *chapterPackage) claimSites() *claimCollection {
+	if p.claims != nil {
+		return p.claims
 	}
-	return claimSitesVal
-}
-
-func walkClaimSites(t *testing.T) *claimCollection {
-	t.Helper()
-	famByDir := claimFamilyByDir()
-	col := &claimCollection{
-		skips: map[string]int{},
-		fset:  chapterFileSet(t),
-		asts:  map[string]*ast.File{},
+	col := &claimCollection{fset: p.fset, skips: map[string]int{}, asts: p.asts}
+	p.claims = col
+	if p.family == nil {
+		col.skips["file outside a registered family dir"] = len(p.files)
+		col.asts = nil
+		return col
 	}
-	byDir := map[string][]string{}
-	for _, f := range chapterProofFiles(t) {
-		dir := path.Dir(filepath.ToSlash(f))
-		byDir[dir] = append(byDir[dir], f)
-	}
-	dirs := make([]string, 0, len(byDir))
-	for dir := range byDir {
-		dirs = append(dirs, dir)
-	}
-	sort.Strings(dirs)
-	for _, dir := range dirs {
-		files := byDir[dir]
-		if famByDir[dir] == nil {
-			col.skips["file outside a registered family dir"] += len(files)
-			continue
-		}
-		consts := map[string]string{}
-		parsed := make([]*ast.File, 0, len(files))
-		sources := map[string][]byte{}
-		for _, f := range files {
-			src := chapterSource(t, f)
-			af := chapterAST(t, f)
-			col.asts[f] = af
-			sources[f] = src
-			parsed = append(parsed, af)
-		}
-		collectStringConsts(parsed, consts)
-		packageSpans := familyAbbreviationSpans(dir, parsed, consts, famByDir[dir].Abbrev())
-		for _, f := range files {
-			af := col.asts[f]
-			src := sources[f]
-			spans := packageSpans[af]
-			ast.Inspect(af, func(n ast.Node) bool {
-				call, ok := n.(*ast.CallExpr)
-				if !ok {
-					return true
-				}
-				sel, verb, ok := claimVerbSelector(call)
-				if !ok {
-					return true
-				}
-				idx, ok := claimVerbArg[verb]
-				if !ok {
-					return true
-				}
-				// Arity guards: same-named methods on OTHER types exist
-				// (intvocab.Term(ctx, "name") is a const accessor, not
-				// a.Term(raw)). A call whose shape cannot be the claim
-				// verb is not the claim verb.
-				switch verb {
-				case "Hyp", "Term":
-					if len(call.Args) != 1 {
-						return true
-					}
-				default:
-					if len(call.Args) < 2 {
-						return true
-					}
-				}
-				if _, ok := sel.X.(*ast.Ident); !ok {
-					col.skips["claim verb on a non-identifier receiver"]++
-					return true
-				}
-				if min, gated := claimSectionConstVerbs[verb]; gated && len(call.Args) > min {
-					col.skips["headline with per-section const overrides"]++
-					return true
-				}
-				// A headline or a claim is written in parts as well
-				// (a `Statement{…}` literal); a term text is a string.
-				// Each binds as its own what its door exempts.
-				var text string
-				var exempt map[string]bool
-				if claimHeadlineVerbs[verb] {
-					text, _, ok = headlineStatement(call.Args[idx], consts)
-					exempt = headlineExempt(text)
-				} else {
-					text, exempt, ok = claimTextOf(verb, call.Args[idx], consts)
-				}
-				if !ok {
-					col.skips["claim argument is not a string literal, package string const or Statement literal"]++
-					return true
-				}
-				arg := call.Args[idx]
-				pos := col.fset.Position(arg.Pos())
-				_, literal := joinedStringLiterals(arg)
-				var statement *dsl.Statement
-				if stmt, ok := statementLiteral(arg); ok {
-					statement = &stmt
-				}
-				col.sites = append(col.sites, claimSite{
-					file: f, line: pos.Line, dir: dir,
-					verb: verb, text: text,
-					abbreviations: abbreviationsAt(spans, arg.Pos()),
-					exempt:        exempt,
-					literal:       literal,
-					statement:     statement,
-					width:         claimLineWidth(src, pos.Offset, col.fset.Position(arg.End()).Offset, dsl.OneLine(text)),
-				})
+	files, dir, sources, consts := p.files, p.dir, p.src, p.consts
+	packageSpans := p.abbreviations()
+	for _, f := range files {
+		af := col.asts[f]
+		src := sources[f]
+		spans := packageSpans[af]
+		ast.Inspect(af, func(n ast.Node) bool {
+			call, ok := n.(*ast.CallExpr)
+			if !ok {
 				return true
+			}
+			sel, verb, ok := claimVerbSelector(call)
+			if !ok {
+				return true
+			}
+			idx, ok := claimVerbArg[verb]
+			if !ok {
+				return true
+			}
+			// Arity guards: same-named methods on OTHER types exist
+			// (intvocab.Term(ctx, "name") is a const accessor, not
+			// a.Term(raw)). A call whose shape cannot be the claim
+			// verb is not the claim verb.
+			switch verb {
+			case "Hyp", "Term":
+				if len(call.Args) != 1 {
+					return true
+				}
+			default:
+				if len(call.Args) < 2 {
+					return true
+				}
+			}
+			if _, ok := sel.X.(*ast.Ident); !ok {
+				col.skips["claim verb on a non-identifier receiver"]++
+				return true
+			}
+			if min, gated := claimSectionConstVerbs[verb]; gated && len(call.Args) > min {
+				col.skips["headline with per-section const overrides"]++
+				return true
+			}
+			// A headline or a claim is written in parts as well
+			// (a `Statement{…}` literal); a term text is a string.
+			// Each binds as its own what its door exempts.
+			var text string
+			var exempt map[string]bool
+			if claimHeadlineVerbs[verb] {
+				text, _, ok = headlineStatement(call.Args[idx], consts)
+				exempt = headlineExempt(text)
+			} else {
+				text, exempt, ok = claimTextOf(verb, call.Args[idx], consts)
+			}
+			if !ok {
+				col.skips["claim argument is not a string literal, package string const or Statement literal"]++
+				return true
+			}
+			arg := call.Args[idx]
+			pos := col.fset.Position(arg.Pos())
+			_, literal := joinedStringLiterals(arg)
+			var statement *dsl.Statement
+			if stmt, ok := statementLiteral(arg); ok {
+				statement = &stmt
+			}
+			col.sites = append(col.sites, claimSite{
+				file: f, line: pos.Line, dir: dir,
+				verb: verb, text: text,
+				abbreviations: abbreviationsAt(spans, arg.Pos()),
+				exempt:        exempt,
+				literal:       literal,
+				statement:     statement,
+				width:         claimLineWidth(src, pos.Offset, col.fset.Position(arg.End()).Offset, dsl.OneLine(text)),
 			})
-		}
+			return true
+		})
 	}
 	return col
 }
@@ -815,11 +769,6 @@ var missingTypeVar = regexp.MustCompile(`variable "([^"]+)"`)
 // term-position literals (a.Term) are census-only — see the file
 // header.
 func TestLintClaimParse(t *testing.T) {
-	scopes := claimScopes()
-	famByDir := claimFamilyByDir()
-	col := collectClaimSites(t)
-	knownNames := buildClaimKnownNames(col, scopes, famByDir)
-
 	// Instrument guard: the gate must be ABLE to fire (a filter matching
 	// nothing proves nothing). A malformed text through the same path
 	// corpus literals take must yield a syntax-stage error.
@@ -828,54 +777,71 @@ func TestLintClaimParse(t *testing.T) {
 		t.Fatalf("instrument guard: malformed probe text did not produce a syntax-stage error (got %v)", res.Errors)
 	}
 
+	checkChapters(t)
+}
+
+func lintClaimParse(t *chapterRule) {
+	famByDir := claimFamilyByDir()
+	skips := map[string]int{}
 	var propSites, termSites int
 	typeStage := map[string]int{}
 	var termFailures, unknownVarCensus []string
-	for _, s := range col.sites {
-		scope := scopes.scope(famByDir[s.dir])
-		res, panicked := parseClaimSite(scope, s)
-		errStr := claimErrString(res, panicked)
-		if s.verb == "Term" {
-			termSites++
-			if errStr != "" {
-				termFailures = append(termFailures,
-					fmt.Sprintf("%s:%d: a.Term(%q): %s", s.file, s.line, s.text, errStr))
+
+	t.visit = func(pkg *chapterPackage) {
+		scopes := pkg.claimScopes()
+		col := pkg.claimSites()
+		knownNames := buildClaimKnownNames(col, scopes, famByDir)
+		for class, n := range col.skips {
+			skips[class] += n
+		}
+		for _, s := range col.sites {
+			scope := scopes.scope(famByDir[s.dir])
+			res, panicked := parseClaimSite(scope, s)
+			errStr := claimErrString(res, panicked)
+			if s.verb == "Term" {
+				termSites++
+				if errStr != "" {
+					termFailures = append(termFailures,
+						fmt.Sprintf("%s:%d: a.Term(%q): %s", s.file, s.line, s.text, errStr))
+				}
+				continue
 			}
-			continue
-		}
-		propSites++
-		if errStr == "" {
-			continue
-		}
-		if panicked != "" || claimSyntaxCodes[res.Errors[0].Code] {
-			t.Errorf("%s:%d: %s claim %q does not lex/parse: %s",
-				s.file, s.line, s.verb, s.text, errStr)
-			continue
-		}
-		// Type stage: needs the runtime scope — not gated.
-		e := res.Errors[0]
-		typeStage[e.Code]++
-		if e.Code == dsl.CodeMissingType {
-			if m := missingTypeVar.FindStringSubmatch(e.Message); m != nil && !knownNames.known(s, m[1]) {
-				unknownVarCensus = append(unknownVarCensus,
-					fmt.Sprintf("%s:%d: %s claim %q: untyped variable %q is not a known name of the file "+
-						"(no Go declaration, headline binder or vocab var matches it or its SurfaceBase) — typo?",
-						s.file, s.line, s.verb, s.text, m[1]))
+			propSites++
+			if errStr == "" {
+				continue
+			}
+			if panicked != "" || claimSyntaxCodes[res.Errors[0].Code] {
+				t.Errorf("%s:%d: %s claim %q does not lex/parse: %s",
+					s.file, s.line, s.verb, s.text, errStr)
+				continue
+			}
+			// Type stage: needs the runtime scope — not gated.
+			e := res.Errors[0]
+			typeStage[e.Code]++
+			if e.Code == dsl.CodeMissingType {
+				if m := missingTypeVar.FindStringSubmatch(e.Message); m != nil && !knownNames.known(s, m[1]) {
+					unknownVarCensus = append(unknownVarCensus,
+						fmt.Sprintf("%s:%d: %s claim %q: untyped variable %q is not a known name of the file "+
+							"(no Go declaration, headline binder or vocab var matches it or its SurfaceBase) — typo?",
+							s.file, s.line, s.verb, s.text, m[1]))
+				}
 			}
 		}
 	}
-	t.Logf("B0: %d prop-position literals (syntax-gated), %d term-position literals (census)", propSites, termSites)
-	for class, n := range col.skips {
-		t.Logf("B0 skip: %-58s %4d", class, n)
-	}
-	for code, n := range typeStage {
-		t.Logf("B0 type-stage (not gated, needs runtime scope): %-20s %4d", code, n)
-	}
-	for _, f := range unknownVarCensus {
-		t.Logf("B0 unknown-variable census: %s", f)
-	}
-	for _, f := range termFailures {
-		t.Logf("B0 term census: %s", f)
+	t.finish = func(t *testing.T) {
+		t.Logf("B0: %d prop-position literals (syntax-gated), %d term-position literals (census)", propSites, termSites)
+		for class, n := range skips {
+			t.Logf("B0 skip: %-58s %4d", class, n)
+		}
+		for code, n := range typeStage {
+			t.Logf("B0 type-stage (not gated, needs runtime scope): %-20s %4d", code, n)
+		}
+		for _, f := range unknownVarCensus {
+			t.Logf("B0 unknown-variable census: %s", f)
+		}
+		for _, f := range termFailures {
+			t.Logf("B0 term census: %s", f)
+		}
 	}
 }
 
@@ -1047,42 +1013,49 @@ func (k *claimKnownNames) known(s claimSite, name string) bool {
 // for by any known-name source. Report-only (t.Logf), per the file
 // header — read with go test -v -run TestClaimAppliedHeadCensus.
 func TestClaimAppliedHeadCensus(t *testing.T) {
-	scopes := claimScopes()
-	famByDir := claimFamilyByDir()
-	col := collectClaimSites(t)
-	knownNames := buildClaimKnownNames(col, scopes, famByDir)
-
-	// Instrument guard: an applied unknown name must be detected.
 	probe := dsl.ParsePropText("zzNoSuchConst(0) = 0")
 	if len(probe.Errors) > 0 || !appliedFreeVarHeads(probe.Prop)["zzNoSuchConst"] {
 		t.Fatalf("instrument guard: appliedFreeVarHeads missed an applied free-variable head (errors: %v)", probe.Errors)
 	}
 
+	checkChapters(t)
+}
+
+func claimAppliedHeadCensus(t *chapterRule) {
+	famByDir := claimFamilyByDir()
 	var findings []string
-	for _, s := range col.sites {
-		if s.verb == "Term" {
-			continue
-		}
-		scope := scopes.scope(famByDir[s.dir])
-		res, panicked := parseClaimSite(scope, s)
-		if panicked != "" || len(res.Errors) > 0 || res.Prop == nil {
-			continue
-		}
-		for name := range appliedFreeVarHeads(res.Prop) {
-			if knownNames.known(s, name) {
+
+	t.visit = func(pkg *chapterPackage) {
+		scopes := pkg.claimScopes()
+		col := pkg.claimSites()
+		knownNames := buildClaimKnownNames(col, scopes, famByDir)
+		for _, s := range col.sites {
+			if s.verb == "Term" {
 				continue
 			}
-			findings = append(findings,
-				fmt.Sprintf("%s:%d: %s claim applies %q as a function, but it parsed as a fresh free variable "+
-					"(not a const, not a binder, not a known name) — typo'd constant name?",
-					s.file, s.line, s.verb, name))
+			scope := scopes.scope(famByDir[s.dir])
+			res, panicked := parseClaimSite(scope, s)
+			if panicked != "" || len(res.Errors) > 0 || res.Prop == nil {
+				continue
+			}
+			for name := range appliedFreeVarHeads(res.Prop) {
+				if knownNames.known(s, name) {
+					continue
+				}
+				findings = append(findings,
+					fmt.Sprintf("%s:%d: %s claim applies %q as a function, but it parsed as a fresh free variable "+
+						"(not a const, not a binder, not a known name) — typo'd constant name?",
+						s.file, s.line, s.verb, name))
+			}
 		}
 	}
-	sort.Strings(findings)
-	for _, f := range findings {
-		t.Logf("%s", f)
+	t.finish = func(t *testing.T) {
+		sort.Strings(findings)
+		for _, f := range findings {
+			t.Logf("%s", f)
+		}
+		t.Logf("suspicious applied heads: %d", len(findings))
 	}
-	t.Logf("suspicious applied heads: %d", len(findings))
 }
 
 // ---------------------------------------------------------------------------
@@ -1166,15 +1139,17 @@ func depArityFor(e *registry.ProofEntry, cache map[*registry.ProofEntry]depArity
 // statically-resolved registry entry carries at most as many witnesses
 // as the dep's install form has leading ∀ slots.
 func TestLintClaimCiteWitnessArity(t *testing.T) {
-	famByDir := claimFamilyByDir()
-	col := collectClaimSites(t) // reuse the parsed family-file ASTs
-
 	// Instrument guard: the ∀-counter must count.
 	probe := dsl.ParsePropText("∀x:num. ∀y:num. x = y")
 	if len(probe.Errors) > 0 || leadingForallCount(probe.Prop.Conclusion()) != 2 {
 		t.Fatalf("instrument guard: leadingForallCount did not read 2 off a ∀∀ statement")
 	}
 
+	checkChapters(t)
+}
+
+func lintClaimCiteWitnessArity(t *chapterRule) {
+	famByDir := claimFamilyByDir()
 	// Pass 1: entry vars. `var X = family.Add(registry.ProofEntry{Name:
 	// "<bare>", …})` maps (dir, X) → the registered entry
 	// (<short>.<bare> — Family.Add's prefixing rule). readFile reads one
@@ -1203,7 +1178,7 @@ func TestLintClaimCiteWitnessArity(t *testing.T) {
 				// singThm{family.Add(…)}` — so the value is a composite
 				// literal one level above the call. Without this unwrap
 				// B2 sees a CompositeLit, `continue`s, and checks zero
-				// ground cites corpus-wide; collectEntrySites unwraps
+				// ground cites corpus-wide; entrySites unwraps
 				// the same way.
 				if wl, ok := val.(*ast.CompositeLit); ok && len(wl.Elts) == 1 {
 					if inner, ok := wl.Elts[0].(*ast.CallExpr); ok {
@@ -1249,104 +1224,140 @@ func TestLintClaimCiteWitnessArity(t *testing.T) {
 			}
 		}
 	}
-	for f, af := range col.asts {
-		readFile(path.Dir(filepath.ToSlash(f)), af)
-	}
 
-	// Pass 2: use sites. A cite names an entry of the file's own package
-	// or of one it imports; an imported package a scope leaves out of
-	// the walk is read here, for the entries it declares.
-	arity := map[*registry.ProofEntry]depArity{}
-	resolved, skippedNilHeadline, censusPrenex := 0, 0, 0
-	files := make([]string, 0, len(col.asts))
-	for f := range col.asts {
-		files = append(files, f)
+	// Keep just what a cite needs until all its imports have been seen.
+	type citation struct {
+		verb, qualifier, name string
+		literal               bool
+		line, witnesses       int
 	}
-	sort.Strings(files)
-	for _, f := range files {
-		af := col.asts[f]
-		dir := path.Dir(filepath.ToSlash(f))
-		if famByDir[dir] == nil {
-			continue
+	// One import path can appear under more than one alias in a file.
+	type citeImport struct{ dir, alias string }
+	type fileCites struct {
+		file    string
+		imports []citeImport
+		cites   []citation
+	}
+	var uses []fileCites
+
+	t.visit = func(pkg *chapterPackage) {
+		if pkg.family == nil {
+			return
 		}
-		// Imports: local name → corpus-relative dir.
-		importDir := map[string]string{}
-		for _, imp := range af.Imports {
-			p, err := strconv.Unquote(imp.Path.Value)
-			if err != nil || !strings.HasPrefix(p, chapterImportPrefix) {
-				continue
-			}
-			rel := filepath.Join(corpusRoot, filepath.FromSlash(strings.TrimPrefix(p, chapterImportPrefix)))
-			if _, read := pkgNameByDir[rel]; !read && famByDir[rel] != nil {
-				for _, imported := range chapterContextPackage(t, rel) {
-					readFile(rel, imported)
-				}
-			}
-			local := path.Base(rel)
-			if name, ok := pkgNameByDir[rel]; ok {
-				local = name
-			}
-			if imp.Name != nil {
-				if imp.Name.Name == "_" || imp.Name.Name == "." {
+		for _, f := range pkg.files {
+			af := pkg.asts[f]
+			readFile(pkg.dir, af)
+			use := fileCites{file: f}
+			for _, imp := range af.Imports {
+				p, err := strconv.Unquote(imp.Path.Value)
+				if err != nil || !strings.HasPrefix(p, chapterImportPrefix) {
 					continue
 				}
-				local = imp.Name.Name
+				rel := filepath.ToSlash(filepath.Join(corpusRoot, filepath.FromSlash(strings.TrimPrefix(p, chapterImportPrefix))))
+				alias := ""
+				if imp.Name != nil {
+					alias = imp.Name.Name
+					if alias == "_" || alias == "." {
+						continue
+					}
+				}
+				use.imports = append(use.imports, citeImport{rel, alias})
 			}
-			importDir[local] = rel
+			ast.Inspect(af, func(n ast.Node) bool {
+				call, ok := n.(*ast.CallExpr)
+				if !ok || call.Ellipsis.IsValid() || len(call.Args) < 2 {
+					return true
+				}
+				fn, ok := call.Fun.(*ast.Ident)
+				if !ok || !citeVerbs[fn.Name] {
+					return true
+				}
+
+				c := citation{verb: fn.Name, witnesses: len(call.Args) - 1, line: pkg.fset.Position(call.Pos()).Line}
+				switch dep := call.Args[0].(type) {
+				case *ast.Ident:
+					c.name = dep.Name
+				case *ast.SelectorExpr:
+					if x, ok := dep.X.(*ast.Ident); ok {
+						c.qualifier, c.name = x.Name, dep.Sel.Name
+					}
+				case *ast.BasicLit:
+					if dep.Kind == token.STRING {
+						c.literal = true
+						c.name, _ = strconv.Unquote(dep.Value)
+					}
+				}
+				if c.name != "" {
+					use.cites = append(use.cites, c)
+				}
+				return true
+			})
+			if len(use.cites) > 0 {
+				uses = append(uses, use)
+			}
 		}
-		ast.Inspect(af, func(n ast.Node) bool {
-			call, ok := n.(*ast.CallExpr)
-			if !ok || call.Ellipsis.IsValid() || len(call.Args) < 2 {
-				return true
-			}
-			fn, ok := call.Fun.(*ast.Ident)
-			if !ok || !citeVerbs[fn.Name] {
-				return true
-			}
-			var entry *registry.ProofEntry
-			switch dep := call.Args[0].(type) {
-			case *ast.Ident:
-				entry = entryByDirVar[dir][dep.Name]
-			case *ast.SelectorExpr:
-				if x, ok := dep.X.(*ast.Ident); ok {
-					if rel, ok := importDir[x.Name]; ok {
-						entry = entryByDirVar[rel][dep.Sel.Name]
-					}
-				}
-			case *ast.BasicLit:
-				if dep.Kind == token.STRING {
-					if name, err := strconv.Unquote(dep.Value); err == nil {
-						if e, ok := registry.ByName(name); ok {
-							entry = e
-						}
-					}
-				}
-			}
-			if entry == nil {
-				return true // not statically resolvable — skip silently
-			}
-			a := depArityFor(entry, arity)
-			if a.skip {
-				skippedNilHeadline++
-				return true
-			}
-			resolved++
-			k := len(call.Args) - 1
-			pos := col.fset.Position(call.Pos())
-			if k > a.install {
-				t.Errorf("%s:%d: %s(%s, …) carries %d witnesses but the dep's install form "+
-					"(Normalize of its headline) has only %d leading ∀ slot(s) — the Specialize "+
-					"would fail at replay", f, pos.Line, fn.Name, entry.Name, k, a.install)
-			} else if k > a.stated {
-				censusPrenex++
-				t.Logf("%s:%d: %s(%s, …) grounds %d witnesses; the stated headline's leading run is %d "+
-					"but Normalize prenexes to %d slots — legal", f, pos.Line, fn.Name, entry.Name, k, a.stated, a.install)
-			}
-			return true
-		})
 	}
-	t.Logf("B2: %d ground cites resolved and checked; %d skipped (dep headline not statically known); %d within prenexed-but-not-stated slots",
-		resolved, skippedNilHeadline, censusPrenex)
+	t.finish = func(t *testing.T) {
+		// Pass 2: use sites. A cite names an entry of the file's own package
+		// or of one it imports; an imported package a scope leaves out of
+		// the walk is read here, for the entries it declares.
+		arity := map[*registry.ProofEntry]depArity{}
+		resolved, skippedNilHeadline, censusPrenex := 0, 0, 0
+
+		for _, use := range uses {
+			f := use.file
+			dir := path.Dir(filepath.ToSlash(f))
+			importDir := map[string]string{}
+			for _, imp := range use.imports {
+				rel, local := imp.dir, imp.alias
+				if _, read := pkgNameByDir[rel]; !read && famByDir[rel] != nil {
+					for _, imported := range chapterContextPackage(t, rel) {
+						readFile(rel, imported)
+					}
+				}
+				if local == "" {
+					local = pkgNameByDir[rel]
+					if local == "" {
+						local = path.Base(rel)
+					}
+				}
+				importDir[local] = rel
+			}
+			for _, c := range use.cites {
+				var entry *registry.ProofEntry
+				switch {
+				case c.literal:
+					entry, _ = registry.ByName(c.name)
+				case c.qualifier != "":
+					entry = entryByDirVar[importDir[c.qualifier]][c.name]
+				default:
+					entry = entryByDirVar[dir][c.name]
+				}
+				if entry == nil {
+					continue // not statically resolvable — skip silently
+				}
+				a := depArityFor(entry, arity)
+				if a.skip {
+					skippedNilHeadline++
+					continue
+				}
+				resolved++
+				k := c.witnesses
+
+				if k > a.install {
+					t.Errorf("%s:%d: %s(%s, …) carries %d witnesses but the dep's install form "+
+						"(Normalize of its headline) has only %d leading ∀ slot(s) — the Specialize "+
+						"would fail at replay", f, c.line, c.verb, entry.Name, k, a.install)
+				} else if k > a.stated {
+					censusPrenex++
+					t.Logf("%s:%d: %s(%s, …) grounds %d witnesses; the stated headline's leading run is %d "+
+						"but Normalize prenexes to %d slots — legal", f, c.line, c.verb, entry.Name, k, a.stated, a.install)
+				}
+			}
+		}
+		t.Logf("B2: %d ground cites resolved and checked; %d skipped (dep headline not statically known); %d within prenexed-but-not-stated slots",
+			resolved, skippedNilHeadline, censusPrenex)
+	}
 }
 
 // ---------------------------------------------------------------------------
@@ -1495,35 +1506,35 @@ func premiseShaped(text string) bool {
 //
 // Census (t.Logf), not gated: the shape of every claim text, and the
 // split literals kept.
-func TestLintClaimTextIsData(t *testing.T) {
-	fset := chapterFileSet(t)
-	byDir := map[string][]string{}
-	for _, f := range chapterProofFiles(t) {
-		dir := path.Dir(filepath.ToSlash(f))
-		byDir[dir] = append(byDir[dir], f)
-	}
-	dirs := make([]string, 0, len(byDir))
-	for dir := range byDir {
-		dirs = append(dirs, dir)
-	}
-	sort.Strings(dirs)
+func TestLintClaimTextIsData(t *testing.T) { checkChapters(t) }
 
+func lintClaimTextIsData(t *chapterRule) {
 	shapes := map[string]int{}
 	var examples []string
 	const examplesShown = 12
-	for _, dir := range dirs {
-		files := byDir[dir]
-		consts := map[string]string{}
-		helpers := map[string]bool{}
-		asts := make([]*ast.File, 0, len(files))
+
+	// A package can import one later in the walk. Only files with a
+	// const declaration can contribute to the cross-package index.
+	groups := chapterGroups(chapterProofFiles(t.setup))
+	headConsts := map[string]map[string]string{}
+	for _, files := range groups {
+		sources := map[string][]byte{}
 		for _, f := range files {
-			af := chapterAST(t, f)
-			asts = append(asts, af)
+			sources[f] = readChapterSource(t.setup, f)
+		}
+		indexChapterConsts(headConsts, files, sources)
+	}
+	var head []assembledSite
+
+	t.visit = func(pkg *chapterPackage) {
+		fset, files, asts, consts := pkg.fset, pkg.files, pkg.parsed, pkg.consts
+		helpers := map[string]bool{}
+		for _, af := range asts {
 			collectStringHelpers(af, helpers)
 		}
-		collectStringConsts(asts, consts)
 		for i, af := range asts {
 			f := files[i]
+			head = append(head, chapterAssemblies(fset, af, pkg.src[f], f, consts, helpers, headConsts)...)
 			ast.Inspect(af, func(n ast.Node) bool {
 				call, ok := n.(*ast.CallExpr)
 				if !ok {
@@ -1559,126 +1570,109 @@ func TestLintClaimTextIsData(t *testing.T) {
 			})
 		}
 	}
-	names := make([]string, 0, len(shapes))
-	for name := range shapes {
-		names = append(names, name)
-	}
-	sort.Strings(names)
-	for _, name := range names {
-		t.Logf("B3: claim texts written as %-30s %5d", name, shapes[name])
-	}
-	for _, example := range examples {
-		t.Logf("B3 census (not gated): %s", example)
-	}
+	t.finish = func(t *testing.T) {
+		names := make([]string, 0, len(shapes))
+		for name := range shapes {
+			names = append(names, name)
+		}
+		sort.Strings(names)
+		for _, name := range names {
+			t.Logf("B3: claim texts written as %-30s %5d", name, shapes[name])
+		}
+		for _, example := range examples {
+			t.Logf("B3 census (not gated): %s", example)
+		}
 
-	t.Run("no claim text assembled from Go strings is added", func(t *testing.T) {
-		// Instrument guard: the reader must find the one assembled text
-		// a snippet holds, or the gate below proves nothing.
-		if guard := assembledClaimTextsOf(t, "guard.go", "package x\n\nfunc f() {\n\tx := \"a\"\n\ta.Have(\"l\", \"p ∈ \"+x, nil)\n}\n", nil); len(guard) != 1 {
-			t.Fatalf("instrument guard: the reader found %d assembled texts in a snippet holding one", len(guard))
-		}
-		repo, base := gateBase(t)
-		atBase := chapterCopiesAtBase(t, repo, base)
-		head, _ := assembledSitesByDir(dirs, byDir, func(f string) (chapterCopy, bool) {
-			return chapterTreeCopy(t, f), true
-		})
-		atBaseSites, unparsable := assembledSitesByDir(dirs, byDir, func(f string) (chapterCopy, bool) {
-			held, ok := atBase[f]
-			return held, ok
-		})
-		held := map[string]int{}
-		for _, s := range atBaseSites {
-			held[s.identity()]++
-		}
-		added := 0
-		for _, s := range head {
-			if unparsable[s.file] {
-				continue // the base's copy of the file reads as nothing; nothing in it is refused
+		t.Run("no claim text assembled from Go strings is added", func(t *testing.T) {
+			// Instrument guard: the reader must find the one assembled text
+			// a snippet holds, or the gate below proves nothing.
+			if guard := assembledClaimTextsOf(t, "guard.go", "package x\n\nfunc f() {\n\tx := \"a\"\n\ta.Have(\"l\", \"p ∈ \"+x, nil)\n}\n", nil); len(guard) != 1 {
+				t.Fatalf("instrument guard: the reader found %d assembled texts in a snippet holding one", len(guard))
 			}
-			if held[s.identity()] > 0 {
-				held[s.identity()]--
-				continue
+			repo, base := gateBase(t)
+			baseConsts := map[string]map[string]string{}
+			walkBase(t, repo, base, groups, func(files []string, sources map[string][]byte) {
+				indexChapterConsts(baseConsts, files, sources)
+			})
+			var atBaseSites []assembledSite
+			unparsable := map[string]bool{}
+			walkBase(t, repo, base, groups, func(files []string, sources map[string][]byte) {
+				fset := token.NewFileSet()
+				helpers := map[string]bool{}
+				asts := map[string]*ast.File{}
+				for _, f := range files {
+					src, ok := sources[f]
+					if !ok {
+						continue
+					}
+					af, err := parser.ParseFile(fset, f, src, parser.SkipObjectResolution)
+					if err != nil {
+						unparsable[f] = true
+						continue
+					}
+					asts[f] = af
+					collectStringHelpers(af, helpers)
+				}
+				consts := baseConsts[filepath.ToSlash(filepath.Dir(files[0]))]
+				for _, f := range files {
+					if af := asts[f]; af != nil {
+						atBaseSites = append(atBaseSites, chapterAssemblies(fset, af, sources[f], f, consts, helpers, baseConsts)...)
+					}
+				}
+			})
+			held := map[string]int{}
+			for _, s := range atBaseSites {
+				held[s.identity()]++
 			}
-			added++
-			t.Errorf("%s:%d: %s text is %s — a statement's text and a claim's are data: one literal or a Statement literal "+
-				"(chapter_constitution.md §\"Stable authoring rules\"); a term it shares with other texts is an entry of the "+
-				"member's Abbrev table, or of the chapter's (Family.WithAbbrev), spelled «Name» in every text (engine/xugo-engine.md §\"Abbreviations\"), never a const spliced in. "+
-				"The %d such sites %s holds are the sweep's; this one is new.\n  %s",
-				chapterRel(s.file), s.line, s.verb, s.how, len(atBaseSites), base, s.shown())
-		}
-		for f := range unparsable {
-			t.Logf("%s at %s does not parse — its texts are not compared", chapterRel(f), base)
-		}
-		t.Logf("B3: %d statement and claim texts assembled from Go strings in the tree, %d at %s (the sweep's), %d added", len(head), len(atBaseSites), base, added)
-	})
+			added := 0
+			for _, s := range head {
+				if unparsable[s.file] {
+					continue // the base's copy of the file reads as nothing; nothing in it is refused
+				}
+				if held[s.identity()] > 0 {
+					held[s.identity()]--
+					continue
+				}
+				added++
+				t.Errorf("%s:%d: %s text is %s — a statement's text and a claim's are data: one literal or a Statement literal "+
+					"(chapter_constitution.md §\"Stable authoring rules\"); a term it shares with other texts is an entry of the "+
+					"member's Abbrev table, or of the chapter's (Family.WithAbbrev), spelled «Name» in every text (engine/xugo-engine.md §\"Abbreviations\"), never a const spliced in. "+
+					"The %d such sites %s holds are the sweep's; this one is new.\n  %s",
+					chapterRel(s.file), s.line, s.verb, s.how, len(atBaseSites), base, s.shown())
+			}
+			for f := range unparsable {
+				t.Logf("%s at %s does not parse — its texts are not compared", chapterRel(f), base)
+			}
+			t.Logf("B3: %d statement and claim texts assembled from Go strings in the tree, %d at %s (the sweep's), %d added", len(head), len(atBaseSites), base, added)
+		})
+	}
 }
 
-// assembledSitesByDir reads every chapter proof file through read — the
-// tree's copy, or a commit's — and returns the claim texts assembled
-// from Go strings, with the package consts and string helpers of each
-// directory read from its files at the same source, and the consts of
-// the chapter packages a file imports read the same way; and the files
-// whose source does not parse, which contribute no site.
-func assembledSitesByDir(dirs []string, byDir map[string][]string, read func(file string) (chapterCopy, bool)) ([]assembledSite, map[string]bool) {
-	type parsed struct {
-		file string
-		chapterCopy
-	}
-	unparsable := map[string]bool{}
-	parsedDirs := map[string][]parsed{}
-	parseDir := func(dir string) []parsed {
-		if files, done := parsedDirs[dir]; done {
-			return files
+func indexChapterConsts(index map[string]map[string]string, files []string, sources map[string][]byte) {
+	var parsed []*ast.File
+	for _, f := range files {
+		src := sources[f]
+		if !bytes.Contains(src, []byte("const")) {
+			continue
 		}
-		var files []parsed
-		for _, f := range byDir[dir] {
-			held, ok := read(f)
-			if !ok {
-				continue
-			}
-			if held.af == nil {
-				unparsable[f] = true
-				continue
-			}
-			files = append(files, parsed{f, held})
-		}
-		parsedDirs[dir] = files
-		return files
-	}
-	constsByDir := map[string]map[string]string{}
-	constsOf := func(dir string) map[string]string {
-		if consts, done := constsByDir[dir]; done {
-			return consts
-		}
-		files := parseDir(dir)
-		afs := make([]*ast.File, len(files))
-		for i, p := range files {
-			afs[i] = p.af
-		}
-		consts := map[string]string{}
-		collectStringConsts(afs, consts)
-		constsByDir[dir] = consts
-		return consts
-	}
-	var sites []assembledSite
-	for _, dir := range dirs {
-		files := parseDir(dir)
-		consts := constsOf(dir)
-		helpers := map[string]bool{}
-		for _, p := range files {
-			collectStringHelpers(p.af, helpers)
-		}
-		for _, p := range files {
-			imported := map[string]map[string]string{}
-			for name, importDir := range chapterImports(p.af) {
-				if _, known := byDir[importDir]; known {
-					imported[name] = constsOf(importDir)
-				}
-			}
-			sites = append(sites, assembledClaimTexts(p.fset, p.af, p.src, p.file, consts, helpers, imported)...)
+		af, err := parser.ParseFile(token.NewFileSet(), f, src, parser.SkipObjectResolution)
+		if err == nil {
+			parsed = append(parsed, af)
 		}
 	}
-	return sites, unparsable
+	consts := map[string]string{}
+	collectStringConsts(parsed, consts)
+	if len(consts) > 0 {
+		index[filepath.ToSlash(filepath.Dir(files[0]))] = consts
+	}
+}
+
+func chapterAssemblies(fset *token.FileSet, af *ast.File, src []byte, file string, consts map[string]string, helpers map[string]bool, index map[string]map[string]string) []assembledSite {
+	imported := map[string]map[string]string{}
+	for name, dir := range chapterImports(af) {
+		imported[name] = index[dir]
+	}
+	return assembledClaimTexts(fset, af, src, file, consts, helpers, imported)
 }
 
 // chapterImports is a file's imports of chapter packages, by the name

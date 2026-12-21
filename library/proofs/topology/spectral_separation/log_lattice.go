@@ -707,16 +707,23 @@ func logRationalInterpolation(ctx *Script, affine, common *GoalStackNode) *GoalS
 			"Separate the slope and intercept errors at the first argument",
 			"a - ((&i - &j) * u + (&k - &l) * L) / &n = (α - (&i - &j) / &n) * u + (β - (&k - &l) / &n * L)",
 			ByArith(nPositive, affineValues))
+		uSlope := arg.Have(
+			"The slope error costs at most δ times |u|",
+			"|(α - (&i - &j) / &n) * u| ≤ δ * |u|",
+			ByArith(
+				rounding,
+				real_sgn_abs.AbsMul.At(arg.TermAs[Real]("α - (&i - &j) / &n"), u),
+				real_order_ring.LessEqMulRight.At(
+					arg.TermAs[Real]("|α - (&i - &j) / &n|"), d, arg.TermAs[Real]("|u|"))))
 		uBound := arg.Have(
 			"Bound the first error by the triangle inequality",
 			"|a - ((&i - &j) * u + (&k - &l) * L) / &n| ≤ δ * (|u| + L)",
 			ByArith(
 				uError,
-				rounding,
-				interceptBound,
 				real_sgn_abs.AbsTriangle.At(
 					arg.TermAs[Real]("(α - (&i - &j) / &n) * u"), arg.TermAs[Real]("β - (&k - &l) / &n * L")),
-				real_sgn_abs.AbsMul.At(arg.TermAs[Real]("α - (&i - &j) / &n"), u)))
+				uSlope,
+				interceptBound))
 		nearU := arg.Have(
 			"Spend the coefficient budget at the first argument",
 			"|a - ((&i - &j) * u + (&k - &l) * L) / &n| < e",
@@ -725,16 +732,23 @@ func logRationalInterpolation(ctx *Script, affine, common *GoalStackNode) *GoalS
 			"Separate the slope and intercept errors at the second argument",
 			"b - ((&i - &j) * v + (&k - &l) * L) / &n = (α - (&i - &j) / &n) * v + (β - (&k - &l) / &n * L)",
 			ByArith(nPositive, affineValues))
+		vSlope := arg.Have(
+			"The slope error costs at most δ times |v|",
+			"|(α - (&i - &j) / &n) * v| ≤ δ * |v|",
+			ByArith(
+				rounding,
+				real_sgn_abs.AbsMul.At(arg.TermAs[Real]("α - (&i - &j) / &n"), v),
+				real_order_ring.LessEqMulRight.At(
+					arg.TermAs[Real]("|α - (&i - &j) / &n|"), d, arg.TermAs[Real]("|v|"))))
 		vBound := arg.Have(
 			"Bound the second error by the triangle inequality",
 			"|b - ((&i - &j) * v + (&k - &l) * L) / &n| ≤ δ * (|v| + L)",
 			ByArith(
 				vError,
-				rounding,
-				interceptBound,
 				real_sgn_abs.AbsTriangle.At(
 					arg.TermAs[Real]("(α - (&i - &j) / &n) * v"), arg.TermAs[Real]("β - (&k - &l) / &n * L")),
-				real_sgn_abs.AbsMul.At(arg.TermAs[Real]("α - (&i - &j) / &n"), v)))
+				vSlope,
+				interceptBound))
 		nearV := arg.Have(
 			"Spend the same budget at the second argument",
 			"|b - ((&i - &j) * v + (&k - &l) * L) / &n| < e",
@@ -953,9 +967,12 @@ func logScalarMaximum(ctx *Script, orderedMaximum *GoalStackNode) *GoalStackNode
 		arg.When(
 			"The second base is the larger",
 			func(branch *Argument, order Fact) {
-				branch.Show(
-					"Bound the sum by the second base, the larger normalized input",
-					ByArith(
+				squeezed := branch.Have(
+					"The ordered bound at (b, a) puts the sum between the second input and that input plus d",
+					"(log(b) - log(h)) / &m ≤ (log(b ^ k + a ^ k) - log(h ^ k)) / &(m * k) ∧ "+
+						"(log(a) - log(h)) / &m ≤ (log(b ^ k + a ^ k) - log(h ^ k)) / &(m * k) ∧ "+
+						"(log(b ^ k + a ^ k) - log(h ^ k)) / &(m * k) ≤ (log(b) - log(h)) / &m + d",
+					By(
 						aPositive,
 						bPositive,
 						hPositive,
@@ -963,8 +980,14 @@ func logScalarMaximum(ctx *Script, orderedMaximum *GoalStackNode) *GoalStackNode
 						kPositive,
 						budget,
 						order,
-						At(orderedMaximum, b, a, h, d, m, k),
-						real_sup_inf.MaxUpperBound.At(first, second)))
+						At(orderedMaximum, b, a, h, d, m, k)))
+				sameSum := branch.Have(
+					"The two powers add in either order, so the middle term is the witness",
+					"(log(b ^ k + a ^ k) - log(h ^ k)) / &(m * k) = (log(a ^ k + b ^ k) - log(h ^ k)) / &(m * k)",
+					ByArith())
+				branch.Show(
+					"Bound the sum by the second base, the larger normalized input",
+					ByArith(squeezed, sameSum, real_sup_inf.MaxUpperBound.At(first, second)))
 			})
 		arg.Otherwise(
 			"The first base is the larger",

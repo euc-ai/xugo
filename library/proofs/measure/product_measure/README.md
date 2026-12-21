@@ -27,6 +27,7 @@ pairs through the projections.
 | `ProductMeasureRectangle` | `product_measure(Ω, S, μ, ν, set_cross(s, t)) = μ(s) * ν(t)` for a measure μ, `s ∈ S` and any ν with `ν(∅) = &0` |
 | `ProductMeasureUnique` | for σ-finite factors a measure with the product mass on rectangles is the product measure |
 | `ProductNonnegIntegral` | Tonelli: for σ-finite factors the inner integrals are measurable and the integral over the product is either iterated integral |
+| `SectionIntegralMeasurable` | Integrating out the second variable of a function measurable on the product of two σ-finite measure spaces leaves a measurable function of the first. |
 | `ProductIntegral` | Fubini: for σ-finite factors the integral of an integrable function over the product is either iterated integral |
 | `CaratheodoryFunctionMeasurable` | F on Ω × ℝ measurable in x for each t and continuous in t at each x ∈ Ω, the line's σ-algebra T holding the half-open intervals `⇒ real_measurable(set_cross(Ω, 𝕌), product_sigma(Ω, S, 𝕌, T), λp. F(fst(p), snd(p)))` |
 | `RealProductIntegral` | For σ-finite measures, u(x)·v(y) is integrable on the product with integral ∫u·∫v. |

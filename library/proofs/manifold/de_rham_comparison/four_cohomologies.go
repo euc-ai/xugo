@@ -25,10 +25,7 @@ var SheafComparisonAgreement = sheafComparisonAgreementThm{family.Add(registry.P
 	Name: "SheafComparisonAgreement",
 	Key:  "prop_705c7816c61a0b67",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀U:set(A). " +
-			"∀k:num. " +
-			"∀c:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀U:set(A). ∀k:num. ∀c:set(form(A)).",
 		Hypotheses: []string{
 			"U ∈ M.topology",
 			"c ∈ «deRham»(U, k).carrier",
@@ -118,7 +115,7 @@ var FourCohomologyComparisons = fourCohomologyComparisonsThm{family.Add(registry
 			"    «sheafCohomology»(U, k), " +
 			"    «leray»(𝒮)) ∧ " +
 			"module_isomorphism(real_ring, «singularCohomology»(U, k), «sheafCohomology»(U, k), «β»(U, k)) ∧ " +
-			"(∀c:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			"(∀c:set(form(A)). " +
 			"    c ∈ «deRham»(U, k).carrier ⇒ «β»(U, k, «classical»(U, k, c)) = «α»(U, k, c)) ∧ " +
 			"(∀𝒮':set(set(A)). " +
 			"∀ρ:(morphism_triple(set(A), bool) → " +
@@ -197,13 +194,7 @@ var FourCohomologyComparisons = fourCohomologyComparisonsThm{family.Add(registry
 				By(manifold, open, de_rham_sheaf.DeRhamSheafTheorem.At(M, U, k)))
 			agreement := a.Have(
 				"β after the classical comparison is α",
-				Statement{
-					Binders: "∀c:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
-					Hypotheses: []string{
-						"c ∈ «deRham»(U, k).carrier",
-					},
-					Conclusion: "«β»(U, k, «classical»(U, k, c)) = «α»(U, k, c)",
-				},
+				"∀c:set(form(A)). c ∈ «deRham»(U, k).carrier ⇒ «β»(U, k, «classical»(U, k, c)) = «α»(U, k, c)",
 				By(manifold, open, At(SheafComparisonAgreement, M, U, k)))
 			refinement := a.Have(
 				"refining 𝒮 is an isomorphism respecting Leray's comparison",

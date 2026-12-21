@@ -640,6 +640,68 @@ func (th geometricSumReading[Car0]) At[Type0 TypePhantom](w *proof.Member[Type0,
 	return WithMembers(th.fact.At(w, n), w)
 }
 
+type indicatorProductThm struct{ entry *registry.ProofEntry }
+
+func (th indicatorProductThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th indicatorProductThm) DepName() string { return th.entry.Name }
+
+func (th indicatorProductThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th indicatorProductThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th indicatorProductThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p, q ext.Typed[Bool]) Fact {
+	return th.Inst[Type0]().At(R, p, q)
+}
+
+type indicatorProductReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th indicatorProductReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th indicatorProductThm) Read[S interface {
+	proof.StructurePhantom
+	CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) indicatorProductReading[Car0] {
+	return indicatorProductReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th indicatorProductReading[Car0]) At(p, q ext.Typed[Bool]) Fact {
+	return th.fact.At(p, q)
+}
+
+type indicatorSumAtMostOneThm struct{ entry *registry.ProofEntry }
+
+func (th indicatorSumAtMostOneThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th indicatorSumAtMostOneThm) DepName() string { return th.entry.Name }
+
+func (th indicatorSumAtMostOneThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th indicatorSumAtMostOneThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th indicatorSumAtMostOneThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], K, P ext.Typed[ext.Set[Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, K, P)
+}
+
+type indicatorSumAtMostOneReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th indicatorSumAtMostOneReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th indicatorSumAtMostOneThm) Read[S interface {
+	proof.StructurePhantom
+	CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) indicatorSumAtMostOneReading[Car0] {
+	return indicatorSumAtMostOneReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th indicatorSumAtMostOneReading[Car0]) At[Type1 TypePhantom](K, P ext.Typed[ext.Set[Type1]]) Fact {
+	return th.fact.At(K, P)
+}
+
 type indicatorWeightedSumThm struct{ entry *registry.ProofEntry }
 
 func (th indicatorWeightedSumThm) Entry() *registry.ProofEntry { return th.entry }

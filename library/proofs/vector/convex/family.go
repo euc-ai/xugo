@@ -2,8 +2,8 @@
 // member registers into, and the family's one shared recorded CNF
 // cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=convex.<Member> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=vector/convex go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=convex.<Member> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=vector/convex go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package convex
 

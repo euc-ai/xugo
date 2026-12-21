@@ -10,7 +10,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/integral_closure"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -311,7 +311,8 @@ var UnitPower = unitPowerThm{family.Add(registry.ProofEntry{
 				inUnits,
 				image,
 				complex_abs.AbsPow.At(u.Apply(x), n),
-				GroupPremises(host, embedding, inverse[0], inverse[1], EmbeddingAbsPositive.At(K, u, x)),
+				GroupPremises(
+					host, embedding, inverse[0], inverse[1], number_field_places.EmbeddingAbsPositive.At(K, u, x)),
 				real_exp_log.LogPow.At(a.TermAs[Real]("|u(x)|"), n)))
 	}),
 })}
@@ -366,7 +367,7 @@ var UnitLogInverse = unitLogInverseThm{family.Add(registry.ProofEntry{
 					xParts[1],
 					inverseParts[0],
 					inverseParts[1],
-					At(PlaceLogMul, K, u, x, inverse))))
+					At(number_field_places.EmbeddingLogMul, K, u, x, inverse))))
 	}),
 })}
 
@@ -659,7 +660,7 @@ var UnitPowerProduct = unitPowerProductThm{family.Add(registry.ProofEntry{
 									firstParts[1],
 									restParts[0],
 									restParts[1],
-									At(PlaceLogMul, K, u, first, rest))))
+									At(number_field_places.EmbeddingLogMul, K, u, first, rest))))
 					}))))
 	}),
 })}

@@ -3,7 +3,7 @@
 // its proof, and the central aggregation every chapter registers into at
 // package-init time. It sits UNDER the mathematics — library/proofs
 // imports this, never the reverse — and above it sit the readers that
-// take the corpus as a whole: the replay harness, the CNF recorder, the
+// take the corpus as a whole: the replay harness, the family recorder, the
 // DAG, the capability manifest.
 //
 // # Families
@@ -26,7 +26,7 @@
 // typed cite — the entry var in By, Cite, At or ctx.Dep — reads the
 // entry's registered name, and an induction or recursion principle or
 // a served row reads the conventional name an entry serves (ServesAs).
-// The family CNF recorder builds the member with every corpus entry on
+// The family recorder builds the member with every corpus entry on
 // call and writes the entries the build read into the family's blob
 // (proof.CNFCache.member_deps, read back by Family.RecordedDeps); the
 // replay harness serves the member exactly that record and fails a
@@ -388,6 +388,10 @@ func ChapterSite() string {
 // proof, served as an axiom until its proof lands (Family.Card).
 func (e *ProofEntry) IsCard() bool { return e.Build.Card != nil }
 
+// ProofOmitted reports a proved member whose body belongs to a different
+// replay worker. Only a card or the postulate can be served as an axiom.
+func (e *ProofEntry) ProofOmitted() bool { return e.Build.declaration }
+
 // IsPostulate reports whether the member is the corpus's one permanent
 // axiom (Family.Postulate).
 func (e *ProofEntry) IsPostulate() bool { return e.Build.Postulate != nil }
@@ -559,19 +563,29 @@ func (e *ProofEntry) Statement() *Statement {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.value == nil {
-		p := e.stated
-		if p == nil {
-			p = e.parseStatement(e.Build.Headline, e.Build.HeadlineConsts)
-		}
-		if p.NumHyps() > 0 {
-			panic("proof registry: " + e.Name + " states a sequent (hypotheses left of ⊢) — a member " +
-				"states a closed theorem: ∀-bind its variables and ⇒ its premises: " + proof.ClosedSpelling(p))
-		}
-		st := NewStatement(p)
-		st.of = e.Name
-		c.value = st
+		c.value = e.UncachedStatement()
 	}
 	return c.value
+}
+
+// UncachedStatement reads the member under the same vocabulary and
+// checks as Statement. A one-pass reader can compute a key and inspect
+// the normal form without keeping either tree in the registry.
+func (e *ProofEntry) UncachedStatement() *Statement {
+	if e.stmt == nil {
+		panic("proof registry: " + e.Name + " was not registered through Family.Add")
+	}
+	p := e.stated
+	if p == nil {
+		p = e.parseStatement(e.Build.Headline, e.Build.HeadlineConsts)
+	}
+	if p.NumHyps() > 0 {
+		panic("proof registry: " + e.Name + " states a sequent (hypotheses left of ⊢) — a member " +
+			"states a closed theorem: ∀-bind its variables and ⇒ its premises: " + proof.ClosedSpelling(p))
+	}
+	st := NewStatement(p)
+	st.of = e.Name
+	return st
 }
 
 // StatementProp is the entry's elaborated statement as a Prop: what a
@@ -598,7 +612,10 @@ func (e *ProofEntry) StatementProp() core.Prop { return e.Statement().Prop }
 // unless a notation folded — the spelling's re-print alone (a bracket
 // the author set) is not a reason to replace it — while a computed
 // statement takes the chapter's print whenever it parses back, and the
-// plain print when it does not.
+// plain print when it does not — without what the reading restores,
+// and with the binder types the member's author wrote as a set or
+// under a chapter's type alias, which the print alone does not hold
+// (asWritten).
 //
 // The text reads at the member's statement door — under the family's
 // vocabulary, which may declare its variables and type letters. The
@@ -631,12 +648,46 @@ func (e *ProofEntry) statementText(p core.Prop) string {
 	}
 	text := prop.FormatPropForParser(p)
 	if short, err := dsl.ChapterSpelling(text, manager, bindings); err == nil && sameStatement(short) {
-		return short
+		return e.asWritten(short, sameStatement)
 	}
 	if sameStatement(text) {
-		return text
+		return e.asWritten(text, sameStatement)
 	}
 	return prop.PrintProp(p)
+}
+
+// asWritten is a computed statement's print as a chapter writes it:
+// what the reading restores left unwritten (dsl.LeaveImplicit: an
+// instance tie the arguments fix, a numeric embedding), and each binder
+// typed as the member's author typed it where they wrote a set or a
+// chapter's type alias (AuthoredBinders, dsl.BindersAsAuthored). A
+// binder no author typed keeps the print's type: the fold rule that
+// reads a set off a binder's uses (dsl.RespellSets) is the typed
+// text's, not this one's. Every step is kept only where reads accepts
+// the text it makes.
+func (e *ProofEntry) asWritten(text string, reads func(string) bool) string {
+	return dsl.BindersAsAuthored(dsl.LeaveImplicit(text, reads), e.AuthoredBinders(), reads)
+}
+
+// AuthoredBinders is every binder the member's author typed, with the
+// type they wrote: the binders of its headline, or of the equations a
+// definition door computed its statement from, each text read through
+// the abbreviations it spells; for a principle a datatype door
+// derived, the constructors' arguments as the principle binds them.
+// The print of the member's statement takes its binder types from
+// these (dsl.BindersAsAuthored). Nil for a member whose author typed
+// none.
+func (e *ProofEntry) AuthoredBinders() []dsl.AuthoredBinder {
+	b := &e.Build
+	table := b.AbbreviationTable()
+	if b.Headline != "" {
+		return dsl.AuthoredBinders(b.Headline, table)
+	}
+	binders := slices.Clone(b.binders)
+	for _, equation := range b.equations {
+		binders = append(binders, dsl.AuthoredBinders(equation, table)...)
+	}
+	return binders
 }
 
 // ReadStatements reads every registered member's statement, the
@@ -1036,8 +1087,8 @@ func (f *Family) ParseScript(env *proof.ProverEnv) *proof.Script {
 // A recorded name no entry registers panics: the family blob's record
 // is stale (an entry renamed or deleted since the member was
 // recorded), and the graph it would answer is not the corpus's. A
-// rename is carried into the blobs by `rekey_cnf_blob -rename-entries`,
-// a deletion by `rekey_cnf_blob -drop-entries`; each citer's replay
+// rename is carried into the blobs by `rekey_family_blobs -rename-entries`,
+// a deletion by `rekey_family_blobs -drop-entries`; each citer's replay
 // then holds its row to what its proof reads.
 func (e *ProofEntry) DepEntries() []*ProofEntry { return e.deps(true) }
 
@@ -1077,8 +1128,8 @@ func (e *ProofEntry) deps(graph bool) []*ProofEntry {
 		if !ok {
 			panic(fmt.Sprintf("proof registry: %s's recorded deps name %s, which no entry registers — "+
 				"the family blob's record is stale: carry a rename into the blobs "+
-				"(go run ./library/cmd/rekey_cnf_blob -rename-entries %s=<new name>), a deletion "+
-				"(go run ./library/cmd/rekey_cnf_blob -drop-entries %s), or re-record the member",
+				"(go run ./library/cmd/rekey_family_blobs -rename-entries %s=<new name>), a deletion "+
+				"(go run ./library/cmd/rekey_family_blobs -drop-entries %s), or re-record the member",
 				e.Name, name, name, name))
 		}
 		if !seen[d] {
@@ -1094,8 +1145,8 @@ func (e *ProofEntry) deps(graph bool) []*ProofEntry {
 		if !ok {
 			panic(fmt.Sprintf("proof registry: %s's recorded unfolds name %s, which no entry registers — "+
 				"the family blob's record is stale: carry a rename into the blobs "+
-				"(go run ./library/cmd/rekey_cnf_blob -rename-entries %s=<new name>), a deletion "+
-				"(go run ./library/cmd/rekey_cnf_blob -drop-entries %s), or re-record the member",
+				"(go run ./library/cmd/rekey_family_blobs -rename-entries %s=<new name>), a deletion "+
+				"(go run ./library/cmd/rekey_family_blobs -drop-entries %s), or re-record the member",
 				e.Name, name, name, name))
 		}
 		if !seen[d] {
@@ -1212,6 +1263,10 @@ type Family struct {
 	abbrevOuter []string
 	abbrevOwn   dsl.Abbrev
 
+	// typeAliases are the type aliases the chapter declared
+	// (WithTypeAlias), in order.
+	typeAliases []dsl.TypeAlias
+
 	// Nothing DECLARES a capability: a member uses whatever the
 	// circularity gate allows, and its use is observed and recorded
 	// (RecordedCapabilities).
@@ -1297,6 +1352,41 @@ func (f *Family) WithAbbrev(table dsl.Abbrev) *Family {
 	f.abbrev, f.abbrevOwn = merged, table
 	return f
 }
+
+// WithTypeAlias declares a type alias: head — the alias applied to its
+// type letters — stands for the type text in every type position read
+// after the declaration, in this chapter and in every chapter above it
+// (ext/dsl/typealias.go). The chapter that owns the notion declares
+// it, chained at the family's declaration so that it stands before the
+// first definition whose type spells it:
+//
+//	var family = registry.NewFamily("manifold/smooth_manifold", familyCNF).
+//		WithTypeAlias("chart(A)", "prod(set(A), A → num → real)")
+//
+// The alias is a spelling. A statement respelled with it keeps its key
+// and its proof, and the printers write the type it stands for: a
+// served statement carries the alias where its author wrote it. Two
+// aliases may stand for one type, each naming a use of it.
+//
+// The name is one no type and no constant of the corpus carries: a
+// type position reads a structure's name too (a bundle binder), and
+// one name there has one meaning.
+func (f *Family) WithTypeAlias(head, text string) *Family {
+	mgr := GetConstMetaManager()
+	name, _, _ := strings.Cut(head, "(")
+	if _, taken := mgr.LoadConstMeta(core.TermName(strings.TrimSpace(name))); taken {
+		panic(fmt.Sprintf("registry.WithTypeAlias(%s): %s is a constant of the corpus", f.Name, strings.TrimSpace(name)))
+	}
+	alias, err := dsl.DeclareTypeAlias(head, text, mgr.TypeArity)
+	if err != nil {
+		panic(fmt.Sprintf("registry.WithTypeAlias(%s): %v", f.Name, err))
+	}
+	f.typeAliases = append(f.typeAliases, alias)
+	return f
+}
+
+// TypeAliases are the type aliases the chapter declared, in order.
+func (f *Family) TypeAliases() []dsl.TypeAlias { return f.typeAliases }
 
 // ChapterAbbrev is a chapter's table as the chapters that read under it
 // name it (WithOuterAbbrev): the chapter's name and the table every
@@ -1454,7 +1544,7 @@ func (f *Family) CoerceDomain() core.HolType {
 func (f *Family) VocabSpec() *VocabSpec { return f.vocabSpec }
 
 // RecordedCapabilities returns, per registered member name, the
-// capabilities the family CNF recorder observed that member's proof
+// capabilities the family recorder observed that member's proof
 // using — the member's declaration, written by the recorder into the
 // family's blob (proof.CNFCache.member_capabilities) and read by the
 // dependency manifest as the member's capability edges. A member the
@@ -1465,7 +1555,7 @@ func (f *Family) RecordedCapabilities() map[string][]string {
 }
 
 // RecordedDeps returns, per registered member name, the entries the
-// family CNF recorder observed that member's proof reading — the
+// family recorder observed that member's proof reading — the
 // member's dependencies, written by the recorder into the family's
 // blob (proof.CNFCache.member_deps), registered names, sorted. A
 // member the recorder has not measured has no entry; a card, the
@@ -1476,7 +1566,7 @@ func (f *Family) RecordedDeps() map[string][]string {
 }
 
 // RecordedUnfolds returns, per registered member name, the entries
-// defining the constants the family CNF recorder observed that member's
+// defining the constants the family recorder observed that member's
 // proof opening (proof.CNFCache.member_unfolds), registered names,
 // sorted. A member that opens nothing has an empty entry, one the
 // recorder has not measured since the record began none; a card, the
@@ -1486,18 +1576,19 @@ func (f *Family) RecordedUnfolds() map[string][]string {
 	return f.recordedUnfolds
 }
 
-// readRecords reads the member records of the family blob, once per
-// blob the process holds (AdoptCNF), from a decode it does not keep. The dependency manifest
-// reads every family's records, and the certificates decoded beside
-// them are many times the blob's size: they are held only by
-// CNFStore, for a family a caller installs.
+// readRecords validates the entire blob unless a replay child has
+// already loaded the records from a verified inventory.
 func (f *Family) readRecords() {
+	f.loadRecords(proof.DecodeCNFCache)
+}
+
+func (f *Family) loadRecords(decode func([]byte) *proof.CNFCache) {
 	f.recordOnce.Do(func() {
 		f.recorded, f.recordedDeps, f.recordedUnfolds = map[string][]string{}, map[string][]string{}, map[string][]string{}
 		if len(f.CNF) == 0 {
 			return
 		}
-		cache := proof.DecodeCNFCache(f.CNF)
+		cache := decode(f.CNF)
 		for name, list := range cache.GetMemberCapabilities() {
 			names := append([]string(nil), list.GetNames()...)
 			sort.Strings(names)
@@ -1665,9 +1756,18 @@ func ChapterGloss(dir string) (string, error) {
 // keeps Deps as the narrative of what its proof will cite, and the
 // postulate may name what it stands on.
 func (f *Family) Add(e ProofEntry) *ProofEntry {
+	if e.ProofOmitted() {
+		if e.Build.Fn != nil || e.ServedAsAxiom() {
+			panic("proof registry: invalid declaration for " + e.Name)
+		}
+		name := path.Base(f.Name) + "." + e.Name
+		e.Build.Fn = func(*proof.ProverEnv) (proof.Thm, *proof.Proof) {
+			panic("proof registry: " + name + " has no body in this binary; link the worker for " + f.Name)
+		}
+	}
 	if e.Build.Fn != nil && len(e.Deps) > 0 {
 		panic(fmt.Sprintf("proof registry: %s declares Deps beside a proof — a proved member's "+
-			"dependencies are the entries its proof reads, which the CNF recorder writes into the "+
+			"dependencies are the entries its proof reads, which the family recorder writes into the "+
 			"family blob; drop the Deps field (a card keeps its narrative Deps)", e.Name))
 	}
 	return f.register(e, e.Build.Fn != nil)

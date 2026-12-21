@@ -8,9 +8,8 @@ var EulerClassDef = eulerClassDefThm{family.Define(registry.DefEntry{
 	Name:  "EulerClassDef",
 	Key:   "prop_edd2360d59640e74",
 	Const: "tangent_euler_class",
-	Type: "manifold_ops(A) → " +
-		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)",
-	Deps: []registry.EntryLike{},
+	Type:  "manifold_ops(A) → set(form(A))",
+	Deps:  []registry.EntryLike{},
 	Reading: "On an oriented manifold the chosen metric supplies a representative. " +
 		"Every metric gives the same real cohomology class in degree M.dim.",
 	Equations: []string{
@@ -19,8 +18,7 @@ var EulerClassDef = eulerClassDefThm{family.Define(registry.DefEntry{
 			"    de_rham_class(M, " +
 			"        M.dim, " +
 			"        riemannian_euler_form(M, " +
-			"            εg:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
-			"                riemannian_metric_on(M, g)))",
+			"            εg:(chart(A) → (num → real) → num → num → real). riemannian_metric_on(M, g)))",
 	},
 })}
 

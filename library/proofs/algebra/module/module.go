@@ -1,8 +1,9 @@
 // Package module is the aggregator for modules over a commutative ring
 // on a set: the module structure with its finite sums, the submodules
 // and quotient modules, the homomorphisms with kernels, images and
-// exactness and the five lemma, the indexed products of varying modules,
-// the free modules on a set, the chain complexes with their
+// exactness and the five lemma, the indexed products of varying modules
+// and the coordinatewise maps on finite ones with their traces and
+// determinants, the free modules on a set, the chain complexes with their
 // homology and long exact sequence, the cochain complexes with their
 // cohomology, the long exact cohomology sequence, the projective
 // resolutions, the tensor product and the module of homomorphisms, the
@@ -20,6 +21,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/hom_module"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/indexed_product_map"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/module_dimension"

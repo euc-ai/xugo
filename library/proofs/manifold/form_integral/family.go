@@ -33,10 +33,9 @@ var family = registry.NewFamily("manifold/form_integral", familyCNF).
 			"    COND(i < M.dim + N.dim ∧ j < k + N.dim, " +
 			"        COND(j < k, COND(i < M.dim, P(i, j), &0), COND(i < M.dim, &0, Q(i - M.dim, j - k))), " +
 			"        &0)"},
-		{Name: "positive atlas", Text: "λM:manifold_ops(A). " +
-			"    {c:prod(set(A), A → num → real) | positive_manifold_chart(M, c)}"},
+		{Name: "positive atlas", Text: "λM:manifold_ops(A). {c:chart(A) | positive_manifold_chart(M, c)}"},
 		{Name: "positive domains", Text: "λM:manifold_ops(A). " +
-			"    {U:set(A) | ∃e:prod(set(A), A → num → real). positive_manifold_chart(M, e) ∧ U = fst(e)}"},
+			"    {U:set(A) | ∃e:chart(A). positive_manifold_chart(M, e) ∧ U = fst(e)}"},
 		{Name: "reflection", Text: "λy:(num → real). λi:num. COND(i = 0, -y(i), y(i))"},
-		{Name: "reflected chart", Text: "λc:prod(set(A), A → num → real). (fst(c), «reflection» ∘ snd(c))"},
+		{Name: "reflected chart", Text: "λc:chart(A). (fst(c), «reflection» ∘ snd(c))"},
 	})

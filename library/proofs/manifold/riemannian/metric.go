@@ -24,10 +24,10 @@ var PairingChart = pairingChartThm{family.Add(registry.ProofEntry{
 		"arbitrary component functions do not satisfy this coordinate formula.",
 	Build: family.Card(Statement{
 		Binders: "∀M:manifold_ops(A). " +
-			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
+			"∀g:(chart(A) → (num → real) → num → num → real). " +
 			"∀x:A. " +
-			"∀c:prod(set(A), A → num → real). " +
-			"∀v w:(prod(set(A), A → num → real) → num → real).",
+			"∀c:chart(A). " +
+			"∀v w:(chart(A) → num → real).",
 		Hypotheses: []string{
 			"riemannian_metric_on(M, g)",
 			"compatible_chart(M, c)",
@@ -55,16 +55,14 @@ var PairingBilinearSymmetric = pairingBilinearSymmetricThm{family.Add(registry.P
 		tangent.TangentChartIsomorphism,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
-			"∀x:A.",
+		Binders:    "∀M:manifold_ops(A). ∀g:(chart(A) → (num → real) → num → num → real). ∀x:A.",
 		Hypotheses: []string{"riemannian_metric_on(M, g)"},
 		Conclusion: "bilinear_map(real_ring, " +
 			"    tangent_module(M, x), " +
 			"    tangent_module(M, x), " +
 			"    regular_module(real_ring), " +
 			"    riemannian_pairing(M, g, x)) ∧ " +
-			"(∀v w:(prod(set(A), A → num → real) → num → real). " +
+			"(∀v w:(chart(A) → num → real). " +
 			"    tangent_vector_on(M, x, v) ∧ tangent_vector_on(M, x, w) ⇒ " +
 			"    riemannian_pairing(M, g, x, v, w) = riemannian_pairing(M, g, x, w, v))",
 	},
@@ -80,9 +78,9 @@ var PairingPositive = pairingPositiveThm{family.Add(registry.ProofEntry{
 		"base point outside the manifold carrier cannot satisfy the tangent premise.",
 	Build: family.Card(Statement{
 		Binders: "∀M:manifold_ops(A). " +
-			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
+			"∀g:(chart(A) → (num → real) → num → num → real). " +
 			"∀x:A. " +
-			"∀v:(prod(set(A), A → num → real) → num → real).",
+			"∀v:(chart(A) → num → real).",
 		Hypotheses: []string{"riemannian_metric_on(M, g)", "tangent_vector_on(M, x, v)"},
 		Conclusion: "&0 ≤ riemannian_pairing(M, g, x, v, v) ∧ " +
 			"(riemannian_pairing(M, g, x, v, v) = &0 ⇔ v = «zero tangent»)",
@@ -104,9 +102,7 @@ var MetricConvexCombination = metricConvexCombinationThm{family.Add(registry.Pro
 	Reading: "The interpolation parameter in this statement is a fixed real number. " +
 		"Positivity of the two endpoint metrics is needed even when the manifold is not compact.",
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀g h:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
-			"∀t:real.",
+		Binders: "∀M:manifold_ops(A). ∀g h:(chart(A) → (num → real) → num → num → real). ∀t:real.",
 		Hypotheses: []string{
 			"riemannian_metric_on(M, g)",
 			"riemannian_metric_on(M, h)",
@@ -114,8 +110,7 @@ var MetricConvexCombination = metricConvexCombinationThm{family.Add(registry.Pro
 			"t ≤ &1",
 		},
 		Conclusion: "riemannian_metric_on(M, " +
-			"    (λc:prod(set(A), A → num → real). λy:(num → real). λi:num. λj:num. " +
-			"        (&1 - t) * g(c, y, i, j) + t * h(c, y, i, j)))",
+			"    (λc:chart(A). λy:(num → real). λi:num. λj:num. (&1 - t) * g(c, y, i, j) + t * h(c, y, i, j)))",
 	},
 		"Normalization, smoothness, symmetry and the Jacobian compatibility law are preserved "+
 			"by the weighted sum. On a nonzero vector both quadratic values are positive and the "+
@@ -156,9 +151,8 @@ var RiemannianMetricExists = riemannianMetricExistsThm{family.Add(registry.Proof
 		MetricDef,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A).",
-		Conclusion: "∃g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
-			"    riemannian_metric_on(M, g)",
+		Binders:    "∀M:smooth_manifold_on(A).",
+		Conclusion: "∃g:(chart(A) → (num → real) → num → num → real). riemannian_metric_on(M, g)",
 	},
 		"Weight the coordinate Euclidean metrics by a partition of unity subordinate to the atlas: "+
 			"LocallyFiniteSmoothPartition on the chart domains gives a weight for each domain, locally "+
@@ -182,12 +176,11 @@ var MetricAtlasInvariant = metricAtlasInvariantThm{family.Add(registry.ProofEntr
 		"second atlas covers the manifold. Both smooth manifold hypotheses are retained.",
 	Build: family.Card(Statement{
 		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
-			"∀ℬ:set(prod(set(A), A → num → real)).",
+			"∀g:(chart(A) → (num → real) → num → num → real). " +
+			"∀ℬ:set(chart(A)).",
 		Hypotheses: []string{
 			"smooth_manifold_on(mk_manifold(M.dim, M.topology, ℬ))",
-			"∀c:prod(set(A), A → num → real). " +
-				"    compatible_chart(M, c) ⇔ compatible_chart(mk_manifold(M.dim, M.topology, ℬ), c)",
+			"∀c:chart(A). compatible_chart(M, c) ⇔ compatible_chart(mk_manifold(M.dim, M.topology, ℬ), c)",
 		},
 		Conclusion: "riemannian_metric_on(M, g) ⇔ " +
 			"riemannian_metric_on(mk_manifold(M.dim, M.topology, ℬ), g)",

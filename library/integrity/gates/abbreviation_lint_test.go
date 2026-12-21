@@ -23,60 +23,67 @@ import (
 // «ring» declared for them. A constant at more arguments — the datum a
 // chapter fixes at its six binders — may be named; whether the name
 // earns its place is the review's call, not this gate's.
-func TestLintAbbreviationIsCompound(t *testing.T) {
+func TestLintAbbreviationIsCompound(t *testing.T) { checkChapters(t) }
+
+func lintAbbreviationIsCompound(t *chapterRule) {
 	offenders := 0
-	for _, path := range chapterProofFiles(t) {
-		if strings.HasPrefix(filepath.Base(path), "zz_") {
-			continue
-		}
-		fset := chapterFileSet(t)
-		file := chapterAST(t, path)
-		ast.Inspect(file, func(n ast.Node) bool {
-			lit, ok := n.(*ast.CompositeLit)
-			if !ok {
-				return true
+
+	t.visit = func(pkg *chapterPackage) {
+		for _, path := range pkg.files {
+			if strings.HasPrefix(filepath.Base(path), "zz_") {
+				continue
 			}
-			if id, ok := lit.Type.(*ast.Ident); !ok || id.Name != "Abbrev" {
-				return true
-			}
-			for _, el := range lit.Elts {
-				entry, ok := el.(*ast.CompositeLit)
+			fset := pkg.fset
+			file := pkg.asts[path]
+			ast.Inspect(file, func(n ast.Node) bool {
+				lit, ok := n.(*ast.CompositeLit)
 				if !ok {
-					continue
+					return true
 				}
-				var name, text string
-				for _, field := range entry.Elts {
-					kv, ok := field.(*ast.KeyValueExpr)
+				if id, ok := lit.Type.(*ast.Ident); !ok || id.Name != "Abbrev" {
+					return true
+				}
+				for _, el := range lit.Elts {
+					entry, ok := el.(*ast.CompositeLit)
 					if !ok {
 						continue
 					}
-					key, ok := kv.Key.(*ast.Ident)
-					s, isString := xugofmt.StringValue(kv.Value)
-					if !ok || !isString {
+					var name, text string
+					for _, field := range entry.Elts {
+						kv, ok := field.(*ast.KeyValueExpr)
+						if !ok {
+							continue
+						}
+						key, ok := kv.Key.(*ast.Ident)
+						s, isString := xugofmt.StringValue(kv.Value)
+						if !ok || !isString {
+							continue
+						}
+						switch key.Name {
+						case "Name":
+							name = s
+						case "Text":
+							text = s
+						}
+					}
+					short, err := dsl.IsShortConstantApplication(text)
+					if err != nil {
+						t.Errorf("%s: «%s»: the text does not parse: %v", fset.Position(entry.Pos()), name, err)
 						continue
 					}
-					switch key.Name {
-					case "Name":
-						name = s
-					case "Text":
-						text = s
+					if short {
+						offenders++
+						t.Errorf("%s: «%s» ≔ %s is one constant at %d or fewer plain arguments: write the term out at each use and delete the entry",
+							fset.Position(entry.Pos()), name, text, dsl.WrittenOutArity)
 					}
 				}
-				short, err := dsl.IsShortConstantApplication(text)
-				if err != nil {
-					t.Errorf("%s: «%s»: the text does not parse: %v", fset.Position(entry.Pos()), name, err)
-					continue
-				}
-				if short {
-					offenders++
-					t.Errorf("%s: «%s» ≔ %s is one constant at %d or fewer plain arguments: write the term out at each use and delete the entry",
-						fset.Position(entry.Pos()), name, text, dsl.WrittenOutArity)
-				}
-			}
-			return true
-		})
+				return true
+			})
+		}
 	}
-	if offenders > 0 {
-		t.Logf("%d entr(y/ies) to write out", offenders)
+	t.finish = func(t *testing.T) {
+		if offenders > 0 {
+			t.Logf("%d entr(y/ies) to write out", offenders)
+		}
 	}
 }

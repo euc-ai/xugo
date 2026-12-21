@@ -2,8 +2,8 @@
 // every member registers into and the family's shared recorded CNF
 // cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=product_measure.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=measure/product_measure go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=product_measure.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=measure/product_measure go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package product_measure
 

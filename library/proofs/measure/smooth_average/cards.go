@@ -3,7 +3,7 @@ package smooth_average
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/measure/integral_convergence"
-	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates"
+	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates/linear_change"
 	"github.com/euc-ai/xugo/library/proofs/measure/product_measure"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_smooth"
 	"github.com/euc-ai/xugo/library/registry"
@@ -16,7 +16,7 @@ var SmoothAverage = smoothAverageThm{family.Add(registry.ProofEntry{
 		"Convolution makes locally Lipschitz functions continuously differentiable, " +
 		"with derivatives obtained by averaging translated difference quotients.",
 	Deps: []registry.EntryLike{
-		product_coordinates.LinearChange,
+		linear_change.LinearChange,
 		vec_smooth.BumpFunction,
 		product_measure.ProductIntegral,
 		integral_convergence.DominatedConvergence,

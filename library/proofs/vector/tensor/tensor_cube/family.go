@@ -2,7 +2,7 @@ package tensor_cube
 
 import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/field"
-	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	_ "github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	_ "github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
@@ -18,8 +18,8 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/euclidean"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/asymptotic_spectrum"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/modular_base"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
-	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_rational_modular"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/vec_space"
 
 	_ "embed"

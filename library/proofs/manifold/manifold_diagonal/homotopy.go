@@ -44,7 +44,7 @@ var DiagonalHomotopy = diagonalHomotopyThm{family.Add(registry.ProofEntry{
 			"    smooth_manifold_map(product_manifold(«disk manifold»(M, N, i, δ), euclidean_manifold(1)), " +
 			"        «disk manifold»(M, N, i, δ), " +
 			"        diagonal_disk_homotopy(θ)) ∧ " +
-			"    (∀p:prod(A, prod(set(A), A → num → real) → num → real). " +
+			"    (∀p:prod(A, chart(A) → num → real). " +
 			"        p ∈ embedded_tangent_disk(M, N, i, δ) ⇒ " +
 			"        diagonal_disk_homotopy(θ, (p, (λj:num. &0))) = tangent_zero_section(fst(p)) ∧ " +
 			"        diagonal_disk_homotopy(θ, (p, (λj:num. COND(j = 0, &1, &0)))) = p)",

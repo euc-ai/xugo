@@ -57,6 +57,21 @@ func TestTexts(t *testing.T) {
 	require.Equal(t, root.Card, said.Card)
 	require.Equal(t, root.Note, said.Note)
 
+	// A statement that spells a type alias comes with the type the alias
+	// stands for, and the file holds it.
+	chart, err := c.ResolveOne("smooth_manifold.ChartDomainOpen")
+	require.NoError(t, err)
+	spelled := &read{root: chart.ID, deps: map[string][]string{chart.ID: {}}}
+	require.NoError(t, spelled.texts(c))
+	require.NoError(t, spelled.validate())
+	require.Equal(t, []index.TypeAlias{{Alias: "chart(A)", Type: "prod(set(A), A → num → real)"}}, spelled.members[chart.ID].TypeAliases)
+	written, err := json.Marshal(spelled.members[chart.ID])
+	require.NoError(t, err)
+	var again Member
+	require.NoError(t, json.Unmarshal(written, &again))
+	require.Equal(t, spelled.members[chart.ID], again)
+	require.Empty(t, said.TypeAliases)
+
 	// A cited definition still occurs in the statement index.
 	id := d.Constants["dedekind_zeta"]
 	cited := &read{root: root.ID, deps: map[string][]string{root.ID: {bound.ID}, bound.ID: {id}, id: nil}}

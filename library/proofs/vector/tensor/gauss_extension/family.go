@@ -9,7 +9,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/multivariate_rational_function"
-	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra_evaluation"
 	_ "github.com/euc-ai/xugo/library/proofs/complex/complex_field"
@@ -34,7 +34,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_local_price"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_mean_width"
-	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum_geometry"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/tensor_restriction"
 	"github.com/euc-ai/xugo/library/registry"
 )
 

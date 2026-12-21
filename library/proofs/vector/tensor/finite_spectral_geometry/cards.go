@@ -5,8 +5,10 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/representative_host"
 	"github.com/euc-ai/xugo/library/proofs/topology/cat_comparison"
 	"github.com/euc-ai/xugo/library/proofs/topology/compact"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum_geometry"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/wire_geometry"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/placement_convexity"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/price_distance_crossing"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/spectral_comparison"
+	"github.com/euc-ai/xugo/library/proofs/vector/wire_geometry"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -16,10 +18,10 @@ var FiniteMidpointExtension = finiteMidpointExtensionThm{family.Add(registry.Pro
 	Reading: "A finite ordered list of midpoint requests can be realized in one spectral " +
 		"extension preserving the original prices and satisfying squared midpoint comparison.",
 	Deps: []registry.EntryLike{
-		tensor_spectrum_geometry.SpectralComparison,
-		tensor_spectrum_geometry.JointMotion,
+		spectral_comparison.SpectralComparison,
+		placement_convexity.JointMotion,
 		SoftDirectSum,
-		wire_geometry.PriceDistanceCrossing,
+		price_distance_crossing.PriceDistanceCrossing,
 		wire_geometry.TightSector,
 		ZeroDistanceQuotient,
 		cat_comparison.CATComparison,

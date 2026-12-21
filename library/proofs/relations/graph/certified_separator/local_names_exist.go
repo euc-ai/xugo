@@ -3,10 +3,12 @@ package certified_separator
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
+	"github.com/euc-ai/xugo/library/proofs/iterate/monoidal"
 	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_sum"
+	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_div_mod"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/relations/equivalence"
-	"github.com/euc-ai/xugo/library/proofs/relations/graph/port_map"
+	"github.com/euc-ai/xugo/library/proofs/relations/graph/port_map/port_map"
 	"github.com/euc-ai/xugo/library/proofs/relations/graph/simple_graph"
 	"github.com/euc-ai/xugo/library/proofs/relations/well_founded"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
@@ -16,6 +18,170 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/registry"
 )
+
+// PortChildrenSum — in a port map whose vertices of C below r carry a parent
+// port one level up, the totals behind the ports of u that pass the child test
+// add up to the totals of the children of u: the sum restricted to the passing
+// ports is a sum over their far ends, and σ, an involution of the darts, sends
+// the passing ports of u one-to-one onto the vertices whose parent port leads
+// back to u.
+var PortChildrenSum = portChildrenSumThm{family.Add(registry.ProofEntry{
+	Name: "PortChildrenSum",
+	Key:  "prop_aa4e1fcd4692e2b4",
+	Build: family.Theorem(Statement{
+		Binders: "∀V:set(num). " +
+			"∀σ:(prod(num, num) → prod(num, num)). " +
+			"∀p δ π s:(num → num). " +
+			"∀C:set(num). " +
+			"∀r u:num.",
+		Hypotheses: []string{
+			"port_map_on(V, σ)",
+			"C ⊆ V",
+			"δ(r) = 0",
+			"∀w i:num. w ∈ C ∧ i < 4 ∧ p(«far»(w, i)) ≠ p(w) ⇒ «far»(w, i) ∈ C",
+			"∀w:num. w ∈ C ∧ w ≠ r ⇒ π(w) < 4 ∧ p(«far»(w, π(w))) ≠ p(w) ∧ δ(«far»(w, π(w))) + 1 = δ(w)",
+			"u ∈ C",
+		},
+		Conclusion: "sum({i:num | i < 4}, λi:num. COND(«good»(u, i), s(«far»(u, i)), 0)) = " +
+			"sum({w:num | w ∈ C ∧ w ≠ r ∧ «far»(w, π(w)) = u}, s)",
+	}, func(
+		a *Argument,
+		V *Expr[Set[Nat]],
+		σ *Arrow[Prod[Nat, Nat], Prod[Nat, Nat]],
+		p, δ, π, s *Arrow[Nat, Nat],
+		C *Expr[Set[Nat]],
+		r, u *Expr[Nat],
+		mapOn, inside, rootLevel, closed, parent, uIn Fact,
+	) {
+		uV := a.Have(
+			"u lies in V",
+			"u ∈ V",
+			BySets(uIn, inside))
+		chosen := a.TermAs[Set[Nat]]("{i:num | i < 4 ∧ «good»(u, i)}")
+		across := a.TermAs[Fun[Nat, Nat]]("λi:num. «far»(u, i)")
+		restricted := a.Have(
+			"the sum runs over the ports that pass the child test",
+			"sum({i:num | i < 4}, λi:num. COND(«good»(u, i), s(«far»(u, i)), 0)) = "+
+				"sum({i:num | i < 4 ∧ «good»(u, i)}, λi:num. s(«far»(u, i)))",
+			By(nat_sum.Restrict.At(
+				a.TermAs[Set[Nat]]("{i:num | i < 4}"),
+				a.TermAs[Set[Nat]]("λi:num. «good»(u, i)"),
+				a.TermAs[Fun[Nat, Nat]]("λi:num. s(«far»(u, i))"))))
+		distinct := a.Have(
+			"distinct such ports lead to distinct vertices",
+			"injective_on({i:num | i < 4 ∧ «good»(u, i)}, λi:num. «far»(u, i))",
+			Simp(Fwd(functions.InjectiveOnDef)),
+			Derive(func(b *Argument) {
+				i := b.FixAs[Nat]("i")
+				j := b.FixAs[Nat]("j")
+				same := b.Assume()
+				b.Show(
+					"both are the reverse port of the vertex they lead to",
+					BySets(
+						same,
+						mapOn,
+						uV,
+						port_map.PortMapDart.At(V, σ, u, i),
+						port_map.PortMapDart.At(V, σ, u, j),
+						pairs.PairEta.At(b.TermAs[Prod[Nat, Nat]]("σ((u, i))")),
+						pairs.PairEta.At(b.TermAs[Prod[Nat, Nat]]("σ((u, j))")),
+						pairs.PairEq))
+			}))
+		image := a.Have(
+			"the vertices behind those ports are the children of u",
+			"image(λi:num. «far»(u, i), {i:num | i < 4 ∧ «good»(u, i)}) = "+
+				"{w:num | w ∈ C ∧ w ≠ r ∧ «far»(w, π(w)) = u}",
+			Simp(Fwd(set_basic.Extension)),
+			Derive(func(b *Argument) {
+				x := b.FixAs[Nat]("x")
+				b.Iff()
+				b.Forward(
+					"the vertex behind a passing port names u as its parent",
+					func(c *Argument, behind Fact) {
+						i, port := c.UnpackAs[Nat](
+							c.Have(
+								"x lies behind a passing port i",
+								"∃i:num. x = «far»(u, i) ∧ i < 4 ∧ «good»(u, i)",
+								BySets(behind)),
+							"i")
+						child := c.Have(
+							"x lies in C and is not r",
+							"x ∈ C ∧ x ≠ r",
+							ByArith(port, rootLevel, uIn, closed.At(u, i)))
+						c.Show(
+							"and σ sends its parent port back to u",
+							BySets(
+								port,
+								child,
+								mapOn,
+								uV,
+								port_map.PortMapDart.At(V, σ, u, i),
+								pairs.PairEta.At(c.TermAs[Prod[Nat, Nat]]("σ((u, i))")),
+								pairs.Fst))
+					})
+				b.Backward(
+					"a child of u lies behind the port σ pairs with its parent port",
+					func(c *Argument, child Fact) {
+						up := c.Have(
+							"x lies in V and its parent port leads one level up to u",
+							"x ∈ V ∧ π(x) < 4 ∧ p(u) ≠ p(x) ∧ δ(u) + 1 = δ(x) ∧ «far»(x, π(x)) = u",
+							BySets(child, inside, parent.At(x)))
+						reverse := c.Have(
+							"the port σ pairs with it is a passing port of u leading to x",
+							"x = «far»(u, snd(σ((x, π(x))))) ∧ snd(σ((x, π(x)))) < 4 ∧ «good»(u, snd(σ((x, π(x)))))",
+							By(
+								mapOn,
+								up,
+								port_map.PortMapDart.At(V, σ, x, c.TermAs[Nat]("π(x)")),
+								pairs.PairEta.At(c.TermAs[Prod[Nat, Nat]]("σ((x, π(x)))")),
+								pairs.Fst,
+								pairs.Snd))
+						c.Show(
+							"so x is in the image",
+							BySets(reverse))
+					})
+			}))
+		a.Show(
+			"sum over the children instead",
+			By(restricted, distinct, image, nat_sum.Image.At(chosen, across, s), functions.ComposeApply))
+	}),
+})}
+
+// PortNamesCard — a finite set of vertices with distinct names below M has at
+// most M vertices: the names are as many as the vertices, and they lie among
+// the M numbers below M.
+var PortNamesCard = portNamesCardThm{family.Add(registry.ProofEntry{
+	Name: "PortNamesCard",
+	Key:  "prop_ee67b5f74bdfd4c3",
+	Build: family.Theorem(Statement{
+		Binders: "∀V:set(num). ∀M:num. ∀p:(num → num).",
+		Hypotheses: []string{
+			"finite(V)",
+			"port_names(V, M, p)",
+		},
+		Conclusion: "card(V) ≤ M",
+	}, func(a *Argument, V *Expr[Set[Nat]], M *Expr[Nat], p *Arrow[Nat, Nat], finite, named Fact) {
+		names := a.Conjuncts(
+			a.Unfolded(named, PortNamesDef),
+			"p is one-to-one on V",
+			"every name is below M")
+		below := a.Have(
+			"the names lie below M",
+			"image(p, V) ⊆ {j:num | j < M}",
+			BySets(names[1]))
+		a.Show(
+			"one-to-one, the names are as many as the vertices, and no more than the numbers below M",
+			ByArith(
+				finite,
+				names[0],
+				below,
+				num_segment.FiniteBelowStrict.At(M),
+				num_segment.CardBelowStrict.At(M),
+				cardinality.CardImageInj.At(p, V),
+				cardinality.CardSubset.At(
+					a.TermAs[Set[Nat]]("image(p, V)"), a.TermAs[Set[Nat]]("{j:num | j < M}"))))
+	}),
+})}
 
 // TreeLabelsExist — on a four-port map with distinct names below M there is a
 // labeling that passes the radius-one tree checks and records in its lowest
@@ -29,11 +195,10 @@ import (
 // one-to-one to its children, so the totals satisfy the test's recursion.
 var TreeLabelsExist = treeLabelsExistThm{family.Add(registry.ProofEntry{
 	Name: "TreeLabelsExist",
-	Key:  "prop_333a43003992c4d0",
+	Key:  "prop_a98bcc65df81bb8c",
 	Build: family.Sections(Statement{
 		Binders: "∀M:num. ∀V:set(num). ∀σ:(prod(num, num) → prod(num, num)). ∀p:(num → num).",
 		Hypotheses: []string{
-			"0 < M",
 			"port_map_on(V, σ)",
 			"port_names(V, M, p)",
 		},
@@ -44,20 +209,9 @@ var TreeLabelsExist = treeLabelsExistThm{family.Add(registry.ProofEntry{
 			"        rem(z(u), (M + 2) ^ 4) = " +
 			"        card({v:num | v ∈ V ∧ graph_reachable(V, port_simple(σ), u, v)}))",
 		Abbrev: Abbrev{
-			{Name: "root", Text: "λx:num. rem(div(x, B), B)"},
-			{Name: "depth", Text: "λx:num. rem(div(div(x, B), B), B)"},
-			{Name: "port", Text: "λx:num. rem(div(div(div(x, B), B), B), B)"},
-			{Name: "total", Text: "λx:num. div(div(div(div(x, B), B), B), B)"},
-			{Name: "far", Text: "λu i:num. fst(σ((u, i)))"},
 			{Name: "comp", Text: "λu:num. {v:num | v ∈ V ∧ graph_reachable(V, port_simple(σ), u, v)}"},
-			{
-				Name: "good",
-				Text: "λu i:num. " +
-					"    p(«far»(u, i)) ≠ p(u) ∧ δ(«far»(u, i)) = δ(u) + 1 ∧ π(«far»(u, i)) = snd(σ((u, i)))",
-			},
-			{Name: "label", Text: "λu:num. " +
+			{Name: "tree label", Text: "λu:num. " +
 				"    COND(u ∈ V, c(u) + B * (ρ(u) + B * (δ(u) + B * (π(u) + B * s(u)))), 0)"},
-			{Name: "children", Text: "λu:num. {w:num | w ∈ C ∧ w ≠ r ∧ f(w) = u}"},
 		},
 	}, func(ctx *Script, headline string) *GoalStackNode {
 		// Fields below B satisfying the radius-one conditions pack into labels
@@ -87,8 +241,8 @@ var TreeLabelsExist = treeLabelsExistThm{family.Add(registry.ProofEntry{
 				"∀u:num. u ∈ V ∧ δ(u) = 0 ⇒ c(u) = s(u)",
 				"∀u:num. u ∈ V ⇒ s(u) = 1 + sum({i:num | i < 4}, λi:num. COND(«good»(u, i), s(«far»(u, i)), 0))",
 			},
-			Conclusion: "port_checks(V, σ, p, B ^ 5, port_tree_test(B), «label») ∧ " +
-				"(∀u:num. u ∈ V ⇒ rem(«label»(u), B) = c(u))",
+			Conclusion: "port_checks(V, σ, p, B ^ 5, port_tree_test(B), «tree label») ∧ " +
+				"(∀u:num. u ∈ V ⇒ rem(«tree label»(u), B) = c(u))",
 		}, func(
 			a *Argument,
 			V *Expr[Set[Nat]],
@@ -105,11 +259,11 @@ var TreeLabelsExist = treeLabelsExistThm{family.Add(registry.ProofEntry{
 					Hypotheses: []string{
 						"w ∈ V",
 					},
-					Conclusion: "rem(«label»(w), B) = c(w) ∧ " +
-						"«root»(«label»(w)) = ρ(w) ∧ " +
-						"«depth»(«label»(w)) = δ(w) ∧ " +
-						"«port»(«label»(w)) = π(w) ∧ " +
-						"«total»(«label»(w)) = s(w)",
+					Conclusion: "rem(«tree label»(w), B) = c(w) ∧ " +
+						"«root»(«tree label»(w)) = ρ(w) ∧ " +
+						"«depth»(«tree label»(w)) = δ(w) ∧ " +
+						"«port»(«tree label»(w)) = π(w) ∧ " +
+						"«total»(«tree label»(w)) = s(w)",
 				},
 				Derive(func(b *Argument) {
 					w := b.FixAs[Nat]("w")
@@ -123,7 +277,7 @@ var TreeLabelsExist = treeLabelsExistThm{family.Add(registry.ProofEntry{
 				}))
 			bounded := a.Have(
 				"each label is below B⁵",
-				"∀w:num. w ∈ V ⇒ «label»(w) < B ^ 5",
+				"∀w:num. w ∈ V ⇒ «tree label»(w) < B ^ 5",
 				Derive(func(b *Argument) {
 					w := b.FixAs[Nat]("w")
 					wIn := b.Assume()
@@ -143,10 +297,10 @@ var TreeLabelsExist = treeLabelsExistThm{family.Add(registry.ProofEntry{
 					},
 					Conclusion: "port_tree_test(B, " +
 						"    p(u), " +
-						"    «label»(u), " +
+						"    «tree label»(u), " +
 						"    λi:num. snd(σ((u, i))), " +
 						"    λi:num. p(«far»(u, i)), " +
-						"    λi:num. «label»(«far»(u, i)))",
+						"    λi:num. «tree label»(«far»(u, i)))",
 				},
 				Derive(func(b *Argument) {
 					u := b.FixAs[Nat]("u")
@@ -159,9 +313,9 @@ var TreeLabelsExist = treeLabelsExistThm{family.Add(registry.ProofEntry{
 								"i < 4",
 							},
 							Conclusion: "COND(p(«far»(u, i)) ≠ p(u) ∧ " +
-								"    «depth»(«label»(«far»(u, i))) = δ(u) + 1 ∧ " +
-								"    «port»(«label»(«far»(u, i))) = snd(σ((u, i))), " +
-								"    «total»(«label»(«far»(u, i))), " +
+								"    «depth»(«tree label»(«far»(u, i))) = δ(u) + 1 ∧ " +
+								"    «port»(«tree label»(«far»(u, i))) = snd(σ((u, i))), " +
+								"    «total»(«tree label»(«far»(u, i))), " +
 								"    0) = " +
 								"COND(«good»(u, i), s(«far»(u, i)), 0)",
 						},
@@ -177,9 +331,9 @@ var TreeLabelsExist = treeLabelsExistThm{family.Add(registry.ProofEntry{
 						"sum({i:num | i < 4}, "+
 							"    λi:num. "+
 							"        COND(p(«far»(u, i)) ≠ p(u) ∧ "+
-							"            «depth»(«label»(«far»(u, i))) = δ(u) + 1 ∧ "+
-							"            «port»(«label»(«far»(u, i))) = snd(σ((u, i))), "+
-							"            «total»(«label»(«far»(u, i))), "+
+							"            «depth»(«tree label»(«far»(u, i))) = δ(u) + 1 ∧ "+
+							"            «port»(«tree label»(«far»(u, i))) = snd(σ((u, i))), "+
+							"            «total»(«tree label»(«far»(u, i))), "+
 							"            0)) = "+
 							"sum({i:num | i < 4}, λi:num. COND(«good»(u, i), s(«far»(u, i)), 0))",
 						By(pointwise, nat_sum.Congruence))
@@ -191,9 +345,9 @@ var TreeLabelsExist = treeLabelsExistThm{family.Add(registry.ProofEntry{
 								"i < 4",
 								"p(«far»(u, i)) ≠ p(u)",
 							},
-							Conclusion: "«root»(«label»(«far»(u, i))) = ρ(u) ∧ " +
-								"rem(«label»(«far»(u, i)), B) = c(u) ∧ " +
-								"δ(u) ≤ «depth»(«label»(«far»(u, i))) + 1",
+							Conclusion: "«root»(«tree label»(«far»(u, i))) = ρ(u) ∧ " +
+								"rem(«tree label»(«far»(u, i)), B) = c(u) ∧ " +
+								"δ(u) ≤ «depth»(«tree label»(«far»(u, i))) + 1",
 						},
 						Derive(func(c *Argument) {
 							i := c.FixAs[Nat]("i")
@@ -210,8 +364,8 @@ var TreeLabelsExist = treeLabelsExistThm{family.Add(registry.ProofEntry{
 							},
 							Conclusion: "π(u) < 4 ∧ " +
 								"p(«far»(u, π(u))) ≠ p(u) ∧ " +
-								"«depth»(«label»(«far»(u, π(u)))) + 1 = δ(u) ∧ " +
-								"(∀i:num. i < π(u) ∧ p(«far»(u, i)) ≠ p(u) ⇒ «depth»(«label»(«far»(u, i))) + 1 ≠ δ(u))",
+								"«depth»(«tree label»(«far»(u, π(u)))) + 1 = δ(u) ∧ " +
+								"(∀i:num. i < π(u) ∧ p(«far»(u, i)) ≠ p(u) ⇒ «depth»(«tree label»(«far»(u, i))) + 1 ≠ δ(u))",
 						},
 						Derive(func(c *Argument) {
 							deep := c.Assume()
@@ -241,7 +395,7 @@ var TreeLabelsExist = treeLabelsExistThm{family.Add(registry.ProofEntry{
 					bounded,
 					passes,
 					readBack,
-					PortTreeChecks.At(V, σ, p, a.TermAs[Nat]("B ^ 5"), B, a.TermAs[Fun[Nat, Nat]]("«label»"))))
+					PortTreeChecks.At(V, σ, p, a.TermAs[Nat]("B ^ 5"), B, a.TermAs[Fun[Nat, Nat]]("«tree label»"))))
 		})
 		// The parent port: the first port one level up below the root, 0 at it.
 		ports := ctx.Lemma(Statement{
@@ -410,133 +564,13 @@ var TreeLabelsExist = treeLabelsExistThm{family.Add(registry.ProofEntry{
 				"the totals satisfy all three",
 				By(recursion, rootTotal, byDepth))
 		})
-		// The ports of u that pass the child test correspond one-to-one to the
-		// vertices that name u as their parent.
-		children := ctx.Lemma(Statement{
-			Binders: "∀V:set(num). " +
-				"∀σ:(prod(num, num) → prod(num, num)). " +
-				"∀p δ π s:(num → num). " +
-				"∀C:set(num). " +
-				"∀r u:num.",
-			Hypotheses: []string{
-				"port_map_on(V, σ)",
-				"C ⊆ V",
-				"r ∈ C",
-				"δ(r) = 0",
-				"∀w i:num. w ∈ C ∧ i < 4 ∧ p(«far»(w, i)) ≠ p(w) ⇒ «far»(w, i) ∈ C",
-				"∀w:num. w ∈ C ∧ w ≠ r ⇒ π(w) < 4 ∧ p(«far»(w, π(w))) ≠ p(w) ∧ δ(«far»(w, π(w))) + 1 = δ(w)",
-				"u ∈ C",
-			},
-			Conclusion: "sum({i:num | i < 4}, λi:num. COND(«good»(u, i), s(«far»(u, i)), 0)) = " +
-				"sum({w:num | w ∈ C ∧ w ≠ r ∧ «far»(w, π(w)) = u}, s)",
-		}, func(
-			a *Argument,
-			V *Expr[Set[Nat]],
-			σ *Arrow[Prod[Nat, Nat], Prod[Nat, Nat]],
-			p, δ, π, s *Arrow[Nat, Nat],
-			C *Expr[Set[Nat]],
-			r, u *Expr[Nat],
-			mapOn, inside, rIn, rootLevel, closed, parent, uIn Fact,
-		) {
-			uV := a.Have(
-				"u lies in V",
-				"u ∈ V",
-				BySets(uIn, inside))
-			chosen := a.TermAs[Set[Nat]]("{i:num | i < 4 ∧ «good»(u, i)}")
-			across := a.TermAs[Fun[Nat, Nat]]("λi:num. «far»(u, i)")
-			restricted := a.Have(
-				"the sum runs over the ports that pass the child test",
-				"sum({i:num | i < 4}, λi:num. COND(«good»(u, i), s(«far»(u, i)), 0)) = "+
-					"sum({i:num | i < 4 ∧ «good»(u, i)}, λi:num. s(«far»(u, i)))",
-				By(nat_sum.Restrict.At(
-					a.TermAs[Set[Nat]]("{i:num | i < 4}"),
-					a.TermAs[Set[Nat]]("λi:num. «good»(u, i)"),
-					a.TermAs[Fun[Nat, Nat]]("λi:num. s(«far»(u, i))"))))
-			distinct := a.Have(
-				"distinct such ports lead to distinct vertices",
-				"injective_on({i:num | i < 4 ∧ «good»(u, i)}, λi:num. «far»(u, i))",
-				Simp(Fwd(functions.InjectiveOnDef)),
-				Derive(func(b *Argument) {
-					i := b.FixAs[Nat]("i")
-					j := b.FixAs[Nat]("j")
-					same := b.Assume()
-					b.Show(
-						"both are the reverse port of the vertex they lead to",
-						BySets(
-							same,
-							mapOn,
-							uV,
-							port_map.PortMapDart.At(V, σ, u, i),
-							port_map.PortMapDart.At(V, σ, u, j),
-							pairs.PairEta.At(b.TermAs[Prod[Nat, Nat]]("σ((u, i))")),
-							pairs.PairEta.At(b.TermAs[Prod[Nat, Nat]]("σ((u, j))")),
-							pairs.PairEq))
-				}))
-			image := a.Have(
-				"the vertices behind those ports are the children of u",
-				"image(λi:num. «far»(u, i), {i:num | i < 4 ∧ «good»(u, i)}) = "+
-					"{w:num | w ∈ C ∧ w ≠ r ∧ «far»(w, π(w)) = u}",
-				Simp(Fwd(set_basic.Extension)),
-				Derive(func(b *Argument) {
-					x := b.FixAs[Nat]("x")
-					b.Iff()
-					b.Forward(
-						"the vertex behind a passing port names u as its parent",
-						func(c *Argument, behind Fact) {
-							i, port := c.UnpackAs[Nat](
-								c.Have(
-									"x lies behind a passing port i",
-									"∃i:num. x = «far»(u, i) ∧ i < 4 ∧ «good»(u, i)",
-									BySets(behind)),
-								"i")
-							child := c.Have(
-								"x lies in C and is not r",
-								"x ∈ C ∧ x ≠ r",
-								ByArith(port, rootLevel, uIn, closed.At(u, i)))
-							c.Show(
-								"and σ sends its parent port back to u",
-								BySets(
-									port,
-									child,
-									mapOn,
-									uV,
-									port_map.PortMapDart.At(V, σ, u, i),
-									pairs.PairEta.At(c.TermAs[Prod[Nat, Nat]]("σ((u, i))")),
-									pairs.Fst))
-						})
-					b.Backward(
-						"a child of u lies behind the port σ pairs with its parent port",
-						func(c *Argument, child Fact) {
-							up := c.Have(
-								"x lies in V and its parent port leads one level up to u",
-								"x ∈ V ∧ π(x) < 4 ∧ p(u) ≠ p(x) ∧ δ(u) + 1 = δ(x) ∧ «far»(x, π(x)) = u",
-								BySets(child, inside, parent.At(x)))
-							reverse := c.Have(
-								"the port σ pairs with it is a passing port of u leading to x",
-								"x = «far»(u, snd(σ((x, π(x))))) ∧ snd(σ((x, π(x)))) < 4 ∧ «good»(u, snd(σ((x, π(x)))))",
-								By(
-									mapOn,
-									up,
-									port_map.PortMapDart.At(V, σ, x, c.TermAs[Nat]("π(x)")),
-									pairs.PairEta.At(c.TermAs[Prod[Nat, Nat]]("σ((x, π(x)))")),
-									pairs.Fst,
-									pairs.Snd))
-							c.Show(
-								"so x is in the image",
-								BySets(reverse))
-						})
-				}))
-			a.Show(
-				"sum over the children instead",
-				By(restricted, distinct, image, nat_sum.Image.At(chosen, across, s), functions.ComposeApply))
-		})
 		return ctx.Theorem(headline, func(
 			a *Argument,
 			M *Expr[Nat],
 			V *Expr[Set[Nat]],
 			σ *Arrow[Prod[Nat, Nat], Prod[Nat, Nat]],
 			p *Arrow[Nat, Nat],
-			positive, mapOn, named Fact,
+			mapOn, named Fact,
 		) {
 			names := a.Conjuncts(
 				a.Unfolded(named, PortNamesDef),
@@ -603,22 +637,10 @@ var TreeLabelsExist = treeLabelsExistThm{family.Add(registry.ProofEntry{
 							components.At(u),
 							components.At(w)))
 				}))
-			subset := a.Have(
-				"the names lie below M",
-				"image(p, V) ⊆ {j:num | j < M}",
-				BySets(small))
 			sizeV := a.Have(
 				"V has at most M vertices, its names being distinct",
 				"card(V) ≤ M",
-				ByArith(
-					finiteV,
-					oneToOne,
-					subset,
-					num_segment.FiniteBelowStrict.At(M),
-					num_segment.CardBelowStrict.At(M),
-					cardinality.CardImageInj.At(p, V),
-					cardinality.CardSubset.At(
-						a.TermAs[Set[Nat]]("image(p, V)"), a.TermAs[Set[Nat]]("{j:num | j < M}"))))
+				By(finiteV, named, At(PortNamesCard, V, M, p)))
 			compSize := a.Have(
 				"each component is finite with at most M vertices",
 				"∀u:num. «comp»(u) ⊆ V ∧ finite(«comp»(u)) ∧ card(«comp»(u)) ≤ M",
@@ -978,7 +1000,7 @@ var TreeLabelsExist = treeLabelsExistThm{family.Add(registry.ProofEntry{
 							compSize.At(uRoot),
 							closed.At(uRoot),
 							below.At(uRoot),
-							At(children,
+							At(PortChildrenSum,
 								V,
 								σ,
 								p,
@@ -1004,8 +1026,8 @@ var TreeLabelsExist = treeLabelsExistThm{family.Add(registry.ProofEntry{
 			_, sDef := a.LetAs[Fun[Nat, Nat]]("s", "λu:num. T(r(u), u)")
 			labels := a.Have(
 				"the fields pack into passing labels",
-				"port_checks(V, σ, p, B ^ 5, port_tree_test(B), «label») ∧ "+
-					"(∀u:num. u ∈ V ⇒ rem(«label»(u), B) = c(u))",
+				"port_checks(V, σ, p, B ^ 5, port_tree_test(B), «tree label») ∧ "+
+					"(∀u:num. u ∈ V ⇒ rem(«tree label»(u), B) = c(u))",
 				cDef.Rw(),
 				ρDef.Rw(),
 				sDef.Rw(),
@@ -1028,7 +1050,7 @@ var TreeLabelsExist = treeLabelsExistThm{family.Add(registry.ProofEntry{
 						δ,
 						π,
 						a.TermAs[Fun[Nat, Nat]]("λu:num. T(r(u), u)"))))
-			a.Take(a.TermAs[Fun[Nat, Nat]]("«label»"))
+			a.Take(a.TermAs[Fun[Nat, Nat]]("«tree label»"))
 			a.Show(
 				"the lowest digit c(u) is the size of the component, and the alphabet is B⁵ = (M + 2)²⁰",
 				By(
@@ -1040,5 +1062,716 @@ var TreeLabelsExist = treeLabelsExistThm{family.Add(registry.ProofEntry{
 						"B ^ 5 = (M + 2) ^ 20",
 						ByArith(BDef))))
 		})
+	}),
+})}
+
+// TreeSums — a finite tree given by parent pointers f, each lowering a depth D
+// by one, carries the weighted subtree totals of any weight w: s(u) is w(u)
+// plus the totals of the children of u. The totals are built level by level
+// from the deepest level up; summed over the tree, every total but the root's
+// is counted once more at its parent, so the root's total is the sum of the
+// weights, and no total exceeds the root's, as a child's total is a term of
+// its parent's.
+var TreeSums = treeSumsThm{family.Add(registry.ProofEntry{
+	Name: "TreeSums",
+	Key:  "prop_318c7cf14238e601",
+	Build: family.Theorem(Statement{
+		Binders: "∀C:set(num). ∀r:num. ∀f D w:(num → num).",
+		Hypotheses: []string{
+			"finite(C)",
+			"r ∈ C",
+			"∀x:num. x ∈ C ∧ x ≠ r ⇒ f(x) ∈ C ∧ D(f(x)) + 1 = D(x)",
+		},
+		Conclusion: "∃s:(num → num). " +
+			"    (∀u:num. u ∈ C ⇒ s(u) = w(u) + sum(«children»(u), s)) ∧ " +
+			"    s(r) = sum(C, w) ∧ " +
+			"    (∀u:num. u ∈ C ⇒ s(u) ≤ s(r))",
+	}, func(
+		a *Argument,
+		C *Expr[Set[Nat]],
+		r *Expr[Nat],
+		f, D, w *Arrow[Nat, Nat],
+		finite, rIn, parent Fact,
+	) {
+		_, bounded := a.ObtainAs[Nat](
+			"the depths of the finitely many vertices are bounded",
+			"∃n:num. image(D, C) ⊆ 0 .. n",
+			By(
+				finite,
+				finite_set.FiniteImage.At(D, C),
+				num_segment.FiniteIffBounded.At(a.TermAs[Set[Nat]]("image(D, C)"))))
+		depthBound := a.Have(
+			"every depth is at most n",
+			"∀u:num. u ∈ C ⇒ D(u) ≤ n",
+			Derive(func(a *Argument) {
+				a.FixAs[Nat]("u")
+				uIn := a.Assume()
+				depth := a.TermAs[Nat]("D(u)")
+				a.Show(
+					"D(u) lies in the image",
+					By(
+						uIn,
+						bounded,
+						set_basic.SubsetDef.At(a.TermAs[Set[Nat]]("image(D, C)"), a.TermAs[Set[Nat]]("0 .. n")),
+						set_basic.InImage.At(D, C, depth),
+						num_segment.Membership.At(depth, a.TermAs[Nat]("0"), a.TermAs[Nat]("n"))))
+			}))
+		levels := a.Have(
+			"for each m, some totals obey the recursion at every depth from n + 1 − m on",
+			"∀m:num. ∃g:(num → num). ∀u:num. u ∈ C ∧ n + 1 ≤ D(u) + m ⇒ g(u) = w(u) + sum(«children»(u), g)",
+			Derive(func(a *Argument) {
+				a.Induct("m")
+				a.Base(
+					"no depth reaches n + 1, so any totals will do",
+					func(a *Argument) {
+						a.Take(a.TermAs[Fun[Nat, Nat]]("λu:num. 0"))
+						a.FixAs[Nat]("u")
+						a.Show(
+							"the condition is never met",
+							ByArith(a.Assume(), depthBound.At(a.TermAs[Nat]("u"))))
+					})
+				a.Step(
+					"keep the totals already right and set the next level up by the recursion",
+					func(a *Argument, ih Fact) {
+						_, deep := a.Unpack(ih, "g")
+						next, nextDef := a.LetAs[Fun[Nat, Nat]](
+							"h",
+							"λu:num. COND(n + 1 ≤ D(u) + m, g(u), w(u) + sum(«children»(u), g))")
+						a.Take(next)
+						u := a.FixAs[Nat]("u")
+						level := a.Assume()
+						agree := a.Have(
+							"the children of u are one level deeper, where h is g",
+							"∀x:num. x ∈ «children»(u) ⇒ h(x) = g(x)",
+							Derive(func(a *Argument) {
+								x := a.FixAs[Nat]("x")
+								child := a.Conjuncts(
+									a.Assume(),
+									"x lies in C",
+									"x is not r",
+									"f(x) = u")
+								a.Show(
+									"its depth is one more than that of u",
+									ByArith(parent.At(x), child[0], child[1], child[2], nextDef, level))
+							}))
+						a.Show(
+							"so the children's totals of u are the same under h and g",
+							ByArith(
+								agree,
+								deep.At(u),
+								nextDef,
+								level,
+								nat_sum.Congruence.At(a.TermAs[Set[Nat]]("«children»(u)"), next, a.TermAs[Fun[Nat, Nat]]("g"))))
+					})
+			}))
+		s, recursion := a.ObtainAs[Fun[Nat, Nat]](
+			"at m = n + 1 every vertex is covered",
+			"∃s:(num → num). ∀u:num. u ∈ C ⇒ s(u) = w(u) + sum(«children»(u), s)",
+			Derive(func(a *Argument) {
+				g, all := a.UnpackAs[Fun[Nat, Nat]](levels.At(a.TermAs[Nat]("n + 1")), "g")
+				a.Take(g)
+				u := a.FixAs[Nat]("u")
+				a.Show(
+					"every depth is at least 0",
+					ByArith(a.Assume(), all.At(u)))
+			}))
+		a.Take(s)
+		nonRoot := a.TermAs[Set[Nat]]("{x:num | x ∈ C ∧ x ≠ r}")
+		finiteNonRoot := finite_set.FiniteRestrict.At(C, a.TermAs[Set[Nat]]("λx:num. x ≠ r"))
+		weights := a.Have(
+			"summing the recursion over C counts each weight once",
+			"sum(C, s) = sum(C, w) + Σ_{u∈C} sum(«children»(u), s)",
+			By(
+				finite,
+				recursion,
+				nat_sum.Congruence.At(C, s, a.TermAs[Fun[Nat, Nat]]("λu:num. w(u) + sum(«children»(u), s)")),
+				nat_sum.Add.At(w, a.TermAs[Fun[Nat, Nat]]("λu:num. sum(«children»(u), s)"), C)))
+		delta := a.Have(
+			"summed over the possible parents, the total of a "+
+				"non-root vertex is counted at its own parent alone",
+			"∀x:num. x ∈ C ∧ x ≠ r ⇒ Σ_{u∈C} COND(f(x) = u, s(x), 0) = s(x)",
+			Derive(func(a *Argument) {
+				x := a.FixAs[Nat]("x")
+				other := a.Assume()
+				a.Show(
+					"f(x) lies in C",
+					By(
+						other,
+						parent.At(x),
+						monoidal.Delta.Read(nat_sum.MonoidalNatAdd).At(
+							C, a.TermAs[Fun[Nat, Nat]]("λy:num. s(x)"), f.Apply(x)),
+						nat_sum.NatSumDef,
+						nat_sum.NeutralNatAdd))
+			}))
+		byParent := a.Have(
+			"the children's totals of u are the non-root totals whose parent is u",
+			"∀u:num. sum(«children»(u), s) = Σ_{x∈{x:num | x ∈ C ∧ x ≠ r}} COND(f(x) = u, s(x), 0)",
+			Derive(func(a *Argument) {
+				a.FixAs[Nat]("u")
+				a.Show(
+					"restrict the sum over the non-root vertices",
+					By(nat_sum.Restrict.At(nonRoot, a.TermAs[Set[Nat]]("λx:num. f(x) = u"), s)))
+			}))
+		everyChild := a.Have(
+			"each non-root vertex is the child of exactly one vertex, "+
+				"so the children's totals add up to the non-root totals",
+			"Σ_{u∈C} sum(«children»(u), s) = sum({x:num | x ∈ C ∧ x ≠ r}, s)",
+			By(
+				finite,
+				byParent,
+				delta,
+				finiteNonRoot,
+				nat_sum.Swap.At(
+					C, nonRoot, a.TermAs[Fun2[Nat, Nat, Nat]]("λu:num. λx:num. COND(f(x) = u, s(x), 0)")),
+				nat_sum.Congruence.At(
+					C,
+					a.TermAs[Fun[Nat, Nat]]("λu:num. sum(«children»(u), s)"),
+					a.TermAs[Fun[Nat, Nat]]("λu:num. Σ_{x∈{x:num | x ∈ C ∧ x ≠ r}} COND(f(x) = u, s(x), 0)")),
+				nat_sum.Congruence.At(
+					nonRoot,
+					a.TermAs[Fun[Nat, Nat]]("λx:num. Σ_{u∈C} COND(f(x) = u, s(x), 0)"),
+					s)))
+		rootAndRest := a.Have(
+			"C is the root and the non-root vertices",
+			"sum(C, s) = s(r) + sum({x:num | x ∈ C ∧ x ≠ r}, s)",
+			By(
+				finite,
+				a.Have(
+					"C is r inserted into the non-root vertices",
+					"insert(r, {x:num | x ∈ C ∧ x ≠ r}) = C",
+					BySets(rIn)),
+				finiteNonRoot,
+				nat_sum.Clauses))
+		belowParent := a.Have(
+			"a vertex other than r is a child of its parent, whose total is at least its own",
+			"∀x:num. x ∈ C ∧ x ≠ r ⇒ s(x) ≤ s(f(x))",
+			Derive(func(a *Argument) {
+				x := a.FixAs[Nat]("x")
+				other := a.Assume()
+				siblings := a.Have(
+					"the children of f(x) form a finite set",
+					"finite(«children»(f(x)))",
+					By(finite, finite_set.FiniteRestrict.At(C, a.TermAs[Set[Nat]]("λy:num. y ≠ r ∧ f(y) = f(x)"))))
+				a.Show(
+					"s(x) is one of the terms of the sum in s(f(x))",
+					ByArith(
+						siblings,
+						recursion.At(f.Apply(x)),
+						parent.At(x),
+						other,
+						nat_sum.TermLeSum.At(s, a.TermAs[Set[Nat]]("«children»(f(x))"), x)))
+			}))
+		bound := a.Have(
+			"by induction along the parent pointers, no total exceeds the root's",
+			"∀u:num. u ∈ C ⇒ s(u) ≤ s(r)",
+			Derive(func(a *Argument) {
+				u := a.FixAs[Nat]("u")
+				uIn := a.Assume()
+				a.Show(
+					"the root's total is its own, and a child's is at most its parent's",
+					By(
+						uIn,
+						parent,
+						a.Have(
+							"the root's total is its own",
+							"∀x:num. x ∈ C ∧ x = r ⇒ s(x) ≤ s(r)",
+							Derive(func(a *Argument) {
+								a.FixAs[Nat]("x")
+								a.Show(
+									"x is r",
+									ByArith(a.Assume()))
+							})),
+						a.Have(
+							"a total at most the root's bounds the total of each child",
+							"∀x:num. x ∈ C ∧ x ≠ r ∧ s(f(x)) ≤ s(r) ⇒ s(x) ≤ s(r)",
+							Derive(func(a *Argument) {
+								x := a.FixAs[Nat]("x")
+								child := a.Assume()
+								a.Show(
+									"the child's total is at most its parent's",
+									ByArith(child, belowParent.At(x)))
+							})),
+						well_founded.ParentInduction.At(
+							C,
+							a.TermAs[Set[Nat]]("λx:num. x = r"),
+							f,
+							D,
+							a.TermAs[Set[Nat]]("λv:num. s(v) ≤ s(r)"),
+							u)))
+			}))
+		a.Show(
+			"so the root's total is the sum of the weights",
+			ByArith(recursion, rootAndRest, weights, everyChild, bound))
+	}),
+})}
+
+// TreeRootUnique — on a connected graph of ports with distinct names, a
+// labeling that passes the tree test at every vertex has at most one vertex of
+// depth 0: the root field is kept across every edge, so it is the same at
+// every vertex, and a vertex of depth 0 is named by it.
+var TreeRootUnique = treeRootUniqueThm{family.Add(registry.ProofEntry{
+	Name: "TreeRootUnique",
+	Key:  "prop_f2c107c2f093bc86",
+	Build: family.Theorem(Statement{
+		Binders: "∀V:set(num). ∀σ:(prod(num, num) → prod(num, num)). ∀q T:(num → num). ∀B u v:num.",
+		Hypotheses: []string{
+			"injective_on(V, q)",
+			"graph_connected(V, port_simple(σ))",
+			"∀x:num. " +
+				"    x ∈ V ⇒ " +
+				"    port_tree_test(B, " +
+				"        q(x), " +
+				"        T(x), " +
+				"        λi:num. snd(σ((x, i))), " +
+				"        λi:num. q(«far»(x, i)), " +
+				"        λi:num. T(«far»(x, i)))",
+			"u ∈ V",
+			"v ∈ V",
+			"«depth»(T(u)) = 0",
+			"«depth»(T(v)) = 0",
+		},
+		Conclusion: "u = v",
+	}, func(
+		a *Argument,
+		V *Expr[Set[Nat]],
+		σ *Arrow[portDart, portDart],
+		q, T *Arrow[Nat, Nat],
+		B, u, v *Expr[Nat],
+		distinct, connected, passes, uIn, vIn, uRoot, vRoot Fact,
+	) {
+		test := a.Have(
+			"the tree test at a vertex: depth 0 at the root's name, and the root field kept across edges",
+			Statement{
+				Binders: "∀x:num.",
+				Hypotheses: []string{
+					"x ∈ V",
+				},
+				Conclusion: "(«depth»(T(x)) = 0 ⇔ q(x) = «root»(T(x))) ∧ " +
+					"(∀i:num. i < 4 ∧ q(«far»(x, i)) ≠ q(x) ⇒ «root»(T(«far»(x, i))) = «root»(T(x)))",
+			},
+			Derive(func(a *Argument) {
+				x := a.FixAs[Nat]("x")
+				inside := a.Assume()
+				a.Show(
+					"read the test at x",
+					By(
+						inside,
+						passes.At(x),
+						PortTreeTestDef.At(
+							B,
+							q.Apply(x),
+							T.Apply(x),
+							a.TermAs[Fun[Nat, Nat]]("λi:num. snd(σ((x, i)))"),
+							a.TermAs[Fun[Nat, Nat]]("λi:num. q(«far»(x, i))"),
+							a.TermAs[Fun[Nat, Nat]]("λi:num. T(«far»(x, i))"))))
+			}))
+		separates := a.Have(
+			"distinct vertices have distinct names",
+			"∀x y:num. x ∈ V ∧ y ∈ V ∧ q(x) = q(y) ⇒ x = y",
+			By(distinct, functions.InjectiveOnDef.At(V, q)))
+		edge := a.Have(
+			"an edge keeps the root field",
+			Statement{
+				Binders: "∀x y:num.",
+				Hypotheses: []string{
+					"x ∈ V",
+					"y ∈ V",
+					"port_simple(σ, x, y)",
+					"«root»(T(x)) = «root»(T(u))",
+				},
+				Conclusion: "«root»(T(y)) = «root»(T(u))",
+			},
+			Derive(func(a *Argument) {
+				x, y := a.FixAs[Nat]("x"), a.FixAs[Nat]("y")
+				given := a.Conjuncts(
+					a.Assume(),
+					"x lies in V",
+					"y lies in V",
+					"x and y are joined",
+					"x carries the root field of u")
+				_, port := a.ObtainAs[Nat](
+					"a port of x leads to y",
+					"∃i:num. i < 4 ∧ «far»(x, i) = y ∧ x ≠ y",
+					By(given[2], port_map.PortSimpleDef.At(σ, x, y), port_map.PortStepDef.At(σ, x, y)))
+				a.Show(
+					"distinct vertices have distinct names, and the test keeps the root field across",
+					By(given[0], given[1], given[3], port, test.At(x), separates.At(x, y)))
+			}))
+		same := a.Have(
+			"V is connected, so v is reached from u and carries its root field",
+			"«root»(T(v)) = «root»(T(u))",
+			By(
+				uIn,
+				vIn,
+				edge,
+				connected,
+				simple_graph.ConnectedDef.At(V, a.TermAs[Fun2[Nat, Nat, Bool]]("port_simple(σ)")),
+				simple_graph.ReachablePreserves.At(
+					V,
+					a.TermAs[Fun2[Nat, Nat, Bool]]("port_simple(σ)"),
+					a.TermAs[Set[Nat]]("λx:num. «root»(T(x)) = «root»(T(u))"),
+					u,
+					v)))
+		a.Show(
+			"both are named by the common root field, and names are distinct",
+			By(uIn, vIn, uRoot, vRoot, same, test.At(u), test.At(v), separates.At(u, v)))
+	}),
+})}
+
+// TreeSumsUnique — two families of totals that each add, at every vertex, a
+// weight to the totals behind the ports leading one level down in a labeling
+// agree: by induction on how far below B the depth may fall, since a depth
+// is a digit below B and a port leading down reaches a vertex one level
+// deeper.
+var TreeSumsUnique = treeSumsUniqueThm{family.Add(registry.ProofEntry{
+	Name: "TreeSumsUnique",
+	Key:  "prop_a2e1350da4652678",
+	Build: family.Theorem(Statement{
+		Binders: "∀V:set(num). " +
+			"∀σ:(prod(num, num) → prod(num, num)). " +
+			"∀q T w S₁ S₂:(num → num). " +
+			"∀B u:num.",
+		Hypotheses: []string{
+			"port_map_on(V, σ)",
+			"0 < B",
+			"«sums»(S₁)",
+			"«sums»(S₂)",
+			"u ∈ V",
+		},
+		Conclusion: "S₁(u) = S₂(u)",
+		Abbrev: Abbrev{
+			{Name: "sums", Text: "λS:(num → num). ∀x:num. " +
+				"    x ∈ V ⇒ " +
+				"    S(x) = w(x) + sum({i:num | i < 4}, λi:num. COND(«child port»(x, i), S(«far»(x, i)), 0))"},
+		},
+	}, func(
+		a *Argument,
+		V *Expr[Set[Nat]],
+		σ *Arrow[portDart, portDart],
+		q, T, w, S1, S2 *Arrow[Nat, Nat],
+		B, u *Expr[Nat],
+		portMap, positive, first, second, uIn Fact,
+	) {
+		byLevel := a.Have(
+			"by induction on k, the totals agree at every vertex whose depth is at least B − k",
+			"∀k:num. ∀x:num. x ∈ V ∧ B ≤ «depth»(T(x)) + k ⇒ S₁(x) = S₂(x)",
+			Derive(func(a *Argument) {
+				a.Induct("k")
+				a.Base(
+					"no depth reaches B",
+					func(a *Argument) {
+						a.FixAs[Nat]("x")
+						a.Show(
+							"a depth is a remainder on division by B",
+							ByArith(a.Assume(), positive, nat_div_mod.Division.At(a.TermAs[Nat]("div(div(T(x), B), B)"), B)))
+					})
+				a.Step(
+					"the totals at x add the totals of the vertices one level deeper",
+					func(a *Argument, ih Fact) {
+						x := a.FixAs[Nat]("x")
+						level := a.Conjuncts(
+							a.Assume(),
+							"x lies in V",
+							"the depth of x is at least B − k − 1")
+						termwise := a.Have(
+							"each port contributes the same total under S₁ and S₂",
+							Statement{
+								Binders:    "∀i:num.",
+								Hypotheses: []string{"i ∈ {i:num | i < 4}"},
+								Conclusion: "COND(«child port»(x, i), S₁(«far»(x, i)), 0) = " +
+									"COND(«child port»(x, i), S₂(«far»(x, i)), 0)",
+							},
+							Derive(func(a *Argument) {
+								i := a.FixAs[Nat]("i")
+								port := a.Assume()
+								child := a.TermAs[Nat]("«far»(x, i)")
+								a.Show(
+									"a port leading down reaches a vertex of V deep enough for the induction hypothesis",
+									ByArith(
+										port,
+										level[0],
+										level[1],
+										GroupPremises(portMap, level[0], port, port_map.PortMapDart.At(V, σ, x, i)),
+										ih.At(child)))
+							}))
+						a.Show(
+							"so the totals at x agree",
+							ByArith(
+								first.At(x),
+								second.At(x),
+								level[0],
+								GroupPremises(
+									termwise,
+									nat_sum.Congruence.At(
+										a.TermAs[Set[Nat]]("{i:num | i < 4}"),
+										a.TermAs[Fun[Nat, Nat]]("λi:num. COND(«child port»(x, i), S₁(«far»(x, i)), 0)"),
+										a.TermAs[Fun[Nat, Nat]]("λi:num. COND(«child port»(x, i), S₂(«far»(x, i)), 0)")))))
+					})
+			}))
+		a.Show(
+			"B levels reach every vertex",
+			ByArith(uIn, byLevel.At(B, u)))
+	}),
+})}
+
+// TreeSumsExist — on a connected port map with distinct names, a labeling
+// that passes the tree test at every vertex carries totals that add, at each
+// vertex, its weight to the totals behind the ports leading one level down,
+// and the vertex of depth 0 carries the sum of all the weights. Descending
+// along the parent ports reaches a vertex of depth 0, the only one
+// (TreeRootUnique). The parent ports make V a tree under it, whose weighted
+// subtree totals are read port by port: the ports leading down from u are the
+// ports σ pairs with the parent ports of the children of u.
+var TreeSumsExist = treeSumsExistThm{family.Add(registry.ProofEntry{
+	Name: "TreeSumsExist",
+	Key:  "prop_d52a4524bd4e915a",
+	Build: family.Theorem(Statement{
+		Binders: "∀V:set(num). ∀σ:(prod(num, num) → prod(num, num)). ∀q T w:(num → num). ∀B:num.",
+		Hypotheses: []string{
+			"port_map_on(V, σ)",
+			"injective_on(V, q)",
+			"graph_connected(V, port_simple(σ))",
+			"∀u:num. " +
+				"    u ∈ V ⇒ " +
+				"    port_tree_test(B, " +
+				"        q(u), " +
+				"        T(u), " +
+				"        λi:num. snd(σ((u, i))), " +
+				"        λi:num. q(«far»(u, i)), " +
+				"        λi:num. T(«far»(u, i)))",
+			"V ≠ ∅",
+		},
+		Conclusion: "∃S:(num → num). ∃r:num. " +
+			"    (∀u:num. " +
+			"        u ∈ V ⇒ " +
+			"        S(u) = " +
+			"        w(u) + sum({i:num | i < 4}, λi:num. COND(«child port»(u, i), S(«far»(u, i)), 0))) ∧ " +
+			"    r ∈ V ∧ " +
+			"    «depth»(T(r)) = 0 ∧ " +
+			"    S(r) = sum(V, w) ∧ " +
+			"    (∀u:num. u ∈ V ⇒ S(u) ≤ sum(V, w))",
+	}, func(
+		a *Argument,
+		V *Expr[Set[Nat]],
+		σ *Arrow[portDart, portDart],
+		q, T, w *Arrow[Nat, Nat],
+		B *Expr[Nat],
+		portMap, distinct, connected, passes, nonempty Fact,
+	) {
+		finite := a.Conjuncts(
+			a.Unfolded(portMap, port_map.PortMapOnDef),
+			"V is finite",
+			"σ fixes the pairs off the darts",
+			"σ pairs the darts among themselves")[0]
+		test := a.Have(
+			"below the root the tree test names a parent port one level up",
+			Statement{
+				Binders: "∀u:num.",
+				Hypotheses: []string{
+					"u ∈ V",
+					"0 < «depth»(T(u))",
+				},
+				Conclusion: "«port»(T(u)) < 4 ∧ " +
+					"q(«far»(u, «port»(T(u)))) ≠ q(u) ∧ " +
+					"«depth»(T(«far»(u, «port»(T(u))))) + 1 = «depth»(T(u))",
+			},
+			Derive(func(a *Argument) {
+				u := a.FixAs[Nat]("u")
+				given := a.Assume()
+				a.Show(
+					"read the test at u",
+					By(
+						given,
+						passes.At(u),
+						PortTreeTestDef.At(
+							B,
+							q.Apply(u),
+							T.Apply(u),
+							a.TermAs[Fun[Nat, Nat]]("λi:num. snd(σ((u, i)))"),
+							a.TermAs[Fun[Nat, Nat]]("λi:num. q(«far»(u, i))"),
+							a.TermAs[Fun[Nat, Nat]]("λi:num. T(«far»(u, i))"))))
+			}))
+		v, start := a.ObtainAs[Nat](
+			"V has a vertex",
+			"∃v:num. v ∈ V",
+			BySets(nonempty))
+		descend := a.Have(
+			"descending along the parent ports reaches a vertex of depth 0",
+			"∀k:num. ∀u:num. u ∈ V ∧ «depth»(T(u)) = k ⇒ ∃r:num. r ∈ V ∧ «depth»(T(r)) = 0",
+			Derive(func(a *Argument) {
+				a.Induct("k")
+				a.Base(
+					"u is one",
+					func(a *Argument) {
+						u := a.FixAs[Nat]("u")
+						given := a.Assume()
+						a.Take(u)
+						a.Show(
+							"u has depth 0",
+							By(given))
+					})
+				a.Step(
+					"the parent of u is one level up",
+					func(a *Argument, ih Fact) {
+						u := a.FixAs[Nat]("u")
+						given := a.Conjuncts(
+							a.Assume(),
+							"u lies in V",
+							"u has depth k + 1")
+						up := a.TermAs[Nat]("«far»(u, «port»(T(u)))")
+						parentUp := a.Have(
+							"the parent of u lies in V at depth k",
+							"«far»(u, «port»(T(u))) ∈ V ∧ «depth»(T(«far»(u, «port»(T(u))))) = k",
+							ByArith(
+								given[0],
+								given[1],
+								test.At(u),
+								GroupPremises(
+									portMap, given[0], port_map.PortMapDart.At(V, σ, u, a.TermAs[Nat]("«port»(T(u))")))))
+						a.Show(
+							"descend from the parent",
+							By(parentUp, ih.At(up)))
+					})
+			}))
+		r, rootAt := a.ObtainAs[Nat](
+			"a vertex of depth 0",
+			"∃r:num. r ∈ V ∧ «depth»(T(r)) = 0",
+			By(start, descend.At(a.TermAs[Nat]("«depth»(T(v))"), v)))
+		root := a.Conjuncts(
+			rootAt,
+			"r lies in V",
+			"r has depth 0")
+		only := a.Have(
+			"r is the only vertex of depth 0",
+			"∀u:num. u ∈ V ∧ u ≠ r ⇒ 0 < «depth»(T(u))",
+			Derive(func(a *Argument) {
+				u := a.FixAs[Nat]("u")
+				given := a.Conjuncts(
+					a.Assume(),
+					"u lies in V",
+					"u is not r")
+				named := a.Have(
+					"a vertex of depth 0 is r",
+					"«depth»(T(u)) = 0 ⇒ u = r",
+					By(given[0], root[0], root[1], distinct, connected, passes, TreeRootUnique.At(V, σ, q, T, B, u, r)))
+				a.Show(
+					"u is not r",
+					ByArith(named, given[1]))
+			}))
+		parent := a.Have(
+			"below r, the parent port leads to a vertex of V one level up",
+			Statement{
+				Binders: "∀x:num.",
+				Hypotheses: []string{
+					"x ∈ V",
+					"x ≠ r",
+				},
+				Conclusion: "«far»(x, «port»(T(x))) ∈ V ∧ «depth»(T(«far»(x, «port»(T(x))))) + 1 = «depth»(T(x))",
+			},
+			Derive(func(a *Argument) {
+				x := a.FixAs[Nat]("x")
+				given := a.Conjuncts(
+					a.Assume(),
+					"x lies in V",
+					"x is not r")
+				a.Show(
+					"read the test at x",
+					ByArith(
+						given[0],
+						only.At(x),
+						given[1],
+						test.At(x),
+						GroupPremises(
+							portMap, given[0], port_map.PortMapDart.At(V, σ, x, a.TermAs[Nat]("«port»(T(x))")))))
+			}))
+		S, totals := a.ObtainAs[Fun[Nat, Nat]](
+			"take the weighted subtree totals of the parent ports",
+			"∃S:(num → num). "+
+				"    (∀u:num. "+
+				"        u ∈ V ⇒ S(u) = w(u) + sum({x:num | x ∈ V ∧ x ≠ r ∧ «far»(x, «port»(T(x))) = u}, S)) ∧ "+
+				"    S(r) = sum(V, w) ∧ "+
+				"    (∀u:num. u ∈ V ⇒ S(u) ≤ S(r))",
+			By(
+				finite,
+				root[0],
+				parent,
+				At(
+					TreeSums,
+					V,
+					r,
+					a.TermAs[Fun[Nat, Nat]]("λu:num. «far»(u, «port»(T(u)))"),
+					a.TermAs[Fun[Nat, Nat]]("λu:num. «depth»(T(u))"),
+					w)))
+		parts := a.Conjuncts(
+			totals,
+			"each total adds the weight to the totals of the children",
+			"the root's total is the sum of the weights",
+			"no total exceeds the root's")
+		δ := a.TermAs[Fun[Nat, Nat]]("λu:num. «depth»(T(u))")
+		π := a.TermAs[Fun[Nat, Nat]]("λu:num. «port»(T(u))")
+		a.Take(S)
+		a.Take(r)
+		portwise := a.Have(
+			"the totals of the children are the totals behind the ports leading down",
+			Statement{
+				Binders: "∀u:num.",
+				Hypotheses: []string{
+					"u ∈ V",
+				},
+				Conclusion: "S(u) = " +
+					"w(u) + sum({i:num | i < 4}, λi:num. COND(«child port»(u, i), S(«far»(u, i)), 0))",
+			},
+			Derive(func(a *Argument) {
+				u := a.FixAs[Nat]("u")
+				inside := a.Assume()
+				a.Show(
+					"read the children port by port",
+					By(
+						inside,
+						parts[0].At(u),
+						GroupPremises(
+							portMap,
+							a.Have(
+								"V is the whole of V, the part of it PortChildrenSum sums over",
+								"V ⊆ V",
+								BySets()),
+							root[1],
+							a.Have(
+								"a port to a vertex of another name stays in V",
+								"∀x i:num. x ∈ V ∧ i < 4 ∧ q(«far»(x, i)) ≠ q(x) ⇒ «far»(x, i) ∈ V",
+								Derive(func(a *Argument) {
+									x, i := a.FixAs[Nat]("x"), a.FixAs[Nat]("i")
+									a.Show(
+										"by the pairing",
+										By(a.Assume(), portMap, port_map.PortMapDart.At(V, σ, x, i)))
+								})),
+							a.Have(
+								"below r the parent port leads to a vertex of another name one level up",
+								Statement{
+									Binders: "∀x:num.",
+									Hypotheses: []string{
+										"x ∈ V",
+										"x ≠ r",
+									},
+									Conclusion: "«port»(T(x)) < 4 ∧ " +
+										"q(«far»(x, «port»(T(x)))) ≠ q(x) ∧ " +
+										"«depth»(T(«far»(x, «port»(T(x))))) + 1 = «depth»(T(x))",
+								},
+								Derive(func(a *Argument) {
+									x := a.FixAs[Nat]("x")
+									given := a.Conjuncts(
+										a.Assume(),
+										"x lies in V",
+										"x is not r")
+									a.Show(
+										"read the test at x",
+										ByArith(given[0], given[1], only.At(x), test.At(x)))
+								})),
+							inside,
+							At(PortChildrenSum, V, σ, q, δ, π, S, V, r, u))))
+			}))
+		a.Show(
+			"the totals, the root and its total",
+			By(portwise, root[0], root[1], parts[1], parts[2]))
 	}),
 })}

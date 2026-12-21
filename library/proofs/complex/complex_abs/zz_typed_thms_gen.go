@@ -333,6 +333,34 @@ func (th complexAbsDefThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
+type complexAbsProductThm struct{ entry *registry.ProofEntry }
+
+func (th complexAbsProductThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th complexAbsProductThm) DepName() string { return th.entry.Name }
+
+func (th complexAbsProductThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th complexAbsProductThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th complexAbsProductThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun[Type0, Complex]]) Fact {
+	return th.Inst[Type0]().At(s, F)
+}
+
+type complexAbsProductReading struct{ fact Fact }
+
+func (th complexAbsProductReading) AsFact() Fact { return th.fact }
+
+func (th complexAbsProductThm) Read(instance any) complexAbsProductReading {
+	return complexAbsProductReading{fact: Read(th.entry, instance)}
+}
+
+func (th complexAbsProductReading) At[Type0 TypePhantom](F ext.Typed[ext.Fun[Type0, Complex]]) Fact {
+	return th.fact.At(F)
+}
+
 type imLessEqAbsThm struct{ entry *registry.ProofEntry }
 
 func (th imLessEqAbsThm) Entry() *registry.ProofEntry { return th.entry }

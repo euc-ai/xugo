@@ -5,15 +5,15 @@
 // they never call InstallCNFCache — the replay harness installs
 // familyCNF env-side before every member's Build.
 //
-// pb maintenance (recipes in gates/record_cnf_test.go's header):
+// pb maintenance (recipes in gates/record_family_test.go's header):
 //
-//	XUGO_RECORD_FAMILY_CNF=int_congruence.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=int_num/int_congruence go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=int_congruence.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=int_num/int_congruence go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 //
 // The two envs take DIFFERENT spellings and each rejects the other's:
-// RECORD_CNF takes the full registered MEMBER name, whose prefix is the
+// XUGO_RECORD_FAMILY takes the full registered MEMBER name, whose prefix is the
 // family name's last segment (registry.ByName is keyed on it), while
-// CNF_GC takes the FAMILY name, which is the whole domain path.
+// XUGO_FAMILY_GC takes the FAMILY name, which is the whole domain path.
 
 package int_congruence
 

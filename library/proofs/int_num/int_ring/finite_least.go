@@ -75,3 +75,44 @@ var FiniteLeastValue = finiteLeastValueThm{family.Add(registry.ProofEntry{
 			BySets(inducted, member))
 	}),
 })}
+
+// FiniteLeastValueWhere — an integer function takes a least value among the points of a finite
+// set at which a property holds, when it holds at one of them: those points form a finite set
+// with the point j, on which FiniteLeastValue gives a least point.
+var FiniteLeastValueWhere = finiteLeastValueWhereThm{family.Add(registry.ProofEntry{
+	Name: "FiniteLeastValueWhere",
+	Key:  "prop_90c36cd6cb84faf3",
+	Build: family.Theorem(Statement{
+		Binders:    "∀u:(B → int). ∀T:set(B). ∀Q:(B → bool). ∀j:B.",
+		Hypotheses: []string{"finite(T)", "j ∈ T", "Q(j)"},
+		Conclusion: "∃m:B. m ∈ T ∧ Q(m) ∧ (∀i:B. i ∈ T ∧ Q(i) ⇒ u(m) ≤ u(i))",
+	}, func(
+		a *Argument,
+		u *Arrow[B, Int],
+		T *Expr[Set[B]],
+		Q *Arrow[B, Bool],
+		j *Expr[B],
+		finite, member, holds Fact,
+	) {
+		where := a.TermAs[Set[B]]("{x:B | x ∈ T ∧ Q(x)}")
+		m, least := a.ObtainAs[B](
+			"the points of T at which Q holds are finitely many, j among them, so u is least at one of them",
+			"∃m:B. m ∈ {x:B | x ∈ T ∧ Q(x)} ∧ (∀i:B. i ∈ {x:B | x ∈ T ∧ Q(x)} ⇒ u(m) ≤ u(i))",
+			By(
+				finite,
+				a.Have(
+					"they lie in T",
+					"{x:B | x ∈ T ∧ Q(x)} ⊆ T",
+					BySets()),
+				a.Have(
+					"j is one of them",
+					"j ∈ {x:B | x ∈ T ∧ Q(x)}",
+					BySets(member, holds)),
+				finite_set.FiniteSubset.At(where, T),
+				FiniteLeastValue.At(u, where, j)))
+		a.Take(m)
+		a.Show(
+			"m is a point of T at which Q holds, and u is least there",
+			BySets(least))
+	}),
+})}

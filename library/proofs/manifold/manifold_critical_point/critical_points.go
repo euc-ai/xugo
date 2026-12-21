@@ -38,12 +38,7 @@ var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.Pro
 	Reading: "Both chart memberships are essential. A source chart need not map wholly into the " +
 		"target chart; the differential comparison takes place near x inside the target-chart preimage.",
 	Build: family.Sections(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀N:manifold_ops(B). " +
-			"∀f:(A → B). " +
-			"∀x:A. " +
-			"∀c:prod(set(A), A → num → real). " +
-			"∀d:prod(set(B), B → num → real).",
+		Binders: "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀f:(A → B). ∀x:A. ∀c:chart(A). ∀d:chart(B).",
 		Hypotheses: []string{
 			"smooth_manifold_map(M, N, f)",
 			"compatible_chart(M, c)",
@@ -59,10 +54,10 @@ var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.Pro
 				"λF:((num → real) → num → real). " +
 				"λp:(num → real). " +
 				"    matrix_act⟨n⟩(real_add, real_mul, vec_jacobian_matrix⟨n, m⟩(F, p))"},
-			{Name: "common chart patch", Text: "λc:prod(set(A), A → num → real). " +
-				"λb:prod(set(A), A → num → real). " +
-				"λd:prod(set(B), B → num → real). " +
-				"λe:prod(set(B), B → num → real). " +
+			{Name: "common chart patch", Text: "λc:chart(A). " +
+				"λb:chart(A). " +
+				"λd:chart(B). " +
+				"λe:chart(B). " +
 				"λf:(A → B). " +
 				"    fst(b) ∩ «chartPreimage»(c, f, fst(d) ∩ fst(e))"},
 		},
@@ -74,12 +69,7 @@ var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.Pro
 			type targetChart = Prod[Set[B], Fun2[B, Nat, Real]]
 
 			chartPreimageOpen := ctx.Lemma(Statement{
-				Binders: "∀n:num. " +
-					"∀T:set(set(A)). " +
-					"∀S:set(set(B)). " +
-					"∀c:prod(set(A), A → num → real). " +
-					"∀f:(A → B). " +
-					"∀E:set(B).",
+				Binders:    "∀n:num. ∀T:set(set(A)). ∀S:set(set(B)). ∀c:chart(A). ∀f:(A → B). ∀E:set(B).",
 				Hypotheses: []string{"continuous_map(T, S, f)", "manifold_chart⟨n⟩(T, c)", "E ∈ S"},
 				Conclusion: "«chartPreimage»(c, f, E) ∈ T",
 			}, func(a *Argument, n *Expr[Nat], T *Expr[Set[Set[A]]], S *Expr[Set[Set[B]]], c *Expr[sourceChart],
@@ -119,12 +109,7 @@ var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.Pro
 					By(openIntersection, equivalent))
 			})
 			coordinateDerivative := ctx.Lemma(Statement{
-				Binders: "∀M:manifold_ops(A). " +
-					"∀N:manifold_ops(B). " +
-					"∀f:(A → B). " +
-					"∀c:prod(set(A), A → num → real). " +
-					"∀d:prod(set(B), B → num → real). " +
-					"∀z:A.",
+				Binders: "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀f:(A → B). ∀c:chart(A). ∀d:chart(B). ∀z:A.",
 				Hypotheses: []string{
 					"smooth_manifold_map(M, N, f)",
 					"compatible_chart(M, c)",
@@ -207,7 +192,7 @@ var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.Pro
 			) {
 				r, ball := a.ObtainAs[Real](
 					"Choose a ball inside the open set",
-					"∃r:real. &0 < r ∧ (∀u:(num → real). vec⟨n⟩(u) ∧ ‖u - p‖_n < r ⇒ u ∈ U)",
+					"∃r:real. &0 < r ∧ (∀u:vec⟨n⟩(real). ‖u - p‖_n < r ⇒ u ∈ U)",
 					By(openU, inU, euclidean_topology.OpenIffNorm.At(n, U)),
 					Named("r"))
 				radius := a.Conjuncts(
@@ -216,7 +201,7 @@ var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.Pro
 					"The ball lies in the open set")
 				ballValues := a.Have(
 					"The inner map takes the ball to target vectors",
-					"∀u:(num → real). vec⟨n⟩(u) ∧ ‖u - p‖_n < r ⇒ vec⟨m⟩(F(u))",
+					"∀u:vec⟨n⟩(real). ‖u - p‖_n < r ⇒ vec⟨m⟩(F(u))",
 					Derive(func(b *Argument) {
 						u := b.FixAs[point]("u")
 						near := b.Assume()
@@ -226,7 +211,7 @@ var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.Pro
 					}))
 				ballAgreement := a.Have(
 					"The given map agrees with the composition on the ball",
-					"∀u:(num → real). vec⟨n⟩(u) ∧ ‖u - p‖_n < r ⇒ H(u) = (G ∘ F)(u)",
+					"∀u:vec⟨n⟩(real). ‖u - p‖_n < r ⇒ H(u) = (G ∘ F)(u)",
 					Derive(func(b *Argument) {
 						u := b.FixAs[point]("u")
 						near := b.Assume()
@@ -267,8 +252,8 @@ var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.Pro
 					"∀N:manifold_ops(B). " +
 					"∀f:(A → B). " +
 					"∀x:A. " +
-					"∀c b:prod(set(A), A → num → real). " +
-					"∀d e:prod(set(B), B → num → real).",
+					"∀c b:chart(A). " +
+					"∀d e:chart(B).",
 				Hypotheses: []string{
 					"smooth_manifold_map(M, N, f)",
 					"compatible_chart(M, c)",
@@ -289,12 +274,11 @@ var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.Pro
 					"vec_derivative_at⟨N.dim, N.dim⟩(«coordinate map»(e, d, λt:B. t), " +
 					"    snd(e, f(x)), " +
 					"    «Jacobian action»(N.dim, N.dim, «coordinate map»(e, d, λt:B. t), snd(e, f(x)))) ∧ " +
-					"(∀v:(num → real). " +
-					"    vec⟨M.dim⟩(v) ⇒ " +
+					"(∀v:vec⟨M.dim⟩(real). " +
 					"    «Jacobian action»(M.dim, N.dim, «coordinate map»(c, d, f), snd(c, x))(v) = " +
 					"    («Jacobian action»(N.dim, N.dim, «coordinate map»(e, d, λt:B. t), snd(e, f(x))) ∘ " +
-					"        («Jacobian action»(M.dim, N.dim, «coordinate map»(b, e, f), snd(b, x)) ∘ " +
-					"            «Jacobian action»(M.dim, M.dim, «coordinate map»(c, b, λt:A. t), snd(c, x))))(v))",
+					"        «Jacobian action»(M.dim, N.dim, «coordinate map»(b, e, f), snd(b, x)) ∘ " +
+					"        «Jacobian action»(M.dim, M.dim, «coordinate map»(c, b, λt:A. t), snd(c, x)))(v))",
 			}, func(
 				a *Argument,
 				M *Expr[smooth_manifold.ManifoldOps[A]],
@@ -652,13 +636,10 @@ var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.Pro
 						derivativeF, derivativeG, derivativeH, factors := chain[0], chain[1], chain[2], chain[3]
 						undoTarget := forward.Have(
 							"The reverse target derivative undoes the forward target derivative",
-							Statement{
-								Binders:    "∀u:(num → real).",
-								Hypotheses: []string{"vec⟨N.dim⟩(u)"},
-								Conclusion: "«Jacobian action»(N.dim, N.dim, «coordinate map»(d, e, λt:B. t), snd(d, f(x)))( " +
-									"    «Jacobian action»(N.dim, N.dim, «coordinate map»(e, d, λt:B. t), snd(e, f(x)))(u)) = " +
-									"u",
-							},
+							"∀u:vec⟨N.dim⟩(real). "+
+								"    «Jacobian action»(N.dim, N.dim, «coordinate map»(d, e, λt:B. t), snd(d, f(x)))( "+
+								"        «Jacobian action»(N.dim, N.dim, «coordinate map»(e, d, λt:B. t), snd(e, f(x)))(u)) = "+
+								"    u",
 							By(
 								smoothMap,
 								smooth_manifold.SmoothMapDef.At(M, N, f),

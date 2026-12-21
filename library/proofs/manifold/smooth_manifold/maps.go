@@ -33,7 +33,7 @@ var CoordinateMapAtChartPoint = coordinateMapAtChartPointThm{family.Add(registry
 	Name: "CoordinateMapAtChartPoint",
 	Key:  "prop_85916557c20e04ae",
 	Build: family.Theorem(Statement{
-		Binders:    "∀c:prod(set(A), A → num → real). ∀d:prod(set(B), B → num → real). ∀f:(A → B). ∀z:A.",
+		Binders:    "∀c:chart(A). ∀d:chart(B). ∀f:(A → B). ∀z:A.",
 		Hypotheses: []string{"injective_on(fst(c), snd(c))", "z ∈ fst(c)"},
 		Conclusion: "«coordinate map»(c, d, f)(snd(c, z)) = snd(d, f(z))",
 	},
@@ -64,7 +64,7 @@ var ChartPointIn = chartPointInThm{family.Add(registry.ProofEntry{
 	Name: "ChartPointIn",
 	Key:  "prop_cdbae3842395ea1c",
 	Build: family.Theorem(Statement{
-		Binders: "∀c:prod(set(A), A → num → real). ∀S:set(A). ∀y:(num → real).",
+		Binders: "∀c:chart(A). ∀S:set(A). ∀y:(num → real).",
 		Hypotheses: []string{
 			"injective_on(fst(c), snd(c))",
 			"S ⊆ fst(c)",
@@ -98,10 +98,7 @@ var MapDomainPointIn = mapDomainPointInThm{family.Add(registry.ProofEntry{
 	Name: "MapDomainPointIn",
 	Key:  "prop_1efd6655dd70fd62",
 	Build: family.Theorem(Statement{
-		Binders: "∀c:prod(set(A), A → num → real). " +
-			"∀t:prod(set(B), B → num → real). " +
-			"∀h:(A → B). " +
-			"∀z:(num → real).",
+		Binders: "∀c:chart(A). ∀t:chart(B). ∀h:(A → B). ∀z:(num → real).",
 		Hypotheses: []string{
 			"injective_on(fst(c), snd(c))",
 			"z ∈ «map domain»(c, t, h)",
@@ -137,17 +134,13 @@ var TargetChartAround = targetChartAroundThm{family.Add(registry.ProofEntry{
 	Name: "TargetChartAround",
 	Key:  "prop_e5fb7a23dcb84ee2",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀N:manifold_ops(B). " +
-			"∀f:(A → B). " +
-			"∀c:prod(set(A), A → num → real). " +
-			"∀y:(num → real).",
+		Binders: "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀f:(A → B). ∀c:chart(A). ∀y:(num → real).",
 		Hypotheses: []string{
 			"smooth_manifold_map(M, N, f)",
 			"compatible_chart(M, c)",
 			"y ∈ image(snd(c), fst(c))",
 		},
-		Conclusion: "∃d:prod(set(B), B → num → real). compatible_chart(N, d) ∧ y ∈ «map domain»(c, d, f)",
+		Conclusion: "∃d:chart(B). compatible_chart(N, d) ∧ y ∈ «map domain»(c, d, f)",
 	}, func(
 		a *Argument,
 		M *Expr[ManifoldOps[A]],
@@ -170,8 +163,7 @@ var TargetChartAround = targetChartAroundThm{family.Add(registry.ProofEntry{
 			By(compatible, inImage, CompatibleChartImage.At(M, c), continuous.MapsInto.Read(data[2])))
 		d, around := a.ObtainAs[Prod[Set[B], Fun2[B, Nat, Real]]](
 			"the smooth atlas of the target has a compatible chart d around f(x)",
-			"∃d:prod(set(B), B → num → real). "+
-				"    compatible_chart(N, d) ∧ f(inverse_on(fst(c), snd(c), y)) ∈ fst(d)",
+			"∃d:chart(B). compatible_chart(N, d) ∧ f(inverse_on(fst(c), snd(c), y)) ∈ fst(d)",
 			By(image, SmoothManifoldAtlas.Read(data[1]), CompatibleChartAround.At(N, f.Apply(x))))
 		domain := a.TermAs[Set[A]]("fst(c)")
 		chart := a.TermAs[Fun2[A, Nat, Real]]("snd(c)")
@@ -205,7 +197,7 @@ var SmoothMapCompatibleCharts = smoothMapCompatibleChartsThm{family.Add(registry
 		Binders: "∀M:smooth_manifold_on(A). ∀N:smooth_manifold_on(B). ∀f:(A → B).",
 		Conclusion: "smooth_manifold_map(M, N, f) ⇔ " +
 			"continuous_map(M.topology, N.topology, f) ∧ " +
-			"(∀c:prod(set(A), A → num → real). ∀d:prod(set(B), B → num → real). " +
+			"(∀c:chart(A). ∀d:chart(B). " +
 			"    compatible_chart(M, c) ∧ compatible_chart(N, d) ⇒ " +
 			"    vec_smooth_map_on⟨M.dim, N.dim⟩(«map domain»(c, d, f), «coordinate map»(c, d, f)))",
 	},
@@ -217,8 +209,8 @@ var SmoothMapCompatibleCharts = smoothMapCompatibleChartsThm{family.Add(registry
 				Binders: "∀M:manifold_ops(A). " +
 					"∀N:manifold_ops(B). " +
 					"∀f:(A → B). " +
-					"∀c:prod(set(A), A → num → real). " +
-					"∀d:prod(set(B), B → num → real). " +
+					"∀c:chart(A). " +
+					"∀d:chart(B). " +
 					"∀y:(num → real).",
 				Hypotheses: []string{
 					"smooth_manifold_map(M, N, f)",
@@ -294,7 +286,7 @@ var SmoothMapCompatibleCharts = smoothMapCompatibleChartsThm{family.Add(registry
 					By(sourceManifold, SmoothManifoldOn.At(M), AtlasDef.At(n, T, 𝒜)))
 				e, eAtPoint := a.ObtainAs[Prod[Set[A], Fun2[A, Nat, Real]]](
 					"Choose an original source chart through x",
-					"∃e:prod(set(A), A → num → real). e ∈ M.atlas ∧ x ∈ fst(e)",
+					"∃e:chart(A). e ∈ M.atlas ∧ x ∈ fst(e)",
 					BySets(coversSource, xInT))
 				coversTarget := a.Have(
 					"The target atlas covers the target space",
@@ -302,7 +294,7 @@ var SmoothMapCompatibleCharts = smoothMapCompatibleChartsThm{family.Add(registry
 					By(targetManifold, SmoothManifoldOn.At(N), AtlasDef.At(m, S, ℬ)))
 				j, jAtPoint := a.ObtainAs[Prod[Set[B], Fun2[B, Nat, Real]]](
 					"Choose an original target chart through f(x)",
-					"∃j:prod(set(B), B → num → real). j ∈ N.atlas ∧ f(x) ∈ fst(j)",
+					"∃j:chart(B). j ∈ N.atlas ∧ f(x) ∈ fst(j)",
 					BySets(coversTarget, fxInS))
 				eChart := a.Have(
 					"e is a chart of the source atlas",
@@ -600,11 +592,7 @@ var CoordinateMapSmooth = coordinateMapSmoothThm{family.Add(registry.ProofEntry{
 	Name: "CoordinateMapSmooth",
 	Key:  "prop_6b88f1842de444fd",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀N:manifold_ops(B). " +
-			"∀f:(A → B). " +
-			"∀c:prod(set(A), A → num → real). " +
-			"∀d:prod(set(B), B → num → real).",
+		Binders: "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀f:(A → B). ∀c:chart(A). ∀d:chart(B).",
 		Hypotheses: []string{
 			"smooth_manifold_map(M, N, f)",
 			"compatible_chart(M, c)",
@@ -703,7 +691,7 @@ var SmoothMapIdentity = smoothMapIdentityThm{family.Add(registry.ProofEntry{
 			coordinates := a.Have(
 				"The chart expression of the identity is smooth on the overlap",
 				Statement{
-					Binders: "∀c d:prod(set(A), A → num → real).",
+					Binders: "∀c d:chart(A).",
 					Hypotheses: []string{
 						"c ∈ M.atlas",
 						"d ∈ M.atlas",
@@ -736,7 +724,7 @@ var TransitionDerivativeInverse = transitionDerivativeInverseThm{family.Add(regi
 	Name: "TransitionDerivativeInverse",
 	Key:  "prop_a46d68b0e04cca77",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). ∀c d:prod(set(A), A → num → real). ∀z:A. ∀u:(num → real).",
+		Binders: "∀M:manifold_ops(A). ∀c d:chart(A). ∀z:A. ∀u:(num → real).",
 		Hypotheses: []string{
 			"smooth_atlas⟨M.dim⟩(M.topology, M.atlas)",
 			"compatible_chart(M, c)",
@@ -765,7 +753,7 @@ var TransitionDerivativeInverse = transitionDerivativeInverseThm{family.Add(regi
 			changes := a.Have(
 				"Between two compatible charts the change of coordinates has an open domain and is smooth on it",
 				Statement{
-					Binders:    "∀c₁ c₂:prod(set(A), A → num → real).",
+					Binders:    "∀c₁ c₂:chart(A).",
 					Hypotheses: []string{"compatible_chart(M, c₁)", "compatible_chart(M, c₂)"},
 					Conclusion: "«map domain»(c₁, c₂, λt:A. t) ∈ euclidean_topology(M.dim) ∧ " +
 						"vec_smooth_map_on⟨M.dim, M.dim⟩(«map domain»(c₁, c₂, λt:A. t), «coordinate map»(c₁, c₂, λt:A. t))",
@@ -925,9 +913,7 @@ var TransitionDerivativeInverse = transitionDerivativeInverseThm{family.Add(regi
 			r, ball := a.ObtainAs[Real](
 				"A ball about the c-coordinates of z lies in the open domain",
 				"∃r:real. "+
-					"    &0 < r ∧ "+
-					"    (∀v:(num → real). "+
-					"        vec⟨M.dim⟩(v) ∧ ‖v - snd(c, z)‖_(M.dim) < r ⇒ v ∈ «map domain»(c, d, λt:A. t))",
+					"    &0 < r ∧ (∀v:vec⟨M.dim⟩(real). ‖v - snd(c, z)‖_(M.dim) < r ⇒ v ∈ «map domain»(c, d, λt:A. t))",
 				By(forwardOpen, pInDomain, euclidean_topology.OpenIffNorm.At(n, domain)),
 				Named("r"))
 			radius := a.Conjuncts(
@@ -937,14 +923,7 @@ var TransitionDerivativeInverse = transitionDerivativeInverseThm{family.Add(regi
 			positive, ballInDomain := radius[0], radius[1]
 			ballValues := a.Have(
 				"The change from c to d takes the ball to n-vectors",
-				Statement{
-					Binders: "∀v:(num → real).",
-					Hypotheses: []string{
-						"vec⟨M.dim⟩(v)",
-						"‖v - snd(c, z)‖_(M.dim) < r",
-					},
-					Conclusion: "vec⟨M.dim⟩(«coordinate map»(c, d, λt:A. t)(v))",
-				},
+				"∀v:vec⟨M.dim⟩(real). ‖v - snd(c, z)‖_(M.dim) < r ⇒ vec⟨M.dim⟩(«coordinate map»(c, d, λt:A. t)(v))",
 				Derive(func(b *Argument) {
 					v := b.FixAs[Fun[Nat, Real]]("v")
 					near := b.Assume()
@@ -955,9 +934,8 @@ var TransitionDerivativeInverse = transitionDerivativeInverseThm{family.Add(regi
 			ballIdentity := a.Have(
 				"On the ball the change back after the change from c to d is the identity",
 				Statement{
-					Binders: "∀v:(num → real).",
+					Binders: "∀v:vec⟨M.dim⟩(real).",
 					Hypotheses: []string{
-						"vec⟨M.dim⟩(v)",
 						"‖v - snd(c, z)‖_(M.dim) < r",
 					},
 					Conclusion: "v = («coordinate map»(d, c, λt:A. t) ∘ «coordinate map»(c, d, λt:A. t))(v)",
@@ -1062,8 +1040,8 @@ var SmoothMapCompose = smoothMapComposeThm{family.Add(registry.ProofEntry{
 					"∀P:manifold_ops(C). " +
 					"∀f:(A → B). " +
 					"∀g:(B → C). " +
-					"∀c:prod(set(A), A → num → real). " +
-					"∀e:prod(set(C), C → num → real). " +
+					"∀c:chart(A). " +
+					"∀e:chart(C). " +
 					"∀y:(num → real).",
 				Hypotheses: []string{
 					"smooth_manifold_map(M, N, f)",
@@ -1132,7 +1110,7 @@ var SmoothMapCompose = smoothMapComposeThm{family.Add(registry.ProofEntry{
 					By(manifoldN, SmoothManifoldOn.At(N), AtlasDef.At(m, TN, atlasN)))
 				d, dAtPoint := a.ObtainAs[Prod[Set[B], Fun2[B, Nat, Real]]](
 					"Choose an atlas chart d of N through f(x)",
-					"∃d:prod(set(B), B → num → real). d ∈ N.atlas ∧ f(x) ∈ fst(d)",
+					"∃d:chart(B). d ∈ N.atlas ∧ f(x) ∈ fst(d)",
 					BySets(coversN, fxInN))
 				dCompatible := a.Have(
 					"d is compatible with the atlas of N",
@@ -1331,7 +1309,7 @@ var SmoothMapCompose = smoothMapComposeThm{family.Add(registry.ProofEntry{
 				chartTest := a.Have(
 					"The coordinate maps of g ∘ f between atlas charts are smooth",
 					Statement{
-						Binders: "∀c:prod(set(A), A → num → real). ∀e:prod(set(C), C → num → real).",
+						Binders: "∀c:chart(A). ∀e:chart(C).",
 						Hypotheses: []string{
 							"c ∈ M.atlas",
 							"e ∈ P.atlas",
@@ -1393,7 +1371,7 @@ var SmoothMapConstant = smoothMapConstantThm{family.Add(registry.ProofEntry{
 			chartTest := a.Have(
 				"The constant map is smooth in every pair of atlas charts",
 				Statement{
-					Binders:    "∀c:prod(set(A), A → num → real). ∀d:prod(set(B), B → num → real).",
+					Binders:    "∀c:chart(A). ∀d:chart(B).",
 					Hypotheses: []string{"c ∈ M.atlas", "d ∈ N.atlas"},
 					Conclusion: "vec_smooth_map_on⟨M.dim, N.dim⟩(«map domain»(c, d, λx:A. b), " +
 						"    «coordinate map»(c, d, λx:A. b))",
@@ -1502,7 +1480,7 @@ var SmoothMapCongruence = smoothMapCongruenceThm{family.Add(registry.ProofEntry{
 		chartTest := a.Have(
 			"The coordinate map of g between any two atlas charts is smooth",
 			Statement{
-				Binders:    "∀c:prod(set(A), A → num → real). ∀d:prod(set(B), B → num → real).",
+				Binders:    "∀c:chart(A). ∀d:chart(B).",
 				Hypotheses: []string{"c ∈ M.atlas", "d ∈ N.atlas"},
 				Conclusion: "vec_smooth_map_on⟨M.dim, N.dim⟩(«map domain»(c, d, g), «coordinate map»(c, d, g))",
 			},
@@ -1637,7 +1615,7 @@ var SmoothMapRestrict = smoothMapRestrictThm{family.Add(registry.ProofEntry{
 			chartTest := a.Have(
 				"The coordinate maps of f between charts of the two submanifolds are smooth",
 				Statement{
-					Binders:    "∀c:prod(set(A), A → num → real). ∀d:prod(set(B), B → num → real).",
+					Binders:    "∀c:chart(A). ∀d:chart(B).",
 					Hypotheses: []string{"c ∈ open_submanifold(M, U).atlas", "d ∈ open_submanifold(N, V).atlas"},
 					Conclusion: "vec_smooth_map_on⟨open_submanifold(M, U).dim, open_submanifold(N, V).dim⟩( " +
 						"    «map domain»(c, d, f), «coordinate map»(c, d, f))",
@@ -1717,8 +1695,7 @@ var SmoothMapCorestrict = smoothMapCorestrictThm{family.Add(registry.ProofEntry{
 					"dimension of N, whose compatible charts are those of N inside V",
 				"smooth_manifold_on(open_submanifold(N, V)) ∧ "+
 					"open_submanifold(N, V).dim = N.dim ∧ "+
-					"(∀d:prod(set(B), B → num → real). "+
-					"    compatible_chart(open_submanifold(N, V), d) ⇔ compatible_chart(N, d) ∧ fst(d) ⊆ V)",
+					"(∀d:chart(B). compatible_chart(open_submanifold(N, V), d) ⇔ compatible_chart(N, d) ∧ fst(d) ⊆ V)",
 				By(
 					vOpen,
 					fData[1],
@@ -1790,7 +1767,7 @@ var SmoothOpenInclusion = smoothOpenInclusionThm{family.Add(registry.ProofEntry{
 			coordinates := a.Have(
 				"The coordinate maps of the inclusion between atlas charts are smooth",
 				Statement{
-					Binders:    "∀c d:prod(set(A), A → num → real).",
+					Binders:    "∀c d:chart(A).",
 					Hypotheses: []string{"c ∈ open_submanifold(M, U).atlas", "d ∈ M.atlas"},
 					Conclusion: "vec_smooth_map_on⟨open_submanifold(M, U).dim, M.dim⟩( " +
 						"    «map domain»(c, d, identity_map), «coordinate map»(c, d, identity_map))",
@@ -2028,7 +2005,7 @@ var LinearEuclideanSmooth = linearEuclideanSmoothThm{family.Add(registry.ProofEn
 			"V ∈ euclidean_topology(m)",
 			"U ∈ euclidean_topology(p)",
 			"vec_linear(g)",
-			"∀u:(num → real). vec⟨m⟩(u) ⇒ vec⟨p⟩(g(u))",
+			"∀u:vec⟨m⟩(real). vec⟨p⟩(g(u))",
 			"image(g, V) ⊆ U",
 		},
 		Conclusion: "smooth_manifold_map(euclidean_open_manifold(m, V), euclidean_open_manifold(p, U), g)",

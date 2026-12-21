@@ -56,7 +56,7 @@ var FunctionLocal = functionLocalThm{family.Add(registry.ProofEntry{
 			charts := a.Have(
 				"read through each compatible chart, the normalized function is smooth",
 				Statement{
-					Binders:    "∀c:prod(set(A), A → num → real).",
+					Binders:    "∀c:chart(A).",
 					Hypotheses: []string{"compatible_chart(M, c)"},
 					Conclusion: "vec_smooth_on⟨M.dim⟩(«chart image»(c), " +
 						"    normalize_on(⋃M.topology, &0, f) ∘ «chart inverse»(c))",
@@ -245,7 +245,7 @@ var CoordinateFunctionSmooth = coordinateFunctionSmoothThm{family.Add(registry.P
 	Name: "CoordinateFunctionSmooth",
 	Key:  "prop_744c009fc2b67de1",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:smooth_manifold_on(A). ∀c:prod(set(A), A → num → real). ∀φ:((num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀c:chart(A). ∀φ:((num → real) → real).",
 		Hypotheses: []string{
 			"compatible_chart(M, c)",
 			"vec_smooth_on⟨M.dim⟩(«chart image»(c), φ)",
@@ -281,7 +281,7 @@ var CoordinateFunctionSmooth = coordinateFunctionSmoothThm{family.Add(registry.P
 			coordinates := a.Have(
 				"in a chart d of the submanifold the function reads as φ after the change of charts from d to c",
 				Statement{
-					Binders: "∀d:prod(set(A), A → num → real).",
+					Binders: "∀d:chart(A).",
 					Hypotheses: []string{
 						"compatible_chart(open_submanifold(M, fst(c)), d)",
 					},
@@ -444,7 +444,7 @@ var FunctionRestrict = functionRestrictThm{family.Add(registry.ProofEntry{
 			charts := a.Have(
 				"read through each chart of the submanifold, the cut function is smooth",
 				Statement{
-					Binders:    "∀c:prod(set(A), A → num → real).",
+					Binders:    "∀c:chart(A).",
 					Hypotheses: []string{"compatible_chart(open_submanifold(M, U), c)"},
 					Conclusion: "vec_smooth_on⟨M.dim⟩(«chart image»(c), normalize_on(U, &0, f) ∘ «chart inverse»(c))",
 				},

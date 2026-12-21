@@ -44,7 +44,7 @@ var FormLocal = formLocalThm{family.Add(registry.ProofEntry{
 		"explicitly normalizes the candidate outside U; without that " +
 		"normalization arbitrary exterior values would violate FormOnDef.",
 	Build: family.Theorem(Statement{
-		Binders: "∀n k:num. ∀U:set(num → real). ∀ω:((num → real) → (num → num → real) → real).",
+		Binders: "∀n k:num. ∀U:set(num → real). ∀ω:vec_form.",
 		Hypotheses: []string{
 			"U ∈ euclidean_topology(n)",
 			"∀x:(num → real). " +
@@ -230,15 +230,14 @@ var FormModuleOperations = formModuleOperationsThm{family.Add(registry.ProofEntr
 	Key:  "prop_f0de2a12b50524f4",
 	Build: family.Theorem(
 		"∀n k:num. ∀U:set(num → real). "+
-			"    vec_form_module⟨n⟩(U, k).carrier = "+
-			"    {ω:((num → real) → (num → num → real) → real) | vec_form_on⟨n⟩(U, k, ω)} ∧ "+
+			"    vec_form_module⟨n⟩(U, k).carrier = {ω:vec_form | vec_form_on⟨n⟩(U, k, ω)} ∧ "+
 			"    vec_form_module⟨n⟩(U, k).zero = «zero» ∧ "+
-			"    (∀α β:((num → real) → (num → num → real) → real). "+
+			"    (∀α β:vec_form. "+
 			"        vec_form_module⟨n⟩(U, k).add(α, β) = "+
 			"        (λx:(num → real). λP:(num → num → real). α(x, P) + β(x, P))) ∧ "+
-			"    (∀α:((num → real) → (num → num → real) → real). "+
+			"    (∀α:vec_form. "+
 			"        vec_form_module⟨n⟩(U, k).neg(α) = (λx:(num → real). λP:(num → num → real). -α(x, P))) ∧ "+
-			"    (∀c:real. ∀α:((num → real) → (num → num → real) → real). "+
+			"    (∀c:real. ∀α:vec_form. "+
 			"        vec_form_module⟨n⟩(U, k).smul(c, α) = "+
 			"        (λx:(num → real). λP:(num → num → real). c * α(x, P)))",
 		func(a *Argument, n, k *Expr[Nat], U *Expr[Set[Fun[Nat, Real]]]) {
@@ -301,10 +300,7 @@ var FormCombination = formCombinationThm{family.Add(registry.ProofEntry{
 	Name: "FormCombination",
 	Key:  "prop_b6926ba292cf76f",
 	Build: family.Theorem(Statement{
-		Binders: "∀n k:num. " +
-			"∀U:set(num → real). " +
-			"∀α β:((num → real) → (num → num → real) → real). " +
-			"∀c:real.",
+		Binders: "∀n k:num. ∀U:set(num → real). ∀α β:vec_form. ∀c:real.",
 		Hypotheses: []string{
 			"vec_form_on⟨n⟩(U, k, α)",
 			"vec_form_on⟨n⟩(U, k, β)",
@@ -427,7 +423,7 @@ var FormModule = formModuleThm{family.Add(registry.ProofEntry{
 		Abbrev: Abbrev{
 			{Name: "functions", Text: "function_module( " +
 				"    function_module(regular_module(real_ring), 𝕌⟨A:num → num → real⟩), 𝕌⟨A:num → real⟩)"},
-			{Name: "forms", Text: "{ω:((num → real) → (num → num → real) → real) | vec_form_on⟨n⟩(U, k, ω)}"},
+			{Name: "forms", Text: "{ω:vec_form | vec_form_on⟨n⟩(U, k, ω)}"},
 		},
 	}, func(arg *Argument, n, k *Expr[Nat], U *Expr[Set[Fun[Nat, Real]]], open Fact) {
 		regular := arg.Have(
@@ -446,9 +442,9 @@ var FormModule = formModuleThm{family.Add(registry.ProofEntry{
 			arg.Have(
 				"its zero, sum and scaling are those of the module of k-forms, the pointwise ones",
 				"«functions».zero = «zero» ∧ "+
-					"(∀α β:((num → real) → (num → num → real) → real). "+
+					"(∀α β:vec_form. "+
 					"    «functions».add(α, β) = (λx:(num → real). λP:(num → num → real). α(x, P) + β(x, P))) ∧ "+
-					"(∀c:real. ∀α:((num → real) → (num → num → real) → real). "+
+					"(∀c:real. ∀α:vec_form. "+
 					"    «functions».smul(c, α) = (λx:(num → real). λP:(num → num → real). c * α(x, P)))",
 				By(FormModuleDef, module_record.RestrictModuleDef, At(FormModuleOperations, n, k, U))),
 			"the zero is the zero form",
@@ -503,11 +499,7 @@ var FormModule = formModuleThm{family.Add(registry.ProofEntry{
 					By(Normalized, pointwise[0], zeroForm))
 				sums := b.Have(
 					"the k-forms are closed under its sum",
-					Statement{
-						Binders:    "∀u v:((num → real) → (num → num → real) → real).",
-						Hypotheses: []string{"u ∈ «forms»", "v ∈ «forms»"},
-						Conclusion: "«functions».add(u, v) ∈ «forms»",
-					},
+					"∀u v:vec_form. u ∈ «forms» ∧ v ∈ «forms» ⇒ «functions».add(u, v) ∈ «forms»",
 					Derive(func(c *Argument) {
 						u := c.FixAs[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]("u")
 						v := c.FixAs[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]("v")
@@ -518,11 +510,7 @@ var FormModule = formModuleThm{family.Add(registry.ProofEntry{
 					}))
 				scaled := b.Have(
 					"the k-forms are closed under its scaling",
-					Statement{
-						Binders:    "∀t:real. ∀u:((num → real) → (num → num → real) → real).",
-						Hypotheses: []string{"t ∈ real_ring.carrier", "u ∈ «forms»"},
-						Conclusion: "«functions».smul(t, u) ∈ «forms»",
-					},
+					"∀t:real. ∀u:vec_form. t ∈ real_ring.carrier ∧ u ∈ «forms» ⇒ «functions».smul(t, u) ∈ «forms»",
 					Derive(func(c *Argument) {
 						t := c.FixAs[Real]("t")
 						u := c.FixAs[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]("u")
@@ -570,7 +558,7 @@ var FormZeroDegree = formZeroDegreeThm{family.Add(registry.ProofEntry{
 	Reading: "A degree-zero form is independent of every matrix argument. The coefficient " +
 		"is smooth only on U; zero extension is not asserted smooth across the boundary of U.",
 	Build: family.Sections(Statement{
-		Binders:    "∀n:num. ∀U:set(num → real). ∀ω:((num → real) → (num → num → real) → real).",
+		Binders:    "∀n:num. ∀U:set(num → real). ∀ω:vec_form.",
 		Hypotheses: []string{"U ∈ euclidean_topology(n)"},
 		Conclusion: "vec_form_on⟨n⟩(U, 0, ω) ⇔ " +
 			"vec_smooth_on⟨n⟩(U, λx:(num → real). ω(x, «empty frame»)) ∧ " +
@@ -617,7 +605,7 @@ var FormZeroDegree = formZeroDegreeThm{family.Add(registry.ProofEntry{
 					Refl())
 			})
 		expansion := ctx.Lemma(
-			"∀n:num. ∀ω:((num → real) → (num → num → real) → real). ∀x:(num → real). ∀P:(num → num → real). "+
+			"∀n:num. ∀ω:vec_form. ∀x:(num → real). ∀P:(num → num → real). "+
 				"    module_sum(real_ring.add, "+
 				"        &0, "+
 				"        vec_form_indices(n, 0), "+
@@ -713,11 +701,7 @@ var FormExpansion = formExpansionThm{family.Add(registry.ProofEntry{
 	Name: "FormExpansion",
 	Key:  "prop_8fd2fd425755573d",
 	Build: family.Theorem(Statement{
-		Binders: "∀n k:num. " +
-			"∀U:set(num → real). " +
-			"∀ω:((num → real) → (num → num → real) → real). " +
-			"∀x:(num → real). " +
-			"∀P:(num → num → real).",
+		Binders: "∀n k:num. ∀U:set(num → real). ∀ω:vec_form. ∀x:(num → real). ∀P:(num → num → real).",
 		Hypotheses: []string{
 			"vec_form_on⟨n⟩(U, k, ω)",
 			"x ∈ U",
@@ -760,10 +744,7 @@ var FormValueSmooth = formValueSmoothThm{family.Add(registry.ProofEntry{
 	Reading: "P is arbitrary: its entries outside the n×k block are ignored " +
 		"by the form, and the frame need not be one of the coordinate frames.",
 	Build: family.Theorem(Statement{
-		Binders: "∀n k:num. " +
-			"∀U:set(num → real). " +
-			"∀ω:((num → real) → (num → num → real) → real). " +
-			"∀P:(num → num → real).",
+		Binders:    "∀n k:num. ∀U:set(num → real). ∀ω:vec_form. ∀P:(num → num → real).",
 		Hypotheses: []string{"vec_form_on⟨n⟩(U, k, ω)"},
 		Conclusion: "vec_smooth_on⟨n⟩(U, λx:(num → real). ω(x, P))",
 	}, func(
@@ -847,7 +828,7 @@ var FormAlongSmoothMap = formAlongSmoothMapThm{family.Add(registry.ProofEntry{
 		Binders: "∀n m k:num. " +
 			"∀U V:set(num → real). " +
 			"∀f:((num → real) → num → real). " +
-			"∀ω:((num → real) → (num → num → real) → real). " +
+			"∀ω:vec_form. " +
 			"∀M:((num → real) → num → num → real).",
 		Hypotheses: []string{
 			"U ∈ euclidean_topology(n)",
@@ -998,7 +979,7 @@ var FormPartialDerivative = formPartialDerivativeThm{family.Add(registry.ProofEn
 		Binders: "∀n m k:num. " +
 			"∀U V:set(num → real). " +
 			"∀f:((num → real) → num → real). " +
-			"∀ω:((num → real) → (num → num → real) → real). " +
+			"∀ω:vec_form. " +
 			"∀M:((num → real) → num → num → real). " +
 			"∀D:(num → num → real). " +
 			"∀r:num. " +
@@ -1356,10 +1337,7 @@ var FormAlternating = formAlternatingThm{family.Add(registry.ProofEntry{
 	Reading: "The point x is arbitrary: off U every value is zero and all three " +
 		"clauses hold trivially. Equal columns need agree only in the n rows the form reads.",
 	Build: family.Theorem(Statement{
-		Binders: "∀n k:num. " +
-			"∀U:set(num → real). " +
-			"∀ω:((num → real) → (num → num → real) → real). " +
-			"∀x:(num → real).",
+		Binders:    "∀n k:num. ∀U:set(num → real). ∀ω:vec_form. ∀x:(num → real).",
 		Hypotheses: []string{"vec_form_on⟨n⟩(U, k, ω)"},
 		Conclusion: "«reads the block»(ω(x)) ∧ " +
 			"«column linear»(ω(x)) ∧ " +
@@ -1465,7 +1443,7 @@ var FormFromAlternating = formFromAlternatingThm{family.Add(registry.ProofEntry{
 		"row, the weakest form of it; FormAlternating gives back the strongest. " +
 		"The coordinate expansion of FormOnDef is the conclusion, not a hypothesis.",
 	Build: family.Theorem(Statement{
-		Binders: "∀n k:num. ∀U:set(num → real). ∀ω:((num → real) → (num → num → real) → real).",
+		Binders: "∀n k:num. ∀U:set(num → real). ∀ω:vec_form.",
 		Hypotheses: []string{
 			"U ∈ euclidean_topology(n)",
 			"∀a:(num → num). " +
@@ -1548,7 +1526,7 @@ var FormAboveDimension = formAboveDimensionThm{family.Add(registry.ProofEntry{
 	Name: "FormAboveDimension",
 	Key:  "prop_5d9061fb368aaaad",
 	Build: family.Theorem(Statement{
-		Binders:    "∀n k:num. ∀U:set(num → real). ∀ω:((num → real) → (num → num → real) → real).",
+		Binders:    "∀n k:num. ∀U:set(num → real). ∀ω:vec_form.",
 		Hypotheses: []string{"vec_form_on⟨n⟩(U, k, ω)", "n < k"},
 		Conclusion: "ω = «zero»",
 	},
@@ -1633,11 +1611,7 @@ var TopDegreeDeterminant = topDegreeDeterminantThm{family.Add(registry.ProofEntr
 		"the form both ignore them. The equation also holds off U and in dimension zero.",
 	Deps: []registry.EntryLike{FormOnDef, FormIndicesDef, determinant.DeterminantDef},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀U:set(num → real). " +
-			"∀ω:((num → real) → (num → num → real) → real). " +
-			"∀x:(num → real). " +
-			"∀P:(num → num → real).",
+		Binders:    "∀n:num. ∀U:set(num → real). ∀ω:vec_form. ∀x:(num → real). ∀P:(num → num → real).",
 		Hypotheses: []string{"vec_form_on⟨n⟩(U, n, ω)"},
 		Conclusion: "ω(x, P) = ω(x, matrix_identity(real_ring, n)) * determinant(real_ring, n, P)",
 	},
@@ -1653,7 +1627,7 @@ var FormRestrict = formRestrictThm{family.Add(registry.ProofEntry{
 	Name: "FormRestrict",
 	Key:  "prop_a62caec7aec75534",
 	Build: family.Theorem(Statement{
-		Binders:    "∀n k:num. ∀U V:set(num → real). ∀ω:((num → real) → (num → num → real) → real).",
+		Binders:    "∀n k:num. ∀U V:set(num → real). ∀ω:vec_form.",
 		Hypotheses: []string{"vec_form_on⟨n⟩(U, k, ω)", "V ∈ euclidean_topology(n)", "V ⊆ U"},
 		Conclusion: "vec_form_on⟨n⟩(V, k, normalize_on(V, λP:(num → num → real). &0, ω))",
 	}, func(

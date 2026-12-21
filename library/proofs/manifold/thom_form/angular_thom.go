@@ -25,25 +25,14 @@ var AngularRepresentativeExistsUnique = angularRepresentativeExistsUniqueThm{fam
 	},
 	Build: family.Card(
 		Statement{
-			Binders: "∀M:oriented_manifold_on(A). " +
-				"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
-				"∀m:num.",
+			Binders: "∀M:oriented_manifold_on(A). ∀g:(chart(A) → (num → real) → num → num → real). ∀m:num.",
 			Hypotheses: []string{
 				"riemannian_metric_on(M, g)",
 				"M.dim = 2 * m + 2",
 			},
-			Conclusion: "∃ψ:(prod(set(prod(A, prod(set(A), A → num → real) → num → real)), " +
-				"            prod(A, prod(set(A), A → num → real) → num → real) → num → real) → " +
-				"        (num → real) → " +
-				"        (num → num → real) → " +
-				"        real). " +
+			Conclusion: "∃ψ:form(prod(A, chart(A) → num → real)). " +
 				"    riemannian_angular_representative(M, g, ψ) ∧ " +
-				"    (∀χ:(prod(set(prod(A, prod(set(A), A → num → real) → num → real)), " +
-				"                prod(A, prod(set(A), A → num → real) → num → real) → num → real) → " +
-				"            (num → real) → " +
-				"            (num → num → real) → " +
-				"            real). " +
-				"        riemannian_angular_representative(M, g, χ) ⇒ χ = ψ)",
+				"    (∀χ:form(prod(A, chart(A) → num → real)). riemannian_angular_representative(M, g, χ) ⇒ χ = ψ)",
 		},
 		"In positive orthonormal tangent charts form B + tα and apply K to its normalized curvature "+
 			"Pfaffian. Gauge covariance via LocalIsometryFrameChange and LocalIsometryConnection glues "+
@@ -61,9 +50,7 @@ var AngularFormDerivative = angularFormDerivativeThm{family.Add(registry.ProofEn
 	},
 	Build: family.Card(
 		Statement{
-			Binders: "∀M:oriented_manifold_on(A). " +
-				"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
-				"∀m:num.",
+			Binders: "∀M:oriented_manifold_on(A). ∀g:(chart(A) → (num → real) → num → num → real). ∀m:num.",
 			Hypotheses: []string{
 				"riemannian_metric_on(M, g)",
 				"M.dim = 2 * m + 2",
@@ -71,14 +58,11 @@ var AngularFormDerivative = angularFormDerivativeThm{family.Add(registry.ProofEn
 			Conclusion: "manifold_exterior_derivative(«punctured manifold», " +
 				"    M.dim - 1, " +
 				"    riemannian_angular_form(M, g)) = " +
-				"(λc:prod(set(prod(A, prod(set(A), A → num → real) → num → real)), " +
-				"        prod(A, prod(set(A), A → num → real) → num → real) → num → real). " +
-				"λy:(num → real). " +
-				"λP:(num → num → real). " +
+				"(λc:chart(prod(A, chart(A) → num → real)). λy:(num → real). λP:(num → num → real). " +
 				"    -manifold_form_pullback(«punctured manifold», " +
 				"        M, " +
 				"        M.dim, " +
-				"        (λp:prod(A, prod(set(A), A → num → real) → num → real). fst(p)), " +
+				"        (λp:prod(A, chart(A) → num → real). fst(p)), " +
 				"        riemannian_euler_form(M, g))(c, y, P))",
 		},
 		"The homotopy formula gives the endpoint Pfaffian difference. The initial endpoint is π * "+
@@ -98,9 +82,9 @@ var AngularFormFiberIntegral = angularFormFiberIntegralThm{family.Add(registry.P
 	Build: family.Card(
 		Statement{
 			Binders: "∀M:oriented_manifold_on(A). " +
-				"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
+				"∀g:(chart(A) → (num → real) → num → num → real). " +
 				"∀m:num. " +
-				"∀c:prod(set(A), A → num → real). " +
+				"∀c:chart(A). " +
 				"∀E:((num → real) → num → num → real). " +
 				"∀x:A.",
 			Hypotheses: []string{
@@ -111,12 +95,12 @@ var AngularFormFiberIntegral = angularFormFiberIntegralThm{family.Add(registry.P
 				"x ∈ fst(c)",
 			},
 			Conclusion: "manifold_form_pullback( " +
-				"    euclidean_open_manifold(M.dim, {y:(num → real) | vec⟨M.dim⟩(y) ∧ y ≠ (λi:num. &0)}), " +
+				"    euclidean_open_manifold(M.dim, {y:vec⟨M.dim⟩(real) | y ≠ λi:num. &0}), " +
 				"    «punctured manifold», " +
 				"    M.dim - 1, " +
 				"    thom_frame_fiber(M, c, E, x), " +
 				"    riemannian_angular_form(M, g))( " +
-				"    ({y:(num → real) | vec⟨M.dim⟩(y) ∧ y ≠ (λi:num. &0)}, λy:(num → real). y)) = " +
+				"    ({y:vec⟨M.dim⟩(real) | y ≠ λi:num. &0}, λy:(num → real). y)) = " +
 				"even_angular_volume(m)",
 		},
 		"On a fiber B vanishes and α=u(du)^T−(du)u^T. Expanding the matching Pfaffian of tα and "+
@@ -143,7 +127,7 @@ var ThomRepresentativeExistsUnique = thomRepresentativeExistsUniqueThm{family.Ad
 	Build: family.Card(
 		Statement{
 			Binders: "∀M:oriented_manifold_on(A). " +
-				"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
+				"∀g:(chart(A) → (num → real) → num → num → real). " +
 				"∀m:num. " +
 				"∀a b:real. " +
 				"∀ρ:(real → real).",
@@ -153,11 +137,7 @@ var ThomRepresentativeExistsUnique = thomRepresentativeExistsUniqueThm{family.Ad
 				"radial_cutoff(a, b, ρ)",
 			},
 			Conclusion: "riemannian_thom_representative(M, g, a, ρ, riemannian_thom_form(M, g, a, ρ)) ∧ " +
-				"(∀V:(prod(set(prod(A, prod(set(A), A → num → real) → num → real)), " +
-				"            prod(A, prod(set(A), A → num → real) → num → real) → num → real) → " +
-				"        (num → real) → " +
-				"        (num → num → real) → " +
-				"        real). " +
+				"(∀V:form(prod(A, chart(A) → num → real)). " +
 				"    riemannian_thom_representative(M, g, a, ρ, V) ⇒ V = riemannian_thom_form(M, g, a, ρ))",
 		},
 		"The punctured tangent bundle and the inner squared-norm disk {g(v,v) < a} are open sets "+
@@ -178,7 +158,7 @@ var ThomClosed = thomClosedThm{family.Add(registry.ProofEntry{
 	Build: family.Card(
 		Statement{
 			Binders: "∀M:oriented_manifold_on(A). " +
-				"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
+				"∀g:(chart(A) → (num → real) → num → num → real). " +
 				"∀m:num. " +
 				"∀a b:real. " +
 				"∀ρ:(real → real).",
@@ -201,7 +181,7 @@ var ThomSupport = thomSupportThm{family.Add(registry.ProofEntry{
 	Build: family.Card(
 		Statement{
 			Binders: "∀M:oriented_manifold_on(A). " +
-				"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
+				"∀g:(chart(A) → (num → real) → num → num → real). " +
 				"∀m:num. " +
 				"∀a b:real. " +
 				"∀ρ:(real → real).",
@@ -211,7 +191,7 @@ var ThomSupport = thomSupportThm{family.Add(registry.ProofEntry{
 				"radial_cutoff(a, b, ρ)",
 			},
 			Conclusion: "manifold_form_support(tangent_manifold(M), riemannian_thom_form(M, g, a, ρ)) ⊆ " +
-				"{p:prod(A, prod(set(A), A → num → real) → num → real) | " +
+				"{p:prod(A, chart(A) → num → real) | " +
 				"    p ∈ tangent_bundle(M) ∧ riemannian_pairing(M, g, fst(p), snd(p), snd(p)) ≤ b}",
 		},
 		"Outside the outer squared radius both ρ and dρ vanish. "+
@@ -225,7 +205,7 @@ var ThomCompactSupport = thomCompactSupportThm{family.Add(registry.ProofEntry{
 	Build: family.Card(
 		Statement{
 			Binders: "∀M:oriented_manifold_on(A). " +
-				"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
+				"∀g:(chart(A) → (num → real) → num → num → real). " +
 				"∀m:num. " +
 				"∀a b:real. " +
 				"∀ρ:(real → real).",
@@ -253,11 +233,11 @@ var ThomFiberIntegral = thomFiberIntegralThm{family.Add(registry.ProofEntry{
 	Build: family.Card(
 		Statement{
 			Binders: "∀M:oriented_manifold_on(A). " +
-				"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
+				"∀g:(chart(A) → (num → real) → num → num → real). " +
 				"∀m:num. " +
 				"∀a b:real. " +
 				"∀ρ:(real → real). " +
-				"∀c:prod(set(A), A → num → real). " +
+				"∀c:chart(A). " +
 				"∀E:((num → real) → num → num → real). " +
 				"∀x:A.",
 			Hypotheses: []string{
@@ -287,7 +267,7 @@ var ThomZeroSection = thomZeroSectionThm{family.Add(registry.ProofEntry{
 	Build: family.Card(
 		Statement{
 			Binders: "∀M:oriented_manifold_on(A). " +
-				"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
+				"∀g:(chart(A) → (num → real) → num → num → real). " +
 				"∀m:num. " +
 				"∀a b:real. " +
 				"∀ρ:(real → real).",
@@ -313,7 +293,7 @@ var ThomSupportInEmbeddedDisk = thomSupportInEmbeddedDiskThm{family.Add(registry
 	Build: family.Card(
 		Statement{
 			Binders: "∀M:oriented_manifold_on(A). " +
-				"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
+				"∀g:(chart(A) → (num → real) → num → num → real). " +
 				"∀m:num. " +
 				"∀N:num. " +
 				"∀i:(A → num → real). " +

@@ -1,8 +1,8 @@
 // family.go — the dirichlet_l_function family manifest: the registry handle every member
 // registers into, and the family's one shared recorded CNF cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=dirichlet_l_function.<Member> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=complex/dirichlet_l_function go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=dirichlet_l_function.<Member> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=complex/dirichlet_l_function go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package dirichlet_l_function
 

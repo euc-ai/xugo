@@ -54,9 +54,7 @@ var family = registry.NewFamily("manifold/de_rham_comparison", familyCNF).
 			"            COND(σ ∈ singular_restricted_set(smooth_singular_set(M), W).simplices(0), " +
 			"                s(σ(basis_vector(0))), " +
 			"                &0))"},
-		{Name: "integrate", Text: "λj:num. " +
-			"λW:set(A). " +
-			"λω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+		{Name: "integrate", Text: "λj:num. λW:set(A). λω:form(A). " +
 			"    «smoothClass»(W, j, de_rham_integration_cochain(open_submanifold(M, W), j, ω))"},
 		// The cohomologies of an open set U in degree k and the maps between them: α, β
 		// and b_∞ take de Rham, continuous and smooth singular classes into the sheaf

@@ -48,7 +48,7 @@ var DiagonalNeighbourhoodCohomology = diagonalNeighbourhoodCohomologyThm{family.
 			"∀δ:real. " +
 			"∀W:set(prod(A, A)). " +
 			"∀k:num. " +
-			"∀s:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+			"∀s:set(form(A)).",
 		Hypotheses: []string{
 			"smooth_manifold_embedding(M, euclidean_manifold(N), i)",
 			"U ∈ euclidean_topology(N)",

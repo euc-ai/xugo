@@ -1,5 +1,5 @@
 // replay_verdict_test.go — what a replay's verdict is read from
-// (forceMember, replay_test.go).
+// (forceMember, source_check_test.go).
 
 package gates
 

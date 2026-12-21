@@ -48,7 +48,7 @@ var TangentMapIdentity = tangentMapIdentityThm{family.Add(registry.ProofEntry{
 		"vector, and the differential does not preserve such off-carrier data.",
 	Deps: []registry.EntryLike{TangentMapDef, TangentBundleDef, DifferentialIdentity},
 	Build: family.Card(Statement{
-		Binders:    "∀M:manifold_ops(A). ∀p:prod(A, prod(set(A), A → num → real) → num → real).",
+		Binders:    "∀M:manifold_ops(A). ∀p:prod(A, chart(A) → num → real).",
 		Hypotheses: []string{"p ∈ tangent_bundle(M)"},
 		Conclusion: "tangent_map(M, M, identity_map, p) = p",
 	},
@@ -66,7 +66,7 @@ var TangentMapCompose = tangentMapComposeThm{family.Add(registry.ProofEntry{
 			"∀P:manifold_ops(C). " +
 			"∀f:(A → B). " +
 			"∀g:(B → C). " +
-			"∀p:prod(A, prod(set(A), A → num → real) → num → real).",
+			"∀p:prod(A, chart(A) → num → real).",
 		Hypotheses: []string{
 			"smooth_manifold_map(M, N, f)",
 			"smooth_manifold_map(N, P, g)",

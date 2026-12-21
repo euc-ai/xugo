@@ -30,9 +30,9 @@ var EulerMetricIndependent = eulerMetricIndependentThm{family.Add(registry.Proof
 	Build: family.Card(
 		Statement{
 			Binders: "∀M:oriented_manifold_on(A). " +
-				"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
+				"∀g:(chart(A) → (num → real) → num → num → real). " +
 				"∀m:num. " +
-				"∀h:(prod(set(A), A → num → real) → (num → real) → num → num → real).",
+				"∀h:(chart(A) → (num → real) → num → num → real).",
 			Hypotheses: []string{
 				"riemannian_metric_on(M, g)",
 				"M.dim = 2 * m",
@@ -56,8 +56,7 @@ var EulerClassRepresentative = eulerClassRepresentativeThm{family.Add(registry.P
 		riemannian.EulerOdd,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:oriented_manifold_on(A). " +
-			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real).",
+		Binders:    "∀M:oriented_manifold_on(A). ∀g:(chart(A) → (num → real) → num → num → real).",
 		Hypotheses: []string{"riemannian_metric_on(M, g)"},
 		Conclusion: "de_rham_class(M, M.dim, riemannian_euler_form(M, g)) = tangent_euler_class(M)",
 	},
@@ -184,7 +183,7 @@ var EulerClassZeroSection = eulerClassZeroSectionThm{family.Add(registry.ProofEn
 		"its support. The angular construction uses positive even rank.",
 	Build: family.Card(Statement{
 		Binders: "∀M:oriented_manifold_on(A). " +
-			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
+			"∀g:(chart(A) → (num → real) → num → num → real). " +
 			"∀m:num. " +
 			"∀a b:real. " +
 			"∀ρ:(real → real).",
@@ -216,10 +215,7 @@ var EulerClassDiagonal = eulerClassDiagonalThm{family.Add(registry.ProofEntry{
 	Build: family.Card(Statement{
 		Binders:    "∀M:oriented_manifold_on(A). ∀m:num.",
 		Hypotheses: []string{"compact_in(M.topology, ⋃M.topology)", "M.dim = 2 * m + 2"},
-		Conclusion: "∃η:(prod(set(prod(A, A)), prod(A, A) → num → real) → " +
-			"        (num → real) → " +
-			"        (num → num → real) → " +
-			"        real). " +
+		Conclusion: "∃η:form(prod(A, A)). " +
 			"    manifold_diagonal_form(M, η) ∧ " +
 			"    de_rham_pullback(M, " +
 			"        product_manifold(M, M), " +
@@ -279,8 +275,7 @@ var EulerClassNowhereZeroSection = eulerClassNowhereZeroSectionThm{family.Add(re
 	Reading: "A smooth section into the punctured bundle is a nowhere-zero " +
 		"field. The section equation is required only at points of the manifold.",
 	Build: family.Card(Statement{
-		Binders: "∀M:oriented_manifold_on(A). " +
-			"∀s:(A → prod(A, prod(set(A), A → num → real) → num → real)).",
+		Binders: "∀M:oriented_manifold_on(A). ∀s:(A → prod(A, chart(A) → num → real)).",
 		Hypotheses: []string{
 			"smooth_manifold_map(M, «punctured», s)",
 			"∀x:A. x ∈ ⋃M.topology ⇒ fst(s(x)) = x",
@@ -305,8 +300,7 @@ var EulerNumberRepresentative = eulerNumberRepresentativeThm{family.Add(registry
 		form_integral.IntegralAdd,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:oriented_manifold_on(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders:    "∀M:oriented_manifold_on(A). ∀ω:form(A).",
 		Hypotheses: []string{"compact_in(M.topology, ⋃M.topology)", "ω ∈ tangent_euler_class(M)"},
 		Conclusion: "manifold_form_integral(M, ω) = tangent_euler_number(M)",
 	},
@@ -327,8 +321,7 @@ var EulerNumberMetricIndependent = eulerNumberMetricIndependentThm{family.Add(re
 		cochain_complex.CocycleOwnClass,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:oriented_manifold_on(A). " +
-			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real).",
+		Binders:    "∀M:oriented_manifold_on(A). ∀g:(chart(A) → (num → real) → num → num → real).",
 		Hypotheses: []string{"compact_in(M.topology, ⋃M.topology)", "riemannian_metric_on(M, g)"},
 		Conclusion: "manifold_form_integral(M, riemannian_euler_form(M, g)) = tangent_euler_number(M)",
 	},
@@ -346,8 +339,7 @@ var GaussBonnetChernZero = gaussBonnetChernZeroThm{family.Add(registry.ProofEntr
 	},
 	Build: family.Card(
 		Statement{
-			Binders: "∀M:oriented_manifold_on(A). " +
-				"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real).",
+			Binders: "∀M:oriented_manifold_on(A). ∀g:(chart(A) → (num → real) → num → num → real).",
 			Hypotheses: []string{
 				"M.dim = 0",
 				"riemannian_metric_on(M, g)",
@@ -369,9 +361,7 @@ var GaussBonnetChern = gaussBonnetChernThm{family.Add(registry.ProofEntry{
 	},
 	Build: family.Card(
 		Statement{
-			Binders: "∀M:oriented_manifold_on(A). " +
-				"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
-				"∀m:num.",
+			Binders: "∀M:oriented_manifold_on(A). ∀g:(chart(A) → (num → real) → num → num → real). ∀m:num.",
 			Hypotheses: []string{
 				"riemannian_metric_on(M, g)",
 				"M.dim = 2 * m",
@@ -389,9 +379,7 @@ var TopologicalGaussBonnetChern = topologicalGaussBonnetChernThm{family.Add(regi
 	Deps: []registry.EntryLike{GaussBonnetChern, de_rham_comparison.EulerComparison},
 	Build: family.Card(
 		Statement{
-			Binders: "∀M:oriented_manifold_on(A). " +
-				"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
-				"∀m:num.",
+			Binders: "∀M:oriented_manifold_on(A). ∀g:(chart(A) → (num → real) → num → num → real). ∀m:num.",
 			Hypotheses: []string{
 				"compact_in(M.topology, ⋃M.topology)",
 				"riemannian_metric_on(M, g)",
@@ -437,8 +425,7 @@ var EulerCharacteristicNowhereZeroField = eulerCharacteristicNowhereZeroFieldThm
 		de_rham_comparison.EulerComparison,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:oriented_manifold_on(A). " +
-			"∀s:(A → prod(A, prod(set(A), A → num → real) → num → real)).",
+		Binders: "∀M:oriented_manifold_on(A). ∀s:(A → prod(A, chart(A) → num → real)).",
 		Hypotheses: []string{
 			"compact_in(M.topology, ⋃M.topology)",
 			"smooth_manifold_map(M, «punctured», s)",

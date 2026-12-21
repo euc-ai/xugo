@@ -74,12 +74,11 @@ var PartialDerivativeLocal = partialDerivativeLocalThm{family.Add(registry.Proof
 	Reading: "vec⟨n⟩(c) and j < n keep the line c + t·e_j among the n-vectors, " +
 		"where the agreement is asked; nothing is asked of either function's derivative.",
 	Build: family.Theorem(Statement{
-		Binders: "∀n:num. ∀f g:((num → real) → real). ∀j:num. ∀c:(num → real). ∀r:real.",
+		Binders: "∀n:num. ∀f g:((num → real) → real). ∀j:num. ∀c:vec⟨n⟩(real). ∀r:real.",
 		Hypotheses: []string{
-			"vec⟨n⟩(c)",
 			"j < n",
 			"&0 < r",
-			"∀x:(num → real). vec⟨n⟩(x) ∧ ‖x - c‖_n < r ⇒ f(x) = g(x)",
+			"∀x:vec⟨n⟩(real). ‖x - c‖_n < r ⇒ f(x) = g(x)",
 		},
 		Conclusion: "(∀d:real. partial_derivative_at(f, j, c, d) ⇔ partial_derivative_at(g, j, c, d)) ∧ " +
 			"partial_derivative(f, j, c) = partial_derivative(g, j, c)",
@@ -189,7 +188,7 @@ var PartialDerivativeOpenLocal = partialDerivativeOpenLocalThm{family.Add(regist
 			BySets(open, inU, euclidean_topology.OpenSubsetSpace.At(n, U)))
 		r, ball := a.ObtainAs[Real](
 			"some ball about x lies in U",
-			"∃r:real. &0 < r ∧ ∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n < r ⇒ y ∈ U",
+			"∃r:real. &0 < r ∧ (∀y:vec⟨n⟩(real). ‖y - x‖_n < r ⇒ y ∈ U)",
 			By(open, inU, euclidean_topology.OpenIffNorm))
 		a.Show(
 			"two functions agreeing on a ball about x have the same partial derivatives at x",
@@ -595,7 +594,7 @@ var ContinuouslyDifferentiableDerivative = continuouslyDifferentiableDerivativeT
 				BySets(openU, inU, euclidean_topology.OpenSubsetSpace.At(n, U)))
 			r, ball := a.ObtainAs[Real](
 				"and U holds a ball about x",
-				"∃r:real. &0 < r ∧ ∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n < r ⇒ y ∈ U",
+				"∃r:real. &0 < r ∧ (∀y:vec⟨n⟩(real). ‖y - x‖_n < r ⇒ y ∈ U)",
 				By(openU, inU, euclidean_topology.OpenIffNorm))
 			radius := a.Conjuncts(
 				ball,
@@ -649,9 +648,8 @@ var ContinuouslyDifferentiableDerivative = continuouslyDifferentiableDerivativeT
 			partials := a.Have(
 				"on the ball each coordinate fᵢ has its partial derivatives, the values ∂ⱼfᵢ takes there",
 				Statement{
-					Binders: "∀y:(num → real). ∀i j:num.",
+					Binders: "∀y:vec⟨n⟩(real). ∀i j:num.",
 					Hypotheses: []string{
-						"vec⟨n⟩(y)",
 						"‖y - x‖_n < r",
 						"i < m",
 						"j < n",
@@ -681,22 +679,17 @@ var ContinuouslyDifferentiableDerivative = continuouslyDifferentiableDerivativeT
 				}))
 			continuity := a.Have(
 				"and each ∂ⱼfᵢ is continuous at the point x of U",
-				Statement{
-					Binders: "∀i j:num.",
-					Hypotheses: []string{
-						"i < m",
-						"j < n",
-					},
-					Conclusion: "∀ε:real. " +
-						"    &0 < ε ⇒ " +
-						"    ∃δ:real. " +
-						"        &0 < δ ∧ " +
-						"        ∀y:(num → real). " +
-						"            vec⟨n⟩(y) ∧ ‖y - x‖_n < δ ⇒ " +
-						"            |partial_derivative(λz:(num → real). f(z)(i), j, y) - " +
-						"                partial_derivative(λz:(num → real). f(z)(i), j, x)| < " +
-						"            ε",
-				},
+				"∀i j:num. "+
+					"    i < m ∧ j < n ⇒ "+
+					"    ∀ε:real. "+
+					"        &0 < ε ⇒ "+
+					"        ∃δ:real. "+
+					"            &0 < δ ∧ "+
+					"            (∀y:vec⟨n⟩(real). "+
+					"                ‖y - x‖_n < δ ⇒ "+
+					"                |partial_derivative(λz:(num → real). f(z)(i), j, y) - "+
+					"                    partial_derivative(λz:(num → real). f(z)(i), j, x)| < "+
+					"                ε)",
 				Derive(func(b *Argument) {
 					i := b.FixAs[Nat]("i")
 					j := b.FixAs[Nat]("j")
@@ -803,7 +796,7 @@ var PartialDerivativeChain = partialDerivativeChainThm{family.Add(registry.Proof
 						V, a.VecFunAt[Real](m, one, "«G»"), a.VecAt[Real](m, "f(x)"))))
 			_, ball := a.ObtainAs[Real](
 				"U holds a ball about x",
-				"∃r:real. &0 < r ∧ ∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n < r ⇒ y ∈ U",
+				"∃r:real. &0 < r ∧ (∀y:vec⟨n⟩(real). ‖y - x‖_n < r ⇒ y ∈ U)",
 				By(openU, inU, euclidean_topology.OpenIffNorm))
 			radius := a.Conjuncts(
 				ball,
@@ -811,7 +804,7 @@ var PartialDerivativeChain = partialDerivativeChainThm{family.Add(registry.Proof
 				"the ball lies in U")
 			into := a.Have(
 				"f carries the n-vectors within r of x into V, whose points are m-vectors",
-				"∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n < r ⇒ vec⟨m⟩(f(y))",
+				"∀y:vec⟨n⟩(real). ‖y - x‖_n < r ⇒ vec⟨m⟩(f(y))",
 				Derive(func(b *Argument) {
 					y := b.VecFixAs[Real, DimN]("y")
 					within := b.Assume()
@@ -982,7 +975,7 @@ var PartialDerivativeSymmetric = partialDerivativeSymmetricThm{family.Add(regist
 			xM := proof.Inhabit(x, xVec)
 			_, ball := a.ObtainAs[Real](
 				"U holds a ball about x",
-				"∃r:real. &0 < r ∧ ∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n < r ⇒ y ∈ U",
+				"∃r:real. &0 < r ∧ (∀y:vec⟨n⟩(real). ‖y - x‖_n < r ⇒ y ∈ U)",
 				By(openU, inU, euclidean_topology.OpenIffNorm),
 				Named("r"))
 			radius := a.Conjuncts(
@@ -1123,22 +1116,22 @@ var PartialDerivativeSymmetric = partialDerivativeSymmetricThm{family.Add(regist
 						"∂ⱼ∂ᵢg is continuous at x",
 						"∃δ:real. "+
 							"    &0 < δ ∧ "+
-							"    ∀y:(num → real). "+
-							"        vec⟨n⟩(y) ∧ ‖y - x‖_n < δ ⇒ "+
+							"    (∀y:vec⟨n⟩(real). "+
+							"        ‖y - x‖_n < δ ⇒ "+
 							"        |partial_derivative(partial_derivative(g, i), j, y) - "+
 							"            partial_derivative(partial_derivative(g, i), j, x)| < "+
-							"        ε",
+							"        ε)",
 						By(mixedIJ[0].At(x), inU, positive, euclidean_topology.ContinuousAtEpsilonDelta.At(gij, xM)),
 						Named("δ₁"))
 					_, nearJI := b.ObtainAs[Real](
 						"and so is ∂ᵢ∂ⱼg",
 						"∃δ:real. "+
 							"    &0 < δ ∧ "+
-							"    ∀y:(num → real). "+
-							"        vec⟨n⟩(y) ∧ ‖y - x‖_n < δ ⇒ "+
+							"    (∀y:vec⟨n⟩(real). "+
+							"        ‖y - x‖_n < δ ⇒ "+
 							"        |partial_derivative(partial_derivative(g, j), i, y) - "+
 							"            partial_derivative(partial_derivative(g, j), i, x)| < "+
-							"        ε",
+							"        ε)",
 						By(mixedJI[0].At(x), inU, positive, euclidean_topology.ContinuousAtEpsilonDelta.At(gji, xM)),
 						Named("δ₂"))
 					withinIJ := b.Conjuncts(

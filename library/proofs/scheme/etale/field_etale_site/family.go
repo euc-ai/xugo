@@ -2,8 +2,8 @@
 // every member registers into, and the family's ONE shared recorded CNF
 // cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=field_etale_site.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=scheme/etale/field_etale_site go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=field_etale_site.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=scheme/etale/field_etale_site go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package field_etale_site
 

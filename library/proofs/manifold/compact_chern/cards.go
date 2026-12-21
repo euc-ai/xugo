@@ -52,7 +52,7 @@ var AdaptedConnectionsExist = adaptedConnectionsExistThm{family.Add(registry.Pro
 		Binders:    "∀M:manifold_ops(A). ∀t:relative_triple(A).",
 		Hypotheses: []string{"smooth_kc_triple(M, t)"},
 		Conclusion: "∃K:set(A). " +
-			"∃Γ Δ:(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
+			"∃Γ Δ:(num → num → chart(A) → (num → real) → (num → num → real) → complex). " +
 			"    relative_chern_connections(M, t, K, Γ, Δ)",
 	},
 		"For t = mk_kc_triple(P, Q, σ), kc_triple gives a compact K₀ off which σ is invertible; "+
@@ -73,25 +73,25 @@ var CompactCharacterForm = compactCharacterFormThm{family.Add(registry.ProofEntr
 		Binders: "∀M:manifold_ops(A). " +
 			"∀t:relative_triple(A). " +
 			"∀K:set(A). " +
-			"∀Γ Δ:(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
+			"∀Γ Δ:(num → num → chart(A) → (num → real) → (num → num → real) → complex). " +
 			"∀k:num.",
 		Hypotheses: []string{"relative_chern_connections(M, t, K, Γ, Δ)"},
 		Conclusion: "manifold_form_on(M, " +
 			"    2 * k, " +
-			"    (λc:prod(set(A), A → num → real). λy:(num → real). λV:(num → num → real). " +
+			"    (λc:chart(A). λy:(num → real). λV:(num → num → real). " +
 			"        chern_character_form(M, t.source, Γ, k, c, y, V) - " +
 			"        chern_character_form(M, t.target, Δ, k, c, y, V))) ∧ " +
 			"compact_in(M.topology, " +
 			"    manifold_form_support(M, " +
-			"        (λc:prod(set(A), A → num → real). λy:(num → real). λV:(num → num → real). " +
+			"        (λc:chart(A). λy:(num → real). λV:(num → num → real). " +
 			"            chern_character_form(M, t.source, Γ, k, c, y, V) - " +
 			"            chern_character_form(M, t.target, Δ, k, c, y, V)))) ∧ " +
 			"manifold_exterior_derivative(M, " +
 			"    2 * k, " +
-			"    (λc:prod(set(A), A → num → real). λy:(num → real). λV:(num → num → real). " +
+			"    (λc:chart(A). λy:(num → real). λV:(num → num → real). " +
 			"        chern_character_form(M, t.source, Γ, k, c, y, V) - " +
 			"        chern_character_form(M, t.target, Δ, k, c, y, V))) = " +
-			"(λc:prod(set(A), A → num → real). λy:(num → real). λV:(num → num → real). &0)",
+			"(λc:chart(A). λy:(num → real). λV:(num → num → real). &0)",
 	},
 		"Intertwining makes the curvatures conjugate off K, so their invariant "+
 			"traces agree there. Bianchi closes both Chern character forms."),
@@ -105,12 +105,7 @@ var ConnectionsIndependent = connectionsIndependentThm{family.Add(registry.Proof
 		Binders: "∀M:manifold_ops(A). " +
 			"∀t:relative_triple(A). " +
 			"∀K L:set(A). " +
-			"∀Γ Δ Γ₁ Δ₁:(num → " +
-			"        num → " +
-			"        prod(set(A), A → num → real) → " +
-			"        (num → real) → " +
-			"        (num → num → real) → " +
-			"        complex). " +
+			"∀Γ Δ Γ₁ Δ₁:(num → num → chart(A) → (num → real) → (num → num → real) → complex). " +
 			"∀k:num.",
 		Hypotheses: []string{
 			"relative_chern_connections(M, t, K, Γ, Δ)",
@@ -118,12 +113,12 @@ var ConnectionsIndependent = connectionsIndependentThm{family.Add(registry.Proof
 		},
 		Conclusion: "compact_de_rham_class(M, " +
 			"    2 * k, " +
-			"    (λc:prod(set(A), A → num → real). λy:(num → real). λV:(num → num → real). " +
+			"    (λc:chart(A). λy:(num → real). λV:(num → num → real). " +
 			"        chern_character_form(M, t.source, Γ, k, c, y, V) - " +
 			"        chern_character_form(M, t.target, Δ, k, c, y, V))) = " +
 			"compact_de_rham_class(M, " +
 			"    2 * k, " +
-			"    (λc:prod(set(A), A → num → real). λy:(num → real). λV:(num → num → real). " +
+			"    (λc:chart(A). λy:(num → real). λV:(num → num → real). " +
 			"        chern_character_form(M, t.source, Γ₁, k, c, y, V) - " +
 			"        chern_character_form(M, t.target, Δ₁, k, c, y, V)))",
 	},
@@ -139,12 +134,7 @@ var RelativeRelations = relativeRelationsThm{family.Add(registry.ProofEntry{
 		Binders: "∀M:manifold_ops(A). " +
 			"∀t u:relative_triple(A). " +
 			"∀K L:set(A). " +
-			"∀Γ Δ Γ₁ Δ₁:(num → " +
-			"        num → " +
-			"        prod(set(A), A → num → real) → " +
-			"        (num → real) → " +
-			"        (num → num → real) → " +
-			"        complex). " +
+			"∀Γ Δ Γ₁ Δ₁:(num → num → chart(A) → (num → real) → (num → num → real) → complex). " +
 			"∀k:num.",
 		Hypotheses: []string{
 			"relative_chern_connections(M, t, K, Γ, Δ)",
@@ -153,12 +143,12 @@ var RelativeRelations = relativeRelationsThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "compact_de_rham_class(M, " +
 			"    2 * k, " +
-			"    (λc:prod(set(A), A → num → real). λy:(num → real). λV:(num → num → real). " +
+			"    (λc:chart(A). λy:(num → real). λV:(num → num → real). " +
 			"        chern_character_form(M, t.source, Γ, k, c, y, V) - " +
 			"        chern_character_form(M, t.target, Δ, k, c, y, V))) = " +
 			"compact_de_rham_class(M, " +
 			"    2 * k, " +
-			"    (λc:prod(set(A), A → num → real). λy:(num → real). λV:(num → num → real). " +
+			"    (λc:chart(A). λy:(num → real). λV:(num → num → real). " +
 			"        chern_character_form(M, u.source, Γ₁, k, c, y, V) - " +
 			"        chern_character_form(M, u.target, Δ₁, k, c, y, V)))",
 	},
@@ -175,13 +165,13 @@ var CharacterOnTriple = characterOnTripleThm{family.Add(registry.ProofEntry{
 		Binders: "∀M:manifold_ops(A). " +
 			"∀t:relative_triple(A). " +
 			"∀K:set(A). " +
-			"∀Γ Δ:(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
+			"∀Γ Δ:(num → num → chart(A) → (num → real) → (num → num → real) → complex). " +
 			"∀k:num.",
 		Hypotheses: []string{"relative_chern_connections(M, t, K, Γ, Δ)"},
 		Conclusion: "compact_chern_character(M, kc_class(M.topology, t), k) = " +
 			"compact_de_rham_class(M, " +
 			"    2 * k, " +
-			"    (λc:prod(set(A), A → num → real). λy:(num → real). λV:(num → num → real). " +
+			"    (λc:chart(A). λy:(num → real). λV:(num → num → real). " +
 			"        chern_character_form(M, t.source, Γ, k, c, y, V) - " +
 			"        chern_character_form(M, t.target, Δ, k, c, y, V)))",
 	},

@@ -47,7 +47,8 @@ import (
 // Reflexivity Rule:
 // t --> ⊢ t = t
 func Refl(t Term) ThmCert {
-	return makeThm(Eq(t, t))
+	t = t.kernel()
+	return record(makeThm(Eq(t, t)), RuleRefl, nil, nil, t)
 }
 
 // Assumption Rule: Takes a boolean expression t as an assumption and proves it
@@ -55,7 +56,7 @@ func Refl(t Term) ThmCert {
 func Assume(t Term) ThmCert {
 	t = t.kernel()
 	utils.Assert(isBool(t))
-	return makeThm(t, t)
+	return record(makeThm(t, t), RuleAssume, nil, nil, t)
 }
 
 // Beta-Reduction Rule: Proves that applying a lambda expression to
@@ -64,7 +65,7 @@ func Assume(t Term) ThmCert {
 func Beta(t AppliedTerm) ThmCert {
 	abs, ok := t.Fun().AsAbsTerm()
 	utils.Assert(ok && abs.Var().Equals(t.Arg()))
-	return makeThm(Eq(t, abs.Body()))
+	return record(makeThm(Eq(t, abs.Body())), RuleBeta, nil, nil, t)
 }
 
 // Eta-Reduction Rule: Proves that a lambda expression that receives
@@ -74,7 +75,7 @@ func Beta(t AppliedTerm) ThmCert {
 func Eta(t AppliedTerm) ThmCert {
 	v, ok := t.arg.AsVar()
 	utils.Assert(ok && !t.fun.HasFree(v))
-	return makeThm(Eq(Abs(v, t), t.fun))
+	return record(makeThm(Eq(Abs(v, t), t.fun)), RuleEta, nil, nil, t)
 }
 
 // Axiom of ε-calculus
@@ -86,7 +87,7 @@ func Select(t AppliedTerm) ThmCert {
 	hilbert := MakeConstTerm(
 		metaHilbert,
 		MakeFun(t.fun.Type(), t.arg.Type()))
-	return makeThm(apply(t.fun, apply(hilbert, t.fun)), t)
+	return record(makeThm(apply(t.fun, apply(hilbert, t.fun)), t), RuleSelect, nil, nil, t)
 }
 
 // Γ ⊢ f = g
@@ -102,7 +103,7 @@ func PropApply(t0, t1 Prop) Prop {
 	p := makeStatementFromOrderedHyps(
 		Eq(Apply(f, a), Apply(g, b)),
 		utils.OrderedSlicesUnion(t0.Hyps(), t1.Hyps(), Term.AlphaEquals, Term.Compare))
-	return deriveProp(p, t0, t1)
+	return record(deriveProp(p, t0, t1), RuleApply, t0, t1, nil)
 }
 
 // Γ ⊢ a = b
@@ -114,7 +115,7 @@ func PropLeftApply(t0 Term, t1 Prop) Prop {
 	a, b, ok := MatchesEQ(t1.Conclusion())
 	utils.Assert(ok)
 	p := makeStatementFromOrderedHyps(Eq(Apply(t0, a), Apply(t0, b)), t1.Hyps())
-	return deriveProp(p, t1)
+	return record(deriveProp(p, t1), RuleLeftApply, t1, nil, t0)
 }
 
 // Γ ⊢ f = g
@@ -126,7 +127,7 @@ func PropRightApply(t0 Prop, t1 Term) Prop {
 	f, g, ok := MatchesEQ(t0.Conclusion())
 	utils.Assert(ok)
 	p := makeStatementFromOrderedHyps(Eq(Apply(f, t1), Apply(g, t1)), t0.Hyps())
-	return deriveProp(p, t0)
+	return record(deriveProp(p, t0), RuleRightApply, t0, nil, t1)
 }
 
 // Γ ⊢ l = r
@@ -138,7 +139,7 @@ func PropAbs(v VarTerm, t Prop) Prop {
 	l, r, ok := MatchesEQ(t.Conclusion())
 	utils.Assert(ok && !t.AnyHyp(utils.Curry(Term.HasFree, v)))
 	p := makeStatementFromOrderedHyps(Eq(Abs(v, l), Abs(v, r)), t.Hyps())
-	return deriveProp(p, t)
+	return record(deriveProp(p, t), RuleAbs, t, nil, v)
 }
 
 // Equality Modus Ponens: Combines an equation and a proposition
@@ -154,7 +155,7 @@ func EqMP(t0, t1 Prop) Prop {
 	p := makeStatementFromOrderedHyps(
 		r,
 		utils.OrderedSlicesUnion(t0.Hyps(), t1.Hyps(), Term.AlphaEquals, Term.Compare))
-	return deriveProp(p, t0, t1)
+	return record(deriveProp(p, t0, t1), RuleEqMP, t0, t1, nil)
 }
 
 // Deduction Rule: Derives the equivalence of two propositions from their mutual implication
@@ -177,7 +178,7 @@ func Deduct(t0, t1 Prop) Prop {
 	p := makeStatementFromOrderedHyps(
 		Eq(t0.Conclusion(), t1.Conclusion()),
 		utils.OrderedSlicesUnion(hyps0, hyps1, Term.AlphaEquals, Term.Compare))
-	return deriveProp(p, t0, t1)
+	return record(deriveProp(p, t0, t1), RuleDeduct, t0, t1, nil)
 }
 
 // Type instantiation
@@ -197,7 +198,7 @@ func PropTypeInst(t Prop, subst ...TypeSubst) Prop {
 	for i := range t.NumHyps() {
 		hyps[i] = t.Hyp(i).TypeSubstitute(own...)
 	}
-	return deriveProp(makeStatement(concl, hyps), t)
+	return record(deriveProp(makeStatement(concl, hyps), t), RuleTypeInst, t, nil, own)
 }
 
 func uselessTermSubst(s TermSubst) bool { return s.Term.Equals(s.VarTerm) }
@@ -214,7 +215,7 @@ func PropTermInst(t Prop, subst ...TermSubst) Prop {
 	for i := range t.NumHyps() {
 		hyps[i] = t.Hyp(i).Substitute(subst...)
 	}
-	return deriveProp(makeStatement(concl, hyps), t)
+	return record(deriveProp(makeStatement(concl, hyps), t), RuleTermInst, t, nil, subst)
 }
 
 // t: bool --> ⊢ t
@@ -222,7 +223,8 @@ func NewAxiom(t Term) ThmCert {
 	t = t.kernel()
 	utils.Assert(isBool(t))
 	s := makeStatementFromOrderedHyps(t, nil)
-	return certify(s, assumed(s, AxiomDoor))
+	cert := certify(s, assumed(s, AxiomDoor))
+	return record(cert, RuleAxiom, nil, nil, cert.AsProp())
 }
 
 // t --> ⊢ c = t
@@ -254,7 +256,7 @@ func NewConstDef(t Term, name TermName) ConstTerm {
 	refuseDefinitionCycle("NewConstDef", mentions, constantNamed(name))
 	meta := MakeConstMeta(name, t.Type())
 	c := MakeConstTerm(meta, meta.absType)
-	meta.def = makeThm(Eq(c, t))
+	meta.def = record(makeThm(Eq(c, t)), RuleDefinition, nil, nil, meta)
 	definitions.consts[name] = meta
 	recordDefinition(mentions, constantNamed(name))
 	return c
@@ -384,7 +386,7 @@ func DeriveTrans(t0, t1 Prop) Prop {
 	p := makeStatementFromOrderedHyps(
 		t1.Conclusion(),
 		utils.OrderedSlicesUnion(t0.Hyps(), hyps1, Term.AlphaEquals, Term.Compare))
-	return deriveProp(p, t0, t1)
+	return record(deriveProp(p, t0, t1), RuleDeriveTrans, t0, t1, nil)
 }
 
 // Equality Transitivity Rule: Links two equalities to form an equality chain
@@ -402,7 +404,7 @@ func EqTrans(t0, t1 Prop) Prop {
 	p := makeStatementFromOrderedHyps(
 		Eq(l0, r1),
 		utils.OrderedSlicesUnion(t0.Hyps(), t1.Hyps(), Term.AlphaEquals, Term.Compare))
-	return deriveProp(p, t0, t1)
+	return record(deriveProp(p, t0, t1), RuleEqTrans, t0, t1, nil)
 }
 
 // Equality Symmetry Rule: Swaps the sides of an equality
@@ -416,5 +418,5 @@ func EqSym(t Prop) Prop {
 	l, r, ok := MatchesEQ(t.Conclusion())
 	utils.Assert(ok)
 	p := makeStatementFromOrderedHyps(Eq(r, l), t.Hyps())
-	return deriveProp(p, t)
+	return record(deriveProp(p, t), RuleEqSym, t, nil, nil)
 }

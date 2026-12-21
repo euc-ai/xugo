@@ -55,13 +55,7 @@ var HomotopyForm = homotopyFormThm{family.Add(registry.ProofEntry{
 		real_integral.HasIntegralValue,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀k:num. " +
-			"∀J:set(num → real). " +
-			"∀ω:(prod(set(prod(A, num → real)), prod(A, num → real) → num → real) → " +
-			"        (num → real) → " +
-			"        (num → num → real) → " +
-			"        real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀k:num. ∀J:set(num → real). ∀ω:form(prod(A, num → real)).",
 		Hypotheses: []string{
 			"J ∈ euclidean_topology(1)",
 			"∀t:real. &0 ≤ t ∧ t ≤ &1 ⇒ «time point»(t) ∈ J",
@@ -117,25 +111,19 @@ var HomotopyOperator = homotopyOperatorThm{family.Add(registry.ProofEntry{
 		form_homotopy.HomotopyOperator,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀k:num. " +
-			"∀J:set(num → real). " +
-			"∀ω:(prod(set(prod(A, num → real)), prod(A, num → real) → num → real) → " +
-			"        (num → real) → " +
-			"        (num → num → real) → " +
-			"        real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀k:num. ∀J:set(num → real). ∀ω:form(prod(A, num → real)).",
 		Hypotheses: []string{
 			"J ∈ euclidean_topology(1)",
 			"∀t:real. &0 ≤ t ∧ t ≤ &1 ⇒ «time point»(t) ∈ J",
 			"manifold_form_on(«cylinder manifold»(M, J), k + 1, ω)",
 		},
-		Conclusion: "(λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
+		Conclusion: "(λc:chart(A). λy:(num → real). λP:(num → num → real). " +
 			"    manifold_exterior_derivative(M, k, manifold_form_homotopy(M, J, k, ω))(c, y, P) + " +
 			"    manifold_form_homotopy(M, " +
 			"        J, " +
 			"        k + 1, " +
 			"        manifold_exterior_derivative(«cylinder manifold»(M, J), k + 1, ω))(c, y, P)) = " +
-			"λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
+			"λc:chart(A). λy:(num → real). λP:(num → num → real). " +
 			"    manifold_form_pullback(M, «cylinder manifold»(M, J), k + 1, «endpoint»(&1))(ω, c, y, P) - " +
 			"    manifold_form_pullback(M, «cylinder manifold»(M, J), k + 1, «endpoint»(&0))(ω, c, y, P)",
 	},
@@ -160,12 +148,7 @@ var HomotopyOperatorZeroDegree = homotopyOperatorZeroDegreeThm{family.Add(regist
 		form_homotopy.HomotopyOperatorZeroDegree,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀J:set(num → real). " +
-			"∀ω:(prod(set(prod(A, num → real)), prod(A, num → real) → num → real) → " +
-			"        (num → real) → " +
-			"        (num → num → real) → " +
-			"        real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀J:set(num → real). ∀ω:form(prod(A, num → real)).",
 		Hypotheses: []string{
 			"J ∈ euclidean_topology(1)",
 			"∀t:real. &0 ≤ t ∧ t ≤ &1 ⇒ «time point»(t) ∈ J",
@@ -175,7 +158,7 @@ var HomotopyOperatorZeroDegree = homotopyOperatorZeroDegreeThm{family.Add(regist
 			"    J, " +
 			"    0, " +
 			"    manifold_exterior_derivative(«cylinder manifold»(M, J), 0, ω)) = " +
-			"λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
+			"λc:chart(A). λy:(num → real). λP:(num → num → real). " +
 			"    manifold_form_pullback(M, «cylinder manifold»(M, J), 0, «endpoint»(&1))(ω, c, y, P) - " +
 			"    manifold_form_pullback(M, «cylinder manifold»(M, J), 0, «endpoint»(&0))(ω, c, y, P)",
 	},
@@ -209,11 +192,7 @@ var EndpointCochainHomotopy = endpointCochainHomotopyThm{family.Add(registry.Pro
 			"    λq:num. manifold_form_pullback(M, «cylinder manifold»(M, J), q, «endpoint»(&0)), " +
 			"    λq:num. " +
 			"        COND(q = 0, " +
-			"            λω:(prod(set(prod(A, num → real)), prod(A, num → real) → num → real) → " +
-			"                    (num → real) → " +
-			"                    (num → num → real) → " +
-			"                    real). " +
-			"                «zero family», " +
+			"            λω:form(prod(A, num → real)). «zero family», " +
 			"            manifold_form_homotopy(M, J, q - 1)))",
 	},
 		"The generic cochain homotopy reads h(q) as a map from degree q to q-1 for q>0, so use K with "+

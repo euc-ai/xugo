@@ -70,6 +70,10 @@ func (a *astTypeFun) setSpan(start, end int) { a.pos, a.end = start, end }
 type astTypeNamed struct {
 	name string
 	args []astType
+	// dims are the terms the text wrote in the name's ⟨…⟩: the
+	// dimensions of a predicate standing as a binder's type,
+	// `vec⟨n⟩(real)` (predicate_binder.go). A type has none.
+	dims []astNode
 	pos  int
 	end  int
 }

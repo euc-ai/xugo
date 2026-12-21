@@ -35,9 +35,7 @@ var ExteriorDerivativeForm = exteriorDerivativeFormThm{family.Add(registry.Proof
 		"component, so differentiation does not see the zero extension across the " +
 		"overlap boundary. No smoothness across a chart boundary is claimed.",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders:    "∀M:manifold_ops(A). ∀k:num. ∀ω:form(A).",
 		Hypotheses: []string{"manifold_form_on(M, k, ω)"},
 		Conclusion: "manifold_form_on(M, k + 1, manifold_exterior_derivative(M, k, ω))",
 	},
@@ -298,18 +296,15 @@ var ExteriorDerivativeAdd = exteriorDerivativeAddThm{family.Add(registry.ProofEn
 	Name: "ExteriorDerivativeAdd",
 	Key:  "prop_5c117959af3262ee",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀α β:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀k:num. ∀α β:form(A).",
 		Hypotheses: []string{
 			"manifold_form_on(M, k, α)",
 			"manifold_form_on(M, k, β)",
 		},
 		Conclusion: "manifold_exterior_derivative(M, " +
 			"    k, " +
-			"    λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
-			"        α(c, y, P) + β(c, y, P)) = " +
-			"(λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
+			"    λc:chart(A). λy:(num → real). λP:(num → num → real). α(c, y, P) + β(c, y, P)) = " +
+			"(λc:chart(A). λy:(num → real). λP:(num → num → real). " +
 			"    manifold_exterior_derivative(M, k, α, c, y, P) + " +
 			"    manifold_exterior_derivative(M, k, β, c, y, P))",
 	},
@@ -348,9 +343,7 @@ var ExteriorDerivativeSquareZero = exteriorDerivativeSquareZeroThm{family.Add(re
 	Name: "ExteriorDerivativeSquareZero",
 	Key:  "prop_b09a30099f6eef00",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders:    "∀M:manifold_ops(A). ∀k:num. ∀ω:form(A).",
 		Hypotheses: []string{"manifold_form_on(M, k, ω)"},
 		Conclusion: "manifold_exterior_derivative(M, k + 1, manifold_exterior_derivative(M, k, ω)) = " +
 			"«zero family»",
@@ -417,12 +410,10 @@ var ExteriorDerivativeLeibniz = exteriorDerivativeLeibnizThm{family.Add(registry
 		vec_form.ExteriorDerivativeLeibniz,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀p q:num. " +
-			"∀α β:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders:    "∀M:manifold_ops(A). ∀p q:num. ∀α β:form(A).",
 		Hypotheses: []string{"manifold_form_on(M, p, α)", "manifold_form_on(M, q, β)"},
 		Conclusion: "manifold_exterior_derivative(M, p + q, manifold_form_wedge(M, p, q, α, β)) = " +
-			"(λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
+			"(λc:chart(A). λy:(num → real). λP:(num → num → real). " +
 			"    manifold_form_wedge(M, p + 1, q, manifold_exterior_derivative(M, p, α), β, c, y, P) + " +
 			"    (-&1)^p * " +
 			"    manifold_form_wedge(M, p, q + 1, α, manifold_exterior_derivative(M, q, β), c, y, P))",
@@ -440,9 +431,7 @@ var ExteriorDerivativeWedgeClosed = exteriorDerivativeWedgeClosedThm{family.Add(
 	Name: "ExteriorDerivativeWedgeClosed",
 	Key:  "prop_e8eca2b0deda6d60",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀k q:num. " +
-			"∀β ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀k q:num. ∀β ω:form(A).",
 		Hypotheses: []string{
 			"manifold_form_on(M, k, β)",
 			"manifold_form_on(M, q, ω)",
@@ -471,7 +460,7 @@ var ExteriorDerivativeWedgeClosed = exteriorDerivativeWedgeClosedThm{family.Add(
 			leibniz := a.Have(
 				"by the Leibniz rule, with dω = 0 and β ∧ 0 = 0",
 				"manifold_exterior_derivative(M, k + q, manifold_form_wedge(M, k, q, β, ω)) = "+
-					"(λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). "+
+					"(λc:chart(A). λy:(num → real). λP:(num → num → real). "+
 					"    manifold_form_wedge(M, k + 1, q, manifold_exterior_derivative(M, k, β), ω, c, y, P) + "+
 					"    (-&1) ^ k * &0)",
 				By(βForm, ωForm, wedgeZero, ExteriorDerivativeLeibniz.At(M, k, q, β, ω)))

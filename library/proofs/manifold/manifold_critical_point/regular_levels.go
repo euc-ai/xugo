@@ -37,7 +37,7 @@ var RegularPointCoordinates = regularPointCoordinatesThm{family.Add(registry.Pro
 			"x ∈ ⋃M.topology",
 			"¬manifold_critical_point(M, N, f, x)",
 		},
-		Conclusion: "∃c:prod(set(A), A → num → real). ∃d:prod(set(B), B → num → real). " +
+		Conclusion: "∃c:chart(A). ∃d:chart(B). " +
 			"    compatible_chart(M, c) ∧ " +
 			"    compatible_chart(N, d) ∧ " +
 			"    x ∈ fst(c) ∧ " +
@@ -80,7 +80,7 @@ var RegularLevelSubmanifold = regularLevelSubmanifoldThm{family.Add(registry.Pro
 			"manifold_regular_value(M, N, f, y)",
 			"N.dim ≤ M.dim",
 		},
-		Conclusion: "∃𝒞:set(prod(set(A), A → num → real)). " +
+		Conclusion: "∃𝒞:set(chart(A)). " +
 			"    smooth_manifold_embedding(mk_manifold(M.dim - N.dim, " +
 			"            subtopology(M.topology, {x:A | x ∈ ⋃M.topology ∧ f(x) = y}), " +
 			"            𝒞), " +

@@ -802,7 +802,7 @@ func restoreDisjunctDeBruijnVars(w *PropWrapper, vars VarList) *PropWrapper {
 			}
 			origVar := vars.Ind(idx - 1)
 			Assert(origVar.Type().Equals(v.Type()))
-			w = w.RewriteConclRhs(BoundVarRewrite(v, origVar))
+			w = w.RewriteConclRhs(restoreBinderRewrite(v, origVar))
 		}
 	}
 
@@ -815,6 +815,60 @@ func restoreDisjunctDeBruijnVars(w *PropWrapper, vars VarList) *PropWrapper {
 	}
 	assertNoReservedAbsNames(Rhs(w))
 	return w
+}
+
+// restoreBinderRewrite renames the De Bruijn binder v back to orig's name,
+// the restoration's half of the round-trip. The name comes back as it was
+// wherever that captures nothing: no enclosing binder and no free variable
+// of the abstraction has it, and no binder below of that name has v free
+// in its scope. A binder below that only shadows the name (an
+// abbreviation's λs under a stated ∀s) is no reason to move it, so the
+// prefix keeps the names its statement gave it, the names a stated-order
+// witness tuple is mapped by (prover/proof/witness_order.go). Where the
+// name would capture, the binder takes the fresh variant BoundVarRewrite
+// gives.
+func restoreBinderRewrite(v, orig VarTerm) Rewrite {
+	return binderNameRewrite(v, func(t AbsTerm, env []VarTerm) TermName {
+		n := orig.Name()
+		if ext.NameInVars(env, n) || t.HasFreeName(n) || bindsNameOver(t.Body(), n, v) {
+			return freshBinderName(t, env, n)
+		}
+		return n
+	})
+}
+
+// bindsNameOver reports whether t holds a binder named n with v free in
+// its body: renaming v to n there would capture the occurrence. A subterm
+// is read once (a shared node gives one answer wherever it sits), and one
+// without the name is not entered.
+func bindsNameOver(t Term, n TermName, v VarTerm) bool {
+	seen := map[Term]bool{}
+	var walk func(t Term) bool
+	walk = func(t Term) bool {
+		if !t.HasName(n) {
+			return false
+		}
+		if r, ok := seen[t]; ok {
+			return r
+		}
+		r := false
+		switch t := t.Core().(type) {
+		case AppliedTerm:
+			r = walk(t.Fun()) || walk(t.Arg())
+		case AbsTerm:
+			switch {
+			case t.Var().Equals(v):
+				// v is rebound here: nothing below is its occurrence.
+			case t.Var().Name() == n && t.Body().HasFree(v):
+				r = true
+			default:
+				r = walk(t.Body())
+			}
+		}
+		seen[t] = r
+		return r
+	}
+	return walk(t)
 }
 
 // disjunctSortStep is one round of the sorts; stop is polled before each

@@ -1,8 +1,8 @@
 // family.go — the residue family manifest: the registry handle every member
 // registers into, and the family's one shared recorded CNF cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=residue.<Member> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=complex/residue go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=residue.<Member> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=complex/residue go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package residue
 

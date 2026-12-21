@@ -13,13 +13,16 @@ var CoordinateSwap = coordinateSwapThm{family.Add(registry.ProofEntry{
 	Name: "CoordinateSwap",
 	Key:  "prop_4e6dd96427b03603",
 	Build: family.Theorem(Statement{
-		Binders:    "∀n i j:num.",
-		Hypotheses: []string{"i < n", "j < n"},
+		Binders: "∀n i j:num.",
+		Hypotheses: []string{
+			"i < n",
+			"j < n",
+		},
 		Conclusion: "vec_linear(«swap») ∧ " +
 			"(∀x:(num → real). «swap»(«swap»(x)) = x) ∧ " +
-			"(∀x:(num → real). vec⟨n⟩(x) ⇒ vec⟨n⟩(«swap»(x))) ∧ " +
+			"(∀x:vec⟨n⟩(real). vec⟨n⟩(«swap»(x))) ∧ " +
 			"vec_smooth_map_on⟨n, n⟩({x:num → real | vec⟨n⟩(x)}, «swap») ∧ " +
-			"(∀x:(num → real). vec⟨n⟩(x) ⇒ vec_derivative_at⟨n, n⟩(«swap», x, «swap»))",
+			"(∀x:vec⟨n⟩(real). vec_derivative_at⟨n, n⟩(«swap», x, «swap»))",
 		Abbrev: Abbrev{
 			{Name: "swap", Text: "λx:(num → real). λk:num. x(COND(k = i, j, COND(k = j, i, k)))"},
 		},
@@ -48,7 +51,7 @@ var CoordinateSwap = coordinateSwapThm{family.Add(registry.ProofEntry{
 			}))
 		preserves := a.Have(
 			"the exchange fixes every coordinate past the active range",
-			"∀x:(num → real). vec⟨n⟩(x) ⇒ vec⟨n⟩(«swap»(x))",
+			"∀x:vec⟨n⟩(real). vec⟨n⟩(«swap»(x))",
 			Derive(func(b *Argument) {
 				b.FixAs[point]("x")
 				vector := b.Assume()
@@ -81,7 +84,7 @@ var CoordinateSwap = coordinateSwapThm{family.Add(registry.ProofEntry{
 			))
 		derivative := a.Have(
 			"a linear carrier map is its own derivative at each vector",
-			"∀x:(num → real). vec⟨n⟩(x) ⇒ vec_derivative_at⟨n, n⟩(«swap», x, «swap»)",
+			"∀x:vec⟨n⟩(real). vec_derivative_at⟨n, n⟩(«swap», x, «swap»)",
 			Derive(func(b *Argument) {
 				x := b.FixAs[point]("x")
 				vector := b.Assume()

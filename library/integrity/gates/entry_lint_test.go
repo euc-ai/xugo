@@ -36,13 +36,10 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
-	"maps"
 	"path"
 	"path/filepath"
-	"sort"
 	"strconv"
 	"strings"
-	"sync"
 	"testing"
 
 	"github.com/euc-ai/xugo/library/registry"
@@ -92,45 +89,14 @@ type entryCollection struct {
 // bare-name proof surface; its directory is authoringDir.
 const authoringImportPath = "github.com/euc-ai/xugo/library/authoring"
 
-var (
-	entrySitesOnce sync.Once
-	entrySitesVal  *entryCollection
-)
-
-// collectEntrySites is the walk of the corpus's entry literals, made
-// for the first lint that asks and read by every lint after it; a lint
-// reads the collection and does not write it.
-func collectEntrySites(t *testing.T) *entryCollection {
-	t.Helper()
-	entrySitesOnce.Do(func() { entrySitesVal = walkEntrySites(t) })
-	if entrySitesVal == nil {
-		t.Fatalf("the walk of the entry literals failed in the test that made it")
+func (p *chapterPackage) entrySites(t *chapterRule) *entryCollection {
+	if p.entries != nil {
+		return p.entries
 	}
-	return entrySitesVal
-}
-
-func walkEntrySites(t *testing.T) *entryCollection {
-	t.Helper()
-	famByDir := claimFamilyByDir()
-	col := &entryCollection{
-		fset:   chapterFileSet(t),
-		asts:   map[string]*ast.File{},
-		census: map[string]int{},
-	}
-	for _, f := range chapterProofFiles(t) {
-		af := chapterAST(t, f)
-		col.asts[f] = af
-	}
-	// Entry sites.
-	files := make([]string, 0, len(col.asts))
-	for f := range col.asts {
-		files = append(files, f)
-	}
-	sort.Strings(files)
-	for _, f := range files {
-		af := col.asts[f]
-		dir := path.Dir(filepath.ToSlash(f))
-		fam := famByDir[dir]
+	col := &entryCollection{fset: p.fset, asts: p.asts, census: map[string]int{}}
+	p.entries = col
+	for _, f := range p.files {
+		af, dir, fam := p.asts[f], p.dir, p.family
 		addCalls := 0
 		ast.Inspect(af, func(n ast.Node) bool {
 			if call, ok := n.(*ast.CallExpr); ok {
@@ -353,42 +319,53 @@ func walkEntrySites(t *testing.T) *entryCollection {
 // ---------------------------------------------------------------------------
 
 func TestEntryLintNameMatchesVar(t *testing.T) {
-	col := collectEntrySites(t)
-
-	// Instrument guard 1: the harvest sees every registered entry —
-	// a collector matching nothing proves nothing.
-	if got, want := len(col.sites), len(registry.All()); got != want {
-		t.Fatalf("instrument guard: harvested %d entry declarations but the registry holds %d entries "+
-			"— the collector's shape assumptions no longer match the corpus", got, want)
-	}
-	// Instrument guard 2: the mismatch detector fires on a synthetic site.
+	// Instrument guard: the mismatch detector fires on a synthetic site.
 	probe := &entrySite{varName: "LessEqRefl", nameLit: "LessEqReflex"}
 	if probe.varName == probe.nameLit {
 		t.Fatalf("instrument guard: probe mismatch not detectable")
 	}
 
-	census := maps.Clone(col.census)
-	mismatches := 0
-	for _, s := range col.sites {
-		if s.nameLit == "" {
-			census["entry literal without a static Name string"]++
-			continue
+	checkChapters(t)
+}
+
+func entryLintNameMatchesVar(t *chapterRule) {
+	census := map[string]int{}
+	checked, mismatches := 0, 0
+	t.visit = func(pkg *chapterPackage) {
+		col := pkg.entrySites(t)
+		checked += len(col.sites)
+		for class, n := range col.census {
+			census[class] += n
 		}
-		want := s.nameLit
-		if s.handleName != "" {
-			want = s.handleName
-		}
-		if s.varName != want {
-			mismatches++
-			t.Errorf("%s:%d: entry var %q registers Name %q — the Go variable and the registered "+
-				"(bare) name must be the same word (a type definition's var is its handle, %q)",
-				s.file, s.line, s.varName, s.nameLit, want)
+		for _, s := range col.sites {
+			if s.nameLit == "" {
+				census["entry literal without a static Name string"]++
+				continue
+			}
+			want := s.nameLit
+			if s.handleName != "" {
+				want = s.handleName
+			}
+			if s.varName != want {
+				mismatches++
+				t.Errorf("%s:%d: entry var %q registers Name %q — the Go variable and the registered "+
+					"(bare) name must be the same word (a type definition's var is its handle, %q)",
+					s.file, s.line, s.varName, s.nameLit, want)
+			}
 		}
 	}
-	for class, n := range census {
-		t.Logf("E0 census: %-58s %4d", class, n)
+	t.finish = func(t *testing.T) {
+		// Instrument guard: the harvest sees every registered entry —
+		// a collector matching nothing proves nothing.
+		if got, want := checked, len(lintEntries(t)); got != want {
+			t.Fatalf("instrument guard: harvested %d entry declarations but the registry holds %d entries "+
+				"— the collector's shape assumptions no longer match the corpus", got, want)
+		}
+		for class, n := range census {
+			t.Logf("E0 census: %-58s %4d", class, n)
+		}
+		t.Logf("E0: %d entry declarations checked, %d mismatches", checked, mismatches)
 	}
-	t.Logf("E0: %d entry declarations checked, %d mismatches", len(col.sites), mismatches)
 }
 
 // ---------------------------------------------------------------------------
@@ -426,8 +403,6 @@ func splitBuildVars(af *ast.File) map[string]bool {
 }
 
 func TestEntryLintInlineBuild(t *testing.T) {
-	col := collectEntrySites(t)
-
 	// Instrument guard: the split shape must be detected.
 	src := `package p
 var X = family.Add(registry.ProofEntry{Name: "X", Build: Build_X})
@@ -442,104 +417,121 @@ var Build_X = family.Theorem("stmt", nil)
 		t.Fatalf("instrument guard: splitBuildVars missed the probe's constructor var")
 	}
 
-	checked := 0
-	for _, s := range col.sites {
-		if s.buildKV == nil {
-			continue
-		}
-		id, ok := s.buildKV.Value.(*ast.Ident)
-		if !ok {
-			continue // inline constructor or registry.Bare(…) — the target shape
-		}
-		checked++
-		if splitBuildVars(col.asts[s.file])[id.Name] {
-			pos := col.fset.Position(s.buildKV.Pos())
-			t.Errorf("%s:%d: entry %s spells Build as a reference to the separate constructor var %s — "+
-				"inline the constructor call into the entry literal (metadata fields first, Build last); "+
-				"the split two-var ceremony is retired", s.file, pos.Line, s.varName, id.Name)
+	checkChapters(t)
+}
+
+func entryLintInlineBuild(t *chapterRule) {
+	scanned, checked := 0, 0
+	t.visit = func(pkg *chapterPackage) {
+		col := pkg.entrySites(t)
+		scanned += len(col.sites)
+		for _, s := range col.sites {
+			if s.buildKV == nil {
+				continue
+			}
+			id, ok := s.buildKV.Value.(*ast.Ident)
+			if !ok {
+				continue // inline constructor or registry.Bare(…) — the target shape
+			}
+			checked++
+			if splitBuildVars(col.asts[s.file])[id.Name] {
+				pos := col.fset.Position(s.buildKV.Pos())
+				t.Errorf("%s:%d: entry %s spells Build as a reference to the separate constructor var %s — "+
+					"inline the constructor call into the entry literal (metadata fields first, Build last); "+
+					"the split two-var ceremony is retired", s.file, pos.Line, s.varName, id.Name)
+			}
 		}
 	}
-	t.Logf("E1: %d entry declarations scanned, %d Build-by-identifier sites examined", len(col.sites), checked)
+	t.finish = func(t *testing.T) {
+		t.Logf("E1: %d entry declarations scanned, %d Build-by-identifier sites examined", scanned, checked)
+	}
 }
 
 // ---------------------------------------------------------------------------
 // E2 — a family's cards.go holds cards only
 // ---------------------------------------------------------------------------
 
-func TestLintCardsFileHoldsCards(t *testing.T) {
-	col := collectEntrySites(t)
-	// The entries of each cards.go, by the var that declares them: each
-	// is judged here, and the declaration walk below reads the rest.
-	entryVars := map[string]map[string]bool{}
-	cards := 0
-	for _, s := range col.sites {
-		if filepath.Base(s.file) != "cards.go" {
-			continue
-		}
-		if entryVars[s.file] == nil {
-			entryVars[s.file] = map[string]bool{}
-		}
-		entryVars[s.file][s.varName] = true
-		if s.entry == nil || !s.entry.IsCard() {
-			what := "an entry the registry does not hold"
-			switch {
-			case s.entry != nil && s.entry.DepsRecorded():
-				what = "proved"
-			case s.entry != nil:
-				what = "not a card"
-			}
-			t.Errorf("%s:%d: %s is %s and stands in its family's cards.go, which holds cards only — "+
-				"a filled card moves, its comment with it, to the proof file of its subject (a new file "+
-				"named for the subject when no file's subject fits), a definition to definitions.go; "+
-				"a cards.go left with no entry is deleted", s.file, s.line, s.nameLit, what)
-			continue
-		}
-		cards++
-	}
-	files := 0
-	for f, af := range col.asts {
-		if filepath.Base(f) != "cards.go" {
-			continue
-		}
-		files++
-		for _, imp := range af.Imports {
-			if imp.Name != nil && imp.Name.Name == "_" {
-				t.Errorf("%s:%d: cards.go carries the blank import %s — a family's links stand in "+
-					"definitions.go or family.go, so its cards.go goes with its last card and takes no "+
-					"link with it", f, col.fset.Position(imp.Pos()).Line, imp.Path.Value)
-			}
-		}
-		for _, d := range af.Decls {
-			gd, ok := d.(*ast.GenDecl)
-			if ok && gd.Tok == token.IMPORT {
+func TestLintCardsFileHoldsCards(t *testing.T) { checkChapters(t) }
+
+func lintCardsFileHoldsCards(t *chapterRule) {
+	cards, files := 0, 0
+	t.visit = func(pkg *chapterPackage) {
+		col := pkg.entrySites(t)
+		// The entries of each cards.go, by the var that declares them: each
+		// is judged here, and the declaration walk below reads the rest.
+		entryVars := map[string]map[string]bool{}
+
+		for _, s := range col.sites {
+			if filepath.Base(s.file) != "cards.go" {
 				continue
 			}
-			isEntry := ok && gd.Tok == token.VAR && len(gd.Specs) > 0
-			if isEntry {
-				for _, spec := range gd.Specs {
-					vs, ok := spec.(*ast.ValueSpec)
-					if !ok || len(vs.Names) != 1 || !entryVars[f][vs.Names[0].Name] {
-						isEntry = false
-					}
+			if entryVars[s.file] == nil {
+				entryVars[s.file] = map[string]bool{}
+			}
+			entryVars[s.file][s.varName] = true
+			if s.entry == nil || !s.entry.IsCard() {
+				what := "an entry the registry does not hold"
+				switch {
+				case s.entry != nil && s.entry.DepsRecorded():
+					what = "proved"
+				case s.entry != nil:
+					what = "not a card"
+				}
+				t.Errorf("%s:%d: %s is %s and stands in its family's cards.go, which holds cards only — "+
+					"a filled card moves, its comment with it, to the proof file of its subject (a new file "+
+					"named for the subject when no file's subject fits), a definition to definitions.go; "+
+					"a cards.go left with no entry is deleted", s.file, s.line, s.nameLit, what)
+				continue
+			}
+			cards++
+		}
+
+		for f, af := range col.asts {
+			if filepath.Base(f) != "cards.go" {
+				continue
+			}
+			files++
+			for _, imp := range af.Imports {
+				if imp.Name != nil && imp.Name.Name == "_" {
+					t.Errorf("%s:%d: cards.go carries the blank import %s — a family's links stand in "+
+						"definitions.go or family.go, so its cards.go goes with its last card and takes no "+
+						"link with it", f, col.fset.Position(imp.Pos()).Line, imp.Path.Value)
 				}
 			}
-			if !isEntry {
-				t.Errorf("%s:%d: cards.go holds a declaration that is no card's entry — it belongs in "+
-					"another file of the family", f, col.fset.Position(d.Pos()).Line)
+			for _, d := range af.Decls {
+				gd, ok := d.(*ast.GenDecl)
+				if ok && gd.Tok == token.IMPORT {
+					continue
+				}
+				isEntry := ok && gd.Tok == token.VAR && len(gd.Specs) > 0
+				if isEntry {
+					for _, spec := range gd.Specs {
+						vs, ok := spec.(*ast.ValueSpec)
+						if !ok || len(vs.Names) != 1 || !entryVars[f][vs.Names[0].Name] {
+							isEntry = false
+						}
+					}
+				}
+				if !isEntry {
+					t.Errorf("%s:%d: cards.go holds a declaration that is no card's entry — it belongs in "+
+						"another file of the family", f, col.fset.Position(d.Pos()).Line)
+				}
 			}
 		}
 	}
-	// Instrument guard: the harvest reaches the cards files — a lint
-	// that reads none of them refuses nothing.
-	if wholeCorpus(t) && (cards == 0 || files == 0) {
-		t.Fatalf("instrument guard: %d card(s) harvested from %d cards.go — the collector no longer reads them",
-			cards, files)
+	t.finish = func(t *testing.T) {
+		// Instrument guard: the harvest reaches the cards files — a lint
+		// that reads none of them refuses nothing.
+		if wholeCorpus(t) && (cards == 0 || files == 0) {
+			t.Fatalf("instrument guard: %d card(s) harvested from %d cards.go — the collector no longer reads them",
+				cards, files)
+		}
+		t.Logf("E2: %d card(s) in %d cards.go files", cards, files)
 	}
-	t.Logf("E2: %d card(s) in %d cards.go files", cards, files)
 }
 
 // ---------------------------------------------------------------------------
-// Datatype door sites — the shapes collectEntrySites reads a DefineData
+// Datatype door sites — the shapes entrySites reads a DefineData
 // literal and its principle aliases by
 // ---------------------------------------------------------------------------
 

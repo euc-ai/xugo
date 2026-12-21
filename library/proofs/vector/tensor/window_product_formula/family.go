@@ -9,7 +9,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/multivariate_rational_function"
-	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra"

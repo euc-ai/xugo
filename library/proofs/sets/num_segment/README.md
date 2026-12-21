@@ -125,6 +125,8 @@ written with.
 | Member | Statement |
 |---|---|
 | `FiniteEnumeration` | A finite set is listed by the numbers below its size, each point once |
+| `FiniteListingFromPrefix` | A list of distinct points of a finite set extends to a listing of all of it by the numbers below its size, with an inverse giving each point's place. |
+| `DigitRowSetCode` | Nonempty sets of at most m rows of k digits below W have a one-to-one code below W^(km). |
 | `FiniteNumberingFrom` | A finite set is numbered one-to-one by the card(s) numbers from any offset on. |
 | `RelabelIntoSegment` | A finite set E is numbered into the segment from n below n + card(E) so that a family of values on E with a property exists exactly when a tuple agreeing with a given one below n carries such a family on the segment. |
 

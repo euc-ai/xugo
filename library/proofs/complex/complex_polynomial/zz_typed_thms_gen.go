@@ -34,6 +34,18 @@ func (th algebraicallyClosedThm) DepName() string { return th.entry.Name }
 
 func (th algebraicallyClosedThm) AsFact() Fact { return proof.NamedFact(th) }
 
+type complexAlgebraicallyClosedFieldOnThm struct{ entry *registry.ProofEntry }
+
+func (th complexAlgebraicallyClosedFieldOnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th complexAlgebraicallyClosedFieldOnThm) DepName() string { return th.entry.Name }
+
+func (th complexAlgebraicallyClosedFieldOnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th complexAlgebraicallyClosedFieldOnThm) InstanceOf(proof.AnyStructure, on.Any) {}
+
+func (th complexAlgebraicallyClosedFieldOnThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
+
 type deMoivreThm struct{ entry *registry.ProofEntry }
 
 func (th deMoivreThm) Entry() *registry.ProofEntry { return th.entry }

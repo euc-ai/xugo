@@ -42,7 +42,7 @@ var OpNormUnitBall = opNormUnitBallThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "‖L(u)‖_m ≤ vec_op_norm⟨n, m⟩(L)",
 		Abbrev: Abbrev{
-			{Name: "unitImages", Text: "{‖L(v)‖_m | v:(num → real) | vec⟨n⟩(v) ∧ ‖v‖_n ≤ &1}"},
+			{Name: "unitImages", Text: "{‖L(v)‖_m | v:vec⟨n⟩(real) | ‖v‖_n ≤ &1}"},
 			{Name: "basisImageTotal", Text: "Σ_{i<n} ‖L(basis_vector(i))‖_m"},
 		},
 	},
@@ -200,9 +200,9 @@ var OpNormLessEqIff = opNormLessEqIffThm{family.Add(registry.ProofEntry{
 			"vec_linear(L)",
 			"&0 ≤ B",
 		},
-		Conclusion: "vec_op_norm⟨n, m⟩(L) ≤ B ⇔ ∀h:(num → real). vec⟨n⟩(h) ⇒ ‖L(h)‖_m ≤ B * ‖h‖_n",
+		Conclusion: "vec_op_norm⟨n, m⟩(L) ≤ B ⇔ ∀h:vec⟨n⟩(real). ‖L(h)‖_m ≤ B * ‖h‖_n",
 		Abbrev: Abbrev{
-			{Name: "unitImages", Text: "{‖L(v)‖_m | v:(num → real) | vec⟨n⟩(v) ∧ ‖v‖_n ≤ &1}"},
+			{Name: "unitImages", Text: "{‖L(v)‖_m | v:vec⟨n⟩(real) | ‖v‖_n ≤ &1}"},
 		},
 	},
 		func(
@@ -293,7 +293,7 @@ var LinearBasisBound = linearBasisBoundThm{family.Add(registry.ProofEntry{
 				By(real_sum.Nonneg, NormNonneg))
 			stretch := a.Have(
 				"and it bounds every stretch of f on the m-vectors",
-				"∀x:(num → real). vec⟨m⟩(x) ⇒ ‖f(x)‖_n ≤ «basisImageTotal» * ‖x‖_m",
+				"∀x:vec⟨m⟩(real). ‖f(x)‖_n ≤ «basisImageTotal» * ‖x‖_m",
 				By(linear, At(LinearBasisEstimate, m, n, f)))
 			a.Show(
 				"so it is at least the least such factor, the operator norm",
@@ -331,13 +331,7 @@ var OpNormTriangle = opNormTriangleThm{family.Add(registry.ProofEntry{
 				ByArith(linearL, linearK, OpNormNonneg.At(L), OpNormNonneg.At(K)))
 			stretch := a.Have(
 				"the sum stretches no n-vector by more than the sum of the operator norms",
-				Statement{
-					Binders: "∀h:(num → real).",
-					Hypotheses: []string{
-						"vec⟨n⟩(h)",
-					},
-					Conclusion: "‖L(h) + K(h)‖_m ≤ (vec_op_norm⟨n, m⟩(L) + vec_op_norm⟨n, m⟩(K)) * ‖h‖_n",
-				},
+				"∀h:vec⟨n⟩(real). ‖L(h) + K(h)‖_m ≤ (vec_op_norm⟨n, m⟩(L) + vec_op_norm⟨n, m⟩(K)) * ‖h‖_n",
 				Derive(func(b *Argument) {
 					h := b.VecFixAs[Real, DimN]("h")
 					member := b.Assume()
@@ -400,7 +394,7 @@ var OpNormSmul = opNormSmulThm{family.Add(registry.ProofEntry{
 					bound := b.TermAs[Real]("|c| * vec_op_norm⟨n, m⟩(L)")
 					within := b.Have(
 						"|c|·‖L‖ bounds the stretch of the scaled map",
-						"∀h:(num → real). vec⟨n⟩(h) ⇒ ‖c • L(h)‖_m ≤ |c| * vec_op_norm⟨n, m⟩(L) * ‖h‖_n",
+						"∀h:vec⟨n⟩(real). ‖c • L(h)‖_m ≤ |c| * vec_op_norm⟨n, m⟩(L) * ‖h‖_n",
 						Derive(func(d *Argument) {
 							h := d.VecFixAs[Real, DimN]("h")
 							member := d.Assume()
@@ -437,13 +431,7 @@ var OpNormSmul = opNormSmulThm{family.Add(registry.ProofEntry{
 						By(nonzero, At(real_sgn_abs.AbsPosIffNonzero, c)))
 					below := b.Have(
 						"‖c•L‖/|c| bounds the stretch of L",
-						Statement{
-							Binders: "∀h:(num → real).",
-							Hypotheses: []string{
-								"vec⟨n⟩(h)",
-							},
-							Conclusion: "‖L(h)‖_m ≤ real_inv(|c|) * vec_op_norm⟨n, m⟩(λv:(num → real). c • L(v)) * ‖h‖_n",
-						},
+						"∀h:vec⟨n⟩(real). ‖L(h)‖_m ≤ real_inv(|c|) * vec_op_norm⟨n, m⟩(λv:(num → real). c • L(v)) * ‖h‖_n",
 						Derive(func(d *Argument) {
 							h := d.VecFixAs[Real, DimN]("h")
 							member := d.Assume()

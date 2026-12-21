@@ -104,7 +104,7 @@ type ProverEnv struct {
 
 	// LibraryResolver, when set, answers a library-theorem read that
 	// neither LibraryThms nor the runtime overlay binds. The replay
-	// harness and the CNF recorder serve a chapter member's corpus deps
+	// harness and the family recorder serve a chapter member's corpus deps
 	// through it instead of preloading them, so every name the member's
 	// proof reads passes here and its dependencies are observed, not
 	// declared. It is asked on every such read; ok=false is a miss,
@@ -263,7 +263,7 @@ func NewCNFNormalizeCache() *clause.CNFNormalizeCache {
 // live.
 //
 // The blob is a family's shared recording, <family>.cnf.pb, written by
-// the family CNF recorder and //go:embed'd as registry.Family.CNF. The
+// the family recorder and //go:embed'd as registry.Family.CNF. The
 // replay harness installs it through InstallCNFStore (Family.CNFStore
 // decodes it once per process); this form serves a caller holding only
 // the bytes.

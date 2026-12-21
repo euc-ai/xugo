@@ -1,5 +1,5 @@
 // member_rows_test.go — the member row record a recording writes and
-// the family GC keeps (record_cnf_test.go, "The member row record"):
+// the family GC keeps (record_family_test.go, "The member row record"):
 // what a GC collects from a blob by its rows, and which members it
 // measures.
 

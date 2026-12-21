@@ -25,9 +25,7 @@ var CompactManifoldHomogeneousBasis = compactManifoldHomogeneousBasisThm{family.
 		Hypotheses: []string{
 			"compact_in(M.topology, ⋃M.topology)",
 		},
-		Conclusion: "∃E:set(prod(num, " +
-			"            set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real))). " +
-			"    de_rham_homogeneous_basis(M, E)",
+		Conclusion: "∃E:set(prod(num, set(form(A)))). de_rham_homogeneous_basis(M, E)",
 	},
 		"Apply CompactManifoldFiniteCohomology in every degree and then HomogeneousBasisExists. "+
 			"The vanishing above the manifold dimension makes the degree-tagged union finite."),
@@ -55,7 +53,7 @@ var CompactManifoldKunnethComparison = compactManifoldKunnethComparisonThm{famil
 		Binders: "∀M:smooth_manifold_on(A). " +
 			"∀N:smooth_manifold_on(B). " +
 			"∀k:num. " +
-			"∀E:set(prod(num, set(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real))).",
+			"∀E:set(prod(num, set(form(B)))).",
 		Hypotheses: []string{
 			"compact_in(M.topology, ⋃M.topology)",
 			"de_rham_homogeneous_basis(N, E)",
@@ -98,12 +96,8 @@ var CompactManifoldKunneth = compactManifoldKunnethThm{family.Add(registry.Proof
 		Conclusion: "de_rham_cohomology_module(product_manifold(M, M), k).carrier = " +
 			"module_span(real_ring, " +
 			"    de_rham_cohomology_module(product_manifold(M, M), k), " +
-			"    {z:set(prod(set(prod(A, A)), prod(A, A) → num → real) → " +
-			"            (num → real) → " +
-			"            (num → num → real) → " +
-			"            real) | " +
-			"        ∃p q:num. " +
-			"        ∃s t:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			"    {z:set(form(prod(A, A))) | " +
+			"        ∃p q:num. ∃s t:set(form(A)). " +
 			"            p + q = k ∧ " +
 			"            s ∈ de_rham_cohomology_module(M, p).carrier ∧ " +
 			"            t ∈ de_rham_cohomology_module(M, q).carrier ∧ " +

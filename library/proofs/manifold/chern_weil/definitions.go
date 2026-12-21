@@ -8,14 +8,10 @@ var realPartDef = realPartDefThm{family.Define(registry.DefEntry{
 	Name:  "realPartDef",
 	Key:   "prop_cfb2d69aeb74428f",
 	Const: "complex_form_real",
-	Type: "(prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex) → " +
-		"prod(set(A), A → num → real) → " +
-		"(num → real) → " +
-		"(num → num → real) → " +
-		"real",
+	Type:  "(chart(A) → (num → real) → (num → num → real) → complex) → form(A)",
 	Equations: []string{
-		"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
-			"∀c:prod(set(A), A → num → real). " +
+		"∀ω:(chart(A) → (num → real) → (num → num → real) → complex). " +
+			"∀c:chart(A). " +
 			"∀y:(num → real). " +
 			"∀V:(num → num → real). " +
 			"    complex_form_real(ω, c, y, V) = re(ω(c, y, V))",
@@ -26,14 +22,10 @@ var imaginaryPartDef = imaginaryPartDefThm{family.Define(registry.DefEntry{
 	Name:  "imaginaryPartDef",
 	Key:   "prop_48acf01dcae1ced9",
 	Const: "complex_form_imag",
-	Type: "(prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex) → " +
-		"prod(set(A), A → num → real) → " +
-		"(num → real) → " +
-		"(num → num → real) → " +
-		"real",
+	Type:  "(chart(A) → (num → real) → (num → num → real) → complex) → form(A)",
 	Equations: []string{
-		"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
-			"∀c:prod(set(A), A → num → real). " +
+		"∀ω:(chart(A) → (num → real) → (num → num → real) → complex). " +
+			"∀c:chart(A). " +
 			"∀y:(num → real). " +
 			"∀V:(num → num → real). " +
 			"    complex_form_imag(ω, c, y, V) = im(ω(c, y, V))",
@@ -47,12 +39,10 @@ var complexFormDef = complexFormDefThm{family.Define(registry.DefEntry{
 	Const: "complex_form_on",
 	Type: "manifold_ops(A) → " +
 		"num → " +
-		"(prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex) → " +
+		"(chart(A) → (num → real) → (num → num → real) → complex) → " +
 		"bool",
 	Equations: []string{
-		"∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
+		"∀M:manifold_ops(A). ∀k:num. ∀ω:(chart(A) → (num → real) → (num → num → real) → complex). " +
 			"    complex_form_on(M, k, ω) ⇔ " +
 			"    manifold_form_on(M, k, complex_form_real(ω)) ∧ manifold_form_on(M, k, complex_form_imag(ω))",
 	},
@@ -66,17 +56,17 @@ var ComplexWedgeDef = complexWedgeDefThm{family.Define(registry.DefEntry{
 	Type: "manifold_ops(A) → " +
 		"num → " +
 		"num → " +
-		"(prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex) → " +
-		"(prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex) → " +
-		"prod(set(A), A → num → real) → " +
+		"(chart(A) → (num → real) → (num → num → real) → complex) → " +
+		"(chart(A) → (num → real) → (num → num → real) → complex) → " +
+		"chart(A) → " +
 		"(num → real) → " +
 		"(num → num → real) → " +
 		"complex",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
 			"∀p q:num. " +
-			"∀α β:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
-			"∀c:prod(set(A), A → num → real). " +
+			"∀α β:(chart(A) → (num → real) → (num → num → real) → complex). " +
+			"∀c:chart(A). " +
 			"∀y:(num → real). " +
 			"∀V:(num → num → real). " +
 			"    complex_form_wedge(M, p, q, α, β, c, y, V) = " +
@@ -97,16 +87,16 @@ var ComplexDerivativeDef = complexDerivativeDefThm{family.Define(registry.DefEnt
 	Const: "complex_form_derivative",
 	Type: "manifold_ops(A) → " +
 		"num → " +
-		"(prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex) → " +
-		"prod(set(A), A → num → real) → " +
+		"(chart(A) → (num → real) → (num → num → real) → complex) → " +
+		"chart(A) → " +
 		"(num → real) → " +
 		"(num → num → real) → " +
 		"complex",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
 			"∀k:num. " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
-			"∀c:prod(set(A), A → num → real). " +
+			"∀ω:(chart(A) → (num → real) → (num → num → real) → complex). " +
+			"∀c:chart(A). " +
 			"∀y:(num → real). " +
 			"∀V:(num → num → real). " +
 			"    complex_form_derivative(M, k, ω, c, y, V) = " +
@@ -124,7 +114,7 @@ var MatrixFunctionDef = matrixFunctionDefThm{family.Define(registry.DefEntry{
 		"(A → num → num → complex) → " +
 		"num → " +
 		"num → " +
-		"prod(set(A), A → num → real) → " +
+		"chart(A) → " +
 		"(num → real) → " +
 		"(num → num → real) → " +
 		"complex",
@@ -132,7 +122,7 @@ var MatrixFunctionDef = matrixFunctionDefThm{family.Define(registry.DefEntry{
 		"∀M:manifold_ops(A). " +
 			"∀U:(A → num → num → complex). " +
 			"∀i j:num. " +
-			"∀c:prod(set(A), A → num → real). " +
+			"∀c:chart(A). " +
 			"∀y:(num → real). " +
 			"∀V:(num → num → real). " +
 			"    chern_matrix_function(M, U, i, j, c, y, V) = " +
@@ -150,20 +140,20 @@ var matrixProductDef = matrixProductDefThm{family.Define(registry.DefEntry{
 		"num → " +
 		"num → " +
 		"num → " +
-		"(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex) → " +
-		"(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex) → " +
+		"(num → num → chart(A) → (num → real) → (num → num → real) → complex) → " +
+		"(num → num → chart(A) → (num → real) → (num → num → real) → complex) → " +
 		"num → " +
 		"num → " +
-		"prod(set(A), A → num → real) → " +
+		"chart(A) → " +
 		"(num → real) → " +
 		"(num → num → real) → " +
 		"complex",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
 			"∀r p q:num. " +
-			"∀U W:(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
+			"∀U W:(num → num → chart(A) → (num → real) → (num → num → real) → complex). " +
 			"∀i j:num. " +
-			"∀c:prod(set(A), A → num → real). " +
+			"∀c:chart(A). " +
 			"∀y:(num → real). " +
 			"∀V:(num → num → real). " +
 			"    chern_matrix_product(M, r, p, q, U, W, i, j, c, y, V) = " +
@@ -183,12 +173,12 @@ var ConnectionDef = connectionDefThm{family.Define(registry.DefEntry{
 	Const: "projection_connection",
 	Type: "manifold_ops(A) → " +
 		"projection_bundle_ops(A) → " +
-		"(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex) → " +
+		"(num → num → chart(A) → (num → real) → (num → num → real) → complex) → " +
 		"bool",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
-			"∀Γ:(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
+			"∀Γ:(num → num → chart(A) → (num → real) → (num → num → real) → complex). " +
 			"    projection_connection(M, E, Γ) ⇔ " +
 			"    smooth_projection_bundle(M, E) ∧ " +
 			"    (∀i j:num. complex_form_on(M, 1, Γ(i, j))) ∧ " +
@@ -209,19 +199,19 @@ var curvatureDef = curvatureDefThm{family.Define(registry.DefEntry{
 	Const: "projection_curvature",
 	Type: "manifold_ops(A) → " +
 		"projection_bundle_ops(A) → " +
-		"(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex) → " +
+		"(num → num → chart(A) → (num → real) → (num → num → real) → complex) → " +
 		"num → " +
 		"num → " +
-		"prod(set(A), A → num → real) → " +
+		"chart(A) → " +
 		"(num → real) → " +
 		"(num → num → real) → " +
 		"complex",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
-			"∀Γ:(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
+			"∀Γ:(num → num → chart(A) → (num → real) → (num → num → real) → complex). " +
 			"∀i j:num. " +
-			"∀c:prod(set(A), A → num → real). " +
+			"∀c:chart(A). " +
 			"∀y:(num → real). " +
 			"∀V:(num → num → real). " +
 			"    projection_curvature(M, E, Γ, i, j, c, y, V) = " +
@@ -269,22 +259,22 @@ var curvaturePowerDef = curvaturePowerDefThm{family.Define(registry.DefEntry{
 	Const: "chern_curvature_power",
 	Type: "manifold_ops(A) → " +
 		"projection_bundle_ops(A) → " +
-		"(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex) → " +
+		"(num → num → chart(A) → (num → real) → (num → num → real) → complex) → " +
 		"num → " +
 		"num → " +
 		"num → " +
-		"prod(set(A), A → num → real) → " +
+		"chart(A) → " +
 		"(num → real) → " +
 		"(num → num → real) → " +
 		"complex",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
-			"∀Γ:(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
+			"∀Γ:(num → num → chart(A) → (num → real) → (num → num → real) → complex). " +
 			"    chern_curvature_power(M, E, Γ, 0) = chern_matrix_function(M, E.projection)",
 		"∀M:manifold_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
-			"∀Γ:(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
+			"∀Γ:(num → num → chart(A) → (num → real) → (num → num → real) → complex). " +
 			"∀k:num. " +
 			"    chern_curvature_power(M, E, Γ, suc(k)) = " +
 			"    chern_matrix_product(M, " +
@@ -292,11 +282,7 @@ var curvaturePowerDef = curvaturePowerDefThm{family.Define(registry.DefEntry{
 			"        2 * k, " +
 			"        2, " +
 			"        chern_curvature_power(M, E, Γ, k), " +
-			"        (λi:num. " +
-			"        λj:num. " +
-			"        λc:prod(set(A), A → num → real). " +
-			"        λy:(num → real). " +
-			"        λV:(num → num → real). " +
+			"        (λi:num. λj:num. λc:chart(A). λy:(num → real). λV:(num → num → real). " +
 			"            (-projection_curvature(M, E, Γ, i, j, c, y, V)) / " +
 			"            (complex_of_real(&2 * pi) * complex_i)))",
 	},
@@ -309,18 +295,15 @@ var ChernCharacterFormDef = chernCharacterFormDefThm{family.Define(registry.DefE
 	Const: "chern_character_form",
 	Type: "manifold_ops(A) → " +
 		"projection_bundle_ops(A) → " +
-		"(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex) → " +
+		"(num → num → chart(A) → (num → real) → (num → num → real) → complex) → " +
 		"num → " +
-		"prod(set(A), A → num → real) → " +
-		"(num → real) → " +
-		"(num → num → real) → " +
-		"real",
+		"form(A)",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
-			"∀Γ:(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
+			"∀Γ:(num → num → chart(A) → (num → real) → (num → num → real) → complex). " +
 			"∀k:num. " +
-			"∀c:prod(set(A), A → num → real). " +
+			"∀c:chart(A). " +
 			"∀y:(num → real). " +
 			"∀V:(num → num → real). " +
 			"    chern_character_form(M, E, Γ, k, c, y, V) = " +
@@ -337,10 +320,7 @@ var ChernCharacterDef = chernCharacterDefThm{family.Define(registry.DefEntry{
 	Key:   "prop_ac32508a7d79d9e8",
 	Deps:  []registry.EntryLike{ChernCharacterFormDef},
 	Const: "chern_character",
-	Type: "manifold_ops(A) → " +
-		"projection_bundle_ops(A) → " +
-		"num → " +
-		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)",
+	Type:  "manifold_ops(A) → projection_bundle_ops(A) → num → set(form(A))",
 	Equations: []string{
 		"∀M:manifold_ops(A). ∀E:projection_bundle_ops(A). ∀k:num. " +
 			"    chern_character(M, E, k) = " +
@@ -348,11 +328,7 @@ var ChernCharacterDef = chernCharacterDefThm{family.Define(registry.DefEntry{
 			"        2 * k, " +
 			"        chern_character_form(M, " +
 			"            E, " +
-			"            (λi:num. " +
-			"            λj:num. " +
-			"            λc:prod(set(A), A → num → real). " +
-			"            λy:(num → real). " +
-			"            λV:(num → num → real). " +
+			"            (λi:num. λj:num. λc:chart(A). λy:(num → real). λV:(num → num → real). " +
 			"                complex_of_real(&0)), " +
 			"            k))",
 	},
@@ -391,18 +367,15 @@ var ToddFormDef = toddFormDefThm{family.Define(registry.DefEntry{
 	Const: "todd_form",
 	Type: "manifold_ops(A) → " +
 		"projection_bundle_ops(A) → " +
-		"(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex) → " +
+		"(num → num → chart(A) → (num → real) → (num → num → real) → complex) → " +
 		"num → " +
-		"prod(set(A), A → num → real) → " +
-		"(num → real) → " +
-		"(num → num → real) → " +
-		"real",
+		"form(A)",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
-			"∀Γ:(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
+			"∀Γ:(num → num → chart(A) → (num → real) → (num → num → real) → complex). " +
 			"    todd_form(M, E, Γ) = " +
-			"    ετ:(num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			"    ετ:(num → form(A)). " +
 			"        τ(0) = manifold_form_unit(M) ∧ " +
 			"        (∀k:num. " +
 			"            τ(suc(k)) = " +
@@ -427,10 +400,7 @@ var ToddClassDef = toddClassDefThm{family.Define(registry.DefEntry{
 	Key:   "prop_db2981ddab0e23bd",
 	Deps:  []registry.EntryLike{ToddFormDef},
 	Const: "todd_class",
-	Type: "manifold_ops(A) → " +
-		"projection_bundle_ops(A) → " +
-		"num → " +
-		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)",
+	Type:  "manifold_ops(A) → projection_bundle_ops(A) → num → set(form(A))",
 	Equations: []string{
 		"∀M:manifold_ops(A). ∀E:projection_bundle_ops(A). ∀k:num. " +
 			"    todd_class(M, E, k) = " +
@@ -438,11 +408,7 @@ var ToddClassDef = toddClassDefThm{family.Define(registry.DefEntry{
 			"        2 * k, " +
 			"        todd_form(M, " +
 			"            E, " +
-			"            (λi:num. " +
-			"            λj:num. " +
-			"            λc:prod(set(A), A → num → real). " +
-			"            λy:(num → real). " +
-			"            λV:(num → num → real). " +
+			"            (λi:num. λj:num. λc:chart(A). λy:(num → real). λV:(num → num → real). " +
 			"                complex_of_real(&0)), " +
 			"            k))",
 	},

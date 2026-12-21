@@ -625,7 +625,7 @@ var ChartBallContraction = chartBallContractionThm{family.Add(registry.ProofEntr
 	Name: "ChartBallContraction",
 	Key:  "prop_84537f7d455212c0",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:smooth_manifold_on(A). ∀c:prod(set(A), A → num → real). ∀B:set(A). ∀p:A.",
+		Binders: "∀M:smooth_manifold_on(A). ∀c:chart(A). ∀B:set(A). ∀p:A.",
 		Hypotheses: []string{
 			"«chartBall»",
 			"p ∈ B",
@@ -927,7 +927,7 @@ var ContinuousBall = continuousBallThm{family.Add(registry.ProofEntry{
 	Name: "ContinuousBall",
 	Key:  "prop_535c551842ee7d37",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). ∀c:prod(set(A), A → num → real). ∀B:set(A).",
+		Binders: "∀M:manifold_ops(A). ∀c:chart(A). ∀B:set(A).",
 		Hypotheses: []string{
 			"«chartBall»",
 		},
@@ -1107,7 +1107,7 @@ var SmoothBall = smoothBallThm{family.Add(registry.ProofEntry{
 	Name: "SmoothBall",
 	Key:  "prop_c8f850da956b2032",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:smooth_manifold_on(A). ∀c:prod(set(A), A → num → real). ∀B:set(A).",
+		Binders: "∀M:smooth_manifold_on(A). ∀c:chart(A). ∀B:set(A).",
 		Hypotheses: []string{
 			"«chartBall»",
 		},

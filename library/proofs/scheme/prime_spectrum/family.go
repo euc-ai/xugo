@@ -2,8 +2,8 @@
 // member registers into, and the family's ONE shared recorded CNF
 // cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=prime_spectrum.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=scheme/prime_spectrum go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=prime_spectrum.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=scheme/prime_spectrum go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package prime_spectrum
 

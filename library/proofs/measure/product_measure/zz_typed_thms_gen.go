@@ -304,3 +304,31 @@ func (th realProductIntegralThm) Read(instance any) realProductIntegralReading {
 func (th realProductIntegralReading) At[Type0, Type1 TypePhantom](V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], ν ext.Typed[ext.Fun[ext.Set[Type1], ExtendedNonnegReal]], u ext.Typed[ext.Fun[Type0, Real]], v ext.Typed[ext.Fun[Type1, Real]]) Fact {
 	return th.fact.At(V, T, ν, u, v)
 }
+
+type sectionIntegralMeasurableThm struct{ entry *registry.ProofEntry }
+
+func (th sectionIntegralMeasurableThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sectionIntegralMeasurableThm) DepName() string { return th.entry.Name }
+
+func (th sectionIntegralMeasurableThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sectionIntegralMeasurableThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th sectionIntegralMeasurableThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], ν ext.Typed[ext.Fun[ext.Set[Type1], ExtendedNonnegReal]], f ext.Typed[ext.Fun2[Type0, Type1, Real]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, μ, V, T, ν, f)
+}
+
+type sectionIntegralMeasurableReading struct{ fact Fact }
+
+func (th sectionIntegralMeasurableReading) AsFact() Fact { return th.fact }
+
+func (th sectionIntegralMeasurableThm) Read(instance any) sectionIntegralMeasurableReading {
+	return sectionIntegralMeasurableReading{fact: Read(th.entry, instance)}
+}
+
+func (th sectionIntegralMeasurableReading) At[Type0, Type1 TypePhantom](V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], ν ext.Typed[ext.Fun[ext.Set[Type1], ExtendedNonnegReal]], f ext.Typed[ext.Fun2[Type0, Type1, Real]]) Fact {
+	return th.fact.At(V, T, ν, f)
+}

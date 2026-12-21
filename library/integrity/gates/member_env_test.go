@@ -1,5 +1,5 @@
 // member_env_test.go — the one env both harnesses build an entry in
-// (newEntryEnv, replay_test.go).
+// (newEntryEnv, source_check_test.go).
 
 package gates
 

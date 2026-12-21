@@ -230,8 +230,9 @@ func TestStructureSubscriptedComponent(t *testing.T) {
 // predicate's definition, and a Law naming the components before the
 // hypothesis is bound as the statement's plain closure.
 // The subject is the component the entry declares, at any position;
-// one naming no component is refused, as is a Subject on a plain
-// Define.
+// one naming no component is refused. On a plain Define a Subject is a
+// predicate's: the equation's one binder after its implicit prefix and
+// its dimensions, of a constant that ends in bool.
 func TestDefineStructureSubject(t *testing.T) {
 	fam := NewFamily("zz_structure_subject_test", nil)
 	fam.DefineStructure(DefEntry{
@@ -270,15 +271,41 @@ func TestDefineStructureSubject(t *testing.T) {
 				},
 			})
 		})
+	fam.Define(DefEntry{
+		Name:      "Predicate",
+		Const:     "zz_reg_predicate",
+		Type:      "num → (num → A) → bool",
+		Dim:       "n",
+		Subject:   "u",
+		Equations: []string{"∀n:num. ∀u:(num → A). zz_reg_predicate⟨n⟩(u) ⇔ u(n) = u(n)"},
+	})
+	predicate := GetConstMetaManager().ConstSyntax("zz_reg_predicate")
+	require.NotNil(t, predicate)
+	require.NotNil(t, predicate.Subject)
+	subject, err := dsl.ParseTypeText("num → A")
+	require.NoError(t, err)
+	require.True(t, predicate.Subject.Type.Equals(subject), "the subject's type is %s", ext.FormatType(predicate.Subject.Type))
+	require.Nil(t, predicate.Bundle, "a predicate's subject is no structure's")
 	require.PanicsWithValue(t,
-		"registry.Define(NotAStructure): Subject is a structure's declaration — DefineStructure",
+		"registry.Define(NotLast): Subject: \"x\" must be the equation's one binder after its implicit prefix and its dimensions; the equation binds [x y]",
 		func() {
 			fam.Define(DefEntry{
-				Name:      "NotAStructure",
-				Const:     "zz_reg_not_a_structure",
-				Type:      "A → bool",
+				Name:      "NotLast",
+				Const:     "zz_reg_not_last",
+				Type:      "A → A → bool",
 				Subject:   "x",
-				Equations: []string{"∀x:A. zz_reg_not_a_structure(x) ⇔ x = x"},
+				Equations: []string{"∀x y:A. zz_reg_not_last(x, y) ⇔ x = y"},
+			})
+		})
+	require.PanicsWithValue(t,
+		"registry.Define(NotAPredicate): Subject: a subject is a predicate's: the constant applied to its binders has type var:A, not bool",
+		func() {
+			fam.Define(DefEntry{
+				Name:      "NotAPredicate",
+				Const:     "zz_reg_not_a_predicate",
+				Type:      "A → A",
+				Subject:   "x",
+				Equations: []string{"∀x:A. zz_reg_not_a_predicate(x) = x"},
 			})
 		})
 }

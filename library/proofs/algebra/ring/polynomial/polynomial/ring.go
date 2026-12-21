@@ -2106,7 +2106,7 @@ var PolynomialsBelowDim = polynomialsBelowDimThm{family.Add(registry.ProofEntry{
 				"            vec_zero, "+
 				"            vec_neg, "+
 				"            vec_scalar_mul, "+
-				"            {p:(num → A) | vec⟨n⟩(p) ∧ (∀i:num. p(i) ∈ F.carrier)})) = "+
+				"            {p:vec⟨n⟩(A) | ∀i:num. p(i) ∈ F.carrier})) = "+
 				"    n"),
 		"the set is a submodule of the polynomials over c; {basis_vector(k) | k < n} lies "+
 			"in it, spans it (PolynomialExpansion), is independent (a vanishing combination "+

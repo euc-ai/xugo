@@ -11,7 +11,7 @@ var EuclideanAtlasDef = euclideanAtlasDefThm{family.Define(registry.DefEntry{
 	Name:      "EuclideanAtlasDef",
 	Key:       "prop_370378167849ab42",
 	Const:     "euclidean_atlas",
-	Type:      "set(num → real) → set(prod(set(num → real), (num → real) → num → real))",
+	Type:      "set(num → real) → set(chart(num → real))",
 	Equations: []string{"∀U:set(num → real). euclidean_atlas(U) = {(U, identity_map)}"},
 })}
 
@@ -60,7 +60,7 @@ var OpenSubmanifoldDef = openSubmanifoldDefThm{family.Define(registry.DefEntry{
 			"    open_submanifold(M, U) = " +
 			"    mk_manifold(M.dim, " +
 			"        subtopology(M.topology, U), " +
-			"        {c:prod(set(A), A → num → real) | compatible_chart(M, c) ∧ fst(c) ⊆ U})",
+			"        {c:chart(A) | compatible_chart(M, c) ∧ fst(c) ⊆ U})",
 	},
 })}
 
@@ -86,8 +86,8 @@ var ProductManifoldDef = productManifoldDefThm{family.Define(registry.DefEntry{
 			"    product_manifold(M, N) = " +
 			"    mk_manifold(M.dim + N.dim, " +
 			"        product_topology(M.topology, N.topology), " +
-			"        {e:prod(set(prod(A, B)), prod(A, B) → num → real) | " +
-			"            ∃c:prod(set(A), A → num → real). ∃d:prod(set(B), B → num → real). " +
+			"        {e:chart(prod(A, B)) | " +
+			"            ∃c:chart(A). ∃d:chart(B). " +
 			"                c ∈ M.atlas ∧ d ∈ N.atlas ∧ e = «product chart»(M, N, c, d)})",
 	},
 })}

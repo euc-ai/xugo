@@ -5,7 +5,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/cyclic_reciprocity"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/dedekind_zeta"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/hecke_analysis"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/galois_primes"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_group/finite_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/characteristic_polynomial"
 	"github.com/euc-ai/xugo/library/registry"
@@ -47,7 +47,7 @@ var CyclicZeroLift = cyclicZeroLiftThm{family.Add(registry.ProofEntry{
 	Reading: "A zero of ζ_k with 1/2 < Re ρ < 1 lifts to a zero of ζ_K in a Galois overfield.",
 	Deps: []registry.EntryLike{
 		CyclicMarks,
-		number_field_places.FrobeniusWeight,
+		galois_primes.FrobeniusWeight,
 		dedekind_zeta.DedekindContinuation,
 		cyclic_reciprocity.CyclicCharacters,
 		hecke_analysis.HeckeContinue,

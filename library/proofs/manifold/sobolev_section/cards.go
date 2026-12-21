@@ -449,7 +449,7 @@ var SectionChartExtension = sectionChartExtensionThm{family.Add(registry.ProofEn
 				"∀E:projection_bundle_ops(A). " +
 				"∀D:sobolev_localization(A). " +
 				"∀s:int. " +
-				"∀c:prod(set(A), A → num → real). " +
+				"∀c:chart(A). " +
 				"∀χ:(A → real).",
 			Hypotheses: []string{
 				"smooth_projection_bundle(M, E)",
@@ -490,7 +490,7 @@ var SectionChartRestriction = sectionChartRestrictionThm{family.Add(registry.Pro
 				"∀E:projection_bundle_ops(A). " +
 				"∀D:sobolev_localization(A). " +
 				"∀s:int. " +
-				"∀c:prod(set(A), A → num → real). " +
+				"∀c:chart(A). " +
 				"∀χ:(A → real).",
 			Hypotheses: []string{
 				"smooth_projection_bundle(M, E)",

@@ -156,7 +156,7 @@ var WedgeForm = wedgeFormThm{family.Add(registry.ProofEntry{
 	Name: "WedgeForm",
 	Key:  "prop_d5c8899ff962edb0",
 	Build: family.Sections(Statement{
-		Binders:    "∀n p q:num. ∀U:set(num → real). ∀α β:((num → real) → (num → num → real) → real).",
+		Binders:    "∀n p q:num. ∀U:set(num → real). ∀α β:vec_form.",
 		Hypotheses: []string{"vec_form_on⟨n⟩(U, p, α)", "vec_form_on⟨n⟩(U, q, β)"},
 		Conclusion: "vec_form_on⟨n⟩(U, p + q, vec_form_wedge⟨n⟩(U, p, q, α, β))",
 		Abbrev: Abbrev{
@@ -166,7 +166,7 @@ var WedgeForm = wedgeFormThm{family.Add(registry.ProofEntry{
 		columnIgnored := ctx.Lemma(Statement{
 			Binders: "∀n k:num. " +
 				"∀U:set(num → real). " +
-				"∀ω:((num → real) → (num → num → real) → real). " +
+				"∀ω:vec_form. " +
 				"∀x:(num → real). " +
 				"∀σ:(num → num). " +
 				"∀P:(num → num → real). " +
@@ -204,7 +204,7 @@ var WedgeForm = wedgeFormThm{family.Add(registry.ProofEntry{
 		columnLinear := ctx.Lemma(Statement{
 			Binders: "∀n k:num. " +
 				"∀U:set(num → real). " +
-				"∀ω:((num → real) → (num → num → real) → real). " +
+				"∀ω:vec_form. " +
 				"∀x:(num → real). " +
 				"∀σ:(num → num). " +
 				"∀P:(num → num → real). " +
@@ -268,7 +268,7 @@ var WedgeForm = wedgeFormThm{family.Add(registry.ProofEntry{
 		columnRepeated := ctx.Lemma(Statement{
 			Binders: "∀n k:num. " +
 				"∀U:set(num → real). " +
-				"∀ω:((num → real) → (num → num → real) → real). " +
+				"∀ω:vec_form. " +
 				"∀x:(num → real). " +
 				"∀σ:(num → num). " +
 				"∀P:(num → num → real). " +
@@ -312,7 +312,7 @@ var WedgeForm = wedgeFormThm{family.Add(registry.ProofEntry{
 		termLinear := ctx.Lemma(Statement{
 			Binders: "∀n p q:num. " +
 				"∀U:set(num → real). " +
-				"∀α β:((num → real) → (num → num → real) → real). " +
+				"∀α β:vec_form. " +
 				"∀x:(num → real). " +
 				"∀P:(num → num → real). " +
 				"∀j:num. " +
@@ -423,7 +423,7 @@ var WedgeForm = wedgeFormThm{family.Add(registry.ProofEntry{
 		pairing := ctx.Lemma(Statement{
 			Binders: "∀n p q:num. " +
 				"∀U:set(num → real). " +
-				"∀α β:((num → real) → (num → num → real) → real). " +
+				"∀α β:vec_form. " +
 				"∀x:(num → real). " +
 				"∀P:(num → num → real). " +
 				"∀j:num. " +
@@ -833,7 +833,7 @@ var WedgeRestrict = wedgeRestrictThm{family.Add(registry.ProofEntry{
 	Reading: "Neither factor need be a form and V need not be open: " +
 		"the shuffle sum reads each factor only at the point itself.",
 	Build: family.Theorem(Statement{
-		Binders:    "∀n p q:num. ∀U V:set(num → real). ∀α β:((num → real) → (num → num → real) → real).",
+		Binders:    "∀n p q:num. ∀U V:set(num → real). ∀α β:vec_form.",
 		Hypotheses: []string{"V ⊆ U"},
 		Conclusion: "normalize_on(V, λP:(num → num → real). &0, vec_form_wedge⟨n⟩(U, p, q, α, β)) = " +
 			"vec_form_wedge⟨n⟩(V, " +
@@ -890,11 +890,7 @@ var WedgeZeroFormLeft = wedgeZeroFormLeftThm{family.Add(registry.ProofEntry{
 		"frame alone. β must be a k-form: the shuffle term reads β at the n×k block " +
 		"of P, which is β at P only because a k-form ignores the rest of the frame.",
 	Build: family.Theorem(Statement{
-		Binders: "∀n k:num. " +
-			"∀U:set(num → real). " +
-			"∀α β:((num → real) → (num → num → real) → real). " +
-			"∀x:(num → real). " +
-			"∀P:(num → num → real).",
+		Binders:    "∀n k:num. ∀U:set(num → real). ∀α β:vec_form. ∀x:(num → real). ∀P:(num → num → real).",
 		Hypotheses: []string{"vec_form_on⟨n⟩(U, k, β)", "x ∈ U"},
 		Conclusion: "vec_form_wedge⟨n⟩(U, 0, k, α, β, x, P) = α(x, «empty frame») * β(x, P)",
 	}, func(
@@ -972,7 +968,7 @@ var WedgeAssociative = wedgeAssociativeThm{family.Add(registry.ProofEntry{
 	Key:  "prop_7c673f2a0e0b2398",
 	Deps: []registry.EntryLike{WedgeForm, WedgeDef},
 	Build: family.Card(Statement{
-		Binders: "∀n p q r:num. ∀U:set(num → real). ∀α β γ:((num → real) → (num → num → real) → real).",
+		Binders: "∀n p q r:num. ∀U:set(num → real). ∀α β γ:vec_form.",
 		Hypotheses: []string{
 			"vec_form_on⟨n⟩(U, p, α)",
 			"vec_form_on⟨n⟩(U, q, β)",
@@ -991,7 +987,7 @@ var WedgeGradedCommutative = wedgeGradedCommutativeThm{family.Add(registry.Proof
 	Key:  "prop_7cdf6c58bd206e6e",
 	Deps: []registry.EntryLike{WedgeDef},
 	Build: family.Card(Statement{
-		Binders:    "∀n p q:num. ∀U:set(num → real). ∀α β:((num → real) → (num → num → real) → real).",
+		Binders:    "∀n p q:num. ∀U:set(num → real). ∀α β:vec_form.",
 		Hypotheses: []string{"vec_form_on⟨n⟩(U, p, α)", "vec_form_on⟨n⟩(U, q, β)"},
 		Conclusion: "vec_form_wedge⟨n⟩(U, p, q, α, β) = " +
 			"(λx:(num → real). λP:(num → num → real). (-&1)^(p * q) * vec_form_wedge⟨n⟩(U, q, p, β, α, x, P))",
@@ -1007,7 +1003,7 @@ var WedgeUnit = wedgeUnitThm{family.Add(registry.ProofEntry{
 		"function would violate the form normalization whenever U is a proper open set.",
 	Deps: []registry.EntryLike{WedgeDef, FormZeroDegree, vec_smooth.SmoothConst},
 	Build: family.Card(Statement{
-		Binders:    "∀n k:num. ∀U:set(num → real). ∀ω:((num → real) → (num → num → real) → real).",
+		Binders:    "∀n k:num. ∀U:set(num → real). ∀ω:vec_form.",
 		Hypotheses: []string{"vec_form_on⟨n⟩(U, k, ω)"},
 		Conclusion: "vec_form_on⟨n⟩(U, 0, «unit») ∧ " +
 			"vec_form_wedge⟨n⟩(U, 0, k, «unit», ω) = ω ∧ " +

@@ -8,79 +8,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/topology/borel_space"
 	"github.com/euc-ai/xugo/library/proofs/topology/compact"
 	"github.com/euc-ai/xugo/library/proofs/topology/metric_space"
-	"github.com/euc-ai/xugo/library/proofs/topology/product_topology"
-	"github.com/euc-ai/xugo/library/proofs/topology/real_valued"
 	"github.com/euc-ai/xugo/library/registry"
 )
-
-var PositiveExtension = positiveExtensionThm{family.Add(registry.ProofEntry{
-	Name: "PositiveExtension",
-	Key:  "prop_af51bc7393b8402f",
-	Reading: "A finite sublinear functional on a real function space has " +
-		"a dominated linear functional attaining equality at a prescribed h. " +
-		"If the sublinear functional is monotone, the extension is positive.",
-	Deps: []registry.EntryLike{
-		compact.CompactFip,
-		product_topology.Tychonoff,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀V:set(A → real). ∀L:((A → real) → real). ∀h:(A → real).",
-		Hypotheses: []string{
-			"h ∈ V",
-			"∀f g:(A → real). ∀a:real. " +
-				"    f ∈ V ∧ g ∈ V ⇒ " +
-				"    (λx:A. a * f(x) + g(x)) ∈ V ∧ " +
-				"    L(λx:A. f(x) + g(x)) ≤ L(f) + L(g) ∧ " +
-				"    (&0 ≤ a ⇒ L(λx:A. a * f(x)) = a * L(f))",
-		},
-		Conclusion: "∃P:((A → real) → real). " +
-			"    test_linear(V, P) ∧ " +
-			"    P(h) = L(h) ∧ " +
-			"    (∀f:(A → real). f ∈ V ⇒ P(f) ≤ L(f)) ∧ " +
-			"    ((∀f g:(A → real). f ∈ V ∧ g ∈ V ∧ (∀x:A. f(x) ≤ g(x)) ⇒ L(f) ≤ L(g)) ⇒ " +
-			"        ∀f:(A → real). f ∈ V ∧ (∀x:A. &0 ≤ f(x)) ⇒ &0 ≤ P(f))",
-	},
-		"Begin on the span of h and extend one direction at a time in finite "+
-			"dimensions. Put each coordinate g in the closed interval [−L(−g), L(g)] "+
-			"and use the finite intersection property for the simultaneous extension."),
-})}
-
-var CompactCutoffs = compactCutoffsThm{family.Add(registry.ProofEntry{
-	Name: "CompactCutoffs",
-	Key:  "prop_dbc6ad16b541874c",
-	Reading: "A finite open cover of a compact set in a second-countable locally compact " +
-		"metric space admits a subordinate continuous partition of unity with compact supports.",
-	Deps: []registry.EntryLike{
-		compact.CompactFip,
-		compact.LocallyCompactHausdorffNeighbourhood,
-		metric_space.BallOpen,
-		real_valued.Urysohn,
-		real_valued.Tietze,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). ∀K:set(A). ∀U:set(set(A)).",
-		Hypotheses: []string{
-			"is_topology(T)",
-			"metrizable_space(T)",
-			"locally_compact_space(T)",
-			"second_countable_space(T)",
-			"compact_in(T, K)",
-			"finite(U)",
-			"U ⊆ T",
-			"K ⊆ ⋃U",
-		},
-		Conclusion: "∃g:(set(A) → A → real). " +
-			"    (∀V:set(A). " +
-			"        V ∈ U ⇒ " +
-			"        g(V) ∈ radon_tests(T) ∧ " +
-			"        closure(T, {x:A | g(V, x) ≠ &0}) ⊆ V ∧ " +
-			"        (∀x:A. &0 ≤ g(V, x) ∧ g(V, x) ≤ &1)) ∧ " +
-			"    (∀x:A. x ∈ K ⇒ Σ_{V∈U} g(V, x) = &1)",
-	},
-		"Shrink the cover using relatively compact neighbourhoods and extract a finite subcover. "+
-			"Construct nonnegative Urysohn cutoffs, divide by their locally positive sum and multiply "+
-			"by a common cutoff. Verify support containment, including for a compact spectrum."),
-})}
 
 var PositiveOuterMeasure = positiveOuterMeasureThm{family.Add(registry.ProofEntry{
 	Name: "PositiveOuterMeasure",

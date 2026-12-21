@@ -10,27 +10,16 @@ var embeddedTangentFiberDiskDef = embeddedTangentFiberDiskDefThm{family.Define(r
 	Name:  "embeddedTangentFiberDiskDef",
 	Key:   "prop_52e8c31fd5bc612f",
 	Const: "embedded_tangent_fiber_disk",
-	Type: "manifold_ops(A) → " +
-		"num → " +
-		"(A → num → real) → " +
-		"prod(set(A), A → num → real) → " +
-		"A → " +
-		"real → " +
-		"set(num → real)",
+	Type:  "manifold_ops(A) → num → (A → num → real) → chart(A) → A → real → set(num → real)",
 	Reading: "This is the coordinate preimage of the actual tangent disk " +
 		"at x. The Euclidean vector guard excludes arbitrary tails. Geometry " +
 		"laws require an active chart; nonpositive radii give empty disks.",
 	Deps: []registry.EntryLike{EmbeddedTangentDiskDef},
 	Equations: []string{
-		"∀M:manifold_ops(A). " +
-			"∀N:num. " +
-			"∀i:(A → num → real). " +
-			"∀c:prod(set(A), A → num → real). " +
-			"∀x:A. " +
-			"∀δ:real. " +
+		"∀M:manifold_ops(A). ∀N:num. ∀i:(A → num → real). ∀c:chart(A). ∀x:A. ∀δ:real. " +
 			"    embedded_tangent_fiber_disk(M, N, i, c, x, δ) = " +
-			"    {u:num → real | " +
-			"        vec⟨M.dim⟩(u) ∧ (x, tangent_from_chart(M, c, x, u)) ∈ embedded_tangent_disk(M, N, i, δ)}",
+			"    {u:vec⟨M.dim⟩(real) | " +
+			"        (x, tangent_from_chart(M, c, x, u)) ∈ embedded_tangent_disk(M, N, i, δ)}",
 	},
 })}
 
@@ -42,7 +31,7 @@ var diagonalFiberMapDef = diagonalFiberMapDefThm{family.Define(registry.DefEntry
 		"num → " +
 		"(A → num → real) → " +
 		"((num → real) → A) → " +
-		"prod(set(A), A → num → real) → " +
+		"chart(A) → " +
 		"A → " +
 		"(num → real) → " +
 		"A",
@@ -55,7 +44,7 @@ var diagonalFiberMapDef = diagonalFiberMapDefThm{family.Define(registry.DefEntry
 			"∀N:num. " +
 			"∀i:(A → num → real). " +
 			"∀r:((num → real) → A). " +
-			"∀c:prod(set(A), A → num → real). " +
+			"∀c:chart(A). " +
 			"∀x:A. " +
 			"∀u:(num → real). " +
 			"    diagonal_fiber_map(M, N, i, r, c, x)(u) = " +

@@ -490,6 +490,76 @@ var ModuleSumIn = moduleSumInThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// ModuleSumAsFold — under a commutative monoid on c, a finite sum of a
+// family valued in c at every index is the plain fold of its terms, the
+// guard on the index set dropped: the plain step and the guarded step
+// agree at the indices of s, and each is closed and left-commutative on
+// c — the guarded one being at each index a plain step or the identity —
+// so the two fold s from e alike. The family lies in c at every index, not
+// only on s: the plain fold is chosen among the folds that take the step at
+// each fresh point of every finite set, and a step that leaves c at an index
+// off s may admit no such fold.
+var ModuleSumAsFold = moduleSumAsFoldThm{family.Add(registry.ProofEntry{
+	Name: "ModuleSumAsFold",
+	Key:  "prop_44855af148b6d4f1",
+	Build: comm_monoid.CommMonoidOn.Law(Statement{
+		Binders: "∀s:set(D). ∀F:(D → A).",
+		Hypotheses: []string{
+			"finite(s)",
+			"∀x:D. F(x) ∈ c",
+		},
+		Conclusion: "module_sum(op, e, s, F) = set_fold(λx:D. λa:A. op(F(x), a), s, e)",
+		Abbrev: Abbrev{
+			{Name: "guarded", Text: "λx:D. λz:A. COND(x ∈ s, op(F(x), z), z)"},
+		},
+	},
+		func(
+			a *Argument,
+			monoid comm_monoid.CommMonoidFact[on.C],
+			s *Expr[Set[D]],
+			F *Arrow[D, A],
+			finite, values Fact,
+		) {
+			plainClosed := a.Have(
+				"each plain step keeps c",
+				"∀x:D. ∀z:A. z ∈ c ⇒ op(F(x), z) ∈ c",
+				By(values, comm_monoid.OpIn.Read(monoid)))
+			plainCommutes := a.Have(
+				"and two plain steps commute on c",
+				"∀x y:D. ∀z:A. z ∈ c ⇒ op(F(x), op(F(y), z)) = op(F(y), op(F(x), z))",
+				By(values, comm_monoid.LeftCommOn.Read(monoid)))
+			agree := a.Have(
+				"at an index of s the guarded step is the plain step",
+				"∀x:D. x ∈ s ⇒ op(F(x)) = «guarded»(x)",
+				BySets(Normalized))
+			guardedClosed := a.Have(
+				"each guarded step keeps c, being a plain step or the identity",
+				"∀x:D. ∀z:A. z ∈ c ⇒ «guarded»(x, z) ∈ c",
+				By(plainClosed))
+			guardedCommutes := a.Have(
+				"and two guarded steps commute on c",
+				"∀x y:D. ∀z:A. z ∈ c ⇒ «guarded»(x, «guarded»(y, z)) = «guarded»(y, «guarded»(x, z))",
+				By(plainCommutes))
+			a.Show(
+				"the sum is the fold of the guarded step, which folds s from e as the plain step does",
+				Unfold(ModuleSumDef),
+				By(
+					finite,
+					comm_monoid.IdentityIn.Read(monoid),
+					agree,
+					plainClosed,
+					plainCommutes,
+					guardedClosed,
+					guardedCommutes,
+					cardinality.FoldOfAgreeingStepsWithin.At(
+						s,
+						a.TermAs[Fun2[D, A, A]]("λx:D. λa:A. op(F(x), a)"),
+						a.TermAs[Fun2[D, A, A]]("«guarded»"),
+						a.TermAs[A]("e"),
+						a.TermAs[Set[A]]("c"))))
+		}),
+})}
+
 // ModuleSumImage — under a commutative monoid on c, the fold over
 // the image of a map g injective on the index set is the fold of the
 // composite over the index set: by induction on the index set, the image

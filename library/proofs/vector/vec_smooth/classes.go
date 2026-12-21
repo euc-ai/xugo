@@ -299,7 +299,7 @@ var ContinuouslyDifferentiableCongruence = continuouslyDifferentiableCongruenceT
 						BySets(openU, inU, euclidean_topology.OpenSubsetSpace.At(n, U)))
 					r, ball := b.ObtainAs[Real](
 						"and some ball about x lies in U",
-						"∃r:real. &0 < r ∧ ∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n < r ⇒ y ∈ U",
+						"∃r:real. &0 < r ∧ (∀y:vec⟨n⟩(real). ‖y - x‖_n < r ⇒ y ∈ U)",
 						By(openU, inU, euclidean_topology.OpenIffNorm))
 					radius := b.Conjuncts(
 						ball,
@@ -307,7 +307,7 @@ var ContinuouslyDifferentiableCongruence = continuouslyDifferentiableCongruenceT
 						"the ball lies in U")
 					near := b.Have(
 						"g and h agree on that ball",
-						"∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n < r ⇒ g(y) = h(y)",
+						"∀y:vec⟨n⟩(real). ‖y - x‖_n < r ⇒ g(y) = h(y)",
 						Derive(func(c *Argument) {
 							y := c.VecFixAs[Real, DimN]("y")
 							within := c.Assume()

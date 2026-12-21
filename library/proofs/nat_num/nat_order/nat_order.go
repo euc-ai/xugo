@@ -3942,3 +3942,30 @@ var PowTwoOvertakesLinear = powTwoOvertakesLinearThm{family.Add(registry.ProofEn
 				})
 		}),
 })}
+
+// PowBernoulli — Bernoulli's inequality (1 + 1/b)ⁿ ≥ 1 + n/b on the naturals,
+// with the denominators cleared. By induction on n: the hypothesis scaled by
+// b + 1 bounds the next case, which falls short of it by n·bⁿ.
+var PowBernoulli = powBernoulliThm{family.Add(registry.ProofEntry{
+	Name: "PowBernoulli",
+	Key:  "prop_a2f99f81852a3435",
+	Build: family.Theorem("∀b n:num. (b + n) * b ^ n ≤ b * (b + 1) ^ n",
+		func(a *Argument, b, n *Expr[Nat]) {
+			a.Induct(n)
+			a.Base(
+				"both sides are b",
+				ByArith())
+			a.Step(
+				"one more factor on each side",
+				func(c *Argument, ih Fact) {
+					scaled := c.Have(
+						"the hypothesis scaled by b + 1",
+						"(b + 1) * ((b + n) * b ^ n) ≤ (b + 1) * (b * (b + 1) ^ n)",
+						ByArith(ih))
+					c.Show(
+						"the powers at suc(n) are one more factor; then the scaled hypothesis",
+						Simp(Fwd(nat_arith.NatPow)),
+						ByArith(scaled))
+				})
+		}),
+})}

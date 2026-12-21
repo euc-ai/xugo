@@ -41,9 +41,7 @@ var ManifoldStokes = manifoldStokesThm{family.Add(registry.ProofEntry{
 		vec_smooth.PartialDerivativeLocal,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:oriented_manifold_on(A). " +
-			"∀n:num. " +
-			"∀η:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:oriented_manifold_on(A). ∀n:num. ∀η:form(A).",
 		Hypotheses: []string{
 			"M.dim = n + 1",
 			"manifold_form_on(M, n, η)",
@@ -68,9 +66,7 @@ var CompactManifoldStokes = compactManifoldStokesThm{family.Add(registry.ProofEn
 		OrientedManifoldOn,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:oriented_manifold_on(A). " +
-			"∀n:num. " +
-			"∀η:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:oriented_manifold_on(A). ∀n:num. ∀η:form(A).",
 		Hypotheses: []string{
 			"M.dim = n + 1",
 			"manifold_form_on(M, n, η)",

@@ -1,8 +1,8 @@
 // family.go — the group_cm_type family manifest: the registry handle every member
 // registers into, and the family's one shared recorded CNF cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=group_cm_type.<Member> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=complex/group_cm_type go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=group_cm_type.<Member> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=complex/group_cm_type go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package group_cm_type
 

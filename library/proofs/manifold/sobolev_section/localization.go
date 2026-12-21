@@ -11,7 +11,7 @@ var SobolevLocalizationData = family.DefineData(registry.DataEntry{
 	Name: "SobolevLocalization", Type: "sobolev_localization", Params: []string{"A"},
 	Constructors: []proof.DataConstructorSpec{{
 		Name: "sobolev_localization_data",
-		Args: []string{"num", "num → prod(set(A), A → num → real)", "num → A → real"},
+		Args: []string{"num", "num → chart(A)", "num → A → real"},
 	}},
 	Fields: []registry.DataField{
 		{Name: "LocalizationCountDef", Const: "sobolev_localization_count", Field: "count"},

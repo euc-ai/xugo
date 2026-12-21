@@ -8,7 +8,7 @@ import (
 
 	. "github.com/euc-ai/xugo/library/authoring"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/double_window"
-	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/two_slot_length"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/valuation_tilt"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/witt_evaluation"

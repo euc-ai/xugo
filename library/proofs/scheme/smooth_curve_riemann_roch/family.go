@@ -2,8 +2,8 @@
 // every member registers into, and the family's ONE shared recorded CNF
 // cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=smooth_curve_riemann_roch.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=scheme/smooth_curve_riemann_roch go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=smooth_curve_riemann_roch.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=scheme/smooth_curve_riemann_roch go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package smooth_curve_riemann_roch
 

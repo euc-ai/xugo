@@ -31,8 +31,7 @@ var OpenBoxDef = openBoxDefThm{family.Define(registry.DefEntry{
 		"n=0 every box is the singleton zero vector, whatever its bounds.",
 	Equations: []string{
 		"∀n:num. ∀a b:(num → real). " +
-			"    euclidean_open_box⟨n⟩(a, b) = " +
-			"    {x:num → real | vec⟨n⟩(x) ∧ (∀i:num. i < n ⇒ a(i) < x(i) ∧ x(i) < b(i))}",
+			"    euclidean_open_box⟨n⟩(a, b) = {x:vec⟨n⟩(real) | ∀i:num. i < n ⇒ a(i) < x(i) ∧ x(i) < b(i)}",
 	},
 })}
 
@@ -49,8 +48,7 @@ var BoxDef = boxDefThm{family.Define(registry.DefEntry{
 		"n=0 every box is the singleton zero vector, whatever its bounds.",
 	Equations: []string{
 		"∀n:num. ∀a b:(num → real). " +
-			"    euclidean_box⟨n⟩(a, b) = " +
-			"    {x:num → real | vec⟨n⟩(x) ∧ (∀i:num. i < n ⇒ a(i) ≤ x(i) ∧ x(i) < b(i))}",
+			"    euclidean_box⟨n⟩(a, b) = {x:vec⟨n⟩(real) | ∀i:num. i < n ⇒ a(i) ≤ x(i) ∧ x(i) < b(i)}",
 	},
 })}
 
@@ -281,7 +279,7 @@ var OpenBoxBasis = openBoxBasisThm{family.Add(registry.ProofEntry{
 				By(open, member, OpenIff.At(n, U)))
 			r, radius := arg.ObtainAs[Real](
 				"some ball about x lies in U",
-				"∃r:real. &0 < r ∧ ∀y:(num → real). vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < r ⇒ y ∈ U",
+				"∃r:real. &0 < r ∧ (∀y:vec⟨n⟩(real). dist⟨n⟩(x, y) < r ⇒ y ∈ U)",
 				By(open, member, OpenIff.At(n, U)))
 			ball := arg.Conjuncts(
 				radius,

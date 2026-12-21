@@ -536,124 +536,6 @@ var MartingaleLindebergSmoothing = martingaleLindebergSmoothingThm{family.Add(re
 					"the three parts",
 					By(atK, increments, variances))
 			})
-			// Integrating out the second variable of a product-measurable function leaves a
-			// measurable function: Tonelli on its positive and negative parts.
-			sectionIntegralMeasurable := ctx.Lemma(Statement{
-				Binders: "∀Ω:set(A). " +
-					"∀S:set(set(A)). " +
-					"∀μ:(set(A) → extended_nonneg_real). " +
-					"∀V:set(B). " +
-					"∀T:set(set(B)). " +
-					"∀ν:(set(B) → extended_nonneg_real). " +
-					"∀f:(A → B → real).",
-				Hypotheses: []string{
-					"sigma_finite_on(Ω, S, μ)",
-					"sigma_finite_on(V, T, ν)",
-					"real_measurable(set_cross(Ω, V), product_sigma(Ω, S, V, T), λp:prod(A, B). f(fst(p), snd(p)))",
-				},
-				Conclusion: "real_measurable(Ω, S, λx:A. measure_integral(V, T, ν, λy:B. f(x, y)))",
-			}, func(
-				a *Argument,
-				Ω *Expr[Set[A]],
-				S *Expr[Set[Set[A]]],
-				μ *Arrow[Set[A], ExtendedNonnegReal],
-				V *Expr[Set[B]],
-				T *Expr[Set[Set[B]]],
-				ν *Arrow[Set[B], ExtendedNonnegReal],
-				f *Arrow2[A, B, Real],
-				μFinite, νFinite, measurable Fact,
-			) {
-				positivePart := a.TermAs[Fun[A, Real]](
-					"λx:A. extended_to_real(nonneg_integral(V, T, ν, λy:B. extended_of_real(f(x, y))))")
-				negativePart := a.TermAs[Fun[A, Real]](
-					"λx:A. -extended_to_real(nonneg_integral(V, T, ν, λy:B. extended_of_real(-f(x, y))))")
-				fields := a.Have(
-					"both σ-finite measures live on σ-algebras",
-					"sigma_algebra_on(Ω, S) ∧ sigma_algebra_on(V, T)",
-					By(
-						μFinite,
-						νFinite,
-						measure_space.SigmaFiniteDef.At(Ω, S, μ),
-						measure_space.MeasureSigmaAlgebra.At(Ω, S, μ),
-						measure_space.SigmaFiniteDef.At(V, T, ν),
-						measure_space.MeasureSigmaAlgebra.At(V, T, ν)))
-				productAlgebra := a.Have(
-					"so does the product",
-					"sigma_algebra_on(set_cross(Ω, V), product_sigma(Ω, S, V, T))",
-					By(fields, measurable_space.ProductSigmaProjections.At(Ω, S, V, T)))
-				extended := a.Have(
-					"f and −f are extended-measurable on the product",
-					"extended_measurable(set_cross(Ω, V), "+
-						"    product_sigma(Ω, S, V, T), "+
-						"    λq:prod(A, B). extended_of_real(f(fst(q), snd(q)))) ∧ "+
-						"extended_measurable(set_cross(Ω, V), "+
-						"    product_sigma(Ω, S, V, T), "+
-						"    λq:prod(A, B). extended_of_real(-f(fst(q), snd(q))))",
-					By(
-						measurable,
-						productAlgebra,
-						measurable_function.RealMeasurableNeg,
-						measurable_function.ExtendedMeasurableOfReal))
-				tonelli := a.Have(
-					"by Tonelli the masses of the two parts are measurable in x",
-					"extended_measurable(Ω, S, λx:A. nonneg_integral(V, T, ν, λy:B. extended_of_real(f(x, y)))) ∧ "+
-						"extended_measurable(Ω, S, λx:A. nonneg_integral(V, T, ν, λy:B. extended_of_real(-f(x, y))))",
-					By(
-						μFinite,
-						νFinite,
-						extended,
-						product_measure.ProductNonnegIntegral.At(
-							Ω,
-							S,
-							μ,
-							V,
-							T,
-							ν,
-							a.TermAs[Fun2[A, B, ExtendedNonnegReal]]("λx:A. λy:B. extended_of_real(f(x, y))")),
-						product_measure.ProductNonnegIntegral.At(
-							Ω,
-							S,
-							μ,
-							V,
-							T,
-							ν,
-							a.TermAs[Fun2[A, B, ExtendedNonnegReal]]("λx:A. λy:B. extended_of_real(-f(x, y))"))))
-				parts := a.Have(
-					"their real parts are measurable",
-					"real_measurable(Ω, "+
-						"    S, "+
-						"    λx:A. extended_to_real(nonneg_integral(V, T, ν, λy:B. extended_of_real(f(x, y))))) ∧ "+
-						"real_measurable(Ω, "+
-						"    S, "+
-						"    λx:A. -extended_to_real(nonneg_integral(V, T, ν, λy:B. extended_of_real(-f(x, y)))))",
-					By(
-						fields,
-						tonelli,
-						measurable_function.ExtendedMeasurableToReal,
-						measurable_function.RealMeasurableNeg))
-				split := a.Have(
-					"the integral in y is the difference of the two parts",
-					"(λx:A. measure_integral(V, T, ν, λy:B. f(x, y))) = "+
-						"λx:A. "+
-						"    extended_to_real(nonneg_integral(V, T, ν, λy:B. extended_of_real(f(x, y)))) + "+
-						"    -extended_to_real(nonneg_integral(V, T, ν, λy:B. extended_of_real(-f(x, y))))",
-					Funext(),
-					Derive(func(b *Argument) {
-						b.FixAs[A]("x")
-						b.Show(
-							"the definition of the integral",
-							ByArith(
-								Normalized,
-								measure_integral.RealIntegralDef.At(V, T, ν, b.TermAs[Fun[B, Real]]("λy:B. f(x, y)"))))
-					}))
-				a.Show(
-					"a sum of measurable functions",
-					By(
-						fields,
-						parts,
-						split,
-						measurable_function.RealMeasurableAdd.At(Ω, S, positivePart, negativePart)))
-			})
 			// x ↦ the ν-average of h(a(x) + s(x)·y) is measurable for measurable a and s and
 			// Borel h: (x, y) ↦ h(a(x) + s(x)·y) is measurable on the product, and integrating
 			// out y keeps measurability.
@@ -786,7 +668,7 @@ var MartingaleLindebergSmoothing = martingaleLindebergSmoothingThm{family.Add(re
 					By(
 						finite,
 						integrand,
-						At(sectionIntegralMeasurable,
+						product_measure.SectionIntegralMeasurable.At(
 							Ω,
 							S,
 							μ,

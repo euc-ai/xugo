@@ -127,7 +127,8 @@ func autoExpandPipeline(n *GoalStackNode, ctx context.Context) {
 // comprehension denotation, the CnfRefute matrix column): it runs on
 // a THROWAWAY stack first so a failure leaves the real leaf
 // untouched, then commits by re-running the same deterministic
-// sequence on the real leaf — existing step protos only, so the tree
+// sequence on the real leaf, each leaf closed by the theorem the probe
+// found for it — existing step protos only, so the tree
 // stays serializable (DetailedProofProto walks macro internals). At
 // strict replay the order is probe → conditioned (plans + recorded
 // certificates, zero live search), so conditioned-recorded rows
@@ -157,7 +158,8 @@ func closeAutoLeaf(env *ProverEnv, ctx context.Context, leaf *GoalStackNode) boo
 			return true
 		}
 	}
-	probeOK, changed := autoConditionedRefute(env, ctx, CreateGoalStack(leaf.Goal))
+	probed := newProbedRefutes()
+	probeOK, changed := autoConditionedRefute(env, ctx, CreateGoalStack(leaf.Goal), probed)
 	if !probeOK {
 		// changed=false means conditioning had nothing to say and the
 		// probe refuted the identical bare clause set — which the live
@@ -168,8 +170,11 @@ func closeAutoLeaf(env *ProverEnv, ctx context.Context, leaf *GoalStackNode) boo
 	// The committing re-run is the sequence the probe stack has just
 	// run to its end, so it takes no deadline: one that passed between
 	// the two runs would cut the stage short here and read as a stage
-	// that is not deterministic.
-	if ok, _ := autoConditionedRefute(env, context.WithoutCancel(ctx), leaf); !ok {
+	// that is not deterministic. It closes each leaf by the theorem the
+	// probe found for that leaf (probed), so it searches for nothing and
+	// the refuter's own budget cuts nothing short either; a leaf the
+	// probe did not reach is refuted as any leaf is, under that budget.
+	if ok, _ := autoConditionedRefute(env, context.WithoutCancel(ctx), leaf, probed); !ok {
 		panic("AutoExpand: the conditioned close succeeded on the probe stack " +
 			"but not on the committing re-run — the conditioning stage is not " +
 			"deterministic (G2)")
@@ -180,6 +185,10 @@ func closeAutoLeaf(env *ProverEnv, ctx context.Context, leaf *GoalStackNode) boo
 // autoConditionedRefute is one conditioned close attempt over the
 // subtree rooted at root (a throwaway stack on the probe pass, the
 // real leaf on the commit pass — the same pure function either way).
+// probed is the table the two passes share: the probe pass keeps there
+// the theorem of each leaf it refutes, and the commit pass closes the
+// same leaves by those theorems; an attempt that stands alone passes nil
+// and refutes every leaf itself.
 // Plans persist only on success, and only from the probe pass:
 // the commit pass reads them back from the store, which is itself the
 // determinism the panic above guards. changed reports whether the
@@ -204,7 +213,7 @@ func closeAutoLeaf(env *ProverEnv, ctx context.Context, leaf *GoalStackNode) boo
 // run per case would ground again at each and its Basic() could split
 // the case again. What the one run gives up is a grounding at a term the
 // split itself introduced, a witness its Basic() opened.
-func autoConditionedRefute(env *ProverEnv, ctx context.Context, root *GoalStackNode) (ok, changed bool) {
+func autoConditionedRefute(env *ProverEnv, ctx context.Context, root *GoalStackNode, probed *probedRefutes) (ok, changed bool) {
 	bareKey := ""
 	if l := byWorkingLeaf(root, nil); l != nil {
 		bareKey = string(l.Goal.AlphaKey())
@@ -231,7 +240,7 @@ func autoConditionedRefute(env *ProverEnv, ctx context.Context, root *GoalStackN
 		return false, false
 	}
 	for _, leaf := range leaves {
-		if !leaf.runStep(_CNFRefute{env: env, ctx: ctx}) {
+		if !leaf.runStep(_CNFRefute{env: env, ctx: ctx, probed: probed}) {
 			return false, changed
 		}
 	}

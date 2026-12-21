@@ -8,13 +8,9 @@ var directionalDerivativeDef = directionalDerivativeDefThm{family.Define(registr
 	Name:  "directionalDerivativeDef",
 	Key:   "prop_1ae802e092d835d7",
 	Const: "complex_directional_derivative",
-	Type: "manifold_ops(A) → " +
-		"(A → complex) → " +
-		"A → " +
-		"(prod(set(A), A → num → real) → num → real) → " +
-		"complex",
+	Type:  "manifold_ops(A) → (A → complex) → A → (chart(A) → num → real) → complex",
 	Equations: []string{
-		"∀M:manifold_ops(A). ∀h:(A → complex). ∀x:A. ∀v:(prod(set(A), A → num → real) → num → real). " +
+		"∀M:manifold_ops(A). ∀h:(A → complex). ∀x:A. ∀v:(chart(A) → num → real). " +
 			"    complex_directional_derivative(M, h, x, v) = " +
 			"    complex_of_real(manifold_euclidean_differential(M, " +
 			"            1, " +
@@ -33,24 +29,21 @@ var oneFormPairingDef = oneFormPairingDefThm{family.Define(registry.DefEntry{
 	Key:   "prop_fd60bb459d407e75",
 	Const: "complex_form_pairing",
 	Type: "manifold_ops(A) → " +
-		"(prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex) → " +
+		"(chart(A) → (num → real) → (num → num → real) → complex) → " +
 		"A → " +
-		"(prod(set(A), A → num → real) → num → real) → " +
+		"(chart(A) → num → real) → " +
 		"complex",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
+			"∀ω:(chart(A) → (num → real) → (num → num → real) → complex). " +
 			"∀x:A. " +
-			"∀v:(prod(set(A), A → num → real) → num → real). " +
+			"∀v:(chart(A) → num → real). " +
 			"    complex_form_pairing(M, ω, x, v) = " +
 			"    COND(x ∈ ⋃M.topology, " +
-			"        ω((εc:prod(set(A), A → num → real). compatible_chart(M, c) ∧ x ∈ fst(c)), " +
-			"            snd((εc:prod(set(A), A → num → real). compatible_chart(M, c) ∧ x ∈ fst(c)))(x), " +
+			"        ω((εc:chart(A). compatible_chart(M, c) ∧ x ∈ fst(c)), " +
+			"            snd((εc:chart(A). compatible_chart(M, c) ∧ x ∈ fst(c)))(x), " +
 			"            (λi:num. λj:num. " +
-			"                COND(j = 0, " +
-			"                    v((εc:prod(set(A), A → num → real). compatible_chart(M, c) ∧ x ∈ fst(c)), " +
-			"                        i), " +
-			"                    &0))), " +
+			"                COND(j = 0, v((εc:chart(A). compatible_chart(M, c) ∧ x ∈ fst(c)), i), &0))), " +
 			"        complex_of_real(&0))",
 	},
 })}
@@ -62,19 +55,19 @@ var covariantDerivativeDef = covariantDerivativeDefThm{family.Define(registry.De
 	Const: "projected_covariant_derivative",
 	Type: "manifold_ops(A) → " +
 		"projection_bundle_ops(A) → " +
-		"(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex) → " +
+		"(num → num → chart(A) → (num → real) → (num → num → real) → complex) → " +
 		"(A → num → complex) → " +
 		"A → " +
-		"(prod(set(A), A → num → real) → num → real) → " +
+		"(chart(A) → num → real) → " +
 		"num → " +
 		"complex",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
 			"∀P:projection_bundle_ops(A). " +
-			"∀Γ:(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
+			"∀Γ:(num → num → chart(A) → (num → real) → (num → num → real) → complex). " +
 			"∀s:(A → num → complex). " +
 			"∀x:A. " +
-			"∀v:(prod(set(A), A → num → real) → num → real). " +
+			"∀v:(chart(A) → num → real). " +
 			"∀i:num. " +
 			"    projected_covariant_derivative(M, P, Γ, s, x, v, i) = " +
 			"    COND(x ∈ ⋃M.topology ∧ i < P.size, " +
@@ -95,21 +88,21 @@ var tensorConnectionDef = tensorConnectionDefThm{family.Define(registry.DefEntry
 	Const: "tensor_projection_connection",
 	Type: "manifold_ops(A) → " +
 		"projection_bundle_ops(A) → " +
-		"(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex) → " +
+		"(num → num → chart(A) → (num → real) → (num → num → real) → complex) → " +
 		"projection_bundle_ops(A) → " +
-		"(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex) → " +
+		"(num → num → chart(A) → (num → real) → (num → num → real) → complex) → " +
 		"num → " +
 		"num → " +
-		"prod(set(A), A → num → real) → " +
+		"chart(A) → " +
 		"(num → real) → " +
 		"(num → num → real) → " +
 		"complex",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
 			"∀S E:projection_bundle_ops(A). " +
-			"∀Γ Δ:(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
+			"∀Γ Δ:(num → num → chart(A) → (num → real) → (num → num → real) → complex). " +
 			"∀i j:num. " +
-			"∀c:prod(set(A), A → num → real). " +
+			"∀c:chart(A). " +
 			"∀y:(num → real). " +
 			"∀V:(num → num → real). " +
 			"    tensor_projection_connection(M, S, Γ, E, Δ, i, j, c, y, V) = " +
@@ -172,7 +165,7 @@ var OperatorDef = operatorDefThm{family.Define(registry.DefEntry{
 	Type: "manifold_ops(A) → " +
 		"spin_structure_ops(A) → " +
 		"projection_bundle_ops(A) → " +
-		"(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex) → " +
+		"(num → num → chart(A) → (num → real) → (num → num → real) → complex) → " +
 		"(A → num → complex) → " +
 		"A → " +
 		"num → " +
@@ -181,7 +174,7 @@ var OperatorDef = operatorDefThm{family.Define(registry.DefEntry{
 		"∀M:manifold_ops(A). " +
 			"∀σ:spin_structure_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
-			"∀Δ:(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
+			"∀Δ:(num → num → chart(A) → (num → real) → (num → num → real) → complex). " +
 			"∀s:(A → num → complex). " +
 			"∀x:A. " +
 			"∀i:num. " +
@@ -225,7 +218,7 @@ var SymbolDef = symbolDefThm{family.Define(registry.DefEntry{
 	Type: "manifold_ops(A) → " +
 		"spin_structure_ops(A) → " +
 		"projection_bundle_ops(A) → " +
-		"prod(A, prod(set(A), A → num → real) → num → real) → " +
+		"prod(A, chart(A) → num → real) → " +
 		"num → " +
 		"num → " +
 		"complex",
@@ -233,7 +226,7 @@ var SymbolDef = symbolDefThm{family.Define(registry.DefEntry{
 		"∀M:manifold_ops(A). " +
 			"∀σ:spin_structure_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
-			"∀p:prod(A, prod(set(A), A → num → real) → num → real). " +
+			"∀p:prod(A, chart(A) → num → real). " +
 			"∀i j:num. " +
 			"    spin_dirac_symbol(M, σ, E, p, i, j) = " +
 			"    COND(p ∈ cotangent_punctured(M) ∧ i < σ.bundle.size * E.size ∧ j < σ.bundle.size * E.size, " +
@@ -248,15 +241,13 @@ var SymbolDef = symbolDefThm{family.Define(registry.DefEntry{
 			"                    (λl:num. " +
 			"                        real_sum({h:num | h < 2 * σ.half_dim}, " +
 			"                            λh:num. " +
-			"                                snd(p)((εc:prod(set(A), A → num → real). " +
-			"                                        compatible_chart(M, c) ∧ fst(p) ∈ fst(c)), " +
+			"                                snd(p)((εc:chart(A). compatible_chart(M, c) ∧ fst(p) ∈ fst(c)), " +
 			"                                    h) * " +
 			"                                spin_frame_vector(M, " +
 			"                                    σ, " +
 			"                                    (εu:num. u < σ.count ∧ fst(p) ∈ σ.cover(u)), " +
 			"                                    fst(p), " +
-			"                                    l)((εc:prod(set(A), A → num → real). " +
-			"                                        compatible_chart(M, c) ∧ fst(p) ∈ fst(c)), " +
+			"                                    l)((εc:chart(A). compatible_chart(M, c) ∧ fst(p) ∈ fst(c)), " +
 			"                                    h))), " +
 			"                    nat_div(i, E.size), " +
 			"                    a) * " +
@@ -270,13 +261,11 @@ var AHatDef = aHatDefThm{family.Define(registry.DefEntry{
 	Name:  "AHatDef",
 	Key:   "prop_7a12dd5fc36fe8c4",
 	Const: "a_hat_class",
-	Type: "manifold_ops(A) → " +
-		"num → " +
-		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)",
+	Type:  "manifold_ops(A) → num → set(form(A))",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
 			"    a_hat_class(M) = " +
-			"    εb:(num → set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)). " +
+			"    εb:(num → set(form(A))). " +
 			"        b(0) = de_rham_class(M, 0, manifold_form_unit(M)) ∧ " +
 			"        (∀k:num. b(k) ∈ de_rham_cohomology_module(M, 2 * k).carrier) ∧ " +
 			"        (∀k:num. " +
@@ -293,9 +282,7 @@ var IntegrandDef = integrandDefThm{family.Define(registry.DefEntry{
 	Key:   "prop_6a638bb8ee944d26",
 	Deps:  []registry.EntryLike{AHatDef},
 	Const: "twisted_dirac_character",
-	Type: "manifold_ops(A) → " +
-		"projection_bundle_ops(A) → " +
-		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)",
+	Type:  "manifold_ops(A) → projection_bundle_ops(A) → set(form(A))",
 	Equations: []string{
 		"∀M:manifold_ops(A). ∀E:projection_bundle_ops(A). " +
 			"    twisted_dirac_character(M, E) = " +

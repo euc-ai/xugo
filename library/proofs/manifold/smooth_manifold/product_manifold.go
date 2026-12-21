@@ -39,10 +39,7 @@ var ProductChart = productChartThm{family.Add(registry.ProofEntry{
 	Name: "ProductChart",
 	Key:  "prop_7c79646b7b2620d5",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀N:manifold_ops(B). " +
-			"∀c:prod(set(A), A → num → real). " +
-			"∀d:prod(set(B), B → num → real).",
+		Binders: "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀c:chart(A). ∀d:chart(B).",
 		Hypotheses: []string{
 			"manifold_chart⟨M.dim⟩(M.topology, c)",
 			"manifold_chart⟨N.dim⟩(N.topology, d)",
@@ -176,10 +173,7 @@ var ProductTransition = productTransitionThm{family.Add(registry.ProofEntry{
 	Name: "ProductTransition",
 	Key:  "prop_c9ea7a88f91b52c0",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀N:manifold_ops(B). " +
-			"∀c₁ c₂:prod(set(A), A → num → real). " +
-			"∀d₁ d₂:prod(set(B), B → num → real).",
+		Binders: "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀c₁ c₂:chart(A). ∀d₁ d₂:chart(B).",
 		Hypotheses: []string{
 			"manifold_chart⟨M.dim⟩(M.topology, c₁)",
 			"manifold_chart⟨M.dim⟩(M.topology, c₂)",
@@ -457,13 +451,12 @@ var ProductManifold = productManifoldThm{family.Add(registry.ProofEntry{
 				"with smooth changes of coordinates")
 			_, atlasDef := a.LetAs[Set[Prod[Set[Prod[A, B]], Fun2[Prod[A, B], Nat, Real]]]](
 				"𝒫",
-				"{e:prod(set(prod(A, B)), prod(A, B) → num → real) | "+
-					"    ∃c:prod(set(A), A → num → real). ∃d:prod(set(B), B → num → real). "+
-					"        c ∈ M.atlas ∧ d ∈ N.atlas ∧ e = «product chart»(M, N, c, d)}")
+				"{e:chart(prod(A, B)) | "+
+					"    ∃c:chart(A). ∃d:chart(B). c ∈ M.atlas ∧ d ∈ N.atlas ∧ e = «product chart»(M, N, c, d)}")
 			charts := a.Have(
 				"each member of 𝒫 is a chart of the product",
 				Statement{
-					Binders:    "∀e:prod(set(prod(A, B)), prod(A, B) → num → real).",
+					Binders:    "∀e:chart(prod(A, B)).",
 					Hypotheses: []string{"e ∈ 𝒫"},
 					Conclusion: "manifold_chart⟨M.dim + N.dim⟩(product_topology(M.topology, N.topology), e)",
 				},
@@ -485,18 +478,14 @@ var ProductManifold = productManifoldThm{family.Add(registry.ProofEntry{
 				}))
 			domainsOpen := a.Have(
 				"so the domain of each member of 𝒫 is open in the product",
-				Statement{
-					Binders:    "∀e:prod(set(prod(A, B)), prod(A, B) → num → real).",
-					Hypotheses: []string{"e ∈ 𝒫"},
-					Conclusion: "fst(e) ∈ product_topology(M.topology, N.topology)",
-				},
+				"∀e:chart(prod(A, B)). e ∈ 𝒫 ⇒ fst(e) ∈ product_topology(M.topology, N.topology)",
 				By(charts, ChartDef))
 			around := a.Have(
 				"each point of the product lies in the domain of a member of 𝒫",
 				Statement{
 					Binders:    "∀p:prod(A, B).",
 					Hypotheses: []string{"p ∈ ⋃product_topology(M.topology, N.topology)"},
-					Conclusion: "∃e:prod(set(prod(A, B)), prod(A, B) → num → real). e ∈ 𝒫 ∧ p ∈ fst(e)",
+					Conclusion: "∃e:chart(prod(A, B)). e ∈ 𝒫 ∧ p ∈ fst(e)",
 				},
 				Derive(func(b *Argument) {
 					b.FixAs[Prod[A, B]]("p")
@@ -506,12 +495,12 @@ var ProductManifold = productManifoldThm{family.Add(registry.ProofEntry{
 						Fwd(set_product.InCrossProjections))
 					_, aroundFirst := b.ObtainAs[Prod[Set[A], Fun2[A, Nat, Real]]](
 						"its first member lies in the domain of a chart c of M's atlas",
-						"∃c:prod(set(A), A → num → real). c ∈ M.atlas ∧ fst(p) ∈ fst(c)",
+						"∃c:chart(A). c ∈ M.atlas ∧ fst(p) ∈ fst(c)",
 						BySets(members, atlasM[2]),
 						Named("c"))
 					_, aroundSecond := b.ObtainAs[Prod[Set[B], Fun2[B, Nat, Real]]](
 						"and its second in that of a chart d of N's atlas",
-						"∃d:prod(set(B), B → num → real). d ∈ N.atlas ∧ snd(p) ∈ fst(d)",
+						"∃d:chart(B). d ∈ N.atlas ∧ snd(p) ∈ fst(d)",
 						BySets(members, atlasN[2]),
 						Named("d"))
 					product := b.TermAs[Prod[Set[Prod[A, B]], Fun2[Prod[A, B], Nat, Real]]](
@@ -529,7 +518,7 @@ var ProductManifold = productManifoldThm{family.Add(registry.ProofEntry{
 			transitions := a.Have(
 				"the changes of coordinates between members of 𝒫 are smooth",
 				Statement{
-					Binders:    "∀e f:prod(set(prod(A, B)), prod(A, B) → num → real).",
+					Binders:    "∀e f:chart(prod(A, B)).",
 					Hypotheses: []string{"e ∈ 𝒫", "f ∈ 𝒫"},
 					Conclusion: "vec_smooth_map_on⟨M.dim + N.dim, M.dim + N.dim⟩(«overlap»(e, f), «transition»(e, f))",
 				},
@@ -605,10 +594,7 @@ var ProductCompatibleChart = productCompatibleChartThm{family.Add(registry.Proof
 	Key:     "prop_30f3e06b46f13d13",
 	Reading: "The factors may be any compatible charts, not only members of the two atlases.",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀N:smooth_manifold_on(B). " +
-			"∀c:prod(set(A), A → num → real). " +
-			"∀d:prod(set(B), B → num → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀N:smooth_manifold_on(B). ∀c:chart(A). ∀d:chart(B).",
 		Hypotheses: []string{
 			"compatible_chart(M, c)",
 			"compatible_chart(N, d)",
@@ -644,7 +630,7 @@ var ProductCompatibleChart = productCompatibleChartThm{family.Add(registry.Proof
 				"the changes between the product of c and d and the product "+
 					"of an atlas chart of M and one of N are smooth both ways",
 				Statement{
-					Binders: "∀c₂:prod(set(A), A → num → real). ∀d₂:prod(set(B), B → num → real).",
+					Binders: "∀c₂:chart(A). ∀d₂:chart(B).",
 					Hypotheses: []string{
 						"c₂ ∈ M.atlas",
 						"d₂ ∈ N.atlas",
@@ -764,11 +750,9 @@ var SmoothProductProjections = smoothProductProjectionsThm{family.Add(registry.P
 		Conclusion: "smooth_manifold_map(product_manifold(M, N), M, fst) ∧ " +
 			"smooth_manifold_map(product_manifold(M, N), N, snd)",
 		Abbrev: Abbrev{
-			{Name: "product atlas", Text: "{q:prod(set(prod(A, B)), prod(A, B) → num → real) | " +
-				"    ∃c:prod(set(A), A → num → real). ∃d:prod(set(B), B → num → real). " +
-				"        c ∈ M.atlas ∧ d ∈ N.atlas ∧ q = «product chart»(M, N, c, d)}"},
-			{Name: "source chart", Text: "λc:prod(set(A), A → num → real). λd:prod(set(B), B → num → real). " +
-				"    «product chart»(M, N, c, d)"},
+			{Name: "product atlas", Text: "{q:chart(prod(A, B)) | " +
+				"    ∃c:chart(A). ∃d:chart(B). c ∈ M.atlas ∧ d ∈ N.atlas ∧ q = «product chart»(M, N, c, d)}"},
+			{Name: "source chart", Text: "λc:chart(A). λd:chart(B). «product chart»(M, N, c, d)"},
 			{Name: "first block", Text: "λy:num → real. λi:num. COND(i < M.dim, y(i), &0)"},
 			{Name: "second block", Text: "λy:num → real. λi:num. COND(i < N.dim, y(M.dim + i), &0)"},
 		},
@@ -784,8 +768,8 @@ var SmoothProductProjections = smoothProductProjectionsThm{family.Add(registry.P
 			Binders: "∀n m:num. " +
 				"∀R:set(set(A)). " +
 				"∀T:set(set(B)). " +
-				"∀q:prod(set(A), A → num → real). " +
-				"∀c e:prod(set(B), B → num → real). " +
+				"∀q:chart(A). " +
+				"∀c e:chart(B). " +
 				"∀f:(A → B). " +
 				"∀F:((num → real) → num → real).",
 			Hypotheses: []string{
@@ -1009,7 +993,7 @@ var SmoothProductProjections = smoothProductProjectionsThm{family.Add(registry.P
 			aligned := a.Have(
 				"in a product chart each padded block smoothly reads its factor coordinates",
 				Statement{
-					Binders:    "∀c:prod(set(A), A → num → real). ∀d:prod(set(B), B → num → real).",
+					Binders:    "∀c:chart(A). ∀d:chart(B).",
 					Hypotheses: []string{"c ∈ M.atlas", "d ∈ N.atlas"},
 					Conclusion: "vec_smooth_map_on⟨M.dim + N.dim, M.dim⟩(«chart image»(«source chart»(c, d)), " +
 						"    «first block») ∧ " +
@@ -1115,13 +1099,13 @@ var SmoothProductProjections = smoothProductProjectionsThm{family.Add(registry.P
 			inCharts := a.Have(
 				"each projection is smooth in a product atlas chart and any target atlas chart",
 				Statement{
-					Binders:    "∀q:prod(set(prod(A, B)), prod(A, B) → num → real).",
+					Binders:    "∀q:chart(prod(A, B)).",
 					Hypotheses: []string{"q ∈ product_manifold(M, N).atlas"},
-					Conclusion: "(∀e:prod(set(A), A → num → real). " +
+					Conclusion: "(∀e:chart(A). " +
 						"    e ∈ M.atlas ⇒ " +
 						"    vec_smooth_map_on⟨product_manifold(M, N).dim, M.dim⟩(«map domain»(q, e, fst), " +
 						"        «coordinate map»(q, e, fst))) ∧ " +
-						"(∀e:prod(set(B), B → num → real). " +
+						"(∀e:chart(B). " +
 						"    e ∈ N.atlas ⇒ " +
 						"    vec_smooth_map_on⟨product_manifold(M, N).dim, N.dim⟩(«map domain»(q, e, snd), " +
 						"        «coordinate map»(q, e, snd)))",
@@ -1241,9 +1225,8 @@ var SmoothProductPair = smoothProductPairThm{family.Add(registry.ProofEntry{
 		Conclusion: "smooth_manifold_map(P, product_manifold(M, N), λx:C. (f(x), g(x)))",
 		Abbrev: Abbrev{
 			{Name: "paired map", Text: "λx:C. (f(x), g(x))"},
-			{Name: "product atlas", Text: "{q:prod(set(prod(A, B)), prod(A, B) → num → real) | " +
-				"    ∃d:prod(set(A), A → num → real). ∃e:prod(set(B), B → num → real). " +
-				"        d ∈ M.atlas ∧ e ∈ N.atlas ∧ q = «product chart»(M, N, d, e)}"},
+			{Name: "product atlas", Text: "{q:chart(prod(A, B)) | " +
+				"    ∃d:chart(A). ∃e:chart(B). d ∈ M.atlas ∧ e ∈ N.atlas ∧ q = «product chart»(M, N, d, e)}"},
 			{Name: "chart product", Text: "«product chart»(M, N, d, e)"},
 			{Name: "U", Text: "«map domain»(c, d, f)"},
 			{Name: "V", Text: "«map domain»(c, e, g)"},
@@ -1305,7 +1288,7 @@ var SmoothProductPair = smoothProductPairThm{family.Add(registry.ProofEntry{
 			coordinates := a.Have(
 				"the pairing is smooth in each pair of atlas charts",
 				Statement{
-					Binders:    "∀c:prod(set(C), C → num → real). ∀q:prod(set(prod(A, B)), prod(A, B) → num → real).",
+					Binders:    "∀c:chart(C). ∀q:chart(prod(A, B)).",
 					Hypotheses: []string{"c ∈ P.atlas", "q ∈ product_manifold(M, N).atlas"},
 					Conclusion: "vec_smooth_map_on⟨P.dim, product_manifold(M, N).dim⟩( " +
 						"    «map domain»(c, q, «paired map»), «coordinate map»(c, q, «paired map»))",

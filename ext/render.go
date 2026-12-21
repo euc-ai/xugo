@@ -66,7 +66,7 @@ type GoTermPrinter struct {
 	// instead of emitting the defensive `/* unresolved const */
 	// WrapTerm(nil)` placeholder. emit sets this: an unresolved const is
 	// always a symbol-collection bug, and the placeholder is a nil term
-	// that compiles fine but nil-derefs deep in TestReplayAll — far from
+	// that compiles fine but nil-derefs deep in TestSourceCheck — far from
 	// the cause. Failing at emit time pins it to the offending proof.
 	// Left false for diagnostic / test printers that legitimately have no
 	// const resolver wired.

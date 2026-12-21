@@ -1,8 +1,8 @@
 // family.go — the prime_asymptotics family manifest: the registry handle every member
 // registers into, and the family's one shared recorded CNF cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=prime_asymptotics.<Member> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=nat_num/prime_asymptotics go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=prime_asymptotics.<Member> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=nat_num/prime_asymptotics go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package prime_asymptotics
 

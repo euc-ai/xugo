@@ -19,7 +19,7 @@ Measurable maps preserve measurable sets by relative inverse image. Identity, co
 | `PullbackGeneratedSigma` | for f mapping Ω into V and C a family of subsets of V, pulling back commutes with generating: f⁻¹σ(C) = σ(f⁻¹C) on Ω — card |
 | `CoordinateSigmaRestriction` | the coordinates in K generate what the restriction to K generates against the product σ-algebra — card |
 | `IndexedProductMeasurableIff` | a map into the indexed functions is measurable exactly when each coordinate is — card |
-| `PairedMeasurableIff` | a map into Ω × V is measurable exactly when both components are — card |
+| `PairedMeasurableIff` | a map into Ω × V is measurable exactly when both components are |
 | `ProductSigmaProjections` | for σ-algebras S on Ω and T on V, `sigma_algebra_on(set_cross(Ω, V), product_sigma(Ω, S, V, T))`, every `set_cross(s, t)` with `s ∈ S ∧ t ∈ T` lies in it, and both projections `λp. fst(p)` and `λp. snd(p)` are measurable |
 | `ProductSigmaPiSystem` | for σ-algebras S and T, the rectangles `set_cross(s, t)` with `s ∈ S ∧ t ∈ T` form a π-system on `set_cross(Ω, V)` that generates `product_sigma(Ω, S, V, T)` |
 | `ProductSigmaSwap` | swapping the coordinates is measurable from `product_sigma(V, T, Ω, S)` to `product_sigma(Ω, S, V, T)`, for σ-algebras S, T |

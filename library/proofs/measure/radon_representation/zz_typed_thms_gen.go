@@ -43,19 +43,165 @@ func (th compactCutoffsThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Ty
 	return th.Inst[Type0]().At(T, K, U)
 }
 
-type compactCutoffsReading[Car0 on.Carrier] struct{ fact Fact }
+type compactCutoffsReading struct{ fact Fact }
 
-func (th compactCutoffsReading[Car0]) AsFact() Fact { return th.fact }
+func (th compactCutoffsReading) AsFact() Fact { return th.fact }
 
-func (th compactCutoffsThm) Read[S interface {
-	proof.StructurePhantom
-	topological_space.IsTopologyStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) compactCutoffsReading[Car0] {
-	return compactCutoffsReading[Car0]{fact: Read(th.entry, instance)}
+func (th compactCutoffsThm) Read(instance any) compactCutoffsReading {
+	return compactCutoffsReading{fact: Read(th.entry, instance)}
 }
 
-func (th compactCutoffsReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
+func (th compactCutoffsReading) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(K, U)
+}
+
+type compactShrinkingThm struct{ entry *registry.ProofEntry }
+
+func (th compactShrinkingThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th compactShrinkingThm) DepName() string { return th.entry.Name }
+
+func (th compactShrinkingThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th compactShrinkingThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th compactShrinkingThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Set[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(T, K, U)
+}
+
+type compactShrinkingReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th compactShrinkingReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th compactShrinkingThm) Read[S interface {
+	proof.StructurePhantom
+	topological_space.IsTopologyStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) compactShrinkingReading[Car0] {
+	return compactShrinkingReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th compactShrinkingReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
+	return th.fact.At(K, U)
+}
+
+type continuousRealFiniteSumThm struct{ entry *registry.ProofEntry }
+
+func (th continuousRealFiniteSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th continuousRealFiniteSumThm) DepName() string { return th.entry.Name }
+
+func (th continuousRealFiniteSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th continuousRealFiniteSumThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th continuousRealFiniteSumThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], F ext.Typed[ext.Fun2[Type1, Type0, Real]], s ext.Typed[ext.Set[Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, F, s)
+}
+
+type continuousRealFiniteSumReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th continuousRealFiniteSumReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th continuousRealFiniteSumThm) Read[S interface {
+	proof.StructurePhantom
+	topological_space.IsTopologyStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) continuousRealFiniteSumReading[Car0] {
+	return continuousRealFiniteSumReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th continuousRealFiniteSumReading[Car0]) At[Type0, Type1 TypePhantom](F ext.Typed[ext.Fun2[Type1, Type0, Real]], s ext.Typed[ext.Set[Type1]]) Fact {
+	return th.fact.At(F, s)
+}
+
+type cutoffFunctionThm struct{ entry *registry.ProofEntry }
+
+func (th cutoffFunctionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cutoffFunctionThm) DepName() string { return th.entry.Name }
+
+func (th cutoffFunctionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cutoffFunctionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th cutoffFunctionThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], C, W ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(T, C, W)
+}
+
+type cutoffFunctionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th cutoffFunctionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th cutoffFunctionThm) Read[S interface {
+	proof.StructurePhantom
+	topological_space.IsTopologyStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) cutoffFunctionReading[Car0] {
+	return cutoffFunctionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th cutoffFunctionReading[Car0]) At[Type0 TypePhantom](C ext.Typed[ext.Set[Type0]], W *proof.Member[ext.Set[Type0], Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(C, W), W)
+}
+
+type dominatedExtensionThm struct{ entry *registry.ProofEntry }
+
+func (th dominatedExtensionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th dominatedExtensionThm) DepName() string { return th.entry.Name }
+
+func (th dominatedExtensionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th dominatedExtensionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th dominatedExtensionThm) At[Type0 TypePhantom](V ext.Typed[ext.Set[ext.Fun[Type0, Real]]], L ext.Typed[ext.Fun[ext.Fun[Type0, Real], Real]], h ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.Inst[Type0]().At(V, L, h)
+}
+
+type dominatedExtensionReading struct{ fact Fact }
+
+func (th dominatedExtensionReading) AsFact() Fact { return th.fact }
+
+func (th dominatedExtensionThm) Read(instance any) dominatedExtensionReading {
+	return dominatedExtensionReading{fact: Read(th.entry, instance)}
+}
+
+func (th dominatedExtensionReading) At[Type0 TypePhantom](L ext.Typed[ext.Fun[ext.Fun[Type0, Real], Real]]) Fact {
+	return th.fact.At(L)
+}
+
+type dominatedExtensionStepThm struct{ entry *registry.ProofEntry }
+
+func (th dominatedExtensionStepThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th dominatedExtensionStepThm) DepName() string { return th.entry.Name }
+
+func (th dominatedExtensionStepThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th dominatedExtensionStepThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th dominatedExtensionStepThm) At[Type0 TypePhantom](V ext.Typed[ext.Set[ext.Fun[Type0, Real]]], L ext.Typed[ext.Fun[ext.Fun[Type0, Real], Real]], W ext.Typed[ext.Set[ext.Fun[Type0, Real]]], P ext.Typed[ext.Fun[ext.Fun[Type0, Real], Real]], u ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.Inst[Type0]().At(V, L, W, P, u)
+}
+
+type dominatedExtensionStepReading struct{ fact Fact }
+
+func (th dominatedExtensionStepReading) AsFact() Fact { return th.fact }
+
+func (th dominatedExtensionStepThm) Read(instance any) dominatedExtensionStepReading {
+	return dominatedExtensionStepReading{fact: Read(th.entry, instance)}
+}
+
+func (th dominatedExtensionStepReading) At[Type0 TypePhantom](L, P ext.Typed[ext.Fun[ext.Fun[Type0, Real], Real]], u *proof.Member[ext.Fun[Type0, Real], on.Any]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(L, P, u), u)
 }
 
 type positiveExtensionThm struct{ entry *registry.ProofEntry }

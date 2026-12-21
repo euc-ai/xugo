@@ -156,3 +156,23 @@ func TestModulus_Content(t *testing.T) {
 	SetModulusLaws(nil)
 	require.False(t, ModulusContent(core.MakeProp(bound)))
 }
+
+// The same unanswered question in two decisions must reach both readers.
+// Repeated questions within one decision share the ring's work.
+func TestModulus_ZeroTestMemoScope(t *testing.T) {
+	f := newFakeModulus()
+	m := &modulusReading{zero: &modulusZeroTest{}}
+	z := f.z.Core()
+	a := f.of(z)
+	var calls [2]int
+	for i := range calls {
+		carrier := &modulusEvidence{prove: func([]Term, Term) (*prop.PropWrapper, *prop.PropWrapper) {
+			calls[i]++
+			return nil, nil
+		}}
+		for range 2 {
+			require.Nil(t, m.zeroTestFact(nil, carrier, a, z))
+		}
+	}
+	require.Equal(t, [2]int{1, 1}, calls)
+}

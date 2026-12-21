@@ -137,6 +137,18 @@ func (th singletonBitSetThm) At(n, i ext.Typed[Nat]) Fact {
 	return At(th.entry, n, i)
 }
 
+type wordByBitsThm struct{ entry *registry.ProofEntry }
+
+func (th wordByBitsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th wordByBitsThm) DepName() string { return th.entry.Name }
+
+func (th wordByBitsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th wordByBitsThm) At(w, v ext.Typed[Nat], s ext.Typed[ext.Set[Nat]]) Fact {
+	return At(th.entry, w, v, s)
+}
+
 type wordOfBitSetThm struct{ entry *registry.ProofEntry }
 
 func (th wordOfBitSetThm) Entry() *registry.ProofEntry { return th.entry }
@@ -195,4 +207,16 @@ func (th wordOfBitsAsWordFiniteThm) Read(instance any) wordOfBitsAsWordFiniteRea
 
 func (th wordOfBitsAsWordFiniteReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
+}
+
+type wordOfLowBitThm struct{ entry *registry.ProofEntry }
+
+func (th wordOfLowBitThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th wordOfLowBitThm) DepName() string { return th.entry.Name }
+
+func (th wordOfLowBitThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th wordOfLowBitThm) At(n ext.Typed[Nat], b ext.Typed[Bool]) Fact {
+	return At(th.entry, n, b)
 }

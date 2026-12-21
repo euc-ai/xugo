@@ -16,7 +16,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/measure/complex_measure_integral"
 	"github.com/euc-ai/xugo/library/proofs/measure/measure_integral"
 	"github.com/euc-ai/xugo/library/proofs/measure/nonneg_integral"
-	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates"
+	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates/product_coordinates"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
 	"github.com/euc-ai/xugo/library/proofs/real/lebesgue_integral"

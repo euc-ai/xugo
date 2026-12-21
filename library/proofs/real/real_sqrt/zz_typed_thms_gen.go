@@ -138,6 +138,18 @@ func (th sqrtUniqueThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
+type sqrtUpperBoundThm struct{ entry *registry.ProofEntry }
+
+func (th sqrtUpperBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sqrtUpperBoundThm) DepName() string { return th.entry.Name }
+
+func (th sqrtUpperBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sqrtUpperBoundThm) At(x, y ext.Typed[Real]) Fact {
+	return At(th.entry, x, y)
+}
+
 type sqrtZeroThm struct{ entry *registry.ProofEntry }
 
 func (th sqrtZeroThm) Entry() *registry.ProofEntry { return th.entry }

@@ -92,7 +92,7 @@ type EmitSectionResult struct {
 	// (the field absent) when no leaf reached the refuter. Its reader is
 	// the author: a non-empty cache means some leaf will cost a recorded
 	// key, which a session close alone does not show. It is never
-	// installed — the family CNF recorder records a landed member's keys
+	// installed — the family recorder records a landed member's keys
 	// into the family blob.
 	CNFCache []byte `json:"cnf_cache,omitempty"`
 }

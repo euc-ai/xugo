@@ -52,14 +52,14 @@ var chartDef = chartDefThm{family.Define(registry.DefEntry{
 	Type: "manifold_ops(A) → " +
 		"projection_bundle_ops(A) → " +
 		"num → " +
-		"prod(set(A), A → num → real) → " +
+		"chart(A) → " +
 		"(A → num → num → complex) → " +
-		"prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real)",
+		"chart(prod(A, num → complex))",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
 			"∀r:num. " +
-			"∀c:prod(set(A), A → num → real). " +
+			"∀c:chart(A). " +
 			"∀F:(A → num → num → complex). " +
 			"    projection_total_chart(M, E, r, c, F) = " +
 			"    ({p:prod(A, num → complex) | p ∈ projection_total_space(M.topology, E) ∧ fst(p) ∈ fst(c)}, " +
@@ -98,8 +98,8 @@ var TotalManifoldDef = totalManifoldDefThm{family.Define(registry.DefEntry{
 			"    projection_total_manifold(M, E, r) = " +
 			"    mk_manifold(M.dim + 2 * r, " +
 			"        projection_total_topology(M.topology, E), " +
-			"        {e:prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real) | " +
-			"            ∃c:prod(set(A), A → num → real). ∃F:(A → num → num → complex). " +
+			"        {e:chart(prod(A, num → complex)) | " +
+			"            ∃c:chart(A). ∃F:(A → num → num → complex). " +
 			"                compatible_chart(M, c) ∧ " +
 			"                smooth_projection_frame(M, E, r, fst(c), F) ∧ " +
 			"                e = projection_total_chart(M, E, r, c, F)})",
@@ -120,8 +120,8 @@ var OrientedManifoldDef = orientedManifoldDefThm{family.Define(registry.DefEntry
 			"    projection_oriented_manifold(M, E, r) = " +
 			"    mk_manifold(M.dim + 2 * r, " +
 			"        projection_total_topology(M.topology, E), " +
-			"        {e:prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real) | " +
-			"            ∃c:prod(set(A), A → num → real). ∃F:(A → num → num → complex). " +
+			"        {e:chart(prod(A, num → complex)) | " +
+			"            ∃c:chart(A). ∃F:(A → num → num → complex). " +
 			"                positive_manifold_chart(M, c) ∧ " +
 			"                smooth_projection_frame(M, E, r, fst(c), F) ∧ " +
 			"                e = projection_total_chart(M, E, r, c, F)})",
@@ -133,22 +133,9 @@ var FiberProperSupportDef = fiberProperSupportDefThm{family.Define(registry.DefE
 	Key:   "prop_f41262643f5f08f0",
 	Deps:  []registry.EntryLike{TotalManifoldDef},
 	Const: "projection_fiber_proper",
-	Type: "manifold_ops(A) → " +
-		"projection_bundle_ops(A) → " +
-		"num → " +
-		"(prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real) → " +
-		"    (num → real) → " +
-		"    (num → num → real) → " +
-		"    real) → " +
-		"bool",
+	Type:  "manifold_ops(A) → projection_bundle_ops(A) → num → form(prod(A, num → complex)) → bool",
 	Equations: []string{
-		"∀M:manifold_ops(A). " +
-			"∀E:projection_bundle_ops(A). " +
-			"∀r:num. " +
-			"∀ω:(prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real) → " +
-			"        (num → real) → " +
-			"        (num → num → real) → " +
-			"        real). " +
+		"∀M:manifold_ops(A). ∀E:projection_bundle_ops(A). ∀r:num. ∀ω:form(prod(A, num → complex)). " +
 			"    projection_fiber_proper(M, E, r, ω) ⇔ " +
 			"    ∀K:set(A). " +
 			"        compact_in(M.topology, K) ⇒ " +
@@ -167,27 +154,18 @@ var hasFiberIntegralDef = hasFiberIntegralDefThm{family.Define(registry.DefEntry
 		"projection_bundle_ops(A) → " +
 		"num → " +
 		"num → " +
-		"(prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real) → " +
-		"    (num → real) → " +
-		"    (num → num → real) → " +
-		"    real) → " +
-		"(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) → " +
+		"form(prod(A, num → complex)) → " +
+		"form(A) → " +
 		"bool",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
 			"∀r k:num. " +
-			"∀ω:(prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real) → " +
-			"        (num → real) → " +
-			"        (num → num → real) → " +
-			"        real). " +
-			"∀β:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			"∀ω:form(prod(A, num → complex)). " +
+			"∀β:form(A). " +
 			"    projection_has_fiber_integral(M, E, r, k, ω, β) ⇔ " +
 			"    manifold_form_on(M, k, β) ∧ " +
-			"    (∀c:prod(set(A), A → num → real). " +
-			"    ∀F:(A → num → num → complex). " +
-			"    ∀y:(num → real). " +
-			"    ∀V:(num → num → real). " +
+			"    (∀c:chart(A). ∀F:(A → num → num → complex). ∀y:(num → real). ∀V:(num → num → real). " +
 			"        compatible_chart(M, c) ∧ " +
 			"        smooth_projection_frame(M, E, r, fst(c), F) ∧ " +
 			"        y ∈ image(snd(c), fst(c)) ⇒ " +
@@ -217,24 +195,11 @@ var FiberIntegralDef = fiberIntegralDefThm{family.Define(registry.DefEntry{
 		"projection_bundle_ops(A) → " +
 		"num → " +
 		"num → " +
-		"(prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real) → " +
-		"    (num → real) → " +
-		"    (num → num → real) → " +
-		"    real) → " +
-		"prod(set(A), A → num → real) → " +
-		"(num → real) → " +
-		"(num → num → real) → " +
-		"real",
+		"form(prod(A, num → complex)) → " +
+		"form(A)",
 	Equations: []string{
-		"∀M:manifold_ops(A). " +
-			"∀E:projection_bundle_ops(A). " +
-			"∀r k:num. " +
-			"∀ω:(prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real) → " +
-			"        (num → real) → " +
-			"        (num → num → real) → " +
-			"        real). " +
+		"∀M:manifold_ops(A). ∀E:projection_bundle_ops(A). ∀r k:num. ∀ω:form(prod(A, num → complex)). " +
 			"    projection_fiber_integral(M, E, r, k, ω) = " +
-			"    εβ:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"        projection_has_fiber_integral(M, E, r, k, ω, β)",
+			"    εβ:form(A). projection_has_fiber_integral(M, E, r, k, ω, β)",
 	},
 })}

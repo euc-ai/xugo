@@ -19,7 +19,7 @@ var sectionClassDef = sectionClassDefThm{family.Define(registry.DefEntry{
 			"            {l:num | l < E.size}, " +
 			"            λl:num. E.projection(x, j, l) * f(x, l)) = " +
 			"        f(x, j)) ∧ " +
-			"    (∀c:prod(set(A), A → num → real). ∀j:num. " +
+			"    (∀c:chart(A). ∀j:num. " +
 			"        compatible_chart(M, c) ∧ j < E.size ⇒ " +
 			"        vec_continuously_differentiable_on⟨M.dim⟩(image(snd(c), fst(c)), " +
 			"            k, " +
@@ -330,7 +330,7 @@ var chartExtensionSeedDef = chartExtensionSeedDefThm{family.Define(registry.DefE
 	Key:   "prop_1d8a435dbab13f1f",
 	Const: "chart_extension_seed",
 	Type: "projection_bundle_ops(A) → " +
-		"prod(set(A), A → num → real) → " +
+		"chart(A) → " +
 		"(A → real) → " +
 		"((num → real) → num → complex) → " +
 		"A → " +
@@ -338,7 +338,7 @@ var chartExtensionSeedDef = chartExtensionSeedDefThm{family.Define(registry.DefE
 		"complex",
 	Equations: []string{
 		"∀E:projection_bundle_ops(A). " +
-			"∀c:prod(set(A), A → num → real). " +
+			"∀c:chart(A). " +
 			"∀χ:(A → real). " +
 			"∀f:((num → real) → num → complex). " +
 			"∀x:A. " +
@@ -362,7 +362,7 @@ var chartExtensionDef = chartExtensionDefThm{family.Define(registry.DefEntry{
 		"projection_bundle_ops(A) → " +
 		"sobolev_localization(A) → " +
 		"int → " +
-		"prod(set(A), A → num → real) → " +
+		"chart(A) → " +
 		"(A → real) → " +
 		"(localization_index → complex) → " +
 		"(localization_index → complex)",
@@ -382,7 +382,7 @@ var chartExtensionDef = chartExtensionDefThm{family.Define(registry.DefEntry{
 			"∀E:projection_bundle_ops(A). " +
 			"∀D:sobolev_localization(A). " +
 			"∀s:int. " +
-			"∀c:prod(set(A), A → num → real). " +
+			"∀c:chart(A). " +
 			"∀χ:(A → real). " +
 			"    section_chart_extension(M, E, D, s, c, χ) = " +
 			"    εL:((localization_index → complex) → localization_index → complex). " +
@@ -406,7 +406,7 @@ var chartRestrictionDef = chartRestrictionDefThm{family.Define(registry.DefEntry
 		"projection_bundle_ops(A) → " +
 		"sobolev_localization(A) → " +
 		"int → " +
-		"prod(set(A), A → num → real) → " +
+		"chart(A) → " +
 		"(A → real) → " +
 		"(localization_index → complex) → " +
 		"(localization_index → complex)",
@@ -424,7 +424,7 @@ var chartRestrictionDef = chartRestrictionDefThm{family.Define(registry.DefEntry
 			"∀E:projection_bundle_ops(A). " +
 			"∀D:sobolev_localization(A). " +
 			"∀s:int. " +
-			"∀c:prod(set(A), A → num → real). " +
+			"∀c:chart(A). " +
 			"∀χ:(A → real). " +
 			"    section_chart_restriction(M, E, D, s, c, χ) = " +
 			"    εL:((localization_index → complex) → localization_index → complex). " +

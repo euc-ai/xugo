@@ -6,7 +6,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/ideal_norm"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/integral_closure"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_ideals"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/fractional_ideal"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_abs"
@@ -212,7 +212,7 @@ var MinkowskiLattice = minkowskiLatticeThm{family.Add(registry.ProofEntry{
 					"the square of det(u_i(b_j)) is the discriminant of b",
 					"determinant(complex_ring, nf_degree(K), «P») * determinant(complex_ring, nf_degree(K), «P») = "+
 						"basis_discriminant(K, nf_degree(K), b)",
-					By(host, basisParts[1], enumerates, number_field_places.EmbeddingDeterminant.At(K, b, u)))
+					By(host, basisParts[1], enumerates, EmbeddingDeterminant.At(K, b, u)))
 				absolute := c.Have(
 					"so |det(u_i(b_j))|² = N(I)²·|d_K|",
 					"|determinant(complex_ring, nf_degree(K), «P»)| * "+

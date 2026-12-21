@@ -38,8 +38,8 @@ var BoxGridCover = boxGridCoverThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "∃g:(num → num → real). " +
 			"    (∀k:num. k < «gridSize» ⇒ vec⟨n⟩(g(k))) ∧ " +
-			"    (∀x:(num → real). " +
-			"        vec⟨n⟩(x) ∧ (∀i:num. i < n ⇒ |x(i)| ≤ B) ⇒ " +
+			"    (∀x:vec⟨n⟩(real). " +
+			"        (∀i:num. i < n ⇒ |x(i)| ≤ B) ⇒ " +
 			"        ∃k:num. k < «gridSize» ∧ (∀i:num. i < n ⇒ |x(i) - g(k, i)| ≤ «step»))",
 		Abbrev: Abbrev{
 			{Name: "coordinates", Text: "{i:num | i < n}"},
@@ -315,8 +315,8 @@ var TubeGridCover = tubeGridCoverThm{family.Add(registry.ProofEntry{
 			"take a grid for the horizontal box at the origin",
 			"∃g:(num → num → real). "+
 				"    (∀k:num. k < (p + 1) ^ n ⇒ vec⟨n⟩(g(k))) ∧ "+
-				"    (∀x:(num → real). "+
-				"        vec⟨n⟩(x) ∧ (∀i:num. i < n ⇒ |x(i)| ≤ r) ⇒ "+
+				"    (∀x:vec⟨n⟩(real). "+
+				"        (∀i:num. i < n ⇒ |x(i)| ≤ r) ⇒ "+
 				"        ∃k:num. k < (p + 1) ^ n ∧ (∀i:num. i < n ⇒ |x(i) - g(k, i)| ≤ &2 * r / &p))",
 			By(pPositive, rPositive, At(BoxGridCover, n, p, r)),
 			Named("g"))

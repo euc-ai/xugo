@@ -5,7 +5,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_product"
 	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
 	"github.com/euc-ai/xugo/library/proofs/measure/measure_space"
-	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates"
+	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates/linear_change"
+	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates/product_coordinates"
 	"github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
 	"github.com/euc-ai/xugo/library/proofs/real/real_archimedean"
 	"github.com/euc-ai/xugo/library/proofs/real/real_field"
@@ -123,7 +124,7 @@ var Blichfeldt = blichfeldtThm{family.Add(registry.ProofEntry{
 						pieceBorel.At(v),
 						cornerVector.At(v),
 						At(
-							product_coordinates.TranslateVolume,
+							linear_change.TranslateVolume,
 							n,
 							b.TermAs[Fun[Nat, Real]]("«corner»(v)"),
 							b.TermAs[Set[Fun[Nat, Real]]]("S ∩ «cell»(v)"))))
@@ -592,7 +593,7 @@ var MinkowskiConvexBody = minkowskiConvexBodyThm{family.Add(registry.ProofEntry{
 				doubledNonsingular,
 				doubled,
 				At(
-					product_coordinates.AffinePreimageVolume,
+					linear_change.AffinePreimageVolume,
 					n,
 					scaledMatrix,
 					arg.TermAs[Fun[Nat, Real]]("λi:num. &0"),

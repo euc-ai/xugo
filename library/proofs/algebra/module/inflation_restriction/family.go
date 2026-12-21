@@ -2,8 +2,8 @@
 // handle every member registers into, and the family's ONE shared
 // recorded CNF cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=inflation_restriction.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=algebra/module/inflation_restriction go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=inflation_restriction.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=algebra/module/inflation_restriction go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package inflation_restriction
 

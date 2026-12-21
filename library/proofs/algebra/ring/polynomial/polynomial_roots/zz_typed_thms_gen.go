@@ -516,6 +516,37 @@ func (th polynomialRootsDefThm) At[Type0 TypePhantom](add ext.Typed[ext.Op[Type0
 	return th.Inst[Type0]().At(add, zero, mul, one, c, p)
 }
 
+type polynomialVanishingOffPointIsZeroThm struct{ entry *registry.ProofEntry }
+
+func (th polynomialVanishingOffPointIsZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th polynomialVanishingOffPointIsZeroThm) DepName() string { return th.entry.Name }
+
+func (th polynomialVanishingOffPointIsZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th polynomialVanishingOffPointIsZeroThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th polynomialVanishingOffPointIsZeroThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p ext.Typed[ext.Fun[Nat, Type0]], c ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(R, p, c)
+}
+
+type polynomialVanishingOffPointIsZeroReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th polynomialVanishingOffPointIsZeroReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th polynomialVanishingOffPointIsZeroThm) Read[S interface {
+	proof.StructurePhantom
+	integral_domain.IntegralDomainStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) polynomialVanishingOffPointIsZeroReading[Car0] {
+	return polynomialVanishingOffPointIsZeroReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th polynomialVanishingOffPointIsZeroReading[Car0]) At[Type0 TypePhantom](p ext.Typed[ext.Fun[Nat, Type0]], c ext.Typed[Type0]) Fact {
+	return th.fact.At(p, c)
+}
+
 type pseudoDivisionValueAtRootThm struct{ entry *registry.ProofEntry }
 
 func (th pseudoDivisionValueAtRootThm) Entry() *registry.ProofEntry { return th.entry }

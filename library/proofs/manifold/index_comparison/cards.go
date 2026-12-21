@@ -90,8 +90,8 @@ var TangentIndexMetricIndependent = tangentIndexMetricIndependentThm{family.Add(
 	},
 	Build: family.Card(Statement{
 		Binders: "∀M:manifold_ops(A). " +
-			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
-			"∀a:set(relative_triple(prod(A, prod(set(A), A → num → real) → num → real))).",
+			"∀g:(chart(A) → (num → real) → num → num → real). " +
+			"∀a:set(relative_triple(prod(A, chart(A) → num → real))).",
 		Hypotheses: []string{
 			"compact_in(M.topology, ⋃M.topology)",
 			"riemannian_metric_on(M, g)",
@@ -151,8 +151,8 @@ var BottEmbeddingIndex = bottEmbeddingIndexThm{family.Add(registry.ProofEntry{
 		Binders: "∀M:manifold_ops(A). " +
 			"∀N:num. " +
 			"∀f:(A → num → real). " +
-			"∀h:(prod(prod(A, prod(set(A), A → num → real) → num → real), num → complex) → num → complex). " +
-			"∀a:set(relative_triple(prod(A, prod(set(A), A → num → real) → num → real))).",
+			"∀h:(prod(prod(A, chart(A) → num → real), num → complex) → num → complex). " +
+			"∀a:set(relative_triple(prod(A, chart(A) → num → real))).",
 		Hypotheses: []string{
 			"compact_in(M.topology, ⋃M.topology)",
 			"smooth_manifold_embedding(M, euclidean_manifold(N), f)",
@@ -191,10 +191,7 @@ var PointAnalyticIndex = pointAnalyticIndexThm{family.Add(registry.ProofEntry{
 			"    kc_class(tangent_manifold(euclidean_manifold(0)).topology, "+
 			"        mk_kc_triple(projection_trivial(tangent_manifold(euclidean_manifold(0)).topology, 1), "+
 			"            projection_trivial(tangent_manifold(euclidean_manifold(0)).topology, 0), "+
-			"            λp:prod((num → real), "+
-			"                    prod(set(num → real), (num → real) → num → real) → num → real). "+
-			"            λi:num. "+
-			"            λj:num. "+
+			"            λp:prod((num → real), chart(num → real) → num → real). λi:num. λj:num. "+
 			"                complex_of_real(&0)))) = "+
 			"int_of_num(1)",
 		"A point has one-dimensional sections of the trivial line and an empty punctured "+
@@ -242,9 +239,9 @@ var EmbeddingIndexComparison = embeddingIndexComparisonThm{family.Add(registry.P
 		Binders: "∀M:manifold_ops(A). " +
 			"∀N:num. " +
 			"∀f:(A → num → real). " +
-			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
-			"∀h:(prod(prod(A, prod(set(A), A → num → real) → num → real), num → complex) → num → complex). " +
-			"∀a:set(relative_triple(prod(A, prod(set(A), A → num → real) → num → real))).",
+			"∀g:(chart(A) → (num → real) → num → num → real). " +
+			"∀h:(prod(prod(A, chart(A) → num → real), num → complex) → num → complex). " +
+			"∀a:set(relative_triple(prod(A, chart(A) → num → real))).",
 		Hypotheses: []string{
 			"compact_in(M.topology, ⋃M.topology)",
 			"smooth_manifold_embedding(M, euclidean_manifold(N), f)",
@@ -280,8 +277,7 @@ var AtiyahSingerIndex = atiyahSingerIndexThm{family.Add(registry.ProofEntry{
 		topological_index.TangentTubeExists,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀a:set(relative_triple(prod(A, prod(set(A), A → num → real) → num → real))).",
+		Binders: "∀M:smooth_manifold_on(A). ∀a:set(relative_triple(prod(A, chart(A) → num → real))).",
 		Hypotheses: []string{
 			"compact_in(M.topology, ⋃M.topology)",
 			"a ∈ kc_group(cotangent_manifold(M).topology).carrier",

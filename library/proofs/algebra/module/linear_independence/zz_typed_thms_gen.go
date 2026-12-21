@@ -479,6 +479,37 @@ func (th finiteBasisIndexedReading) At[Type0, Type1 TypePhantom](R ext.Typed[Rin
 	return th.fact.At(R, M)
 }
 
+type finiteFamilyIndependenceThm struct{ entry *registry.ProofEntry }
+
+func (th finiteFamilyIndependenceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteFamilyIndependenceThm) DepName() string { return th.entry.Name }
+
+func (th finiteFamilyIndependenceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteFamilyIndependenceThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th finiteFamilyIndependenceThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], e ext.Typed[ext.Fun[Type2, Type1]], X ext.Typed[ext.Set[Type2]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, M, e, X)
+}
+
+type finiteFamilyIndependenceReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th finiteFamilyIndependenceReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th finiteFamilyIndependenceThm) Read[S interface {
+	proof.StructurePhantom
+	module.ModuleStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) finiteFamilyIndependenceReading[Car0, Car1] {
+	return finiteFamilyIndependenceReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th finiteFamilyIndependenceReading[Car0, Car1]) At[Type1, Type2 TypePhantom](e ext.Typed[ext.Fun[Type2, Type1]], X ext.Typed[ext.Set[Type2]]) Fact {
+	return th.fact.At(e, X)
+}
+
 type homAgreeOnSpanThm struct{ entry *registry.ProofEntry }
 
 func (th homAgreeOnSpanThm) Entry() *registry.ProofEntry { return th.entry }

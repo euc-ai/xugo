@@ -1,11 +1,13 @@
 // chords.go — convexity read through the slopes of chords: the
-// three-chord lemma, and its converse.
+// three-chord lemma, its converse, and the constancy of a convex function
+// on the whole line that is bounded above.
 
 package real_convex
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_field"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -223,4 +225,100 @@ var ConvexIffChordSlopes = convexIffChordSlopesThm{family.Add(registry.ProofEntr
 						})
 				})
 		}),
+})}
+
+// ConvexBoundedAboveConstant — a convex function on the whole real line
+// that is bounded above by B is constant. Were f to rise from x to y, its
+// chord slope m there would be positive, and by the three-chord lemma the
+// chord from y to y + h is at least as steep, so f(y + h) ≥ f(y) + m·h,
+// which is B + 1 at h = (B − f(y) + 1)/m. A fall from x to y is the mirror:
+// the chord from x − h to x falls at least as steeply, and f(x − h) passes
+// B the same way.
+var ConvexBoundedAboveConstant = convexBoundedAboveConstantThm{family.Add(registry.ProofEntry{
+	Name: "ConvexBoundedAboveConstant",
+	Key:  "prop_9cc360cf104ebcc9",
+	Reading: "Convexity is asked on all of ℝ, the set 𝕌: on a half-line a convex function " +
+		"bounded above need not be constant, as exp(−x) on the nonnegative reals shows.",
+	Build: family.Theorem(Statement{
+		Binders: "∀f:real → real. ∀s t:real.",
+		Hypotheses: []string{
+			"real_convex_on(𝕌, f)",
+			"∃B:real. ∀x:real. f(x) ≤ B",
+		},
+		Conclusion: "f(s) = f(t)",
+	}, func(a *Argument, f *Arrow[Real, Real], convex, bounded Fact, s, t *Expr[Real]) {
+		_, bound := a.UnpackAs[Real](bounded, "B")
+		line := a.TermAs[Set[Real]]("𝕌")
+		noRise := a.Have(
+			"f never rises: the chord beyond a rise would carry f past B",
+			"∀x y:real. x < y ⇒ f(y) ≤ f(x)",
+			Derive(func(b *Argument) {
+				x := b.FixAs[Real]()
+				y := b.FixAs[Real]()
+				xy := b.Assume()
+				rises := b.SupposeNot()
+				_, mDef := b.LetAs[Real]("m", "(f(y) - f(x)) / (y - x)")
+				mPos := b.Have(
+					"the chord from x to y rises",
+					"&0 < m",
+					ByArith(rises, mDef, xy))
+				_, hDef := b.LetAs[Real]("h", "(B - f(y) + &1) / m")
+				hPos := b.Have(
+					"the step h is positive, since f(y) ≤ B",
+					"&0 < h",
+					ByArith(bound.At(y), hDef, mPos))
+				z := b.TermAs[Real]("y + h")
+				chord := b.Have(
+					"the chord from y to y + h is at least as steep as the chord from x to y",
+					"m ≤ (f(y + h) - f(y)) / h",
+					ByArith(
+						ConvexChordSlopes.At(f, line, x, y, z),
+						convex,
+						At(set_basic.InUniv.Inst[Real](), x),
+						At(set_basic.InUniv.Inst[Real](), z),
+						xy,
+						hPos,
+						mDef))
+				b.Show(
+					"so f(y + h) ≥ f(y) + m·h = B + 1, above the bound",
+					ByArith(bound.At(z), chord, hDef, hPos, mPos))
+			}))
+		noFall := a.Have(
+			"f never falls: the chord before a fall would carry f past B",
+			"∀x y:real. x < y ⇒ f(x) ≤ f(y)",
+			Derive(func(b *Argument) {
+				x := b.FixAs[Real]()
+				y := b.FixAs[Real]()
+				xy := b.Assume()
+				falls := b.SupposeNot()
+				_, mDef := b.LetAs[Real]("m", "(f(x) - f(y)) / (y - x)")
+				mPos := b.Have(
+					"the chord from x to y falls",
+					"&0 < m",
+					ByArith(falls, mDef, xy))
+				_, hDef := b.LetAs[Real]("h", "(B - f(x) + &1) / m")
+				hPos := b.Have(
+					"the step h is positive, since f(x) ≤ B",
+					"&0 < h",
+					ByArith(bound.At(x), hDef, mPos))
+				z := b.TermAs[Real]("x - h")
+				chord := b.Have(
+					"the chord from x − h to x falls at least as steeply as the chord from x to y",
+					"(f(x) - f(x - h)) / h ≤ -m",
+					ByArith(
+						ConvexChordSlopes.At(f, line, z, x, y),
+						convex,
+						At(set_basic.InUniv.Inst[Real](), z),
+						At(set_basic.InUniv.Inst[Real](), y),
+						xy,
+						hPos,
+						mDef))
+				b.Show(
+					"so f(x − h) ≥ f(x) + m·h = B + 1, above the bound",
+					ByArith(bound.At(z), chord, hDef, hPos, mPos))
+			}))
+		a.Show(
+			"neither rising nor falling between s and t, in either order, f takes one value at both",
+			ByArith(noRise.At(s, t), noRise.At(t, s), noFall.At(s, t), noFall.At(t, s)))
+	}),
 })}

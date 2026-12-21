@@ -20,20 +20,18 @@ var ConnectionDifferenceDef = connectionDifferenceDefThm{family.Define(registry.
 	Type: "num → " +
 		"set(num → real) → " +
 		"num → " +
-		"(num → num → (num → real) → (num → num → real) → real) → " +
+		"(num → num → vec_form) → " +
 		"(num → (num → real) → real) → " +
 		"num → " +
 		"num → " +
-		"(num → real) → " +
-		"(num → num → real) → " +
-		"real",
+		"vec_form",
 	Dimensions: []string{"d"},
 	Reading: "The skew difference is u(Du)^T − (Du)u^T; " +
 		"adding it to B makes the unit section parallel.",
 	Equations: []string{
 		"∀d r:num. " +
 			"∀W:set(num → real). " +
-			"∀B:(num → num → (num → real) → (num → num → real) → real). " +
+			"∀B:(num → num → vec_form). " +
 			"∀u:(num → (num → real) → real). " +
 			"∀i j:num. " +
 			"∀x:(num → real). " +
@@ -61,53 +59,46 @@ var TransgressionDef = transgressionDefThm{family.Define(registry.DefEntry{
 	Type: "num → " +
 		"set(num → real) → " +
 		"num → " +
-		"(num → num → (num → real) → (num → num → real) → real) → " +
+		"(num → num → vec_form) → " +
 		"(num → (num → real) → real) → " +
-		"(num → real) → " +
-		"(num → num → real) → " +
-		"real",
+		"vec_form",
 	Dimensions: []string{"d"},
 	Deps:       []registry.EntryLike{ConnectionDifferenceDef},
 	Reading: "Time is the final coordinate and the first contracted vector. " +
 		"The curvature includes dt, so this is K Pf(Ω/(2π)) for the affine path B + tα.",
 	Equations: []string{
-		"∀d r:num. " +
-			"∀W:set(num → real). " +
-			"∀B:(num → num → (num → real) → (num → num → real) → real). " +
-			"∀u:(num → (num → real) → real). " +
+		"∀d r:num. ∀W:set(num → real). ∀B:(num → num → vec_form). ∀u:(num → (num → real) → real). " +
 			"    angular_transgression⟨d⟩(W, r, B, u) = " +
 			"    vec_form_homotopy⟨d⟩(W, " +
 			"        r - 1, " +
-			"        vec_form_pfaffian⟨d + 1⟩({z:(num → real) | " +
-			"                vec⟨d + 1⟩(z) ∧ (λz:(num → real). λi:num. COND(i < d, z(i), &0))(z) ∈ W}, " +
+			"        vec_form_pfaffian⟨d + 1⟩( " +
+			"            {z:vec⟨d + 1⟩(real) | (λz:(num → real). λi:num. COND(i < d, z(i), &0))(z) ∈ W}, " +
 			"            r, " +
-			"            (λi:num. λj:num. λz:(num → real). λP:(num → num → real). " +
-			"                (&1 / (&2 * π)) * " +
-			"                vec_form_curvature⟨d + 1⟩({z:(num → real) | " +
-			"                        vec⟨d + 1⟩(z) ∧ " +
+			"            λi:num. λj:num. λz:(num → real). λP:(num → num → real). " +
+			"                &1 / " +
+			"                (&2 * π) * " +
+			"                vec_form_curvature⟨d + 1⟩({z:vec⟨d + 1⟩(real) | " +
 			"                        (λz:(num → real). λi:num. COND(i < d, z(i), &0))(z) ∈ W}, " +
 			"                    r, " +
-			"                    (λi:num. λj:num. λz:(num → real). λP:(num → num → real). " +
-			"                        vec_form_matrix_pullback⟨d + 1, d⟩({z:(num → real) | " +
-			"                                vec⟨d + 1⟩(z) ∧ " +
+			"                    λi:num. λj:num. λz:(num → real). λP:(num → num → real). " +
+			"                        vec_form_matrix_pullback⟨d + 1, d⟩({z:vec⟨d + 1⟩(real) | " +
 			"                                (λz:(num → real). λi:num. COND(i < d, z(i), &0))(z) ∈ W}, " +
 			"                            1, " +
 			"                            r, " +
 			"                            r, " +
-			"                            (λz:(num → real). λi:num. COND(i < d, z(i), &0)), " +
+			"                            λz:(num → real). λi:num. COND(i < d, z(i), &0), " +
 			"                            B)(i, j, z, P) + " +
 			"                        z(d) * " +
-			"                        vec_form_matrix_pullback⟨d + 1, d⟩({z:(num → real) | " +
-			"                                vec⟨d + 1⟩(z) ∧ " +
+			"                        vec_form_matrix_pullback⟨d + 1, d⟩({z:vec⟨d + 1⟩(real) | " +
 			"                                (λz:(num → real). λi:num. COND(i < d, z(i), &0))(z) ∈ W}, " +
 			"                            1, " +
 			"                            r, " +
 			"                            r, " +
-			"                            (λz:(num → real). λi:num. COND(i < d, z(i), &0)), " +
-			"                            angular_connection_difference⟨d⟩(W, r, B, u))(i, j, z, P)))(i, " +
+			"                            λz:(num → real). λi:num. COND(i < d, z(i), &0), " +
+			"                            angular_connection_difference⟨d⟩(W, r, B, u))(i, j, z, P))(i, " +
 			"                    j, " +
 			"                    z, " +
-			"                    P))))",
+			"                    P)))",
 	},
 })}
 
@@ -115,7 +106,7 @@ var AngularVolumeDef = angularVolumeDefThm{family.Define(registry.DefEntry{
 	Name:  "AngularVolumeDef",
 	Key:   "prop_3fd4c1ec507b00a0",
 	Const: "even_angular_volume",
-	Type:  "num → (num → real) → (num → num → real) → real",
+	Type:  "num → vec_form",
 	Reading: "The ordered columns are the radial vector followed by the 2m + 1 tangent vectors. " +
 		"The coefficient is the reciprocal sphere volume times radius to the negative dimension.",
 	Equations: []string{

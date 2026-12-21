@@ -2,8 +2,8 @@
 // member registers into, the chapter whose abbreviation table it reads
 // under, and the family's ONE shared recorded CNF cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=tate_module.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=algebra/module/tate_module go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=tate_module.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=algebra/module/tate_module go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package tate_module
 

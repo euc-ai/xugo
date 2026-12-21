@@ -31,9 +31,9 @@ var DifferentialCoordinate = differentialCoordinateThm{family.Add(registry.Proof
 			"∀N:manifold_ops(B). " +
 			"∀f:(A → B). " +
 			"∀x:A. " +
-			"∀v:(prod(set(A), A → num → real) → num → real). " +
-			"∀c:prod(set(A), A → num → real). " +
-			"∀d:prod(set(B), B → num → real).",
+			"∀v:(chart(A) → num → real). " +
+			"∀c:chart(A). " +
+			"∀d:chart(B).",
 		Hypotheses: []string{
 			"smooth_manifold_map(M, N, f)",
 			"tangent_vector_on(M, x, v)",
@@ -63,11 +63,7 @@ var DifferentialTangent = differentialTangentThm{family.Add(registry.ProofEntry{
 		matrix.MatrixActVec,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀N:manifold_ops(B). " +
-			"∀f:(A → B). " +
-			"∀x:A. " +
-			"∀v:(prod(set(A), A → num → real) → num → real).",
+		Binders: "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀f:(A → B). ∀x:A. ∀v:(chart(A) → num → real).",
 		Hypotheses: []string{
 			"smooth_manifold_map(M, N, f)",
 			"tangent_vector_on(M, x, v)",
@@ -119,7 +115,7 @@ var DifferentialIdentity = differentialIdentityThm{family.Add(registry.ProofEntr
 		vec_smooth.PartialDerivativeLocal,
 	},
 	Build: family.Card(Statement{
-		Binders:    "∀M:manifold_ops(A). ∀x:A. ∀v:(prod(set(A), A → num → real) → num → real).",
+		Binders:    "∀M:manifold_ops(A). ∀x:A. ∀v:(chart(A) → num → real).",
 		Hypotheses: []string{"tangent_vector_on(M, x, v)"},
 		Conclusion: "manifold_differential(M, M, identity_map, x, v) = v",
 	},
@@ -148,7 +144,7 @@ var DifferentialCompose = differentialComposeThm{family.Add(registry.ProofEntry{
 			"∀f:(A → B). " +
 			"∀g:(B → C). " +
 			"∀x:A. " +
-			"∀v:(prod(set(A), A → num → real) → num → real).",
+			"∀v:(chart(A) → num → real).",
 		Hypotheses: []string{
 			"smooth_manifold_map(M, N, f)",
 			"smooth_manifold_map(N, P, g)",

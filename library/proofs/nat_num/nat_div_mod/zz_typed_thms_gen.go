@@ -249,6 +249,18 @@ func (th modAddAssocThm) At(x, y, z, n ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y, z, n)
 }
 
+type modAddCasesThm struct{ entry *registry.ProofEntry }
+
+func (th modAddCasesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th modAddCasesThm) DepName() string { return th.entry.Name }
+
+func (th modAddCasesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th modAddCasesThm) At(u, v, n ext.Typed[Nat]) Fact {
+	return At(th.entry, u, v, n)
+}
+
 type modAddComplementThm struct{ entry *registry.ProofEntry }
 
 func (th modAddComplementThm) Entry() *registry.ProofEntry { return th.entry }

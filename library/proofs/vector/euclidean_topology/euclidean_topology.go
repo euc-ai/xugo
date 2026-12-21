@@ -187,8 +187,7 @@ var OpenIff = openIffThm{family.Add(registry.ProofEntry{
 	Build: family.Theorem("∀n:num. ∀u:set(num → real). "+
 		"    u ∈ euclidean_topology(n) ⇔ "+
 		"    (∀x:(num → real). x ∈ u ⇒ vec⟨n⟩(x)) ∧ "+
-		"    (∀x:(num → real). "+
-		"        x ∈ u ⇒ ∃r:real. &0 < r ∧ ∀y:(num → real). vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < r ⇒ y ∈ u)",
+		"    (∀x:(num → real). x ∈ u ⇒ ∃r:real. &0 < r ∧ (∀y:vec⟨n⟩(real). dist⟨n⟩(x, y) < r ⇒ y ∈ u))",
 		func(a *Argument, n *Expr[Nat], u *Expr[Set[Fun[Nat, Real]]]) {
 			a.Show(
 				"openness in the metric topology, the ball unfolded",
@@ -209,8 +208,7 @@ var OpenIffNorm = openIffNormThm{family.Add(registry.ProofEntry{
 	Build: family.Theorem("∀n:num. ∀u:set(num → real). "+
 		"    u ∈ euclidean_topology(n) ⇔ "+
 		"    (∀x:(num → real). x ∈ u ⇒ vec⟨n⟩(x)) ∧ "+
-		"    (∀x:(num → real). "+
-		"        x ∈ u ⇒ ∃r:real. &0 < r ∧ ∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n < r ⇒ y ∈ u)",
+		"    (∀x:(num → real). x ∈ u ⇒ ∃r:real. &0 < r ∧ (∀y:vec⟨n⟩(real). ‖y - x‖_n < r ⇒ y ∈ u))",
 		func(a *Argument, n *Expr[Nat], u *Expr[Set[Fun[Nat, Real]]]) {
 			symmetric := a.Have(
 				"the distance from x to y is the norm of y − x",
@@ -227,20 +225,14 @@ var OpenIffNorm = openIffNormThm{family.Add(registry.ProofEntry{
 var BallOpen = ballOpenThm{family.Add(registry.ProofEntry{
 	Name: "BallOpen",
 	Key:  "prop_2f44f2e753cef342",
-	Build: family.Theorem(Statement{
-		Binders: "∀n:num. ∀c:(num → real). ∀r:real.",
-		Hypotheses: []string{
-			"vec⟨n⟩(c)",
-		},
-		Conclusion: "{y:num → real | vec⟨n⟩(y) ∧ dist⟨n⟩(c, y) < r} ∈ euclidean_topology(n)",
-	},
+	Build: family.Theorem("∀n:num. ∀c:vec⟨n⟩(real). ∀r:real. "+
+		"    {y:vec⟨n⟩(real) | dist⟨n⟩(c, y) < r} ∈ euclidean_topology(n)",
 		func(a *Argument, n *Expr[Nat], c *Expr[Fun[Nat, Real]], r *Expr[Real], centre Fact) {
 			// Open in ℝⁿ is open in the metric topology of the n-vectors.
 			a.Do(Unfold(EuclideanTopologyDef))
 			ball := a.Have(
 				"the set is the ball of the metric about c",
-				"{y:(num → real) | vec⟨n⟩(y) ∧ dist⟨n⟩(c, y) < r} = "+
-					"ball({u:(num → real) | vec⟨n⟩(u)}, vec_dist⟨n⟩, c, r)",
+				"{y:vec⟨n⟩(real) | dist⟨n⟩(c, y) < r} = ball({u:num → real | vec⟨n⟩(u)}, vec_dist⟨n⟩, c, r)",
 				Unfold(metric_space.BallDef),
 				BySets())
 			a.Do(ball.Rw())
@@ -264,15 +256,10 @@ var BallOpen = ballOpenThm{family.Add(registry.ProofEntry{
 var ContinuousAtEpsilonDelta = continuousAtEpsilonDeltaThm{family.Add(registry.ProofEntry{
 	Name: "ContinuousAtEpsilonDelta",
 	Key:  "prop_b40e9906ab1b001c",
-	Build: family.Theorem(Statement{
-		Binders: "∀n:num. ∀f:((num → real) → real). ∀x:(num → real).",
-		Hypotheses: []string{
-			"vec⟨n⟩(x)",
-		},
-		Conclusion: "continuous_map_at(euclidean_topology(n), real_topology, f, x) ⇔ " +
-			"∀ε:real. " +
-			"    &0 < ε ⇒ ∃δ:real. &0 < δ ∧ ∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n < δ ⇒ |f(y) - f(x)| < ε",
-	}, func(
+	Build: family.Theorem("∀n:num. ∀f:((num → real) → real). ∀x:vec⟨n⟩(real). "+
+		"    continuous_map_at(euclidean_topology(n), real_topology, f, x) ⇔ "+
+		"    ∀ε:real. "+
+		"        &0 < ε ⇒ ∃δ:real. &0 < δ ∧ (∀y:vec⟨n⟩(real). ‖y - x‖_n < δ ⇒ |f(y) - f(x)| < ε)", func(
 		a *Argument,
 		n *Expr[Nat],
 		f *Arrow[Fun[Nat, Real], Real],
@@ -302,7 +289,7 @@ var ContinuousAtEpsilonDelta = continuousAtEpsilonDeltaThm{family.Add(registry.P
 					"on u, f is within ε of f(x)")
 				δ, ball := b.ObtainAs[Real](
 					"u holds a ball about x",
-					"∃δ:real. &0 < δ ∧ ∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n < δ ⇒ y ∈ u",
+					"∃δ:real. &0 < δ ∧ (∀y:vec⟨n⟩(real). ‖y - x‖_n < δ ⇒ y ∈ u)",
 					By(inU[0], inU[1], OpenIffNorm))
 				radius := b.Conjuncts(
 					ball,
@@ -331,13 +318,13 @@ var ContinuousAtEpsilonDelta = continuousAtEpsilonDeltaThm{family.Add(registry.P
 						positive := c.Assume()
 						δ, keeps := c.ObtainAs[Real](
 							"some δ > 0 keeps f within ε of f(x) at the n-vectors within δ of x",
-							"∃δ:real. &0 < δ ∧ ∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n < δ ⇒ |f(y) - f(x)| < ε",
+							"∃δ:real. &0 < δ ∧ (∀y:vec⟨n⟩(real). ‖y - x‖_n < δ ⇒ |f(y) - f(x)| < ε)",
 							By(epsilonDelta.At(ε), positive))
 						radius := c.Conjuncts(
 							keeps,
 							"δ is positive",
 							"f is within ε of f(x) at the n-vectors within δ of x")
-						c.Take(c.TermAs[Set[point]]("{y:(num → real) | vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < δ}"))
+						c.Take(c.TermAs[Set[point]]("{y:vec⟨n⟩(real) | dist⟨n⟩(x, y) < δ}"))
 						c.Show(
 							"the ball of radius δ about x is open and holds x, as "+
 								"‖x − x‖ = 0, and the distance from x to y is ‖y − x‖",

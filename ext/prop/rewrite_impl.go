@@ -2171,7 +2171,24 @@ func boundVarRewriteImpl(old, new VarTerm) Rewrite {
 	if old.Equals(new) {
 		return NilRewrite
 	}
+	return binderNameRewrite(old, func(t AbsTerm, env []VarTerm) TermName {
+		return freshBinderName(t, env, new.Name())
+	})
+}
 
+// freshBinderName is n, or the first of its NextName variants, that no
+// binder in env has and that occurs nowhere in t, bound or free.
+func freshBinderName(t AbsTerm, env []VarTerm, n TermName) TermName {
+	for ext.NameInVars(env, n) || t.HasName(n) {
+		n = utils.NextName(n)
+	}
+	return n
+}
+
+// binderNameRewrite renames the binder old, wherever an abstraction binds
+// it, to the name that name picks for that abstraction under env, the
+// binders enclosing it. The result is α-equal to the input.
+func binderNameRewrite(old VarTerm, name func(t AbsTerm, env []VarTerm) TermName) Rewrite {
 	// subTermsRewrite is predefined so it doesn't need allocation
 	// for every rewriteWithEnv calls.
 	var rewriteWithEnv, subTermsRewrite RewriteWithEnv
@@ -2181,11 +2198,7 @@ func boundVarRewriteImpl(old, new VarTerm) Rewrite {
 	rewriteWithEnv = func(t Term, env ...VarTerm) *PropWrapper {
 		if t, ok := t.AsAbsTerm(); ok {
 			if t.Var().Equals(old) {
-				n := new.Name()
-				for ext.NameInVars(env, n) || t.HasName(n) {
-					n = utils.NextName(n)
-				}
-				return Refl(t.ChangeAbsVar(n))
+				return Refl(t.ChangeAbsVar(name(t, env)))
 			}
 		}
 

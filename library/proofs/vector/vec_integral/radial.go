@@ -39,7 +39,7 @@ var PolarCoordinates = polarCoordinatesThm{family.Add(registry.ProofEntry{
 		Binders: "∀g:((num → real) → real). ∀R:real.",
 		Hypotheses: []string{
 			"continuous_map(euclidean_topology(2), real_topology, g)",
-			"∀y:(num → real). vec⟨2⟩(y) ∧ R ≤ ‖y‖_2 ⇒ g(y) = &0",
+			"∀y:vec⟨2⟩(real). R ≤ ‖y‖_2 ⇒ g(y) = &0",
 		},
 		Conclusion: "vec_integral⟨2⟩(g) = " +
 			"real_integral(λr:real. r * real_integral(λθ:real. g(«polar»(r, θ)), -π, π), &0, R)",

@@ -603,6 +603,37 @@ func (th numberLabelsDefThm) At(k ext.Typed[Nat]) Fact {
 	return At(th.entry, k)
 }
 
+type numberedDiagonalOnThm struct{ entry *registry.ProofEntry }
+
+func (th numberedDiagonalOnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th numberedDiagonalOnThm) DepName() string { return th.entry.Name }
+
+func (th numberedDiagonalOnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th numberedDiagonalOnThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th numberedDiagonalOnThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], n ext.Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, n)
+}
+
+type numberedDiagonalOnReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th numberedDiagonalOnReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th numberedDiagonalOnThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) numberedDiagonalOnReading[Car0] {
+	return numberedDiagonalOnReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th numberedDiagonalOnReading[Car0]) At[Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], n ext.Typed[Nat]) Fact {
+	return th.fact.At(J, n)
+}
+
 type onChoiceCoeffThm struct{ entry *registry.ProofEntry }
 
 func (th onChoiceCoeffThm) Entry() *registry.ProofEntry { return th.entry }
@@ -796,6 +827,37 @@ func (th onOutsideThm) Read(instance any) onOutsideReading {
 
 func (th onOutsideReading) At[Type1 TypePhantom](s ext.Typed[Type1]) Fact {
 	return th.fact.At(s)
+}
+
+type operationPreservesRestrictionThm struct{ entry *registry.ProofEntry }
+
+func (th operationPreservesRestrictionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th operationPreservesRestrictionThm) DepName() string { return th.entry.Name }
+
+func (th operationPreservesRestrictionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th operationPreservesRestrictionThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th operationPreservesRestrictionThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], F ext.Typed[ext.Fun[SiteTensor[Type0, Type1], SiteTensor[Type0, Type1]]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, F, T, U)
+}
+
+type operationPreservesRestrictionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th operationPreservesRestrictionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th operationPreservesRestrictionThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) operationPreservesRestrictionReading[Car0] {
+	return operationPreservesRestrictionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th operationPreservesRestrictionReading[Car0]) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], F ext.Typed[ext.Fun[SiteTensor[Type0, Type1], SiteTensor[Type0, Type1]]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
+	return th.fact.At(J, F, T, U)
 }
 
 type pairLabelProjectionsThm struct{ entry *registry.ProofEntry }
@@ -1088,6 +1150,37 @@ func (th restrictionByMatricesEverySiteThm) Read[S interface {
 
 func (th restrictionByMatricesEverySiteReading[Car0]) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]], M ext.Typed[ext.Fun3[Type1, ext.Fun[Nat, Nat], ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(J, T, U, M)
+}
+
+type restrictionInductionThm struct{ entry *registry.ProofEntry }
+
+func (th restrictionInductionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th restrictionInductionThm) DepName() string { return th.entry.Name }
+
+func (th restrictionInductionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th restrictionInductionThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th restrictionInductionThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], P ext.Typed[ext.Set[SiteTensor[Type0, Type1]]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, P, T, U)
+}
+
+type restrictionInductionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th restrictionInductionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th restrictionInductionThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) restrictionInductionReading[Car0] {
+	return restrictionInductionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th restrictionInductionReading[Car0]) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], P ext.Typed[ext.Set[SiteTensor[Type0, Type1]]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
+	return th.fact.At(J, P, T, U)
 }
 
 type restrictionMapThm struct{ entry *registry.ProofEntry }

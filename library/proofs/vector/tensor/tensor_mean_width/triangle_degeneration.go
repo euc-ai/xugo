@@ -19,7 +19,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/asymptotic_spectrum"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum_geometry"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/tensor_scalar_extension"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -1730,7 +1730,7 @@ var TriangleDegeneration = triangleDegenerationThm{family.Add(registry.ProofEntr
 					DOn,
 					UOn,
 					JDef,
-					tensor_spectrum_geometry.PolynomialCurve.At(fieldOps, J, f, D, U, P)))
+					tensor_scalar_extension.PolynomialCurve.At(fieldOps, J, f, D, U, P)))
 			numberedValue := arg.Have(
 				"the numbered diagonal of size m² has value m²",
 				"f(site_diagonal(field_ring(F), J, number_labels(m * m))) = &(m * m)",
@@ -1932,7 +1932,7 @@ var TriangleDegeneration = triangleDegenerationThm{family.Add(registry.ProofEntr
 					injective,
 					spectral,
 					embedding,
-					tensor_spectrum_geometry.ScalarExtension.At(R, J, K, ι, f)))
+					tensor_scalar_extension.ScalarExtension.At(R, J, K, ι, f)))
 			extensionParts := arg.Conjuncts(
 				extended,
 				"g is a spectral point on J over K",

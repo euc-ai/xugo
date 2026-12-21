@@ -74,7 +74,9 @@ closure: x reaches y in zero or more steps of `R`
 (`ReflexiveTransitiveClosureTransitive`) and grows with the relation
 (`ReflexiveTransitiveClosureMonotone`), and a property that every step
 of `R` carries forward holds at the end of a walk when it holds at the
-start (`ReflexiveTransitiveClosurePreserves`); so a map that no step out
+start (`ReflexiveTransitiveClosurePreserves`), and one that every step
+carries back holds at the start of a walk when it holds at the end
+(`ReflexiveTransitiveClosureReflects`); so a map that no step out
 of a set changes, when those steps stay in the set, takes one value along
 a walk that starts there (`ReflexiveTransitiveClosureInvariant`).
 

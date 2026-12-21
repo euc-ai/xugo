@@ -37,7 +37,7 @@ var EvenFormTerm = evenFormTermThm{family.Add(registry.ProofEntry{
 	Key:  "prop_2d4c1cf0c2c59404",
 	Deps: []registry.EntryLike{evenFormRingDef, formDegreeTermDef, FormModule},
 	Build: family.Card(Statement{
-		Binders:    "∀n k:num. ∀U:set(num → real). ∀ω:((num → real) → (num → num → real) → real).",
+		Binders:    "∀n k:num. ∀U:set(num → real). ∀ω:vec_form.",
 		Hypotheses: []string{"nat_even(k)", "vec_form_on⟨n⟩(U, k, ω)"},
 		Conclusion: "vec_form_degree_term(k, ω) ∈ vec_even_form_ring⟨n⟩(U).carrier",
 	},
@@ -53,7 +53,7 @@ var EvenFormTermProduct = evenFormTermProductThm{family.Add(registry.ProofEntry{
 		"convolution with a zero factor is zero whatever its other factor is.",
 	Deps: []registry.EntryLike{evenFormRingDef, formDegreeTermDef, WedgeDef},
 	Build: family.Card(Statement{
-		Binders:    "∀n p q:num. ∀U:set(num → real). ∀α β:((num → real) → (num → num → real) → real).",
+		Binders:    "∀n p q:num. ∀U:set(num → real). ∀α β:vec_form.",
 		Hypotheses: []string{},
 		Conclusion: "vec_even_form_ring⟨n⟩(U).mul(vec_form_degree_term(p, α), " +
 			"    vec_form_degree_term(q, β)) = " +
@@ -68,9 +68,7 @@ var EvenFormMatrixLift = evenFormMatrixLiftThm{family.Add(registry.ProofEntry{
 	Key:  "prop_7e28518109930077",
 	Deps: []registry.EntryLike{EvenFormTerm, FormMatrixOnDef, evenFormRingDef, formDegreeTermDef},
 	Build: family.Card(Statement{
-		Binders: "∀n k r:num. " +
-			"∀U:set(num → real). " +
-			"∀B:(num → num → (num → real) → (num → num → real) → real).",
+		Binders:    "∀n k r:num. ∀U:set(num → real). ∀B:(num → num → vec_form).",
 		Hypotheses: []string{"nat_even(k)", "vec_form_matrix_on⟨n⟩(U, k, r, r, B)"},
 		Conclusion: "matrix_over(vec_even_form_ring⟨n⟩(U), " +
 			"    r, " +
@@ -90,9 +88,7 @@ var EvenFormSkewMatrixLift = evenFormSkewMatrixLiftThm{family.Add(registry.Proof
 		formDegreeTermDef,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n k r:num. " +
-			"∀U:set(num → real). " +
-			"∀B:(num → num → (num → real) → (num → num → real) → real).",
+		Binders:    "∀n k r:num. ∀U:set(num → real). ∀B:(num → num → vec_form).",
 		Hypotheses: []string{"nat_even(k)", "vec_form_skew_matrix_on⟨n⟩(U, k, r, B)"},
 		Conclusion: "matrix_alternating(vec_even_form_ring⟨n⟩(U), " +
 			"    r, " +

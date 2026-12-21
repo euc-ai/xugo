@@ -42,11 +42,11 @@ var RectangleExteriorPathConnected = rectangleExteriorPathConnectedThm{family.Ad
 		Binders:    "∀l r b t:real.",
 		Conclusion: "path_connected_in(euclidean_topology(2), vec_plane ∖ «coordBox»(⟦l, r⟧, ⟦b, t⟧))",
 		Abbrev: Abbrev{
-			{Name: "halfplane", Text: "{x:(num → real) | vec⟨2⟩(x) ∧ c * x(i) < d}"},
-			{Name: "rleft", Text: "{x:(num → real) | vec⟨2⟩(x) ∧ &1 * x(0) < l}"},
-			{Name: "rright", Text: "{x:(num → real) | vec⟨2⟩(x) ∧ -&1 * x(0) < -r}"},
-			{Name: "rbelow", Text: "{x:(num → real) | vec⟨2⟩(x) ∧ &1 * x(1) < b}"},
-			{Name: "rabove", Text: "{x:(num → real) | vec⟨2⟩(x) ∧ -&1 * x(1) < -t}"},
+			{Name: "halfplane", Text: "{x:vec⟨2⟩(real) | c * x(i) < d}"},
+			{Name: "rleft", Text: "{x:vec⟨2⟩(real) | &1 * x(0) < l}"},
+			{Name: "rright", Text: "{x:vec⟨2⟩(real) | -&1 * x(0) < -r}"},
+			{Name: "rbelow", Text: "{x:vec⟨2⟩(real) | &1 * x(1) < b}"},
+			{Name: "rabove", Text: "{x:vec⟨2⟩(real) | -&1 * x(1) < -t}"},
 		},
 	},
 		func(ctx *Script, headline string) *GoalStackNode {
@@ -474,8 +474,7 @@ var CoordBoxOpenClosed = coordBoxOpenClosedThm{family.Add(registry.ProofEntry{
 			)
 			firstPreimage := a.Have(
 				"The preimage of s under the first coordinate",
-				"preimage_on(⋃euclidean_topology(2), λx:(num → real). x(0), s) = "+
-					"{x:num → real | vec⟨2⟩(x) ∧ x(0) ∈ s}",
+				"preimage_on(⋃euclidean_topology(2), λx:(num → real). x(0), s) = {x:vec⟨2⟩(real) | x(0) ∈ s}",
 				BySets(EuclideanPlanePoints),
 			)
 			secondContinuous := a.Have(
@@ -485,8 +484,7 @@ var CoordBoxOpenClosed = coordBoxOpenClosedThm{family.Add(registry.ProofEntry{
 			)
 			secondPreimage := a.Have(
 				"The preimage of t under the second coordinate",
-				"preimage_on(⋃euclidean_topology(2), λx:(num → real). x(1), t) = "+
-					"{x:num → real | vec⟨2⟩(x) ∧ x(1) ∈ t}",
+				"preimage_on(⋃euclidean_topology(2), λx:(num → real). x(1), t) = {x:vec⟨2⟩(real) | x(1) ∈ t}",
 				BySets(EuclideanPlanePoints),
 			)
 			boxAsPreimages := a.Have(
@@ -620,7 +618,7 @@ var RectangleCompact = rectangleCompactThm{family.Add(registry.ProofEntry{
 			boxCompact := a.Have(
 				"The square of side ⟦min(l, b), max(r, t)⟧ is compact",
 				"compact_in(euclidean_topology(2), "+
-					"    {x:num → real | vec⟨2⟩(x) ∧ (∀i:num. i < 2 ⇒ min(l, b) ≤ x(i) ∧ x(i) ≤ max(r, t))})",
+					"    {x:vec⟨2⟩(real) | ∀i:num. i < 2 ⇒ min(l, b) ≤ x(i) ∧ x(i) ≤ max(r, t)})",
 				By(At(
 					euclidean_topology.BoxCompact,
 					a.TermAs[Nat]("2"),
@@ -634,8 +632,7 @@ var RectangleCompact = rectangleCompactThm{family.Add(registry.ProofEntry{
 					Hypotheses: []string{
 						"x ∈ «coordBox»(⟦l, r⟧, ⟦b, t⟧)",
 					},
-					Conclusion: "x ∈ " +
-						"{x:num → real | vec⟨2⟩(x) ∧ (∀i:num. i < 2 ⇒ min(l, b) ≤ x(i) ∧ x(i) ≤ max(r, t))}",
+					Conclusion: "x ∈ {x:vec⟨2⟩(real) | ∀i:num. i < 2 ⇒ min(l, b) ≤ x(i) ∧ x(i) ≤ max(r, t)}",
 				},
 				Derive(func(f *Argument) {
 					f.Fix("x")
@@ -681,7 +678,7 @@ var RectangleCompact = rectangleCompactThm{family.Add(registry.ProofEntry{
 			rectInBox := a.Have(
 				"The rectangle lies in the square",
 				"«coordBox»(⟦l, r⟧, ⟦b, t⟧) ⊆ "+
-					"{x:num → real | vec⟨2⟩(x) ∧ (∀i:num. i < 2 ⇒ min(l, b) ≤ x(i) ∧ x(i) ≤ max(r, t))}",
+					"{x:vec⟨2⟩(real) | ∀i:num. i < 2 ⇒ min(l, b) ≤ x(i) ∧ x(i) ≤ max(r, t)}",
 				BySets(rectInBoxPointwise),
 			)
 			a.Show(

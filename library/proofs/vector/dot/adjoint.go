@@ -139,14 +139,7 @@ var Nondegenerate = nondegenerateThm{family.Add(registry.ProofEntry{
 	Name: "Nondegenerate",
 	Key:  "prop_3f63bcaf8b5209d2",
 	Build: comm_ring.CommRing.Law(
-		Statement{
-			Binders: "∀n:num. ∀u v:(num → A).",
-			Hypotheses: []string{
-				"vec⟨n⟩(u)",
-				"vec⟨n⟩(v)",
-			},
-			Conclusion: "u = v ⇔ ∀w:(num → A). vec⟨n⟩(w) ⇒ ⟪w, u⟫_n = ⟪w, v⟫_n",
-		},
+		"∀n:num. ∀u v:vec⟨n⟩(A). u = v ⇔ ∀w:vec⟨n⟩(A). ⟪w, u⟫_n = ⟪w, v⟫_n",
 		func(a *Argument, ring Fact, n *Expr[Nat], u, v *Vec[A, DimN], both Fact) {
 			a.Iff()
 			a.Forward(
@@ -254,7 +247,7 @@ var Definite = definiteThm{family.Add(registry.ProofEntry{
 						}))
 					reading := b.Have(
 						"non-degeneracy, at u and the zero vector",
-						"u = vec_zero ⇔ ∀w:(num → A). vec⟨n⟩(w) ⇒ ⟪w, u⟫_n = ⟪w, vec_zero⟫_n",
+						"u = vec_zero ⇔ ∀w:vec⟨n⟩(A). ⟪w, u⟫_n = ⟪w, vec_zero⟫_n",
 						By(member, vec_space.VecZero, Nondegenerate, ring))
 					b.Show(
 						"so the equality is agreement against every n-vector, and they do agree",
@@ -591,12 +584,12 @@ var AdjointInvolutive = adjointInvolutiveThm{family.Add(registry.ProofEntry{
 				"the double adjoint's value at x and f(x) are n-vectors, and the form "+
 					"tells those apart, so agreeing against every one of them is being equal",
 				"adjoint(n, m, adjoint(m, n, f), x) = f(x) ⇔ "+
-					"(∀w:(num → A). vec⟨n⟩(w) ⇒ ⟪w, adjoint(n, m, adjoint(m, n, f), x)⟫_n = ⟪w, f(x)⟫_n)",
+					"∀w:vec⟨n⟩(A). ⟪w, adjoint(n, m, adjoint(m, n, f), x)⟫_n = ⟪w, f(x)⟫_n",
 				By(image, AdjointVec, ring, Nondegenerate))
 
 			agree := a.Have(
 				"and they do agree, against every n-vector",
-				"∀w:(num → A). vec⟨n⟩(w) ⇒ ⟪w, adjoint(n, m, adjoint(m, n, f), x)⟫_n = ⟪w, f(x)⟫_n",
+				"∀w:vec⟨n⟩(A). ⟪w, adjoint(n, m, adjoint(m, n, f), x)⟫_n = ⟪w, f(x)⟫_n",
 				Derive(func(b *Argument) {
 					b.Fix("w")
 					wMember := b.Assume()

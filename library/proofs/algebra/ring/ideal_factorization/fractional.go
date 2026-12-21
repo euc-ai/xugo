@@ -5,7 +5,10 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
@@ -17,6 +20,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/subring_localization"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
+	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
@@ -681,31 +685,214 @@ var IntegralProductExponents = integralProductExponentsThm{family.Add(registry.P
 // FractionalIdealsFreeAbelian — over a Dedekind subring of L, taking
 // exponents is an isomorphism from the group of invertible fractional ideals
 // onto the group of integer exponent vectors on the nonzero maximal ideals
-// under addition: the fractional ideals form the free abelian group on the
-// nonzero maximal ideals.
+// under addition: the invertible fractional ideals form the free abelian group
+// on the nonzero maximal ideals. An invertible ideal is bounded, so it is the
+// product at its exponents; an exponent vector multiplies out to an invertible
+// ideal whose exponents it is. So the exponents determine the ideal and reach
+// every vector, and the product and inverse laws of the exponent products make
+// them add under products and change sign under inversion.
 var FractionalIdealsFreeAbelian = fractionalIdealsFreeAbelianThm{family.Add(registry.ProofEntry{
 	Name: "FractionalIdealsFreeAbelian",
 	Key:  "prop_3048a25d9d355535",
-	Deps: []registry.EntryLike{
-		FractionalExponentsUnique,
-		FractionalExponentArithmetic,
-		ideal_class_group.InvertibleIdealsAbelianGroup,
-	},
-	Build: family.Card(Statement{
+	Build: family.Theorem(Statement{
 		Binders:    "∀L:field_on(A). ∀S:set(A).",
 		Hypotheses: []string{"dedekind_subring(L, S)"},
-		Conclusion: "group_isomorphism(mk_group(fractional_mul(field_ring(L), S), " +
-			"        S, " +
-			"        fractional_inverse(field_ring(L), S), " +
-			"        invertible_ideals(field_ring(L), S)), " +
-			"    mk_group(λv:(set(A) → int). λw:(set(A) → int). λm:set(A). v(m) + w(m), " +
-			"        λm:set(A). 0, " +
-			"        λv:(set(A) → int). λm:set(A). -v(m), " +
-			"        maximal_exponent_vectors(restrict_ring(field_ring(L), S))), " +
+		Conclusion: "group_isomorphism(«IdealGroup», " +
+			"    «VectorGroup», " +
 			"    fractional_exponents(field_ring(L), S))",
-	},
-		"The unique finite integer exponent function is inverse to the product map. Product and "+
-			"inverse laws make this bijection an isomorphism with the direct sum of copies of Z."),
+		Abbrev: Abbrev{
+			{
+				Name: "IdealGroup",
+				Text: "mk_group(fractional_mul(field_ring(L), S), " +
+					"    S, " +
+					"    fractional_inverse(field_ring(L), S), " +
+					"    invertible_ideals(field_ring(L), S))",
+			},
+			{
+				Name: "VectorGroup",
+				Text: "mk_group(λv:(set(A) → int). λw:(set(A) → int). λm:set(A). v(m) + w(m), " +
+					"    λm:set(A). int_of_num(0), " +
+					"    λv:(set(A) → int). λm:set(A). -v(m), " +
+					"    maximal_exponent_vectors(«R»))",
+			},
+		},
+	}, func(a *Argument, L field.FieldFact[on.L], S *Expr[Set[A]], dedekind Fact) {
+		d := a.Conjuncts(
+			a.Unfolded(dedekind, DedekindSubringDef),
+			"S is a subring of L",
+			"L holds the fractions of S",
+			"nonzero ideals have finite height",
+			"nonzero maximal ideals are invertible")
+		idealsInvertible := a.Have(
+			"every nonzero ideal of S is invertible",
+			"∀H:set(A). ring_ideal(«R», H) ∧ H ≠ {L.zero} ⇒ invertible_fractional(field_ring(L), S, H)",
+			By(d[0], d[2], d[3], NonzeroIdealInvertible.Read(L)))
+		realized := a.Have(
+			"an invertible ideal is the product at its exponents, an exponent vector",
+			Statement{
+				Binders:    "∀I:set(A).",
+				Hypotheses: []string{"I ∈ invertible_ideals(field_ring(L), S)"},
+				Conclusion: "fractional_exponents(field_ring(L), S, I) ∈ maximal_exponent_vectors(«R») ∧ " +
+					"fractional_exponent_product(field_ring(L), S, fractional_exponents(field_ring(L), S, I)) = I",
+			},
+			Derive(func(b *Argument) {
+				I := b.FixAs[Set[A]]("I")
+				member := b.Assume()
+				invertible := b.Have(
+					"I is an invertible fractional ideal",
+					"invertible_fractional(field_ring(L), S, I)",
+					BySets(member, ideal_class_group.InvertibleIdealsDef))
+				b.Show(
+					"an invertible ideal is bounded, and a bounded ideal is the product at its exponents",
+					By(
+						d[0],
+						d[1],
+						d[2],
+						d[3],
+						idealsInvertible,
+						invertible,
+						FractionalIdealInvertibleIffBounded.Read(L).At(S, I),
+						FractionalExponentsUnique.Read(L).At(S, I)))
+			}))
+		readBack := a.Have(
+			"an exponent vector multiplies out to an invertible ideal whose exponents it is",
+			Statement{
+				Binders:    "∀v:(set(A) → int).",
+				Hypotheses: []string{"v ∈ maximal_exponent_vectors(«R»)"},
+				Conclusion: "fractional_exponent_product(field_ring(L), S, v) ∈ " +
+					"invertible_ideals(field_ring(L), S) ∧ " +
+					"fractional_exponents(field_ring(L), S, fractional_exponent_product(field_ring(L), S, v)) = v",
+			},
+			Derive(func(b *Argument) {
+				v := b.FixAs[Fun[Set[A], Int]]("v")
+				vector := b.Assume()
+				product := b.TermAs[Set[A]]("fractional_exponent_product(field_ring(L), S, v)")
+				bounded := b.Have(
+					"the product at v is bounded",
+					"bounded_fractional(field_ring(L), S, fractional_exponent_product(field_ring(L), S, v))",
+					By(dedekind, vector, FractionalExponentArithmetic.Read(L).At(S, v, v)))
+				invertible := b.Have(
+					"so it is invertible",
+					"invertible_fractional(field_ring(L), S, fractional_exponent_product(field_ring(L), S, v))",
+					By(
+						d[0],
+						d[1],
+						idealsInvertible,
+						bounded,
+						FractionalIdealInvertibleIffBounded.Read(L).At(S, product)))
+				member := b.Have(
+					"and lies in the group of invertible ideals",
+					"fractional_exponent_product(field_ring(L), S, v) ∈ invertible_ideals(field_ring(L), S)",
+					BySets(invertible, ideal_class_group.InvertibleIdealsDef))
+				b.Show(
+					"v is the only exponent vector with that product, so it is the product's exponents",
+					By(d[0], d[2], d[3], vector, bounded, member, FractionalExponentsUnique.Read(L).At(S, product)))
+			}))
+		injective := a.Have(
+			"an invertible ideal is the product at its exponents, so its exponents determine it",
+			"injective_on(invertible_ideals(field_ring(L), S), fractional_exponents(field_ring(L), S))",
+			Unfold(functions.InjectiveOnDef),
+			Derive(func(b *Argument) {
+				x, y := b.FixAs[Set[A]]("x"), b.FixAs[Set[A]]("y")
+				same := b.Assume()
+				b.Show(
+					"x and y are the products at the same exponents",
+					By(same, realized.At(x), realized.At(y)))
+			}))
+		onto := a.Have(
+			"every exponent vector is the exponents of the invertible ideal it multiplies out to",
+			"image(fractional_exponents(field_ring(L), S), invertible_ideals(field_ring(L), S)) = "+
+				"maximal_exponent_vectors(«R»)",
+			BySets(realized, readBack))
+		additive := a.Have(
+			"exponents add under products",
+			Statement{
+				Binders: "∀I J:set(A).",
+				Hypotheses: []string{
+					"I ∈ invertible_ideals(field_ring(L), S)",
+					"J ∈ invertible_ideals(field_ring(L), S)",
+				},
+				Conclusion: "fractional_exponents(field_ring(L), S, fractional_mul(field_ring(L), S, I, J)) = " +
+					"(λm:set(A). " +
+					"    fractional_exponents(field_ring(L), S, I, m) + fractional_exponents(field_ring(L), S, J, m))",
+			},
+			Derive(func(b *Argument) {
+				I, J := b.FixAs[Set[A]]("I"), b.FixAs[Set[A]]("J")
+				members := b.Assume()
+				v := b.TermAs[Fun[Set[A], Int]]("fractional_exponents(field_ring(L), S, I)")
+				w := b.TermAs[Fun[Set[A], Int]]("fractional_exponents(field_ring(L), S, J)")
+				sum := b.TermAs[Fun[Set[A], Int]](
+					"λm:set(A). " +
+						"    fractional_exponents(field_ring(L), S, I, m) + fractional_exponents(field_ring(L), S, J, m)")
+				b.Show(
+					"I times J is the product at the sum of their exponents, which reads back as that sum",
+					By(
+						members,
+						d[0],
+						d[3],
+						realized.At(I),
+						realized.At(J),
+						FractionalExponentProductMul.Read(L).At(S, v, w),
+						readBack.At(sum)))
+			}))
+		zero := a.TermAs[Fun[Set[A], Int]]("λm:set(A). int_of_num(0)")
+		unit := a.Have(
+			"S is the product at the zero vector, so its exponents are zero",
+			"fractional_exponents(field_ring(L), S, S) = (λm:set(A). int_of_num(0))",
+			By(d[0], d[3], FractionalExponentProductZero.Read(L).At(S), readBack.At(zero)))
+		negated := a.Have(
+			"exponents change sign under inversion",
+			Statement{
+				Binders:    "∀I:set(A).",
+				Hypotheses: []string{"I ∈ invertible_ideals(field_ring(L), S)"},
+				Conclusion: "fractional_exponents(field_ring(L), S, fractional_inverse(field_ring(L), S, I)) = " +
+					"(λm:set(A). -fractional_exponents(field_ring(L), S, I, m))",
+			},
+			Derive(func(b *Argument) {
+				I := b.FixAs[Set[A]]("I")
+				member := b.Assume()
+				v := b.TermAs[Fun[Set[A], Int]]("fractional_exponents(field_ring(L), S, I)")
+				opposite := b.TermAs[Fun[Set[A], Int]]("λm:set(A). -fractional_exponents(field_ring(L), S, I, m)")
+				inverse := b.Have(
+					"the negated exponents form a vector whose product is the inverse of I",
+					"(λm:set(A). -fractional_exponents(field_ring(L), S, I, m)) ∈ maximal_exponent_vectors(«R») ∧ "+
+						"fractional_inverse(field_ring(L), S, I) = "+
+						"fractional_exponent_product(field_ring(L), "+
+						"    S, "+
+						"    λm:set(A). -fractional_exponents(field_ring(L), S, I, m))",
+					By(
+						member,
+						dedekind,
+						d[0],
+						d[3],
+						realized.At(I),
+						FractionalExponentArithmetic.Read(L).At(S, v, v),
+						FractionalExponentProductOpposite.Read(L).At(S, v)))
+				b.Show(
+					"which reads back as the negated exponents",
+					By(inverse, readBack.At(opposite)))
+			}))
+		ideals := abelian_group.GroupOn.Read(a.Have(
+			"the invertible ideals form an abelian group",
+			"abelian_group_on(«IdealGroup»)",
+			By(d[0], ideal_class_group.InvertibleIdealsAbelianGroup.Read(L).At(S))))
+		vectorGroup := a.TermAs[group.GroupOps[Fun[Set[A], Int]]]("«VectorGroup»")
+		exponents := a.TermAs[Fun[Set[A], Fun[Set[A], Int]]]("fractional_exponents(field_ring(L), S)")
+		a.Show(
+			"the exponent vectors are the image group, and "+
+				"taking exponents is a one-to-one homomorphism onto it",
+			Unfold(group_homomorphism.GroupIsomorphismDef),
+			By(
+				ideals,
+				group_homomorphism.ImageGroupOn.Read(ideals).At(vectorGroup, exponents),
+				group_homomorphism.GroupHomomorphism,
+				additive,
+				negated,
+				realized,
+				unit,
+				onto,
+				injective))
+	}),
 })}
 
 // InvertibleIdealsIntegrallyClosedInFractions — a subring S of a field L all

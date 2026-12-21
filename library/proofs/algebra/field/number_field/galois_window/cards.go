@@ -7,7 +7,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/hecke_analysis"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/idele_class"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_lattice"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/galois_primes"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/relative_primes"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/valuation_tilt"
 	"github.com/euc-ai/xugo/library/proofs/complex/group_character"
 	"github.com/euc-ai/xugo/library/proofs/complex/prime_tauberian"
@@ -24,8 +26,8 @@ var AdjoinImaginaryUnitGalois = adjoinImaginaryUnitGaloisThm{family.Add(registry
 	Deps: []registry.EntryLike{
 		galois_correspondence.SeparableRootFieldGalois,
 		galois_correspondence.RestrictFieldGalois,
-		number_field_places.ExtensionFinite,
-		number_field_places.RelativeDegreeSum,
+		relative_primes.ExtensionFinite,
+		relative_primes.RelativeDegreeSum,
 		number_field_lattice.DiscriminantRamification,
 	},
 	Build: family.Card(Statement{
@@ -98,10 +100,10 @@ var GaloisTowerFrobeniusWeights = galoisTowerFrobeniusWeightsThm{family.Add(regi
 		"is the sum of the Frobenius weights of the automorphisms of E that restrict to h.",
 	Deps: []registry.EntryLike{
 		GaloisTowerRestriction,
-		number_field_places.FrobeniusWeight,
-		number_field_places.GaloisPrimeAction,
-		number_field_places.RamificationProduct,
-		number_field_places.RelativeDegreeSum,
+		galois_primes.FrobeniusWeight,
+		galois_primes.GaloisPrimeAction,
+		relative_primes.RamificationProduct,
+		relative_primes.RelativeDegreeSum,
 		valuation_tilt.UnramifiedFrobenius,
 	},
 	Build: family.Card(Statement{
@@ -135,8 +137,8 @@ var GaloisSubfieldEmbeddings = galoisSubfieldEmbeddingsThm{family.Add(registry.P
 		galois_correspondence.NormalEmbeddingsDifferByAutomorphism,
 		galois_correspondence.CorrespondenceDegree,
 		number_field_places.EmbeddingCount,
-		number_field_places.RelativeGaloisGroup,
-		number_field_places.ExtensionRationals,
+		galois_primes.RelativeGaloisGroup,
+		relative_primes.ExtensionRationals,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K L:field_ops(complex).",
@@ -175,7 +177,7 @@ var FrobeniusWeightAsymptotics = frobeniusWeightAsymptoticsThm{family.Add(regist
 		frobenius_primes.CyclicPrimeSeries,
 		prime_tauberian.PrimeTauberian,
 		prime_distribution.PsiLinearBound,
-		number_field_places.FrobeniusWeight,
+		galois_primes.FrobeniusWeight,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(complex). ∀g:permutation(complex).",
@@ -233,7 +235,7 @@ var SplitPrimeSupply = splitPrimeSupplyThm{family.Add(registry.ProofEntry{
 		"completely in a Galois number field K is at least X/(2·[K:ℚ]·log(2X)).",
 	Deps: []registry.EntryLike{
 		FrobeniusWeightAsymptotics,
-		number_field_places.FrobeniusWeight,
+		galois_primes.FrobeniusWeight,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(complex).",
@@ -262,7 +264,7 @@ var PrincipalSplitPrimePair = principalSplitPrimePairThm{family.Add(registry.Pro
 		hecke_analysis.BoundaryNonzero,
 		group_character.CharacterSecondOrthogonality,
 		prime_tauberian.PrimeTauberian,
-		number_field_places.GaloisPrimeAction,
+		galois_primes.GaloisPrimeAction,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀E:field_ops(complex). ∀n:num.",

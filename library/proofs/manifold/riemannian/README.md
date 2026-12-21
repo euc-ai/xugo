@@ -12,10 +12,9 @@ Euler form, independently of every local frame choice.
 
 ## Metrics and tangent pairings
 
-For the chart type `C = prod(set(A), A → num → real)`, a metric has host type
-`C → (num → real) → num → num → real`. The predicate `riemannian_metric_on(M, g)`
-includes `smooth_manifold_on(M)`. Each compatible chart `c` carries a symmetric
-positive definite `M.dim` by `M.dim` matrix `g(c, y)`, with smooth entries on
+A metric has host type `chart(A) → (num → real) → num → num → real`. The
+predicate `riemannian_metric_on(M, g)` includes `smooth_manifold_on(M)`. Each
+compatible chart `c` carries a symmetric positive definite `M.dim` by `M.dim` matrix `g(c, y)`, with smooth entries on
 its coordinate image. Matrices are padded by zero; incompatible charts and
 points outside the image carry the zero matrix. Smoothness is local on the
 image, and imposes no smooth extension across its boundary.

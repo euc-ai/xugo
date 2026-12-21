@@ -2,6 +2,8 @@ package measurable_space
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
+	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_product"
 	"github.com/euc-ai/xugo/library/proofs/sets/sigma_algebra"
 	"github.com/euc-ai/xugo/library/registry"
@@ -259,10 +261,120 @@ var ProductSigmaPiSystem = productSigmaPiSystemThm{family.Add(registry.ProofEntr
 	}),
 })}
 
+// PairedMeasurableIff — a map into a product is measurable for the product
+// σ-algebra exactly when both its coordinates are measurable. Forward,
+// follow it by the two projections, which the product σ-algebra makes
+// measurable. Backward, the rectangles s × t lie in Ω × V and generate the
+// product σ-algebra, and h pulls s × t back to the intersection of what its
+// two coordinates pull s and t back to, a member of the σ-algebra U.
+var PairedMeasurableIff = pairedMeasurableIffThm{family.Add(registry.ProofEntry{
+	Name: "PairedMeasurableIff",
+	Reading: "A map h from W into the product is measurable for the product σ-algebra " +
+		"exactly when both its components are: w ↦ fst(h(w)) into (Ω, S) and w ↦ snd(h(w)) into " +
+		"(V, T). Each side asks h to send W into Ω × V, the right side one coordinate at a time.",
+	Key: "prop_301e38d218a5e0d1",
+	Build: family.Theorem(Statement{
+		Binders: "∀W:set(C). " +
+			"∀U:set(set(C)). " +
+			"∀Ω:set(A). " +
+			"∀S:set(set(A)). " +
+			"∀V:set(B). " +
+			"∀T:set(set(B)). " +
+			"∀h:(C → prod(A, B)).",
+		Hypotheses: []string{"sigma_algebra_on(W, U)", "sigma_algebra_on(Ω, S)", "sigma_algebra_on(V, T)"},
+		Conclusion: "measurable_map(W, U, set_cross(Ω, V), product_sigma(Ω, S, V, T), h) ⇔ " +
+			"measurable_map(W, U, Ω, S, λw:C. fst(h(w))) ∧ measurable_map(W, U, V, T, λw:C. snd(h(w)))",
+		Abbrev: Abbrev{
+			{Name: "productRectangles", Text: "λS:set(set(A)). λT:set(set(B)). " +
+				"    {set_cross(s, t):set(prod(A, B)) | s:set(A), t:set(B) | s ∈ S ∧ t ∈ T}"},
+		},
+	}, func(
+		a *Argument,
+		W *Expr[Set[C]],
+		U *Expr[Set[Set[C]]],
+		Ω *Expr[Set[A]],
+		S *Expr[Set[Set[A]]],
+		V *Expr[Set[B]],
+		T *Expr[Set[Set[B]]],
+		h *Arrow[C, Prod[A, B]],
+		sigmaW, sigmaS, sigmaT Fact,
+	) {
+		carrier := a.TermAs[Set[Prod[A, B]]]("set_cross(Ω, V)")
+		sigma := a.TermAs[Set[Set[Prod[A, B]]]]("product_sigma(Ω, S, V, T)")
+		rectangles := a.TermAs[Set[Set[Prod[A, B]]]]("«productRectangles»(S, T)")
+		first := a.TermAs[Fun[Prod[A, B], A]]("λp:prod(A, B). fst(p)")
+		second := a.TermAs[Fun[Prod[A, B], B]]("λp:prod(A, B). snd(p)")
+		a.Iff()
+		a.Forward(
+			"h followed by either projection is measurable",
+			func(b *Argument, measurable Fact) {
+				b.Show(
+					"the product σ-algebra makes both projections measurable, and measurable maps compose",
+					By(
+						Normalized,
+						measurable,
+						sigmaS,
+						sigmaT,
+						ProductSigmaProjections.At(Ω, S, V, T),
+						MeasurableCompose.At(W, U, carrier, sigma, Ω, S, h, first),
+						MeasurableCompose.At(W, U, carrier, sigma, V, T, h, second),
+						functions.ComposeApply.At(first, h),
+						functions.ComposeApply.At(second, h)))
+			})
+		a.Backward(
+			"the rectangles generate the product σ-algebra, and h pulls each of them back into U",
+			func(b *Argument, coordinates Fact) {
+				parts := b.Conjuncts(
+					b.Unfolded(coordinates, MeasurableMapDef),
+					"the first coordinate maps W into Ω",
+					"the first coordinate pulls the members of S back into U",
+					"the second coordinate maps W into V",
+					"the second coordinate pulls the members of T back into U")
+				image := b.Have(
+					"h maps W into Ω × V, its coordinates mapping W into Ω and into V",
+					"image(h, W) ⊆ set_cross(Ω, V)",
+					BySets(parts[0], parts[2], At(set_product.InCrossProjections, Ω, V)))
+				generated := b.Have(
+					"the rectangles lie in Ω × V and generate the product σ-algebra",
+					"product_sigma(Ω, S, V, T) = generated_sigma(set_cross(Ω, V), «productRectangles»(S, T)) ∧ "+
+						"«productRectangles»(S, T) ⊆ {R:set(prod(A, B)) | R ⊆ set_cross(Ω, V)}",
+					By(
+						sigmaS,
+						sigmaT,
+						ProductSigmaPiSystem.At(Ω, S, V, T),
+						sigma_algebra.PiSystemDef.At(carrier, rectangles)))
+				preimages := b.Have(
+					"h pulls each rectangle back into U",
+					"∀R:set(prod(A, B)). R ∈ «productRectangles»(S, T) ⇒ preimage_on(W, h, R) ∈ U",
+					Derive(func(c *Argument) {
+						c.FixAs[Set[Prod[A, B]]]("R")
+						s, t, sides := c.Unpack2As[Set[A], Set[B]](c.Assume(), "s", "t")
+						cut := c.Have(
+							"h(w) lies in s × t exactly when its first coordinate lies in s and its second in t",
+							"preimage_on(W, h, set_cross(s, t)) = "+
+								"preimage_on(W, λw:C. fst(h(w)), s) ∩ preimage_on(W, λw:C. snd(h(w)), t)",
+							BySets(At(set_product.InCrossProjections, s, t)))
+						c.Show(
+							"both coordinates pull their factor back into U, which holds the intersection",
+							By(
+								sigmaW,
+								sides,
+								cut,
+								parts[1].At(s),
+								parts[3].At(t),
+								sigma_algebra.SigmaFiniteOperations.At(W, U)))
+					}))
+				b.Show(
+					"so the generator criterion makes h measurable",
+					By(sigmaW, generated, image, preimages, MeasurableGenerated.At(W, U, carrier, rectangles, h)))
+			})
+	}),
+})}
+
 // ProductSigmaSwap — exchanging the two coordinates is measurable from the
-// product σ-algebra on V × Ω to the one on Ω × V: it maps the one carrier
-// onto the other and pulls each measurable rectangle s × t back to the
-// measurable rectangle t × s.
+// product σ-algebra on V × Ω to the one on Ω × V: the components of the
+// swap are the two coordinate projections of V × Ω, which that product
+// σ-algebra makes measurable, and PairedMeasurableIff assembles them.
 var ProductSigmaSwap = productSigmaSwapThm{family.Add(registry.ProofEntry{
 	Name: "ProductSigmaSwap",
 	Key:  "prop_45c65f4049b4d021",
@@ -275,11 +387,6 @@ var ProductSigmaSwap = productSigmaSwapThm{family.Add(registry.ProofEntry{
 			"    product_sigma(Ω, S, V, T), " +
 			"    «swap»)",
 		Abbrev: Abbrev{
-			{Name: "rects", Text: "{set_cross(s, t):set(prod(A, B)) | s:set(A), t:set(B) | s ∈ S ∧ t ∈ T}"},
-			{Name: "swappedRects", Text: "{set_cross(t, s):set(prod(B, A)) | " +
-				"    t:set(B), " +
-				"    s:set(A) | " +
-				"    t ∈ T ∧ s ∈ S}"},
 			{Name: "swap", Text: "λq:prod(B, A). (snd(q), fst(q))"},
 		},
 	}, func(
@@ -290,103 +397,15 @@ var ProductSigmaSwap = productSigmaSwapThm{family.Add(registry.ProofEntry{
 		T *Expr[Set[Set[B]]],
 		sigmaS, sigmaT Fact,
 	) {
-		K := a.TermAs[Set[Prod[A, B]]]("set_cross(Ω, V)")
-		Krev := a.TermAs[Set[Prod[B, A]]]("set_cross(V, Ω)")
-		Prev := a.TermAs[Set[Set[Prod[B, A]]]]("product_sigma(V, T, Ω, S)")
+		reverseCarrier := a.TermAs[Set[Prod[B, A]]]("set_cross(V, Ω)")
+		reverseSigma := a.TermAs[Set[Set[Prod[B, A]]]]("product_sigma(V, T, Ω, S)")
 		swap := a.TermAs[Fun[Prod[B, A], Prod[A, B]]]("«swap»")
-		C, cDef := a.LetAs[Set[Set[Prod[A, B]]]]("C", "«rects»")
-		D := a.TermAs[Set[Set[Prod[B, A]]]]("«swappedRects»")
-		subsets := a.Have(
-			"each measurable factor lies in its carrier",
-			"S ⊆ {s:set(A) | s ⊆ Ω} ∧ T ⊆ {t:set(B) | t ⊆ V}",
-			By(
-				sigmaS,
-				sigmaT,
-				sigma_algebra.SigmaAlgebraOnDef.At(Ω, S),
-				At(sigma_algebra.SigmaAlgebraOnDef.Inst[B](), V, T)))
-		rectangles := a.Have(
-			"the rectangles lie in their carriers and the swap pulls back a rectangle to the reverse rectangle",
-			Statement{
-				Binders:    "∀s:set(A). ∀t:set(B).",
-				Hypotheses: []string{"s ∈ S", "t ∈ T"},
-				Conclusion: "set_cross(s, t) ⊆ set_cross(Ω, V) ∧ " +
-					"set_cross(t, s) ⊆ set_cross(V, Ω) ∧ " +
-					"preimage_on(set_cross(V, Ω), «swap», set_cross(s, t)) = set_cross(t, s)",
-			},
-			Derive(func(b *Argument) {
-				s := b.FixAs[Set[A]]("s")
-				t := b.FixAs[Set[B]]("t")
-				member := b.Assume()
-				within := b.Have(
-					"the factors lie in their carriers",
-					"s ⊆ Ω ∧ t ⊆ V",
-					BySets(subsets, member))
-				carriers := b.Have(
-					"take products in both orders",
-					"set_cross(s, t) ⊆ set_cross(Ω, V) ∧ set_cross(t, s) ⊆ set_cross(V, Ω)",
-					BySets(
-						within,
-						set_product.CrossSubsetIff.At(s, Ω, t, V),
-						set_product.CrossSubsetIff.At(t, V, s, Ω)))
-				identity := b.Have(
-					"membership in the inverse image is membership in the reversed rectangle",
-					"preimage_on(set_cross(V, Ω), «swap», set_cross(s, t)) = set_cross(t, s)",
-					BySets(
-						carriers,
-						set_product.InCross.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[B]()),
-						set_product.InCrossProjections.Inst(TypeBinder.BindA[B](), TypeBinder.BindB[A]())))
-				b.Show(
-					"the two inclusions and the inverse image identity",
-					By(carriers, identity))
-			}))
-		inside := a.Have(
-			"the target generators lie in the target carrier",
-			"C ⊆ {E:set(prod(A, B)) | E ⊆ set_cross(Ω, V)}",
-			BySets(cDef, rectangles))
-		reverseInside := a.Have(
-			"the reverse generators lie in the reverse carrier",
-			"«swappedRects» ⊆ {E:set(prod(B, A)) | E ⊆ set_cross(V, Ω)}",
-			BySets(rectangles))
-		generated := a.Have(
-			"the target rectangles generate the target sigma algebra",
-			"product_sigma(Ω, S, V, T) = generated_sigma(set_cross(Ω, V), C)",
-			By(cDef, ProductSigmaDef.At(Ω, S, V, T)))
-		reverseGenerated := a.Have(
-			"the reversed rectangles generate the reverse sigma algebra",
-			"product_sigma(V, T, Ω, S) = generated_sigma(set_cross(V, Ω), «swappedRects»)",
-			By(ProductSigmaDef.At(V, T, Ω, S)))
-		reverseMeasurable := a.Have(
-			"the reversed rectangles are measurable",
-			"«swappedRects» ⊆ product_sigma(V, T, Ω, S)",
-			By(
-				reverseInside,
-				reverseGenerated,
-				At(sigma_algebra.GeneratedSigmaAlgebra.Inst[Prod[B, A]](), Krev, D)))
-		into := a.Have(
-			"the swap maps the reverse carrier into the target carrier",
-			"image(«swap», set_cross(V, Ω)) ⊆ set_cross(Ω, V)",
-			BySets(set_product.CrossSwap.At(Ω, V)))
-		preimages := a.Have(
-			"every target generator pulls back to a measurable reverse rectangle",
-			"∀E:set(prod(A, B)). E ∈ C ⇒ preimage_on(set_cross(V, Ω), «swap», E) ∈ product_sigma(V, T, Ω, S)",
-			Derive(func(b *Argument) {
-				b.FixAs[Set[Prod[A, B]]]("E")
-				member := b.Assume()
-				s, t, rect := b.Unpack2As[Set[A], Set[B]](b.Simplified(member, Fwd(cDef)), "s", "t")
-				reverse := b.Have(
-					"the reversed generator belongs to the reverse sigma algebra",
-					"set_cross(t, s) ∈ product_sigma(V, T, Ω, S)",
-					BySets(rect, reverseMeasurable))
-				b.Show(
-					"its inverse image is that generator",
-					By(Normalized, rect, reverse, rectangles.At(s, t)))
-			}))
-		reversed := a.Have(
-			"the reverse product σ-algebra is a σ-algebra on the reverse carrier",
-			"sigma_algebra_on(set_cross(V, Ω), product_sigma(V, T, Ω, S))",
-			By(sigmaS, sigmaT, ProductSigmaProjections.At(V, T, Ω, S)))
+		components := a.Simplified(
+			PairedMeasurableIff.At(reverseCarrier, reverseSigma, Ω, S, V, T, swap),
+			Fwd(pairs.Fst),
+			Fwd(pairs.Snd))
 		a.Show(
-			"the generator criterion makes the swap measurable",
-			By(reversed, inside, generated, into, preimages, MeasurableGenerated.At(Krev, Prev, K, C, swap)))
+			"the components of the swap are the projections of V × Ω, measurable for its product σ-algebra",
+			By(sigmaS, sigmaT, ProductSigmaProjections.At(V, T, Ω, S), components))
 	}),
 })}

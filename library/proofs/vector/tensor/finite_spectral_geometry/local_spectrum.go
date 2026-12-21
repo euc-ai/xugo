@@ -12,7 +12,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/asymptotic_spectrum"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum_geometry"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/cut_rank"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/spectral_comparison"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/tensor_restriction"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -50,13 +52,7 @@ var SpectralNonzeroAtLeastOne = spectralNonzeroAtLeastOneThm{family.Add(registry
 		unitBelow := a.Have(
 			"the unit is a restriction of the nonzero tensor",
 			"site_restriction(R, J, site_unit(R), T)",
-			By(
-				Normalized,
-				presentation,
-				nonempty,
-				onJ,
-				nonzero,
-				tensor_spectrum_geometry.UnitRestrictsFromNonzero.At(D, J, T)))
+			By(Normalized, presentation, nonempty, onJ, nonzero, cut_rank.UnitRestrictsFromNonzero.At(D, J, T)))
 		a.Show(
 			"a spectral point is monotone and prices the unit at one",
 			By(
@@ -365,14 +361,14 @@ var LocalSpectralComparison = localSpectralComparisonThm{family.Add(registry.Pro
 							R,
 							secondOnJ,
 							site_tensor.PowerOn.At(ring, J, U, n),
-							tensor_spectrum_geometry.SitePowerDef.At(ring, U, n)))
+							tensor_restriction.SitePowerDef.At(ring, U, n)))
 					restrictsOnS := a.Have(
 						"Tⁿ restricts from k copies of Uⁿ on S",
 						"site_restriction(R, "+
 							"    S, "+
 							"    site_power(R, T, n), "+
 							"    site_product(R, site_diagonal(R, S, number_labels(k)), site_power(R, U, n)))",
-						By(copies, tensor_spectrum_geometry.PowerCopiesDef.At(ring, S, T, U, n, k)))
+						By(copies, spectral_comparison.PowerCopiesDef.At(ring, S, T, U, n, k)))
 					restrictsOnJ := a.Have(
 						"so it does on J",
 						"site_restriction(R, "+
@@ -387,11 +383,11 @@ var LocalSpectralComparison = localSpectralComparisonThm{family.Add(registry.Pro
 					firstPowerPrice := a.Have(
 						"F prices Tⁿ at F(T)ⁿ",
 						"F(site_power(R, T, n)) = F(T) ^ n",
-						By(R, firstOnJ, spectral, tensor_spectrum_geometry.SpectralPowerValue.At(ring, J, F, T, n)))
+						By(R, firstOnJ, spectral, tensor_restriction.SpectralPowerValue.At(ring, J, F, T, n)))
 					secondPowerPrice := a.Have(
 						"and Uⁿ at F(U)ⁿ",
 						"F(site_power(R, U, n)) = F(U) ^ n",
-						By(R, secondOnJ, spectral, tensor_spectrum_geometry.SpectralPowerValue.At(ring, J, F, U, n)))
+						By(R, secondOnJ, spectral, tensor_restriction.SpectralPowerValue.At(ring, J, F, U, n)))
 					a.Show(
 						"F is monotone and multiplicative",
 						By(
@@ -434,7 +430,7 @@ var LocalSpectralComparison = localSpectralComparisonThm{family.Add(registry.Pro
 						onT,
 						onU,
 						localOrder,
-						tensor_spectrum_geometry.SpectralComparison.At(R, S, T, U)))
+						spectral_comparison.SpectralComparison.At(R, S, T, U)))
 				D, presentation := a.UnpackAs[field.FieldOps[A]](fieldExists, "D")
 				commutative := a.Have(
 					"the field makes R a commutative ring",

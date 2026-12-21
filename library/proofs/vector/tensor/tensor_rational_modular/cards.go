@@ -2,9 +2,9 @@ package tensor_rational_modular
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/relations/graph/port_map"
+	"github.com/euc-ai/xugo/library/proofs/relations/graph/port_map/port_map"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/price_distance_crossing"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/strassen_preorder"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/wire_geometry"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -57,11 +57,12 @@ var TreeCrossingRule = treeCrossingRuleThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "disk_crossing_rule",
 	},
-		"Choose k with 1/k < 1/(3D). The tree bound compares the kth power of the crossing with the "+
-			"direct sum of the horizontal and vertical powers. Apply RationalTwoErrors, expand the direct "+
-			"sum and handle the fewer than k leftover bits exactly. Charge copies and remainders against the "+
-			"rate and reserve accuracy. In PortContraction cyclic order, expand the four matrices, sum their "+
-			"inner labels and verify both adjacent pairings and the entrywise errors for PolygonUncrossing."),
+		"Choose k with 1/k < 1/(3D). The tree bound compares the kth power of the crossing "+
+			"with the direct sum of the horizontal and vertical powers. Apply "+
+			"RationalTwoErrors, expand the direct sum and handle the fewer than k leftover bits "+
+			"exactly. Charge copies and remainders against the rate and reserve accuracy. In "+
+			"PortContraction cyclic order, expand the four matrices, sum their inner labels and "+
+			"verify both adjacent pairings and the entrywise errors for PolygonCrossingTrade."),
 })}
 
 var RationalMidpoints = rationalMidpointsThm{family.Add(registry.ProofEntry{
@@ -72,7 +73,7 @@ var RationalMidpoints = rationalMidpointsThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		RationalTwoErrors,
 		strassen_preorder.StrassenPreorder,
-		wire_geometry.PriceDistanceCrossing,
+		price_distance_crossing.PriceDistanceCrossing,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀S:set(num). ∀p:(site_tensor(complex, num) → real). ∀a b u:num. ∀t:real.",

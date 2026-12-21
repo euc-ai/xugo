@@ -4,10 +4,10 @@
 // — the replay harness installs familyCNF env-side before every
 // member's Build.
 //
-// pb maintenance (recipes in gates/record_cnf_test.go's header):
+// pb maintenance (recipes in gates/record_family_test.go's header):
 //
-//	XUGO_RECORD_FAMILY_CNF=bit_set.<Member> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=words/bit_set go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=bit_set.<Member> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=words/bit_set go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package bit_set
 

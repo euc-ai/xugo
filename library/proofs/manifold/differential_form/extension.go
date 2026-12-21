@@ -47,10 +47,7 @@ var ExtendZeroForm = extendZeroFormThm{family.Add(registry.ProofEntry{
 		"enough. Closedness in the ambient manifold makes its complement an " +
 		"open neighbourhood of every point across the extension boundary.",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀k:num. " +
-			"∀U:set(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀k:num. ∀U:set(A). ∀ω:form(A).",
 		Hypotheses: []string{
 			"U ∈ M.topology",
 			"manifold_form_on(open_submanifold(M, U), k, ω)",
@@ -60,7 +57,7 @@ var ExtendZeroForm = extendZeroFormThm{family.Add(registry.ProofEntry{
 		Abbrev: Abbrev{
 			{Name: "support", Text: "manifold_form_support(open_submanifold(M, U), ω)"},
 			{Name: "outside support", Text: "⋃M.topology ∖ «support»"},
-			{Name: "cut image", Text: "λc:prod(set(A), A → num → real). image(snd(c), fst(c) ∩ U)"},
+			{Name: "cut image", Text: "λc:chart(A). image(snd(c), fst(c) ∩ U)"},
 		},
 	}, func(
 		a *Argument,
@@ -88,11 +85,7 @@ var ExtendZeroForm = extendZeroFormThm{family.Add(registry.ProofEntry{
 			By(ωForm, FormManifold.At(submanifold, k, ω)))
 		restricted := a.Have(
 			"a compatible chart cut down to U is a compatible chart of the open submanifold on U",
-			Statement{
-				Binders:    "∀c:prod(set(A), A → num → real).",
-				Hypotheses: []string{"compatible_chart(M, c)"},
-				Conclusion: "compatible_chart(open_submanifold(M, U), «chart cut»(c, U))",
-			},
+			"∀c:chart(A). compatible_chart(M, c) ⇒ compatible_chart(open_submanifold(M, U), «chart cut»(c, U))",
 			Derive(func(b *Argument) {
 				c := b.FixAs[chart]("c")
 				compatible := b.Assume()
@@ -119,11 +112,7 @@ var ExtendZeroForm = extendZeroFormThm{family.Add(registry.ProofEntry{
 			}))
 		cutForm := a.Have(
 			"at a compatible chart cut down to U, ω is a form on the cut image",
-			Statement{
-				Binders:    "∀c:prod(set(A), A → num → real).",
-				Hypotheses: []string{"compatible_chart(M, c)"},
-				Conclusion: "vec_form_on⟨M.dim⟩(«cut image»(c), k, ω(«chart cut»(c, U)))",
-			},
+			"∀c:chart(A). compatible_chart(M, c) ⇒ vec_form_on⟨M.dim⟩(«cut image»(c), k, ω(«chart cut»(c, U)))",
 			Derive(func(b *Argument) {
 				c := b.FixAs[chart]("c")
 				compatible := b.Assume()
@@ -140,7 +129,7 @@ var ExtendZeroForm = extendZeroFormThm{family.Add(registry.ProofEntry{
 		offCut := a.Have(
 			"off the cut image, ω at the cut chart is zero",
 			Statement{
-				Binders:    "∀c:prod(set(A), A → num → real). ∀y:(num → real). ∀P:(num → num → real).",
+				Binders:    "∀c:chart(A). ∀y:(num → real). ∀P:(num → num → real).",
 				Hypotheses: []string{"compatible_chart(M, c)", "y ∉ «cut image»(c)"},
 				Conclusion: "ω(«chart cut»(c, U), y, P) = &0",
 			},
@@ -156,7 +145,7 @@ var ExtendZeroForm = extendZeroFormThm{family.Add(registry.ProofEntry{
 		atChart := a.Have(
 			"at a compatible chart, the extension is ω read at the chart cut down to U",
 			Statement{
-				Binders:    "∀c:prod(set(A), A → num → real).",
+				Binders:    "∀c:chart(A).",
 				Hypotheses: []string{"compatible_chart(M, c)"},
 				Conclusion: "manifold_form_extend_zero(M, U, ω, c) = ω(«chart cut»(c, U))",
 			},
@@ -192,7 +181,7 @@ var ExtendZeroForm = extendZeroFormThm{family.Add(registry.ProofEntry{
 		offSupport := a.Have(
 			"ω at a compatible chart cut down to U vanishes at the coordinates of every point off the support",
 			Statement{
-				Binders:    "∀c:prod(set(A), A → num → real). ∀x:A.",
+				Binders:    "∀c:chart(A). ∀x:A.",
 				Hypotheses: []string{"compatible_chart(M, c)", "x ∈ fst(c)", "x ∉ «support»"},
 				Conclusion: "∀P:(num → num → real). ω(«chart cut»(c, U), snd(c, x), P) = &0",
 			},
@@ -593,10 +582,7 @@ var ExtendZeroRestrict = extendZeroRestrictThm{family.Add(registry.ProofEntry{
 		smooth_manifold.OpenCompatibleChart,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀k:num. " +
-			"∀U:set(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀k:num. ∀U:set(A). ∀ω:form(A).",
 		Hypotheses: []string{
 			"U ∈ M.topology",
 			"manifold_form_on(open_submanifold(M, U), k, ω)",
@@ -629,10 +615,7 @@ var RestrictExtendZero = restrictExtendZeroThm{family.Add(registry.ProofEntry{
 		function_support.SupportOutside,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀U:set(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀k:num. ∀U:set(A). ∀ω:form(A).",
 		Hypotheses: []string{
 			"manifold_form_on(M, k, ω)",
 			"U ∈ M.topology",
@@ -666,10 +649,7 @@ var FormGlue = formGlueThm{family.Add(registry.ProofEntry{
 		vec_smooth.PartialDerivativeLocal,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀k:num. " +
-			"∀U V:set(A). " +
-			"∀ω η:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀k:num. ∀U V:set(A). ∀ω η:form(A).",
 		Hypotheses: []string{
 			"U ∈ M.topology",
 			"V ∈ M.topology",
@@ -682,7 +662,7 @@ var FormGlue = formGlueThm{family.Add(registry.ProofEntry{
 		Conclusion: "manifold_form_on(M, k, manifold_form_glue(M, U, V, ω, η)) ∧ " +
 			"manifold_form_restrict(M, U, manifold_form_glue(M, U, V, ω, η)) = ω ∧ " +
 			"manifold_form_restrict(M, V, manifold_form_glue(M, U, V, ω, η)) = η ∧ " +
-			"(∀θ:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			"(∀θ:form(A). " +
 			"    manifold_form_on(M, k, θ) ∧ " +
 			"    manifold_form_restrict(M, U, θ) = ω ∧ " +
 			"    manifold_form_restrict(M, V, θ) = η ⇒ " +
@@ -707,10 +687,7 @@ var WedgeRestrictExtendZero = wedgeRestrictExtendZeroThm{family.Add(registry.Pro
 	Name: "WedgeRestrictExtendZero",
 	Key:  "prop_564a170833a19495",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀p q:num. " +
-			"∀U:set(A). " +
-			"∀φ ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀p q:num. ∀U:set(A). ∀φ ω:form(A).",
 		Hypotheses: []string{
 			"manifold_form_on(M, p, φ)",
 			"manifold_form_on(M, q, ω)",
@@ -764,14 +741,11 @@ var WedgeRestrictExtendZero = wedgeRestrictExtendZeroThm{family.Add(registry.Pro
 var ExtendZeroAdd = extendZeroAddThm{family.Add(registry.ProofEntry{
 	Name: "ExtendZeroAdd",
 	Key:  "prop_d360a15cbd581096",
-	Build: family.Theorem("∀M:manifold_ops(A). "+
-		"∀U:set(A). "+
-		"∀ω η:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). "+
+	Build: family.Theorem("∀M:manifold_ops(A). ∀U:set(A). ∀ω η:form(A). "+
 		"    manifold_form_extend_zero(M, "+
 		"        U, "+
-		"        λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). "+
-		"            ω(c, y, P) + η(c, y, P)) = "+
-		"    λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). "+
+		"        λc:chart(A). λy:(num → real). λP:(num → num → real). ω(c, y, P) + η(c, y, P)) = "+
+		"    λc:chart(A). λy:(num → real). λP:(num → num → real). "+
 		"        manifold_form_extend_zero(M, U, ω)(c, y, P) + manifold_form_extend_zero(M, U, η)(c, y, P)",
 		func(
 			a *Argument,
@@ -812,10 +786,7 @@ var ExtendZeroSupport = extendZeroSupportThm{family.Add(registry.ProofEntry{
 		function_support.SupportExtendZero,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀k:num. " +
-			"∀U:set(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀k:num. ∀U:set(A). ∀ω:form(A).",
 		Hypotheses: []string{
 			"U ∈ M.topology",
 			"manifold_form_on(open_submanifold(M, U), k, ω)",
@@ -841,10 +812,7 @@ var ExtendZeroExteriorDerivative = extendZeroExteriorDerivativeThm{family.Add(re
 		vec_smooth.PartialDerivativeLocal,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀k:num. " +
-			"∀U:set(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀k:num. ∀U:set(A). ∀ω:form(A).",
 		Hypotheses: []string{
 			"U ∈ M.topology",
 			"manifold_form_on(open_submanifold(M, U), k, ω)",
@@ -871,10 +839,7 @@ var ExtendZeroWedgeClosed = extendZeroWedgeClosedThm{family.Add(registry.ProofEn
 	Name: "ExtendZeroWedgeClosed",
 	Key:  "prop_e3db277ef9459d80",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀k q:num. " +
-			"∀U:set(A). " +
-			"∀β ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀k q:num. ∀U:set(A). ∀β ω:form(A).",
 		Hypotheses: []string{
 			"U ∈ M.topology",
 			"manifold_form_on(M, q, ω)",

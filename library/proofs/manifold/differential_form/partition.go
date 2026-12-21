@@ -31,14 +31,14 @@ var FormPartitionDecomposition = formPartitionDecompositionThm{family.Add(regist
 			"∀C:set(set(A)). " +
 			"∀N:num. " +
 			"∀ψ:(num → A → real). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+			"∀ω:form(A).",
 		Hypotheses: []string{
 			"manifold_form_on(M, k, ω)",
 			"manifold_partition_of_unity(M, K, C, N, ψ)",
 			"manifold_form_support(M, ω) ⊆ K",
 		},
 		Conclusion: "ω = " +
-			"(λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
+			"(λc:chart(A). λy:(num → real). λP:(num → num → real). " +
 			"    Σ_{i<N} manifold_form_weight(M, ψ(i), ω, c, y, P)) ∧ " +
 			"(∀i:num. " +
 			"    i < N ⇒ " +

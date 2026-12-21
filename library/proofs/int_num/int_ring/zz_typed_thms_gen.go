@@ -347,6 +347,34 @@ func (th finiteLeastValueReading) At[Type0 TypePhantom](u ext.Typed[ext.Fun[Type
 	return WithMembers(th.fact.At(u, j), j)
 }
 
+type finiteLeastValueWhereThm struct{ entry *registry.ProofEntry }
+
+func (th finiteLeastValueWhereThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteLeastValueWhereThm) DepName() string { return th.entry.Name }
+
+func (th finiteLeastValueWhereThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteLeastValueWhereThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th finiteLeastValueWhereThm) At[Type0 TypePhantom](u ext.Typed[ext.Fun[Type0, Int]], T, Q ext.Typed[ext.Set[Type0]], j ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(u, T, Q, j)
+}
+
+type finiteLeastValueWhereReading struct{ fact Fact }
+
+func (th finiteLeastValueWhereReading) AsFact() Fact { return th.fact }
+
+func (th finiteLeastValueWhereThm) Read(instance any) finiteLeastValueWhereReading {
+	return finiteLeastValueWhereReading{fact: Read(th.entry, instance)}
+}
+
+func (th finiteLeastValueWhereReading) At[Type0 TypePhantom](u ext.Typed[ext.Fun[Type0, Int]], Q ext.Typed[ext.Set[Type0]], j *proof.Member[Type0, on.Any]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(u, Q, j), j)
+}
+
 type intRingDefThm struct{ entry *registry.ProofEntry }
 
 func (th intRingDefThm) Entry() *registry.ProofEntry { return th.entry }

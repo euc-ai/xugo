@@ -722,8 +722,22 @@ func (p *stmtPrinter) typ(t astType, annotation bool) (string, error) {
 	case *astTypeVar:
 		return t.name, nil
 	case *astTypeNamed:
+		head := t.name
+		if len(t.dims) > 0 {
+			// A predicate binder's type: the dimensions in the suffix,
+			// as the predicate's application writes them.
+			dims := make([]string, 0, len(t.dims))
+			for _, d := range t.dims {
+				s, err := p.node(d, levExpr, true)
+				if err != nil {
+					return "", err
+				}
+				dims = append(dims, s)
+			}
+			head = prettyName(t.name) + "⟨" + strings.Join(dims, ", ") + "⟩"
+		}
 		if len(t.args) == 0 {
-			return t.name, nil
+			return head, nil
 		}
 		var args []string
 		for _, a := range t.args {
@@ -733,7 +747,7 @@ func (p *stmtPrinter) typ(t astType, annotation bool) (string, error) {
 			}
 			args = append(args, s)
 		}
-		return t.name + "(" + strings.Join(args, ", ") + ")", nil
+		return head + "(" + strings.Join(args, ", ") + ")", nil
 	case *astTypeFun:
 		dom, err := p.typ(t.domain, false)
 		if err != nil {
@@ -946,11 +960,16 @@ func astTypeEqual(a, b astType) bool {
 		return ok && astTypeEqual(a.domain, b.domain) && astTypeEqual(a.codomain, b.codomain)
 	case *astTypeNamed:
 		b, ok := b.(*astTypeNamed)
-		if !ok || a.name != b.name || len(a.args) != len(b.args) {
+		if !ok || a.name != b.name || len(a.args) != len(b.args) || len(a.dims) != len(b.dims) {
 			return false
 		}
 		for i := range a.args {
 			if !astTypeEqual(a.args[i], b.args[i]) {
+				return false
+			}
+		}
+		for i := range a.dims {
+			if !astNodeEqual(a.dims[i], b.dims[i]) {
 				return false
 			}
 		}

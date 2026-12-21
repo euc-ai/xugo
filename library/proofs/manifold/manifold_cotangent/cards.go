@@ -17,7 +17,7 @@ var CoordinateCovector = coordinateCovectorThm{family.Add(registry.ProofEntry{
 		tangent.TangentFromChart,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). ∀c:prod(set(A), A → num → real). ∀x:A. ∀u:(num → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀c:chart(A). ∀x:A. ∀u:(num → real).",
 		Hypotheses: []string{
 			"compatible_chart(M, c) ∧ x ∈ fst(c)",
 			"vec⟨M.dim⟩(&0, u)",
@@ -37,10 +37,7 @@ var CoordinateReconstruction = coordinateReconstructionThm{family.Add(registry.P
 	Key:  "prop_78136810bdef82e8",
 	Deps: []registry.EntryLike{CoordinateCovector},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀c:prod(set(A), A → num → real). " +
-			"∀x:A. " +
-			"∀ξ:(prod(set(A), A → num → real) → num → real).",
+		Binders: "∀M:manifold_ops(A). ∀c:chart(A). ∀x:A. ∀ξ:(chart(A) → num → real).",
 		Hypotheses: []string{
 			"cotangent_covector(M, x, ξ)",
 			"compatible_chart(M, c) ∧ x ∈ fst(c)",
@@ -71,7 +68,7 @@ var ProjectionSmooth = projectionSmoothThm{family.Add(registry.ProofEntry{
 		Binders: "∀M:smooth_manifold_on(A).",
 		Conclusion: "smooth_manifold_map(cotangent_manifold(M), " +
 			"    M, " +
-			"    λp:prod(A, prod(set(A), A → num → real) → num → real). fst(p))",
+			"    λp:prod(A, chart(A) → num → real). fst(p))",
 	}, "In induced coordinates the bundle projection is the linear first-block map."),
 })}
 
@@ -85,8 +82,7 @@ var MetricIdentification = metricIdentificationThm{family.Add(registry.ProofEntr
 		tangent.TangentManifold,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real).",
+		Binders:    "∀M:manifold_ops(A). ∀g:(chart(A) → (num → real) → num → num → real).",
 		Hypotheses: []string{"riemannian_metric_on(M, g)"},
 		Conclusion: "smooth_manifold_map(tangent_manifold(M), " +
 			"    cotangent_manifold(M), " +

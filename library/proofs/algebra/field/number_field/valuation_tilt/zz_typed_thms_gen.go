@@ -236,6 +236,30 @@ func (th algebraicValuationPowersReading) At(L ext.Typed[Nat], x *proof.Member[C
 	return WithMembers(th.fact.At(L, x), x)
 }
 
+type algebraicValuationPthRootThm struct{ entry *registry.ProofEntry }
+
+func (th algebraicValuationPthRootThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th algebraicValuationPthRootThm) DepName() string { return th.entry.Name }
+
+func (th algebraicValuationPthRootThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th algebraicValuationPthRootThm) At(p ext.Typed[Nat], O ext.Typed[ext.Set[Complex]], y ext.Typed[Complex]) Fact {
+	return At(th.entry, p, O, y)
+}
+
+type algebraicValuationPthRootReading struct{ fact Fact }
+
+func (th algebraicValuationPthRootReading) AsFact() Fact { return th.fact }
+
+func (th algebraicValuationPthRootThm) Read(instance any) algebraicValuationPthRootReading {
+	return algebraicValuationPthRootReading{fact: Read(th.entry, instance)}
+}
+
+func (th algebraicValuationPthRootReading) At(y *proof.Member[Complex, on.Any]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(y), y)
+}
+
 type algebraicValuationResidueFieldThm struct{ entry *registry.ProofEntry }
 
 func (th algebraicValuationResidueFieldThm) Entry() *registry.ProofEntry { return th.entry }

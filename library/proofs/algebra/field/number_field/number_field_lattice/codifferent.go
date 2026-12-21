@@ -15,7 +15,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/discriminant"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/integral_closure"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/trace_dual"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/int_lattice"
@@ -106,7 +106,7 @@ var TraceIdealDual = traceIdealDualThm{family.Add(registry.ProofEntry{
 		finite := a.Have(
 			"K is a finite extension of its rational image",
 			"finite_extension(K, rational_image(K), K.carrier)",
-			By(numberField, number_field_places.HostRationalExtension.At(K)))
+			By(numberField, number_field.NumberFieldFiniteOverRationals.At(K)))
 		integerLattice := a.Have(
 			"the integer image is an integer submodule of the rational image",
 			"submodule(restrict_ring(field_ring(K), integer_image(field_ring(K))), "+
@@ -567,7 +567,7 @@ var IdealDualBasis = idealDualBasisThm{family.Add(registry.ProofEntry{
 				a.Have(
 					"K is a finite extension of ℚ",
 					"finite_extension(K, rational_image(K), K.carrier)",
-					By(numberField, number_field_places.HostRationalExtension.At(K))),
+					By(numberField, number_field.NumberFieldFiniteOverRationals.At(K))),
 				field_trace.CharZeroTraceNondegenerate.Read(fieldK).At(Q)))
 
 		indexedQ := a.Have(

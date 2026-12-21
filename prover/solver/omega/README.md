@@ -977,9 +977,10 @@ the laws its chapter states (`ModulusLaws`, installed by `library/serve` from
   where it shows `m(s) = &0` (`modulusCarrierFacts`, read by
   `structureLeaves` at an atom the hypotheses as written leave open).
   Each layer asks the other's evidence as that layer holds it without
-  the test, so the two do not re-enter each other. The ring's answer for
-  a modulus under a decision's hypotheses is kept for the arith step
-  (`modulusZeroMemo`).
+  the test, so the two do not re-enter each other. Each real decision caches the
+  ring's answers under its own policy and library reader. An unanswered
+  question can also read record equations, so the next proof must make
+  those reads through its own reader.
 
 There is no case split: a modulus on ℂ is not piecewise linear. A sum or a
 difference under it matches no law and is one unknown, as spelled, so the swap

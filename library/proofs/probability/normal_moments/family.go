@@ -2,8 +2,8 @@
 // every member registers into and the family's shared recorded CNF
 // cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=normal_moments.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=probability/normal_moments go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=normal_moments.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=probability/normal_moments go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package normal_moments
 

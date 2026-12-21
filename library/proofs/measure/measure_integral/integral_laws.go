@@ -1216,25 +1216,24 @@ var SquareIntegrableSum = squareIntegrableSumThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
-// IntegralEqualMeasures — two measures that agree on the measurable
-// sets integrate alike: a function is integrable for one exactly when it is
-// for the other, with the same integral. They give each level set of a
-// simple function the same mass, so every simple function has the same
-// simple integral for both; the simple minorants of a nonnegative function
-// are then the same, and so are its nonnegative integrals; and integrability
-// and the integral of a real function are read off the nonnegative integrals
-// of |f|, f and −f.
-var IntegralEqualMeasures = integralEqualMeasuresThm{family.Add(registry.ProofEntry{
-	Name: "IntegralEqualMeasures",
-	Key:  "prop_ba69e20aff4e6a53",
+// NonnegIntegralEqualMeasures — two measures that agree on the measurable
+// sets give every function into [0, ∞] the same nonnegative integral. They
+// give each level set of a simple function the same mass, so every simple
+// function has the same simple integral for both; the simple minorants of f
+// are then the same, and so are their suprema.
+var NonnegIntegralEqualMeasures = nonnegIntegralEqualMeasuresThm{family.Add(registry.ProofEntry{
+	Name: "NonnegIntegralEqualMeasures",
+	Key:  "prop_7ac4112436380413",
 	Build: family.Sections(Statement{
-		Binders: "∀Ω:set(A). ∀S:set(set(A)). ∀μ ν:(set(A) → extended_nonneg_real). ∀f:(A → real).",
+		Binders: "∀Ω:set(A). " +
+			"∀S:set(set(A)). " +
+			"∀μ ν:(set(A) → extended_nonneg_real). " +
+			"∀f:(A → extended_nonneg_real).",
 		Hypotheses: []string{
 			"sigma_algebra_on(Ω, S)",
 			"∀E:set(A). E ∈ S ⇒ μ(E) = ν(E)",
 		},
-		Conclusion: "(real_integrable(Ω, S, μ, f) ⇔ real_integrable(Ω, S, ν, f)) ∧ " +
-			"measure_integral(Ω, S, μ, f) = measure_integral(Ω, S, ν, f)",
+		Conclusion: "nonneg_integral(Ω, S, μ, f) = nonneg_integral(Ω, S, ν, f)",
 	}, func(ctx *Script, headline string) *GoalStackNode {
 		simpleIntegralsAgree := ctx.Lemma(Statement{
 			Binders: "∀Ω:set(A). ∀S:set(set(A)). ∀μ ν:(set(A) → extended_nonneg_real). ∀f:(A → real).",
@@ -1262,18 +1261,14 @@ var IntegralEqualMeasures = integralEqualMeasuresThm{family.Add(registry.ProofEn
 				Simp(Fwd(measure_simple.SimpleIntegralDef), Fwd(levels)),
 				Basic())
 		})
-		nonnegativeIntegralsAgree := ctx.Lemma(Statement{
-			Binders: "∀Ω:set(A). " +
-				"∀S:set(set(A)). " +
-				"∀μ ν:(set(A) → extended_nonneg_real). " +
-				"∀f:(A → extended_nonneg_real).",
-			Hypotheses: []string{
-				"sigma_algebra_on(Ω, S)",
-				"∀E:set(A). E ∈ S ⇒ μ(E) = ν(E)",
-			},
-			Conclusion: "nonneg_integral(Ω, S, μ, f) = nonneg_integral(Ω, S, ν, f)",
-		}, func(a *Argument, Ω *Expr[Set[A]], S *Expr[Set[Set[A]]], μ, ν *Arrow[Set[A], ExtendedNonnegReal],
-			f *Arrow[A, ExtendedNonnegReal], sigma, agree Fact) {
+		return ctx.Theorem(headline, func(
+			a *Argument,
+			Ω *Expr[Set[A]],
+			S *Expr[Set[Set[A]]],
+			μ, ν *Arrow[Set[A], ExtendedNonnegReal],
+			f *Arrow[A, ExtendedNonnegReal],
+			sigma, agree Fact,
+		) {
 			simple := a.Have(
 				"every simple function has the same simple integral for both measures",
 				Statement{
@@ -1326,23 +1321,41 @@ var IntegralEqualMeasures = integralEqualMeasuresThm{family.Add(registry.ProofEn
 				Simp(Fwd(nonneg_integral.NonnegIntegralDef), Fwd(minorants)),
 				Basic())
 		})
-		return ctx.Theorem(headline, func(a *Argument, Ω *Expr[Set[A]], S *Expr[Set[Set[A]]],
-			μ, ν *Arrow[Set[A], ExtendedNonnegReal], f *Arrow[A, Real], sigma, agree Fact) {
-			a.Show(
-				"integrability and the integral are read off the nonnegative integrals of |f|, f and −f",
-				By(
-					sigma,
-					agree,
-					At(nonnegativeIntegralsAgree, Ω, S, μ, ν,
-						a.TermAs[Fun[A, ExtendedNonnegReal]]("λx:A. extended_of_real(|f(x)|)")),
-					At(nonnegativeIntegralsAgree, Ω, S, μ, ν,
-						a.TermAs[Fun[A, ExtendedNonnegReal]]("λx:A. extended_of_real(f(x))")),
-					At(nonnegativeIntegralsAgree, Ω, S, μ, ν,
-						a.TermAs[Fun[A, ExtendedNonnegReal]]("λx:A. extended_of_real(-f(x))")),
-					RealIntegrableDef.At(Ω, S, μ, f),
-					RealIntegralDef.At(Ω, S, μ, f),
-					RealIntegrableDef.At(Ω, S, ν, f),
-					RealIntegralDef.At(Ω, S, ν, f)))
-		})
+	}),
+})}
+
+// IntegralEqualMeasures — two measures that agree on the measurable
+// sets integrate alike: a function is integrable for one exactly when it is
+// for the other, with the same integral. Integrability and the integral of a
+// real function are read off the nonnegative integrals of |f|, f and −f,
+// which agree by NonnegIntegralEqualMeasures.
+var IntegralEqualMeasures = integralEqualMeasuresThm{family.Add(registry.ProofEntry{
+	Name: "IntegralEqualMeasures",
+	Key:  "prop_ba69e20aff4e6a53",
+	Build: family.Theorem(Statement{
+		Binders: "∀Ω:set(A). ∀S:set(set(A)). ∀μ ν:(set(A) → extended_nonneg_real). ∀f:(A → real).",
+		Hypotheses: []string{
+			"sigma_algebra_on(Ω, S)",
+			"∀E:set(A). E ∈ S ⇒ μ(E) = ν(E)",
+		},
+		Conclusion: "(real_integrable(Ω, S, μ, f) ⇔ real_integrable(Ω, S, ν, f)) ∧ " +
+			"measure_integral(Ω, S, μ, f) = measure_integral(Ω, S, ν, f)",
+	}, func(a *Argument, Ω *Expr[Set[A]], S *Expr[Set[Set[A]]],
+		μ, ν *Arrow[Set[A], ExtendedNonnegReal], f *Arrow[A, Real], sigma, agree Fact) {
+		a.Show(
+			"integrability and the integral are read off the nonnegative integrals of |f|, f and −f",
+			By(
+				sigma,
+				agree,
+				NonnegIntegralEqualMeasures.At(Ω, S, μ, ν,
+					a.TermAs[Fun[A, ExtendedNonnegReal]]("λx:A. extended_of_real(|f(x)|)")),
+				NonnegIntegralEqualMeasures.At(Ω, S, μ, ν,
+					a.TermAs[Fun[A, ExtendedNonnegReal]]("λx:A. extended_of_real(f(x))")),
+				NonnegIntegralEqualMeasures.At(Ω, S, μ, ν,
+					a.TermAs[Fun[A, ExtendedNonnegReal]]("λx:A. extended_of_real(-f(x))")),
+				RealIntegrableDef.At(Ω, S, μ, f),
+				RealIntegralDef.At(Ω, S, μ, f),
+				RealIntegrableDef.At(Ω, S, ν, f),
+				RealIntegralDef.At(Ω, S, ν, f)))
 	}),
 })}

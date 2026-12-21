@@ -67,7 +67,7 @@ var DiagonalMapLocalDiffeomorphism = diagonalMapLocalDiffeomorphismThm{family.Ad
 			"∀y:A. y ∈ ⋃M.topology ⇒ r(i(y)) = y",
 			"x ∈ ⋃M.topology",
 		},
-		Conclusion: "∃O:set(prod(A, prod(set(A), A → num → real) → num → real)). ∃V:set(prod(A, A)). " +
+		Conclusion: "∃O:set(prod(A, chart(A) → num → real)). ∃V:set(prod(A, A)). " +
 			"    O ∈ tangent_manifold(M).topology ∧ " +
 			"    V ∈ product_manifold(M, M).topology ∧ " +
 			"    tangent_zero_section(x) ∈ O ∧ " +

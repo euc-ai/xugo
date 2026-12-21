@@ -43,6 +43,7 @@ many roots.
 | `MonicRootFactorization` | over a domain, a root a of a monic p gives p = (x − a)·q with q monic and the degree of p one more than that of q |
 | `IrreducibleRootLinear` | an irreducible polynomial over an integral domain with a root in that domain has degree one |
 | `RootBound` | over a domain, a nonzero `p` has at most `polynomial_degree(p)` roots in `c` |
+| `PolynomialVanishingOffPointIsZero` | over an infinite integral domain, a polynomial that vanishes at every point but one is zero |
 | `PolynomialCommonMultiple` | over a subfield `k`, finitely many nonzero polynomials `p(s)`, `s ∈ E`, with a nonzero `a`, have a nonzero common multiple `c` at `t`: `c(t) = p(s)(t) · q(t)`, `q` over `k` |
 | `CoprimeNoCommonRoot` | over a commutative ring in which `1 ≠ 0`, coprime polynomials share no root |
 

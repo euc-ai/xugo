@@ -71,6 +71,9 @@ var mathArguments = map[string][]int{
 	"Card":                    {0},
 	"Carrier":                 {0},
 	"Conjunct":                {0},
+	"DeclareLaw":              {0},
+	"DeclareSections":         {0},
+	"DeclareTheorem":          {0},
 	"FromResident":            {0},
 	"GroundHyp":               {0},
 	"GroundHypKeep":           {0},
@@ -118,6 +121,7 @@ var mathArguments = map[string][]int{
 	"VecFunAs":                {0},
 	"VecFunAt":                {2},
 	"WithPredicate":           {0, 2},
+	"WithTypeAlias":           {1},
 }
 
 // mathFields are the fields of a composite literal whose string, or

@@ -5,7 +5,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/double_window"
-	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
 	_ "github.com/euc-ai/xugo/library/proofs/complex/complex_abs"

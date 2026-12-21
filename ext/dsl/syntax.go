@@ -85,6 +85,11 @@ type ConstSyntax struct {
 	// the constant's name; zero for a constant that declares none. See
 	// dimension.go.
 	Dims int
+	// Subject marks a predicate that declares the argument it is said
+	// of — its last — so that it may stand as that argument's type in a
+	// binder, `∀u:vec⟨n⟩(real).`; nil for every other constant. See
+	// predicate_binder.go.
+	Subject *SubjectSyntax
 }
 
 // Coercion is a declared embedding: Into is the codomain the constant
@@ -252,6 +257,19 @@ func chapterSpelling(raw string, table SyntaxTable, bindings map[string]core.Ter
 	if err != nil {
 		return raw, false, err
 	}
+	// Predicate binders the text already writes are written out, so
+	// that every fold below reads the premises they state, and written
+	// back last (predicate_binder.go).
+	predicateRoots := []*astNode{&work.body}
+	for i := range work.decls {
+		if work.decls[i].hyp != nil {
+			predicateRoots = append(predicateRoots, &work.decls[i].hyp)
+		}
+	}
+	_, writtenOut, diag := writeOutPredicateBinders(table, predicateRoots)
+	if diag != nil {
+		return raw, false, fmt.Errorf("%s", diag.Message)
+	}
 	declared := map[string]bool{}
 	declaredTypes := map[string]core.HolType{}
 	for _, d := range work.decls {
@@ -382,6 +400,12 @@ func chapterSpelling(raw string, table SyntaxTable, bindings map[string]core.Ter
 		if work.decls[i].hyp != nil {
 			work.decls[i].hyp = rewrite(work.decls[i].hyp)
 		}
+	}
+	// A premise that says what a binder of its run is goes into the
+	// binder, over the text as every fold above leaves it. One the raw
+	// text already wrote there is no fold of this pass.
+	if foldPredicateBinders(table, predicateRoots) > writtenOut {
+		changed = true
 	}
 	// The text is re-printed whether or not a fold fired: the printer's
 	// form is the chapter's — binders grouped, the left-associated ∧

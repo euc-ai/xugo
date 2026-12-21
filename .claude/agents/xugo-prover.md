@@ -7,7 +7,7 @@ description: |
   part by part), then curate (restate the mathematics in natural form,
   restructure into Have / Case / By, `emit-section`, land the member
   in the family's proof file, register it, record the family's CNF
-  blob, replay). The statement is de novo mathematics from the
+  and kernel certificate, replay). The statement is de novo mathematics from the
   brief, or a card an earlier session minted or a chapter stated
   ahead of its proof; the blueprint is the brief's sketch, the card's
   note, or a reference proof the user supplied. A brief marked
@@ -125,7 +125,7 @@ does.
 
 1. **Never modify engine or framework source.** Off-limits:
    `engine/**`, `prover/**`, `core/**`, `ext/**`,
-   `library/emit/**`, `library/integrity/gates/replay_test.go`,
+   `library/emit/**`, `library/integrity/gates/source_check_test.go`,
    `library/registry/**`, `library/proofs/proofs.go`, `library/index/**` (the
    corpus index), and in a family package `family.go`, `README.md`,
    `zz_*_gen.go`. You write your proof file. A suspected engine bug is a `Suspected engine bug:`
@@ -151,12 +151,18 @@ does.
    file inline. Never repair git state in a shared tree.
 5. **Your reply begins with `CURATED <Name>`, `INCOMPLETE <Name>` or `FAILED <Name>`.**
    No preamble.
-6. **The contract is not negotiable.** `CURATED` only when the
-   member's recording, `XUGO_RECORD_FAMILY_CNF=<family>.<Name> go test
-   -count=1 -v -run TestRecordFamilyCNF ./library/integrity/gates/`,
+6. For corpus additions the orchestrator runs Integrity on the assembled
+   tree with `sh library/integrity/prooflink.sh check`. It replays every
+   committed proof certificate. A prover adding a proof need not run the
+   engine suite. Report any engine or kernel changes so the orchestrator can
+   run the affected package tests. CI groups these checks in `Tests`
+   and checks all proofs from Go in the independent `Source check` job.
+
+   **The contract is not negotiable.** `CURATED` only when the
+   member's recording, `XUGO_RECORD_FAMILY=<family>.<Name> go test
+   -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/`,
    passes in your own context after your last edit — it ends by
-   replaying the member strictly under every check `XUGO_REPLAY_ONE`
-   makes, so it is the member's replay — (the registered name, the
+   checking the source and replaying the regenerated kernel program — (the registered name, the
    family's last path element and the entry, `submodule.SpanLeast`; a
    bare `SpanLeast` or the path `algebra/module/submodule.SpanLeast`
    fails with "not in the proof registry"), the file is in
@@ -436,18 +442,21 @@ place of the chain it replaces, renaming, relabeling.
    the recorders, gates and `xugo query` of every lane that shares the
    tree. So the order is fixed. The source edit, with the citers
    re-pointed, the build, and
-   `go run ./library/cmd/rekey_cnf_blob -rename-entries <old>=<new>`
+   `go run ./library/cmd/rekey_family_blobs -rename-entries <old>=<new>`
    (`-drop-entries <old>` for a deletion) come first and run as one
    command line, the build and the rename joined by `&&`, so nothing
    else starts between them; the tool refuses a pair until the new
    name is registered and the old one is not, so it cannot run before
    the build. Then `gen_family` for the family the member left and the
-   one it joined, then the record. The rename rewrites names where
+   one it joined, then the record. The tool drops kernel programs
+   invalidated by these changes. Re-record the surviving members under
+   their current names. The rename rewrites names where
    they stand: the moved member's own rows stay in the blob of the
    family it left, for that family's next GC to retire, and its record
    in the new family derives them again there.
-3. **Record** (`XUGO_RECORD_FAMILY_CNF=<family>.<Name>`), which builds
-   the member, replays it strictly and writes what its proof reads. It
+3. **Record** (`XUGO_RECORD_FAMILY=<family>.<Name>`), which builds
+   the member, replays it strictly and records its CNF inputs and
+   kernel program together. It
    is the oracle here as in session mode: no session close stands in
    for it.
 4. **A failed record names the leaf and its hypotheses.** Make the one
@@ -914,7 +923,11 @@ form's philosophy is the constitution. This section says what to DO.
    `a.VecAt[Elem](dim, text)` or, held through its membership,
    `proof.InhabitFrom(p, fact)` (both carry `SomeDim`), and the
    generated `At` writes the dimension off the vector
-   (`NormPow2.At(u)`, `BasisExpansion.At(xM)`). Read the manual's
+   (`NormPow2.At(u)`, `BasisExpansion.At(xM)`). A statement that
+   assumes a binder is a vector writes it in the binder,
+   `∀u v:vec⟨n⟩(real).`, which states `vec⟨n⟩(u) ∧ vec⟨n⟩(v)` as the
+   first premises (the manual's §"Predicate binders"); a goal or a
+   hypothesis the session prints is written the same way. Read the manual's
    §"Vectors and matrices: the dimension rides the type, not the
    statement" before
    the first such member; `vector/euclidean` is the model. If a
@@ -1053,18 +1066,25 @@ form's philosophy is the constitution. This section says what to DO.
    whose only content is equations is a `Simp`. The commands:
 
    ```bash
-   XUGO_RECORD_FAMILY_CNF=<family>.<Name> go test -count=1 -v -run TestRecordFamilyCNF ./library/integrity/gates/   # read "+M new", the per-row "new key … ← <leaf>" lines and the S7 audit lines; it ends by replaying the member ("replayed <Name> against the blob it leaves: green")
-   XUGO_RECORD_CNF_DRY_RUN=1 XUGO_RECORD_FAMILY_CNF=<family>.<Name> go test -count=1 -v -run TestRecordFamilyCNF ./library/integrity/gates/   # the same run, nothing written: which keys WOULD this spelling add
-   XUGO_RECORD_FAMILY_CNF=<family>.<A>,<family>.<B>,<other>.<C> go test -count=1 -v -run TestRecordFamilyCNF ./library/integrity/gates/   # several members, one process, in the order given: a lemma you promoted before the member that cites it
-   XUGO_REPLAY_ONE=<family>.<Name> go test -count=1 -v -timeout=300s -run TestReplayAll ./library/integrity/gates/   # the replay alone, for a member you did not re-record
+   XUGO_RECORD_FAMILY=<family>.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/   # read "+M new", the per-row "new key … ← <leaf>" lines and the S7 audit lines; it ends by replaying the member ("replayed <Name> against the blob it leaves: green")
+   XUGO_RECORD_DRY_RUN=1 XUGO_RECORD_FAMILY=<family>.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/   # the same run, nothing written: which keys WOULD this spelling add
+   XUGO_RECORD_FAMILY=<family>.<A>,<family>.<B>,<other>.<C> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/   # several members, one process, in the order given: a lemma you promoted before the member that cites it
+   XUGO_SOURCE_ONE=<family>.<Name> go test -count=1 -v -timeout=300s -run TestSourceCheck ./library/integrity/gates/   # a source check without writing the family files
    go run ./library/cmd/xugo_fmt -w library/proofs/<family dir>/<your file>.go   # name your file: the directory form also rewrites the files other agents edit in a shared tree. The layout: gofmt's, each argument of a Have, Show, Case, When, Leg, … on its own line; a By, BySets, Simp, …: one line within 100 columns, counted from the line's indentation as every width here is, else one argument to a line; a statement, claim or term text past 100 columns: a chain of literals joined by `+`, one line each; a label, note or reading past them: the same, broken at its blanks; any other line past them: its call's arguments on the line under it (one to a line where that line does not hold them), its literal's elements or its function's parameters one to a line
    XUGO_LINT_SCOPE=<domain>/<family> go test -count=1 -run TestLint ./library/integrity/gates/   # the family's full path (algebra/field/separable_closure; a bare basename is refused): the lint battery over your family (several, comma-separated, where the proof landed members in more than one): run it AFTER your last edit, not before
    ```
 
-   Record your own member, ALWAYS, and again after any edit that
-   changes what it cites; the family GC, the wrapper regeneration and
-   the policy witness are the orchestrator's aggregation — never GC a
-   family from a dispatch. The recorder writes the member's DEPENDENCY
+   Record your own member after the last proof edit, including a
+   rewrite with the same statement, citations and CNF keys. The one
+   `XUGO_RECORD_FAMILY` command above updates `<family>.cnf.pb` and
+   `<family>.proof.pb` together. Check the full log for your member's
+   `matched strict replay`, the green replay and both file summaries.
+   A dry run writes neither. Include changed files and a newly created
+   proof file in the landing, even when CNF says unchanged. Report any
+   other member named for re-recording to the orchestrator. The family
+   GC, wrapper regeneration and policy witness belong to the orchestrator.
+   Leave `XUGO_FAMILY_GC` and cross-tree `merge_family_blobs` to that
+   aggregation. The recorder writes the member's DEPENDENCY
    ROWS — the entries its proof reads and the definitions it opens by
    `Unfold`, which the entry no longer spells — and its CAPABILITY ROW
    beside its keys, and the replay gate refuses a member whose rows are

@@ -68,7 +68,7 @@ var PointBump = pointBumpThm{family.Add(registry.ProofEntry{
 				BySets(inU, open))
 			c, around := a.ObtainAs[Prod[Set[A], Fun2[A, Nat, Real]]](
 				"a chart c compatible with M holds x",
-				"∃c:prod(set(A), A → num → real). compatible_chart(M, c) ∧ x ∈ fst(c)",
+				"∃c:chart(A). compatible_chart(M, c) ∧ x ∈ fst(c)",
 				By(manifold, inSpace, SmoothManifoldAtlas, CompatibleChartAround.At(M, x)),
 				Named("c"))
 			atX := a.Conjuncts(
@@ -129,8 +129,7 @@ var PointBump = pointBumpThm{family.Add(registry.ProofEntry{
 				By(vOpen, inside, chart, ChartOpenImage.At(n, T, c, v)))
 			δ, ballInImage := a.ObtainAs[Real](
 				"so it holds the coordinate ball of some radius δ about the coordinates of x",
-				"∃δ:real. "+
-					"    &0 < δ ∧ ∀y:(num → real). vec⟨M.dim⟩(y) ∧ ‖y - snd(c, x)‖_(M.dim) < δ ⇒ y ∈ image(snd(c), v)",
+				"∃δ:real. &0 < δ ∧ (∀y:vec⟨M.dim⟩(real). ‖y - snd(c, x)‖_(M.dim) < δ ⇒ y ∈ image(snd(c), v))",
 				By(
 					xInV,
 					vImageOpen,
@@ -296,7 +295,7 @@ var PointBump = pointBumpThm{family.Add(registry.ProofEntry{
 			centreVec := a.VecAt[Real](n, "snd(c, x)")
 			ball, ballDef := a.LetAs[Set[Fun[Nat, Real]]](
 				"B",
-				"{y:num → real | vec⟨M.dim⟩(y) ∧ dist⟨M.dim⟩(snd(c, x), y) < δ / &2}")
+				"{y:vec⟨M.dim⟩(real) | dist⟨M.dim⟩(snd(c, x), y) < δ / &2}")
 			_, plateauDef := a.LetAs[Set[A]]("W", "«chartPreimage»(c, snd(c), B)")
 			plateauOpen := a.Have(
 				"the chart points W whose coordinates lie in the ball "+

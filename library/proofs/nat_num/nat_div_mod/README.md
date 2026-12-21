@@ -26,7 +26,8 @@ The sections follow this reading order:
   exact-division bridge.
 - **Laws**. How nat_div and nat_mod interact with `·` and
   `+`: dividing out a factor, the multiply-add decomposition, and the
-  congruence-flavoured `ModMultAdd`.
+  congruence-flavoured `ModMultAdd`. The residue of a sum is the sum of
+  the residues, less the modulus when that sum reaches it (`ModAddCases`).
 - **Bounds**. The order facts: the quotient never
   overshoots, dividing never grows, and the exact characterizations of
   a vanishing quotient. Doubling the dividend at most doubles the

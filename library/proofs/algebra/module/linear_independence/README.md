@@ -127,5 +127,6 @@ to be nonzero. `BasisExtends` reads it at `U = M.carrier`,
 | `FiniteBasisIndexed` | a finite basis `E` is the vector set of an indexed basis of `card(E)` vectors |
 | `IndexedBasisTransport` | an isomorphism `f : M → N` carries an indexed basis `e` of M to the indexed basis `f ∘ e` of N |
 | `IndependentImageCriterion` | a family `e` into `M`, one-to-one on `X`, has an independent image once its combinations over the finite parts of `X` vanish only with zero coefficients |
+| `FiniteFamilyIndependence` | over a ring with `R.one ≠ R.zero`, a family `e` into `M` on a finite `X` whose only vanishing combination over `X` is the zero one is one-to-one on `X` and has an independent image |
 | `CharactersIndependent` | finitely many maps into an integral domain, keeping one and the product on `G` and differing pairwise on `G`, have only the zero combination vanishing on `G` |
 | `BilinearMapsAgreeOnGenerators` | linearity in one argument at a time extends equality on a product of generating sets to equality on the whole product. |

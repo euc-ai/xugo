@@ -2,8 +2,8 @@
 // every member registers into, and the family's one shared recorded CNF
 // cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=complex_derivative.<Member> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=complex/complex_derivative go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=complex_derivative.<Member> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=complex/complex_derivative go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package complex_derivative
 

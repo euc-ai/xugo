@@ -95,7 +95,7 @@ var IntegralSplit = integralSplitThm{family.Add(registry.ProofEntry{
 				b.FixAs[Fun[Fun[Nat, Real], Real]]("g")
 				agree := b.Have(
 					"g agrees with x ↦ g(«join»(x, 0)) at every n-vector",
-					"∀x:(num → real). vec⟨n⟩(x) ⇒ g(x) = g(«join»(x, vec_zero))",
+					"∀x:vec⟨n⟩(real). g(x) = g(«join»(x, vec_zero))",
 					Derive(func(c *Argument) {
 						c.VecFixAs[Real, DimN]("x")
 						vanishes := c.Unfolded(c.Assume(), vec_space.VecDef)
@@ -593,11 +593,14 @@ var Fubini = fubiniThm{family.Add(registry.ProofEntry{
 					lebesgue_integral.ContinuousLebesgueMeasurable,
 					FubiniPlane.At(a.TermAs[Op[Real]]("λs:real. λt:real. h(«point»(s, t))"), C)))
 		})
-		pointSeam := ctx.Lemma(Statement{
-			Binders:    "∀n:num. ∀s t:real. ∀x:(num → real).",
-			Hypotheses: []string{"vec⟨n⟩(x)"},
-			Conclusion: "«appendTwo»(x, s, t) = «join»(x, «point»(s, t))",
-		}, func(a *Argument, n *Expr[Nat], s, t *Expr[Real], x *Vec[Real, DimN], short Fact) {
+		pointSeam := ctx.Lemma("∀n:num. ∀s t:real. ∀x:vec⟨n⟩(real). "+
+			"    «appendTwo»(x, s, t) = «join»(x, «point»(s, t))", func(
+			a *Argument,
+			n *Expr[Nat],
+			s, t *Expr[Real],
+			x *Vec[Real, DimN],
+			short Fact,
+		) {
 			vanishes := a.Unfolded(short, vec_space.VecDef)
 			a.Show(
 				"the two vectors agree at every coordinate",
@@ -724,7 +727,7 @@ var Fubini = fubiniThm{family.Add(registry.ProofEntry{
 						a.TermAs[Fun2[Fun[Nat, Real], Nat, Real]]("λz:(num → real). «insert»(s, z)"))))
 			norm := a.Have(
 				"and it adds s² to the squared norm",
-				"∀z:(num → real). vec⟨n + 1⟩(z) ⇒ ⟪z, z⟫_(n + 1) ≤ ⟪«insert»(s, z), «insert»(s, z)⟫_(n + 2)",
+				"∀z:vec⟨n + 1⟩(real). ⟪z, z⟫_(n + 1) ≤ ⟪«insert»(s, z), «insert»(s, z)⟫_(n + 2)",
 				Derive(func(b *Argument) {
 					b.FixAs[Fun[Nat, Real]]("z")
 					zv := b.VecAt[Real](source, "z")
@@ -785,7 +788,7 @@ var Fubini = fubiniThm{family.Add(registry.ProofEntry{
 							t := c.FixAs[Real]("t")
 							integrands := c.Have(
 								"at every n-vector the two integrands agree",
-								"∀x:(num → real). vec⟨n⟩(x) ⇒ g(«appendTwo»(x, s, t)) = g(«join»(x, «point»(s, t)))",
+								"∀x:vec⟨n⟩(real). g(«appendTwo»(x, s, t)) = g(«join»(x, «point»(s, t)))",
 								By(At(pointSeam, n, s, t)))
 							c.Show(
 								"so do their integrals over ℝⁿ",
@@ -868,12 +871,10 @@ var Fubini = fubiniThm{family.Add(registry.ProofEntry{
 					rapid := b.Assume()
 					lines := b.Have(
 						"at an n-vector x the integral over ℝᵐ⁺¹ integrates the last coordinate innermost",
-						Statement{
-							Binders:    "∀x:(num → real).",
-							Hypotheses: []string{"vec⟨n⟩(x)"},
-							Conclusion: "vec_integral⟨suc(m)⟩(λy:(num → real). g(«join»(x, y))) = " +
-								"vec_integral⟨m⟩(λy:(num → real). lebesgue_integral(λt:real. g(«appendLast»(«join»(x, y), t))))",
-						},
+						"∀x:vec⟨n⟩(real). "+
+							"    vec_integral⟨suc(m)⟩(λy:(num → real). g(«join»(x, y))) = "+
+							"    vec_integral⟨m⟩( "+
+							"        λy:(num → real). lebesgue_integral(λt:real. g(«appendLast»(«join»(x, y), t))))",
 						Derive(func(c *Argument) {
 							x := c.FixAs[Fun[Nat, Real]]("x")
 							c.Show(
@@ -997,7 +998,7 @@ var IntegralLinearChange = integralLinearChangeThm{family.Add(registry.ProofEntr
 		Hypotheses: []string{
 			"«rapid»(n, g)",
 			"vec_linear(L)",
-			"∀u:(num → real). vec⟨n⟩(u) ⇒ vec⟨n⟩(L(u))",
+			"∀u:vec⟨n⟩(real). vec⟨n⟩(L(u))",
 			"determinant(real_ring, n, matrix_of(n, L)) ≠ &0",
 		},
 		Conclusion: "vec_integral⟨n⟩( " +

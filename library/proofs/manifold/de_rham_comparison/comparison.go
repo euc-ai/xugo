@@ -252,7 +252,7 @@ var DeRhamComparisonIsomorphisms = deRhamComparisonIsomorphismsThm{family.Add(re
 			integrationTriangle := a.Have(
 				"I carries a de Rham class c into the smooth classes, where b_∞ reads I(c) as α reads c",
 				Statement{
-					Binders:    "∀c:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+					Binders:    "∀c:set(form(A)).",
 					Hypotheses: []string{"c ∈ de_rham_cohomology_module(M, k).carrier"},
 					Conclusion: "de_rham_integration_class(M, k, c) ∈ " +
 						"smooth_singular_cohomology_module(M, k).carrier ∧ " +
@@ -641,11 +641,7 @@ var IntegrationClassNaturality = integrationClassNaturalityThm{family.Add(regist
 	Key:  "prop_e56dd57fc505f88c",
 	Build: family.Theorem(
 		Statement{
-			Binders: "∀M:manifold_ops(A). " +
-				"∀N:manifold_ops(B). " +
-				"∀f:(A → B). " +
-				"∀k:num. " +
-				"∀s:set(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real).",
+			Binders: "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀f:(A → B). ∀k:num. ∀s:set(form(B)).",
 			Hypotheses: []string{
 				"smooth_manifold_map(M, N, f)",
 				"s ∈ de_rham_cohomology_module(N, k).carrier",
@@ -659,13 +655,12 @@ var IntegrationClassNaturality = integrationClassNaturalityThm{family.Add(regist
 				{Name: "pull cochains", Text: "singular_cochain_pullback_of(smooth_singular_set(M), f)"},
 				{
 					Name: "integrate pullback",
-					Text: "λq:num. λω:(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real). " +
+					Text: "λq:num. λω:form(B). " +
 						"    de_rham_integration_cochain(M, q, manifold_form_pullback(M, N, q, f, ω))",
 				},
 				{
 					Name: "pullback integral",
-					Text: "λq:num. λω:(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real). " +
-						"    «pull cochains»(q, de_rham_integration_cochain(N, q, ω))",
+					Text: "λq:num. λω:form(B). «pull cochains»(q, de_rham_integration_cochain(N, q, ω))",
 				},
 			},
 		},
@@ -744,7 +739,7 @@ var IntegrationClassNaturality = integrationClassNaturalityThm{family.Add(regist
 			agree := a.Have(
 				"integration commutes with pullback on every degree of the de Rham complex",
 				Statement{
-					Binders:    "∀q:num. ∀ω:(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real).",
+					Binders:    "∀q:num. ∀ω:form(B).",
 					Hypotheses: []string{"ω ∈ de_rham_complex(N).terms(q)"},
 					Conclusion: "«integrate pullback»(q, ω) = «pullback integral»(q, ω)",
 				},
@@ -832,11 +827,7 @@ var ComparisonNaturality = comparisonNaturalityThm{family.Add(registry.ProofEntr
 	Name: "ComparisonNaturality",
 	Key:  "prop_c580d4be8e3689d",
 	Build: family.Sections(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀N:manifold_ops(B). " +
-			"∀f:(A → B). " +
-			"∀k:num. " +
-			"∀s:set(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀f:(A → B). ∀k:num. ∀s:set(form(B)).",
 		Hypotheses: []string{
 			"smooth_manifold_map(M, N, f)",
 			"s ∈ de_rham_cohomology_module(N, k).carrier",
@@ -863,9 +854,7 @@ var ComparisonNaturality = comparisonNaturalityThm{family.Add(registry.ProofEntr
 			type classN = Set[cochainN]
 
 			comparisonLift := ctx.Lemma(Statement{
-				Binders: "∀X:manifold_ops(A). " +
-					"∀k:num. " +
-					"∀c:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+				Binders: "∀X:manifold_ops(A). ∀k:num. ∀c:set(form(A)).",
 				Hypotheses: []string{
 					"smooth_manifold_on(X)",
 					"c ∈ de_rham_cohomology_module(X, k).carrier",

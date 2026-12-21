@@ -39,7 +39,7 @@ var FunctionConstant = functionConstantThm{family.Add(registry.ProofEntry{
 		inCharts := a.Have(
 			"in each compatible chart the function reads as the constant r on the chart image",
 			Statement{
-				Binders:    "∀c:prod(set(A), A → num → real).",
+				Binders:    "∀c:chart(A).",
 				Hypotheses: []string{"compatible_chart(M, c)"},
 				Conclusion: "vec_smooth_on⟨M.dim⟩(«chart image»(c), " +
 					"    normalize_on(⋃M.topology, &0, λx:A. r) ∘ «chart inverse»(c))",
@@ -134,7 +134,7 @@ var FunctionAdd = functionAddThm{family.Add(registry.ProofEntry{
 		inCharts := a.Have(
 			"in each compatible chart the sum reads as the sum of the two coordinate expressions",
 			Statement{
-				Binders:    "∀c:prod(set(A), A → num → real).",
+				Binders:    "∀c:chart(A).",
 				Hypotheses: []string{"compatible_chart(M, c)"},
 				Conclusion: "vec_smooth_on⟨M.dim⟩(«chart image»(c), (λx:A. f(x) + g(x)) ∘ «chart inverse»(c))",
 			},
@@ -202,7 +202,7 @@ var FunctionMul = functionMulThm{family.Add(registry.ProofEntry{
 		inCharts := a.Have(
 			"in each compatible chart the product reads as the product of the two coordinate expressions",
 			Statement{
-				Binders:    "∀c:prod(set(A), A → num → real).",
+				Binders:    "∀c:chart(A).",
 				Hypotheses: []string{"compatible_chart(M, c)"},
 				Conclusion: "vec_smooth_on⟨M.dim⟩(«chart image»(c), (λx:A. f(x) * g(x)) ∘ «chart inverse»(c))",
 			},
@@ -277,7 +277,7 @@ var FunctionFiniteSum = functionFiniteSumThm{family.Add(registry.ProofEntry{
 		inCharts := a.Have(
 			"in each compatible chart the sum reads as the sum of the coordinate expressions of the summands",
 			Statement{
-				Binders:    "∀c:prod(set(A), A → num → real).",
+				Binders:    "∀c:chart(A).",
 				Hypotheses: []string{"compatible_chart(M, c)"},
 				Conclusion: "vec_smooth_on⟨M.dim⟩(«chart image»(c), (λx:A. Σ_{i<N} f(i, x)) ∘ «chart inverse»(c))",
 			},
@@ -352,7 +352,7 @@ var FunctionTelescopingProduct = functionTelescopingProductThm{family.Add(regist
 		weights := a.Have(
 			"in a compatible chart each weight f(k), k < N, reads as a smooth function of the coordinates",
 			Statement{
-				Binders:    "∀k:num. ∀c:prod(set(A), A → num → real).",
+				Binders:    "∀k:num. ∀c:chart(A).",
 				Hypotheses: []string{"k < N", "compatible_chart(M, c)"},
 				Conclusion: "vec_smooth_on⟨M.dim⟩(«chart image»(c), " +
 					"    λy:(num → real). f(k, inverse_on(fst(c), snd(c), y)))",
@@ -372,7 +372,7 @@ var FunctionTelescopingProduct = functionTelescopingProductThm{family.Add(regist
 		coordinates := a.Have(
 			"in a compatible chart the products «P»(j), j ≤ N, read as smooth functions of the coordinates",
 			Statement{
-				Binders:    "∀c:prod(set(A), A → num → real).",
+				Binders:    "∀c:chart(A).",
 				Hypotheses: []string{"compatible_chart(M, c)"},
 				Conclusion: "∀j:num. " +
 					"    j ≤ N ⇒ " +
@@ -408,7 +408,7 @@ var FunctionTelescopingProduct = functionTelescopingProductThm{family.Add(regist
 				inCharts := b.Have(
 					"in each compatible chart it reads as «P»(j) at the chart inverse, which lands in the carrier",
 					Statement{
-						Binders:    "∀c:prod(set(A), A → num → real).",
+						Binders:    "∀c:chart(A).",
 						Hypotheses: []string{"compatible_chart(M, c)"},
 						Conclusion: "vec_smooth_on⟨M.dim⟩(«chart image»(c), " +
 							"    normalize_on(⋃M.topology, &0, λx:A. «P»(j, x)) ∘ «chart inverse»(c))",
@@ -484,7 +484,7 @@ var FunctionTelescopingProduct = functionTelescopingProductThm{family.Add(regist
 				inCharts := b.Have(
 					"in each compatible chart it reads as the product of f(j) and «P»(j) read there",
 					Statement{
-						Binders:    "∀c:prod(set(A), A → num → real).",
+						Binders:    "∀c:chart(A).",
 						Hypotheses: []string{"compatible_chart(M, c)"},
 						Conclusion: "vec_smooth_on⟨M.dim⟩(«chart image»(c), " +
 							"    (λx:A. f(j, x) * «P»(j, x)) ∘ «chart inverse»(c))",
@@ -626,7 +626,7 @@ var FunctionReciprocal = functionReciprocalThm{family.Add(registry.ProofEntry{
 		inCharts := a.Have(
 			"in each compatible chart the reciprocal reads as the reciprocal of f read in c",
 			Statement{
-				Binders:    "∀c:prod(set(A), A → num → real).",
+				Binders:    "∀c:chart(A).",
 				Hypotheses: []string{"compatible_chart(M, c)"},
 				Conclusion: "vec_smooth_on⟨M.dim⟩(«chart image»(c), (λx:A. &1 / f(x)) ∘ «chart inverse»(c))",
 			},
@@ -702,7 +702,7 @@ var FunctionContinuous = functionContinuousThm{family.Add(registry.ProofEntry{
 				domain := b.Assume()
 				e, chartDomain := b.ObtainAs[Prod[Set[A], Fun2[A, Nat, Real]]](
 					"u is the domain of an atlas chart e",
-					"∃e:prod(set(A), A → num → real). u = fst(e) ∧ e ∈ M.atlas",
+					"∃e:chart(A). u = fst(e) ∧ e ∈ M.atlas",
 					By(domain, set_basic.InImage))
 				b.Show(
 					"the domain of a chart is open",
@@ -716,7 +716,7 @@ var FunctionContinuous = functionContinuousThm{family.Add(registry.ProofEntry{
 				domain := b.Assume()
 				e, chartDomain := b.ObtainAs[Prod[Set[A], Fun2[A, Nat, Real]]](
 					"u is the domain of an atlas chart e",
-					"∃e:prod(set(A), A → num → real). u = fst(e) ∧ e ∈ M.atlas",
+					"∃e:chart(A). u = fst(e) ∧ e ∈ M.atlas",
 					By(domain, set_basic.InImage))
 				given := b.Conjuncts(
 					chartDomain,

@@ -82,7 +82,12 @@ func (m *modulusReading) zeroTest(eqZero, posIffNonzero *prop.PropWrapper) *modu
 // modulusEvidence is what the carrier's ring shows of a term s under
 // hyps: zero, `Γ ⊢ s = zero`, or nonzero, `Γ ⊢ ¬(s = zero)`, Γ ⊆ hyps; both
 // nil where it shows neither.
-type modulusEvidence func(hyps []Term, s Term) (zero, nonzero *prop.PropWrapper)
+type modulusEvidence struct {
+	prove func(hyps []Term, s Term) (zero, nonzero *prop.PropWrapper)
+	// Even a failed zero test can read definitions through this decision's
+	// LibraryReader. Reusing its answer in another proof skips those reads.
+	memo linProveMemo
+}
 
 // modulusEvidence is the carrier's evidence under the policy: the
 // structure ring's at the carrier of the installed modulus. nil where the
@@ -93,17 +98,17 @@ type modulusEvidence func(hyps []Term, s Term) (zero, nonzero *prop.PropWrapper)
 // facts. A real decision is asked over one context many times, and over
 // that context with a split's guards and pins added at every branch;
 // none of those adds a hypothesis the ring reads, so the ring's answer
-// for a modulus is found once for all of them (modulusZeroMemo). ℝ's
+// for a modulus is found once for all of them in one decision. ℝ's
 // arithmetic is not asked for the evidence of an embedded real: the
 // modulus of one is rewritten to ℝ's absolute value before a decision
 // sees it.
-func (p ArithPolicy) modulusEvidence(reader *LibraryReader) modulusEvidence {
+func (p ArithPolicy) modulusEvidence(reader *LibraryReader) *modulusEvidence {
 	m := installedModulus
 	if m == nil || m.zero == nil || !p.Structure || structureLaws == nil {
 		return nil
 	}
 	zero := m.zero.zero
-	return func(hyps []Term, s Term) (isZero, nonzero *prop.PropWrapper) {
+	prove := func(hyps []Term, s Term) (isZero, nonzero *prop.PropWrapper) {
 		for _, sr := range structureFactsAt(hyps, s.Type(), p.StructureInstances, reader) {
 			if !sr.comps.zero.AlphaEquals(zero) {
 				continue
@@ -121,6 +126,7 @@ func (p ArithPolicy) modulusEvidence(reader *LibraryReader) modulusEvidence {
 		}
 		return nil, nil
 	}
+	return &modulusEvidence{prove: prove}
 }
 
 // carrierHyps lists the hypotheses a structure ring at the carrier τ
@@ -165,33 +171,28 @@ func conjunctTerms(t Term) []Term {
 	return []Term{t}
 }
 
-// modulusZeroMemo holds what the carrier's ring shows of a modulus's
-// argument under the hypotheses the ring reads, for the arith step that
-// asked (ReleaseStepMemos).
-var modulusZeroMemo linProveMemo
-
 // zeroTestFact is the fact the zero test gives ℝ's rows about the modulus
 // a = |arg| under read, the hypotheses the carrier's ring reads
 // (carrierHyps): `Γ ⊢ a = &0` where carrier shows arg zero, `Γ ⊢ &0 < a`
 // where it shows arg not zero, nil where it shows neither or the modulus
 // has no test.
-func (m *modulusReading) zeroTestFact(read []Term, carrier modulusEvidence, a, arg Term) *prop.PropWrapper {
+func (m *modulusReading) zeroTestFact(read []Term, carrier *modulusEvidence, a, arg Term) *prop.PropWrapper {
 	if m.zero == nil || carrier == nil {
 		return nil
 	}
 	key := linQuestionKey(read, a)
-	if e, ok := modulusZeroMemo.lookup(key, read, a); ok {
+	if e, ok := carrier.memo.lookup(key, read, a); ok {
 		return e.proof
 	}
 	var fact *prop.PropWrapper
-	isZero, nonzero := carrier(read, arg)
+	isZero, nonzero := carrier.prove(read, arg)
 	switch {
 	case isZero != nil:
 		fact = m.zero.eqZero.ConclForAllInsts(arg).EqSym().EqMP(isZero) // Γ ⊢ |arg| = &0
 	case nonzero != nil:
 		fact = m.zero.posIffNonzero.ConclForAllInsts(arg).EqSym().EqMP(nonzero) // Γ ⊢ &0 < |arg|
 	}
-	modulusZeroMemo.store(key, linAnswer{hyps: read, goal: a, proof: fact})
+	carrier.memo.store(key, linAnswer{hyps: read, goal: a, proof: fact})
 	return fact
 }
 

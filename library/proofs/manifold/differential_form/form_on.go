@@ -13,9 +13,7 @@ var FormManifold = formManifoldThm{family.Add(registry.ProofEntry{
 	Name: "FormManifold",
 	Key:  "prop_c5f8a23abad43785",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders:    "∀M:manifold_ops(A). ∀k:num. ∀ω:form(A).",
 		Hypotheses: []string{"manifold_form_on(M, k, ω)"},
 		Conclusion: "smooth_manifold_on(M)",
 	},
@@ -38,10 +36,7 @@ var FormComponent = formComponentThm{family.Add(registry.ProofEntry{
 	Name: "FormComponent",
 	Key:  "prop_92f12ba89f7c91d4",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀c:prod(set(A), A → num → real).",
+		Binders:    "∀M:manifold_ops(A). ∀k:num. ∀ω:form(A). ∀c:chart(A).",
 		Hypotheses: []string{"manifold_form_on(M, k, ω)", "compatible_chart(M, c)"},
 		Conclusion: "vec_form_on⟨M.dim⟩(«chart image»(c), k, ω(c))",
 	},
@@ -65,10 +60,7 @@ var FormVanishesOff = formVanishesOffThm{family.Add(registry.ProofEntry{
 	Name: "FormVanishesOff",
 	Key:  "prop_50ced156f8e55663",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀c:prod(set(A), A → num → real).",
+		Binders:    "∀M:manifold_ops(A). ∀k:num. ∀ω:form(A). ∀c:chart(A).",
 		Hypotheses: []string{"manifold_form_on(M, k, ω)", "¬compatible_chart(M, c)"},
 		Conclusion: "ω(c) = «zero»",
 	},
@@ -93,10 +85,7 @@ var FormOverlap = formOverlapThm{family.Add(registry.ProofEntry{
 	Name: "FormOverlap",
 	Key:  "prop_51bbf3961e8ab337",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀c d:prod(set(A), A → num → real).",
+		Binders: "∀M:manifold_ops(A). ∀k:num. ∀ω:form(A). ∀c d:chart(A).",
 		Hypotheses: []string{
 			"manifold_form_on(M, k, ω)",
 			"compatible_chart(M, c)",

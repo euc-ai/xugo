@@ -1,6 +1,6 @@
 // zz_recurate_probe_test.go — the single-entry probe for an author
 // restructuring a member.
-// Mirrors replayOne's env/dep setup for ONE entry, the bundles the
+// Mirrors regenerateCertificate's env/dep setup for ONE entry, the bundles the
 // replay installs among it (installBundles), but does NOT recover
 // panics, so a failing edit surfaces with the full stack naming the
 // prove function (the harness's subprocess isolation swallows it).

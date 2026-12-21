@@ -13,7 +13,7 @@ import (
 // CNF certificate (and conditioning plan) the member's replay will
 // consult, and returns them as a CNFCache.
 //
-// Its reader is the author, not the replay: the family CNF recorder
+// Its reader is the author, not the replay: the family recorder
 // records a landed member's keys live, so this blob is never installed.
 // What it answers is the question a session cannot answer by closing —
 // whether a leaf reached the refuter (and so will cost a recorded key)

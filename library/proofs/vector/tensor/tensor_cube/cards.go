@@ -7,9 +7,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/topology/compact"
 	"github.com/euc-ai/xugo/library/proofs/topology/product_topology"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/finite_spectral_geometry"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/placement_convexity"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_blocked_spectrum"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_mean_width"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum_geometry"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -22,7 +22,7 @@ var FinitePriceTest = finitePriceTestThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		tensor_blocked_spectrum.BlockedComparison,
 		tensor_blocked_spectrum.MinimalModularPlane,
-		tensor_spectrum_geometry.JointMotion,
+		placement_convexity.JointMotion,
 		tensor_mean_width.CopyWidth,
 		tensor_mean_width.FlatLaw,
 		finite_spectral_geometry.SoftDirectSum,
@@ -87,7 +87,7 @@ var CubeScaffold = cubeScaffoldThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		FinitePriceTest,
 		tensor_blocked_spectrum.MinimalModularPlane,
-		tensor_spectrum_geometry.JointMotion,
+		placement_convexity.JointMotion,
 		tensor_mean_width.CopyWidth,
 		tensor_mean_width.FlatLaw,
 		finite_spectral_geometry.SoftDirectSum,
@@ -179,7 +179,7 @@ var DyadicSmoothing = dyadicSmoothingThm{family.Add(registry.ProofEntry{
 		"step bounds. The final map satisfies the step, beacon and far-distance tests.",
 	Deps: []registry.EntryLike{
 		cat_comparison.CATComparison,
-		tensor_spectrum_geometry.JointMotion,
+		placement_convexity.JointMotion,
 		CubeScaffold,
 	},
 	Build: family.Card(Statement{
@@ -311,7 +311,7 @@ var StencilPrices = stencilPricesThm{family.Add(registry.ProofEntry{
 		CubeScaffold,
 		DyadicSmoothing,
 		BeaconDisplacement,
-		tensor_spectrum_geometry.JointMotion,
+		placement_convexity.JointMotion,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀X:set(A). " +
@@ -357,7 +357,7 @@ var OrdinaryCubeUpper = ordinaryCubeUpperThm{family.Add(registry.ProofEntry{
 		CubeScaffold,
 		DyadicSmoothing,
 		StencilPrices,
-		tensor_spectrum_geometry.JointMotion,
+		placement_convexity.JointMotion,
 		finite_spectral_geometry.FiniteMidpointExtension,
 	},
 	Build: family.Card(Statement{
@@ -413,7 +413,7 @@ var ModularCubeLower = modularCubeLowerThm{family.Add(registry.ProofEntry{
 		CubeScaffold,
 		DyadicSmoothing,
 		StencilPrices,
-		tensor_spectrum_geometry.JointMotion,
+		placement_convexity.JointMotion,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(complex). " +

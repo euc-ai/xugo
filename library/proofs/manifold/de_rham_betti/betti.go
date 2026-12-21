@@ -51,9 +51,7 @@ var BettiBasis = bettiBasisThm{family.Add(registry.ProofEntry{
 		module_dimension.FiniteBasisDim,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀k:num. " +
-			"∀B:set(set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)).",
+		Binders: "∀M:smooth_manifold_on(A). ∀k:num. ∀B:set(set(form(A))).",
 		Hypotheses: []string{
 			"finite(B)",
 			"module_basis(real_ring, de_rham_cohomology_module(M, k), B)",
@@ -99,17 +97,12 @@ var BettiHomogeneousBasis = bettiHomogeneousBasisThm{family.Add(registry.ProofEn
 		"representations happen to agree. Empty fibres are bases exactly of the zero modules.",
 	Deps: []registry.EntryLike{de_rham_kunneth.HomogeneousBasisDef, BettiBasis},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀E:set(prod(num, " +
-			"            set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real))). " +
-			"∀k:num.",
+		Binders: "∀M:manifold_ops(A). ∀E:set(prod(num, set(form(A)))). ∀k:num.",
 		Hypotheses: []string{
 			"de_rham_homogeneous_basis(M, E)",
 		},
 		Conclusion: "finite_dimensional(real_ring, de_rham_cohomology_module(M, k)) ∧ " +
-			"de_rham_betti(M, k) = " +
-			"card({s:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) | " +
-			"        (k, s) ∈ E})",
+			"de_rham_betti(M, k) = card({s:set(form(A)) | (k, s) ∈ E})",
 	},
 		"Each degree fibre of E is a basis by definition and finite because it "+
 			"injects into E by tagging its degree. Apply BettiBasis to that fibre."),

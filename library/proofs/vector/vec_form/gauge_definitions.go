@@ -14,15 +14,15 @@ var FormMatrixConjugateDef = formMatrixConjugateDefThm{family.Define(registry.De
 		"set(num → real) → " +
 		"num → " +
 		"num → " +
-		"(num → num → (num → real) → (num → num → real) → real) → " +
-		"(num → num → (num → real) → (num → num → real) → real) → " +
-		"(num → num → (num → real) → (num → num → real) → real)",
+		"(num → num → vec_form) → " +
+		"(num → num → vec_form) → " +
+		"(num → num → vec_form)",
 	Dimensions: []string{"n"},
 	Deps:       []registry.EntryLike{FormMatrixProductDef},
 	Reading: "Conjugation means H-transpose times B times H, with H a matrix of zero-forms. " +
 		"It is a congruence without an orthogonality hypothesis; no inverse is inserted.",
 	Equations: []string{
-		"∀n k r:num. ∀U:set(num → real). ∀H B:(num → num → (num → real) → (num → num → real) → real). " +
+		"∀n k r:num. ∀U:set(num → real). ∀H B:(num → num → vec_form). " +
 			"    vec_form_matrix_conjugate⟨n⟩(U, k, r, H, B) = " +
 			"    vec_form_matrix_product⟨n⟩(U, " +
 			"        0, " +
@@ -36,21 +36,17 @@ var FormMatrixConjugateDef = formMatrixConjugateDefThm{family.Define(registry.De
 })}
 
 var FormOrthogonalOnDef = formOrthogonalOnDefThm{family.Define(registry.DefEntry{
-	Name:  "FormOrthogonalOnDef",
-	Key:   "prop_3e230842ae6b4bb1",
-	Const: "vec_form_orthogonal_on",
-	Type: "num → " +
-		"set(num → real) → " +
-		"num → " +
-		"(num → num → (num → real) → (num → num → real) → real) → " +
-		"bool",
+	Name:       "FormOrthogonalOnDef",
+	Key:        "prop_3e230842ae6b4bb1",
+	Const:      "vec_form_orthogonal_on",
+	Type:       "num → set(num → real) → num → (num → num → vec_form) → bool",
 	Dimensions: []string{"n"},
 	Deps:       []registry.EntryLike{FormMatrixOnDef},
 	Reading: "Orthogonality is imposed at points of U only. Zero-form entries are " +
 		"independent of the frame argument, and are zero outside U. Rank zero and the " +
 		"empty domain are allowed; determinant one is a separate orientation condition.",
 	Equations: []string{
-		"∀n r:num. ∀U:set(num → real). ∀H:(num → num → (num → real) → (num → num → real) → real). " +
+		"∀n r:num. ∀U:set(num → real). ∀H:(num → num → vec_form). " +
 			"    vec_form_orthogonal_on⟨n⟩(U, r, H) ⇔ " +
 			"    vec_form_matrix_on⟨n⟩(U, 0, r, r, H) ∧ " +
 			"    (∀x:(num → real). " +
@@ -70,9 +66,9 @@ var FormGaugeConnectionDef = formGaugeConnectionDefThm{family.Define(registry.De
 	Type: "num → " +
 		"set(num → real) → " +
 		"num → " +
-		"(num → num → (num → real) → (num → num → real) → real) → " +
-		"(num → num → (num → real) → (num → num → real) → real) → " +
-		"(num → num → (num → real) → (num → num → real) → real)",
+		"(num → num → vec_form) → " +
+		"(num → num → vec_form) → " +
+		"(num → num → vec_form)",
 	Dimensions: []string{"n"},
 	Deps: []registry.EntryLike{
 		FormMatrixConjugateDef,
@@ -84,7 +80,7 @@ var FormGaugeConnectionDef = formGaugeConnectionDefThm{family.Define(registry.De
 	Equations: []string{
 		"∀n r:num. " +
 			"∀U:set(num → real). " +
-			"∀H A:(num → num → (num → real) → (num → num → real) → real). " +
+			"∀H A:(num → num → vec_form). " +
 			"∀i j:num. " +
 			"∀x:(num → real). " +
 			"∀P:(num → num → real). " +

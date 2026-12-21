@@ -1,8 +1,8 @@
 // family.go — the cyclotomic family manifest: the registry handle every member
 // registers into, and the family's one shared recorded CNF cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=cyclotomic.<Member> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=algebra/field/cyclotomic go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=cyclotomic.<Member> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=algebra/field/cyclotomic go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package cyclotomic
 

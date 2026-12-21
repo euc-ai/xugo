@@ -1657,6 +1657,41 @@ type _CNFRefute struct {
 	// Calc leg, a kit's terminal, the set driver's own) has the answer
 	// appended to the MISS here. Runtime-only.
 	missReadByCaller bool
+	// probed, where set, is the table a probe pass and the pass that
+	// commits its steps share: a leaf the table holds a theorem for is
+	// closed by that theorem, with no refute run for it, and a theorem
+	// this step finds is kept there. Runtime-only.
+	probed *probedRefutes
+}
+
+// probedRefutes holds the theorems the refutes of a probe pass found,
+// each under the AlphaKey of the leaf it closes. The pass that commits
+// the probe's steps on the real leaf reaches the same leaves and closes
+// each by the probe's theorem: it searches for nothing, so no clock
+// decides whether it ends as the probe did.
+type probedRefutes struct {
+	thms map[core.PropKey]Thm
+}
+
+func newProbedRefutes() *probedRefutes {
+	return &probedRefutes{thms: map[core.PropKey]Thm{}}
+}
+
+// thmOf is the theorem kept for goal; nil where the table holds none,
+// and on a step that has no table.
+func (t *probedRefutes) thmOf(goal Prop) Thm {
+	if t == nil {
+		return nil
+	}
+	return t.thms[goal.AlphaKey()]
+}
+
+// keep stores thm as the theorem of goal; a step that has no table
+// keeps nothing.
+func (t *probedRefutes) keep(goal Prop, thm Thm) {
+	if t != nil {
+		t.thms[goal.AlphaKey()] = thm
+	}
 }
 
 func (_CNFRefute) String() string { return _CNF_REFUTE }
@@ -1666,6 +1701,9 @@ func (_CNFRefute) proto(b *ext.PoolBuilder) isStepProto_Step {
 }
 
 func (step _CNFRefute) apply(p Prop) *SubGoals {
+	if thm := step.probed.thmOf(p); thm != nil {
+		return tactic.MakeEmptySubGoals(p, thm)
+	}
 	if !step.missReadByCaller && !cnfCacheOnlyProbe(step.ctx) {
 		// A cache-only probe's MISS is recovered and read by no one; a
 		// strict replay's is the author's next decision.
@@ -1676,6 +1714,7 @@ func (step _CNFRefute) apply(p Prop) *SubGoals {
 		}()
 	}
 	if thm := step.env.tryCNFRefute(step.ctx, p); thm != nil {
+		step.probed.keep(p, thm)
 		return tactic.MakeEmptySubGoals(p, thm)
 	}
 	return nil
@@ -1751,7 +1790,7 @@ func (env *ProverEnv) cnfRefuteContexts(parentCtx context.Context) (preludeCtx, 
 	// the refuter. So the CnfRefuterTimeout (a live-SEARCH budget) has nothing
 	// legitimate to bound here; applying it would only impose a wall-clock
 	// deadline on the DETERMINISTIC pre-CNF normalization wave and the stored-proof
-	// reconstruction. Under CPU contention (e.g. the parallel TestReplayAll fan-
+	// reconstruction. Under CPU contention (e.g. the parallel TestSourceCheck fan-
 	// out) that deadline spuriously expires and turns a perfectly valid cached
 	// proof into a bogus "stale cnf_proofs row / FAILED to reconstruct" panic —
 	// the long-mislabeled "nondeterministic CNF reconstruction". Force the
@@ -2084,7 +2123,7 @@ func (env *ProverEnv) tryCNFRefute(parentCtx context.Context, goal Prop) Thm {
 			// Capture-only path (emit's CollectCNFCache). The blob has now
 			// been read — and CollectCNFCache's CapturingCNFStore has
 			// captured it. emit must NOT reconstruct: reconstruction is the
-			// REPLAY oracle's job (TestReplayAll), where a failure is a
+			// source check's job (TestSourceCheck), where a failure is a
 			// real, correctly-located signal. Running it at emit (a) makes
 			// emit needlessly invoke the refuter on a cache hit and (b)
 			// would surface any reconstruction nondeterminism as a
@@ -2122,7 +2161,7 @@ func (env *ProverEnv) tryCNFRefute(parentCtx context.Context, goal Prop) Thm {
 			panic(fmt.Sprintf("tryCNFRefute[RequireCNFCacheHit]: CNF cache MISS for %s — "+
 				"the proof needs a CNF refute the store this env reads does not hold. Either the "+
 				"key was never written there (member replay: a new or changed member — run the "+
-				"family CNF recorder; emit-section: the session's refute left no certificate "+
+				"family recorder; emit-section: the session's refute left no certificate "+
 				"under this key), or the goal reaching this step differs from the one recorded "+
 				"(a divergence: debug it — recording over it masks the bug). Do NOT live-refute.\n"+
 				"  goal key: %s\n  goal: %s", cnfKey, goal.AlphaKey(), prop.PrintProp(goal)))

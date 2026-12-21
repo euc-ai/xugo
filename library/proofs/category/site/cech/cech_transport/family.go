@@ -1,8 +1,8 @@
 // family.go — the cech_transport family manifest: the registry handle every
 // member registers into, and the family's ONE shared recorded CNF cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=cech_transport.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=category/site/cech/cech_transport go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=cech_transport.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=category/site/cech/cech_transport go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package cech_transport
 

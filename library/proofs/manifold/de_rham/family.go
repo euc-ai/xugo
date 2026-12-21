@@ -21,9 +21,7 @@ var family = registry.NewFamily("manifold/de_rham", familyCNF).
 		{Name: "time point", Text: "λt:real. λi:num. COND(i = 0, t, &0)"},
 		{Name: "cylinder manifold", Text: "λM:manifold_ops(A). λJ:set(num → real). " +
 			"    product_manifold(M, euclidean_open_manifold(1, J))"},
-		{Name: "cylinder chart", Text: "λM:manifold_ops(A). " +
-			"λJ:set(num → real). " +
-			"λc:prod(set(A), A → num → real). " +
+		{Name: "cylinder chart", Text: "λM:manifold_ops(A). λJ:set(num → real). λc:chart(A). " +
 			"    (set_cross(fst(c), J), " +
 			"        λp:prod(A, num → real). λi:num. " +
 			"            COND(i < M.dim, snd(c)(fst(p), i), COND(i < M.dim + 1, snd(p)(i - M.dim), &0)))"},

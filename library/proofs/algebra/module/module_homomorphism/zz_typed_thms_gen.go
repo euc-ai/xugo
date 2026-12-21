@@ -932,6 +932,37 @@ func (th homFromCombinationsReading[Car0, Car1]) At[Type0, Type1, Type2 TypePhan
 	return th.fact.At(T, f)
 }
 
+type homFromSeparatingFamilyThm struct{ entry *registry.ProofEntry }
+
+func (th homFromSeparatingFamilyThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th homFromSeparatingFamilyThm) DepName() string { return th.entry.Name }
+
+func (th homFromSeparatingFamilyThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th homFromSeparatingFamilyThm) Inst(bindA, bindB, bindC, bindI, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC, bindI, bindD)
+}
+
+func (th homFromSeparatingFamilyThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], N ext.Typed[ModuleOps[Type0, Type2]], J ext.Typed[ext.Set[Type3]], L ext.Typed[ext.Fun[Type3, ModuleOps[Type0, Type4]]], g ext.Typed[ext.Fun2[Type3, Type2, Type4]], f ext.Typed[ext.Fun[Type1, Type2]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindD[Type4]()).At(R, M, N, J, L, g, f)
+}
+
+type homFromSeparatingFamilyReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th homFromSeparatingFamilyReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th homFromSeparatingFamilyThm) Read[S interface {
+	proof.StructurePhantom
+	module.ModuleStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) homFromSeparatingFamilyReading[Car0, Car1] {
+	return homFromSeparatingFamilyReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th homFromSeparatingFamilyReading[Car0, Car1]) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](N ext.Typed[ModuleOps[Type0, Type2]], J ext.Typed[ext.Set[Type3]], L ext.Typed[ext.Fun[Type3, ModuleOps[Type0, Type4]]], g ext.Typed[ext.Fun2[Type3, Type2, Type4]], f ext.Typed[ext.Fun[Type1, Type2]]) Fact {
+	return th.fact.At(N, J, L, g, f)
+}
+
 type homGroupThm struct{ entry *registry.ProofEntry }
 
 func (th homGroupThm) Entry() *registry.ProofEntry { return th.entry }

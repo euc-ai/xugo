@@ -6,7 +6,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/dedekind_zeta"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/hecke_analysis"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_lattice"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/galois_primes"
 	"github.com/euc-ai/xugo/library/proofs/complex/group_character"
 	"github.com/euc-ai/xugo/library/proofs/complex/prime_tauberian"
 	"github.com/euc-ai/xugo/library/registry"
@@ -19,7 +19,7 @@ var CyclicPrimeSeries = cyclicPrimeSeriesThm{family.Add(registry.ProofEntry{
 		"D_g is meromorphic on Re s > 1/2 with at most simple poles. On Re s ≥ " +
 		"1 the sole residue is 1/[K:ℚ] at one, and residues respect conjugation.",
 	Deps: []registry.EntryLike{
-		number_field_places.FrobeniusWeight,
+		galois_primes.FrobeniusWeight,
 		cyclic_reciprocity.CyclicCharacters,
 		hecke_analysis.PrimeSeries,
 		group_character.CharacterSecondOrthogonality,
@@ -49,7 +49,7 @@ var SubfieldResidues = subfieldResiduesThm{family.Add(registry.ProofEntry{
 	Reading: "For a subfield k of K and H = Gal(K/k), the sum of Frobenius residues over H times " +
 		"[k:ℚ] equals −ord ζ_k in the right half of the strip. A zero there forces a nonzero residue.",
 	Deps: []registry.EntryLike{
-		number_field_places.FrobeniusWeight,
+		galois_primes.FrobeniusWeight,
 		dedekind_zeta.DedekindContinuation,
 		CyclicPrimeSeries,
 		hecke_analysis.PrimeSeries,
@@ -82,7 +82,7 @@ var WeightedChebotarev = weightedChebotarevThm{family.Add(registry.ProofEntry{
 	Reading: "Every Galois number field satisfies the fixed-band density lower bounds " +
 		"and has the required growing completely split primes with degree-one reduction maps.",
 	Deps: []registry.EntryLike{
-		number_field_places.FrobeniusWeight,
+		galois_primes.FrobeniusWeight,
 		CyclicPrimeSeries,
 		prime_tauberian.PrimeTauberian,
 		number_field_lattice.DiscriminantRamification,

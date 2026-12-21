@@ -28,6 +28,7 @@ var familyCNF []byte
 // the two blocks of a frame a shuffle reads, «first block»(P, s) and
 // «second block»(P, s).
 var family = registry.NewFamily("vector/vec_form", familyCNF).
+	WithTypeAlias("vec_form", "(num → real) → (num → num → real) → real").
 	WithInstance(comm_ring.CommRing, real_ring.CommRing).
 	WithCoerceDomain(RealDomain).
 	WithOuterAbbrev(euclidean_topology.ChapterAbbrev).

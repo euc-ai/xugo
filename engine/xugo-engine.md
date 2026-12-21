@@ -634,7 +634,8 @@ command, the session and goal its body names, and the session's
 leaves the request to send again, and `faults` lists it.
 
 **A run its budget cuts off** (engine/overrun.go). The deadline of a
-request — `probe`'s and `inspect`'s budget, `apply`'s `budget_ms`, a
+request — `probe`'s and `inspect`'s budget, `apply`'s `budget_ms`, the
+`timeout_ms` of `check-derivation` and `check-consistency`, a
 client that hangs up — is read inside the four runs that can outlast any
 budget: an arith decision, before each leaf of the decider, a closer's
 firing and the one an apply rung tries on an antecedent alike; `ring_nf`,
@@ -647,7 +648,9 @@ a cut waits for: the longest measured, the sort of a 316-clause
 disjunction, is 0.6 to 0.8 s). A run cut off there unwinds with nothing decided and nothing kept,
 and answers that it was cut off: `probe` `unknown(timeout)`, `apply` a
 `tactic_failure` reading `<tactic> was cut off …`, a `by` its own cut-off
-(§`by`, "The deadline"), `inspect` the fact marked `unverified`. A
+(§`by`, "The deadline"), `inspect` the fact marked `unverified`,
+`check-derivation` and `check-consistency` `unknown` with the
+`capability_hint` reason `timeout`. A
 cut-off is no fault, locks nothing and is not recorded. A replay carries
 no deadline and is never cut off.
 
@@ -1766,6 +1769,68 @@ expansion reduced: `∃v:num. m = v ∧ P(v)` is `«some»(λv:num. m = v)`. A
 slot that also stands whole in the entry (`λφ. W(φ) ∧ φ(m) = m`) takes
 the term standing there, whatever it is.
 
+### Type aliases
+
+A chapter names a type its statements write often, and every text
+after spells the name in a type position as it spells a minted type:
+
+```
+# declared by manifold/smooth_manifold: chart(A) ≔ prod(set(A), A → num → real)
+∀n:num. ∀T:set(set(A)). ∀𝒜:set(chart(A)).
+    smooth_atlas⟨n⟩(T, 𝒜) ⇔
+    is_topology(T) ∧ (∀c:chart(A). c ∈ 𝒜 ⇒ manifold_chart⟨n⟩(T, c)) ∧ …
+```
+
+The chapter that owns the notion declares the alias on its family,
+ahead of the first definition whose type spells it
+(`registry.Family.WithTypeAlias("chart(A)", "prod(set(A), A → num →
+real)")`): the head is the alias at distinct type letters, the type is
+written over exactly those letters and may spell an alias declared
+before — manifold/differential_form declares `form(A)` for
+`chart(A) → vec_form`, over the `vec_form` of vector/vec_form, a bare
+name for `(num → real) → (num → num → real) → real`. The name is one
+no type and no constant carries, and no type
+is minted under it afterwards. A declared alias is read at every door
+of the process, in the declaring chapter and in every chapter above
+it, at any instance: `chart(prod(A, B))`, `set(chart(num → real))`.
+
+The alias is a spelling, as `set(τ)` is: the parser lowers it to the
+type it stands for, so the statement, its key, its recorded proof and
+every match are the ones the type written out has. Respelling a text
+with an alias changes nothing a replay reads.
+
+An alias names a use of a type, and two aliases may stand for one type
+(a polynomial and a sequence are both `num → real`). A term holds
+types, not uses, so no printer writes an alias from the shape of a
+type: a goal, a hypothesis and an emitted claim print the type itself.
+A text carries an alias where its author wrote it. A member's served
+statement is its author's text; a statement a door computed — a
+definition's, a datatype's principle — is the door's print with each
+binder typed as its author typed it; and `statement_typed` takes the
+same spellings. The author's binders are those of the statement, of
+the terms of the abbreviations it spells, of a definition's equations,
+and a datatype's constructor arguments as its principles bind them
+(`registry.ProofEntry.AuthoredBinders`). A printed binder is paired
+with the author's binders of its name and its type
+(`dsl.BindersAsAuthored`) and takes their alias where the pairing
+cannot hand it another binder's: the author wrote that name at that
+type one way throughout and at least as often as the print binds it,
+or two ways and exactly as often. Elsewhere it prints the type the
+alias stands for. A type the print writes where the author wrote none
+— a constant's `⟨A:τ⟩` tie that has to stay, the element type a
+set-builder's print annotates — is written out.
+A claim a session emits is respelled by the author who curates it.
+
+Where a statement is served, the aliases it spells, and those the
+terms of its abbreviations spell, are served with it, each with the
+type it stands for (`type_aliases`): in `query member` and `query
+family`, under the statement on the member's page, and for every
+member in a narrated proof's `proof_data.json`.
+
+Write an alias where the binder is that notion — a chart of the
+manifold, not any pair of a set and a function — and leave the type
+written out where it is not.
+
 ### Connectives
 
 | Write        | Means | Notes |
@@ -1982,7 +2047,10 @@ serves the same two texts for it. `statement` is the chapter's
 constructor parses, folded into the notation the chapter declares
 today when the fold parses back to the member's own key; a statement a
 definition door computed has no headline and is the parser print in
-the same spelling. Every `query` answer, `retrieve`'s corpus entries,
+the same spelling, without what the reading restores — a `⟨A:τ⟩` tie
+the constant's arguments fix, a numeric embedding (`dsl.LeaveImplicit`)
+— and with each binder typed as the definition's author typed it
+(§"Type aliases"). Every `query` answer, `retrieve`'s corpus entries,
 a landed card in `cards` and the pages under `library/index` serve it,
 so
 `∀f:(A → B). ∀P:(A → bool). {f(x) | x:A | P(x)} = image(f, {x:A | P(x)})`
@@ -2218,6 +2286,50 @@ statement"); a binder named in `Dimensions` stays an ordinary
 parameter of the wrapper. A num argument no declaration names —
 `adjoint(m, n, f, y)`, `vec_span(k, e)`, `basis_vector(k)` — is an
 ordinary argument.
+
+### Predicate binders
+
+A predicate may say what a variable IS: `vec⟨n⟩(u)`, u is a vector of
+dimension n; `matrix⟨n, m⟩(P)`, P is an n×m matrix. A definition that
+declares the predicate's SUBJECT — the argument it is said of, its last
+(`registry.DefEntry.Subject` on a `family.Define` entry) — lets a text
+write the predicate where the subject's type goes, and the binder then
+states the predicate as a premise (ext/dsl/predicate_binder.go):
+
+| Write | Means |
+|---|---|
+| `∀u v:vec⟨n⟩(real). H ⇒ C` | `∀u v:(num → real). vec⟨n⟩(u) ∧ vec⟨n⟩(v) ∧ H ⇒ C` — the premises of a run of binders lead the antecedent, in the binders' order |
+| `∀u:vec⟨n⟩(real). C` | `∀u:(num → real). vec⟨n⟩(u) ⇒ C` — a body with no antecedent becomes the consequent |
+| `∃u:vec⟨n⟩(real). Q` | `∃u:(num → real). vec⟨n⟩(u) ∧ Q`; `∃!` likewise, one variable to a binder |
+| `{u:vec⟨n⟩(real) \| φ}`, `{t \| u:vec⟨n⟩(real) \| φ}` | the premise leads the set-builder's condition |
+| `∀P:matrix⟨n, m⟩(A). C` | every dimension in the `⟨…⟩`, as the predicate's application writes them; the parentheses hold the types the subject's type is written at — its type letters in the order it first spells them — and are absent where it has none |
+| `λu:vec⟨n⟩(real). …`, `∀S:set(vec⟨n⟩(real)). …`, `εu:vec⟨n⟩(real). …` | REFUSED — a predicate is the whole type of a ∀ or ∃ binder or of a set-builder's variable |
+| `∀u:vec⟨k⟩(real). ∀k:num. …` | REFUSED — a dimension the run binds from the binder on; bind it before the run |
+
+A RUN is the binders of one quantifier standing directly one under
+another, so `∀n:num. ∀u:vec⟨n⟩(real). ∀c:real. ∀v:vec⟨n⟩(real).` is
+one run and its two premises stand together in front. The predicate's
+implicit prefix is the scope's, as in the application `vec⟨n⟩(u)` the
+binder stands for: the family's instance, or the structure the statement
+is over (`∀R:comm_ring_on(A). ∀n:num. ∀u:vec⟨n⟩(A).`). A statement that
+spells the component — `vec⟨m⟩(zero, u)`, the sign that it needs no
+structure — states the premise among its hypotheses as before.
+
+The kernel term is the one the spelled-out text builds, so the key, the
+section door's binding and the generated wrappers are the same for both
+spellings: a closure still takes the vector as `*Vec[Elem, DimN]` and its
+membership as a `Fact`, the first hypotheses in the binders' order, and
+the generated `At` takes an `*Inhabited` (§"Vectors and matrices: the
+dimension rides the type, not the statement"). A statement in parts
+writes the binder in `Binders` and leaves the premise out of
+`Hypotheses`. The output door, `statement_typed` and the index pages
+write a statement's leading premises of this shape back into its
+binders; a premise that follows another hypothesis stays a premise, and
+so does the last one above a consequent that is itself an implication
+or a further `∀`, which the binder's run would take in. A bundle
+binder (below) differs in one respect: its structure fact stands
+curried above the binders after it, whose types and arguments it
+scopes, where a predicate scopes nothing and joins the one antecedent.
 
 ### Bundles
 
@@ -3135,6 +3247,21 @@ applies to `P(a)` there and `∀y. … ⇒ y ∈ s ∪ t` only here).
 The goal takes one apply and its antecedents one more, as on the stage; the
 refute is reached only by what neither closes.
 
+**An equivalence is refuted by its two directions.** A residual whose
+conclusion is `∀x̄. A ⇔ B`, left open by the assumption and the apply
+rung, is opened at a fixed point into `B ⊢ A` and `A ⊢ B`, and each
+goes through the same terminal — its own assumption, apply rung and
+refute, its own key. The whole equivalence never reaches the refuter:
+negated, it is (A ∨ B) ∧ (¬A ∨ ¬B), and where A and B are each several
+clauses its clausal form is their cross product, every clause
+divisible, the search splitting on each. An equation between sets is
+read pointwise into two clauses, so an equation between two images at
+a family of sets — `{f(x) | x ∈ s} = {g(x) | x ∈ s}` from maps that
+agree on s — met it: 25 of 27 initial clauses divisible and a
+certificate of 0.3 to 18 MB, where each direction closes with no split
+in under 2 KB, and the two directions, the same leaf up to the names
+of f and g, share one key.
+
 **A membership at a family of sets has one reading.** Where the element
 is itself a set, an equation between sets a membership rule introduces
 — image's `X = f(z)`, insert's `X = a` — reaches the refuter pointwise,
@@ -3897,7 +4024,7 @@ an instance entry (`read_at {key}`) whose witnesses pin a type letter the
 instance leaves loose: it carries the clause Go's `At(Law.Read(Entry),
 w…)` carries, the reading's normalized form with its stated ∀-order, at
 the instance's types. The recorder's dry run
-(`XUGO_RECORD_CNF_DRY_RUN=1`, which runs the member's Go) is the
+(`XUGO_RECORD_DRY_RUN=1`, which runs the member's Go) is the
 keylessness oracle for the member until the Go and the session read one
 conditioning input.
 
@@ -3953,7 +4080,7 @@ install, so its witness tuple was never applied"* — the tuple would
 otherwise be unchecked text. The fix is the message's own: cite that premise
 BARE — the same contract `Cite(dep, w…)` has always enforced with
 *"witnesses are unused — cite bare instead"*. Every path runs it — sessions,
-replay, the recorder — with no flag: a full replay panics on any remaining
+source checks and the recorder. A full source check panics on any remaining
 site, and the corpus has none. Consequence for authors: under strict, a
 premise list's ground/bare split faithfully marks which instances the closer
 actually consumes.
@@ -5690,6 +5817,21 @@ saturation given-clause loop with **no set-of-support gate**. Every
 hyp — including the wide ∀-bundle — becomes initial clauses that
 resolve and factor against everything. A wide ∀-clause explodes the
 passive set on resolutions that never touch the negated goal.
+
+**An initial clause a derivation at init rewrote keeps its place.**
+FUNEXT and ALPHA-MERGE run over the initial clauses before the search
+(`deriveAtInit`), and a clause one of their equations rewrites — the
+goal clause with a function value FUNEXT named folded into its name —
+is retired for its rewrite. The rewrite opens the search in front of
+the initial clauses (`openingClauses`); the derived equations and the
+rest of what the derivations leave wait in the passive set, as any
+derived clause does. In the passive set the rewritten goal waited on
+every resolution of the hypotheses with each other: `w = λi. 0 ⊢ w ∈
+indexed_functions(∅, λi. 0, X)`, whose definition gives 13 clauses
+with function variables at their heads, each about 200 ms to resolve
+against the others, took 2 s bare and did not close in the recorder's
+5 s with the definition twice in context; opening the search, it
+closes in 0.1 s.
 
 **Severity is not uniform: a ∀-PREDICATE hypothesis poisons alone.**
 The ">~6 ∀-headed hyps" heuristic below is calibrated on first-order
@@ -7616,7 +7758,7 @@ direction, still brings two spellings of one value together
 **Pattern.** A member replays in seconds where its neighbours take
 milliseconds, and the time sits in one `By` — or in the `Have` or
 `Obtain` it proves. The recorder's dry run
-(`XUGO_RECORD_FAMILY_CNF=<family>.<Name> XUGO_RECORD_CNF_DRY_RUN=1`)
+(`XUGO_RECORD_FAMILY=<family>.<Name> XUGO_RECORD_DRY_RUN=1`)
 lists the leaves that reach the refuter, and the slow step is usually
 not among them: its seconds go to normalizing the premises before any
 refutation — the canonical binder labeling, the pre-CNF rewrites —
@@ -8067,7 +8209,7 @@ landed. Read after §Playbook (the session side). The philosophy and
 the quality bar are `library/chapter_constitution.md`; this section is
 the mechanics — constructors, verbs, the cheat sheet, registration and
 the harness; witness order is §Playbook's, and the recording flow is
-`library/integrity/gates/record_cnf_test.go`'s header. The two are cut
+`library/integrity/gates/record_family_test.go`'s header. The two are cut
 by one test: a rule a reviewer holds a landed file to, replay green or
 not, is stated in the constitution and cited here by its section; what
 a file needs in order to compile and replay is stated here and cited
@@ -8123,7 +8265,7 @@ yours):
   touches CNF wiring**: no `//go:embed`, no `InstallCNFCache` — the
   harness installs the family's shared `<family>.cnf.pb` env-side
   (the family recording flow is the header of
-  `library/integrity/gates/record_cnf_test.go`, and each family's own
+  `library/integrity/gates/record_family_test.go`, and each family's own
   `family.go` header carries its two recorder env spellings).
 - `Key` is the statement's own normalized key (paste what
   `TestEntryKeyIsOwnKey` prints); the statement IS the headline, and it
@@ -8133,10 +8275,10 @@ yours):
   Do NOT edit
   `library/registry/registry.go` — types +
   aggregation only (duplicate Name/Key panics at package init).
-- **`gates/replay_test.go`** (do NOT touch): `TestReplayAll`
+- **`gates/source_check_test.go`** (do NOT touch): `TestSourceCheck`
   serves your member the entries its record names (DB-free), then
-  force-replays your sections + Top bounded at
-  those deps, and fails when what the build reads drifts from the
+  forces your sections and Top, regenerates the proof program in memory
+  and replays it. It fails when what the build reads drifts from the
   record — re-record the member after changing what it cites. Family members run as subtests `<family>/<NAME>`.
 
 Your file's shape comes from the constitution's principles and your own
@@ -8425,7 +8567,9 @@ By — so a structure fact another law asks for as an antecedent is
 supplied in the premise list rather than by a Have.
 (5) These are the chapter's to declare, at its definitions:
 `Implicit` (the components an operation reads), `Notation` (its outfix
-form), `Dim` (its dimension slot); a chapter at an instance adds
+form), `Dim` (its dimension slot), `Subject` (the vector a membership
+predicate is said of, which lets a statement bind it as
+`∀u:vec⟨n⟩(real).`, §"Predicate binders"); a chapter at an instance adds
 `WithInstance(structure, instance)` on its family. A member never
 restates them. Which phantoms the file has in scope is §"The generated
 wrappers" below.
@@ -9530,8 +9674,15 @@ simplified by `0 + 1 = 1` to list it. A member listed in a group (a `Member`, an
 inhabited vector) stands for its evidence, which travels with it whether
 a guard reads it or not, as does the evidence a typed reading's `.At`
 attaches; neither is named, and a plain fact that only repeats a
-member's evidence is. An instance grounded as a step, and a fact verb on
-an instance, take their facts the same way:
+member's evidence is. A group listed in a group stays one: its
+instance's guards are discharged from its own facts, and those facts
+travel with it. In `GroupPremises(GroupPremises(h, f.At(w)), g.At(w))`
+the guards of `g`'s instance may read `h` as well as `f`'s; where `f`'s
+guards read `h`, `h` travels as `f`'s evidence does and is never named,
+so one group may travel inside several, and where they do not, `h` is
+`g`'s to need, as a fact listed beside the group is. An instance
+grounded as a step, and a fact verb on an instance, take their facts
+the same way:
 
 ```go
 a.Do(GroupPremises(h, f.At(w…)))
@@ -10019,7 +10170,7 @@ allowlist (shrink-only).
 
 | Action | Effect |
 |---|---|
-| `CnfRefute()`                            | CNF-based refuter. **Live is nondeterministic** — the family blob covers it (the gotcha below; recording is the header of `library/integrity/gates/record_cnf_test.go`). |
+| `CnfRefute()`                            | CNF-based refuter. **Live is nondeterministic** — the family blob covers it (the gotcha below; recording is the header of `library/integrity/gates/record_family_test.go`). |
 | `Basic()`                                | mini-refuter for trivial closes. |
 | `TrivialSimplify()`                      | β-reduce / trivial simplification — a SHAPING action, never a close site: it may not close, and a leaf that ends on it closes by accident. The lint `TestLintNoTerminalTrivialSimplify` refuses it as the last action of a list; spell the close — `TrivialNormalized()` (normalize-to-⊤), `Refl()`, or `ByArith(premises…)` for an arithmetic close. Mid-list (`a.Do(TrivialSimplify())` before a `Show`) it is fine. |
 | `TrivialNormalized()`                    | close via normalize-to-⊤ short-circuit. **Distinct from `CnfRefute`**: no CNF cache key. Session `auto` reporting `matched_key:""` with no `matched_section` is this, NOT a refute. |
@@ -11394,10 +11545,10 @@ not reach for the `Have` form merely to obtain a rewritable fact — that
 copies the dep's statement into the consuming file and drags its vocabulary
 with it.
 
-### The recorder's two gates (`TestRecordFamilyCNF`)
+### The recorder's two gates (`TestRecordFamily`)
 
-A family GC (`XUGO_FAMILY_CNF_GC=<domain>/<family>`) and a member
-record (`XUGO_RECORD_FAMILY_CNF=<family>.<Name>`) REFUSE to write a
+A family GC (`XUGO_FAMILY_GC=<domain>/<family>`) and a member
+record (`XUGO_RECORD_FAMILY=<family>.<Name>`) REFUSE to write a
 blob that does not replay: before the write, the member — under a GC,
 every member the GC measured, and every member whose kept rows that
 measuring re-derived — is replayed strictly against the fresh bytes
@@ -11408,16 +11559,39 @@ the Key minted and the built theorem the entry's own statement, and
 the capability use and the entries read what the bytes record. A
 failure names the member and leaves the committed blob in place. A
 member record replays its member even when the bytes do not change,
-so a recording that passes is that member's replay and needs no
-second run; `XUGO_REPLAY_ONE` is for a member you did not re-record. The recorder's route is a search and the replay's a lookup,
+so a successful recording includes the member's source check.
+Use `XUGO_SOURCE_ONE` to check a member without recording it. The recorder searches and the source check uses the recorded route,
 and the two have been seen to differ (a cold record choosing a
 conditioning plan the merged driver cannot finish within its backstop
 at replay; a recorded key the current engine cannot re-derive within
 the 5 s ceiling): such a family can only be GC'd WARM until the
 member's route changes, and the GC says so instead of writing bytes
-the corpus replay rejects one run later.
+the next source check rejects.
 
-**Several members in one run.** `XUGO_RECORD_FAMILY_CNF` takes a list,
+**Daily verification.** When adding mathematics, record the changed
+proofs and run `sh library/integrity/prooflink.sh check` once on the
+assembled tree. Integrity includes certificate replay. When changing
+engine or kernel code, also run the [affected package tests](../CONTRIBUTING.md#daily-development)
+and check the affected proof builds. CI runs Integrity and package
+tests in `Tests`. The `Source check` job independently runs
+`sh library/integrity/prooflink.sh source-check`.
+
+**The kernel program.** The member recorder exports every section root
+and the final theorem from that strict run. It executes the program
+through the kernel, compares the statements and assumptions (including
+their doors) and checks the dependency cone before writing either file.
+The family directory lock covers both `<family>.cnf.pb` and
+`<family>.proof.pb`. Unchanged files keep their mtimes independently.
+Read both summaries even for a keyless proof. A dry run writes neither.
+
+Re-record after a proof edit. Use the [family certificate
+commands](../library/integrity/proof-linking.md#family-certificate-files)
+to backfill a member with current CNF or to check its saved program.
+GC prunes programs for retired members and updates those whose proofs
+it measures. A changed shared input can invalidate other programs.
+The tool names these members so the surviving ones can be recorded again.
+
+**Several members in one run.** `XUGO_RECORD_FAMILY` takes a list,
 `<family>.<Name>,<family>.<Name>,…` (commas or whitespace). Every name
 is resolved before a member runs, and a name no entry registers stops
 the run with nothing recorded. The members are then recorded in the
@@ -11441,8 +11615,8 @@ as divergent; the statement, which for a refused case analysis is the
 goal the analysis was entered with; and `chapter line:`, the line of the
 chapter's verb that was applying the step, which locates a cut under a
 step that is no `By` (a `Simp`, a `Basic()`, an `Unfold`'s tidy). The
-replay harness fails a member in the same words (`TestReplayAll`,
-`XUGO_REPLAY_ONE`). The recording run is a search, and a cut does not
+source check fails a member in the same words (`TestSourceCheck`,
+`XUGO_SOURCE_ONE`). The recording run is a search, and a cut does not
 stop a search: it goes on with what is left and closes, so a member
 records its rows and is refused here, where the replay is held to no
 cut. A session `by` that closes past a cut says so in its response
@@ -11458,7 +11632,7 @@ record for — no row record, a row record naming a row the blob lacks,
 no capability row — is measured by the GC as a recording measures it,
 warm against the committed blob, and its records are written from
 that run; a GC of a family with no measured member runs every member
-once. A member record (`XUGO_RECORD_FAMILY_CNF`) always runs. The
+once. A member record (`XUGO_RECORD_FAMILY`) always runs. The
 replay harness does not hold a member to its row record: the By
 ladder reads the bare key before the conditioned plan and
 certificate, so a replay can read a sibling's row in place of the
@@ -11469,7 +11643,7 @@ replay after the GC misses there, names the member, and the member's
 record refreshes its row. The bundles are installed and warmed only
 when a member runs.
 
-**A read-only run.** With `XUGO_RECORD_CNF_DRY_RUN=1` beside either
+**A read-only run.** With `XUGO_RECORD_DRY_RUN=1` beside either
 variable the run is the same and nothing is written: the member (under
 a GC, every member it measures) runs as it would be recorded, its rows
 are listed by leaf, the resulting blob is verified to replay, and the
@@ -11526,19 +11700,26 @@ first record), and an element is "inert" — a shape element
 (`Normalized`, `PreNormalized`, `Denoted(n)`, `DenotedAs`,
 `HilbertDenoted`, `Raw`), the `Broadcast` flag, a premise of `BySets` —
 only when a recording of the `By` without it would touch no row the
-`By` with it does not: it closes at the ladder's keyless rung (the
+`By` with it does not and read no library entry the proof does not
+read: it closes at the ladder's keyless rung (the
 conditioned attempt with no grounding, which the ladder runs first for
 the CNF closer), at the bare rung on the same certificates, or at
 the conditioned rung on the same plan and certificates. The probe runs
 the recorder's ladder with the element taken out, held to that one
-close's rows; it searches for no refutation and reads no clock. A leaf
+close's rows and to the entries the proof has read so far; it searches
+for no refutation and reads no clock. A leaf
 the refuter closes at another key is not inert, however quickly it
 closes; neither is a close whose grounding stage (S4) would record a
 plan, nor one the blob would serve from a row the close does not touch
 (a row of a spelling since abandoned, or another member's): each is a
-row in the member's record where the element was one token of text. So
-the drop of an inert element costs nothing — the re-record writes no
-row for that close, and the member's rows do not grow.
+row in the member's record where the element was one token of text.
+Nor is a close that reads an entry the proof does not (a definition a
+record reading reaches on the probe's route and not on the close's): a
+recording would add it to the member's recorded dependencies. So the
+drop of an inert element costs nothing — the re-record writes no row
+for that close, and neither the member's rows nor its dependencies
+grow. The probes leave the member's record as they find it: what a
+probe reads or notes is not the member's.
 What the line leaves unsaid is every drop that changes the rows: one
 that trades the close's key for another, or several rows for fewer, is
 not called inert, and whether it is cheaper is the recorder's count (a
@@ -11586,7 +11767,7 @@ measurement with a date, not a contract: the recorder is believed.
 - **`Cite` installs PRESERVING** — it never rewrites an existing hypothesis. An argument that needs the destructive whole-context simplify (a cited iff rewriting a resident hyp to become the goal) keeps legacy `UseLemma`, with a comment. Symptom of getting this wrong: strict-mode CNF cache MISS (the goal reaching a refute differs) or an unsolved leaf where the old chain closed.
 - **`Specialize(InstHyp(0, t1, …, tk))`** grounds k binders in one step. Fused with citation: `UseLemmaSpecialize(thm, t1, …, tk)`.
 - **`a.Hyp(text)` is located when Go evaluates it; `ResidentHyp(text)` when the `By` runs.** `a.Hyp` finds the hypothesis in the leaf as it stands at the call, and panics when it is not there — so inside ONE `a.Do(step, By(a.Hyp(h)))` it cannot name a hypothesis `step` creates: Go evaluates the whole argument list before the first Action runs. Split the `a.Do`, so the `a.Hyp` is read after `step` has run. `ResidentHyp(text)`, a premise located by content at the consuming leaf, is what emit renders a session `by_hyps` premise as, and a landed proof file does not call it (`TestLintNoRawTranscription`). A lexical fact — a closure parameter, the value a verb returned — is preferred wherever one exists.
-- **`CnfRefute()` live is nondeterministic.** The family blob covers it: record the member once (recipes in the header of `library/integrity/gates/record_cnf_test.go`) and strict replay reads the certificate. Before recording a MISS, read its `(Checked: …)` line: a goal that closes under `Basic()` wants `Basic()` or `By(Normalized, …)`, and no key.
+- **`CnfRefute()` live is nondeterministic.** The family blob covers it: record the member once (recipes in the header of `library/integrity/gates/record_family_test.go`) and strict replay reads the certificate. Before recording a MISS, read its `(Checked: …)` line: a goal that closes under `Basic()` wants `Basic()` or `By(Normalized, …)`, and no key.
 - **`TrivialNormalized()` ≠ `CnfRefute()`.** The former is the normalize-to-⊤ short-circuit (no cache key); the latter is a refuter close. Pick the right primitive when translating from session `apply` responses — `auto_matched` with `matched_key:""` and no section is a `TrivialNormalized`.
 - **Nothing follows a close.** After a step that closes the last leaf (`UseLemma` on an identity goal, a terminating `CnfRefute`, an `Unfold` whose tidy finds an identity), a further action panics "no unsolved leaves", naming the step that closed the last leaf (an `Unfold` with its line and what its tidy found) and the leaf it closed.
 - **Branch label format.** What a label says is the constitution's §"Argument structure: flat chain → named cases"; what the compiler and the lints hold of it is here. A branch claimed by a NAMED verb has its position in the verb, a slot the compiler checks: `a.When`/`a.Otherwise`, `a.Base`/`a.Step`, `a.Forward`/`a.Backward`, and the Chain-form `Forward`/`Backward` and `BothHold`/`NeitherHolds`. A positional `Case` arg of a Chain-form multi-leaf Step (`InductStep`/`AssertStep`/`ByCaseStep`) has no such slot, and its sentence is what tells the branches apart. `Case` exists ONLY as an argument to a case-eligible multi-leaf Step — `prover.Case` deliberately does not implement `Action`, so a free-standing `Case(...)` inside a plain `Chain(...)` is a compile error (`does not implement Action`); a linear chain carries its labels as per-Action `//` comments instead (the `Cauchy` member's idiom — `proofs/real/tower/internal/eudoxus_slope/toolkit.go`). `Derive` blocks carry labels on `a.Have`/`a.Show`/`a.Obtain` directly, under the same rule. The chapter lint refuses a label that is, or opens with `<token>:` for, one of `claim`, `after`, `residual`, `premise`, `left`, `right`, `true`, `false`, `base`, `step`, `forward`, `backward`, `case_<n>`, and a `Base`/`Step` label that opens with its own verb's word (`TestLintNoStructuralTokenInLabel`). Those are every role tag `emit-section` leads a rendered `Case` label with — `left: <the arm's conclusion>`, the arm's hypotheses being the `// context:` comment under it — so a rendered branch is refused until its label is restated; a rendered `Show`, `Forward` or `Backward` label is the conclusion alone, restated on the same pass. ALL labels stay under 140 runes (lint-enforced): state the branch's mathematical MOVE, referring to named quantities by their Go names — never re-spell a multi-factor formula.

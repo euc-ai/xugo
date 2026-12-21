@@ -14,7 +14,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/ideal_norm"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/integral_closure"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/relative_primes"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_ideals"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/ring_of_integers"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/quotient_group"
@@ -699,7 +700,7 @@ var AdicIntegersDense = adicIntegersDenseThm{family.Add(registry.ProofEntry{
 					"nf_extension(K, K)",
 					By(host, number_field_places.NfExtensionDef, set_order.SubsetRefl)),
 				prime,
-				number_field_places.LocalizedIntegerModule.At(K, K, P)),
+				relative_primes.LocalizedIntegerModule.At(K, K, P)),
 			"P has a uniformizer, and the localization at P holds the elements of order at least 0",
 			"the localization is free over the localization at P",
 			"an element of the localization is an integer modulo every power above P",

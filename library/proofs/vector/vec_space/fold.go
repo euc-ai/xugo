@@ -255,13 +255,7 @@ var BasisExpansion = basisExpansionThm{family.Add(registry.ProofEntry{
 	Name: "BasisExpansion",
 	Key:  "prop_ca75462a5cf15d5b",
 	Build: comm_ring.CommRing.Law(
-		Statement{
-			Binders: "∀m:num. ∀x:(num → A).",
-			Hypotheses: []string{
-				"vec⟨m⟩(x)",
-			},
-			Conclusion: "x = Σ_{i<m} x(i) • basis_vector(i)",
-		},
+		"∀m:num. ∀x:vec⟨m⟩(A). x = Σ_{i<m} x(i) • basis_vector(i)",
 		func(a *Argument, ring Fact, m *Expr[Nat], x *Arrow[Nat, A], member Fact) {
 			// The fold, named for the one cite that takes a Term; the claims
 			// below spell it out, as claim text must.

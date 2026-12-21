@@ -541,7 +541,16 @@ the statement does not determine — a binder read at two dimensions, or at
 one that is not a binder, keeps its plain slot. The kernel sees the
 untyped cite plus the premises, as always. The anchoring rules, the verbs
 and what a generated `At` takes are the manual's (§"Vectors and matrices:
-the dimension rides the type, not the statement").
+the dimension rides the type, not the statement"). A statement that
+assumes a binder's membership says so in the binder,
+`∀u v:vec⟨n⟩(real).`, and keeps its hypotheses for what it assumes
+besides: the predicate stands as the binder's type and states the
+membership as the first premises, in the binders' order, so the term and
+the closure's parameters are those of the membership spelled as a
+hypothesis (the manual's §"Predicate binders"). A statement that reads a
+vector at a dimension without assuming the membership
+(`euclidean.NormTriangle`), or that spells the zero because it needs no
+structure, binds the carrier.
 
 **The carrier refinement.** A structure on a set — `group_on(G)`,
 `module_on(R, M)` — has its carriers among its components, and the Go
@@ -1425,7 +1434,7 @@ side, each agent in a proof file of its own (the skill's "Parallelism").
 
 Every registered entry must satisfy:
 
-1. **Kernel verification and force replay.** Every section and the top theorem
+1. **Kernel verification and certificate replay.** Every section and the top theorem
    reduce to certificates within the declared trust boundary.
 2. **Statement identity.** The built theorem is normalized-alpha-equal to the
    entry headline. An entry's `Key` is the key of its statement's normal
@@ -1443,35 +1452,41 @@ Every registered entry must satisfy:
 
 The shared harness is canonical; do not add one-off per-proof test files.
 
-Run the smallest scope that covers the edit while iterating, then run the full
-gates required by the family checkpoint. The baseline commands are:
+When adding mathematics, run **Integrity** after updating changed proofs'
+[family certificates](integrity/proof-linking.md#family-certificate-files).
+It includes lint, identity, the DAG and kernel replay of every stored
+proof. A pure addition needs no engine test suite. An engine or kernel
+edit also needs [code tests](../CONTRIBUTING.md#daily-development).
+CI includes Integrity in `Tests`. The independent `Source check` job
+runs `sh library/integrity/prooflink.sh source-check` to regenerate and
+check every certificate from Go in memory.
 
 ```sh
-XUGO_REPLAY_ONE=<family>.<Name> go test -v ./library/integrity/gates/ -run '^TestReplayAll$' -count=1
 go build ./library/... && go vet ./library/... && go run ./library/cmd/xugo_fmt -l library/proofs/
-go test ./library/integrity/... -count=1 -skip '^TestReplayAll$' &&   # the whole battery: lints, identity, DAG,
-  go test -v ./library/integrity/gates/ -count=1 -timeout 720m -run '^TestReplayAll$'  # then the replay, once they pass
+sh library/integrity/prooflink.sh check >integrity.out 2>&1
 ```
 
-Use `XUGO_REPLAY_SCOPE` for a family or entry plus its direct
-consumers. A proof-body-only change normally needs the changed entry's replay;
-a statement, dependency, registry, vocabulary, induction, or framework change
+While iterating, check one proof directly from source with
+`XUGO_SOURCE_ONE=list.AppendAssoc go test -v ./library/integrity/gates/ -run '^TestSourceCheck$' -count=1`.
+Use `XUGO_SOURCE_SCOPE` for a family or entry plus its direct consumers.
+A proof-body-only change normally needs a source check of the changed
+entry. A statement, dependency, registry, vocabulary, induction, or framework change
 has a wider blast radius and must be tested accordingly. A renamed CONSTANT
 — and likewise a restated member or a changed verb spelling — reaches
 outside the library: tests under `engine/` state goals in the chapters'
 vocabulary as text, which no build compiles and the battery above does
 not run, so a rename also greps the old name, and a restatement the old
 text, across `engine/`, `prover/` and `library/serve/` and runs
-`go test ./engine/...`. A renamed
+`go test -count=1 -v -p 1 -timeout 180m ./engine/...`. A renamed
 ENTRY — or one moved to another family — is recorded by its registered
 name in every family blob whose members read it, so the rename is carried
 into the blobs once the source carries it:
-`go run ./library/cmd/rekey_cnf_blob -rename-entries <old>=<new>`
+`go run ./library/cmd/rekey_family_blobs -rename-entries <old>=<new>`
 rewrites the member records of every blob and touches no certificate. A
 DELETED entry leaves its name in the rows of the members that read it the
 same way, and every reader of the graph — the recorder of any family, the
 DAG gate, the index — panics on the stale name until
-`go run ./library/cmd/rekey_cnf_blob -drop-entries <old>` takes it out;
+`go run ./library/cmd/rekey_family_blobs -drop-entries <old>` takes it out;
 each citer's replay then holds its row to what its proof reads.
 
 A sweep — a rename, a respelling, an idiom replaced by the constant that

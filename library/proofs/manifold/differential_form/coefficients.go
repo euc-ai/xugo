@@ -34,11 +34,7 @@ var ChartCoefficientCompact = chartCoefficientCompactThm{family.Add(registry.Pro
 		euclidean_topology.EuclideanHausdorff,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀c:prod(set(A), A → num → real). " +
-			"∀P:(num → num → real).",
+		Binders: "∀M:manifold_ops(A). ∀k:num. ∀ω:form(A). ∀c:chart(A). ∀P:(num → num → real).",
 		Hypotheses: []string{
 			"manifold_form_on(M, k, ω)",
 			"compatible_chart(M, c)",

@@ -256,7 +256,7 @@ func TestCalcChainClose_MiscomposedCertificateNamesThePremises(t *testing.T) {
 		require.Contains(t, msg, premise)
 	}
 	require.Contains(t, msg, "mis-tagged leg")
-	require.NotContains(t, msg, "XUGO_RECORD_FAMILY_CNF",
+	require.NotContains(t, msg, "XUGO_RECORD_FAMILY",
 		"a live failure of the scoped close is a chain defect, never a key to record")
 	// The fold leg carries its own diagnostic; the author-leg advice
 	// ("drop its CnfRefute, or swap CiteSpecialize") must not be appended.

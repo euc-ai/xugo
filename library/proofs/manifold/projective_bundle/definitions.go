@@ -81,15 +81,15 @@ var chartDef = chartDefThm{family.Define(registry.DefEntry{
 	Type: "manifold_ops(A) → " +
 		"projection_bundle_ops(A) → " +
 		"num → " +
-		"prod(set(A), A → num → real) → " +
+		"chart(A) → " +
 		"(A → num → num → complex) → " +
 		"num → " +
-		"prod(set(prod(A, num → num → complex)), prod(A, num → num → complex) → num → real)",
+		"chart(prod(A, num → num → complex))",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
 			"∀r:num. " +
-			"∀c:prod(set(A), A → num → real). " +
+			"∀c:chart(A). " +
 			"∀F:(A → num → num → complex). " +
 			"∀l:num. " +
 			"    projective_chart(M, E, r, c, F, l) = " +
@@ -136,8 +136,8 @@ var ManifoldDef = manifoldDefThm{family.Define(registry.DefEntry{
 			"    projective_bundle_manifold(M, E, r) = " +
 			"    mk_manifold(M.dim + 2 * (r - 1), " +
 			"        projective_topology(M.topology, E), " +
-			"        {e:prod(set(prod(A, num → num → complex)), prod(A, num → num → complex) → num → real) | " +
-			"            ∃c:prod(set(A), A → num → real). ∃F:(A → num → num → complex). ∃l:num. " +
+			"        {e:chart(prod(A, num → num → complex)) | " +
+			"            ∃c:chart(A). ∃F:(A → num → num → complex). ∃l:num. " +
 			"                compatible_chart(M, c) ∧ " +
 			"                smooth_projection_frame(M, E, r, fst(c), F) ∧ " +
 			"                l < r ∧ " +
@@ -237,24 +237,15 @@ var fiberIntegralDef = fiberIntegralDefThm{family.Define(registry.DefEntry{
 		"projection_bundle_ops(A) → " +
 		"num → " +
 		"num → " +
-		"(prod(set(prod(A, num → num → complex)), prod(A, num → num → complex) → num → real) → " +
-		"    (num → real) → " +
-		"    (num → num → real) → " +
-		"    real) → " +
-		"prod(set(A), A → num → real) → " +
-		"(num → real) → " +
-		"(num → num → real) → " +
-		"real",
+		"form(prod(A, num → num → complex)) → " +
+		"form(A)",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
 			"∀r k:num. " +
-			"∀ω:(prod(set(prod(A, num → num → complex)), prod(A, num → num → complex) → num → real) → " +
-			"        (num → real) → " +
-			"        (num → num → real) → " +
-			"        real). " +
+			"∀ω:form(prod(A, num → num → complex)). " +
 			"    projective_fiber_integral(M, E, r, k, ω) = " +
-			"    εβ:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			"    εβ:form(A). " +
 			"        manifold_form_on(M, k, β) ∧ " +
 			"        (∀U:set(A). ∀F:(A → num → num → complex). " +
 			"            smooth_projection_frame(M, E, r, U, F) ⇒ " +
@@ -280,25 +271,15 @@ var fiberClassDef = fiberClassDefThm{family.Define(registry.DefEntry{
 		"projection_bundle_ops(A) → " +
 		"num → " +
 		"num → " +
-		"set(prod(set(prod(A, num → num → complex)), prod(A, num → num → complex) → num → real) → " +
-		"    (num → real) → " +
-		"    (num → num → real) → " +
-		"    real) → " +
-		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)",
+		"set(form(prod(A, num → num → complex))) → " +
+		"set(form(A))",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
 			"∀r k:num. " +
-			"∀a:set(prod(set(prod(A, num → num → complex)), prod(A, num → num → complex) → num → real) → " +
-			"        (num → real) → " +
-			"        (num → num → real) → " +
-			"        real). " +
+			"∀a:set(form(prod(A, num → num → complex))). " +
 			"    projective_fiber_class(M, E, r, k, a) = " +
-			"    induced_map(λω:(prod(set(prod(A, num → num → complex)), " +
-			"                    prod(A, num → num → complex) → num → real) → " +
-			"                (num → real) → " +
-			"                (num → num → real) → " +
-			"                real). " +
+			"    induced_map(λω:form(prod(A, num → num → complex)). " +
 			"            de_rham_class(M, k, projective_fiber_integral(M, E, r, k, ω)), " +
 			"        a)",
 	},
@@ -313,10 +294,7 @@ var hyperplanePowerDef = hyperplanePowerDefThm{family.Define(registry.DefEntry{
 		"projection_bundle_ops(A) → " +
 		"num → " +
 		"num → " +
-		"prod(set(prod(A, num → num → complex)), prod(A, num → num → complex) → num → real) → " +
-		"(num → real) → " +
-		"(num → num → real) → " +
-		"real",
+		"form(prod(A, num → num → complex))",
 	Equations: []string{
 		"∀M:manifold_ops(A). ∀E:projection_bundle_ops(A). ∀r:num. " +
 			"    projective_hyperplane_power(M, E, r, 0) = " +
@@ -327,15 +305,12 @@ var hyperplanePowerDef = hyperplanePowerDefThm{family.Define(registry.DefEntry{
 			"        2 * k, " +
 			"        2, " +
 			"        projective_hyperplane_power(M, E, r, k), " +
-			"        (λc:prod(set(prod(A, num → num → complex)), prod(A, num → num → complex) → num → real). " +
-			"        λy:(num → real). " +
-			"        λV:(num → num → real). " +
+			"        (λc:chart(prod(A, num → num → complex)). λy:(num → real). λV:(num → num → real). " +
 			"            -chern_character_form(projective_bundle_manifold(M, E, r), " +
 			"                projective_tautological(M.topology, E), " +
 			"                (λi:num. " +
 			"                λj:num. " +
-			"                λc:prod(set(prod(A, num → num → complex)), " +
-			"                        prod(A, num → num → complex) → num → real). " +
+			"                λc:chart(prod(A, num → num → complex)). " +
 			"                λy:(num → real). " +
 			"                λV:(num → num → real). " +
 			"                    complex_of_real(&0)), " +
@@ -355,25 +330,15 @@ var compactFiberClassDef = compactFiberClassDefThm{family.Define(registry.DefEnt
 		"projection_bundle_ops(A) → " +
 		"num → " +
 		"num → " +
-		"set(prod(set(prod(A, num → num → complex)), prod(A, num → num → complex) → num → real) → " +
-		"    (num → real) → " +
-		"    (num → num → real) → " +
-		"    real) → " +
-		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)",
+		"set(form(prod(A, num → num → complex))) → " +
+		"set(form(A))",
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
 			"∀r k:num. " +
-			"∀a:set(prod(set(prod(A, num → num → complex)), prod(A, num → num → complex) → num → real) → " +
-			"        (num → real) → " +
-			"        (num → num → real) → " +
-			"        real). " +
+			"∀a:set(form(prod(A, num → num → complex))). " +
 			"    projective_compact_fiber_class(M, E, r, k, a) = " +
-			"    induced_map(λω:(prod(set(prod(A, num → num → complex)), " +
-			"                    prod(A, num → num → complex) → num → real) → " +
-			"                (num → real) → " +
-			"                (num → num → real) → " +
-			"                real). " +
+			"    induced_map(λω:form(prod(A, num → num → complex)). " +
 			"            compact_de_rham_class(M, k, projective_fiber_integral(M, E, r, k, ω)), " +
 			"        a)",
 	},

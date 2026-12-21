@@ -56,14 +56,14 @@ var CompactCocyclesCoboundaries = compactCocyclesCoboundariesThm{family.Add(regi
 	Build: family.Card(Statement{
 		Binders: "∀M:manifold_ops(A). ∀k:num.",
 		Conclusion: "cocycles(compact_de_rham_complex(M), k) = " +
-			"{ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) | " +
+			"{ω:form(A) | " +
 			"    manifold_form_on(M, k, ω) ∧ " +
 			"    compact_in(M.topology, manifold_form_support(M, ω)) ∧ " +
 			"    manifold_exterior_derivative(M, k, ω) = «zero family»} ∧ " +
 			"coboundaries(compact_de_rham_complex(M), 0) = {«zero family»} ∧ " +
 			"coboundaries(compact_de_rham_complex(M), k + 1) = " +
-			"{ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) | " +
-			"    ∃η:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			"{ω:form(A) | " +
+			"    ∃η:form(A). " +
 			"        manifold_form_on(M, k, η) ∧ " +
 			"        compact_in(M.topology, manifold_form_support(M, η)) ∧ " +
 			"        ω = manifold_exterior_derivative(M, k, η)}",
@@ -98,9 +98,7 @@ var ProductClass = productClassThm{family.Add(registry.ProofEntry{
 		compact.ClosedSubsetCompact,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀p q:num. " +
-			"∀α β:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀p q:num. ∀α β:form(A).",
 		Hypotheses: []string{
 			"manifold_form_on(M, p, α)",
 			"manifold_form_on(M, q, β)",
@@ -218,8 +216,7 @@ var IntegralClass = integralClassThm{family.Add(registry.ProofEntry{
 		cochain_complex.DegreeZeroClassSingleton,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:oriented_manifold_on(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:oriented_manifold_on(A). ∀ω:form(A).",
 		Hypotheses: []string{
 			"manifold_form_on(M, M.dim, ω)",
 			"compact_in(M.topology, manifold_form_support(M, ω))",

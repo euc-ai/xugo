@@ -26,13 +26,13 @@ var AtlasChartOverlapsAt = atlasChartOverlapsAtThm{family.Add(registry.ProofEntr
 	Name: "AtlasChartOverlapsAt",
 	Key:  "prop_bb4233dd1d9665cd",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). ∀c:prod(set(A), A → num → real). ∀y:(num → real).",
+		Binders: "∀M:manifold_ops(A). ∀c:chart(A). ∀y:(num → real).",
 		Hypotheses: []string{
 			"smooth_atlas⟨M.dim⟩(M.topology, M.atlas)",
 			"compatible_chart(M, c)",
 			"y ∈ «chart image»(c)",
 		},
-		Conclusion: "∃a:prod(set(A), A → num → real). a ∈ M.atlas ∧ y ∈ «overlap»(c, a)",
+		Conclusion: "∃a:chart(A). a ∈ M.atlas ∧ y ∈ «overlap»(c, a)",
 	}, func(
 		a *Argument,
 		M *Expr[smooth_manifold.ManifoldOps[A]],
@@ -59,7 +59,7 @@ var AtlasChartOverlapsAt = atlasChartOverlapsAtThm{family.Add(registry.ProofEntr
 				functions.InverseOnRight.At(domain, coordinates, y)))
 		atlasChart, through := a.ObtainAs[Prod[Set[A], Fun2[A, Nat, Real]]](
 			"the atlas domains cover the space, so an atlas chart a holds that point",
-			"∃a:prod(set(A), A → num → real). a ∈ M.atlas ∧ «chart inverse»(c)(y) ∈ fst(a)",
+			"∃a:chart(A). a ∈ M.atlas ∧ «chart inverse»(c)(y) ∈ fst(a)",
 			BySets(covers, base))
 		a.Take(atlasChart)
 		a.Show(
@@ -82,13 +82,11 @@ var FormExt = formExtThm{family.Add(registry.ProofEntry{
 		"normalization and incompatible-chart normalization are both needed for literal equality " +
 		"of the full families. On an empty manifold every degree has exactly the zero family.",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀ω η:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀k:num. ∀ω η:form(A).",
 		Hypotheses: []string{
 			"manifold_form_on(M, k, ω)",
 			"manifold_form_on(M, k, η)",
-			"∀c:prod(set(A), A → num → real). c ∈ M.atlas ⇒ ω(c) = η(c)",
+			"∀c:chart(A). c ∈ M.atlas ⇒ ω(c) = η(c)",
 		},
 		Conclusion: "ω = η",
 	}, func(
@@ -107,18 +105,14 @@ var FormExt = formExtThm{family.Add(registry.ProofEntry{
 			By(ωForm, FormManifold.At(M, k, ω), smooth_manifold.SmoothManifoldOn))
 		onImage := a.Have(
 			"on the coordinate image of a compatible chart the two forms agree point by point",
-			Statement{
-				Binders:    "∀c:prod(set(A), A → num → real). ∀y:(num → real).",
-				Hypotheses: []string{"compatible_chart(M, c)", "y ∈ «chart image»(c)"},
-				Conclusion: "ω(c, y) = η(c, y)",
-			},
+			"∀c:chart(A). ∀y:(num → real). compatible_chart(M, c) ∧ y ∈ «chart image»(c) ⇒ ω(c, y) = η(c, y)",
 			Derive(func(b *Argument) {
 				c := b.FixAs[chart]("c")
 				y := b.FixAs[point]("y")
 				given := b.Assume()
 				atlasChart, through := b.ObtainAs[chart](
 					"an atlas chart a overlaps c at y",
-					"∃a:prod(set(A), A → num → real). a ∈ M.atlas ∧ y ∈ «overlap»(c, a)",
+					"∃a:chart(A). a ∈ M.atlas ∧ y ∈ «overlap»(c, a)",
 					By(atlas, given, AtlasChartOverlapsAt.At(M, c, y)))
 				aCompatible := b.Have(
 					"a is compatible",
@@ -127,7 +121,7 @@ var FormExt = formExtThm{family.Add(registry.ProofEntry{
 				pulledBack := b.Have(
 					"at y the c component of a k-form is the pullback of its a component",
 					Statement{
-						Binders:    "∀θ:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+						Binders:    "∀θ:form(A).",
 						Hypotheses: []string{"manifold_form_on(M, k, θ)"},
 						Conclusion: "θ(c, y) = " +
 							"vec_form_pullback⟨M.dim, M.dim⟩(«overlap»(c, a), k, «transition»(c, a), θ(a), y)",
@@ -208,11 +202,7 @@ var TransitionPullbackCompose = transitionPullbackComposeThm{family.Add(registry
 	Name: "TransitionPullbackCompose",
 	Key:  "prop_69350acd3382d1dc",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀k:num. " +
-			"∀c d e:prod(set(A), A → num → real). " +
-			"∀φ σ:((num → real) → (num → num → real) → real). " +
-			"∀y:(num → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀k:num. ∀c d e:chart(A). ∀φ σ:vec_form. ∀y:(num → real).",
 		Hypotheses: []string{
 			"compatible_chart(M, c)",
 			"compatible_chart(M, d)",
@@ -425,23 +415,18 @@ var FormAtlasExtension = formAtlasExtensionThm{family.Add(registry.ProofEntry{
 		"components may be arbitrary; the extended form is zero on all incompatible charts and " +
 		"outside each compatible coordinate image. Covering is essential to existence and uniqueness.",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀k:num. " +
-			"∀h:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀k:num. ∀h:form(A).",
 		Hypotheses: []string{
-			"∀c:prod(set(A), A → num → real). c ∈ M.atlas ⇒ vec_form_on⟨M.dim⟩(«chart image»(c), k, h(c))",
-			"∀c d:prod(set(A), A → num → real). " +
+			"∀c:chart(A). c ∈ M.atlas ⇒ vec_form_on⟨M.dim⟩(«chart image»(c), k, h(c))",
+			"∀c d:chart(A). " +
 				"    c ∈ M.atlas ∧ d ∈ M.atlas ⇒ " +
 				"    normalize_on(«overlap»(c, d), λP:(num → num → real). &0, h(c)) = " +
 				"    vec_form_pullback⟨M.dim, M.dim⟩(«overlap»(c, d), k, «transition»(c, d), h(d))",
 		},
-		Conclusion: "∃ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+		Conclusion: "∃ω:form(A). " +
 			"    manifold_form_on(M, k, ω) ∧ " +
-			"    (∀c:prod(set(A), A → num → real). c ∈ M.atlas ⇒ ω(c) = h(c)) ∧ " +
-			"    (∀η:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"        manifold_form_on(M, k, η) ∧ " +
-			"        (∀c:prod(set(A), A → num → real). c ∈ M.atlas ⇒ η(c) = h(c)) ⇒ " +
-			"        η = ω)",
+			"    (∀c:chart(A). c ∈ M.atlas ⇒ ω(c) = h(c)) ∧ " +
+			"    (∀η:form(A). manifold_form_on(M, k, η) ∧ (∀c:chart(A). c ∈ M.atlas ⇒ η(c) = h(c)) ⇒ η = ω)",
 	}, func(
 		a *Argument,
 		manifold Fact,
@@ -460,12 +445,11 @@ var FormAtlasExtension = formAtlasExtensionThm{family.Add(registry.ProofEntry{
 
 		_, χDef := a.LetAs[Fun2[chart, point, chart]](
 			"χ",
-			"λc:prod(set(A), A → num → real). λy:(num → real). εa:prod(set(A), A → num → real). "+
-				"    a ∈ M.atlas ∧ y ∈ «overlap»(c, a)")
+			"λc:chart(A). λy:(num → real). εa:chart(A). a ∈ M.atlas ∧ y ∈ «overlap»(c, a)")
 		chosen := a.Have(
 			"at a point y of a compatible chart's image, χ(c, y) is an atlas chart overlapping c at y",
 			Statement{
-				Binders:    "∀c:prod(set(A), A → num → real). ∀y:(num → real).",
+				Binders:    "∀c:chart(A). ∀y:(num → real).",
 				Hypotheses: []string{"compatible_chart(M, c)", "y ∈ «chart image»(c)"},
 				Conclusion: "χ(c, y) ∈ M.atlas ∧ y ∈ «overlap»(c, χ(c, y))",
 			},
@@ -480,7 +464,7 @@ var FormAtlasExtension = formAtlasExtensionThm{family.Add(registry.ProofEntry{
 			}))
 		ω, ωDef := a.LetAs[form](
 			"ω",
-			"λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). "+
+			"λc:chart(A). λy:(num → real). λP:(num → num → real). "+
 				"    COND(compatible_chart(M, c) ∧ y ∈ «chart image»(c), "+
 				"        vec_form_pullback⟨M.dim, M.dim⟩(«overlap»(c, χ(c, y)), "+
 				"            k, "+
@@ -493,9 +477,9 @@ var FormAtlasExtension = formAtlasExtensionThm{family.Add(registry.ProofEntry{
 			"at a point y of a compatible chart's image, ω reads "+
 				"the pullback from an atlas chart overlapping c at y",
 			Statement{
-				Binders:    "∀c:prod(set(A), A → num → real). ∀y:(num → real).",
+				Binders:    "∀c:chart(A). ∀y:(num → real).",
 				Hypotheses: []string{"compatible_chart(M, c)", "y ∈ «chart image»(c)"},
-				Conclusion: "∃a:prod(set(A), A → num → real). " +
+				Conclusion: "∃a:chart(A). " +
 					"    a ∈ M.atlas ∧ " +
 					"    y ∈ «overlap»(c, a) ∧ " +
 					"    ω(c, y) = vec_form_pullback⟨M.dim, M.dim⟩(«overlap»(c, a), k, «transition»(c, a), h(a), y)",
@@ -511,13 +495,12 @@ var FormAtlasExtension = formAtlasExtensionThm{family.Add(registry.ProofEntry{
 			}))
 		normalized := a.Have(
 			"off its chart image every component of ω is zero",
-			"∀c:prod(set(A), A → num → real). "+
-				"    normalize_on(«chart image»(c), λP:(num → num → real). &0, ω(c)) = ω(c)",
+			"∀c:chart(A). normalize_on(«chart image»(c), λP:(num → num → real). &0, ω(c)) = ω(c)",
 			By(ωDef, functions.NormalizeOnDef))
 		pulledBack := a.Have(
 			"on its overlap with an atlas chart a, a compatible component of ω is the pullback of h(a)",
 			Statement{
-				Binders:    "∀c a:prod(set(A), A → num → real).",
+				Binders:    "∀c a:chart(A).",
 				Hypotheses: []string{"compatible_chart(M, c)", "a ∈ M.atlas"},
 				Conclusion: "normalize_on(«overlap»(c, a), λP:(num → num → real). &0, ω(c)) = " +
 					"vec_form_pullback⟨M.dim, M.dim⟩(«overlap»(c, a), k, «transition»(c, a), h(a))",
@@ -602,11 +585,7 @@ var FormAtlasExtension = formAtlasExtensionThm{family.Add(registry.ProofEntry{
 			}))
 		componentForms := a.Have(
 			"each compatible component of ω is a form on its chart image",
-			Statement{
-				Binders:    "∀c:prod(set(A), A → num → real).",
-				Hypotheses: []string{"compatible_chart(M, c)"},
-				Conclusion: "vec_form_on⟨M.dim⟩(«chart image»(c), k, ω(c))",
-			},
+			"∀c:chart(A). compatible_chart(M, c) ⇒ vec_form_on⟨M.dim⟩(«chart image»(c), k, ω(c))",
 			Derive(func(b *Argument) {
 				c := b.FixAs[chart]("c")
 				compatible := b.Assume()
@@ -703,12 +682,12 @@ var FormAtlasExtension = formAtlasExtensionThm{family.Add(registry.ProofEntry{
 			}))
 		incompatibleZero := a.Have(
 			"each incompatible component of ω is zero",
-			"∀c:prod(set(A), A → num → real). ¬compatible_chart(M, c) ⇒ ω(c) = «zero»",
+			"∀c:chart(A). ¬compatible_chart(M, c) ⇒ ω(c) = «zero»",
 			By(ωDef))
 		compatibleOverlaps := a.Have(
 			"the components of ω agree by pullback on every overlap of compatible charts",
 			Statement{
-				Binders:    "∀c d:prod(set(A), A → num → real).",
+				Binders:    "∀c d:chart(A).",
 				Hypotheses: []string{"compatible_chart(M, c)", "compatible_chart(M, d)"},
 				Conclusion: "normalize_on(«overlap»(c, d), λP:(num → num → real). &0, ω(c)) = " +
 					"vec_form_pullback⟨M.dim, M.dim⟩(«overlap»(c, d), k, «transition»(c, d), ω(d))",
@@ -792,7 +771,7 @@ var FormAtlasExtension = formAtlasExtensionThm{family.Add(registry.ProofEntry{
 			By(manifold, componentForms, incompatibleZero, compatibleOverlaps, FormOnDef.At(M, k, ω)))
 		onAtlas := a.Have(
 			"on an atlas chart ω is h",
-			"∀c:prod(set(A), A → num → real). c ∈ M.atlas ⇒ ω(c) = h(c)",
+			"∀c:chart(A). c ∈ M.atlas ⇒ ω(c) = h(c)",
 			Derive(func(b *Argument) {
 				c := b.FixAs[chart]("c")
 				inAtlas := b.Assume()
@@ -826,14 +805,7 @@ var FormAtlasExtension = formAtlasExtensionThm{family.Add(registry.ProofEntry{
 			}))
 		unique := a.Have(
 			"a k-form that is h on the atlas agrees there with ω, so is ω",
-			Statement{
-				Binders: "∀η:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
-				Hypotheses: []string{
-					"manifold_form_on(M, k, η)",
-					"∀c:prod(set(A), A → num → real). c ∈ M.atlas ⇒ η(c) = h(c)",
-				},
-				Conclusion: "η = ω",
-			},
+			"∀η:form(A). manifold_form_on(M, k, η) ∧ (∀c:chart(A). c ∈ M.atlas ⇒ η(c) = h(c)) ⇒ η = ω",
 			Derive(func(b *Argument) {
 				η := b.FixAs[form]("η")
 				given := b.Assume()

@@ -195,12 +195,12 @@ var CompactlySupportedInDef = compactlySupportedInDefThm{family.Define(registry.
 	Const: "vec_compactly_supported_in",
 	Type:  "num → ((num → real) → bool) → ((num → real) → real) → bool",
 	Dim:   "n",
-	Equations: []string{"∀n:num. ∀U:set(num → real). ∀g:((num → real) → real). " +
-		"    vec_compactly_supported_in⟨n⟩(U, g) ⇔ " +
-		"    ∃K:set(num → real). " +
-		"        compact_in(euclidean_topology(n), K) ∧ " +
-		"        K ⊆ U ∧ " +
-		"        ∀x:(num → real). vec⟨n⟩(x) ∧ x ∉ K ⇒ g(x) = &0"},
+	Equations: []string{
+		"∀n:num. ∀U:set(num → real). ∀g:((num → real) → real). " +
+			"    vec_compactly_supported_in⟨n⟩(U, g) ⇔ " +
+			"    ∃K:set(num → real). " +
+			"        compact_in(euclidean_topology(n), K) ∧ K ⊆ U ∧ (∀x:vec⟨n⟩(real). x ∉ K ⇒ g(x) = &0)",
+	},
 	Reading: "Values of g away from the n-vectors are not read. With U the whole of ℝⁿ it says " +
 		"g has compact support; the zero function has it in every U, the empty set being compact.",
 })}

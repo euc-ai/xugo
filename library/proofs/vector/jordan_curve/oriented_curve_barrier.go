@@ -932,10 +932,8 @@ var OrientedCurveBarrier = orientedCurveBarrierThm{family.Add(registry.ProofEntr
 				})
 			// Two plane points with the same coordinates are equal.
 			planeExtensionality := ctx.Lemma(Statement{
-				Binders: "∀x y:(num → real).",
+				Binders: "∀x y:vec⟨2⟩(real).",
 				Hypotheses: []string{
-					"vec⟨2⟩(x)",
-					"vec⟨2⟩(y)",
 					"x(0) = y(0)",
 					"x(1) = y(1)",
 				},

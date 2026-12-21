@@ -8,7 +8,7 @@
 // build: a cross-chapter cycle is an import cycle, and a same-chapter one
 // is a package-level variable initialization cycle. And importing a
 // chapter runs its init, which registers its members into
-// library/registry — where the replay harness, the CNF recorder, the DAG
+// library/registry — where the replay harness, the family recorder, the DAG
 // and the capability manifest all read the corpus from. Any consumer that
 // needs the whole corpus registered imports this package for that effect.
 //

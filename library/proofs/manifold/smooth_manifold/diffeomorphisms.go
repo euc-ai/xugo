@@ -35,7 +35,7 @@ var CompatibleChartDiffeomorphism = compatibleChartDiffeomorphismThm{family.Add(
 		"the subtopology being fst(c). This is what moves a statement about an open subset of " +
 		"ℝⁿ, such as a convex set's smooth contraction, into a coordinate ball of the manifold.",
 	Build: family.Theorem(Statement{
-		Binders:    "∀M:smooth_manifold_on(A). ∀c:prod(set(A), A → num → real).",
+		Binders:    "∀M:smooth_manifold_on(A). ∀c:chart(A).",
 		Hypotheses: []string{"compatible_chart(M, c)"},
 		Conclusion: "smooth_manifold_diffeomorphism(open_submanifold(M, fst(c)), " +
 			"    euclidean_open_manifold(M.dim, «chart image»(c)), " +
@@ -92,7 +92,7 @@ var CompatibleChartDiffeomorphism = compatibleChartDiffeomorphismThm{family.Add(
 				"A chart of the submanifold is a chart compatible with M inside "+
 					"the domain of c, and the only chart of the image is the identity",
 				Statement{
-					Binders:    "∀d:prod(set(A), A → num → real). ∀e:prod(set(num → real), (num → real) → num → real).",
+					Binders:    "∀d:chart(A). ∀e:chart(num → real).",
 					Hypotheses: []string{"d ∈ «domain manifold».atlas", "e ∈ «image manifold».atlas"},
 					Conclusion: "compatible_chart(M, d) ∧ fst(d) ⊆ fst(c) ∧ e = («chart image»(c), identity_map)",
 				},
@@ -121,7 +121,7 @@ var CompatibleChartDiffeomorphism = compatibleChartDiffeomorphismThm{family.Add(
 					chartTest := b.Have(
 						"Read in a chart of the submanifold and the identity chart, c is smooth",
 						Statement{
-							Binders:    "∀d:prod(set(A), A → num → real). ∀e:prod(set(num → real), (num → real) → num → real).",
+							Binders:    "∀d:chart(A). ∀e:chart(num → real).",
 							Hypotheses: []string{"d ∈ «domain manifold».atlas", "e ∈ «image manifold».atlas"},
 							Conclusion: "vec_smooth_map_on⟨«domain manifold».dim, «image manifold».dim⟩( " +
 								"    «map domain»(d, e, snd(c)), «coordinate map»(d, e, snd(c)))",
@@ -191,7 +191,7 @@ var CompatibleChartDiffeomorphism = compatibleChartDiffeomorphismThm{family.Add(
 					chartTest := b.Have(
 						"Read in the identity chart and a chart of the submanifold, the inverse of c is smooth",
 						Statement{
-							Binders:    "∀e:prod(set(num → real), (num → real) → num → real). ∀d:prod(set(A), A → num → real).",
+							Binders:    "∀e:chart(num → real). ∀d:chart(A).",
 							Hypotheses: []string{"e ∈ «image manifold».atlas", "d ∈ «domain manifold».atlas"},
 							Conclusion: "vec_smooth_map_on⟨«image manifold».dim, «domain manifold».dim⟩( " +
 								"    «map domain»(e, d, «chart inverse»(c)), «coordinate map»(e, d, «chart inverse»(c)))",

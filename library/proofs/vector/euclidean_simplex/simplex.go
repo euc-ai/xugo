@@ -386,13 +386,12 @@ var CodegeneracySumBelow = codegeneracySumBelowThm{family.Add(registry.ProofEntr
 var CofaceVec = cofaceVecThm{family.Add(registry.ProofEntry{
 	Name: "CofaceVec",
 	Key:  "prop_28e7d9977c90cecd",
-	Build: family.Theorem(Statement{
-		Binders: "∀n i:num. ∀t:(num → real).",
-		Hypotheses: []string{
-			"vec⟨n + 1⟩(t)",
-		},
-		Conclusion: "vec⟨n + 2⟩(euclidean_coface(i, t))",
-	}, func(a *Argument, n, i *Expr[Nat], t *Arrow[Nat, Real], vector Fact) {
+	Build: family.Theorem("∀n i:num. ∀t:vec⟨n + 1⟩(real). vec⟨n + 2⟩(euclidean_coface(i, t))", func(
+		a *Argument,
+		n, i *Expr[Nat],
+		t *Arrow[Nat, Real],
+		vector Fact,
+	) {
 		padding := a.Unfolded(vector, vec_space.VecDef)
 		a.Do(Unfold(vec_space.VecDef))
 		k := a.FixAs[Nat]("k")

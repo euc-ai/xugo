@@ -163,15 +163,19 @@ var ConvexOpenContraction = convexOpenContractionThm{family.Add(registry.ProofEn
 		"single open time domain for every x, including points arbitrarily near " +
 		"the boundary. The point a ensures U is nonempty; n=0 is allowed.",
 	Build: family.Sections(Statement{
-		Binders:    "∀n:num. ∀U:set(num → real). ∀a:(num → real).",
-		Hypotheses: []string{"U ∈ euclidean_topology(n)", "convex(U)", "a ∈ U"},
+		Binders: "∀n:num. ∀U:set(num → real). ∀a:(num → real).",
+		Hypotheses: []string{
+			"U ∈ euclidean_topology(n)",
+			"convex(U)",
+			"a ∈ U",
+		},
 		Conclusion: "∃H:(prod(num → real, num → real) → num → real). " +
 			"    smooth_manifold_map(product_manifold(euclidean_open_manifold(n, U), euclidean_manifold(1)), " +
 			"        euclidean_open_manifold(n, U), " +
 			"        H) ∧ " +
 			"    (∀x:(num → real). " +
-			"        x ∈ U ⇒ H((x, (λj:num. &0))) = a ∧ H((x, (λj:num. COND(j = 0, &1, &0)))) = x) ∧ " +
-			"    (∀t:(num → real). vec⟨1⟩(t) ⇒ H((a, t)) = a)",
+			"        x ∈ U ⇒ H((x, λj:num. &0)) = a ∧ H((x, λj:num. COND(j = 0, &1, &0))) = x) ∧ " +
+			"    (∀t:vec⟨1⟩(real). H((a, t)) = a)",
 	},
 		func(ctx *Script, headline string) *GoalStackNode {
 			type point = Fun[Nat, Real]

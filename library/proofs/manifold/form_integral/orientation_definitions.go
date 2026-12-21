@@ -21,7 +21,7 @@ var OrientedManifoldOn = orientedManifoldOnThm{family.DefineStructure(registry.D
 		"∀M:manifold_ops(A). " +
 			"    oriented_manifold_on(M) ⇔ " +
 			"    smooth_manifold_on(M) ∧ " +
-			"    (∀c d:prod(set(A), A → num → real). " +
+			"    (∀c d:chart(A). " +
 			"        c ∈ M.atlas ∧ d ∈ M.atlas ⇒ " +
 			"        (∀y:(num → real). " +
 			"            y ∈ «overlap»(c, d) ⇒ &0 < vec_jacobian_determinant⟨M.dim⟩(«transition»(c, d), y)))",
@@ -38,16 +38,16 @@ var PositiveChartDef = positiveChartDefThm{family.Define(registry.DefEntry{
 	Name:  "PositiveChartDef",
 	Key:   "prop_e4d10470e48fdc5c",
 	Const: "positive_manifold_chart",
-	Type:  "manifold_ops(A) → prod(set(A), A → num → real) → bool",
+	Type:  "manifold_ops(A) → chart(A) → bool",
 	Reading: "A positive chart is a smoothly compatible chart with positive " +
 		"transition determinant to every original atlas chart wherever they overlap. " +
 		"Empty-domain charts satisfy the sign condition vacuously. Forms remain " +
 		"indexed by all smoothly compatible charts, including negatively oriented ones.",
 	Equations: []string{
-		"∀M:manifold_ops(A). ∀c:prod(set(A), A → num → real). " +
+		"∀M:manifold_ops(A). ∀c:chart(A). " +
 			"    positive_manifold_chart(M, c) ⇔ " +
 			"    compatible_chart(M, c) ∧ " +
-			"    (∀d:prod(set(A), A → num → real). " +
+			"    (∀d:chart(A). " +
 			"        d ∈ M.atlas ⇒ " +
 			"        (∀y:(num → real). " +
 			"            y ∈ «overlap»(c, d) ⇒ &0 < vec_jacobian_determinant⟨M.dim⟩(«transition»(c, d), y)))",
@@ -68,7 +68,7 @@ var OrientedOpenSubmanifoldDef = orientedOpenSubmanifoldDefThm{family.Define(reg
 			"    oriented_open_submanifold(M, U) = " +
 			"    mk_manifold(M.dim, " +
 			"        subtopology(M.topology, U), " +
-			"        {c:prod(set(A), A → num → real) | positive_manifold_chart(M, c) ∧ fst(c) ⊆ U})",
+			"        {c:chart(A) | positive_manifold_chart(M, c) ∧ fst(c) ⊆ U})",
 	},
 })}
 

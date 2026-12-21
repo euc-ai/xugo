@@ -158,6 +158,18 @@ points pass every bound, by the Archimedean property, and `f` carries
 them nowhere near `l`. Each `−∞` statement is its `+∞` twin with the
 order reversed.
 
+**6. Limits at 0 from the right, written out.** Three members state the
+limit from the right at 0 over the half-open radii `(0, δ]` in ε-δ form
+(right_limits.go), the form a tangent cone's dilations read it in. A
+nonnegative function increasing on `(0, R]` has the infimum of its values
+for its limit there (`MonotoneRightLimit`): the infimum bounds every value
+from below, and a value `g(δ)` below `l + e` keeps every `g(h)` with `h ≤ δ`
+between `l` and `l + e`. Such a limit is one number (`RightLimitUnique`):
+two limits `a ≠ b` would both lie within `|a − b|/2` of one value. And the
+slope `q(h)/h` of a function vanishing at 0 dilates with its argument
+(`RightDerivativeDilation`): where it tends to `l`, `q(k·h)/h` tends to
+`k·l` for every `k ≥ 0`, the radius for `e/k` shrinking by the factor `k`.
+
 ## Members
 
 | entry | statement |
@@ -189,6 +201,9 @@ order reversed.
 | `SequentialImpLimitAtPosInfinity` | `(∀a. (∀B. ∃N. ∀n. N ≤ n ⇒ B ≤ a(n)) ⇒ f ∘ a ⟶ l) ⇒ f ⟶ l (at +∞)` |
 | `LimitAtNegInfinityImpSequential` | `f ⟶ l (at -∞) ∧ (∀B. ∃N. ∀n. N ≤ n ⇒ a(n) ≤ B) ⇒ f ∘ a ⟶ l` |
 | `SequentialImpLimitAtNegInfinity` | `(∀a. (∀B. ∃N. ∀n. N ≤ n ⇒ a(n) ≤ B) ⇒ f ∘ a ⟶ l) ⇒ f ⟶ l (at -∞)` |
+| `MonotoneRightLimit` | `&0 < R ∧ (∀a b. &0 < a ∧ a ≤ b ∧ b ≤ R ⇒ g(a) ≤ g(b)) ∧ (∀h. &0 < h ∧ h ≤ R ⇒ &0 ≤ g(h)) ⇒ ∃l. (∀h. &0 < h ∧ h ≤ R ⇒ l ≤ g(h)) ∧ ∀e. &0 < e ⇒ ∃δ. &0 < δ ∧ δ ≤ R ∧ ∀h. &0 < h ∧ h ≤ δ ⇒ real_abs(g(h) − l) < e` |
+| `RightLimitUnique` | `(∀e. &0 < e ⇒ ∃δ. &0 < δ ∧ ∀h. &0 < h ∧ h ≤ δ ⇒ real_abs(f(h) − a) < e) ∧ (∀e. &0 < e ⇒ ∃δ. &0 < δ ∧ ∀h. &0 < h ∧ h ≤ δ ⇒ real_abs(f(h) − b) < e) ⇒ a = b` |
+| `RightDerivativeDilation` | `&0 ≤ k ∧ q(&0) = &0 ∧ (∀ε. &0 < ε ⇒ ∃δ. &0 < δ ∧ ∀h. &0 < h ∧ h ≤ δ ⇒ real_abs(q(h) / h − l) < ε) ∧ &0 < e ⇒ ∃δ. &0 < δ ∧ ∀h. &0 < h ∧ h ≤ δ ⇒ real_abs(q(k · h) / h − k · l) < e` |
 
 ## Mechanics
 

@@ -26,10 +26,7 @@ var FormRestrict = formRestrictThm{family.Add(registry.ProofEntry{
 	Name: "FormRestrict",
 	Key:  "prop_81ac94abb775e594",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀U:set(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders:    "∀M:manifold_ops(A). ∀k:num. ∀U:set(A). ∀ω:form(A).",
 		Hypotheses: []string{"manifold_form_on(M, k, ω)", "U ∈ M.topology"},
 		Conclusion: "manifold_form_on(open_submanifold(M, U), k, manifold_form_restrict(M, U, ω))",
 	},
@@ -48,8 +45,7 @@ var FormRestrict = formRestrictThm{family.Add(registry.ProofEntry{
 				By(form, FormManifold.At(M, k, ω)))
 			charts := a.Have(
 				"the compatible charts of the submanifold are the compatible charts of M with domain in U",
-				"∀c:prod(set(A), A → num → real). "+
-					"    compatible_chart(open_submanifold(M, U), c) ⇔ compatible_chart(M, c) ∧ fst(c) ⊆ U",
+				"∀c:chart(A). compatible_chart(open_submanifold(M, U), c) ⇔ compatible_chart(M, c) ∧ fst(c) ⊆ U",
 				By(
 					manifold,
 					uOpen,
@@ -58,7 +54,7 @@ var FormRestrict = formRestrictThm{family.Add(registry.ProofEntry{
 			kept := a.Have(
 				"at a compatible chart of the submanifold the restriction is ω",
 				Statement{
-					Binders:    "∀c:prod(set(A), A → num → real).",
+					Binders:    "∀c:chart(A).",
 					Hypotheses: []string{"compatible_chart(open_submanifold(M, U), c)"},
 					Conclusion: "manifold_form_restrict(M, U, ω, c) = ω(c)",
 				},
@@ -135,10 +131,7 @@ var PullbackOpenInclusion = pullbackOpenInclusionThm{family.Add(registry.ProofEn
 	Name: "PullbackOpenInclusion",
 	Key:  "prop_1553e2944b98680e",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀U:set(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders:    "∀M:manifold_ops(A). ∀k:num. ∀U:set(A). ∀ω:form(A).",
 		Hypotheses: []string{"manifold_form_on(M, k, ω)", "U ∈ M.topology"},
 		Conclusion: "manifold_form_pullback(open_submanifold(M, U), M, k, identity_map, ω) = " +
 			"manifold_form_restrict(M, U, ω)",
@@ -316,12 +309,7 @@ var RestrictionPullback = restrictionPullbackThm{family.Add(registry.ProofEntry{
 	Name: "RestrictionPullback",
 	Key:  "prop_d0909a209294e540",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀N:manifold_ops(B). " +
-			"∀k:num. " +
-			"∀U:set(A). " +
-			"∀f:(A → B). " +
-			"∀ω:(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀k:num. ∀U:set(A). ∀f:(A → B). ∀ω:form(B).",
 		Hypotheses: []string{
 			"smooth_manifold_map(M, N, f)",
 			"manifold_form_on(N, k, ω)",
@@ -376,10 +364,7 @@ var RestrictionWedge = restrictionWedgeThm{family.Add(registry.ProofEntry{
 		smooth_manifold.SmoothOpenInclusion,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀p q:num. " +
-			"∀U:set(A). " +
-			"∀α β:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀p q:num. ∀U:set(A). ∀α β:form(A).",
 		Hypotheses: []string{
 			"manifold_form_on(M, p, α)",
 			"manifold_form_on(M, q, β)",
@@ -406,10 +391,7 @@ var RestrictionExteriorDerivative = restrictionExteriorDerivativeThm{family.Add(
 	Name: "RestrictionExteriorDerivative",
 	Key:  "prop_1aa5997004eeed59",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀U:set(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders:    "∀M:manifold_ops(A). ∀k:num. ∀U:set(A). ∀ω:form(A).",
 		Hypotheses: []string{"manifold_form_on(M, k, ω)", "U ∈ M.topology"},
 		Conclusion: "manifold_exterior_derivative(open_submanifold(M, U), " +
 			"    k, " +
@@ -465,10 +447,7 @@ var RestrictionCompose = restrictionComposeThm{family.Add(registry.ProofEntry{
 		"with domain in the open subset, including charts outside the original atlas. " +
 		"OpenCompatibleChart identifies these with exactly the submanifold's compatible charts.",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀U V:set(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders:    "∀M:manifold_ops(A). ∀k:num. ∀U V:set(A). ∀ω:form(A).",
 		Hypotheses: []string{"manifold_form_on(M, k, ω)", "U ∈ M.topology", "V ⊆ U"},
 		Conclusion: "manifold_form_restrict(open_submanifold(M, U), " +
 			"    V, " +
@@ -495,11 +474,7 @@ var RestrictionCompose = restrictionComposeThm{family.Add(registry.ProofEntry{
 				By(manifold, uOpen, inside, smooth_manifold.NestedOpenSubmanifold.At(M, V, U)))
 			agree := a.Have(
 				"at a chart of the atlas on V, restricting to U keeps ω",
-				Statement{
-					Binders:    "∀c:prod(set(A), A → num → real).",
-					Hypotheses: []string{"c ∈ open_submanifold(M, V).atlas"},
-					Conclusion: "manifold_form_restrict(M, U, ω, c) = ω(c)",
-				},
+				"∀c:chart(A). c ∈ open_submanifold(M, V).atlas ⇒ manifold_form_restrict(M, U, ω, c) = ω(c)",
 				Derive(func(b *Argument) {
 					b.FixAs[chart]("c")
 					inV := b.Assume()
@@ -543,9 +518,7 @@ var RestrictionWhole = restrictionWholeThm{family.Add(registry.ProofEntry{
 	Name: "RestrictionWhole",
 	Key:  "prop_3436c23e42fa7da1",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders:    "∀M:manifold_ops(A). ∀k:num. ∀ω:form(A).",
 		Hypotheses: []string{"manifold_form_on(M, k, ω)"},
 		Conclusion: "manifold_form_restrict(M, ⋃M.topology, ω) = ω",
 	}, func(
@@ -557,7 +530,7 @@ var RestrictionWhole = restrictionWholeThm{family.Add(registry.ProofEntry{
 	) {
 		vanishes := a.Have(
 			"ω vanishes at every chart that is not compatible",
-			"∀c:prod(set(A), A → num → real). ¬compatible_chart(M, c) ⇒ ω(c) = «zero»",
+			"∀c:chart(A). ¬compatible_chart(M, c) ⇒ ω(c) = «zero»",
 			By(onManifold, FormVanishesOff))
 		a.Show(
 			"the atlas on the whole space is every compatible chart, and ω vanishes at the others",
@@ -596,10 +569,7 @@ var RestrictionAtInnerChart = restrictionAtInnerChartThm{family.Add(registry.Pro
 	Name: "RestrictionAtInnerChart",
 	Key:  "prop_653977bbc7ec736a",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀U:set(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀c:prod(set(A), A → num → real).",
+		Binders:    "∀M:manifold_ops(A). ∀U:set(A). ∀ω:form(A). ∀c:chart(A).",
 		Hypotheses: []string{"compatible_chart(M, c)", "fst(c) ⊆ U"},
 		Conclusion: "manifold_form_restrict(M, U, ω, c) = ω(c)",
 	}, func(
@@ -626,9 +596,7 @@ var RestrictionFromOpenSubmanifold = restrictionFromOpenSubmanifoldThm{family.Ad
 	Name: "RestrictionFromOpenSubmanifold",
 	Key:  "prop_8aceea2be38dff18",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀U V:set(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders:    "∀M:smooth_manifold_on(A). ∀U V:set(A). ∀ω:form(A).",
 		Hypotheses: []string{"U ∈ M.topology", "V ⊆ U"},
 		Conclusion: "manifold_form_restrict(open_submanifold(M, U), V, ω) = " +
 			"manifold_form_restrict(M, V, ω)",
@@ -654,10 +622,7 @@ var OpenSubsetFormRestrict = openSubsetFormRestrictThm{family.Add(registry.Proof
 	Name: "OpenSubsetFormRestrict",
 	Key:  "prop_5b83bd973b26f419",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀q:num. " +
-			"∀U V:set(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀q:num. ∀U V:set(A). ∀ω:form(A).",
 		Hypotheses: []string{
 			"U ∈ M.topology",
 			"V ∈ M.topology",
@@ -708,11 +673,7 @@ var FormAtShrunkChart = formAtShrunkChartThm{family.Add(registry.ProofEntry{
 	Name: "FormAtShrunkChart",
 	Key:  "prop_cfd56f5a9e59bfb8",
 	Build: family.Theorem(Statement{
-		Binders: "∀N:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀c:prod(set(A), A → num → real). " +
-			"∀X:set(A).",
+		Binders: "∀N:manifold_ops(A). ∀k:num. ∀ω:form(A). ∀c:chart(A). ∀X:set(A).",
 		Hypotheses: []string{
 			"manifold_form_on(N, k, ω)",
 			"compatible_chart(N, c)",

@@ -114,10 +114,7 @@ var PullbackInjective = pullbackInjectiveThm{family.Add(registry.ProofEntry{
 	Key:  "prop_20d22ec59355448a",
 	Deps: []registry.EntryLike{ProjectiveLeftInverse},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀E:projection_bundle_ops(A). " +
-			"∀r k:num. " +
-			"∀a b:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀E:projection_bundle_ops(A). ∀r k:num. ∀a b:set(form(A)).",
 		Hypotheses: []string{
 			"smooth_projection_bundle(M, E)",
 			"∀x:A. x ∈ ⋃M.topology ⇒ projection_rank(E, x) = r",
@@ -145,10 +142,7 @@ var CompactPullbackInjective = compactPullbackInjectiveThm{family.Add(registry.P
 	Key:  "prop_183d927f64f35f80",
 	Deps: []registry.EntryLike{CompactProjectiveLeftInverse},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀E:projection_bundle_ops(A). " +
-			"∀r k:num. " +
-			"∀a b:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀E:projection_bundle_ops(A). ∀r k:num. ∀a b:set(form(A)).",
 		Hypotheses: []string{
 			"smooth_projection_bundle(M, E)",
 			"∀x:A. x ∈ ⋃M.topology ⇒ projection_rank(E, x) = r",
@@ -210,10 +204,7 @@ var FiberIntegral = fiberIntegralThm{family.Add(registry.ProofEntry{
 		Binders: "∀M:manifold_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
 			"∀r k:num. " +
-			"∀ω:(prod(set(prod(A, num → num → complex)), prod(A, num → num → complex) → num → real) → " +
-			"        (num → real) → " +
-			"        (num → num → real) → " +
-			"        real).",
+			"∀ω:form(prod(A, num → num → complex)).",
 		Hypotheses: []string{
 			"smooth_projection_bundle(M, E)",
 			"∀x:A. x ∈ ⋃M.topology ⇒ projection_rank(E, x) = r",
@@ -272,10 +263,7 @@ var ProjectiveLeftInverse = projectiveLeftInverseThm{family.Add(registry.ProofEn
 		form_integral.FiberIntegralProjectionFormula,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀E:projection_bundle_ops(A). " +
-			"∀r k:num. " +
-			"∀a:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀E:projection_bundle_ops(A). ∀r k:num. ∀a:set(form(A)).",
 		Hypotheses: []string{
 			"smooth_projection_bundle(M, E)",
 			"∀x:A. x ∈ ⋃M.topology ⇒ projection_rank(E, x) = r",
@@ -310,10 +298,7 @@ var FiberIntegralCompact = fiberIntegralCompactThm{family.Add(registry.ProofEntr
 		Binders: "∀M:manifold_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
 			"∀r k:num. " +
-			"∀ω:(prod(set(prod(A, num → num → complex)), prod(A, num → num → complex) → num → real) → " +
-			"        (num → real) → " +
-			"        (num → num → real) → " +
-			"        real).",
+			"∀ω:form(prod(A, num → num → complex)).",
 		Hypotheses: []string{
 			"smooth_projection_bundle(M, E)",
 			"∀x:A. x ∈ ⋃M.topology ⇒ projection_rank(E, x) = r",
@@ -335,10 +320,7 @@ var FiberIntegralDifferential = fiberIntegralDifferentialThm{family.Add(registry
 		Binders: "∀M:manifold_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
 			"∀r k:num. " +
-			"∀ω:(prod(set(prod(A, num → num → complex)), prod(A, num → num → complex) → num → real) → " +
-			"        (num → real) → " +
-			"        (num → num → real) → " +
-			"        real).",
+			"∀ω:form(prod(A, num → num → complex)).",
 		Hypotheses: []string{
 			"smooth_projection_bundle(M, E)",
 			"∀x:A. x ∈ ⋃M.topology ⇒ projection_rank(E, x) = r",
@@ -366,10 +348,7 @@ var FiberIntegralStokes = fiberIntegralStokesThm{family.Add(registry.ProofEntry{
 		Binders: "∀M:manifold_ops(A). " +
 			"∀E:projection_bundle_ops(A). " +
 			"∀r:num. " +
-			"∀η:(prod(set(prod(A, num → num → complex)), prod(A, num → num → complex) → num → real) → " +
-			"        (num → real) → " +
-			"        (num → num → real) → " +
-			"        real).",
+			"∀η:form(prod(A, num → num → complex)).",
 		Hypotheses: []string{
 			"smooth_projection_bundle(M, E)",
 			"∀x:A. x ∈ ⋃M.topology ⇒ projection_rank(E, x) = r",
@@ -381,7 +360,7 @@ var FiberIntegralStokes = fiberIntegralStokesThm{family.Add(registry.ProofEntry{
 			"    r, " +
 			"    0, " +
 			"    manifold_exterior_derivative(projective_bundle_manifold(M, E, r), 2 * (r - 1) - 1, η)) = " +
-			"λc:prod(set(A), A → num → real). λy:(num → real). λV:(num → num → real). &0",
+			"λc:chart(A). λy:(num → real). λV:(num → num → real). &0",
 	},
 		"In a local frame the degree-zero fibre integral of dη is, at each base point, "+
 			"the integral over the compact model fibre of the exterior derivative of a "+
@@ -399,10 +378,7 @@ var CompactProjectiveLeftInverse = compactProjectiveLeftInverseThm{family.Add(re
 		form_integral.FiberIntegralProjectionFormula,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀E:projection_bundle_ops(A). " +
-			"∀r k:num. " +
-			"∀a:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀E:projection_bundle_ops(A). ∀r k:num. ∀a:set(form(A)).",
 		Hypotheses: []string{
 			"smooth_projection_bundle(M, E)",
 			"∀x:A. x ∈ ⋃M.topology ⇒ projection_rank(E, x) = r",

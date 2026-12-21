@@ -1,5 +1,5 @@
 // surface_sweep_test.go — the surface-spelling sweep: a test-gated
-// tool (precedent: record_cnf_test.go writes family pbs) that rewrites
+// tool (precedent: record_family_test.go writes family pbs) that rewrites
 // claim literals from MINTED variable spellings (`n₀`/`n_0`) to
 // SURFACE spellings (`n`), family by family.
 //
@@ -27,7 +27,7 @@
 // (display-only, no parse check). Comments are never touched.
 //
 // Each edited file is re-parsed and formatted (xugofmt) before it is
-// written. The per-family replay (XUGO_REPLAY_SCOPE) is the runtime
+// written. The per-family replay (XUGO_SOURCE_SCOPE) is the runtime
 // oracle on top.
 package gates
 
@@ -54,23 +54,7 @@ func TestSurfaceSweep(t *testing.T) {
 	if scope == "" {
 		t.Skip("set XUGO_SURFACE_SWEEP=<Family.Name>|ALL to run the sweep (it rewrites proof files)")
 	}
-	scopes := claimScopes()
-	col := collectEnvSites(t)
-	bodyMints := envBodyMints(col, scopes)
-
-	if scope != "ALL" {
-		known := false
-		for _, s := range col.sites {
-			if s.fam != nil && s.fam.Name == scope {
-				known = true
-				break
-			}
-		}
-		if !known {
-			t.Fatalf("XUGO_SURFACE_SWEEP=%q matches no registered family with claim sites "+
-				"(the scope is Family.Name, e.g. nat_num/nat_gcd)", scope)
-		}
-	}
+	known := scope == "ALL"
 
 	type stat struct{ rewritten, labels, skipped int }
 	perFamily := map[string]*stat{}
@@ -78,61 +62,72 @@ func TestSurfaceSweep(t *testing.T) {
 	edits := map[string][]sweepEdit{} // file → edits
 	var editedFiles []string
 
-	for _, s := range col.sites {
-		if s.env == nil || s.lit == nil {
-			continue
-		}
-		if scope != "ALL" && s.fam.Name != scope {
-			continue
-		}
-		famScope := scopes.scope(s.fam)
-		scriptVars := col.scriptVars[s.dir]
-		out := envSeededParse(famScope, scriptVars, s)
-		cands := envSweepCandidates(s, out, bodyMints[s.bodyID], famScope, scriptVars)
-		if len(cands) == 0 {
-			continue
-		}
-		st := perFamily[s.fam.Name]
-		if st == nil {
-			st = &stat{}
-			perFamily[s.fam.Name] = st
-		}
-		newText, applied := envRewriteText(s.text, cands)
-		if len(applied) == 0 {
-			continue
-		}
-		ok, reason := envSweepCheck(famScope, scriptVars, s, newText, cands)
-		if !ok {
-			st.skipped++
-			skipReasons[reason]++
-			t.Logf("skip %s: %s claim %q: %s", s.where(), s.verb, s.text, reason)
-			continue
-		}
-		st.rewritten++
-		if len(edits[s.file]) == 0 {
-			editedFiles = append(editedFiles, s.file)
-		}
-		edits[s.file] = append(edits[s.file], sweepEdit{
-			off:  col.fset.Position(s.lit.Pos()).Offset,
-			end:  col.fset.Position(s.lit.End()).Offset,
-			text: strconv.Quote(newText),
-		})
-		// The same replacements on the call's label, display-only.
-		if s.labelLit != nil {
-			if label, isString := xugofmt.StringValue(s.labelLit); isString {
-				newLabel, labelApplied := envRewriteText(label, cands)
-				if len(labelApplied) > 0 {
-					st.labels++
-					edits[s.file] = append(edits[s.file], sweepEdit{
-						off:  col.fset.Position(s.labelLit.Pos()).Offset,
-						end:  col.fset.Position(s.labelLit.End()).Offset,
-						text: strconv.Quote(newLabel),
-					})
+	for pkg := range chapterPackages(t) {
+		scopes := pkg.claimScopes()
+		col := pkg.envSites(scopes)
+		bodyMints := envBodyMints(col, scopes)
+		for _, s := range col.sites {
+			if s.fam != nil && s.fam.Name == scope {
+				known = true
+			}
+			if s.env == nil || s.lit == nil {
+				continue
+			}
+			if scope != "ALL" && s.fam.Name != scope {
+				continue
+			}
+			famScope := scopes.scope(s.fam)
+			scriptVars := col.scriptVars[s.dir]
+			out := envSeededParse(famScope, scriptVars, s)
+			cands := envSweepCandidates(s, out, bodyMints[s.bodyID], famScope, scriptVars)
+			if len(cands) == 0 {
+				continue
+			}
+			st := perFamily[s.fam.Name]
+			if st == nil {
+				st = &stat{}
+				perFamily[s.fam.Name] = st
+			}
+			newText, applied := envRewriteText(s.text, cands)
+			if len(applied) == 0 {
+				continue
+			}
+			ok, reason := envSweepCheck(famScope, scriptVars, s, newText, cands)
+			if !ok {
+				st.skipped++
+				skipReasons[reason]++
+				t.Logf("skip %s: %s claim %q: %s", s.where(), s.verb, s.text, reason)
+				continue
+			}
+			st.rewritten++
+			if len(edits[s.file]) == 0 {
+				editedFiles = append(editedFiles, s.file)
+			}
+			edits[s.file] = append(edits[s.file], sweepEdit{
+				off:  col.fset.Position(s.lit.Pos()).Offset,
+				end:  col.fset.Position(s.lit.End()).Offset,
+				text: strconv.Quote(newText),
+			})
+			// The same replacements on the call's label, display-only.
+			if s.labelLit != nil {
+				if label, isString := xugofmt.StringValue(s.labelLit); isString {
+					newLabel, labelApplied := envRewriteText(label, cands)
+					if len(labelApplied) > 0 {
+						st.labels++
+						edits[s.file] = append(edits[s.file], sweepEdit{
+							off:  col.fset.Position(s.labelLit.Pos()).Offset,
+							end:  col.fset.Position(s.labelLit.End()).Offset,
+							text: strconv.Quote(newLabel),
+						})
+					}
 				}
 			}
 		}
 	}
-
+	if !known {
+		t.Fatalf("XUGO_SURFACE_SWEEP=%q matches no registered family with claim sites "+
+			"(the scope is Family.Name, e.g. nat_num/nat_gcd)", scope)
+	}
 	sort.Strings(editedFiles)
 	for _, f := range editedFiles {
 		if err := sweepApplyEdits(f, edits[f]); err != nil {

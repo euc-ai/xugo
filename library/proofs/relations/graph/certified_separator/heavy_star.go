@@ -3,7 +3,7 @@ package certified_separator
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
-	"github.com/euc-ai/xugo/library/proofs/relations/graph/port_map"
+	"github.com/euc-ai/xugo/library/proofs/relations/graph/port_map/port_map"
 	"github.com/euc-ai/xugo/library/proofs/relations/well_founded"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
@@ -26,12 +26,9 @@ var MergeChoosesCandidate = mergeChoosesCandidateThm{family.Add(registry.ProofEn
 		Hypotheses: []string{
 			"port_merge(V, σ, p, Q, f)",
 			"i ∈ image(p, V)",
-			"«C» ≠ ∅",
+			"«candidates» ≠ ∅",
 		},
-		Conclusion: "f(i) ∈ «C»",
-		Abbrev: Abbrev{
-			{Name: "C", Text: "port_candidates(V, σ, p, Q, f, i)"},
-		},
+		Conclusion: "f(i) ∈ «candidates»",
 	}, func(
 		a *Argument,
 		V *Expr[Set[Nat]],
@@ -45,7 +42,7 @@ var MergeChoosesCandidate = mergeChoosesCandidateThm{family.Add(registry.ProofEn
 		merge := a.Unfolded(isMerge, PortMergeDef)
 		least := a.Have(
 			"the candidates of i have a least element",
-			"∃j:num. j ∈ «C» ∧ (∀h:num. h ∈ «C» ⇒ j ≤ h)",
+			"∃j:num. j ∈ «candidates» ∧ (∀h:num. h ∈ «candidates» ⇒ j ≤ h)",
 			By(nonempty, set_basic.MemberNotEmpty, nat_order.WellOrdering, nat_order.NotLessThan))
 		a.Show(
 			"f(i) is that least candidate",
@@ -70,9 +67,6 @@ var MergeIdempotent = mergeIdempotentThm{family.Add(registry.ProofEntry{
 			"port_merge(V, σ, p, Q, f)",
 		},
 		Conclusion: "f(f(i)) = f(i)",
-		Abbrev: Abbrev{
-			{Name: "C", Text: "port_candidates(V, σ, p, Q, f, i)"},
-		},
 	}, func(
 		a *Argument,
 		V *Expr[Set[Nat]],
@@ -84,13 +78,13 @@ var MergeIdempotent = mergeIdempotentThm{family.Add(registry.ProofEntry{
 		isMerge Fact,
 	) {
 		merge := a.Unfolded(isMerge, PortMergeDef)
-		a.Cases(a.Term("i ∈ image(p, V) ∧ «C» ≠ ∅"))
+		a.Cases(a.Term("i ∈ image(p, V) ∧ «candidates» ≠ ∅"))
 		a.When(
 			"i has candidates, and f sends it to the least of them",
 			func(b *Argument, has Fact) {
 				chosen := b.Have(
 					"f(i) is one of the candidates",
-					"f(i) ∈ «C»",
+					"f(i) ∈ «candidates»",
 					By(isMerge, has, At(MergeChoosesCandidate, V, σ, p, Q, f, i)))
 				b.Show(
 					"a candidate is a fixed point of f",

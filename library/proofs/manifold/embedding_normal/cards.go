@@ -40,7 +40,7 @@ var NormalProjectionSpec = normalProjectionSpecThm{family.Add(registry.ProofEntr
 			{Name: "normal projection", Text: "embedding_normal_projection(M, N, f, x)"},
 			{Name: "normal space", Text: "{u:(num → real) | " +
 				"    vec⟨N⟩(&0, u) ∧ " +
-				"    (∀v:(prod(set(A), A → num → real) → num → real). " +
+				"    (∀v:(chart(A) → num → real). " +
 				"        tangent_vector_on(M, x, v) ⇒ " +
 				"        real_sum({i:num | i < N}, " +
 				"            λi:num. u(i) * manifold_euclidean_differential(M, N, f, x, v, i)) = " +
@@ -67,12 +67,7 @@ var NormalProjectionChart = normalProjectionChartThm{family.Add(registry.ProofEn
 		determinant.MatrixInverse,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀N:num. " +
-			"∀f:(A → num → real). " +
-			"∀c:prod(set(A), A → num → real). " +
-			"∀x:A. " +
-			"∀i j:num.",
+		Binders: "∀M:manifold_ops(A). ∀N:num. ∀f:(A → num → real). ∀c:chart(A). ∀x:A. ∀i j:num.",
 		Hypotheses: []string{
 			"smooth_manifold_immersion(M, euclidean_manifold(N), f)",
 			"compatible_chart(M, c)",

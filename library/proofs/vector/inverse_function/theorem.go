@@ -34,39 +34,37 @@ var ImplicitFunction = implicitFunctionThm{family.Add(registry.ProofEntry{
 	Key:  "prop_e59796c5065141e7",
 	Build: family.Theorem(Statement{
 		Binders: "∀n m:num. " +
-			"∀F:((num → real) → (num → real) → (num → real)). " +
-			"∀Dy:((num → real) → (num → real) → (num → real) → (num → real)). " +
-			"∀Lx K:((num → real) → (num → real)). " +
-			"∀a b:(num → real). " +
+			"∀F:((num → real) → (num → real) → num → real). " +
+			"∀Dy:((num → real) → (num → real) → (num → real) → num → real). " +
+			"∀Lx K:((num → real) → num → real). " +
+			"∀a:vec⟨n⟩(real). " +
+			"∀b:vec⟨m⟩(real). " +
 			"∀r:real.",
 		Hypotheses: []string{
-			"vec⟨n⟩(a)",
-			"vec⟨m⟩(b)",
 			"&0 < r",
 			"F(a, b) = vec_zero",
-			"∀x y:(num → real). vec⟨n⟩(x) ∧ vec⟨m⟩(y) ⇒ vec⟨m⟩(F(x, y))",
-			"∀x y:(num → real). " +
-				"    vec⟨n⟩(x) ∧ vec⟨m⟩(y) ∧ ‖x - a‖_n < r ∧ ‖y - b‖_m < r ⇒ " +
+			"∀x:vec⟨n⟩(real). ∀y:vec⟨m⟩(real). vec⟨m⟩(F(x, y))",
+			"∀x:vec⟨n⟩(real). ∀y:vec⟨m⟩(real). " +
+				"    ‖x - a‖_n < r ∧ ‖y - b‖_m < r ⇒ " +
 				"    vec_derivative_at⟨m, m⟩(λv:(num → real). F(x, v), y, Dy(x, y))",
 			"∀ε:real. " +
 				"    &0 < ε ⇒ " +
 				"    ∃δ:real. " +
 				"        &0 < δ ∧ " +
-				"        ∀x y:(num → real). " +
-				"            vec⟨n⟩(x) ∧ vec⟨m⟩(y) ∧ ‖x - a‖_n < δ ∧ ‖y - b‖_m < δ ⇒ " +
-				"            vec_op_norm⟨m, m⟩(λv:(num → real). Dy(x, y, v) - Dy(a, b, v)) ≤ ε",
+				"        (∀x:vec⟨n⟩(real). ∀y:vec⟨m⟩(real). " +
+				"            ‖x - a‖_n < δ ∧ ‖y - b‖_m < δ ⇒ " +
+				"            vec_op_norm⟨m, m⟩(λv:(num → real). Dy(x, y, v) - Dy(a, b, v)) ≤ ε)",
 			"vec_derivative_at⟨n, m⟩(λu:(num → real). F(u, b), a, Lx)",
 			"vec_inverse_on⟨m⟩(Dy(a, b), K)",
 		},
-		Conclusion: "∃ρ σ:real. ∃g:((num → real) → (num → real)). " +
+		Conclusion: "∃ρ σ:real. ∃g:((num → real) → num → real). " +
 			"    &0 < ρ ∧ " +
 			"    &0 < σ ∧ " +
 			"    g(a) = b ∧ " +
-			"    (∀x:(num → real). " +
-			"        vec⟨n⟩(x) ∧ ‖x - a‖_n < ρ ⇒ vec⟨m⟩(g(x)) ∧ ‖g(x) - b‖_m < σ ∧ F(x, g(x)) = vec_zero) ∧ " +
-			"    (∀x y:(num → real). " +
-			"        vec⟨n⟩(x) ∧ vec⟨m⟩(y) ∧ ‖x - a‖_n < ρ ∧ ‖y - b‖_m < σ ∧ F(x, y) = vec_zero ⇒ " +
-			"        y = g(x)) ∧ " +
+			"    (∀x:vec⟨n⟩(real). " +
+			"        ‖x - a‖_n < ρ ⇒ vec⟨m⟩(g(x)) ∧ ‖g(x) - b‖_m < σ ∧ F(x, g(x)) = vec_zero) ∧ " +
+			"    (∀x:vec⟨n⟩(real). ∀y:vec⟨m⟩(real). " +
+			"        ‖x - a‖_n < ρ ∧ ‖y - b‖_m < σ ∧ F(x, y) = vec_zero ⇒ y = g(x)) ∧ " +
 			"    vec_derivative_at⟨n, m⟩(g, a, λu:(num → real). -K(Lx(u)))",
 		Abbrev: Abbrev{
 			{Name: "G", Text: "&2 * vec_op_norm⟨m, m⟩(K) * (vec_op_norm⟨n, m⟩(Lx) + &1)"},
@@ -102,13 +100,7 @@ var ImplicitFunction = implicitFunctionThm{family.Add(registry.ProofEntry{
 				}))
 			start := arg.Have(
 				"F(x, b) is small near a, x ↦ F(x, b) being continuous there, and F(x, b) − F(a, b) being F(x, b)",
-				Statement{
-					Binders: "∀ε:real.",
-					Hypotheses: []string{
-						"&0 < ε",
-					},
-					Conclusion: "∃δ:real. &0 < δ ∧ (∀x:(num → real). vec⟨n⟩(x) ∧ ‖x - a‖_n < δ ⇒ ‖F(x, b)‖_m < ε)",
-				},
+				"∀ε:real. &0 < ε ⇒ ∃δ:real. &0 < δ ∧ (∀x:vec⟨n⟩(real). ‖x - a‖_n < δ ⇒ ‖F(x, b)‖_m < ε)",
 				By(
 					arg.Unfolded(
 						GroupPremises(ofX, vec_derivative.VecDerivativeContinuous.At(slice, Lx, a)),
@@ -145,7 +137,7 @@ var ImplicitFunction = implicitFunctionThm{family.Add(registry.ProofEntry{
 			linear := inverts[0]
 			kValues := arg.Have(
 				"K carries ℝᵐ into ℝᵐ",
-				"∀h:(num → real). vec⟨m⟩(h) ⇒ vec⟨m⟩(K(h))",
+				"∀h:vec⟨m⟩(real). vec⟨m⟩(K(h))",
 				By(inverts[1]))
 			kZero := arg.Have(
 				"K, being linear, keeps zero",
@@ -166,7 +158,7 @@ var ImplicitFunction = implicitFunctionThm{family.Add(registry.ProofEntry{
 
 			xValues := arg.Have(
 				"x ↦ F(x, b) carries ℝⁿ into ℝᵐ",
-				"∀x:(num → real). vec⟨n⟩(x) ⇒ vec⟨m⟩(F(x, b))",
+				"∀x:vec⟨n⟩(real). vec⟨m⟩(F(x, b))",
 				By(values, bIn))
 			atRoot := arg.VecAs[Real, DimM]("F(a, b)")
 			atRootIn := arg.Have(
@@ -206,9 +198,8 @@ var ImplicitFunction = implicitFunctionThm{family.Add(registry.ProofEntry{
 			growth := arg.Have(
 				"within min(ρ, δ₁) of a, g(x) is an m-vector T fixes, within G‖x − a‖ of b",
 				Statement{
-					Binders: "∀x:(num → real).",
+					Binders: "∀x:vec⟨n⟩(real).",
 					Hypotheses: []string{
-						"vec⟨n⟩(x)",
 						"‖x - a‖_n < min(ρ, δ₁)",
 					},
 					Conclusion: "vec⟨m⟩(g(x)) ∧ g(x) - K(F(x, g(x))) = g(x) ∧ ‖g(x) - b‖_m ≤ «G» * ‖x - a‖_n",
@@ -265,9 +256,8 @@ var ImplicitFunction = implicitFunctionThm{family.Add(registry.ProofEntry{
 					},
 					Conclusion: "∃δ:real. " +
 						"    &0 < δ ∧ " +
-						"    (∀x:(num → real). " +
-						"        vec⟨n⟩(x) ∧ ‖x - a‖_n < δ ⇒ " +
-						"        ‖g(x) - g(a) - (-K(F(x, b)) - -K(F(a, b)))‖_m ≤ ε * ‖x - a‖_n)",
+						"    (∀x:vec⟨n⟩(real). " +
+						"        ‖x - a‖_n < δ ⇒ ‖g(x) - g(a) - (-K(F(x, b)) - -K(F(a, b)))‖_m ≤ ε * ‖x - a‖_n)",
 				},
 				Derive(func(d *Argument) {
 					d.FixAs[Real]("ε")
@@ -407,31 +397,28 @@ var InverseFunction = inverseFunctionThm{family.Add(registry.ProofEntry{
 	Key:  "prop_bed6a3c4f277e548",
 	Build: family.Theorem(Statement{
 		Binders: "∀n:num. " +
-			"∀f K:((num → real) → (num → real)). " +
-			"∀D:((num → real) → (num → real) → (num → real)). " +
-			"∀a:(num → real). " +
+			"∀f K:((num → real) → num → real). " +
+			"∀D:((num → real) → (num → real) → num → real). " +
+			"∀a:vec⟨n⟩(real). " +
 			"∀r:real.",
 		Hypotheses: []string{
-			"vec⟨n⟩(a)",
 			"&0 < r",
-			"∀y:(num → real). vec⟨n⟩(y) ⇒ vec⟨n⟩(f(y))",
-			"∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - a‖_n < r ⇒ vec_derivative_at⟨n, n⟩(f, y, D(y))",
+			"∀y:vec⟨n⟩(real). vec⟨n⟩(f(y))",
+			"∀y:vec⟨n⟩(real). ‖y - a‖_n < r ⇒ vec_derivative_at⟨n, n⟩(f, y, D(y))",
 			"∀ε:real. " +
 				"    &0 < ε ⇒ " +
 				"    ∃δ:real. " +
 				"        &0 < δ ∧ " +
-				"        ∀y:(num → real). " +
-				"            vec⟨n⟩(y) ∧ ‖y - a‖_n < δ ⇒ vec_op_norm⟨n, n⟩(λv:(num → real). D(y, v) - D(a, v)) ≤ ε",
+				"        (∀y:vec⟨n⟩(real). " +
+				"            ‖y - a‖_n < δ ⇒ vec_op_norm⟨n, n⟩(λv:(num → real). D(y, v) - D(a, v)) ≤ ε)",
 			"vec_inverse_on⟨n⟩(D(a), K)",
 		},
-		Conclusion: "∃ρ σ:real. ∃g:((num → real) → (num → real)). " +
+		Conclusion: "∃ρ σ:real. ∃g:((num → real) → num → real). " +
 			"    &0 < ρ ∧ " +
 			"    &0 < σ ∧ " +
 			"    g(f(a)) = a ∧ " +
-			"    (∀x:(num → real). " +
-			"        vec⟨n⟩(x) ∧ ‖x - f(a)‖_n < ρ ⇒ vec⟨n⟩(g(x)) ∧ ‖g(x) - a‖_n < σ ∧ f(g(x)) = x) ∧ " +
-			"    (∀x y:(num → real). " +
-			"        vec⟨n⟩(x) ∧ vec⟨n⟩(y) ∧ ‖x - f(a)‖_n < ρ ∧ ‖y - a‖_n < σ ∧ f(y) = x ⇒ y = g(x)) ∧ " +
+			"    (∀x:vec⟨n⟩(real). ‖x - f(a)‖_n < ρ ⇒ vec⟨n⟩(g(x)) ∧ ‖g(x) - a‖_n < σ ∧ f(g(x)) = x) ∧ " +
+			"    (∀x y:vec⟨n⟩(real). ‖x - f(a)‖_n < ρ ∧ ‖y - a‖_n < σ ∧ f(y) = x ⇒ y = g(x)) ∧ " +
 			"    vec_derivative_at⟨n, n⟩(g, f(a), K)",
 	},
 		func(
@@ -455,7 +442,7 @@ var InverseFunction = inverseFunctionThm{family.Add(registry.ProofEntry{
 				By(vec_space.SubEqZero.Read(real_ring.CommRing).At(image, image)))
 			values := arg.Have(
 				"F(x, y) = f(y) − x carries ℝⁿ × ℝⁿ into ℝⁿ",
-				"∀x y:(num → real). vec⟨n⟩(x) ∧ vec⟨n⟩(y) ⇒ vec⟨n⟩(f(y) - x)",
+				"∀x y:vec⟨n⟩(real). vec⟨n⟩(f(y) - x)",
 				Derive(func(d *Argument) {
 					x := d.VecFixAs[Real, DimN]("x")
 					y := d.VecFixAs[Real, DimN]("y")
@@ -475,10 +462,8 @@ var InverseFunction = inverseFunctionThm{family.Add(registry.ProofEntry{
 			ofY := arg.Have(
 				"y ↦ f(y) − x has f's derivative D(y), a constant shift changing no increment",
 				Statement{
-					Binders: "∀x y:(num → real).",
+					Binders: "∀x y:vec⟨n⟩(real).",
 					Hypotheses: []string{
-						"vec⟨n⟩(x)",
-						"vec⟨n⟩(y)",
 						"‖x - f(a)‖_n < r",
 						"‖y - a‖_n < r",
 					},
@@ -529,8 +514,8 @@ var InverseFunction = inverseFunctionThm{family.Add(registry.ProofEntry{
 					},
 					Conclusion: "∃δ:real. " +
 						"    &0 < δ ∧ " +
-						"    (∀x y:(num → real). " +
-						"        vec⟨n⟩(x) ∧ vec⟨n⟩(y) ∧ ‖x - f(a)‖_n < δ ∧ ‖y - a‖_n < δ ⇒ " +
+						"    (∀x y:vec⟨n⟩(real). " +
+						"        ‖x - f(a)‖_n < δ ∧ ‖y - a‖_n < δ ⇒ " +
 						"        vec_op_norm⟨n, n⟩(λv:(num → real). D(y, v) - D(a, v)) ≤ ε)",
 				},
 				By(continuity))
@@ -630,7 +615,7 @@ var InverseFunction = inverseFunctionThm{family.Add(registry.ProofEntry{
 				By(Normalized, sol[5], kNeg))
 			solves := arg.Have(
 				"near f(a), g(x) is an n-vector within σ of a with f(g(x)) = x",
-				"∀x:(num → real). vec⟨n⟩(x) ∧ ‖x - f(a)‖_n < ρ ⇒ vec⟨n⟩(g(x)) ∧ ‖g(x) - a‖_n < σ ∧ f(g(x)) = x",
+				"∀x:vec⟨n⟩(real). ‖x - f(a)‖_n < ρ ⇒ vec⟨n⟩(g(x)) ∧ ‖g(x) - a‖_n < σ ∧ f(g(x)) = x",
 				Derive(func(d *Argument) {
 					x := d.VecFixAs[Real, DimN]("x")
 					near := d.Assume()
@@ -649,7 +634,7 @@ var InverseFunction = inverseFunctionThm{family.Add(registry.ProofEntry{
 				}))
 			only := arg.Have(
 				"a solution y of f(y) = x within σ of a is g(x)",
-				"∀x y:(num → real). vec⟨n⟩(x) ∧ vec⟨n⟩(y) ∧ ‖x - f(a)‖_n < ρ ∧ ‖y - a‖_n < σ ∧ f(y) = x ⇒ y = g(x)",
+				"∀x y:vec⟨n⟩(real). ‖x - f(a)‖_n < ρ ∧ ‖y - a‖_n < σ ∧ f(y) = x ⇒ y = g(x)",
 				Derive(func(d *Argument) {
 					x := d.VecFixAs[Real, DimN]("x")
 					y := d.VecFixAs[Real, DimN]("y")

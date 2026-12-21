@@ -2,8 +2,8 @@
 // member registers into, and the family's one shared recorded CNF
 // cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=homotopy_group.<Member> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=simplicial/homotopy_group go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=homotopy_group.<Member> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=simplicial/homotopy_group go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package homotopy_group
 

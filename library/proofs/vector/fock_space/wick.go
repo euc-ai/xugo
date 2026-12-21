@@ -12,78 +12,11 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_sum"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/binomial"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
-	"github.com/euc-ai/xugo/library/proofs/nat_num/peano"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
-	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/registry"
 )
-
-// fockSignInsert — occupying a vacant site s flips the sign at a site r exactly when
-// s lies below r: the occupied sites below r gain s in that case and are unchanged
-// otherwise.
-var fockSignInsert = fockSignInsertThm{family.Add(registry.ProofEntry{
-	Name: "fockSignInsert",
-	Key:  "prop_590edb09c44e8885",
-	Build: family.Theorem(Statement{
-		Binders:    "∀U:set(num). ∀s r:num.",
-		Hypotheses: []string{"finite(U)", "s ∉ U"},
-		Conclusion: "fock_sign(r, insert(s, U)) = COND(s < r, -fock_sign(r, U), fock_sign(r, U))",
-	}, func(a *Argument, U *Expr[Set[Nat]], s, r *Expr[Nat], finite, vacant Fact) {
-		a.Cases(a.Term("s < r"))
-		a.When(
-			"s lies below r and joins the occupied sites below r",
-			func(b *Argument, below Fact) {
-				joins := b.Have(
-					"the occupied sites below r gain s",
-					"{j:num | j ∈ insert(s, U) ∧ j < r} = insert(s, {j:num | j ∈ U ∧ j < r})",
-					BySets(below))
-				counted := b.Have(
-					"so there is one more of them",
-					"card({j:num | j ∈ insert(s, U) ∧ j < r}) = suc(card({j:num | j ∈ U ∧ j < r}))",
-					By(
-						joins,
-						finite,
-						vacant,
-						cardinality.CardClauses,
-						At(finite_set.FiniteRestrict.Inst[Nat](), U, b.TermAs[Set[Nat]]("λj:num. j < r"))))
-				b.Show(
-					"one more occupied site below r flips the sign",
-					ByArith(
-						below,
-						counted,
-						At(FockSignDef, r, U),
-						At(FockSignDef, r, b.TermAs[Set[Nat]]("insert(s, U)")),
-						At(int_pow.PowClauses, b.TermAs[Int]("-int_of_num(1)"))))
-			})
-		a.Otherwise(
-			"s does not lie below r",
-			func(b *Argument, above Fact) {
-				same := b.Have(
-					"the occupied sites below r are unchanged",
-					"{j:num | j ∈ insert(s, U) ∧ j < r} = {j:num | j ∈ U ∧ j < r}",
-					BySets(above))
-				b.Show(
-					"so is the sign",
-					By(above, same, FockSignDef))
-			})
-	}),
-})}
-
-// fockSignSquare — a sign squares to one: it is a power of −1.
-var fockSignSquare = fockSignSquareThm{family.Add(registry.ProofEntry{
-	Name: "fockSignSquare",
-	Key:  "prop_bf5f7432b5c2db73",
-	Build: family.Theorem("∀r:num. ∀U:set(num). fock_sign(r, U) * fock_sign(r, U) = &1",
-		func(a *Argument, r *Expr[Nat], U *Expr[Set[Nat]]) {
-			a.Show(
-				"the sign is 1 or −1",
-				ByArith(
-					At(FockSignDef, r, U),
-					At(int_pow.NegOnePowValues, a.TermAs[Nat]("card({j:num | j ∈ U ∧ j < r})"))))
-		}),
-})}
 
 // fockCreatedRecursion — the coefficient with a site r created on the output side
 // expands along the least mode k as the coefficient itself does, with one extra term:
@@ -156,7 +89,7 @@ var fockCreatedRecursion = fockCreatedRecursionThm{family.Add(registry.ProofEntr
 				atR := c.Have(
 					"the creation at r",
 					"«creation»(r) = &binomial(r, k) * fock_sign(r, U) * Y(J ∖ {k}, b - &r + &k, U, V)",
-					ByArith(returned, finU, vacant, At(fockSignInsert, U, r, r)))
+					ByArith(returned, finU, vacant, At(FockSignInsert, U, r, r)))
 				moved := c.Have(
 					"every other creation passes r, which flips the sign at r",
 					"fock_sign(r, U) * Σ_{s∈U} «creation»(s) = "+
@@ -178,59 +111,22 @@ var fockCreatedRecursion = fockCreatedRecursionThm{family.Add(registry.ProofEntr
 							Derive(func(d *Argument) {
 								s := d.FixAs[Nat]("s")
 								occupied := d.Assume()
-								rest := d.Have(
-									"U ∖ {s} is finite",
-									"finite(U ∖ {s})",
-									By(finU, At(finite_set.FiniteDiff, U, d.TermAs[Set[Nat]]("{s}"))))
-								sites := d.Conjuncts(
-									d.Have(
-										"r and s are distinct sites, and s comes back to U ∖ {s} as U",
-										"r ∉ U ∖ {s} ∧ "+
-											"s ∉ U ∖ {s} ∧ "+
-											"r ≠ s ∧ "+
-											"insert(s, U ∖ {s}) = U ∧ "+
-											"insert(r, U) ∖ {s} = insert(r, U ∖ {s})",
-										BySets(occupied, vacant)),
-									"r is vacant in U ∖ {s}",
-									"s is vacant in U ∖ {s}",
-									"r is not s",
-									"putting s back gives U",
-									"removing s commutes with creating r")
-								term := d.TermAs[Int](
-									"&binomial(s, k) * fock_sign(s, U) * Y(J ∖ {k}, b - &s + &k, insert(r, U ∖ {s}), V)")
-								d.Cases(d.Term("s < r"))
-								d.When(
-									"s lies below r: the sign at r flips",
-									func(e *Argument, below Fact) {
-										flip := e.Have(
-											"the sign at r counts s",
-											"fock_sign(r, U) = -fock_sign(r, U ∖ {s})",
-											By(below, rest, sites[1], sites[3], At(fockSignInsert, e.TermAs[Set[Nat]]("U ∖ {s}"), s, r)))
-										e.Show(
-											"the sign at s does not count r",
-											ByArith(below, Scaled(term, flip), sites[0], sites[4], finU, vacant, At(fockSignInsert, U, r, s)))
-									})
-								d.Otherwise(
-									"r lies below s: the sign at s flips",
-									func(e *Argument, above Fact) {
-										flip := e.Have(
-											"the sign at s counts r",
-											"fock_sign(s, insert(r, U)) = -fock_sign(s, U)",
-											ByArith(above, sites[2], finU, vacant, At(fockSignInsert, U, r, s)))
-										e.Show(
-											"the sign at r does not count s",
-											ByArith(
-												above,
-												Scaled(e.TermAs[Int]("&binomial(s, k) * "+
-													"fock_sign(r, U) * "+
-													"Y(J ∖ {k}, b - &s + &k, insert(r, U ∖ {s}), V)"), flip),
-												sites[0],
-												sites[4],
-												rest,
-												sites[1],
-												sites[3],
-												At(fockSignInsert, e.TermAs[Set[Nat]]("U ∖ {s}"), s, r)))
-									})
+								d.Show(
+									"creating r turns over the sign at s when r < s, and removing s the sign at r when s < r",
+									ByArith(
+										d.Have(
+											"r and s are distinct sites, and removing s commutes with creating r",
+											"r ≠ s ∧ r ∉ U ∖ {s} ∧ insert(r, U) ∖ {s} = insert(r, U ∖ {s})",
+											BySets(occupied, vacant)),
+										finU,
+										vacant,
+										occupied,
+										Scaled(
+											d.TermAs[Int]("&binomial(s, k) * fock_sign(r, U) * Y(J ∖ {k}, b - &s + &k, insert(r, U ∖ {s}), V)"),
+											At(FockSignInsert, U, r, s)),
+										Scaled(
+											d.TermAs[Int]("&binomial(s, k) * fock_sign(s, U) * Y(J ∖ {k}, b - &s + &k, insert(r, U ∖ {s}), V)"),
+											At(SignDelete, U, s, r))))
 							}))))
 				kept := c.Have(
 					"a contraction leaves r created",
@@ -333,7 +229,7 @@ var fockCreatedRecursion = fockCreatedRecursionThm{family.Add(registry.ProofEntr
 						removed[0],
 						removed[1],
 						rest,
-						At(fockSignInsert, c.TermAs[Set[Nat]]("U ∖ {r}"), r, r),
+						At(FockSignInsert, c.TermAs[Set[Nat]]("U ∖ {r}"), r, r),
 						Scaled(c.TermAs[Int]("&binomial(r, k) * Y(J ∖ {k}, b - &r + &k, U, V)"), At(fockSignSquare, r, U))))
 				c.Show(
 					"the creation at r cancels the extra term",
@@ -486,77 +382,23 @@ var fockAnnihilatedRecursion = fockAnnihilatedRecursionThm{family.Add(registry.P
 					Derive(func(d *Argument) {
 						s := d.FixAs[Nat]("s")
 						other := d.Assume()
-						restS := d.Have(
-							"V ∖ {s} is finite",
-							"finite(V ∖ {s})",
-							By(finV, At(finite_set.FiniteDiff, V, d.TermAs[Set[Nat]]("{s}"))))
-						sites := d.Conjuncts(
-							d.Have(
-								"r and s are distinct occupied sites of V",
-								"r ∉ V ∖ {r} ∧ "+
-									"s ∉ V ∖ {s} ∧ "+
-									"r ≠ s ∧ "+
-									"r ∈ V ∖ {s} ∧ "+
-									"insert(r, V ∖ {r}) = V ∧ "+
-									"insert(s, V ∖ {s}) = V ∧ "+
-									"(V ∖ {r}) ∖ {s} = (V ∖ {s}) ∖ {r}",
-								BySets(occupied, other)),
-							"r is vacant in V ∖ {r}",
-							"s is vacant in V ∖ {s}",
-							"r is not s",
-							"r stays occupied in V ∖ {s}",
-							"putting r back gives V",
-							"putting s back gives V",
-							"the two removals commute")
-						d.Cases(d.Term("s < r"))
-						d.When(
-							"s lies below r: the sign at r flips",
-							func(e *Argument, below Fact) {
-								flip := e.Have(
-									"the sign at r counts s",
-									"fock_sign(r, V) = -fock_sign(r, V ∖ {s})",
-									By(below, restS, sites[1], sites[5], At(fockSignInsert, e.TermAs[Set[Nat]]("V ∖ {s}"), s, r)))
-								e.Show(
-									"the sign at s does not count r",
-									ByArith(
-										below,
-										Scaled(e.TermAs[Int]("&binomial(s + k, k) * "+
-											"fock_sign(s, V ∖ {r}) * "+
-											"Y(J ∖ {k}, b + &(s + 1 + k), U, (V ∖ {r}) ∖ {s})"), flip),
-										sites[3],
-										sites[6],
-										rest,
-										sites[0],
-										sites[4],
-										At(fockSignInsert, e.TermAs[Set[Nat]]("V ∖ {r}"), r, s)))
-							})
-						d.Otherwise(
-							"r lies below s: the sign at s flips",
-							func(e *Argument, above Fact) {
-								flip := e.Have(
-									"the sign at s counts r",
-									"fock_sign(s, V) = -fock_sign(s, V ∖ {r})",
-									ByArith(
-										above,
-										sites[2],
-										rest,
-										sites[0],
-										sites[4],
-										At(fockSignInsert, e.TermAs[Set[Nat]]("V ∖ {r}"), r, s)))
-								e.Show(
-									"the sign at r does not count s",
-									ByArith(
-										above,
-										Scaled(e.TermAs[Int]("&binomial(s + k, k) * "+
-											"fock_sign(r, V) * "+
-											"Y(J ∖ {k}, b + &(s + 1 + k), U, (V ∖ {r}) ∖ {s})"), flip),
-										sites[3],
-										sites[6],
-										restS,
-										sites[1],
-										sites[5],
-										At(fockSignInsert, e.TermAs[Set[Nat]]("V ∖ {s}"), s, r)))
-							})
+						d.Show(
+							"removing r turns over the sign at s when r < s, and removing s the sign at r when s < r",
+							ByArith(
+								d.Have(
+									"r and s are distinct occupied sites of V, and the two removals commute",
+									"r ≠ s ∧ s ∈ V ∧ r ∈ V ∖ {s} ∧ (V ∖ {r}) ∖ {s} = (V ∖ {s}) ∖ {r}",
+									BySets(occupied, other)),
+								finV,
+								occupied,
+								Scaled(
+									d.TermAs[Int](
+										"&binomial(s + k, k) * fock_sign(r, V) * Y(J ∖ {k}, b + &(s + 1 + k), U, (V ∖ {r}) ∖ {s})"),
+									At(SignDelete, V, r, s)),
+								Scaled(
+									d.TermAs[Int](
+										"&binomial(s + k, k) * fock_sign(s, V) * Y(J ∖ {k}, b + &(s + 1 + k), U, (V ∖ {r}) ∖ {s})"),
+									At(SignDelete, V, s, r))))
 					}))
 				contractions := c.Have(
 					"the contraction terms at sites other than r",
@@ -752,7 +594,7 @@ var fockContractedRecursion = fockContractedRecursionThm{family.Add(registry.Pro
 				flip := d.Have(
 					"the sign of q counts k",
 					"fock_sign(q, J) = -fock_sign(q, J ∖ {k})",
-					By(kBelowQ, modesQ[5], rest[0], modesQ[4], At(fockSignInsert, others, k, q)))
+					By(kBelowQ, modesQ[5], rest[0], modesQ[4], At(FockSignInsert, others, k, q)))
 				parity := d.Have(
 					"one mode fewer flips the parity",
 					"(-int_of_num(1)) ^ (card(J) - 1 + k) = "+
@@ -859,31 +701,11 @@ var fockContractedRecursion = fockContractedRecursionThm{family.Add(registry.Pro
 		exchangedU := a.Have(
 			"exchange the sums over modes and over the sites of U",
 			"Σ_{q∈J ∖ {k}} Σ_{s∈U} «createdPair»(q, s) = Σ_{s∈U} Σ_{q∈J ∖ {k}} «createdPair»(q, s)",
-			By(
-				rest[0],
-				finU,
-				int_ring.MonoidalAdd,
-				int_sum.IntSumDef,
-				At(
-					monoidal.Swap,
-					a.TermAs[Op[Int]]("int_add"),
-					others,
-					U,
-					a.TermAs[Fun2[Nat, Nat, Int]]("«createdPair»"))))
+			By(rest[0], finU, int_sum.Swap.At(others, U, a.TermAs[Fun2[Nat, Nat, Int]]("«createdPair»"))))
 		exchangedV := a.Have(
 			"exchange the sums over modes and over the sites of V",
 			"Σ_{q∈J ∖ {k}} Σ_{s∈V} «contractedPair»(q, s) = Σ_{s∈V} Σ_{q∈J ∖ {k}} «contractedPair»(q, s)",
-			By(
-				rest[0],
-				finV,
-				int_ring.MonoidalAdd,
-				int_sum.IntSumDef,
-				At(
-					monoidal.Swap,
-					a.TermAs[Op[Int]]("int_add"),
-					others,
-					V,
-					a.TermAs[Fun2[Nat, Nat, Int]]("«contractedPair»"))))
+			By(rest[0], finV, int_sum.Swap.At(others, V, a.TermAs[Fun2[Nat, Nat, Int]]("«contractedPair»"))))
 		creations := a.Have(
 			"at each site of U the inner sum is the contraction of r against J ∖ {k}",
 			"Σ_{s∈U} Σ_{q∈J ∖ {k}} «createdPair»(q, s) = "+
@@ -914,12 +736,7 @@ var fockContractedRecursion = fockContractedRecursionThm{family.Add(registry.Pro
 									e.TermAs[Fun[Nat, Int]]("λq:num. «createdPair»(q, s)"),
 									e.TermAs[Int]("&binomial(s, k) * fock_sign(s, U)"))))
 					})),
-				int_sum.Congruence.At(
-					U,
-					a.TermAs[Fun[Nat, Int]](
-						"λs:num. Σ_{q∈J ∖ {k}} «createdPair»(q, s)"),
-					a.TermAs[Fun[Nat, Int]]("λs:num. "+
-						"    &binomial(s, k) * fock_sign(s, U) * «contracted»(J ∖ {k}, b - &s + &k, U ∖ {s}, V)"))))
+				int_sum.Congruence))
 		contractions := a.Have(
 			"at each site of V the inner sum is the contraction of r against J ∖ {k}",
 			"Σ_{s∈V} Σ_{q∈J ∖ {k}} «contractedPair»(q, s) = "+
@@ -952,14 +769,7 @@ var fockContractedRecursion = fockContractedRecursionThm{family.Add(registry.Pro
 									e.TermAs[Fun[Nat, Int]]("λq:num. «contractedPair»(q, s)"),
 									e.TermAs[Int]("&binomial(s + k, k) * fock_sign(s, V)"))))
 					})),
-				int_sum.Congruence.At(
-					V,
-					a.TermAs[Fun[Nat, Int]](
-						"λs:num. Σ_{q∈J ∖ {k}} «contractedPair»(q, s)"),
-					a.TermAs[Fun[Nat, Int]]("λs:num. "+
-						"    &binomial(s + k, k) * "+
-						"    fock_sign(s, V) * "+
-						"    «contracted»(J ∖ {k}, b + &(s + 1 + k), U, V ∖ {s})"))))
+				int_sum.Congruence))
 		a.Show(
 			"collect the contraction with k and the exchanged sums",
 			ByArith(
@@ -977,9 +787,9 @@ var fockContractedRecursion = fockContractedRecursionThm{family.Add(registry.Pro
 // coefficient up to single contractions. Annihilating r on the output side of Y(J, b, ·, ·)
 // and, with the sign (−1)^|J|, on its input side differ by the sum over the modes k of J of
 // C(r, k) times the coefficient without k, shifted by r − k and signed by the position
-// of k in J. By induction on the number of modes: with none, both sides of the bracket
-// are the identity at the same place, and otherwise the bracket and the contractions
-// expand along the least mode by the same recursion.
+// of k in J. By induction on the modes, removing the least one: with none, both sides of
+// the bracket are the identity at the same place, and otherwise the bracket and the
+// contractions expand along the least mode by the same recursion.
 var FockAnnihilatorBracket = fockAnnihilatorBracketThm{family.Add(registry.ProofEntry{
 	Name: "FockAnnihilatorBracket",
 	Key:  "prop_12f04da715369d8",
@@ -1010,34 +820,25 @@ var FockAnnihilatorBracket = fockAnnihilatorBracketThm{family.Add(registry.Proof
 		r *Expr[Nat],
 		modes, finJ, finU, finV Fact,
 	) {
-		byCount := a.Have(
-			"the bracket holds at every number of modes",
+		bracket := a.Have(
+			"the bracket holds on the modes J at every pair of states and every shift",
 			Statement{
-				Binders:    "∀n:num. ∀K W X:set(num). ∀t:int.",
-				Hypotheses: []string{"card(K) = n", "finite(K)", "finite(W)", "finite(X)"},
-				Conclusion: "«created»(K, t, W, X) - (-&1) ^ card(K) * «annihilated»(K, t, W, X) = " +
-					"«contracted»(K, t, W, X)",
+				Binders:    "∀W X:set(num). ∀t:int.",
+				Hypotheses: []string{"finite(W)", "finite(X)"},
+				Conclusion: "«created»(J, t, W, X) - (-&1) ^ card(J) * «annihilated»(J, t, W, X) = " +
+					"«contracted»(J, t, W, X)",
 			},
-			Derive(func(d *Argument) {
-				d.Induct("n")
-				d.Base(
+			ByInduction(finite_set.FiniteInductLeast, finJ,
+				Case(
 					"with no modes both sides of the bracket are the identity at one place",
-					func(e *Argument) {
-						K := e.FixAs[Set[Nat]]("K")
+					Derive(func(e *Argument) {
 						W := e.FixAs[Set[Nat]]("W")
 						X := e.FixAs[Set[Nat]]("X")
 						t := e.FixAs[Int]("t")
 						parts := e.Conjuncts(
 							e.Assume(),
-							"K has no modes",
-							"K is finite",
 							"W is finite",
 							"X is finite")
-						empty := e.Have(
-							"K is empty",
-							"K = ∅",
-							By(parts[1], parts[0], At(cardinality.CardEqZero, K)))
-						e.Do(empty.Rw())
 						nothing := e.Have(
 							"there is nothing to contract",
 							"«contracted»(∅, t, W, X) = &0",
@@ -1078,7 +879,7 @@ var FockAnnihilatorBracket = fockAnnihilatorBracketThm{family.Add(registry.Proof
 										sameSign := h.Have(
 											"the signs at r in W and in X agree",
 											"fock_sign(r, X) = fock_sign(r, W)",
-											ByArith(grows, GroupPremises(parts[2], vacant, At(fockSignInsert, W, r, r))))
+											ByArith(grows, GroupPremises(parts[0], vacant, At(FockSignInsert, W, r, r))))
 										sameIdentity := h.Have(
 											"both coefficients are the identity at shift 0 on the diagonal",
 											"Y(∅, t, insert(r, W), X) = Y(∅, t, W, X ∖ {r})",
@@ -1124,50 +925,32 @@ var FockAnnihilatorBracket = fockAnnihilatorBracketThm{family.Add(registry.Proof
 											})
 									})
 							})
-					})
-				d.Step(
+					})),
+				Case(
 					"expand the bracket and the contractions along the least mode",
-					func(e *Argument, ih Fact) {
+					Derive(func(e *Argument) {
 						K := e.FixAs[Set[Nat]]("K")
+						k := e.FixAs[Nat]("k")
+						facts := e.Conjuncts(
+							e.Assume(),
+							"K is finite",
+							"k is a mode of K",
+							"no mode of K lies below k",
+							"the bracket holds on the modes K ∖ {k}")
+						lowest, ih := facts[:3], facts[3]
 						W := e.FixAs[Set[Nat]]("W")
 						X := e.FixAs[Set[Nat]]("X")
 						t := e.FixAs[Int]("t")
 						parts := e.Conjuncts(
 							e.Assume(),
-							"K has n + 1 modes",
-							"K is finite",
 							"W is finite",
 							"X is finite")
-						occupied := e.Have(
-							"K has a mode",
-							"∃m:num. m ∈ K",
-							By(
-								// Normalized: card = n + 1 reads through CardEqZero and MemberNotEmpty as the claim.
-								Normalized,
-								parts[1],
-								parts[0],
-								At(cardinality.CardEqZero, K),
-								peano.SucNotZero,
-								set_basic.MemberNotEmpty))
-						k, least := e.Obtain(
-							"so K has a least mode k",
-							"∃k:num. k ∈ K ∧ (∀i:num. i ∈ K ⇒ k ≤ i)",
-							By(occupied, At(nat_order.WellOrdering, e.Term("λm:num. m ∈ K")), nat_order.NotLessThan),
-							Named("k"))
-						lowest := e.Conjuncts(
-							least,
-							"k is a mode of K",
-							"no mode of K lies below k")
 						rest := e.Conjuncts(
-							GroupPremises(parts[1], lowest[0], At(FockRemoveSite, K, k)),
+							GroupPremises(lowest[0], lowest[1], At(FockRemoveSite, K, k)),
 							"K ∖ {k} is finite",
 							"K has one mode more than K ∖ {k}",
 							"and weighs 2k + 1 more",
 							"and its sites sum to k more")
-						count := e.Have(
-							"K ∖ {k} has n modes",
-							"card(K ∖ {k}) = n",
-							ByArith(parts[0], rest[1]))
 						parity := e.Have(
 							"one mode more flips the sign of the bracket",
 							"(-int_of_num(1)) ^ card(K) = -int_of_num(1) * (-int_of_num(1)) ^ card(K ∖ {k})",
@@ -1194,14 +977,13 @@ var FockAnnihilatorBracket = fockAnnihilatorBracketThm{family.Add(registry.Proof
 								smaller := g.Have(
 									"W ∖ {s} is finite",
 									"finite(W ∖ {s})",
-									By(parts[2], At(finite_set.FiniteDiff, W, g.TermAs[Set[Nat]]("{s}"))))
+									By(parts[0], At(finite_set.FiniteDiff, W, g.TermAs[Set[Nat]]("{s}"))))
 								g.Show(
 									"the bracket on K ∖ {k} is its contractions",
 									ByArith(
 										Scaled(g.TermAs[Int]("&binomial(s, k) * fock_sign(s, W)"),
-											GroupPremises(count, rest[0], smaller, parts[3],
-												ih.At(g.TermAs[Set[Nat]]("K ∖ {k}"), g.TermAs[Set[Nat]]("W ∖ {s}"), X,
-													g.TermAs[Int]("t - &s + &k")))),
+											GroupPremises(smaller, parts[1],
+												ih.At(g.TermAs[Set[Nat]]("W ∖ {s}"), X, g.TermAs[Int]("t - &s + &k")))),
 										Scaled(g.TermAs[Int]("&binomial(s, k) * "+
 											"fock_sign(s, W) * "+
 											"«annihilated»(K ∖ {k}, t - &s + &k, W ∖ {s}, X)"), parity)))
@@ -1227,14 +1009,13 @@ var FockAnnihilatorBracket = fockAnnihilatorBracketThm{family.Add(registry.Proof
 								smaller := g.Have(
 									"X ∖ {s} is finite",
 									"finite(X ∖ {s})",
-									By(parts[3], At(finite_set.FiniteDiff, X, g.TermAs[Set[Nat]]("{s}"))))
+									By(parts[1], At(finite_set.FiniteDiff, X, g.TermAs[Set[Nat]]("{s}"))))
 								g.Show(
 									"the bracket on K ∖ {k} is its contractions",
 									ByArith(
 										Scaled(g.TermAs[Int]("&binomial(s + k, k) * fock_sign(s, X)"),
-											GroupPremises(count, rest[0], parts[2], smaller,
-												ih.At(g.TermAs[Set[Nat]]("K ∖ {k}"), W, g.TermAs[Set[Nat]]("X ∖ {s}"),
-													g.TermAs[Int]("t + &(s + 1 + k)")))),
+											GroupPremises(parts[0], smaller,
+												ih.At(W, g.TermAs[Set[Nat]]("X ∖ {s}"), g.TermAs[Int]("t + &(s + 1 + k)")))),
 										Scaled(g.TermAs[Int]("&binomial(s + k, k) * "+
 											"fock_sign(s, X) * "+
 											"«annihilated»(K ∖ {k}, t + &(s + 1 + k), W, X ∖ {s})"), parity)))
@@ -1249,7 +1030,7 @@ var FockAnnihilatorBracket = fockAnnihilatorBracketThm{family.Add(registry.Proof
 								"«annihilated»(K ∖ {k}, t - &s + &k, W ∖ {s}, X) = "+
 								"Σ_{s∈W} &binomial(s, k) * fock_sign(s, W) * «contracted»(K ∖ {k}, t - &s + &k, W ∖ {s}, X)",
 							ByArith(
-								parts[2],
+								parts[0],
 								creations,
 								int_sum.Add.At(
 									W,
@@ -1285,7 +1066,7 @@ var FockAnnihilatorBracket = fockAnnihilatorBracketThm{family.Add(registry.Proof
 								"fock_sign(s, X) * "+
 								"«contracted»(K ∖ {k}, t + &(s + 1 + k), W, X ∖ {s})",
 							ByArith(
-								parts[3],
+								parts[1],
 								contractions,
 								int_sum.Add.At(
 									X,
@@ -1320,19 +1101,18 @@ var FockAnnihilatorBracket = fockAnnihilatorBracketThm{family.Add(registry.Proof
 						e.Show(
 							"the three expansions along k match term by term",
 							ByArith(
-								GroupPremises(modes, parts[1], parts[2], parts[3], lowest[0], lowest[1],
+								GroupPremises(modes, lowest[0], parts[0], parts[1], lowest[1], lowest[2],
 									At(fockCreatedRecursion, Y, K, W, X, t, r, k)),
-								Scaled(sign, GroupPremises(modes, parts[1], parts[2], parts[3], lowest[0], lowest[1],
+								Scaled(sign, GroupPremises(modes, lowest[0], parts[0], parts[1], lowest[1], lowest[2],
 									At(fockAnnihilatedRecursion, Y, K, W, X, t, r, k))),
-								GroupPremises(modes, parts[1], parts[2], parts[3], lowest[0], lowest[1],
+								GroupPremises(modes, lowest[0], parts[0], parts[1], lowest[1], lowest[2],
 									At(fockContractedRecursion, Y, K, W, X, t, r, k)),
 								summedW,
 								Scaled(e.TermAs[Int]("(-&1) ^ (card(K) - 1 + k)"), summedX)))
-					})
-			}))
+					}))))
 		a.Show(
-			"read the bracket at the number of modes of J",
-			By(byCount.At(a.TermAs[Nat]("card(J)"), J, U, V, b), finJ, finU, finV))
+			"read the bracket at U, V and b",
+			By(bracket.At(U, V, b), finU, finV))
 	}),
 })}
 
@@ -1445,77 +1225,21 @@ var fockCreatorLeftRecursion = fockCreatorLeftRecursionThm{family.Add(registry.P
 					Derive(func(d *Argument) {
 						s := d.FixAs[Nat]("s")
 						other := d.Assume()
-						restS := d.Have(
-							"U ∖ {s} is finite",
-							"finite(U ∖ {s})",
-							By(finU, At(finite_set.FiniteDiff, U, d.TermAs[Set[Nat]]("{s}"))))
-						sites := d.Conjuncts(
-							d.Have(
-								"r and s are distinct occupied sites of U",
-								"r ∉ U ∖ {r} ∧ "+
-									"s ∉ U ∖ {s} ∧ "+
-									"r ≠ s ∧ "+
-									"r ∈ U ∖ {s} ∧ "+
-									"insert(r, U ∖ {r}) = U ∧ "+
-									"insert(s, U ∖ {s}) = U ∧ "+
-									"(U ∖ {r}) ∖ {s} = (U ∖ {s}) ∖ {r}",
-								BySets(occupied, other)),
-							"r is vacant in U ∖ {r}",
-							"s is vacant in U ∖ {s}",
-							"r is not s",
-							"r stays occupied in U ∖ {s}",
-							"putting r back gives U",
-							"putting s back gives U",
-							"the two removals commute")
-						d.Cases(d.Term("s < r"))
-						d.When(
-							"s lies below r: the sign at r flips",
-							func(e *Argument, below Fact) {
-								flip := e.Have(
-									"the sign at r counts s",
-									"fock_sign(r, U) = -fock_sign(r, U ∖ {s})",
-									By(below, restS, sites[1], sites[5], At(fockSignInsert, e.TermAs[Set[Nat]]("U ∖ {s}"), s, r)))
-								e.Show(
-									"the sign at s does not count r",
-									ByArith(
-										below,
-										Scaled(e.TermAs[Int]("&binomial(s, k) * "+
-											"fock_sign(s, U ∖ {r}) * "+
-											"Y(J ∖ {k}, b - &s + &k, (U ∖ {r}) ∖ {s}, V)"), flip),
-										sites[3],
-										sites[6],
-										rest,
-										sites[0],
-										sites[4],
-										At(fockSignInsert, e.TermAs[Set[Nat]]("U ∖ {r}"), r, s)))
-							})
-						d.Otherwise(
-							"r lies below s: the sign at s flips",
-							func(e *Argument, above Fact) {
-								flip := e.Have(
-									"the sign at s counts r",
-									"fock_sign(s, U) = -fock_sign(s, U ∖ {r})",
-									ByArith(
-										above,
-										sites[2],
-										rest,
-										sites[0],
-										sites[4],
-										At(fockSignInsert, e.TermAs[Set[Nat]]("U ∖ {r}"), r, s)))
-								e.Show(
-									"the sign at r does not count s",
-									ByArith(
-										above,
-										Scaled(e.TermAs[Int]("&binomial(s, k) * "+
-											"fock_sign(r, U) * "+
-											"Y(J ∖ {k}, b - &s + &k, (U ∖ {r}) ∖ {s}, V)"), flip),
-										sites[3],
-										sites[6],
-										restS,
-										sites[1],
-										sites[5],
-										At(fockSignInsert, e.TermAs[Set[Nat]]("U ∖ {s}"), s, r)))
-							})
+						d.Show(
+							"removing r turns over the sign at s when r < s, and removing s the sign at r when s < r",
+							ByArith(
+								d.Have(
+									"r and s are distinct occupied sites of U, and the two removals commute",
+									"r ≠ s ∧ s ∈ U ∧ r ∈ U ∖ {s} ∧ (U ∖ {r}) ∖ {s} = (U ∖ {s}) ∖ {r}",
+									BySets(occupied, other)),
+								finU,
+								occupied,
+								Scaled(
+									d.TermAs[Int]("&binomial(s, k) * fock_sign(r, U) * Y(J ∖ {k}, b - &s + &k, (U ∖ {r}) ∖ {s}, V)"),
+									At(SignDelete, U, r, s)),
+								Scaled(
+									d.TermAs[Int]("&binomial(s, k) * fock_sign(s, U) * Y(J ∖ {k}, b - &s + &k, (U ∖ {r}) ∖ {s}, V)"),
+									At(SignDelete, U, s, r))))
 					}))
 				creations := c.Have(
 					"the creation terms at sites other than r",
@@ -1663,7 +1387,7 @@ var fockCreatorRightRecursion = fockCreatorRightRecursionThm{family.Add(registry
 				atR := c.Have(
 					"the contraction at r",
 					"«contraction»(r) = &binomial(r + k, k) * fock_sign(r, V) * Y(J ∖ {k}, b + &(r + 1 + k), U, V)",
-					ByArith(returned, finV, vacant, At(fockSignInsert, V, r, r)))
+					ByArith(returned, finV, vacant, At(FockSignInsert, V, r, r)))
 				creations := c.Have(
 					"a creation leaves r created",
 					"fock_sign(r, V) * "+
@@ -1702,66 +1426,24 @@ var fockCreatorRightRecursion = fockCreatorRightRecursionThm{family.Add(registry
 					Derive(func(d *Argument) {
 						s := d.FixAs[Nat]("s")
 						occupied := d.Assume()
-						rest := d.Have(
-							"V ∖ {s} is finite",
-							"finite(V ∖ {s})",
-							By(finV, At(finite_set.FiniteDiff, V, d.TermAs[Set[Nat]]("{s}"))))
-						sites := d.Conjuncts(
-							d.Have(
-								"r and s are distinct sites, and s comes back to V ∖ {s} as V",
-								"r ∉ V ∖ {s} ∧ "+
-									"s ∉ V ∖ {s} ∧ "+
-									"r ≠ s ∧ "+
-									"insert(s, V ∖ {s}) = V ∧ "+
-									"insert(r, V) ∖ {s} = insert(r, V ∖ {s})",
-								BySets(occupied, vacant)),
-							"r is vacant in V ∖ {s}",
-							"s is vacant in V ∖ {s}",
-							"r is not s",
-							"putting s back gives V",
-							"removing s commutes with creating r")
-						d.Cases(d.Term("s < r"))
-						d.When(
-							"s lies below r: the sign at r flips",
-							func(e *Argument, below Fact) {
-								flip := e.Have(
-									"the sign at r counts s",
-									"fock_sign(r, V) = -fock_sign(r, V ∖ {s})",
-									By(below, rest, sites[1], sites[3], At(fockSignInsert, e.TermAs[Set[Nat]]("V ∖ {s}"), s, r)))
-								e.Show(
-									"the sign at s does not count r",
-									ByArith(
-										below,
-										Scaled(e.TermAs[Int]("&binomial(s + k, k) * "+
-											"fock_sign(s, V) * "+
-											"Y(J ∖ {k}, b + &(s + 1 + k), U, insert(r, V ∖ {s}))"), flip),
-										sites[0],
-										sites[4],
-										finV,
-										vacant,
-										At(fockSignInsert, V, r, s)))
-							})
-						d.Otherwise(
-							"r lies below s: the sign at s flips",
-							func(e *Argument, above Fact) {
-								flip := e.Have(
-									"the sign at s counts r",
-									"fock_sign(s, insert(r, V)) = -fock_sign(s, V)",
-									ByArith(above, sites[2], finV, vacant, At(fockSignInsert, V, r, s)))
-								e.Show(
-									"the sign at r does not count s",
-									ByArith(
-										above,
-										Scaled(e.TermAs[Int]("&binomial(s + k, k) * "+
-											"fock_sign(r, V) * "+
-											"Y(J ∖ {k}, b + &(s + 1 + k), U, insert(r, V ∖ {s}))"), flip),
-										sites[0],
-										sites[4],
-										rest,
-										sites[1],
-										sites[3],
-										At(fockSignInsert, e.TermAs[Set[Nat]]("V ∖ {s}"), s, r)))
-							})
+						d.Show(
+							"creating r turns over the sign at s when r < s, and removing s the sign at r when s < r",
+							ByArith(
+								d.Have(
+									"r and s are distinct sites, and removing s commutes with creating r",
+									"r ≠ s ∧ r ∉ V ∖ {s} ∧ insert(r, V) ∖ {s} = insert(r, V ∖ {s})",
+									BySets(occupied, vacant)),
+								finV,
+								vacant,
+								occupied,
+								Scaled(
+									d.TermAs[Int](
+										"&binomial(s + k, k) * fock_sign(r, V) * Y(J ∖ {k}, b + &(s + 1 + k), U, insert(r, V ∖ {s}))"),
+									At(FockSignInsert, V, r, s)),
+								Scaled(
+									d.TermAs[Int](
+										"&binomial(s + k, k) * fock_sign(s, V) * Y(J ∖ {k}, b + &(s + 1 + k), U, insert(r, V ∖ {s}))"),
+									At(SignDelete, V, s, r))))
 					}))
 				moved := c.Have(
 					"the other contractions",
@@ -1804,8 +1486,7 @@ var fockCreatorRightRecursion = fockCreatorRightRecursionThm{family.Add(registry
 								Conclusion: "&binomial(s, k) * fock_sign(s, U) * «added»(J ∖ {k}, b - &s + &k, U ∖ {s}, V) = &0",
 							},
 							c.ForEach(func(s *Expr[Nat]) Action { return ByArith(occupied) })),
-						At(int_sum.Vanish, U, c.TermAs[Fun[Nat, Int]]("λs:num. "+
-							"    &binomial(s, k) * fock_sign(s, U) * «added»(J ∖ {k}, b - &s + &k, U ∖ {s}, V)"))))
+						int_sum.Vanish))
 				term := c.TermAs[Fun[Nat, Int]]("λs:num. " +
 					"    &binomial(s + k, k) * fock_sign(s, V) * «added»(J ∖ {k}, b + &(s + 1 + k), U, V ∖ {s})")
 				others := c.Have(
@@ -1836,7 +1517,7 @@ var fockCreatorRightRecursion = fockCreatorRightRecursionThm{family.Add(registry
 									"so the term vanishes",
 									ByArith(stays))
 							})),
-						At(int_sum.Vanish, c.TermAs[Set[Nat]]("delete(V, r)"), term)))
+						int_sum.Vanish))
 				rest := c.Have(
 					"V ∖ {r} is finite",
 					"finite(V ∖ {r})",
@@ -1856,7 +1537,7 @@ var fockCreatorRightRecursion = fockCreatorRightRecursionThm{family.Add(registry
 						removed[0],
 						removed[1],
 						rest,
-						At(fockSignInsert, c.TermAs[Set[Nat]]("V ∖ {r}"), r, r),
+						At(FockSignInsert, c.TermAs[Set[Nat]]("V ∖ {r}"), r, r),
 						Scaled(
 							c.TermAs[Int]("&binomial(r + k, k) * Y(J ∖ {k}, b + &(r + 1 + k), U, V)"),
 							At(fockSignSquare, r, V))))
@@ -2034,7 +1715,7 @@ var fockCreatorContractedRecursion = fockCreatorContractedRecursionThm{family.Ad
 				flip := d.Have(
 					"the sign of q counts k",
 					"fock_sign(q, J) = -fock_sign(q, J ∖ {k})",
-					By(kBelowQ, modesQ[5], rest[0], modesQ[4], At(fockSignInsert, others, k, q)))
+					By(kBelowQ, modesQ[5], rest[0], modesQ[4], At(FockSignInsert, others, k, q)))
 				parity := d.Have(
 					"one mode fewer flips the parity",
 					"(-int_of_num(1)) ^ (card(J) - 1 + k) = "+
@@ -2152,31 +1833,11 @@ var fockCreatorContractedRecursion = fockCreatorContractedRecursionThm{family.Ad
 		exchangedU := a.Have(
 			"exchange the sums over modes and over the sites of U",
 			"Σ_{q∈J ∖ {k}} Σ_{s∈U} «createdPair»(q, s) = Σ_{s∈U} Σ_{q∈J ∖ {k}} «createdPair»(q, s)",
-			By(
-				rest[0],
-				finU,
-				int_ring.MonoidalAdd,
-				int_sum.IntSumDef,
-				At(
-					monoidal.Swap,
-					a.TermAs[Op[Int]]("int_add"),
-					others,
-					U,
-					a.TermAs[Fun2[Nat, Nat, Int]]("«createdPair»"))))
+			By(rest[0], finU, int_sum.Swap.At(others, U, a.TermAs[Fun2[Nat, Nat, Int]]("«createdPair»"))))
 		exchangedV := a.Have(
 			"exchange the sums over modes and over the sites of V",
 			"Σ_{q∈J ∖ {k}} Σ_{s∈V} «contractedPair»(q, s) = Σ_{s∈V} Σ_{q∈J ∖ {k}} «contractedPair»(q, s)",
-			By(
-				rest[0],
-				finV,
-				int_ring.MonoidalAdd,
-				int_sum.IntSumDef,
-				At(
-					monoidal.Swap,
-					a.TermAs[Op[Int]]("int_add"),
-					others,
-					V,
-					a.TermAs[Fun2[Nat, Nat, Int]]("«contractedPair»"))))
+			By(rest[0], finV, int_sum.Swap.At(others, V, a.TermAs[Fun2[Nat, Nat, Int]]("«contractedPair»"))))
 		creations := a.Have(
 			"at each site of U the inner sum is the contraction of r against J ∖ {k}",
 			"Σ_{s∈U} Σ_{q∈J ∖ {k}} «createdPair»(q, s) = "+
@@ -2208,12 +1869,7 @@ var fockCreatorContractedRecursion = fockCreatorContractedRecursionThm{family.Ad
 									e.TermAs[Fun[Nat, Int]]("λq:num. «createdPair»(q, s)"),
 									e.TermAs[Int]("&binomial(s, k) * fock_sign(s, U)"))))
 					})),
-				int_sum.Congruence.At(
-					U,
-					a.TermAs[Fun[Nat, Int]](
-						"λs:num. Σ_{q∈J ∖ {k}} «createdPair»(q, s)"),
-					a.TermAs[Fun[Nat, Int]]("λs:num. "+
-						"    &binomial(s, k) * fock_sign(s, U) * «contracted»(J ∖ {k}, b - &s + &k, U ∖ {s}, V)"))))
+				int_sum.Congruence))
 		contractions := a.Have(
 			"at each site of V the inner sum is the contraction of r against J ∖ {k}",
 			"Σ_{s∈V} Σ_{q∈J ∖ {k}} «contractedPair»(q, s) = "+
@@ -2247,14 +1903,7 @@ var fockCreatorContractedRecursion = fockCreatorContractedRecursionThm{family.Ad
 									e.TermAs[Fun[Nat, Int]]("λq:num. «contractedPair»(q, s)"),
 									e.TermAs[Int]("&binomial(s + k, k) * fock_sign(s, V)"))))
 					})),
-				int_sum.Congruence.At(
-					V,
-					a.TermAs[Fun[Nat, Int]](
-						"λs:num. Σ_{q∈J ∖ {k}} «contractedPair»(q, s)"),
-					a.TermAs[Fun[Nat, Int]]("λs:num. "+
-						"    &binomial(s + k, k) * "+
-						"    fock_sign(s, V) * "+
-						"    «contracted»(J ∖ {k}, b + &(s + 1 + k), U, V ∖ {s})"))))
+				int_sum.Congruence))
 		a.Show(
 			"collect the contraction with k and the exchanged sums",
 			ByArith(
@@ -2272,9 +1921,10 @@ var fockCreatorContractedRecursion = fockCreatorContractedRecursionThm{family.Ad
 // up to single contractions. Removing r on the output side of Y(J, b, ·, ·) and, with the
 // sign (−1)^|J|, creating it on the input side differ by the sum over the modes k of J of
 // (−1)^k C(r + k, k) times the coefficient without k, shifted by r + 1 + k and signed by
-// the position of k in J. By induction on the number of modes, as for the annihilator:
-// the two sides of the bracket and the contractions expand along the least mode by the
-// same recursion, the extra contraction of the input side giving the contraction with k.
+// the position of k in J. By induction on the modes, removing the least one, as for the
+// annihilator: the two sides of the bracket and the contractions expand along the least
+// mode by the same recursion, the extra contraction of the input side giving the
+// contraction with k.
 var FockCreatorBracket = fockCreatorBracketThm{family.Add(registry.ProofEntry{
 	Name: "FockCreatorBracket",
 	Key:  "prop_b0585207e808dfa0",
@@ -2308,34 +1958,25 @@ var FockCreatorBracket = fockCreatorBracketThm{family.Add(registry.ProofEntry{
 		r *Expr[Nat],
 		modes, finJ, finU, finV Fact,
 	) {
-		byCount := a.Have(
-			"the bracket holds at every number of modes",
+		bracket := a.Have(
+			"the bracket holds on the modes J at every pair of states and every shift",
 			Statement{
-				Binders:    "∀n:num. ∀K W X:set(num). ∀t:int.",
-				Hypotheses: []string{"card(K) = n", "finite(K)", "finite(W)", "finite(X)"},
-				Conclusion: "«removed»(K, t, W, X) - (-&1) ^ card(K) * «added»(K, t, W, X) = " +
-					"«contracted»(K, t, W, X)",
+				Binders:    "∀W X:set(num). ∀t:int.",
+				Hypotheses: []string{"finite(W)", "finite(X)"},
+				Conclusion: "«removed»(J, t, W, X) - (-&1) ^ card(J) * «added»(J, t, W, X) = " +
+					"«contracted»(J, t, W, X)",
 			},
-			Derive(func(d *Argument) {
-				d.Induct("n")
-				d.Base(
+			ByInduction(finite_set.FiniteInductLeast, finJ,
+				Case(
 					"with no modes both sides of the bracket are the identity at one place",
-					func(e *Argument) {
-						K := e.FixAs[Set[Nat]]("K")
+					Derive(func(e *Argument) {
 						W := e.FixAs[Set[Nat]]("W")
 						X := e.FixAs[Set[Nat]]("X")
 						t := e.FixAs[Int]("t")
 						parts := e.Conjuncts(
 							e.Assume(),
-							"K has no modes",
-							"K is finite",
 							"W is finite",
 							"X is finite")
-						empty := e.Have(
-							"K is empty",
-							"K = ∅",
-							By(parts[1], parts[0], At(cardinality.CardEqZero, K)))
-						e.Do(empty.Rw())
 						nothing := e.Have(
 							"there is nothing to contract",
 							"«contracted»(∅, t, W, X) = &0",
@@ -2376,7 +2017,7 @@ var FockCreatorBracket = fockCreatorBracketThm{family.Add(registry.ProofEntry{
 										sameSign := h.Have(
 											"the signs at r in W and in X agree",
 											"fock_sign(r, W) = fock_sign(r, X)",
-											ByArith(grows, GroupPremises(parts[3], vacant, At(fockSignInsert, X, r, r))))
+											ByArith(grows, GroupPremises(parts[1], vacant, At(FockSignInsert, X, r, r))))
 										sameIdentity := h.Have(
 											"both coefficients are the identity at shift 0 on the diagonal",
 											"Y(∅, t, W ∖ {r}, X) = Y(∅, t, W, insert(r, X))",
@@ -2425,50 +2066,32 @@ var FockCreatorBracket = fockCreatorBracketThm{family.Add(registry.ProofEntry{
 											})
 									})
 							})
-					})
-				d.Step(
+					})),
+				Case(
 					"expand the bracket and the contractions along the least mode",
-					func(e *Argument, ih Fact) {
+					Derive(func(e *Argument) {
 						K := e.FixAs[Set[Nat]]("K")
+						k := e.FixAs[Nat]("k")
+						facts := e.Conjuncts(
+							e.Assume(),
+							"K is finite",
+							"k is a mode of K",
+							"no mode of K lies below k",
+							"the bracket holds on the modes K ∖ {k}")
+						lowest, ih := facts[:3], facts[3]
 						W := e.FixAs[Set[Nat]]("W")
 						X := e.FixAs[Set[Nat]]("X")
 						t := e.FixAs[Int]("t")
 						parts := e.Conjuncts(
 							e.Assume(),
-							"K has n + 1 modes",
-							"K is finite",
 							"W is finite",
 							"X is finite")
-						occupied := e.Have(
-							"K has a mode",
-							"∃m:num. m ∈ K",
-							By(
-								// Normalized: card = n + 1 reads through CardEqZero and MemberNotEmpty as the claim.
-								Normalized,
-								parts[1],
-								parts[0],
-								At(cardinality.CardEqZero, K),
-								peano.SucNotZero,
-								set_basic.MemberNotEmpty))
-						k, least := e.Obtain(
-							"so K has a least mode k",
-							"∃k:num. k ∈ K ∧ (∀i:num. i ∈ K ⇒ k ≤ i)",
-							By(occupied, At(nat_order.WellOrdering, e.Term("λm:num. m ∈ K")), nat_order.NotLessThan),
-							Named("k"))
-						lowest := e.Conjuncts(
-							least,
-							"k is a mode of K",
-							"no mode of K lies below k")
 						rest := e.Conjuncts(
-							GroupPremises(parts[1], lowest[0], At(FockRemoveSite, K, k)),
+							GroupPremises(lowest[0], lowest[1], At(FockRemoveSite, K, k)),
 							"K ∖ {k} is finite",
 							"K has one mode more than K ∖ {k}",
 							"and weighs 2k + 1 more",
 							"and its sites sum to k more")
-						count := e.Have(
-							"K ∖ {k} has n modes",
-							"card(K ∖ {k}) = n",
-							ByArith(parts[0], rest[1]))
 						parity := e.Have(
 							"one mode more flips the sign of the bracket",
 							"(-int_of_num(1)) ^ card(K) = -int_of_num(1) * (-int_of_num(1)) ^ card(K ∖ {k})",
@@ -2495,14 +2118,13 @@ var FockCreatorBracket = fockCreatorBracketThm{family.Add(registry.ProofEntry{
 								smaller := g.Have(
 									"W ∖ {s} is finite",
 									"finite(W ∖ {s})",
-									By(parts[2], At(finite_set.FiniteDiff, W, g.TermAs[Set[Nat]]("{s}"))))
+									By(parts[0], At(finite_set.FiniteDiff, W, g.TermAs[Set[Nat]]("{s}"))))
 								g.Show(
 									"the bracket on K ∖ {k} is its contractions",
 									ByArith(
 										Scaled(g.TermAs[Int]("&binomial(s, k) * fock_sign(s, W)"),
-											GroupPremises(count, rest[0], smaller, parts[3],
-												ih.At(g.TermAs[Set[Nat]]("K ∖ {k}"), g.TermAs[Set[Nat]]("W ∖ {s}"), X,
-													g.TermAs[Int]("t - &s + &k")))),
+											GroupPremises(smaller, parts[1],
+												ih.At(g.TermAs[Set[Nat]]("W ∖ {s}"), X, g.TermAs[Int]("t - &s + &k")))),
 										Scaled(g.TermAs[Int]("&binomial(s, k) * "+
 											"fock_sign(s, W) * "+
 											"«added»(K ∖ {k}, t - &s + &k, W ∖ {s}, X)"), parity)))
@@ -2526,14 +2148,13 @@ var FockCreatorBracket = fockCreatorBracketThm{family.Add(registry.ProofEntry{
 								smaller := g.Have(
 									"X ∖ {s} is finite",
 									"finite(X ∖ {s})",
-									By(parts[3], At(finite_set.FiniteDiff, X, g.TermAs[Set[Nat]]("{s}"))))
+									By(parts[1], At(finite_set.FiniteDiff, X, g.TermAs[Set[Nat]]("{s}"))))
 								g.Show(
 									"the bracket on K ∖ {k} is its contractions",
 									ByArith(
 										Scaled(g.TermAs[Int]("&binomial(s + k, k) * fock_sign(s, X)"),
-											GroupPremises(count, rest[0], parts[2], smaller,
-												ih.At(g.TermAs[Set[Nat]]("K ∖ {k}"), W, g.TermAs[Set[Nat]]("X ∖ {s}"),
-													g.TermAs[Int]("t + &(s + 1 + k)")))),
+											GroupPremises(parts[0], smaller,
+												ih.At(W, g.TermAs[Set[Nat]]("X ∖ {s}"), g.TermAs[Int]("t + &(s + 1 + k)")))),
 										Scaled(g.TermAs[Int]("&binomial(s + k, k) * "+
 											"fock_sign(s, X) * "+
 											"«added»(K ∖ {k}, t + &(s + 1 + k), W, X ∖ {s})"), parity)))
@@ -2548,7 +2169,7 @@ var FockCreatorBracket = fockCreatorBracketThm{family.Add(registry.ProofEntry{
 								"«added»(K ∖ {k}, t - &s + &k, W ∖ {s}, X) = "+
 								"Σ_{s∈W} &binomial(s, k) * fock_sign(s, W) * «contracted»(K ∖ {k}, t - &s + &k, W ∖ {s}, X)",
 							ByArith(
-								parts[2],
+								parts[0],
 								creations,
 								int_sum.Add.At(
 									W,
@@ -2584,7 +2205,7 @@ var FockCreatorBracket = fockCreatorBracketThm{family.Add(registry.ProofEntry{
 								"fock_sign(s, X) * "+
 								"«contracted»(K ∖ {k}, t + &(s + 1 + k), W, X ∖ {s})",
 							ByArith(
-								parts[3],
+								parts[1],
 								contractions,
 								int_sum.Add.At(
 									X,
@@ -2632,30 +2253,29 @@ var FockCreatorBracket = fockCreatorBracketThm{family.Add(registry.ProofEntry{
 						e.Show(
 							"the three expansions along k match term by term",
 							ByArith(
-								GroupPremises(modes, parts[1], parts[2], parts[3], lowest[0], lowest[1],
+								GroupPremises(modes, lowest[0], parts[0], parts[1], lowest[1], lowest[2],
 									At(fockCreatorLeftRecursion, Y, K, W, X, t, r, k)),
-								Scaled(sign, GroupPremises(modes, parts[1], parts[2], parts[3], lowest[0], lowest[1],
+								Scaled(sign, GroupPremises(modes, lowest[0], parts[0], parts[1], lowest[1], lowest[2],
 									At(fockCreatorRightRecursion, Y, K, W, X, t, r, k))),
-								GroupPremises(modes, parts[1], parts[2], parts[3], lowest[0], lowest[1],
+								GroupPremises(modes, lowest[0], parts[0], parts[1], lowest[1], lowest[2],
 									At(fockCreatorContractedRecursion, Y, K, W, X, t, r, k)),
 								summedW,
 								Scaled(e.TermAs[Int]("(-&1) ^ (card(K) - 1 + k)"), summedX),
 								Scaled(e.TermAs[Int]("&binomial(r + k, k) * Y(K ∖ {k}, t + &(r + 1 + k), W, X)"), alternating)))
-					})
-			}))
+					}))))
 		a.Show(
-			"read the bracket at the number of modes of J",
-			By(byCount.At(a.TermAs[Nat]("card(J)"), J, U, V, b), finJ, finU, finV))
+			"read the bracket at U, V and b",
+			By(bracket.At(U, V, b), finU, finV))
 	}),
 })}
 
-// fockCutSites — summing over the states below a cutoff and over the occupied sites of
+// FockCutSites — summing over the states below a cutoff and over the occupied sites of
 // each is summing over the sites r below the cutoff and over the states with r vacant,
 // r then created. A state Z below n is read through the sites below n it occupies, the
 // two sums are exchanged, and for each site r below n the toggle of r, an involution of
 // the states below n, exchanges the states that occupy r with those that do not.
-var fockCutSites = fockCutSitesThm{family.Add(registry.ProofEntry{
-	Name: "fockCutSites",
+var FockCutSites = fockCutSitesThm{family.Add(registry.ProofEntry{
+	Name: "FockCutSites",
 	Key:  "prop_66f145cfd1707e60",
 	Build: family.Theorem(Statement{
 		Binders: "∀n:num. ∀F:(num → set(num) → int).",
@@ -2690,12 +2310,10 @@ var fockCutSites = fockCutSitesThm{family.Add(registry.ProofEntry{
 			"exchange the sums over states and sites",
 			"Σ_{Z∈fock_cut(n)} Σ_{r<n} COND(r ∈ Z, F(r, Z), &0) = "+
 				"Σ_{r<n} Σ_{Z∈fock_cut(n)} COND(r ∈ Z, F(r, Z), &0)",
-			Unfold(int_sum.IntSumDef),
 			By(
 				At(FockCutFinite, n),
 				At(num_segment.FiniteBelowStrict, n),
-				int_ring.MonoidalAdd,
-				At(monoidal.Swap, a.TermAs[Op[Int]]("int_add"), states, sites,
+				int_sum.Swap.At(states, sites,
 					a.TermAs[Fun2[Set[Nat], Nat, Int]]("λZ:set(num). λr:num. COND(r ∈ Z, F(r, Z), &0)"))))
 		toggled := a.Have(
 			"toggling r exchanges the states that occupy r with those that do not",
@@ -2755,22 +2373,12 @@ var fockCutSites = fockCutSitesThm{family.Add(registry.ProofEntry{
 		read := a.Have(
 			"read each state through the sites below n it occupies",
 			"Σ_{Z∈fock_cut(n)} Σ_{r∈Z} F(r, Z) = Σ_{Z∈fock_cut(n)} Σ_{r<n} COND(r ∈ Z, F(r, Z), &0)",
-			By(
-				bounded,
-				int_sum.Congruence.At(
-					states,
-					a.TermAs[Fun[Set[Nat], Int]]("λZ:set(num). Σ_{r∈Z} F(r, Z)"),
-					a.TermAs[Fun[Set[Nat], Int]]("λZ:set(num). Σ_{r<n} COND(r ∈ Z, F(r, Z), &0)"))))
+			By(bounded, int_sum.Congruence))
 		swapped := a.Have(
 			"toggle each site below n",
 			"Σ_{r<n} Σ_{Z∈fock_cut(n)} COND(r ∈ Z, F(r, Z), &0) = "+
 				"Σ_{r<n} Σ_{Z∈fock_cut(n)} COND(r ∈ Z, &0, F(r, insert(r, Z)))",
-			By(
-				toggled,
-				int_sum.Congruence.At(
-					sites,
-					a.TermAs[Fun[Nat, Int]]("λr:num. Σ_{Z∈fock_cut(n)} COND(r ∈ Z, F(r, Z), &0)"),
-					a.TermAs[Fun[Nat, Int]]("λr:num. Σ_{Z∈fock_cut(n)} COND(r ∈ Z, &0, F(r, insert(r, Z)))"))))
+			By(toggled, int_sum.Congruence))
 		a.Show(
 			"read each state through its sites, exchange the sums, and toggle",
 			By(read, exchanged, swapped))
@@ -2947,13 +2555,11 @@ var fockProductFirst = fockProductFirstThm{family.Add(registry.ProofEntry{
 		exchangedU := a.Have(
 			"exchange the sums over the states and over the sites of U",
 			"Σ_{Z∈fock_cut(n)} Σ_{r∈U} «first»(r, Z) = Σ_{r∈U} Σ_{Z∈fock_cut(n)} «first»(r, Z)",
-			Unfold(int_sum.IntSumDef),
 			By(
 				cutFinite,
 				finU,
-				int_ring.MonoidalAdd,
-				At(monoidal.Swap, a.TermAs[Op[Int]]("int_add"), states, U,
-					a.TermAs[Fun2[Set[Nat], Nat, Int]]("λZ:set(num). λr:num. «first»(r, Z)"))))
+				int_sum.Swap.At(
+					states, U, a.TermAs[Fun2[Set[Nat], Nat, Int]]("λZ:set(num). λr:num. «first»(r, Z)"))))
 		creations := a.Have(
 			"the creations of j stay in front of the product",
 			"Σ_{r∈U} Σ_{Z∈fock_cut(n)} «first»(r, Z) = "+
@@ -2995,14 +2601,7 @@ var fockProductFirst = fockProductFirstThm{family.Add(registry.ProofEntry{
 									d.TermAs[Fun[Set[Nat], Int]]("λZ:set(num). «first»(r, Z)"),
 									d.TermAs[Int]("&binomial(r, j) * fock_sign(r, U)"))))
 					})),
-				int_sum.Congruence.At(
-					U,
-					a.TermAs[Fun[Nat, Int]](
-						"λr:num. Σ_{Z∈fock_cut(n)} «first»(r, Z)"),
-					a.TermAs[Fun[Nat, Int]]("λr:num. "+
-						"    &binomial(r, j) * "+
-						"    fock_sign(r, U) * "+
-						"    fock_product(Y, n, I ∖ {j}, b - &r + &j, U ∖ {r}, J, c, V)"))))
+				int_sum.Congruence))
 		pointwise := a.Have(
 			"a contraction of j at a site r vacant in Z is the first factor without j times r created in Z",
 			Statement{
@@ -3038,7 +2637,7 @@ var fockProductFirst = fockProductFirstThm{family.Add(registry.ProofEntry{
 									"removing the created r returns Z",
 									"insert(r, Z) ∖ {r} = Z",
 									BySets(vacant)),
-								GroupPremises(finZ, vacant, At(fockSignInsert, Z, r, r))))
+								GroupPremises(finZ, vacant, At(FockSignInsert, Z, r, r))))
 					})
 			}))
 		annihilations := a.Have(
@@ -3101,148 +2700,18 @@ var fockProductFirst = fockProductFirstThm{family.Add(registry.ProofEntry{
 				"    fock_product(Y, n, I ∖ {j}, b + &(r + 1 + j), U, J ∖ {k}, c - &r + &k, V)",
 			Derive(func(d *Argument) {
 				d.FixAs[Nat]("r")
-				inner := d.Have(
-					"the first factor enters the sum over the modes of J",
-					Statement{
-						Binders:    "∀Z:set(num).",
-						Hypotheses: []string{"Z ∈ fock_cut(n)"},
-						Conclusion: "«rest»(r, Z) * «contractedAt»(r, Z) = " +
-							"Σ_{k∈J} fock_sign(k, J) * " +
-							"&binomial(r, k) * " +
-							"(Y(I ∖ {j}, b + &(r + 1 + j), U, Z) * Y(J ∖ {k}, c - &r + &k, Z, V))",
-					},
-					Derive(func(e *Argument) {
-						e.FixAs[Set[Nat]]("Z")
-						e.Assume()
-						e.Show(
-							"term by term",
-							ByArith(
-								finJ,
-								e.Have(
-									"mode by mode",
-									Statement{
-										Binders:    "∀k:num.",
-										Hypotheses: []string{"k ∈ J"},
-										Conclusion: "«rest»(r, Z) * " +
-											"(fock_sign(k, J) * &binomial(r, k) * Y(J ∖ {k}, c - &r + &k, Z, V)) = " +
-											"fock_sign(k, J) * " +
-											"&binomial(r, k) * " +
-											"(Y(I ∖ {j}, b + &(r + 1 + j), U, Z) * Y(J ∖ {k}, c - &r + &k, Z, V))",
-									},
-									e.ForEach(func(k *Expr[Nat]) Action { return ByArith() })),
-								At(
-									int_sum.ScaleTermwise,
-									J,
-									e.TermAs[Fun[Nat, Int]](
-										"λk:num. fock_sign(k, J) * &binomial(r, k) * Y(J ∖ {k}, c - &r + &k, Z, V)"),
-									e.TermAs[Fun[Nat, Int]]("λk:num. "+
-										"    fock_sign(k, J) * "+
-										"    &binomial(r, k) * "+
-										"    (Y(I ∖ {j}, b + &(r + 1 + j), U, Z) * Y(J ∖ {k}, c - &r + &k, Z, V))"),
-									e.TermAs[Int]("«rest»(r, Z)"))))
-					}))
-				entered := d.Have(
-					"the first factor enters the sum over the modes, state by state",
-					"Σ_{Z∈fock_cut(n)} «rest»(r, Z) * «contractedAt»(r, Z) = "+
-						"Σ_{Z∈fock_cut(n)} Σ_{k∈J} fock_sign(k, J) * "+
-						"&binomial(r, k) * "+
-						"(Y(I ∖ {j}, b + &(r + 1 + j), U, Z) * Y(J ∖ {k}, c - &r + &k, Z, V))",
-					By(
-						inner,
-						int_sum.Congruence.At(
-							states,
-							d.TermAs[Fun[Set[Nat], Int]](
-								"λZ:set(num). «rest»(r, Z) * «contractedAt»(r, Z)"),
-							d.TermAs[Fun[Set[Nat], Int]]("λZ:set(num). "+
-								"    Σ_{k∈J} fock_sign(k, J) * "+
-								"    &binomial(r, k) * "+
-								"    (Y(I ∖ {j}, b + &(r + 1 + j), U, Z) * Y(J ∖ {k}, c - &r + &k, Z, V))"))))
-				exchanged := d.Have(
-					"exchange the sums over states and modes",
-					"Σ_{Z∈fock_cut(n)} Σ_{k∈J} fock_sign(k, J) * "+
-						"&binomial(r, k) * "+
-						"(Y(I ∖ {j}, b + &(r + 1 + j), U, Z) * Y(J ∖ {k}, c - &r + &k, Z, V)) = "+
-						"Σ_{k∈J} Σ_{Z∈fock_cut(n)} fock_sign(k, J) * "+
-						"&binomial(r, k) * "+
-						"(Y(I ∖ {j}, b + &(r + 1 + j), U, Z) * Y(J ∖ {k}, c - &r + &k, Z, V))",
-					Unfold(int_sum.IntSumDef),
+				d.Show(
+					"the first factor enters the sum over the modes of J and the two sums are exchanged",
+					Simp(Fwd(FockProductDef)),
 					By(
 						cutFinite,
 						finJ,
-						int_ring.MonoidalAdd,
-						At(monoidal.Swap, d.TermAs[Op[Int]]("int_add"), states, J,
-							d.TermAs[Fun2[Set[Nat], Nat, Int]]("λZ:set(num). λk:num. "+
-								"    fock_sign(k, J) * "+
-								"    &binomial(r, k) * "+
-								"    (Y(I ∖ {j}, b + &(r + 1 + j), U, Z) * Y(J ∖ {k}, c - &r + &k, Z, V))"))))
-				factored := d.Have(
-					"the factor of each mode comes out",
-					"Σ_{k∈J} Σ_{Z∈fock_cut(n)} fock_sign(k, J) * "+
-						"&binomial(r, k) * "+
-						"(Y(I ∖ {j}, b + &(r + 1 + j), U, Z) * Y(J ∖ {k}, c - &r + &k, Z, V)) = "+
-						"Σ_{k∈J} fock_sign(k, J) * "+
-						"&binomial(r, k) * "+
-						"fock_product(Y, n, I ∖ {j}, b + &(r + 1 + j), U, J ∖ {k}, c - &r + &k, V)",
-					By(
-						d.Have(
-							"the factor of each mode comes out of the sum over states",
-							Statement{
-								Binders:    "∀k:num.",
-								Hypotheses: []string{"k ∈ J"},
-								Conclusion: "Σ_{Z∈fock_cut(n)} fock_sign(k, J) * " +
-									"&binomial(r, k) * " +
-									"(Y(I ∖ {j}, b + &(r + 1 + j), U, Z) * Y(J ∖ {k}, c - &r + &k, Z, V)) = " +
-									"fock_sign(k, J) * " +
-									"&binomial(r, k) * " +
-									"fock_product(Y, n, I ∖ {j}, b + &(r + 1 + j), U, J ∖ {k}, c - &r + &k, V)",
-							},
-							Derive(func(e *Argument) {
-								e.FixAs[Nat]("k")
-								e.Assume()
-								e.Show(
-									"a constant factor passes through the sum",
-									Simp(Fwd(FockProductDef)),
-									ByArith(
-										cutFinite,
-										e.Have(
-											"state by state",
-											Statement{
-												Binders:    "∀Z:set(num).",
-												Hypotheses: []string{"Z ∈ fock_cut(n)"},
-												Conclusion: "fock_sign(k, J) * " +
-													"&binomial(r, k) * " +
-													"(Y(I ∖ {j}, b + &(r + 1 + j), U, Z) * Y(J ∖ {k}, c - &r + &k, Z, V)) = " +
-													"fock_sign(k, J) * " +
-													"&binomial(r, k) * " +
-													"(Y(I ∖ {j}, b + &(r + 1 + j), U, Z) * Y(J ∖ {k}, c - &r + &k, Z, V))",
-											},
-											e.ForEach(func(Z *Expr[Set[Nat]]) Action { return ByArith() })),
-										At(
-											int_sum.ScaleTermwise,
-											states,
-											e.TermAs[Fun[Set[Nat], Int]]("λZ:set(num). "+
-												"    Y(I ∖ {j}, b + &(r + 1 + j), U, Z) * Y(J ∖ {k}, c - &r + &k, Z, V)"),
-											e.TermAs[Fun[Set[Nat], Int]](
-												"λZ:set(num). "+
-													"    fock_sign(k, J) * "+
-													"    &binomial(r, k) * "+
-													"    (Y(I ∖ {j}, b + &(r + 1 + j), U, Z) * Y(J ∖ {k}, c - &r + &k, Z, V))"),
-											e.TermAs[Int]("fock_sign(k, J) * &binomial(r, k)"))))
-							})),
-						int_sum.Congruence.At(
+						int_sum.Exchange.At(
+							states,
 							J,
-							d.TermAs[Fun[Nat, Int]]("λk:num. "+
-								"    Σ_{Z∈fock_cut(n)} fock_sign(k, J) * "+
-								"    &binomial(r, k) * "+
-								"    (Y(I ∖ {j}, b + &(r + 1 + j), U, Z) * Y(J ∖ {k}, c - &r + &k, Z, V))"),
-							d.TermAs[Fun[Nat, Int]](
-								"λk:num. "+
-									"    fock_sign(k, J) * "+
-									"    &binomial(r, k) * "+
-									"    fock_product(Y, n, I ∖ {j}, b + &(r + 1 + j), U, J ∖ {k}, c - &r + &k, V)"))))
-				d.Show(
-					"the single contractions of r against J",
-					By(entered, exchanged, factored))
+							d.TermAs[Fun[Set[Nat], Int]]("«rest»(r)"),
+							d.TermAs[Fun[Nat, Int]]("λk:num. fock_sign(k, J) * &binomial(r, k)"),
+							d.TermAs[Fun2[Set[Nat], Nat, Int]]("λZ:set(num). λk:num. Y(J ∖ {k}, c - &r + &k, Z, V)"))))
 			}))
 		perSite := a.Have(
 			"at a site r below n the contraction of j passes the second factor",
@@ -3250,14 +2719,16 @@ var fockProductFirst = fockProductFirstThm{family.Add(registry.ProofEntry{
 				Binders:    "∀r:num.",
 				Hypotheses: []string{"r < n"},
 				Conclusion: "Σ_{Z∈fock_cut(n)} COND(r ∈ Z, &0, «second»(r, insert(r, Z))) = " +
+					"(-&1) ^ card(J) * " +
+					"COND(r ∈ V, " +
+					"    &binomial(r + j, j) * " +
+					"    fock_sign(r, V) * " +
+					"    fock_product(Y, n, I ∖ {j}, b + &(r + 1 + j), U, J, c, V ∖ {r}), " +
+					"    &0) + " +
 					"&binomial(r + j, j) * " +
-					"((-&1) ^ card(J) * " +
-					"    COND(r ∈ V, " +
-					"        fock_sign(r, V) * fock_product(Y, n, I ∖ {j}, b + &(r + 1 + j), U, J, c, V ∖ {r}), " +
-					"        &0) + " +
-					"    Σ_{k∈J} fock_sign(k, J) * " +
-					"    &binomial(r, k) * " +
-					"    fock_product(Y, n, I ∖ {j}, b + &(r + 1 + j), U, J ∖ {k}, c - &r + &k, V))",
+					"Σ_{k∈J} fock_sign(k, J) * " +
+					"&binomial(r, k) * " +
+					"fock_product(Y, n, I ∖ {j}, b + &(r + 1 + j), U, J ∖ {k}, c - &r + &k, V)",
 			},
 			Derive(func(d *Argument) {
 				r := d.FixAs[Nat]("r")
@@ -3306,43 +2777,8 @@ var fockProductFirst = fockProductFirstThm{family.Add(registry.ProofEntry{
 						Scaled(d.TermAs[Int]("&binomial(r + j, j)"), contractions.At(r))))
 			}))
 		toSites := a.Have(
-			"pass to the sites below n and toggle",
+			"pass to the sites below n and toggle, then separate the annihilations of V from the contractions",
 			"Σ_{Z∈fock_cut(n)} Σ_{r∈Z} «second»(r, Z) = "+
-				"Σ_{r<n} &binomial(r + j, j) * "+
-				"((-&1) ^ card(J) * "+
-				"    COND(r ∈ V, "+
-				"        fock_sign(r, V) * fock_product(Y, n, I ∖ {j}, b + &(r + 1 + j), U, J, c, V ∖ {r}), "+
-				"        &0) + "+
-				"    Σ_{k∈J} fock_sign(k, J) * "+
-				"    &binomial(r, k) * "+
-				"    fock_product(Y, n, I ∖ {j}, b + &(r + 1 + j), U, J ∖ {k}, c - &r + &k, V))",
-			By(
-				At(fockCutSites, n, a.TermAs[Fun2[Nat, Set[Nat], Int]]("«second»")),
-				perSite,
-				int_sum.Congruence.At(
-					sites,
-					a.TermAs[Fun[Nat, Int]](
-						"λr:num. Σ_{Z∈fock_cut(n)} COND(r ∈ Z, &0, «second»(r, insert(r, Z)))"),
-					a.TermAs[Fun[Nat, Int]](
-						"λr:num. "+
-							"    &binomial(r + j, j) * "+
-							"    ((-&1) ^ card(J) * "+
-							"        COND(r ∈ V, "+
-							"            fock_sign(r, V) * fock_product(Y, n, I ∖ {j}, b + &(r + 1 + j), U, J, c, V ∖ {r}), "+
-							"            &0) + "+
-							"        Σ_{k∈J} fock_sign(k, J) * "+
-							"        &binomial(r, k) * "+
-							"        fock_product(Y, n, I ∖ {j}, b + &(r + 1 + j), U, J ∖ {k}, c - &r + &k, V))"))))
-		separated := a.Have(
-			"separate the annihilations of V from the contractions",
-			"Σ_{r<n} &binomial(r + j, j) * "+
-				"((-&1) ^ card(J) * "+
-				"    COND(r ∈ V, "+
-				"        fock_sign(r, V) * fock_product(Y, n, I ∖ {j}, b + &(r + 1 + j), U, J, c, V ∖ {r}), "+
-				"        &0) + "+
-				"    Σ_{k∈J} fock_sign(k, J) * "+
-				"    &binomial(r, k) * "+
-				"    fock_product(Y, n, I ∖ {j}, b + &(r + 1 + j), U, J ∖ {k}, c - &r + &k, V)) = "+
 				"(-&1) ^ card(J) * "+
 				"Σ_{r<n} COND(r ∈ V, &binomial(r + j, j) * fock_sign(r, V) * fock_product(Y, n, I ∖ {j}, b + &(r + 1 + j), U, J, c, V ∖ {r}), &0) + "+
 				"Σ_{r<n} &binomial(r + j, j) * "+
@@ -3350,61 +2786,12 @@ var fockProductFirst = fockProductFirstThm{family.Add(registry.ProofEntry{
 				"&binomial(r, k) * "+
 				"fock_product(Y, n, I ∖ {j}, b + &(r + 1 + j), U, J ∖ {k}, c - &r + &k, V)",
 			By(
-				At(num_segment.FiniteBelowStrict, n),
-				a.Have(
-					"site by site",
-					Statement{
-						Binders:    "∀r:num.",
-						Hypotheses: []string{"r ∈ {x:num | x < n}"},
-						Conclusion: "&binomial(r + j, j) * " +
-							"((-&1) ^ card(J) * " +
-							"    COND(r ∈ V, " +
-							"        fock_sign(r, V) * fock_product(Y, n, I ∖ {j}, b + &(r + 1 + j), U, J, c, V ∖ {r}), " +
-							"        &0) + " +
-							"    Σ_{k∈J} fock_sign(k, J) * " +
-							"    &binomial(r, k) * " +
-							"    fock_product(Y, n, I ∖ {j}, b + &(r + 1 + j), U, J ∖ {k}, c - &r + &k, V)) = " +
-							"(-&1) ^ card(J) * " +
-							"COND(r ∈ V, " +
-							"    &binomial(r + j, j) * " +
-							"    fock_sign(r, V) * " +
-							"    fock_product(Y, n, I ∖ {j}, b + &(r + 1 + j), U, J, c, V ∖ {r}), " +
-							"    &0) + " +
-							"&binomial(r + j, j) * " +
-							"Σ_{k∈J} fock_sign(k, J) * " +
-							"&binomial(r, k) * " +
-							"fock_product(Y, n, I ∖ {j}, b + &(r + 1 + j), U, J ∖ {k}, c - &r + &k, V)",
-					},
-					Derive(func(d *Argument) {
-						d.FixAs[Nat]("r")
-						d.Assume()
-						d.Cases(d.Term("r ∈ V"))
-						d.When(
-							"r is occupied in V",
-							func(e *Argument, occupied Fact) {
-								e.Show(
-									"the factor enters the annihilation",
-									ByArith(occupied))
-							})
-						d.Otherwise(
-							"r is vacant in V",
-							func(e *Argument, vacant Fact) {
-								e.Show(
-									"there is no annihilation",
-									ByArith(vacant))
-							})
-					})),
+				At(FockCutSites, n, a.TermAs[Fun2[Nat, Set[Nat], Int]]("«second»")),
+				perSite,
 				int_sum.Congruence.At(
 					sites,
-					a.TermAs[Fun[Nat, Int]]("λr:num. "+
-						"    &binomial(r + j, j) * "+
-						"    ((-&1) ^ card(J) * "+
-						"        COND(r ∈ V, "+
-						"            fock_sign(r, V) * fock_product(Y, n, I ∖ {j}, b + &(r + 1 + j), U, J, c, V ∖ {r}), "+
-						"            &0) + "+
-						"        Σ_{k∈J} fock_sign(k, J) * "+
-						"        &binomial(r, k) * "+
-						"        fock_product(Y, n, I ∖ {j}, b + &(r + 1 + j), U, J ∖ {k}, c - &r + &k, V))"),
+					a.TermAs[Fun[Nat, Int]](
+						"λr:num. Σ_{Z∈fock_cut(n)} COND(r ∈ Z, &0, «second»(r, insert(r, Z)))"),
 					a.TermAs[Fun[Nat, Int]](
 						"λr:num. "+
 							"    (-&1) ^ card(J) * "+
@@ -3417,16 +2804,17 @@ var fockProductFirst = fockProductFirstThm{family.Add(registry.ProofEntry{
 							"    Σ_{k∈J} fock_sign(k, J) * "+
 							"    &binomial(r, k) * "+
 							"    fock_product(Y, n, I ∖ {j}, b + &(r + 1 + j), U, J ∖ {k}, c - &r + &k, V)")),
+				At(num_segment.FiniteBelowStrict, n),
 				int_sum.Add.At(
 					sites,
 					a.TermAs[Fun[Nat, Int]](
 						"λr:num. "+
 							"    (-&1) ^ card(J) * "+
-							"    (COND(r ∈ V, "+
-							"            &binomial(r + j, j) * "+
-							"            fock_sign(r, V) * "+
-							"            fock_product(Y, n, I ∖ {j}, b + &(r + 1 + j), U, J, c, V ∖ {r}), "+
-							"            &0))"),
+							"    COND(r ∈ V, "+
+							"        &binomial(r + j, j) * "+
+							"        fock_sign(r, V) * "+
+							"        fock_product(Y, n, I ∖ {j}, b + &(r + 1 + j), U, J, c, V ∖ {r}), "+
+							"        &0)"),
 					a.TermAs[Fun[Nat, Int]](
 						"λr:num. "+
 							"    &binomial(r + j, j) * "+
@@ -3436,12 +2824,13 @@ var fockProductFirst = fockProductFirstThm{family.Add(registry.ProofEntry{
 				int_sum.ScalarLeft.At(
 					a.TermAs[Int]("(-&1) ^ card(J)"),
 					sites,
-					a.TermAs[Fun[Nat, Int]]("λr:num. "+
-						"    COND(r ∈ V, "+
-						"        &binomial(r + j, j) * "+
-						"        fock_sign(r, V) * "+
-						"        fock_product(Y, n, I ∖ {j}, b + &(r + 1 + j), U, J, c, V ∖ {r}), "+
-						"        &0)"))))
+					a.TermAs[Fun[Nat, Int]](
+						"λr:num. "+
+							"    COND(r ∈ V, "+
+							"        &binomial(r + j, j) * "+
+							"        fock_sign(r, V) * "+
+							"        fock_product(Y, n, I ∖ {j}, b + &(r + 1 + j), U, J, c, V ∖ {r}), "+
+							"        &0)"))))
 		onV := a.Have(
 			"the annihilations below n are those of the sites of V",
 			"Σ_{r<n} COND(r ∈ V, &binomial(r + j, j) * fock_sign(r, V) * fock_product(Y, n, I ∖ {j}, b + &(r + 1 + j), U, J, c, V ∖ {r}), &0) = "+
@@ -3469,7 +2858,6 @@ var fockProductFirst = fockProductFirstThm{family.Add(registry.ProofEntry{
 				exchangedU,
 				creations,
 				Scaled(signI, toSites),
-				Scaled(signI, separated),
 				Scaled(a.TermAs[Int]("(-&1) ^ (card(I) - 1 + j) * (-&1) ^ card(J)"), onV)))
 	}),
 })}
@@ -3648,13 +3036,11 @@ var fockProductSecond = fockProductSecondThm{family.Add(registry.ProofEntry{
 		exchangedV := a.Have(
 			"exchange the sums over the states and over the sites of V",
 			"Σ_{Z∈fock_cut(n)} Σ_{r∈V} «second»(r, Z) = Σ_{r∈V} Σ_{Z∈fock_cut(n)} «second»(r, Z)",
-			Unfold(int_sum.IntSumDef),
 			By(
 				cutFinite,
 				finV,
-				int_ring.MonoidalAdd,
-				At(monoidal.Swap, a.TermAs[Op[Int]]("int_add"), states, V,
-					a.TermAs[Fun2[Set[Nat], Nat, Int]]("λZ:set(num). λr:num. «second»(r, Z)"))))
+				int_sum.Swap.At(
+					states, V, a.TermAs[Fun2[Set[Nat], Nat, Int]]("λZ:set(num). λr:num. «second»(r, Z)"))))
 		contractionsV := a.Have(
 			"the contractions of j stay behind the product",
 			"Σ_{r∈V} Σ_{Z∈fock_cut(n)} «second»(r, Z) = "+
@@ -3678,35 +3064,15 @@ var fockProductSecond = fockProductSecondThm{family.Add(registry.ProofEntry{
 						d.Show(
 							"the factor of the contraction comes out of the sum over states",
 							Simp(Fwd(FockProductDef)),
-							ByArith(
+							By(
 								cutFinite,
-								d.Have(
-									"state by state",
-									Statement{
-										Binders:    "∀Z:set(num).",
-										Hypotheses: []string{"Z ∈ fock_cut(n)"},
-										Conclusion: "&binomial(r + j, j) * " +
-											"fock_sign(r, V) * " +
-											"(Y(J, c, U, Z) * Y(I ∖ {j}, b + &(r + 1 + j), Z, V ∖ {r})) = " +
-											"«second»(r, Z)",
-									},
-									d.ForEach(func(Z *Expr[Set[Nat]]) Action { return ByArith() })),
-								At(
-									int_sum.ScaleTermwise,
+								int_sum.ScalarLeft.At(
+									d.TermAs[Int]("&binomial(r + j, j) * fock_sign(r, V)"),
 									states,
 									d.TermAs[Fun[Set[Nat], Int]](
-										"λZ:set(num). Y(J, c, U, Z) * Y(I ∖ {j}, b + &(r + 1 + j), Z, V ∖ {r})"),
-									d.TermAs[Fun[Set[Nat], Int]]("λZ:set(num). «second»(r, Z)"),
-									d.TermAs[Int]("&binomial(r + j, j) * fock_sign(r, V)"))))
+										"λZ:set(num). Y(J, c, U, Z) * Y(I ∖ {j}, b + &(r + 1 + j), Z, V ∖ {r})"))))
 					})),
-				int_sum.Congruence.At(
-					V,
-					a.TermAs[Fun[Nat, Int]](
-						"λr:num. Σ_{Z∈fock_cut(n)} «second»(r, Z)"),
-					a.TermAs[Fun[Nat, Int]]("λr:num. "+
-						"    &binomial(r + j, j) * "+
-						"    fock_sign(r, V) * "+
-						"    fock_product(Y, n, J, c, U, I ∖ {j}, b + &(r + 1 + j), V ∖ {r})"))))
+				int_sum.Congruence))
 		pointwise := a.Have(
 			"a creation of j at a site r vacant in Z is r created in Z, then the second factor without j",
 			Statement{
@@ -3742,7 +3108,7 @@ var fockProductSecond = fockProductSecondThm{family.Add(registry.ProofEntry{
 									"removing the created r returns Z",
 									"insert(r, Z) ∖ {r} = Z",
 									BySets(vacant)),
-								GroupPremises(finZ, vacant, At(fockSignInsert, Z, r, r))))
+								GroupPremises(finZ, vacant, At(FockSignInsert, Z, r, r))))
 					})
 			}))
 		removals := a.Have(
@@ -3803,166 +3169,18 @@ var fockProductSecond = fockProductSecondThm{family.Add(registry.ProofEntry{
 				"    fock_product(Y, n, J ∖ {k}, c + &(r + 1 + k), U, I ∖ {j}, b - &r + &j, V)",
 			Derive(func(d *Argument) {
 				d.FixAs[Nat]("r")
-				inner := d.Have(
-					"the second factor enters the sum over the modes of J",
-					Statement{
-						Binders:    "∀Z:set(num).",
-						Hypotheses: []string{"Z ∈ fock_cut(n)"},
-						Conclusion: "«contractedAt»(r, Z) * «rest»(r, Z) = " +
-							"Σ_{k∈J} fock_sign(k, J) * " +
-							"(-&1) ^ k * " +
-							"&binomial(r + k, k) * " +
-							"(Y(J ∖ {k}, c + &(r + 1 + k), U, Z) * Y(I ∖ {j}, b - &r + &j, Z, V))",
-					},
-					Derive(func(e *Argument) {
-						e.FixAs[Set[Nat]]("Z")
-						e.Assume()
-						e.Show(
-							"term by term",
-							ByArith(
-								finJ,
-								e.Have(
-									"mode by mode",
-									Statement{
-										Binders:    "∀k:num.",
-										Hypotheses: []string{"k ∈ J"},
-										Conclusion: "«rest»(r, Z) * " +
-											"(fock_sign(k, J) * (-&1) ^ k * &binomial(r + k, k) * Y(J ∖ {k}, c + &(r + 1 + k), U, Z)) = " +
-											"fock_sign(k, J) * " +
-											"(-&1) ^ k * " +
-											"&binomial(r + k, k) * " +
-											"(Y(J ∖ {k}, c + &(r + 1 + k), U, Z) * Y(I ∖ {j}, b - &r + &j, Z, V))",
-									},
-									e.ForEach(func(k *Expr[Nat]) Action { return ByArith() })),
-								At(
-									int_sum.ScaleTermwise,
-									J,
-									e.TermAs[Fun[Nat, Int]]("λk:num. "+
-										"    fock_sign(k, J) * (-&1) ^ k * &binomial(r + k, k) * Y(J ∖ {k}, c + &(r + 1 + k), U, Z)"),
-									e.TermAs[Fun[Nat, Int]]("λk:num. "+
-										"    fock_sign(k, J) * "+
-										"    (-&1) ^ k * "+
-										"    &binomial(r + k, k) * "+
-										"    (Y(J ∖ {k}, c + &(r + 1 + k), U, Z) * Y(I ∖ {j}, b - &r + &j, Z, V))"),
-									e.TermAs[Int]("«rest»(r, Z)"))))
-					}))
-				entered := d.Have(
-					"the second factor enters the sum over the modes, state by state",
-					"Σ_{Z∈fock_cut(n)} «contractedAt»(r, Z) * «rest»(r, Z) = "+
-						"Σ_{Z∈fock_cut(n)} Σ_{k∈J} fock_sign(k, J) * "+
-						"(-&1) ^ k * "+
-						"&binomial(r + k, k) * "+
-						"(Y(J ∖ {k}, c + &(r + 1 + k), U, Z) * Y(I ∖ {j}, b - &r + &j, Z, V))",
-					By(
-						inner,
-						int_sum.Congruence.At(
-							states,
-							d.TermAs[Fun[Set[Nat], Int]](
-								"λZ:set(num). «contractedAt»(r, Z) * «rest»(r, Z)"),
-							d.TermAs[Fun[Set[Nat], Int]]("λZ:set(num). "+
-								"    Σ_{k∈J} fock_sign(k, J) * "+
-								"    (-&1) ^ k * "+
-								"    &binomial(r + k, k) * "+
-								"    (Y(J ∖ {k}, c + &(r + 1 + k), U, Z) * Y(I ∖ {j}, b - &r + &j, Z, V))"))))
-				exchanged := d.Have(
-					"exchange the sums over states and modes",
-					"Σ_{Z∈fock_cut(n)} Σ_{k∈J} fock_sign(k, J) * "+
-						"(-&1) ^ k * "+
-						"&binomial(r + k, k) * "+
-						"(Y(J ∖ {k}, c + &(r + 1 + k), U, Z) * Y(I ∖ {j}, b - &r + &j, Z, V)) = "+
-						"Σ_{k∈J} Σ_{Z∈fock_cut(n)} fock_sign(k, J) * "+
-						"(-&1) ^ k * "+
-						"&binomial(r + k, k) * "+
-						"(Y(J ∖ {k}, c + &(r + 1 + k), U, Z) * Y(I ∖ {j}, b - &r + &j, Z, V))",
-					Unfold(int_sum.IntSumDef),
-					By(
+				d.Show(
+					"the second factor enters the sum over the modes of J and the two sums are exchanged",
+					Simp(Fwd(FockProductDef)),
+					ByArith(
 						cutFinite,
 						finJ,
-						int_ring.MonoidalAdd,
-						At(monoidal.Swap, d.TermAs[Op[Int]]("int_add"), states, J,
-							d.TermAs[Fun2[Set[Nat], Nat, Int]]("λZ:set(num). λk:num. "+
-								"    fock_sign(k, J) * "+
-								"    (-&1) ^ k * "+
-								"    &binomial(r + k, k) * "+
-								"    (Y(J ∖ {k}, c + &(r + 1 + k), U, Z) * Y(I ∖ {j}, b - &r + &j, Z, V))"))))
-				factored := d.Have(
-					"the factor of each mode comes out",
-					"Σ_{k∈J} Σ_{Z∈fock_cut(n)} fock_sign(k, J) * "+
-						"(-&1) ^ k * "+
-						"&binomial(r + k, k) * "+
-						"(Y(J ∖ {k}, c + &(r + 1 + k), U, Z) * Y(I ∖ {j}, b - &r + &j, Z, V)) = "+
-						"Σ_{k∈J} fock_sign(k, J) * "+
-						"(-&1) ^ k * "+
-						"&binomial(r + k, k) * "+
-						"fock_product(Y, n, J ∖ {k}, c + &(r + 1 + k), U, I ∖ {j}, b - &r + &j, V)",
-					By(
-						d.Have(
-							"mode by mode",
-							Statement{
-								Binders:    "∀k:num.",
-								Hypotheses: []string{"k ∈ J"},
-								Conclusion: "Σ_{Z∈fock_cut(n)} fock_sign(k, J) * " +
-									"(-&1) ^ k * " +
-									"&binomial(r + k, k) * " +
-									"(Y(J ∖ {k}, c + &(r + 1 + k), U, Z) * Y(I ∖ {j}, b - &r + &j, Z, V)) = " +
-									"fock_sign(k, J) * " +
-									"(-&1) ^ k * " +
-									"&binomial(r + k, k) * " +
-									"fock_product(Y, n, J ∖ {k}, c + &(r + 1 + k), U, I ∖ {j}, b - &r + &j, V)",
-							},
-							Derive(func(e *Argument) {
-								e.FixAs[Nat]("k")
-								e.Assume()
-								e.Show(
-									"a constant factor passes through the sum",
-									Simp(Fwd(FockProductDef)),
-									ByArith(
-										cutFinite,
-										e.Have(
-											"state by state",
-											Statement{
-												Binders:    "∀Z:set(num).",
-												Hypotheses: []string{"Z ∈ fock_cut(n)"},
-												Conclusion: "fock_sign(k, J) * " +
-													"(-&1) ^ k * " +
-													"&binomial(r + k, k) * " +
-													"(Y(J ∖ {k}, c + &(r + 1 + k), U, Z) * Y(I ∖ {j}, b - &r + &j, Z, V)) = " +
-													"fock_sign(k, J) * " +
-													"(-&1) ^ k * " +
-													"&binomial(r + k, k) * " +
-													"(Y(J ∖ {k}, c + &(r + 1 + k), U, Z) * Y(I ∖ {j}, b - &r + &j, Z, V))",
-											},
-											e.ForEach(func(Z *Expr[Set[Nat]]) Action { return ByArith() })),
-										At(
-											int_sum.ScaleTermwise,
-											states,
-											e.TermAs[Fun[Set[Nat], Int]]("λZ:set(num). "+
-												"    Y(J ∖ {k}, c + &(r + 1 + k), U, Z) * Y(I ∖ {j}, b - &r + &j, Z, V)"),
-											e.TermAs[Fun[Set[Nat], Int]](
-												"λZ:set(num). "+
-													"    fock_sign(k, J) * "+
-													"    (-&1) ^ k * "+
-													"    &binomial(r + k, k) * "+
-													"    (Y(J ∖ {k}, c + &(r + 1 + k), U, Z) * Y(I ∖ {j}, b - &r + &j, Z, V))"),
-											e.TermAs[Int]("fock_sign(k, J) * (-&1) ^ k * &binomial(r + k, k)"))))
-							})),
-						int_sum.Congruence.At(
+						int_sum.Exchange.At(
+							states,
 							J,
-							d.TermAs[Fun[Nat, Int]](
-								"λk:num. "+
-									"    Σ_{Z∈fock_cut(n)} fock_sign(k, J) * "+
-									"    (-&1) ^ k * "+
-									"    &binomial(r + k, k) * "+
-									"    (Y(J ∖ {k}, c + &(r + 1 + k), U, Z) * Y(I ∖ {j}, b - &r + &j, Z, V))"),
-							d.TermAs[Fun[Nat, Int]](
-								"λk:num. "+
-									"    fock_sign(k, J) * "+
-									"    (-&1) ^ k * "+
-									"    &binomial(r + k, k) * "+
-									"    fock_product(Y, n, J ∖ {k}, c + &(r + 1 + k), U, I ∖ {j}, b - &r + &j, V)"))))
-				d.Show(
-					"the single contractions of the creator against J",
-					By(entered, exchanged, factored))
+							d.TermAs[Fun[Set[Nat], Int]]("«rest»(r)"),
+							d.TermAs[Fun[Nat, Int]]("λk:num. fock_sign(k, J) * (-&1) ^ k * &binomial(r + k, k)"),
+							d.TermAs[Fun2[Set[Nat], Nat, Int]]("λZ:set(num). λk:num. Y(J ∖ {k}, c + &(r + 1 + k), U, Z)"))))
 			}))
 		perSite := a.Have(
 			"at a site r below n the creation of j passes the first factor",
@@ -3970,12 +3188,14 @@ var fockProductSecond = fockProductSecondThm{family.Add(registry.ProofEntry{
 				Binders:    "∀r:num.",
 				Hypotheses: []string{"r < n"},
 				Conclusion: "Σ_{Z∈fock_cut(n)} COND(r ∈ Z, &0, «first»(r, insert(r, Z))) = " +
-					"&binomial(r, j) * " +
-					"((-&1) ^ card(J) * " +
-					"    COND(r ∈ U, " +
-					"        fock_sign(r, U) * fock_product(Y, n, J, c, U ∖ {r}, I ∖ {j}, b - &r + &j, V), " +
-					"        &0) - " +
-					"    (-&1) ^ card(J) * " +
+					"(-&1) ^ card(J) * " +
+					"COND(r ∈ U, " +
+					"    &binomial(r, j) * " +
+					"    fock_sign(r, U) * " +
+					"    fock_product(Y, n, J, c, U ∖ {r}, I ∖ {j}, b - &r + &j, V), " +
+					"    &0) + " +
+					"-((-&1) ^ card(J)) * " +
+					"(&binomial(r, j) * " +
 					"    Σ_{k∈J} fock_sign(k, J) * " +
 					"    (-&1) ^ k * " +
 					"    &binomial(r + k, k) * " +
@@ -4034,49 +3254,8 @@ var fockProductSecond = fockProductSecondThm{family.Add(registry.ProofEntry{
 						Scaled(d.TermAs[Int]("&binomial(r, j) * (-&1) ^ card(J)"), contractions.At(r))))
 			}))
 		toSites := a.Have(
-			"pass to the sites below n and toggle",
+			"pass to the sites below n and toggle, then separate the removals from U from the contractions",
 			"Σ_{Z∈fock_cut(n)} Σ_{r∈Z} «first»(r, Z) = "+
-				"Σ_{r<n} &binomial(r, j) * "+
-				"((-&1) ^ card(J) * "+
-				"    COND(r ∈ U, "+
-				"        fock_sign(r, U) * fock_product(Y, n, J, c, U ∖ {r}, I ∖ {j}, b - &r + &j, V), "+
-				"        &0) - "+
-				"    (-&1) ^ card(J) * "+
-				"    Σ_{k∈J} fock_sign(k, J) * "+
-				"    (-&1) ^ k * "+
-				"    &binomial(r + k, k) * "+
-				"    fock_product(Y, n, J ∖ {k}, c + &(r + 1 + k), U, I ∖ {j}, b - &r + &j, V))",
-			By(
-				At(fockCutSites, n, a.TermAs[Fun2[Nat, Set[Nat], Int]]("«first»")),
-				perSite,
-				int_sum.Congruence.At(
-					sites,
-					a.TermAs[Fun[Nat, Int]](
-						"λr:num. Σ_{Z∈fock_cut(n)} COND(r ∈ Z, &0, «first»(r, insert(r, Z)))"),
-					a.TermAs[Fun[Nat, Int]](
-						"λr:num. "+
-							"    &binomial(r, j) * "+
-							"    ((-&1) ^ card(J) * "+
-							"        COND(r ∈ U, "+
-							"            fock_sign(r, U) * fock_product(Y, n, J, c, U ∖ {r}, I ∖ {j}, b - &r + &j, V), "+
-							"            &0) - "+
-							"        (-&1) ^ card(J) * "+
-							"        Σ_{k∈J} fock_sign(k, J) * "+
-							"        (-&1) ^ k * "+
-							"        &binomial(r + k, k) * "+
-							"        fock_product(Y, n, J ∖ {k}, c + &(r + 1 + k), U, I ∖ {j}, b - &r + &j, V))"))))
-		separated := a.Have(
-			"separate the removals from U from the contractions",
-			"Σ_{r<n} &binomial(r, j) * "+
-				"((-&1) ^ card(J) * "+
-				"    COND(r ∈ U, "+
-				"        fock_sign(r, U) * fock_product(Y, n, J, c, U ∖ {r}, I ∖ {j}, b - &r + &j, V), "+
-				"        &0) - "+
-				"    (-&1) ^ card(J) * "+
-				"    Σ_{k∈J} fock_sign(k, J) * "+
-				"    (-&1) ^ k * "+
-				"    &binomial(r + k, k) * "+
-				"    fock_product(Y, n, J ∖ {k}, c + &(r + 1 + k), U, I ∖ {j}, b - &r + &j, V)) = "+
 				"(-&1) ^ card(J) * "+
 				"Σ_{r<n} COND(r ∈ U, &binomial(r, j) * fock_sign(r, U) * fock_product(Y, n, J, c, U ∖ {r}, I ∖ {j}, b - &r + &j, V), &0) + "+
 				"-((-&1) ^ card(J)) * "+
@@ -4086,67 +3265,12 @@ var fockProductSecond = fockProductSecondThm{family.Add(registry.ProofEntry{
 				"&binomial(r + k, k) * "+
 				"fock_product(Y, n, J ∖ {k}, c + &(r + 1 + k), U, I ∖ {j}, b - &r + &j, V)",
 			By(
-				At(num_segment.FiniteBelowStrict, n),
-				a.Have(
-					"site by site",
-					Statement{
-						Binders:    "∀r:num.",
-						Hypotheses: []string{"r ∈ {x:num | x < n}"},
-						Conclusion: "&binomial(r, j) * " +
-							"((-&1) ^ card(J) * " +
-							"    COND(r ∈ U, " +
-							"        fock_sign(r, U) * fock_product(Y, n, J, c, U ∖ {r}, I ∖ {j}, b - &r + &j, V), " +
-							"        &0) - " +
-							"    (-&1) ^ card(J) * " +
-							"    Σ_{k∈J} fock_sign(k, J) * " +
-							"    (-&1) ^ k * " +
-							"    &binomial(r + k, k) * " +
-							"    fock_product(Y, n, J ∖ {k}, c + &(r + 1 + k), U, I ∖ {j}, b - &r + &j, V)) = " +
-							"(-&1) ^ card(J) * " +
-							"COND(r ∈ U, " +
-							"    &binomial(r, j) * " +
-							"    fock_sign(r, U) * " +
-							"    fock_product(Y, n, J, c, U ∖ {r}, I ∖ {j}, b - &r + &j, V), " +
-							"    &0) + " +
-							"-((-&1) ^ card(J)) * " +
-							"(&binomial(r, j) * " +
-							"    Σ_{k∈J} fock_sign(k, J) * " +
-							"    (-&1) ^ k * " +
-							"    &binomial(r + k, k) * " +
-							"    fock_product(Y, n, J ∖ {k}, c + &(r + 1 + k), U, I ∖ {j}, b - &r + &j, V))",
-					},
-					Derive(func(d *Argument) {
-						d.FixAs[Nat]("r")
-						d.Assume()
-						d.Cases(d.Term("r ∈ U"))
-						d.When(
-							"r is occupied in U",
-							func(e *Argument, occupied Fact) {
-								e.Show(
-									"the factor enters the removal",
-									ByArith(occupied))
-							})
-						d.Otherwise(
-							"r is vacant in U",
-							func(e *Argument, vacant Fact) {
-								e.Show(
-									"there is no removal",
-									ByArith(vacant))
-							})
-					})),
+				At(FockCutSites, n, a.TermAs[Fun2[Nat, Set[Nat], Int]]("«first»")),
+				perSite,
 				int_sum.Congruence.At(
 					sites,
-					a.TermAs[Fun[Nat, Int]]("λr:num. "+
-						"    &binomial(r, j) * "+
-						"    ((-&1) ^ card(J) * "+
-						"        COND(r ∈ U, "+
-						"            fock_sign(r, U) * fock_product(Y, n, J, c, U ∖ {r}, I ∖ {j}, b - &r + &j, V), "+
-						"            &0) - "+
-						"        (-&1) ^ card(J) * "+
-						"        Σ_{k∈J} fock_sign(k, J) * "+
-						"        (-&1) ^ k * "+
-						"        &binomial(r + k, k) * "+
-						"        fock_product(Y, n, J ∖ {k}, c + &(r + 1 + k), U, I ∖ {j}, b - &r + &j, V))"),
+					a.TermAs[Fun[Nat, Int]](
+						"λr:num. Σ_{Z∈fock_cut(n)} COND(r ∈ Z, &0, «first»(r, insert(r, Z)))"),
 					a.TermAs[Fun[Nat, Int]](
 						"λr:num. "+
 							"    (-&1) ^ card(J) * "+
@@ -4161,13 +3285,15 @@ var fockProductSecond = fockProductSecondThm{family.Add(registry.ProofEntry{
 							"        (-&1) ^ k * "+
 							"        &binomial(r + k, k) * "+
 							"        fock_product(Y, n, J ∖ {k}, c + &(r + 1 + k), U, I ∖ {j}, b - &r + &j, V))")),
+				At(num_segment.FiniteBelowStrict, n),
 				At(int_sum.Combine, sites,
-					a.TermAs[Fun[Nat, Int]]("λr:num. "+
-						"    COND(r ∈ U, "+
-						"        &binomial(r, j) * "+
-						"        fock_sign(r, U) * "+
-						"        fock_product(Y, n, J, c, U ∖ {r}, I ∖ {j}, b - &r + &j, V), "+
-						"        &0)"),
+					a.TermAs[Fun[Nat, Int]](
+						"λr:num. "+
+							"    COND(r ∈ U, "+
+							"        &binomial(r, j) * "+
+							"        fock_sign(r, U) * "+
+							"        fock_product(Y, n, J, c, U ∖ {r}, I ∖ {j}, b - &r + &j, V), "+
+							"        &0)"),
 					a.TermAs[Fun[Nat, Int]]("λr:num. "+
 						"    &binomial(r, j) * "+
 						"    Σ_{k∈J} fock_sign(k, J) * "+
@@ -4200,7 +3326,6 @@ var fockProductSecond = fockProductSecondThm{family.Add(registry.ProofEntry{
 			ByArith(
 				summed,
 				toSites,
-				separated,
 				Scaled(signJ, onU),
 				Scaled(signI, exchangedV),
 				Scaled(signI, contractionsV)))
@@ -4757,10 +3882,7 @@ var fockProdVanish = fockProdVanishThm{family.Add(registry.ProofEntry{
 		a.Show(
 			"a sum of vanishing terms",
 			Simp(Fwd(FockProductDef)),
-			By(
-				termwise,
-				At(int_sum.Vanish, a.TermAs[Set[Set[Nat]]]("fock_cut(n)"),
-					a.TermAs[Fun[Set[Nat], Int]]("λZ:set(num). Y(A, b, S, Z) * Y(B, c, Z, T)"))))
+			By(termwise, int_sum.Vanish))
 	}),
 })}
 
@@ -5324,14 +4446,7 @@ var fockWickEmpty = fockWickEmptyThm{family.Add(registry.ProofEntry{
 		a.Show(
 			"a sum of vanishing terms",
 			Simp(Fwd(FockWeightedSupercommutatorDef)),
-			By(
-				termwise,
-				At(int_sum.Vanish, a.TermAs[Set[Nat]]("{a:num | a < M + 1}"),
-					a.TermAs[Fun[Nat, Int]](
-						"λa:num. "+
-							"    (-&1) ^ a * "+
-							"    &binomial(M, a) * "+
-							"    fock_supercommutator(Y, n, ∅, J, &a - x - &(M + 1), y - &a, U, V)"))))
+			By(termwise, int_sum.Vanish))
 	}),
 })}
 
@@ -5450,19 +4565,14 @@ var fockWickEdge = fockWickEdgeThm{family.Add(registry.ProofEntry{
 						e.Show(
 							"no modes",
 							ByArith(GroupPremises(modes,
-								GroupPremises(belowU, At(fockCutRemove, U, r, n)),
+								GroupPremises(belowU, At(FockCutRemove, U, r, n)),
 								belowV,
 								At(fockWickEmpty, Y, other, e.TermAs[Set[Nat]]("U ∖ {r}"), V,
 									e.TermAs[Int]("x + &r - &j"), y, e.TermAs[Nat]("j + k"), n))))
 					}))
 				b.Show(
 					"a sum of vanishing terms",
-					By(
-						each,
-						At(int_sum.Vanish, U, b.TermAs[Fun[Nat, Int]]("λr:num. "+
-							"    &binomial(r, j) * "+
-							"    fock_sign(r, U) * "+
-							"    fock_weighted_supercommutator(Y, n, ∅, {k}, j + k, x + &r - &j, y, U ∖ {r}, V)"))))
+					By(each, int_sum.Vanish))
 			}))
 		contracted := a.Have(
 			"and so do its contractions at the sites of V",
@@ -5489,18 +4599,13 @@ var fockWickEdge = fockWickEdgeThm{family.Add(registry.ProofEntry{
 							"no modes",
 							ByArith(GroupPremises(modes,
 								belowU,
-								GroupPremises(belowV, At(fockCutRemove, V, r, n)),
+								GroupPremises(belowV, At(FockCutRemove, V, r, n)),
 								At(fockWickEmpty, Y, other, U, e.TermAs[Set[Nat]]("V ∖ {r}"),
 									e.TermAs[Int]("x - &(r + 1 + j)"), y, e.TermAs[Nat]("j + k"), n))))
 					}))
 				b.Show(
 					"a sum of vanishing terms",
-					By(
-						each,
-						At(int_sum.Vanish, V, b.TermAs[Fun[Nat, Int]]("λr:num. "+
-							"    &binomial(r + j, j) * "+
-							"    fock_sign(r, V) * "+
-							"    fock_weighted_supercommutator(Y, n, ∅, {k}, j + k, x - &(r + 1 + j), y, U, V ∖ {r})"))))
+					By(each, int_sum.Vanish))
 			}))
 		signK := a.Have(
 			"k is the least mode of {k}",
@@ -5948,9 +5053,9 @@ var fockWickEdge = fockWickEdgeThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
-// fockCutRemove — removing a site from a state below the cutoff leaves a state below it.
-var fockCutRemove = fockCutRemoveThm{family.Add(registry.ProofEntry{
-	Name: "fockCutRemove",
+// FockCutRemove — removing a site from a state below the cutoff leaves a state below it.
+var FockCutRemove = fockCutRemoveThm{family.Add(registry.ProofEntry{
+	Name: "FockCutRemove",
 	Key:  "prop_95fe73d8e262382d",
 	Build: family.Theorem(Statement{
 		Binders:    "∀U:set(num). ∀r n:num.",
@@ -6044,8 +5149,9 @@ var fockMinorSingle = fockMinorSingleThm{family.Add(registry.ProofEntry{
 // fockWick — Wick's identity for the Fock mode coefficients: for M at least the order
 // ΣI + ΣJ + max(|I|, |J|) − 1 the weighted supercommutator Q(I, J, M, x, y) vanishes, except
 // at the exact order M + 1 = ΣI + ΣJ + |I| with |I| = |J|, x = y and U = V, where it is the
-// signed binomial minor (−1)^(C(|I|, 2) + ΣI)·P(I, J). By induction on the number of
-// modes of I. With none it vanishes (fockWickEmpty), and the exact order would be −1.
+// signed binomial minor (−1)^(C(|I|, 2) + ΣI)·P(I, J). By induction on the modes of I,
+// removing the least one. With none it vanishes (fockWickEmpty), and the exact order
+// would be −1.
 // Otherwise let j be the least mode of I. When j + k < M for every mode k of J, recur
 // along j (fockWickRecursion): the creations and contractions of j at sites give
 // supercommutators past their exact order, which vanish, and the contraction with each k
@@ -6092,30 +5198,26 @@ var fockWick = fockWickThm{family.Add(registry.ProofEntry{
 		},
 	}, func(a *Argument, Y, P Term, I, J, U, V *Expr[Set[Nat]], x, y *Expr[Int], M, n *Expr[Nat],
 		modes, minor, finI, finJ, belowU, belowV, boundX, boundY, orderI, orderJ Fact) {
-		byCount := a.Have(
-			"Wick's identity holds at every number of modes of the first factor",
+		wick := a.Have(
+			"Wick's identity holds on the modes I against every second factor, state, shift and order",
 			Statement{
-				Binders: "∀m:num. ∀K L W X:set(num). ∀s t:int. ∀N:num.",
+				Binders: "∀L W X:set(num). ∀s t:int. ∀N:num.",
 				Hypotheses: []string{
-					"card(K) = m",
-					"finite(K)",
 					"finite(L)",
 					"W ∈ fock_cut(n)",
 					"X ∈ fock_cut(n)",
 					"&fock_weight(W) + &2 * &N + &2 * s + &2 < &n",
 					"&fock_weight(W) + &2 * &N - &2 * t < &n",
-					"Σ_{i∈K} i + Σ_{i∈L} i + card(K) ≤ N + 1",
-					"Σ_{i∈K} i + Σ_{i∈L} i + card(L) ≤ N + 1",
+					"Σ_{i∈I} i + Σ_{i∈L} i + card(I) ≤ N + 1",
+					"Σ_{i∈I} i + Σ_{i∈L} i + card(L) ≤ N + 1",
 				},
-				Conclusion: "fock_weighted_supercommutator(Y, n, K, L, N, s, t, W, X) = " +
-					"«wick»(K, L, N, s, t, W, X)",
+				Conclusion: "fock_weighted_supercommutator(Y, n, I, L, N, s, t, W, X) = " +
+					"«wick»(I, L, N, s, t, W, X)",
 			},
-			Derive(func(d *Argument) {
-				d.Induct("m")
-				d.Base(
+			ByInduction(finite_set.FiniteInductLeast, finI,
+				Case(
 					"with no modes the supercommutator vanishes, and the exact order would be below 0",
-					func(e *Argument) {
-						K := e.FixAs[Set[Nat]]("K")
+					Derive(func(e *Argument) {
 						L := e.FixAs[Set[Nat]]("L")
 						W := e.FixAs[Set[Nat]]("W")
 						X := e.FixAs[Set[Nat]]("X")
@@ -6124,24 +5226,14 @@ var fockWick = fockWickThm{family.Add(registry.ProofEntry{
 						N := e.FixAs[Nat]("N")
 						parts := e.Conjuncts(
 							e.Assume(),
-							"K has no modes",
-							"K is finite",
 							"L is finite",
 							"W lies below n",
 							"X lies below n",
 							"the first weight bound",
 							"the second weight bound",
-							"the order bound with |K|",
+							"the order bound with no modes",
 							"the order bound with |L|")
-						empty := e.Have(
-							"K is empty",
-							"K = ∅",
-							By(parts[1], parts[0], At(cardinality.CardEqZero, K)))
-						noSites := e.Have(
-							"K has no sites to sum",
-							"Σ_{i∈K} i = 0",
-							By(empty, nat_sum.Clauses))
-						wickEmpty := GroupPremises(modes, parts[3], parts[4], At(fockWickEmpty, Y, L, W, X, s, t, N, n))
+						wickEmpty := GroupPremises(modes, parts[1], parts[2], At(fockWickEmpty, Y, L, W, X, s, t, N, n))
 						e.Cases(e.Term("card(L) = 0"))
 						e.When(
 							"L has no modes either: the exact order would be below 0",
@@ -6149,32 +5241,39 @@ var fockWick = fockWickThm{family.Add(registry.ProofEntry{
 								emptyL := g.Have(
 									"so L is empty",
 									"L = ∅",
-									By(parts[2], none, At(cardinality.CardEqZero, L)))
+									By(parts[0], none, At(cardinality.CardEqZero, L)))
 								g.Show(
 									"the supercommutator with no modes",
 									ByArith(
-										empty,
-										noSites,
+										nat_sum.Clauses,
 										g.Have(
 											"L has no sites to sum",
 											"Σ_{i∈L} i = 0",
 											By(emptyL, nat_sum.Clauses)),
-										parts[0],
+										cardinality.CardClauses.Inst[Nat](),
 										none,
 										wickEmpty))
 							})
 						e.Otherwise(
-							"L has modes: K and L differ in number",
+							"L has modes, and the first factor has none",
 							func(g *Argument, some Fact) {
 								g.Show(
 									"the supercommutator with no modes",
-									ByArith(empty, parts[0], some, wickEmpty))
+									ByArith(cardinality.CardClauses.Inst[Nat](), some, wickEmpty))
 							})
-					})
-				d.Step(
+					})),
+				Case(
 					"recur along the least mode",
-					func(e *Argument, ih Fact) {
+					Derive(func(e *Argument) {
 						K := e.FixAs[Set[Nat]]("K")
+						j := e.FixAs[Nat]("j")
+						facts := e.Conjuncts(
+							e.Assume(),
+							"K is finite",
+							"j is a mode of K",
+							"no mode of K lies below j",
+							"Wick's identity holds for the modes K ∖ {j}")
+						lowest, ih := facts[:3], facts[3]
 						L := e.FixAs[Set[Nat]]("L")
 						W := e.FixAs[Set[Nat]]("W")
 						X := e.FixAs[Set[Nat]]("X")
@@ -6183,8 +5282,6 @@ var fockWick = fockWickThm{family.Add(registry.ProofEntry{
 						N := e.FixAs[Nat]("N")
 						parts := e.Conjuncts(
 							e.Assume(),
-							"K has one mode more than m",
-							"K is finite",
 							"L is finite",
 							"W lies below n",
 							"X lies below n",
@@ -6192,42 +5289,17 @@ var fockWick = fockWickThm{family.Add(registry.ProofEntry{
 							"the second weight bound",
 							"the order bound with |K|",
 							"the order bound with |L|")
-						occupied := e.Have(
-							"K has a mode",
-							"∃i:num. i ∈ K",
-							By(
-								// Normalized: card = n + 1 reads through CardEqZero and MemberNotEmpty as the claim.
-								Normalized,
-								parts[1],
-								parts[0],
-								At(cardinality.CardEqZero, K),
-								peano.SucNotZero,
-								set_basic.MemberNotEmpty))
-						j, least := e.ObtainAs[Nat](
-							"so K has a least mode j",
-							"∃j:num. j ∈ K ∧ (∀i:num. i ∈ K ⇒ j ≤ i)",
-							By(occupied, At(nat_order.WellOrdering, e.Term("λi:num. i ∈ K")), nat_order.NotLessThan),
-							Named("j"))
-						lowest := e.Conjuncts(
-							least,
-							"j is a mode of K",
-							"no mode of K lies below j")
 						rest := e.Conjuncts(
-							GroupPremises(parts[1], lowest[0], At(FockRemoveSite, K, j)),
+							GroupPremises(lowest[0], lowest[1], At(FockRemoveSite, K, j)),
 							"K ∖ {j} is finite",
 							"K has one mode more than K ∖ {j}",
 							"and the weight of j more",
 							"and its sites sum to j more")
 						sitesK := rest[3]
-						fewer := e.Have(
-							"K ∖ {j} has m modes",
-							"card(K ∖ {j}) = m",
-							ByArith(parts[0], rest[1]))
-						withoutJ := e.TermAs[Set[Nat]]("K ∖ {j}")
 						finW := e.Have(
 							"W is finite",
 							"finite(W)",
-							BySets(parts[3], FockCutDef))
+							BySets(parts[1], FockCutDef))
 						e.Cases(e.Term("∀k:num. k ∈ L ⇒ j + k < N"))
 						e.When(
 							"every contraction of j stays below the order",
@@ -6248,15 +5320,15 @@ var fockWick = fockWickThm{family.Add(registry.ProofEntry{
 										"    fock_weighted_supercommutator(Y, n, K ∖ {j}, L ∖ {k}, N - j - k - 1, s, t, W, X))",
 									By(GroupPremises(
 										modes,
+										lowest[0],
+										parts[0],
 										parts[1],
 										parts[2],
+										lowest[1],
+										lowest[2],
+										fits,
 										parts[3],
 										parts[4],
-										lowest[0],
-										lowest[1],
-										fits,
-										parts[5],
-										parts[6],
 										At(fockWickRecursion, Y, K, L, W, X, s, t, N, n, j))))
 								created := g.Have(
 									"the creations of j give supercommutators past their exact order",
@@ -6296,39 +5368,32 @@ var fockWick = fockWickThm{family.Add(registry.ProofEntry{
 																	"    Σ_{i∈K ∖ {j}} i + Σ_{i∈L} i + card(K ∖ {j}) = N + 1 ∧ "+
 																	"    s + &r - &j = t ∧ "+
 																	"    W ∖ {r} = X)",
-																ByArith(parts[7], sitesK, rest[1])),
+																ByArith(parts[5], sitesK, rest[1])),
 															GroupPremises(
-																fewer,
-																rest[0],
+																parts[0],
+																GroupPremises(parts[1], At(FockCutRemove, W, r, n)),
 																parts[2],
-																GroupPremises(parts[3], At(fockCutRemove, W, r, n)),
-																parts[4],
 																q.Have(
 																	"the first weight bound",
 																	"&fock_weight(W ∖ {r}) + &2 * &N + &2 * (s + &r - &j) + &2 < &n",
-																	ByArith(parts[5], lighter[2])),
+																	ByArith(parts[3], lighter[2])),
 																q.Have(
 																	"the second weight bound",
 																	"&fock_weight(W ∖ {r}) + &2 * &N - &2 * t < &n",
-																	ByArith(parts[6], lighter[2])),
+																	ByArith(parts[4], lighter[2])),
 																q.Have(
 																	"the order bound with |K ∖ {j}|",
 																	"Σ_{i∈K ∖ {j}} i + Σ_{i∈L} i + card(K ∖ {j}) ≤ N + 1",
-																	ByArith(parts[7], sitesK, rest[1])),
+																	ByArith(parts[5], sitesK, rest[1])),
 																q.Have(
 																	"the order bound with |L|",
 																	"Σ_{i∈K ∖ {j}} i + Σ_{i∈L} i + card(L) ≤ N + 1",
-																	ByArith(parts[8], sitesK)),
-																ih.At(withoutJ, L, q.TermAs[Set[Nat]]("W ∖ {r}"), X, q.TermAs[Int]("s + &r - &j"), t, N))))))
+																	ByArith(parts[6], sitesK)),
+																ih.At(L, q.TermAs[Set[Nat]]("W ∖ {r}"), X, q.TermAs[Int]("s + &r - &j"), t, N))))))
 											}))
 										h.Show(
 											"a sum of vanishing terms",
-											By(
-												each,
-												At(int_sum.Vanish, W, h.TermAs[Fun[Nat, Int]]("λr:num. "+
-													"    &binomial(r, j) * "+
-													"    fock_sign(r, W) * "+
-													"    fock_weighted_supercommutator(Y, n, K ∖ {j}, L, N, s + &r - &j, t, W ∖ {r}, X)"))))
+											By(each, int_sum.Vanish))
 									}))
 								contracted := g.Have(
 									"and so do its contractions at the sites of X",
@@ -6362,36 +5427,29 @@ var fockWick = fockWickThm{family.Add(registry.ProofEntry{
 																	"    Σ_{i∈K ∖ {j}} i + Σ_{i∈L} i + card(K ∖ {j}) = N + 1 ∧ "+
 																	"    s - &(r + 1 + j) = t ∧ "+
 																	"    W = X ∖ {r})",
-																ByArith(parts[7], sitesK, rest[1])),
+																ByArith(parts[5], sitesK, rest[1])),
 															GroupPremises(
-																fewer,
-																rest[0],
-																parts[2],
-																parts[3],
-																GroupPremises(parts[4], At(fockCutRemove, X, r, n)),
+																parts[0],
+																parts[1],
+																GroupPremises(parts[2], At(FockCutRemove, X, r, n)),
 																q.Have(
 																	"the first weight bound",
 																	"&fock_weight(W) + &2 * &N + &2 * (s - &(r + 1 + j)) + &2 < &n",
-																	ByArith(parts[5])),
-																parts[6],
+																	ByArith(parts[3])),
+																parts[4],
 																q.Have(
 																	"the order bound with |K ∖ {j}|",
 																	"Σ_{i∈K ∖ {j}} i + Σ_{i∈L} i + card(K ∖ {j}) ≤ N + 1",
-																	ByArith(parts[7], sitesK, rest[1])),
+																	ByArith(parts[5], sitesK, rest[1])),
 																q.Have(
 																	"the order bound with |L|",
 																	"Σ_{i∈K ∖ {j}} i + Σ_{i∈L} i + card(L) ≤ N + 1",
-																	ByArith(parts[8], sitesK)),
-																ih.At(withoutJ, L, W, q.TermAs[Set[Nat]]("X ∖ {r}"), q.TermAs[Int]("s - &(r + 1 + j)"), t, N))))))
+																	ByArith(parts[6], sitesK)),
+																ih.At(L, W, q.TermAs[Set[Nat]]("X ∖ {r}"), q.TermAs[Int]("s - &(r + 1 + j)"), t, N))))))
 											}))
 										h.Show(
 											"a sum of vanishing terms",
-											By(
-												each,
-												At(int_sum.Vanish, X, h.TermAs[Fun[Nat, Int]]("λr:num. "+
-													"    &binomial(r + j, j) * "+
-													"    fock_sign(r, X) * "+
-													"    fock_weighted_supercommutator(Y, n, K ∖ {j}, L, N, s - &(r + 1 + j), t, W, X ∖ {r})"))))
+											By(each, int_sum.Vanish))
 									}))
 								// The contraction of j with a mode k of L is the case of K ∖ {j} and L ∖ {k} at the order
 								// N − j − k − 1, whose exact order is that of K and L.
@@ -6401,7 +5459,7 @@ var fockWick = fockWickThm{family.Add(registry.ProofEntry{
 										"j + k < N",
 										By(kIn, fits))
 									lessL := q.Conjuncts(
-										GroupPremises(parts[2], kIn, At(FockRemoveSite, L, k)),
+										GroupPremises(parts[0], kIn, At(FockRemoveSite, L, k)),
 										"L ∖ {k} is finite",
 										"L has one mode more than L ∖ {k}",
 										"and the weight of k more",
@@ -6435,28 +5493,26 @@ var fockWick = fockWickThm{family.Add(registry.ProofEntry{
 											"    (-int_of_num(1)) ^ (binomial(card(K ∖ {j}), 2) + Σ_{i∈K ∖ {j}} i) * P(K ∖ {j}, L ∖ {k}), "+
 											"    &0)",
 										By(GroupPremises(
-											fewer,
-											rest[0],
 											lessL[0],
-											parts[3],
-											parts[4],
+											parts[1],
+											parts[2],
 											q.Have(
 												"the first weight bound",
 												"&fock_weight(W) + &2 * &(N - j - k - 1) + &2 * s + &2 < &n",
-												ByArith(parts[5], lower)),
+												ByArith(parts[3], lower)),
 											q.Have(
 												"the second weight bound",
 												"&fock_weight(W) + &2 * &(N - j - k - 1) - &2 * t < &n",
-												ByArith(parts[6], lower)),
+												ByArith(parts[4], lower)),
 											q.Have(
 												"the order bound with |K ∖ {j}|",
 												"Σ_{i∈K ∖ {j}} i + Σ_{i∈L ∖ {k}} i + card(K ∖ {j}) ≤ N - j - k - 1 + 1",
-												ByArith(parts[7], sitesK, sitesL, rest[1], short)),
+												ByArith(parts[5], sitesK, sitesL, rest[1], short)),
 											q.Have(
 												"the order bound with |L ∖ {k}|",
 												"Σ_{i∈K ∖ {j}} i + Σ_{i∈L ∖ {k}} i + card(L ∖ {k}) ≤ N - j - k - 1 + 1",
-												ByArith(parts[8], sitesK, sitesL, lessL[1], short)),
-											ih.At(withoutJ, q.TermAs[Set[Nat]]("L ∖ {k}"), W, X, s, t, q.TermAs[Nat]("N - j - k - 1")))))
+												ByArith(parts[6], sitesK, sitesL, lessL[1], short)),
+											ih.At(q.TermAs[Set[Nat]]("L ∖ {k}"), W, X, s, t, q.TermAs[Nat]("N - j - k - 1")))))
 									same := q.Have(
 										"its exact order is that of K and L",
 										"card(K ∖ {j}) = card(L ∖ {k}) ∧ "+
@@ -6513,7 +5569,7 @@ var fockWick = fockWickThm{family.Add(registry.ProofEntry{
 												FinalLeg(
 													"the sign comes out",
 													ByArith(
-														parts[2],
+														parts[0],
 														int_sum.ScalarLeft.At(
 															h.TermAs[Int]("(-int_of_num(1)) ^ (binomial(card(K ∖ {j}), 2) + Σ_{i∈K ∖ {j}} i)"),
 															L,
@@ -6553,7 +5609,7 @@ var fockWick = fockWickThm{family.Add(registry.ProofEntry{
 												created,
 												contracted,
 												minorSum,
-												GroupPremises(parts[1], parts[2], exactParts[0], lowest[0], lowest[1], expansion),
+												GroupPremises(lowest[0], parts[0], exactParts[0], lowest[1], lowest[2], expansion),
 												Scaled(h.TermAs[Int]("Σ_{k∈L} fock_sign(k, L) * &binomial(j + k, j) * P(K ∖ {j}, L ∖ {k})"), sign)))
 									})
 								g.Otherwise(
@@ -6593,12 +5649,7 @@ var fockWick = fockWickThm{family.Add(registry.ProofEntry{
 														"&binomial(j + k, j) * "+
 														"fock_weighted_supercommutator(Y, n, K ∖ {j}, L ∖ {k}, N - j - k - 1, s, t, W, X) = "+
 														"&0",
-													By(
-														termwise,
-														At(int_sum.Vanish, L, h.TermAs[Fun[Nat, Int]]("λk:num. "+
-															"    fock_sign(k, L) * "+
-															"    &binomial(j + k, j) * "+
-															"    fock_weighted_supercommutator(Y, n, K ∖ {j}, L ∖ {k}, N - j - k - 1, s, t, W, X)"))))))
+													By(termwise, int_sum.Vanish))))
 									})
 							})
 						e.Otherwise(
@@ -6614,9 +5665,9 @@ var fockWick = fockWickThm{family.Add(registry.ProofEntry{
 									"k is a mode of L",
 									"j + k reaches the order")
 								jSum := GroupPremises(
-									parts[1], lowest[0], nat_sum.TermLeSum.At(g.TermAs[Fun[Nat, Nat]]("λi:num. i"), K, j))
+									lowest[0], lowest[1], nat_sum.TermLeSum.At(g.TermAs[Fun[Nat, Nat]]("λi:num. i"), K, j))
 								kSum := GroupPremises(
-									parts[2], kParts[0], nat_sum.TermLeSum.At(g.TermAs[Fun[Nat, Nat]]("λi:num. i"), L, k))
+									parts[0], kParts[0], nat_sum.TermLeSum.At(g.TermAs[Fun[Nat, Nat]]("λi:num. i"), L, k))
 								filled := g.Have(
 									"L has a mode",
 									"1 ≤ card(L)",
@@ -6625,11 +5676,11 @@ var fockWick = fockWickThm{family.Add(registry.ProofEntry{
 											"L is not empty",
 											"¬(L = ∅)",
 											BySets(kParts[0])),
-										GroupPremises(parts[2], At(cardinality.CardEqZero, L))))
+										GroupPremises(parts[0], At(cardinality.CardEqZero, L))))
 								counts := g.Have(
 									"so K and L have one mode each, of sums j and k, and the order is j + k",
 									"card(K) = 1 ∧ card(L) = 1 ∧ Σ_{i∈K} i = j ∧ Σ_{i∈L} i = k ∧ N = j + k",
-									ByArith(parts[0], parts[7], parts[8], jSum, kSum, kParts[1], filled))
+									ByArith(rest[1], parts[5], parts[6], jSum, kSum, kParts[1], filled))
 								countParts := g.Conjuncts(
 									counts,
 									"K has one mode",
@@ -6640,14 +5691,14 @@ var fockWick = fockWickThm{family.Add(registry.ProofEntry{
 								isJ := g.Have(
 									"K is {j}",
 									"K = {j}",
-									By(GroupPremises(parts[1], lowest[0], countParts[0], At(cardinality.CardOneSingleton, K, j))))
+									By(GroupPremises(lowest[0], lowest[1], countParts[0], At(cardinality.CardOneSingleton, K, j))))
 								isK := g.Have(
 									"L is {k}",
 									"L = {k}",
-									By(GroupPremises(parts[2], kParts[0], countParts[1], At(cardinality.CardOneSingleton, L, k))))
+									By(GroupPremises(parts[0], kParts[0], countParts[1], At(cardinality.CardOneSingleton, L, k))))
 								g.Do(isJ.Rw(), isK.Rw(), countParts[4].Rw())
 								edge := GroupPremises(
-									modes, parts[3], parts[4], parts[5], parts[6], At(fockWickEdge, Y, W, X, s, t, j, k, n))
+									modes, parts[1], parts[2], parts[3], parts[4], At(fockWickEdge, Y, W, X, s, t, j, k, n))
 								single := GroupPremises(minor, At(fockMinorSingle, P, j, k))
 								g.Cases(g.Term("s = t ∧ W = X"))
 								g.When(
@@ -6673,19 +5724,15 @@ var fockWick = fockWickThm{family.Add(registry.ProofEntry{
 											ByArith(unpaired, edge))
 									})
 							})
-
-					})
-			}))
+					}))))
 		a.Show(
-			"at the number of modes of I",
-			By(GroupPremises(
-				finI, finJ, belowU, belowV, boundX, boundY, orderI, orderJ,
-				byCount.At(a.TermAs[Nat]("card(I)"), I, J, U, V, x, y, M))))
+			"at J, U, V, x, y and M",
+			By(GroupPremises(finJ, belowU, belowV, boundX, boundY, orderI, orderJ, wick.At(J, U, V, x, y, M))))
 	}),
 })}
 
 // FockSupercommutator — Wick's identity at a fixed exponent, the first identity of
-// wire_geometry.FermionFactors: for modes I and J with as many modes in each and
+// price_crossing.FermionFactors: for modes I and J with as many modes in each and
 // 2L + 2 = w(I) + w(J), once the cutoff n is large against U, V, L and s₁, the binomially weighted
 // supercommutator of the coefficients of I and J between U and V, summed over the states
 // below n, is the signed binomial minor where U = V and 0 elsewhere. The weight

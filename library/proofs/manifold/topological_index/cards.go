@@ -127,7 +127,7 @@ var TangentNormalComplexOrientation = tangentNormalComplexOrientationThm{family.
 		},
 		Conclusion: "continuous_projection_bundle(tangent_manifold(M).topology, " +
 			"    index_tangent_normal(M, N, f)) ∧ " +
-			"(∀p:prod(A, prod(set(A), A → num → real) → num → real). " +
+			"(∀p:prod(A, chart(A) → num → real). " +
 			"    p ∈ tangent_bundle(M) ⇒ projection_rank(index_tangent_normal(M, N, f), p) + M.dim = N)",
 	},
 		"Differentiate the real tubular map. Its normal quotient is the pullback of ν⊕ν "+
@@ -165,9 +165,7 @@ var TangentTubeExists = tangentTubeExistsThm{family.Add(registry.ProofEntry{
 			"compact_in(M.topology, ⋃M.topology)",
 			"smooth_manifold_embedding(M, euclidean_manifold(N), f)",
 		},
-		Conclusion: "∃h:(prod(prod(A, prod(set(A), A → num → real) → num → real), num → complex) → " +
-			"        num → " +
-			"        complex). " +
+		Conclusion: "∃h:(prod(prod(A, chart(A) → num → real), num → complex) → num → complex). " +
 			"    index_tangent_tube(M, N, f, h)",
 	},
 		"By manifold_embedding.CompactTubularRetraction, the real normal endpoint map (x, u) ↦ "+
@@ -238,8 +236,8 @@ var EmbeddingIndexDefined = embeddingIndexDefinedThm{family.Add(registry.ProofEn
 		Binders: "∀M:manifold_ops(A). " +
 			"∀N:num. " +
 			"∀f:(A → num → real). " +
-			"∀h:(prod(prod(A, prod(set(A), A → num → real) → num → real), num → complex) → num → complex). " +
-			"∀a:set(relative_triple(prod(A, prod(set(A), A → num → real) → num → real))).",
+			"∀h:(prod(prod(A, chart(A) → num → real), num → complex) → num → complex). " +
+			"∀a:set(relative_triple(prod(A, chart(A) → num → real))).",
 		Hypotheses: []string{
 			"smooth_manifold_embedding(M, euclidean_manifold(N), f)",
 			"index_tangent_tube(M, N, f, h)",
@@ -272,10 +270,7 @@ var PointPushforward = pointPushforwardThm{family.Add(registry.ProofEntry{
 	},
 	Build: family.Card(Statement{
 		Binders: "∀N:num. " +
-			"∀h:(prod(prod((num → real), prod(set(num → real), (num → real) → num → real) → num → real), " +
-			"            num → complex) → " +
-			"        num → " +
-			"        complex).",
+			"∀h:(prod(prod((num → real), chart(num → real) → num → real), num → complex) → num → complex).",
 		Hypotheses: []string{
 			"index_tangent_tube(euclidean_manifold(0), N, λy:(num → real). λi:num. &0, h)",
 		},
@@ -286,10 +281,7 @@ var PointPushforward = pointPushforwardThm{family.Add(registry.ProofEntry{
 			"    kc_class(tangent_manifold(euclidean_manifold(0)).topology, " +
 			"        mk_kc_triple(projection_trivial(tangent_manifold(euclidean_manifold(0)).topology, 1), " +
 			"            projection_trivial(tangent_manifold(euclidean_manifold(0)).topology, 0), " +
-			"            λp:prod((num → real), " +
-			"                    prod(set(num → real), (num → real) → num → real) → num → real). " +
-			"            λi:num. " +
-			"            λj:num. " +
+			"            λp:prod((num → real), chart(num → real) → num → real). λi:num. λj:num. " +
 			"                complex_of_real(&0)))) = " +
 			"kc_class(complex_coordinate_topology(N), index_bott_triple(N))",
 	},
@@ -314,8 +306,8 @@ var TubularChoiceIndependent = tubularChoiceIndependentThm{family.Add(registry.P
 		Binders: "∀M:manifold_ops(A). " +
 			"∀N:num. " +
 			"∀f:(A → num → real). " +
-			"∀h k:(prod(prod(A, prod(set(A), A → num → real) → num → real), num → complex) → num → complex). " +
-			"∀a:set(relative_triple(prod(A, prod(set(A), A → num → real) → num → real))).",
+			"∀h k:(prod(prod(A, chart(A) → num → real), num → complex) → num → complex). " +
+			"∀a:set(relative_triple(prod(A, chart(A) → num → real))).",
 		Hypotheses: []string{
 			"smooth_manifold_embedding(M, euclidean_manifold(N), f)",
 			"index_tangent_tube(M, N, f, h)",
@@ -348,9 +340,9 @@ var TopologicalIndexOnEmbedding = topologicalIndexOnEmbeddingThm{family.Add(regi
 		Binders: "∀M:manifold_ops(A). " +
 			"∀N:num. " +
 			"∀f:(A → num → real). " +
-			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
-			"∀h:(prod(prod(A, prod(set(A), A → num → real) → num → real), num → complex) → num → complex). " +
-			"∀a:set(relative_triple(prod(A, prod(set(A), A → num → real) → num → real))).",
+			"∀g:(chart(A) → (num → real) → num → num → real). " +
+			"∀h:(prod(prod(A, chart(A) → num → real), num → complex) → num → complex). " +
+			"∀a:set(relative_triple(prod(A, chart(A) → num → real))).",
 		Hypotheses: []string{
 			"compact_in(M.topology, ⋃M.topology)",
 			"smooth_manifold_embedding(M, euclidean_manifold(N), f)",

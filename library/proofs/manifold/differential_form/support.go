@@ -22,11 +22,7 @@ var SupportOutside = supportOutsideThm{family.Add(registry.ProofEntry{
 	Name: "SupportOutside",
 	Key:  "prop_1db1cd1504fb6281",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀c:prod(set(A), A → num → real). " +
-			"∀x:A. " +
-			"∀P:(num → num → real).",
+		Binders: "∀M:manifold_ops(A). ∀ω:form(A). ∀c:chart(A). ∀x:A. ∀P:(num → num → real).",
 		Hypotheses: []string{
 			"compatible_chart(M, c)",
 			"x ∈ fst(c)",
@@ -69,8 +65,7 @@ var SupportClosed = supportClosedThm{family.Add(registry.ProofEntry{
 	Key:  "prop_f93921ff3aa0ac0f",
 	Deps: []registry.EntryLike{SupportDef, function_support.SupportClosed},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders:    "∀M:manifold_ops(A). ∀ω:form(A).",
 		Hypotheses: []string{"is_topology(M.topology)"},
 		Conclusion: "closed_in(M.topology, manifold_form_support(M, ω))",
 	},
@@ -88,9 +83,7 @@ var SupportEmpty = supportEmptyThm{family.Add(registry.ProofEntry{
 		smooth_manifold.ChartDef,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders:    "∀M:manifold_ops(A). ∀k:num. ∀ω:form(A).",
 		Hypotheses: []string{"manifold_form_on(M, k, ω)"},
 		Conclusion: "manifold_form_support(M, ω) = ∅ ⇔ ω = «zero family»",
 	},
@@ -115,10 +108,7 @@ var SupportCoordinate = supportCoordinateThm{family.Add(registry.ProofEntry{
 		vec_form.PullbackIdentity,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀c:prod(set(A), A → num → real).",
+		Binders:    "∀M:manifold_ops(A). ∀k:num. ∀ω:form(A). ∀c:chart(A).",
 		Hypotheses: []string{"manifold_form_on(M, k, ω)", "compatible_chart(M, c)"},
 		Conclusion: "function_support(subtopology(euclidean_topology(M.dim), «chart image»(c)), " +
 			"    λP:(num → num → real). &0, " +
@@ -144,10 +134,7 @@ var WeightSupport = weightSupportThm{family.Add(registry.ProofEntry{
 		topological_space.InterClosed,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀f:(A → real). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀k:num. ∀f:(A → real). ∀ω:form(A).",
 		Hypotheses: []string{
 			"smooth_manifold_function(M, f)",
 			"manifold_form_on(M, k, ω)",
@@ -172,9 +159,7 @@ var WedgeSupport = wedgeSupportThm{family.Add(registry.ProofEntry{
 		topological_space.ClosureMono,
 	},
 	Build: family.Card(
-		"∀M:manifold_ops(A). "+
-			"∀p q:num. "+
-			"∀α β:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). "+
+		"∀M:manifold_ops(A). ∀p q:num. ∀α β:form(A). "+
 			"    manifold_form_support(M, manifold_form_wedge(M, p, q, α, β)) ⊆ "+
 			"    manifold_form_support(M, α) ∩ manifold_form_support(M, β)",
 		"In an active chart every wedge coefficient at a point is a sum of products of a "+
@@ -195,9 +180,7 @@ var ExteriorDerivativeSupport = exteriorDerivativeSupportThm{family.Add(registry
 		vec_smooth.PartialDerivativeLocal,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders:    "∀M:manifold_ops(A). ∀k:num. ∀ω:form(A).",
 		Hypotheses: []string{"manifold_form_on(M, k, ω)"},
 		Conclusion: "manifold_form_support(M, manifold_exterior_derivative(M, k, ω)) ⊆ " +
 			"manifold_form_support(M, ω)",
@@ -219,10 +202,7 @@ var SupportRestrict = supportRestrictThm{family.Add(registry.ProofEntry{
 		function_support.SupportRestrictOpen,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀U:set(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders:    "∀M:manifold_ops(A). ∀k:num. ∀U:set(A). ∀ω:form(A).",
 		Hypotheses: []string{"manifold_form_on(M, k, ω)", "U ∈ M.topology"},
 		Conclusion: "manifold_form_support(open_submanifold(M, U), manifold_form_restrict(M, U, ω)) = " +
 			"U ∩ manifold_form_support(M, ω)",

@@ -9,7 +9,9 @@
 // The distance from a fixed point of a metric space is continuous. What
 // composing with a continuous function of the line gives is
 // continuous.Compose after real_continuous's laws. On a nonempty compact
-// set such a function attains a least value and a greatest one.
+// set such a function attains a least value and a greatest one, and so a
+// greatest one on an inhabited set cut out by continuous constraints
+// inside a compact set.
 
 package real_valued
 
@@ -23,6 +25,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/real_sgn_abs"
 	"github.com/euc-ai/xugo/library/proofs/real/real_topology"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+	"github.com/euc-ai/xugo/library/proofs/topology/compact"
 	"github.com/euc-ai/xugo/library/proofs/topology/continuous"
 	"github.com/euc-ai/xugo/library/proofs/topology/metric_space"
 	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
@@ -800,5 +803,116 @@ var ContinuousCompactMaximum = continuousCompactMaximumThm{family.Add(registry.P
 							"the attaining value is the range supremum",
 							By(inRange, attained, greatest))
 					}))))
+	}),
+})}
+
+// ConstrainedMaximum — a continuous real function on a space attains its maximum on the set cut
+// out by continuous constraints F(j) ≤ 1, j ∈ J, once that set is inhabited and lies in a
+// compact set: each constraint cuts out a closed set, so their intersection is a closed subset
+// of a compact set, compact, and the extreme value theorem applies.
+var ConstrainedMaximum = constrainedMaximumThm{family.Add(registry.ProofEntry{
+	Name: "ConstrainedMaximum",
+	Key:  "prop_44ede8eb2c70de57",
+	Build: family.Theorem(Statement{
+		Binders: "∀T:set(set(A)). ∀J:set(B). ∀F:(B → A → real). ∀f:(A → real). ∀K:set(A). ∀p:A.",
+		Hypotheses: []string{
+			"is_topology(T)",
+			"⋃T = 𝕌",
+			"∀j:B. j ∈ J ⇒ continuous_map(T, real_topology, F(j))",
+			"continuous_map(T, real_topology, f)",
+			"compact_in(K)",
+			"∀x:A. (∀j:B. j ∈ J ⇒ F(j, x) ≤ &1) ⇒ x ∈ K",
+			"∀j:B. j ∈ J ⇒ F(j, p) ≤ &1",
+		},
+		Conclusion: "∃u:A. " +
+			"    (∀j:B. j ∈ J ⇒ F(j, u) ≤ &1) ∧ (∀v:A. (∀j:B. j ∈ J ⇒ F(j, v) ≤ &1) ⇒ f(v) ≤ f(u))",
+	}, func(
+		a *Argument,
+		T *Expr[Set[Set[A]]],
+		J *Expr[Set[B]],
+		F *Arrow2[B, A, Real],
+		f *Arrow[A, Real],
+		K *Expr[Set[A]],
+		p *Expr[A],
+		topology, whole, constraintsContinuous, objectiveContinuous, compactK, insideK, feasible Fact,
+	) {
+		line := a.TermAs[Set[Set[Real]]]("real_topology")
+		feasibleSet := a.TermAs[Set[A]]("{x:A | ∀j:B. j ∈ J ⇒ F(j, x) ≤ &1}")
+		eachClosed := a.Have(
+			"each constraint F(j) ≤ 1 cuts out a closed set",
+			"∀j:B. j ∈ J ⇒ closed_in(T, (λj:B. {x:A | x ∈ ⋃T ∧ F(j, x) ≤ &1})(j))",
+			Derive(func(b *Argument) {
+				b.FixAs[B]("j")
+				inJ := b.Assume()
+				one := b.Have(
+					"the constant 1 is continuous on T",
+					"continuous_map(T, real_topology, λx:A. &1)",
+					By(
+						topology,
+						continuous.Constant.At(T, line, b.TermAs[Real]("&1")),
+						real_topology.RealSpace,
+						set_basic.InUniv),
+				)
+				b.Show(
+					"a sublevel set of a continuous function is closed",
+					By(
+						topology,
+						constraintsContinuous,
+						inJ,
+						one,
+						ClosedWhereLessEq.At(
+							T, b.TermAs[Fun[A, Real]]("F(j)"), b.TermAs[Fun[A, Real]]("λx:A. &1"))),
+				)
+			}),
+		)
+		allClosed := a.Have(
+			"so is the set where all of them hold, an intersection of closed sets",
+			"closed_in(T, {x:A | ∀j:B. j ∈ J ⇒ x ∈ (λj:B. {x:A | x ∈ ⋃T ∧ F(j, x) ≤ &1})(j)})",
+			By(
+				topology,
+				eachClosed,
+				whole,
+				topological_space.IndexedIntersClosedWhole.At(
+					T,
+					J,
+					a.TermAs[Fun2[B, A, Bool]]("λj:B. {x:A | x ∈ ⋃T ∧ F(j, x) ≤ &1}"))),
+		)
+		sameSet := a.Have(
+			"every point lies in the space, so that set is the feasible set",
+			"{x:A | ∀j:B. j ∈ J ⇒ x ∈ (λj:B. {x:A | x ∈ ⋃T ∧ F(j, x) ≤ &1})(j)} = "+
+				"{x:A | ∀j:B. j ∈ J ⇒ F(j, x) ≤ &1}",
+			BySets(whole),
+		)
+		closed := a.Have(
+			"the feasible set is closed",
+			"closed_in(T, {x:A | ∀j:B. j ∈ J ⇒ F(j, x) ≤ &1})",
+			By(sameSet, allClosed),
+		)
+		inside := a.Have(
+			"and lies in K",
+			"{x:A | ∀j:B. j ∈ J ⇒ F(j, x) ≤ &1} ⊆ K",
+			BySets(insideK),
+		)
+		compactSet := a.Have(
+			"so it is compact, a closed subset of the compact K",
+			"compact_in(T, {x:A | ∀j:B. j ∈ J ⇒ F(j, x) ≤ &1})",
+			By(closed, compactK, inside, compact.ClosedSubsetCompact.At(T, K, feasibleSet)),
+		)
+		inhabited := a.Have(
+			"it holds p, so it is not empty",
+			"{x:A | ∀j:B. j ∈ J ⇒ F(j, x) ≤ &1} ≠ ∅",
+			BySets(feasible),
+		)
+		attained := a.Have(
+			"f attains its maximum on the compact feasible set",
+			"∃u:A. "+
+				"    u ∈ {x:A | ∀j:B. j ∈ J ⇒ F(j, x) ≤ &1} ∧ "+
+				"    (∀v:A. v ∈ {x:A | ∀j:B. j ∈ J ⇒ F(j, x) ≤ &1} ⇒ f(v) ≤ f(u))",
+			By(inhabited, compactSet, objectiveContinuous, ContinuousCompactMaximum.At(T, f, feasibleSet)),
+		)
+		a.Show(
+			"membership in the feasible set is the constraints",
+			BySets(attained),
+		)
 	}),
 })}

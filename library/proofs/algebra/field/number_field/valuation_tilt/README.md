@@ -27,7 +27,7 @@ The third group is the tilt `tilt_ring`: the sequences of residues modulo p of O
 
 | Member | Statement |
 |---|---|
-| `AlgebraicNumbersGaloisHost` | Every number field inside the complex numbers consists of algebraic numbers, and every finite set of algebraic numbers lies in one such field that is Galois over the rationals. — card |
+| `AlgebraicNumbersGaloisHost` | Every number field inside the complex numbers consists of algebraic numbers, and every finite set of algebraic numbers lies in one such field that is Galois over the rationals. |
 | `AlgebraicValuationExists` | Every prime of a number field above p is cut out by a valuation ring of the algebraic numbers: the non-units of the valuation ring that are integers of the field are exactly the prime. — card |
 | `AlgebraicValuationFromPrimes` | A choice of one prime above p in every number field inside the complex numbers, given as the traces Q ∩ K of one set Q, comes from exactly one valuation ring of the algebraic numbers. — card |
 | `AlgebraicValuationRestriction` | A valuation ring of the algebraic numbers above p meets a number field K in the localization of its integers at a prime above p, and on K its value is the order at that prime times log p over the ramification index: minus the normalized logarithmic absolute value. — card |
@@ -37,7 +37,8 @@ The third group is the tilt `tilt_ring`: the sequences of residues modulo p of O
 | `AlgebraicValuationResidueField` | The non-units of a valuation ring of the algebraic numbers above p form a maximal ideal, and the residue field is an algebraically closed field of characteristic p every finite subset of which lies in a finite subfield. — card |
 | `AlgebraicValuationConjugate` | Two valuation rings above p that agree on a number field F are carried one to the other, inside any finite Galois extension K of F, by an automorphism of K over F, which also carries the value of the first to the value of the second. — card |
 | `AlgebraicValuationGaloisConjugate` | Any two valuation rings of the algebraic numbers above p are carried one to the other, inside any number field Galois over the rationals, by an element of its Galois group, values included. — card |
-| `AlgebraicValuationRoots` | Every element of a valuation ring of the algebraic numbers has a compatible sequence of p-power roots in the ring: r(0) is the element and each term is the p-th power of the next. — card |
+| `AlgebraicValuationPthRoot` | Every element of a valuation ring of the algebraic numbers above p is the p-th power of an element of the ring. |
+| `AlgebraicValuationRoots` | Every element of a valuation ring of the algebraic numbers has a compatible sequence of p-power roots in the ring: r(0) is the element and each term is the p-th power of the next. |
 | `UnramifiedPowerQuotient` | At a prime p unramified in a number field the multiples of p^L are the integers lying in the L-th power of every prime above p, residues modulo those powers can be prescribed independently, and an integer lies in the L-th power of a prime above p exactly when a multiple of it by an integer outside the prime is divisible by p^L. — card |
 | `UnramifiedPlaceQuotient` | For a number field unramified at p, an integer of the field is a multiple of p^L in a valuation ring above p exactly when it lies in the L-th power of the prime under that ring. So the quotients of the integers by the powers of that prime embed in the quotients of the valuation ring by the powers of p. — card |
 | `UnramifiedResidueLift` | At a prime W above an unramified p in a number field Galois over the rationals, every automorphism of the residue ring at W is induced by exactly one element of the Galois group, and that element fixes W. — card |

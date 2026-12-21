@@ -19,7 +19,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
 	_ "github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	_ "github.com/euc-ai/xugo/library/proofs/sets/set_basic"
-	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_rational_modular"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/modular_base"
 	"github.com/euc-ai/xugo/library/registry"
 )
 

@@ -32,10 +32,7 @@ var ConnectingWedgeClassRight = connectingWedgeClassRightThm{family.Add(registry
 		de_rham_cover.ConnectingWedgeRight,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀k p:num. " +
-			"∀U V:set(A). " +
-			"∀s t:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀k p:num. ∀U V:set(A). ∀s t:set(form(A)).",
 		Hypotheses: []string{
 			"U ∈ M.topology",
 			"V ∈ M.topology",
@@ -78,10 +75,7 @@ var ConnectingWedgeClassLeft = connectingWedgeClassLeftThm{family.Add(registry.P
 		de_rham_cover.ConnectingWedgeLeft,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀k p:num. " +
-			"∀U V:set(A). " +
-			"∀s t:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀k p:num. ∀U V:set(A). ∀s t:set(form(A)).",
 		Hypotheses: []string{
 			"U ∈ M.topology",
 			"V ∈ M.topology",

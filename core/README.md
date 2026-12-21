@@ -485,8 +485,8 @@ statements through one door are one entry of it, and the statements are
 compared to say so: the list names the statement a certificate was minted
 over, whatever else has that statement's key.
 
-The replay harness reads it (`checkAssumptions`,
-`library/integrity/gates/replay_test.go`): what a member's certificates
+Both certificate replay and source checks read it (`checkAssumptions`,
+`library/integrity/gates/source_check_test.go`): what a member's certificates
 assume must lie among the member's recorded edges — its dependency cone and
 the foundations of the capabilities recorded there — and is never the
 member's own statement, nor a `TestThm`. The entry an assumption states is
@@ -560,3 +560,25 @@ The rules, the only functions that produce a theorem: those of
 | `EqTrans(t0, t1)` | Equality transitivity: <br>`{h0} ⊢ l = m` <br> `{h1} ⊢ m = r` <br> →` {h0} + {h1} ⊢ l = r` |
 | `EqSym(t)` | Equality symmetry: <br>`... ⊢ l = r` <br> →`... ⊢ r = l` |
 | `c.TypeDefExpand(t)` | Type definition, its two theorems: from `⊢ P(_)`, the statement `NewTypeDef` minted the type by, <br>→ `⊢ abs(rep a) = a` and `⊢ P(r) = (rep(abs r) = r)`, at `c` either of the pair's constants |
+
+### Exporting a derivation
+
+A process started with `XUGO_CERT_MODE=record` retains the instruction
+behind each realized certificate. The setting is read at initialization
+because a proof can use a lemma built by a package initializer.
+`ThmCert.Derivation` is a read-only handle. Its edges retain premises'
+instructions, with a builder promise resolved through its settled result.
+Reading a derivation runs no builders. A derived cell carries these edges
+into settlement alongside its own statement and assumptions.
+
+`DerivationVar` reads the exact kernel variable name in an instruction.
+A recorded `%i` denotes the de Bruijn variable at positive level i.
+Ordinary `Var` escapes the reserved prefix in user names. Preserving this
+distinction keeps a free `ˍ1` free under a recorded `%1` binder.
+
+The kernel never accepts a derivation as evidence. The
+[certificate reader](../library/internal/proofcert/replay.go) applies the
+ordinary rules to the arguments again. It can look up a defined constant
+in the existing table, but cannot install a definition or an axiom from a
+file. Its caller supplies imported theorems under the same boundary as a
+source check. Without recording, certificates retain no inference graph.

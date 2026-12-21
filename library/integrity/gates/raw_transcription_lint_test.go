@@ -68,29 +68,6 @@ func rawTranscriptionSites(fset *token.FileSet, af *ast.File) (sites []string, c
 }
 
 func TestLintNoRawTranscription(t *testing.T) {
-	declared := proverDeclaredNames(t)
-	for _, name := range rawTranscriptionCalls {
-		if !declared[name] {
-			t.Errorf("%s is not declared in %s — renamed? the lint would no longer see its calls", name, proverSourceDir)
-		}
-	}
-
-	fset := chapterFileSet(t)
-	calls := 0
-	for _, path := range chapterProofFiles(t) {
-		sites, n := rawTranscriptionSites(fset, chapterAST(t, path))
-		calls += n
-		for _, site := range sites {
-			t.Errorf("%s — the emitter's transcription of a session step, not a curated proof: "+
-				"state the claim as the text of a Have, name each premise by its handle "+
-				"(a verb's result, Given, a.Hyp), and let the close's By list what it reads "+
-				"(.claude/agents/xugo-prover.md, Phase 2)", site)
-		}
-	}
-	if wholeCorpus(t) && calls == 0 {
-		t.Fatalf("no call read in any proof file — the reader broke, the gate is vacuous")
-	}
-
 	// The negative control: every name, in each spelling, is found once.
 	const bad = `package x
 func f(a *Argument, ctx *Script, h Fact) {
@@ -109,6 +86,14 @@ func f(a *Argument, ctx *Script, h Fact) {
 	if len(sites) != 10 {
 		t.Fatalf("negative control: want 10 sites, got %d: %v", len(sites), sites)
 	}
+	declared := proverDeclaredNames(t)
+	for _, name := range rawTranscriptionCalls {
+		if !declared[name] {
+			t.Errorf("%s is not declared in %s — renamed? the lint would no longer see its calls", name, proverSourceDir)
+		}
+	}
+
+	checkChapters(t)
 }
 
 // proverDeclaredNames is every function and method name prover/proof
@@ -133,4 +118,28 @@ func proverDeclaredNames(t *testing.T) map[string]bool {
 		}
 	}
 	return names
+}
+
+func lintNoRawTranscription(t *chapterRule) {
+
+	calls := 0
+
+	t.visit = func(pkg *chapterPackage) {
+		fset := pkg.fset
+		for _, path := range pkg.files {
+			sites, n := rawTranscriptionSites(fset, pkg.asts[path])
+			calls += n
+			for _, site := range sites {
+				t.Errorf("%s — the emitter's transcription of a session step, not a curated proof: "+
+					"state the claim as the text of a Have, name each premise by its handle "+
+					"(a verb's result, Given, a.Hyp), and let the close's By list what it reads "+
+					"(.claude/agents/xugo-prover.md, Phase 2)", site)
+			}
+		}
+	}
+	t.finish = func(t *testing.T) {
+		if wholeCorpus(t) && calls == 0 {
+			t.Fatalf("no call read in any proof file — the reader broke, the gate is vacuous")
+		}
+	}
 }

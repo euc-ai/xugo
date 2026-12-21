@@ -2,8 +2,8 @@
 // member registers into, the chapter's table of the terms its statements
 // share, and the family's ONE shared recorded CNF cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=form_homotopy.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=vector/form_homotopy go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=form_homotopy.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=vector/form_homotopy go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package form_homotopy
 

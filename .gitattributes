@@ -4,4 +4,5 @@
 
 # A chapter's recorded refutations, and the emit tests' store of them.
 *.cnf.pb binary
+*.proof.pb binary
 *.gob    binary

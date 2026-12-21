@@ -97,7 +97,7 @@ var GoodCoverDeRhamAcyclic = goodCoverDeRhamAcyclicThm{family.Add(registry.Proof
 							topological_space.IntersOpen.Read(topology).At(V)))
 					e, inChart := b.ObtainAs[chart](
 						"⋂𝒱 lies in a compatible chart e where its image is smoothly contractible",
-						"∃e:prod(set(A), A → num → real). "+
+						"∃e:chart(A). "+
 							"    compatible_chart(M, e) ∧ ⋂𝒱 ⊆ fst(e) ∧ vec_smoothly_contractible⟨M.dim⟩(image(snd(e), ⋂𝒱))",
 						By(small.At(V), meets[0], meets[1], meets[2], meets[3]))
 					b.Show(

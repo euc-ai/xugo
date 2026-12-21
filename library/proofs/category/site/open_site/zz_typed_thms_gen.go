@@ -560,3 +560,51 @@ func (th openTopologyCoverageThm) Inst[Type0 TypePhantom]() Fact {
 func (th openTopologyCoverageThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
+
+type intersectionMembershipThm struct{ entry *registry.ProofEntry }
+
+func (th intersectionMembershipThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th intersectionMembershipThm) DepName() string { return th.entry.Name }
+
+func (th intersectionMembershipThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th intersectionMembershipThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th intersectionMembershipThm) At[Type0 TypePhantom](V ext.Typed[ext.Fun2[Nat, Type0, Bool]], p ext.Typed[Nat], x ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(V, p, x)
+}
+
+type membersDetermineRepresentativeThm struct{ entry *registry.ProofEntry }
+
+func (th membersDetermineRepresentativeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th membersDetermineRepresentativeThm) DepName() string { return th.entry.Name }
+
+func (th membersDetermineRepresentativeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th membersDetermineRepresentativeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th membersDetermineRepresentativeThm) At[Type0 TypePhantom](p ext.Typed[Nat], f, g ext.Typed[ext.Fun[Nat, MorphismTriple[ext.Set[Type0], Bool]]]) Fact {
+	return th.Inst[Type0]().At(p, f, g)
+}
+
+type representativeSourceThm struct{ entry *registry.ProofEntry }
+
+func (th representativeSourceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th representativeSourceThm) DepName() string { return th.entry.Name }
+
+func (th representativeSourceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th representativeSourceThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th representativeSourceThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], p ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, MorphismTriple[ext.Set[Type0], Bool]]]) Fact {
+	return th.Inst[Type0]().At(T, p, f)
+}

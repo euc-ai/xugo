@@ -182,7 +182,7 @@ func (m *ConstMetaManager) MarkStructurePredicate(name core.TermName) {
 }
 
 func (m *ConstMetaManager) RegisterConstSyntax(name core.TermName, s *dsl.ConstSyntax) {
-	if s == nil || (len(s.Implicit) == 0 && s.Outfix == nil && s.Operator == nil && s.BigOp == nil && s.Structure == nil && s.Overload == nil && s.Coercion == nil && !s.StructurePredicate && s.Bundle == nil && s.Tuple == nil && s.Dims == 0) {
+	if s == nil || (len(s.Implicit) == 0 && s.Outfix == nil && s.Operator == nil && s.BigOp == nil && s.Structure == nil && s.Overload == nil && s.Coercion == nil && !s.StructurePredicate && s.Bundle == nil && s.Tuple == nil && s.Dims == 0 && s.Subject == nil) {
 		return
 	}
 	if _, loaded := m.syntax.LoadOrStore(name, s); loaded {

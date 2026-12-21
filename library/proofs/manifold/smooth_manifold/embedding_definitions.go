@@ -23,7 +23,7 @@ var ImmersionDef = immersionDefThm{family.Define(registry.DefEntry{
 		"∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀f:(A → B). " +
 			"    smooth_manifold_immersion(M, N, f) ⇔ " +
 			"    smooth_manifold_map(M, N, f) ∧ " +
-			"    (∀c:prod(set(A), A → num → real). ∀d:prod(set(B), B → num → real). ∀x:A. " +
+			"    (∀c:chart(A). ∀d:chart(B). ∀x:A. " +
 			"        compatible_chart(M, c) ∧ compatible_chart(N, d) ∧ x ∈ fst(c) ∧ f(x) ∈ fst(d) ⇒ " +
 			"        injective_on({y:num → real | vec⟨M.dim⟩(y)}, " +
 			"            matrix_act⟨M.dim⟩( " +

@@ -12,27 +12,48 @@ Go at the version `go.mod` names; there is nothing else to install.
 ```sh
 go build ./... && go vet ./...
 go build -o xugo ./engine/cmd/xugo/
-XUGO_REPLAY_ONE=<family>.<Name> go test -v ./library/integrity/gates/ -run '^TestReplayAll$' -count=1
-go test -count=1 -run TestLint ./library/integrity/gates/
 ```
 
-The second line builds the CLI and the session server (git ignores the
-binary). The third replays one member through the kernel and the
-fourth is the lint battery: the two are the check for a change to one
-proof. A change that adds, moves, renames or restates a member runs
-`go generate ./library/...` first (`CONTRIBUTING.md`, "Generated
-files"), and is committed only once the replay and the lint battery
-pass after it: a stale generated file or a red lint breaks the next
-change built on the commit. `CONTRIBUTING.md` has every check a change
-passes before it merges, the whole-corpus battery among them, and the
-constitution's §"Verification contract" says which edits need more
-than one member's replay. Several tests hold a wall-clock budget, so
-run one heavy suite at a time. A check writes its whole output to a
-file, and its verdict is read from that file: a pipe's exit status is
-its last command's, and a tail or a filter drops the failing test's
-name. A replay runs with `-v`: only then does its log name each member
-it replayed and the size of its selection, so one run is the whole
-evidence and is never repeated to see what a bare `ok` hid.
+Choose [daily checks](CONTRIBUTING.md#daily-development) by the edit.
+
+- **Adding mathematics.** After generation and recording, run Integrity
+  once on the assembled tree. It covers lint, statement identity, the
+  dependency graph, generated files and kernel replay of all committed
+  certificates. A pure addition needs no engine suite or separate replay.
+- **Changing engine or kernel code.** Test the affected packages and
+  callers, then run Integrity. Use `go test -count=1 -v ./core` for the
+  kernel or `go test -count=1 -v -p 1 -timeout 180m ./engine/...` for the
+  engine and CLI. While iterating, use `-run` to focus on the code being
+  changed. For kernel changes or changes shared by all proof builds,
+  run the full source check once on the assembled tree.
+
+```sh
+sh library/integrity/prooflink.sh check >integrity.out 2>&1
+```
+
+The CI job `Tests` runs Integrity and then the remaining Go packages.
+The independent `Source check` job runs
+`sh library/integrity/prooflink.sh source-check` to regenerate and
+verify every proof certificate from Go in memory.
+
+For a proof edit, update its family's CNF and proof program with the
+member recorder. For a quick source check without writing files, use
+the second command below. A successful recording already checks the
+member it writes.
+
+```sh
+XUGO_RECORD_FAMILY=list.AppendAssoc go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+XUGO_SOURCE_ONE=list.AppendAssoc go test -count=1 -v -run '^TestSourceCheck$' ./library/integrity/gates/
+```
+
+A change that adds, moves, renames or restates a member runs
+`go generate ./library/...` first. Commit only once the changed proofs
+and Integrity pass. See `CONTRIBUTING.md` for all CI checks and the
+constitution's “Verification contract” for the scope of source checks.
+Several tests have wall-clock budgets. Run one heavy suite at a time.
+Write the complete output of each check to a file, check its exit status
+and read its verdict there. Use `-v` for proof checks so the log names
+the members checked and the size of the selection.
 
 Go shares its build cache between checkouts and worktrees only under
 `-trimpath`, set once per machine in `GOFLAGS`: without it a new tree

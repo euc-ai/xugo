@@ -74,6 +74,8 @@ Statements and their proofs follow the constitution
 | `RestrictionRefl` | a tensor on J is a restriction of itself |
 | `RestrictionTrans` | a restriction of a restriction of V is a restriction of V |
 | `RestrictionMap` | a map at a site of J applied to a restriction of U is a restriction of U |
+| `RestrictionInduction` | over a commutative ring, a property of tensors that holds at U and passes from a tensor on J to each of its maps at a site of J holds at every restriction of U |
+| `OperationPreservesRestriction` | over a commutative ring, an operation on tensors that sends each map at a site of J of a tensor on J to a restriction of the images preserves restriction to a tensor whose image lies on J |
 | `SiteSliceRestriction` | over a commutative ring, contracting a site s ∈ J of a tensor against the indicator of a set K of its labels at s gives a restriction of the tensor that is a tensor on J ∖ {s}, keeps the labels at the other sites, and at each word sums the tensor's coefficients over the labels of K at s |
 | `RestrictionMono` | a restriction on J is a restriction on every finite set of sites containing J |
 | `RestrictionOn` | over a commutative ring, a restriction of a tensor on J is a tensor on J |
@@ -101,6 +103,7 @@ Statements and their proofs follow the constitution
 | `MapOn` | a map at a site of J, with finitely many new labels and entries in the ring, keeps a tensor on J a tensor on J |
 | `UnitOn` | the unit tensor is a tensor on every finite set of sites |
 | `DiagonalOn` | the diagonal on S ⊆ J with finitely many labels is a tensor on J |
+| `NumberedDiagonalOn` | the diagonal on all of a finite J with the first n numbered labels is a tensor on J |
 | `ProductOn` | the tensor product of two tensors on J is a tensor on J |
 | `DirectSumOn` | the direct sum on J of two tensors on J is a tensor on J |
 | `NonzeroAtLabels` | a tensor on J that does not vanish at y takes one of its labels at y at every site |

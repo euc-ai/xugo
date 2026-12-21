@@ -2,14 +2,15 @@ package tensor_adelic
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/relative_primes"
 	"github.com/euc-ai/xugo/library/proofs/sets/indexed_functions"
 	"github.com/euc-ai/xugo/library/proofs/topology/compact"
 	"github.com/euc-ai/xugo/library/proofs/topology/product_topology"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_envelope"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_height"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_local_price"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum_geometry"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/spectral_comparison"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -19,7 +20,7 @@ var Descent = descentThm{family.Add(registry.ProofEntry{
 	Reading: "Comparison descends from a finite extension, and the " +
 		"local weights above each place sum to its base-field weight.",
 	Deps: []registry.EntryLike{
-		number_field_places.ProductFormula,
+		relative_primes.ProductFormula,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K L:field_ops(complex). ∀H:(site_tensor(complex, num → real) → real).",
@@ -157,8 +158,8 @@ var HomogeneousAdelicComparison = homogeneousAdelicComparisonThm{family.Add(regi
 		AdelicComparison,
 		CompactTestProjection,
 		tensor_local_price.LocalJointMotion,
-		number_field_places.ProductFormula,
-		tensor_spectrum_geometry.NormalizedSpectrumCompact,
+		relative_primes.ProductFormula,
+		spectral_comparison.NormalizedSpectrumCompact,
 	},
 	Build: family.Card(
 		"∃H:(site_tensor(complex, num → real) → real). adelic_comparison(H) ∧ tensor_price_homogeneous(H)",

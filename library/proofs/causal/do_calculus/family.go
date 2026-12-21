@@ -1,8 +1,8 @@
 // family.go — the do_calculus family manifest: the registry handle every member registers
 // into and the family's shared recorded CNF cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=do_calculus.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=causal/do_calculus go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=do_calculus.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=causal/do_calculus go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package do_calculus
 

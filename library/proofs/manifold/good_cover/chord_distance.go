@@ -39,10 +39,7 @@ var WeightedChartCoordinateSmooth = weightedChartCoordinateSmoothThm{family.Add(
 	Name: "WeightedChartCoordinateSmooth",
 	Key:  "prop_2b87d775abd2145a",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
-			"∀k i:num.",
+		Binders:    "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀k i:num.",
 		Hypotheses: []string{"chart_partition(M, ρ, c)"},
 		Conclusion: "smooth_manifold_function(M, «feature»)",
 		Abbrev: Abbrev{
@@ -192,11 +189,7 @@ var ChordDistanceFinitePrefix = chordDistanceFinitePrefixThm{family.Add(registry
 	Name: "ChordDistanceFinitePrefix",
 	Key:  "prop_be69ace8808a5fe3",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
-			"∀x y:A. " +
-			"∀N:num.",
+		Binders:    "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀x y:A. ∀N:num.",
 		Hypotheses: []string{"∀k:num. N ≤ k ⇒ ρ(k, x) = &0 ∧ ρ(k, y) = &0"},
 		Conclusion: "chord_distance⟨M.dim⟩(ρ, c, x, y) = Σ_{k<N} «chord term»(k, x, y)",
 		Abbrev: Abbrev{
@@ -251,19 +244,12 @@ var ChartPartitionPositiveWeight = chartPartitionPositiveWeightThm{family.Add(re
 	Name: "ChartPartitionPositiveWeight",
 	Key:  "prop_23bdbc790a513a50",
 	Build: family.Sections(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
-			"∀p:A.",
+		Binders:    "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀p:A.",
 		Hypotheses: []string{"chart_partition(M, ρ, c)", "p ∈ ⋃M.topology"},
 		Conclusion: "∃k:num. &0 < ρ(k, p) ∧ compatible_chart(M, c(k)) ∧ p ∈ fst(c(k))",
 	}, func(ctx *Script, headline string) *GoalStackNode {
 		activeChart := ctx.Lemma(Statement{
-			Binders: "∀M:manifold_ops(A). " +
-				"∀ρ:(num → A → real). " +
-				"∀c:(num → prod(set(A), A → num → real)). " +
-				"∀p:A. " +
-				"∀k:num.",
+			Binders:    "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀p:A. ∀k:num.",
 			Hypotheses: []string{"chart_partition(M, ρ, c)", "p ∈ ⋃M.topology", "ρ(k, p) ≠ &0"},
 			Conclusion: "&0 < ρ(k, p) ∧ compatible_chart(M, c(k)) ∧ p ∈ fst(c(k))",
 		}, func(
@@ -1138,9 +1124,9 @@ func activeChartDerivativeInjective(ctx *Script, productRule *GoalStackNode) *Go
 	return ctx.Lemma(Statement{
 		Binders: "∀M:manifold_ops(A). " +
 			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
+			"∀c:(num → chart(A)). " +
 			"∀p:A. " +
-			"∀e:prod(set(A), A → num → real). " +
+			"∀e:chart(A). " +
 			"∀k:num. " +
 			"∀v:(num → real).",
 		Hypotheses: []string{
@@ -1344,7 +1330,7 @@ func activeChartDerivativeInjective(ctx *Script, productRule *GoalStackNode) *Go
 
 func chordFeatureComponents(ctx *Script) *GoalStackNode {
 	return ctx.Lemma(Statement{
-		Binders: "∀ρ:(num → A → real). ∀c:(num → prod(set(A), A → num → real)). ∀k:num.",
+		Binders: "∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀k:num.",
 		Conclusion: "(λx:A. «chord feature»(k, 0, x)) = ρ(k) ∧ " +
 			"(∀i:num. (λx:A. «chord feature»(k, i + 1, x)) = λx:A. ρ(k, x) * snd(c(k), x, i))",
 		Abbrev: Abbrev{
@@ -1385,11 +1371,7 @@ func squaredDifferenceReverse(ctx *Script) *GoalStackNode {
 
 func squaredFeaturesFormChord(ctx *Script, components, reverse *GoalStackNode) *GoalStackNode {
 	return ctx.Lemma(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
-			"∀p z:A. " +
-			"∀k:num.",
+		Binders:    "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀p z:A. ∀k:num.",
 		Conclusion: "sum({l:num | l < M.dim + 1}, «square feature chord») = «chord term»(k, p, z)",
 		Abbrev: Abbrev{
 			{Name: "chord feature", Text: "λk l:num. λx:A. " +
@@ -1443,10 +1425,7 @@ func squaredFeaturesFormChord(ctx *Script, components, reverse *GoalStackNode) *
 
 func packedChordFeatureSmooth(ctx *Script, components *GoalStackNode) *GoalStackNode {
 	return ctx.Lemma(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
-			"∀k l:num.",
+		Binders:    "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀k l:num.",
 		Hypotheses: []string{"chart_partition(M, ρ, c)"},
 		Conclusion: "smooth_manifold_function(M, λx:A. «chord feature»(k, l, x))",
 		Abbrev: Abbrev{
@@ -1486,7 +1465,7 @@ func packedChordFeatureSmooth(ctx *Script, components *GoalStackNode) *GoalStack
 
 func chartCutImage(ctx *Script) *GoalStackNode {
 	return ctx.Lemma(Statement{
-		Binders: "∀M:manifold_ops(A). ∀e:prod(set(A), A → num → real). ∀U:set(A). ∀y:(num → real).",
+		Binders: "∀M:manifold_ops(A). ∀e:chart(A). ∀U:set(A). ∀y:(num → real).",
 		Hypotheses: []string{"is_topology(M.topology)", "compatible_chart(M, e)", "U ∈ M.topology",
 			"y ∈ image(snd(e), fst(e))", "«inverse chart»(y) ∈ U"},
 		Conclusion: "y ∈ «cut image» ∧ " +
@@ -1568,9 +1547,9 @@ func diagonalChordPrefix(
 	return ctx.Lemma(Statement{
 		Binders: "∀M:manifold_ops(A). " +
 			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
+			"∀c:(num → chart(A)). " +
 			"∀p:A. " +
-			"∀e:prod(set(A), A → num → real). " +
+			"∀e:chart(A). " +
 			"∀k:num.",
 		Hypotheses: []string{"chart_partition(M, ρ, c)", "compatible_chart(M, e)", "p ∈ fst(e)"},
 		Conclusion: "∃N:num. ∃U:set(num → real). " +
@@ -1721,9 +1700,9 @@ func chordFeatureDetectsDirection(
 	return ctx.Lemma(Statement{
 		Binders: "∀M:manifold_ops(A). " +
 			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
+			"∀c:(num → chart(A)). " +
 			"∀p:A. " +
-			"∀e:prod(set(A), A → num → real). " +
+			"∀e:chart(A). " +
 			"∀k:num. " +
 			"∀v:(num → real).",
 		Hypotheses: []string{
@@ -1800,9 +1779,9 @@ var ChordDistanceDiagonalHessian = chordDistanceDiagonalHessianThm{family.Add(re
 	Build: family.Sections(Statement{
 		Binders: "∀M:manifold_ops(A). " +
 			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
+			"∀c:(num → chart(A)). " +
 			"∀p:A. " +
-			"∀e:prod(set(A), A → num → real). " +
+			"∀e:chart(A). " +
 			"∀v:(num → real).",
 		Hypotheses: []string{
 			"chart_partition(M, ρ, c)",
@@ -1935,8 +1914,10 @@ var PartitionChordDistance = partitionChordDistanceThm{family.Add(registry.Proof
 	Name: "PartitionChordDistance",
 	Key:  "prop_aabda7b868c06d66",
 	Build: family.Sections(Statement{
-		Binders:    "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → prod(set(A), A → num → real)).",
-		Hypotheses: []string{"chart_partition(M, ρ, c)"},
+		Binders: "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)).",
+		Hypotheses: []string{
+			"chart_partition(M, ρ, c)",
+		},
 		Conclusion: "(∀p z:A. " +
 			"    p ∈ ⋃M.topology ∧ z ∈ ⋃M.topology ⇒ " +
 			"    ∃O P:set(A). ∃N:num. " +
@@ -1951,10 +1932,9 @@ var PartitionChordDistance = partitionChordDistanceThm{family.Add(registry.Proof
 			"    p ∈ ⋃M.topology ∧ z ∈ ⋃M.topology ⇒ " +
 			"    &0 ≤ chord_distance⟨M.dim⟩(ρ, c, p, z) ∧ " +
 			"    (chord_distance⟨M.dim⟩(ρ, c, p, z) = &0 ⇔ p = z)) ∧ " +
-			"(∀d e:prod(set(A), A → num → real). " +
+			"(∀d e:chart(A). " +
 			"    compatible_chart(M, d) ∧ compatible_chart(M, e) ⇒ " +
-			"    vec_smooth_on⟨2 * M.dim⟩({w:num → real | " +
-			"            vec⟨2 * M.dim⟩(w) ∧ " +
+			"    vec_smooth_on⟨2 * M.dim⟩({w:vec⟨2 * M.dim⟩(real) | " +
 			"            «first block»(M.dim, w) ∈ image(snd(d), fst(d)) ∧ " +
 			"            «second block»(M.dim, w) ∈ image(snd(e), fst(e))}, " +
 			"        λw:(num → real). " +
@@ -1970,7 +1950,7 @@ var PartitionChordDistance = partitionChordDistanceThm{family.Add(registry.Proof
 			"        O ⊆ V ∧ " +
 			"        &0 < δ ∧ " +
 			"        (∀q z:A. q ∈ O ∧ z ∈ ⋃M.topology ∧ z ∉ V ⇒ δ ≤ chord_distance⟨M.dim⟩(ρ, c, q, z))) ∧ " +
-			"(∀p:A. ∀e:prod(set(A), A → num → real). ∀v:(num → real). " +
+			"(∀p:A. ∀e:chart(A). ∀v:(num → real). " +
 			"    compatible_chart(M, e) ∧ p ∈ fst(e) ∧ vec⟨M.dim⟩(v) ∧ v ≠ (λi:num. &0) ⇒ " +
 			"    &0 < ⟪v, matrix_act⟨M.dim⟩(«chart Hessian»(p, e), v)⟫_(M.dim))",
 		Abbrev: Abbrev{
@@ -1978,7 +1958,7 @@ var PartitionChordDistance = partitionChordDistanceThm{family.Add(registry.Proof
 				"    (ρ(k, x) - ρ(k, y)) * (ρ(k, x) - ρ(k, y)) + " +
 				"    Σ_{i<M.dim} (ρ(k, x) * snd(c(k))(x, i) - ρ(k, y) * snd(c(k))(y, i)) * " +
 				"    (ρ(k, x) * snd(c(k))(x, i) - ρ(k, y) * snd(c(k))(y, i))"},
-			{Name: "chart Hessian", Text: "λp:A. λe:prod(set(A), A → num → real). λi:num. λj:num. " +
+			{Name: "chart Hessian", Text: "λp:A. λe:chart(A). λi:num. λj:num. " +
 				"    partial_derivative(partial_derivative( " +
 				"            λy:(num → real). chord_distance⟨M.dim⟩(ρ, c, p, inverse_on(fst(e), snd(e), y)), i), " +
 				"        j, " +
@@ -1994,10 +1974,7 @@ var PartitionChordDistance = partitionChordDistanceThm{family.Add(registry.Proof
 
 func chordPairNeighborhood(ctx *Script) *GoalStackNode {
 	return ctx.Lemma(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
-			"∀p z:A.",
+		Binders:    "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀p z:A.",
 		Hypotheses: []string{"chart_partition(M, ρ, c)", "p ∈ ⋃M.topology", "z ∈ ⋃M.topology"},
 		Conclusion: "∃O P:set(A). ∃N:num. " +
 			"    O ∈ M.topology ∧ " +
@@ -2051,11 +2028,7 @@ func chordPairNeighborhood(ctx *Script) *GoalStackNode {
 
 func chordSummandNonnegative(ctx *Script) *GoalStackNode {
 	return ctx.Lemma(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
-			"∀p z:A. " +
-			"∀k:num.",
+		Binders: "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀p z:A. ∀k:num.",
 		Conclusion: "&0 ≤ «chord term»(k, p, z) ∧ " +
 			"(«chord term»(k, p, z) = &0 ⇒ " +
 			"    ρ(k, p) = ρ(k, z) ∧ " +
@@ -2141,11 +2114,7 @@ func chordSummandNonnegative(ctx *Script) *GoalStackNode {
 
 func finiteChordSummandBound(ctx *Script, nonnegative *GoalStackNode) *GoalStackNode {
 	return ctx.Lemma(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
-			"∀p z:A. " +
-			"∀k N:num.",
+		Binders: "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀p z:A. ∀k N:num.",
 		Hypotheses: []string{
 			"chart_partition(M, ρ, c)",
 			"k < N",
@@ -2191,11 +2160,7 @@ func finiteChordSummandBound(ctx *Script, nonnegative *GoalStackNode) *GoalStack
 
 func pointPairCutoff(ctx *Script) *GoalStackNode {
 	return ctx.Lemma(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
-			"∀p z:A. " +
-			"∀k:num.",
+		Binders:    "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀p z:A. ∀k:num.",
 		Hypotheses: []string{"chart_partition(M, ρ, c)", "p ∈ ⋃M.topology", "z ∈ ⋃M.topology"},
 		Conclusion: "∃N:num. k < N ∧ (∀j:num. N ≤ j ⇒ ρ(j, p) = &0 ∧ ρ(j, z) = &0)",
 	}, func(
@@ -2227,11 +2192,7 @@ func pointPairCutoff(ctx *Script) *GoalStackNode {
 
 func chordSummandBound(ctx *Script, cutoff, finiteBound *GoalStackNode) *GoalStackNode {
 	return ctx.Lemma(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
-			"∀p z:A. " +
-			"∀k:num.",
+		Binders:    "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀p z:A. ∀k:num.",
 		Hypotheses: []string{"chart_partition(M, ρ, c)", "p ∈ ⋃M.topology", "z ∈ ⋃M.topology"},
 		Conclusion: "&0 ≤ chord_distance⟨M.dim⟩(ρ, c, p, z) ∧ " +
 			"«chord term»(k, p, z) ≤ chord_distance⟨M.dim⟩(ρ, c, p, z)",
@@ -2256,11 +2217,7 @@ func chordSummandBound(ctx *Script, cutoff, finiteBound *GoalStackNode) *GoalSta
 
 func activeChordTermSeparates(ctx *Script, summands *GoalStackNode) *GoalStackNode {
 	return ctx.Lemma(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
-			"∀p z:A. " +
-			"∀k:num.",
+		Binders: "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀p z:A. ∀k:num.",
 		Hypotheses: []string{"chart_partition(M, ρ, c)", "p ∈ ⋃M.topology", "z ∈ ⋃M.topology",
 			"&0 < ρ(k, p)", "«chord term»(k, p, z) = &0"},
 		Conclusion: "p = z",
@@ -2350,10 +2307,7 @@ func chordDistanceSeparates(
 	summands, summandBound, activeTerm *GoalStackNode,
 ) *GoalStackNode {
 	return ctx.Lemma(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
-			"∀p z:A.",
+		Binders:    "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀p z:A.",
 		Hypotheses: []string{"chart_partition(M, ρ, c)", "p ∈ ⋃M.topology", "z ∈ ⋃M.topology"},
 		Conclusion: "&0 ≤ chord_distance⟨M.dim⟩(ρ, c, p, z) ∧ " +
 			"(chord_distance⟨M.dim⟩(ρ, c, p, z) = &0 ⇔ p = z)",
@@ -2411,10 +2365,11 @@ func chordDistanceSeparates(
 
 func blockPreimageOpen(ctx *Script) *GoalStackNode {
 	return ctx.Lemma(Statement{
-		Binders:    "∀n k m:num. ∀U:set(num → real).",
-		Hypotheses: []string{"U ∈ euclidean_topology(m)"},
-		Conclusion: "{w:num → real | vec⟨n⟩(w) ∧ (λi:num. «coordinate block»(w, i)) ∈ U} ∈ " +
-			"euclidean_topology(n)",
+		Binders: "∀n k m:num. ∀U:set(num → real).",
+		Hypotheses: []string{
+			"U ∈ euclidean_topology(m)",
+		},
+		Conclusion: "{w:vec⟨n⟩(real) | (λi:num. «coordinate block»(w, i)) ∈ U} ∈ euclidean_topology(n)",
 		Abbrev: Abbrev{
 			{Name: "coordinate block", Text: "λw:(num → real). λi:num. COND(i < m, w(k + i), &0)"},
 		},
@@ -2438,7 +2393,7 @@ func blockPreimageOpen(ctx *Script) *GoalStackNode {
 		membership := a.Have(
 			"the preimage consists of the n-vectors whose selected block is in U",
 			"preimage_on(⋃euclidean_topology(n), «coordinate block», U) = "+
-				"{w:num → real | vec⟨n⟩(w) ∧ (λi:num. «coordinate block»(w, i)) ∈ U}",
+				"{w:vec⟨n⟩(real) | (λi:num. «coordinate block»(w, i)) ∈ U}",
 			BySets(euclidean_topology.EuclideanSpace.At(n)))
 		a.Show(
 			"transfer openness to that set of vectors",
@@ -2463,25 +2418,24 @@ func blockRectangleOpen(ctx *Script, preimage, firstAtZero *GoalStackNode) *Goal
 		Hypotheses: []string{"U ∈ euclidean_topology(n)", "V ∈ euclidean_topology(n)"},
 		Conclusion: "«block rectangle»(n, U, V) ∈ euclidean_topology(2 * n)",
 		Abbrev: Abbrev{
-			{Name: "block rectangle", Text: "λn:num. λU V:set(num → real). " +
-				"    {w:num → real | vec⟨2 * n⟩(w) ∧ «first block»(n, w) ∈ U ∧ «second block»(n, w) ∈ V}"},
+			{Name: "block rectangle", Text: "λn:num. λU:set(num → real). λV:set(num → real). " +
+				"    {w:vec⟨2 * n⟩(real) | «first block»(n, w) ∈ U ∧ «second block»(n, w) ∈ V}"},
 		},
 	}, func(a *Argument, n *Expr[Nat], U, V *Expr[Set[Fun[Nat, Real]]], open Fact) {
 		dimension := a.TermAs[Nat]("2 * n")
 		left := a.Have(
 			"the first block condition defines an open set",
-			"{w:num → real | vec⟨2 * n⟩(w) ∧ (λi:num. «first block»(n, w, i)) ∈ U} ∈ euclidean_topology(2 * n)",
+			"{w:vec⟨2 * n⟩(real) | (λi:num. «first block»(n, w, i)) ∈ U} ∈ euclidean_topology(2 * n)",
 			By(open, At(preimage, dimension, a.TermAs[Nat]("0"), n, U), At(firstAtZero, n)))
 		right := a.Have(
 			"the second block condition defines an open set",
-			"{w:num → real | vec⟨2 * n⟩(w) ∧ (λi:num. «second block»(n, w, i)) ∈ V} ∈ "+
-				"euclidean_topology(2 * n)",
+			"{w:vec⟨2 * n⟩(real) | (λi:num. «second block»(n, w, i)) ∈ V} ∈ euclidean_topology(2 * n)",
 			By(open, At(preimage, dimension, n, n, V)))
 		intersection := a.Have(
 			"the block rectangle is the intersection of the two preimages",
 			"«block rectangle»(n, U, V) = "+
-				"{w:num → real | vec⟨2 * n⟩(w) ∧ (λi:num. «first block»(n, w, i)) ∈ U} ∩ "+
-				"{w:num → real | vec⟨2 * n⟩(w) ∧ (λi:num. «second block»(n, w, i)) ∈ V}",
+				"{w:vec⟨2 * n⟩(real) | (λi:num. «first block»(n, w, i)) ∈ U} ∩ "+
+				"{w:vec⟨2 * n⟩(real) | (λi:num. «second block»(n, w, i)) ∈ V}",
 			BySets())
 		a.Show(
 			"finite intersections of open sets are open",
@@ -2493,9 +2447,9 @@ func blockRectangleOpen(ctx *Script, preimage, firstAtZero *GoalStackNode) *Goal
 				topological_space.InterOpen.At(
 					a.TermAs[Set[Set[Fun[Nat, Real]]]]("euclidean_topology(2 * n)"),
 					a.TermAs[Set[Fun[Nat, Real]]](
-						"{w:num → real | vec⟨2 * n⟩(w) ∧ (λi:num. «first block»(n, w, i)) ∈ U}"),
+						"{w:vec⟨2 * n⟩(real) | (λi:num. «first block»(n, w, i)) ∈ U}"),
 					a.TermAs[Set[Fun[Nat, Real]]](
-						"{w:num → real | vec⟨2 * n⟩(w) ∧ (λi:num. «second block»(n, w, i)) ∈ V}"))))
+						"{w:vec⟨2 * n⟩(real) | (λi:num. «second block»(n, w, i)) ∈ V}"))))
 	})
 }
 
@@ -2504,10 +2458,7 @@ func squareDifferenceInCharts(
 	rectangleOpen, firstAtZero *GoalStackNode,
 ) *GoalStackNode {
 	return ctx.Lemma(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀d e:prod(set(A), A → num → real). " +
-			"∀U V:set(num → real). " +
-			"∀f:(A → real).",
+		Binders: "∀M:manifold_ops(A). ∀d e:chart(A). ∀U V:set(num → real). ∀f:(A → real).",
 		Hypotheses: []string{
 			"compatible_chart(M, d)", "compatible_chart(M, e)", "smooth_manifold_function(M, f)",
 			"U ∈ euclidean_topology(M.dim)", "V ∈ euclidean_topology(M.dim)",
@@ -2516,8 +2467,8 @@ func squareDifferenceInCharts(
 		Conclusion: "vec_smooth_on⟨2 * M.dim⟩(«block rectangle»(M.dim, U, V), " +
 			"    «feature difference square»(f))",
 		Abbrev: Abbrev{
-			{Name: "block rectangle", Text: "λn:num. λU V:set(num → real). " +
-				"    {w:num → real | vec⟨2 * n⟩(w) ∧ «first block»(n, w) ∈ U ∧ «second block»(n, w) ∈ V}"},
+			{Name: "block rectangle", Text: "λn:num. λU:set(num → real). λV:set(num → real). " +
+				"    {w:vec⟨2 * n⟩(real) | «first block»(n, w) ∈ U ∧ «second block»(n, w) ∈ V}"},
 			{Name: "first chart point", Text: "λw:(num → real). " +
 				"    inverse_on(fst(d), snd(d), «first block»(M.dim, w))"},
 			{Name: "second chart point", Text: "λw:(num → real). " +
@@ -2629,8 +2580,8 @@ func chordPrefixSmoothInCharts(
 	return ctx.Lemma(Statement{
 		Binders: "∀M:manifold_ops(A). " +
 			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
-			"∀d e:prod(set(A), A → num → real). " +
+			"∀c:(num → chart(A)). " +
+			"∀d e:chart(A). " +
 			"∀U V:set(num → real). " +
 			"∀N:num.",
 		Hypotheses: []string{
@@ -2641,8 +2592,8 @@ func chordPrefixSmoothInCharts(
 		Conclusion: "vec_smooth_on⟨2 * M.dim⟩(«block rectangle»(M.dim, U, V), " +
 			"    λw:(num → real). Σ_{k<N} «chord term»(k, «first chart point»(w), «second chart point»(w)))",
 		Abbrev: Abbrev{
-			{Name: "block rectangle", Text: "λn:num. λU V:set(num → real). " +
-				"    {w:num → real | vec⟨2 * n⟩(w) ∧ «first block»(n, w) ∈ U ∧ «second block»(n, w) ∈ V}"},
+			{Name: "block rectangle", Text: "λn:num. λU:set(num → real). λV:set(num → real). " +
+				"    {w:vec⟨2 * n⟩(real) | «first block»(n, w) ∈ U ∧ «second block»(n, w) ∈ V}"},
 			{Name: "first chart point", Text: "λw:(num → real). " +
 				"    inverse_on(fst(d), snd(d), «first block»(M.dim, w))"},
 			{Name: "second chart point", Text: "λw:(num → real). " +
@@ -2734,10 +2685,7 @@ func chordDistanceSmoothInCharts(
 	pairNeighborhood, openRectangle, smoothPrefix, chartCut *GoalStackNode,
 ) *GoalStackNode {
 	return ctx.Lemma(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
-			"∀d e:prod(set(A), A → num → real).",
+		Binders: "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀d e:chart(A).",
 		Hypotheses: []string{
 			"chart_partition(M, ρ, c)",
 			"compatible_chart(M, d)",
@@ -2745,8 +2693,8 @@ func chordDistanceSmoothInCharts(
 		},
 		Conclusion: "vec_smooth_on⟨2 * M.dim⟩(«chart rectangle», «chord in charts»)",
 		Abbrev: Abbrev{
-			{Name: "block rectangle", Text: "λn:num. λU V:set(num → real). " +
-				"    {w:num → real | vec⟨2 * n⟩(w) ∧ «first block»(n, w) ∈ U ∧ «second block»(n, w) ∈ V}"},
+			{Name: "block rectangle", Text: "λn:num. λU:set(num → real). λV:set(num → real). " +
+				"    {w:vec⟨2 * n⟩(real) | «first block»(n, w) ∈ U ∧ «second block»(n, w) ∈ V}"},
 			{Name: "first chart point", Text: "λw:(num → real). " +
 				"    inverse_on(fst(d), snd(d), «first block»(M.dim, w))"},
 			{Name: "second chart point", Text: "λw:(num → real). " +
@@ -2925,10 +2873,7 @@ func pairSquareContinuous(ctx *Script) *GoalStackNode {
 
 func chordSummandContinuous(ctx *Script, pairSquare *GoalStackNode) *GoalStackNode {
 	return ctx.Lemma(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
-			"∀k:num.",
+		Binders:    "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀k:num.",
 		Hypotheses: []string{"chart_partition(M, ρ, c)"},
 		Conclusion: "continuous_map(product_topology(M.topology, M.topology), " +
 			"    real_topology, " +
@@ -3118,11 +3063,7 @@ func chordDistanceBoundOutside(
 	summands, summandBound, activeTerm, continuousTerm, compactSlice *GoalStackNode,
 ) *GoalStackNode {
 	return ctx.Lemma(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀ρ:(num → A → real). " +
-			"∀c:(num → prod(set(A), A → num → real)). " +
-			"∀p:A. " +
-			"∀V:set(A).",
+		Binders:    "∀M:manifold_ops(A). ∀ρ:(num → A → real). ∀c:(num → chart(A)). ∀p:A. ∀V:set(A).",
 		Hypotheses: []string{"chart_partition(M, ρ, c)", "V ∈ M.topology", "p ∈ V"},
 		Conclusion: "∃O:set(A). ∃δ:real. " +
 			"    O ∈ M.topology ∧ " +

@@ -23,16 +23,15 @@ import (
 var SegmentPath = segmentPathThm{family.Add(registry.ProofEntry{
 	Name: "SegmentPath",
 	Key:  "prop_290a71b490450a35",
-	Build: family.Theorem(Statement{
-		Binders: "∀n:num. ∀x y:(num → real).",
-		Hypotheses: []string{
-			"vec⟨n⟩(x)",
-			"vec⟨n⟩(y)",
-		},
-		Conclusion: "path_in(euclidean_topology(n), «segment»(x, y)) ∧ " +
-			"«segment»(x, y, &0) = x ∧ " +
-			"«segment»(x, y, &1) = y",
-	}, func(a *Argument, n *Expr[Nat], x, y *Expr[Fun[Nat, Real]], vectorX, vectorY Fact) {
+	Build: family.Theorem("∀n:num. ∀x y:vec⟨n⟩(real). "+
+		"    path_in(euclidean_topology(n), «segment»(x, y)) ∧ "+
+		"    «segment»(x, y, &0) = x ∧ "+
+		"    «segment»(x, y, &1) = y", func(
+		a *Argument,
+		n *Expr[Nat],
+		x, y *Expr[Fun[Nat, Real]],
+		vectorX, vectorY Fact,
+	) {
 		unit := a.TermAs[Set[Set[Real]]]("«I»")
 		line := a.TermAs[Set[Set[Real]]]("real_topology")
 		time := a.TermAs[Fun[Real, Real]]("λt:real. t")
@@ -127,7 +126,7 @@ var OpenSubspaceLocallyPathConnected = openSubspaceLocallyPathConnectedThm{famil
 		Conclusion: "locally_path_connected_space(«U»)",
 		Abbrev: Abbrev{
 			{Name: "U", Text: "subtopology(euclidean_topology(n), u)"},
-			{Name: "ball", Text: "λc:(num → real). λr:real. {y:num → real | vec⟨n⟩(y) ∧ dist⟨n⟩(c, y) < r}"},
+			{Name: "ball", Text: "λc:(num → real). λr:real. {y:vec⟨n⟩(real) | dist⟨n⟩(c, y) < r}"},
 		},
 	}, func(ctx *Script, headline string) *GoalStackNode {
 		ballPathConnected := ctx.Lemma(Statement{
@@ -244,7 +243,7 @@ var OpenSubspaceLocallyPathConnected = openSubspaceLocallyPathConnectedThm{famil
 					topological_space.OpenInOpenSubtopology.At(space, u, v)))
 			around := a.Have(
 				"an ambient open neighbourhood of x contains an open ball centred at x",
-				"vec⟨n⟩(x) ∧ (∃r:real. &0 < r ∧ (∀y:(num → real). vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < r ⇒ y ∈ v))",
+				"vec⟨n⟩(x) ∧ (∃r:real. &0 < r ∧ (∀y:vec⟨n⟩(real). dist⟨n⟩(x, y) < r ⇒ y ∈ v))",
 				By(ambient, neighbourhood, OpenIff.At(n, v)))
 			parts := a.Conjuncts(
 				around,

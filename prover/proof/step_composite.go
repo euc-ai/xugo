@@ -596,14 +596,30 @@ func (step _SetTacStep) applyBare(p Prop) *SubGoals {
 	cnf := _CNFRefute{env: step.env, ctx: step.ctx}
 	// The terminal: assumption first (a residual whose goal IS a resident
 	// hyp needs no refuter and must not mint a CNF cache key), the apply
-	// rung on the unfolded residual, then the closing refute. Shared by
-	// both modes and both call sites below.
-	closeLeaf := func(leaf Prop) *SubGoals {
+	// rung on the unfolded residual, then the closing refute — of an
+	// equivalence by its two directions (iffDirections), each the
+	// same terminal, and of the whole equivalence where a direction does
+	// not close. Shared by both modes and both call sites below.
+	keyless := func(leaf Prop) *SubGoals {
 		if s := setTacAssumptionClose(leaf); s != nil {
 			return s
 		}
-		if s := setTacRungClose(leaf, step.scope); s != nil {
+		return setTacRungClose(leaf, step.scope)
+	}
+	closeOne := func(leaf Prop) *SubGoals {
+		if s := keyless(leaf); s != nil {
 			return s
+		}
+		return cnf.apply(leaf)
+	}
+	closeLeaf := func(leaf Prop) *SubGoals {
+		if s := keyless(leaf); s != nil {
+			return s
+		}
+		if directions := iffDirections(leaf); directions != nil {
+			if s := step.closeDirections(directions, closeOne); s != nil {
+				return s
+			}
 		}
 		return cnf.apply(leaf)
 	}
@@ -647,6 +663,58 @@ func (step _SetTacStep) applyBare(p Prop) *SubGoals {
 				*step.residuals = append(*step.residuals, s.ChildGoal(i))
 			}
 		}
+		return nil
+	}
+	return s
+}
+
+// iffDirections opens a residual leaf whose conclusion is an
+// equivalence, `∀x̄. A ⇔ B`, into its two directions at a fixed point,
+// `B ⊢ A` and `A ⊢ B`, the leaves the set driver's terminal refutes in
+// its place; nil for any other conclusion. The refuter reads the
+// negated equivalence as (A ∨ B) ∧ (¬A ∨ ¬B), and where A and B are
+// each several clauses — an equation between sets, read pointwise, is
+// two — its clausal form is their cross product, every clause of it
+// divisible, and the search splits on each: measured on
+// `{f(x) | x ∈ s} = {g(x) | x ∈ s}` at a family of sets, 25 of 27
+// initial clauses divisible and certificates of 0.3 to 18 MB over a
+// dozen searches, where each direction closes with no split in under
+// 2 KB.
+func iffDirections(leaf Prop) *SubGoals {
+	_, body := ext.DecomposesFORALL(leaf.Conclusion())
+	if _, _, ok := ext.MatchesIFF(body); !ok {
+		return nil
+	}
+	if ext.MatchesFORALL(leaf.Conclusion()).IsZero() {
+		return tactic.ConclIffTactic(leaf)
+	}
+	return tactic.Tactic(tactic.ConclIffTactic).Expand(tactic.StripQuantTactic(leaf))
+}
+
+// closeDirections closes both directions of an equivalence with
+// closeOne, or returns nil. A direction can be beyond the refuter where
+// the whole equivalence is not: the whole's clausal form can carry the
+// negated extensionality of an equation between functions, which a
+// direction, holding only the positive equation, cannot derive. The
+// terminal then refutes the whole, so under strict replay a direction's
+// cache MISS is the direction not closing, as a mode before the last is
+// for the set door (probeSetTacMode): the panic is recovered, a fault is
+// raised again (rungFailure).
+func (step _SetTacStep) closeDirections(directions *SubGoals, closeOne func(Prop) *SubGoals) (sg *SubGoals) {
+	if step.env.RequireCNFCacheHit || cnfCacheOnlyProbe(step.ctx) {
+		defer func() {
+			if r := recover(); r != nil {
+				rungFailure(r)
+				sg = nil
+			}
+		}()
+	}
+	return closedOrNil(tactic.Tactic(closeOne).Expand(directions))
+}
+
+// closedOrNil is s when it has no open leaf, nil otherwise.
+func closedOrNil(s *SubGoals) *SubGoals {
+	if s == nil || s.Size() != 0 {
 		return nil
 	}
 	return s

@@ -15,12 +15,13 @@ import (
 var familyCNF []byte
 
 var family = registry.NewFamily("manifold/differential_form", familyCNF).
+	WithTypeAlias("form(A)", "chart(A) → vec_form").
 	WithInstance(comm_ring.CommRing, real_ring.CommRing).
 	WithCoerceDomain(RealDomain).
 	WithOuterAbbrev(smooth_manifold.ChapterAbbrev, vec_form.ChapterAbbrev).
 	WithAbbrev(Abbrev{
-		{Name: "zero family", Text: "λc:prod(set(A), A → num → real). «zero»"},
-		{Name: "target chart", Text: "εd:prod(set(B), B → num → real). " +
+		{Name: "zero family", Text: "λc:chart(A). «zero»"},
+		{Name: "target chart", Text: "εd:chart(B). " +
 			"    compatible_chart(N, d) ∧ f(inverse_on(fst(c), snd(c), y)) ∈ fst(d)"},
 	})
 

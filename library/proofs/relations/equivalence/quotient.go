@@ -550,3 +550,30 @@ var QuotientCountTransfer = quotientCountTransferThm{family.Add(registry.ProofEn
 				finite_set.FiniteImage))
 	}),
 })}
+
+// ForallInQuotientOnTriple — a property holds of every three classes of the quotient exactly when it
+// holds of the classes of every three points: the quotient is the image of the class map.
+var ForallInQuotientOnTriple = forallInQuotientOnTripleThm{family.Add(registry.ProofEntry{
+	Name: "ForallInQuotientOnTriple",
+	Key:  "prop_4348af47abe77cc4",
+	Build: family.Theorem("∀c:set(A). ∀R:(A → A → bool). ∀P:(set(A) → set(A) → set(A) → bool). "+
+		"    (∀s t u:set(A). "+
+		"        s ∈ quotient_on(c, R) ∧ t ∈ quotient_on(c, R) ∧ u ∈ quotient_on(c, R) ⇒ P(s, t, u)) ⇔ "+
+		"    ∀x y z:A. "+
+		"        x ∈ c ∧ y ∈ c ∧ z ∈ c ⇒ "+
+		"        P(equivalence_class(relation_on(c, R), x), "+
+		"            equivalence_class(relation_on(c, R), y), "+
+		"            equivalence_class(relation_on(c, R), z))",
+		func(
+			a *Argument,
+			c *Expr[Set[A]],
+			R *Arrow2[A, A, Bool],
+			P *Expr[Fun3[Set[A], Set[A], Set[A], Bool]],
+		) {
+			a.Show(
+				"the quotient is the image of c under the class map, and a quantifier "+
+					"over three points of an image is one over three points of its source",
+				Unfold(QuotientOnDef),
+				By(set_image.ForallInImageTriple))
+		}),
+})}

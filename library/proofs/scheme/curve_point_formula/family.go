@@ -2,8 +2,8 @@
 // every member registers into, the chapter's abbreviation table, and the
 // family's ONE shared recorded CNF cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=curve_point_formula.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=scheme/curve_point_formula go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=curve_point_formula.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=scheme/curve_point_formula go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package curve_point_formula
 

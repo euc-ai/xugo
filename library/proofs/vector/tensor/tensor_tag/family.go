@@ -26,7 +26,6 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_mean_width"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_reveal"
-	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum_geometry"
 
 	_ "embed"
 	. "github.com/euc-ai/xugo/library/authoring"

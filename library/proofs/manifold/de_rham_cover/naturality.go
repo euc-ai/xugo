@@ -47,29 +47,22 @@ var CoverPullbackSquares = coverPullbackSquaresThm{family.Add(registry.ProofEntr
 		Conclusion: "cochain_map(real_ring, " +
 			"    de_rham_cover_complex(N, U', V'), " +
 			"    de_rham_cover_complex(M, U, V), " +
-			"    (λq:num. " +
-			"    λz:prod(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real, " +
-			"            prod(set(B), B → num → real) → (num → real) → (num → num → real) → real). " +
+			"    (λq:num. λz:prod(form(B), form(B)). " +
 			"        (manifold_form_pullback(open_submanifold(M, U), open_submanifold(N, U'), q, f)(fst(z)), " +
 			"            manifold_form_pullback(open_submanifold(M, V), open_submanifold(N, V'), q, f)( " +
 			"                snd(z))))) ∧ " +
-			"(∀ω:(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real). " +
+			"(∀ω:form(B). " +
 			"    ω ∈ de_rham_complex(N).terms(k) ⇒ " +
-			"    (λq:num. " +
-			"    λz:prod(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real, " +
-			"            prod(set(B), B → num → real) → (num → real) → (num → num → real) → real). " +
+			"    (λq:num. λz:prod(form(B), form(B)). " +
 			"        (manifold_form_pullback(open_submanifold(M, U), open_submanifold(N, U'), q, f)(fst(z)), " +
 			"            manifold_form_pullback(open_submanifold(M, V), open_submanifold(N, V'), q, f)( " +
 			"                snd(z))))(k, de_rham_cover_restriction(N, U', V')(ω)) = " +
 			"    de_rham_cover_restriction(M, U, V)(manifold_form_pullback(M, N, k, f)(ω))) ∧ " +
-			"(∀z:prod(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real, " +
-			"        prod(set(B), B → num → real) → (num → real) → (num → num → real) → real). " +
+			"(∀z:prod(form(B), form(B)). " +
 			"    z ∈ de_rham_cover_complex(N, U', V').terms(k) ⇒ " +
 			"    manifold_form_pullback(open_submanifold(M, U ∩ V), open_submanifold(N, U' ∩ V'), k, f)( " +
 			"        de_rham_cover_difference(N, U', V')(z)) = " +
-			"    de_rham_cover_difference(M, U, V)((λq:num. " +
-			"        λz:prod(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real, " +
-			"                prod(set(B), B → num → real) → (num → real) → (num → num → real) → real). " +
+			"    de_rham_cover_difference(M, U, V)((λq:num. λz:prod(form(B), form(B)). " +
 			"            (manifold_form_pullback(open_submanifold(M, U), open_submanifold(N, U'), q, f)( " +
 			"                    fst(z)), " +
 			"                manifold_form_pullback(open_submanifold(M, V), open_submanifold(N, V'), q, f)( " +
@@ -100,7 +93,7 @@ var ConnectingNaturality = connectingNaturalityThm{family.Add(registry.ProofEntr
 			"∀U V:set(A). " +
 			"∀U' V':set(B). " +
 			"∀f:(A → B). " +
-			"∀s:set(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real).",
+			"∀s:set(form(B)).",
 		Hypotheses: []string{
 			"smooth_manifold_map(M, N, f)",
 			"U ∈ M.topology",
@@ -146,10 +139,7 @@ var ConnectingWedgeRight = connectingWedgeRightThm{family.Add(registry.ProofEntr
 		cohomology_long_exact.CocycleLiftPullback,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀k p:num. " +
-			"∀U V:set(A). " +
-			"∀γ ω η:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀k p:num. ∀U V:set(A). ∀γ ω η:form(A).",
 		Hypotheses: []string{
 			"U ∈ M.topology",
 			"V ∈ M.topology",
@@ -199,10 +189,7 @@ var ConnectingWedgeLeft = connectingWedgeLeftThm{family.Add(registry.ProofEntry{
 		cohomology_long_exact.CocycleLiftPullback,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀k p:num. " +
-			"∀U V:set(A). " +
-			"∀γ ω η:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀k p:num. ∀U V:set(A). ∀γ ω η:form(A).",
 		Hypotheses: []string{
 			"U ∈ M.topology",
 			"V ∈ M.topology",

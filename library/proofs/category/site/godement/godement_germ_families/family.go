@@ -1,8 +1,8 @@
 // family.go — the godement_germ_families family manifest: the registry handle every member
 // registers into, and the family's ONE shared recorded CNF cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=godement_germ_families.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=category/site/godement/godement_germ_families go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=godement_germ_families.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=category/site/godement/godement_germ_families go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package godement_germ_families
 

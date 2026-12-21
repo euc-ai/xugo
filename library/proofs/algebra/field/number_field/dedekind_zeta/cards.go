@@ -6,13 +6,14 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/unit_theorem"
 	"github.com/euc-ai/xugo/library/proofs/complex/gamma_factors"
 	"github.com/euc-ai/xugo/library/proofs/complex/holomorphic_integral"
+	"github.com/euc-ai/xugo/library/proofs/measure/euclidean_integral"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
 var ZetaUnfold = zetaUnfoldThm{family.Add(registry.ProofEntry{
 	Name: "ZetaUnfold",
-	Key:  "prop_a5fb64e8152904d",
-	Reading: "For Re s > 1 the theta Mellin integral over ideal classes and a unit fundamental " +
+	Key:  "prop_611406ea4223d90f",
+	Reading: "For Re s > 1 the theta Mellin integral over ideal classes and any unit fundamental " +
 		"domain equals the ideal Dirichlet series times its discriminant and archimedean factors.",
 	Deps: []registry.EntryLike{
 		unit_theorem.UnitLattice,
@@ -20,6 +21,9 @@ var ZetaUnfold = zetaUnfoldThm{family.Add(registry.ProofEntry{
 		IdealTheta,
 		holomorphic_integral.HolomorphicIntegral,
 		class_number.ClassNumberFinite,
+		unit_theorem.UnitStripOrbitRepresentative,
+		euclidean_integral.TranslatedFundamentalDomainIntegral,
+		euclidean_integral.PeriodicMeasurableFromDomain,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(complex). ∀s:complex.",
@@ -47,8 +51,9 @@ var ZetaUnfold = zetaUnfoldThm{family.Add(registry.ProofEntry{
 			"            nf_orbit_mellin(K, snd(z), s), " +
 			"        nf_completion_factor(K, s) * nf_dirichlet(K, s))) ∧ " +
 			"(∃n:num. ∃u:(num → complex → complex). ∃B:set(num → real). ∃T:set(set(complex)). " +
-			"    nf_class_section(K, T) ∧ " +
-			"    nf_unit_strip(K, n, u, nf_units(K), B) ∧ " +
+			"    nf_class_section(K, T) ∧ nf_unit_strip(K, n, u, nf_units(K), B)) ∧ " +
+			"(∀n:num. ∀u:(num → complex → complex). ∀B:set(num → real). ∀T:set(set(complex)). " +
+			"    nf_class_section(K, T) ∧ nf_unit_strip(K, n, u, nf_units(K), B) ⇒ " +
 			"    (∀I:set(complex). " +
 			"        I ∈ T ⇒ " +
 			"        complex_integrable({x:num → real | vec⟨n⟩(real_of_num(0), x)}, " +
@@ -66,7 +71,8 @@ var ZetaUnfold = zetaUnfoldThm{family.Add(registry.ProofEntry{
 			"                product_lebesgue(n), " +
 			"                nf_theta_integrand(K, n, u, B, s, I))))",
 	},
-		"Group nonzero lattice points into unit orbits and divide by the "+
-			"torsion multiplicity. Control the compact directions by the unit "+
-			"lattice and evaluate the radial factors by the gamma integral."),
+		"Group nonzero lattice points into unit orbits, divide by the torsion multiplicity and evaluate "+
+			"the radial factors by the gamma integral. The identity holds for every class section and unit "+
+			"strip: a strip is a Borel fundamental domain of the unit-log lattice and the uncut integrand is "+
+			"unit-periodic, so every strip unfolds to the same orbit sum, integrable by Tonelli for Re s > 1."),
 })}

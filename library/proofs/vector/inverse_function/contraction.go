@@ -76,34 +76,33 @@ var ImplicitLipschitz = implicitLipschitzThm{family.Add(registry.ProofEntry{
 	Key:  "prop_58ea3d91390e6e76",
 	Build: family.Theorem(Statement{
 		Binders: "∀n m:num. " +
-			"∀F:((num → real) → (num → real) → (num → real)). " +
-			"∀Dy:((num → real) → (num → real) → (num → real) → (num → real)). " +
-			"∀K:((num → real) → (num → real)). " +
-			"∀a b:(num → real). " +
+			"∀F:((num → real) → (num → real) → num → real). " +
+			"∀Dy:((num → real) → (num → real) → (num → real) → num → real). " +
+			"∀K:((num → real) → num → real). " +
+			"∀a:vec⟨n⟩(real). " +
+			"∀b:vec⟨m⟩(real). " +
 			"∀r κ:real.",
 		Hypotheses: []string{
-			"vec⟨n⟩(a)",
-			"vec⟨m⟩(b)",
 			"&0 < r",
-			"∀x y:(num → real). vec⟨n⟩(x) ∧ vec⟨m⟩(y) ⇒ vec⟨m⟩(F(x, y))",
-			"∀x y:(num → real). " +
-				"    vec⟨n⟩(x) ∧ vec⟨m⟩(y) ∧ ‖x - a‖_n < r ∧ ‖y - b‖_m < r ⇒ " +
+			"∀x:vec⟨n⟩(real). ∀y:vec⟨m⟩(real). vec⟨m⟩(F(x, y))",
+			"∀x:vec⟨n⟩(real). ∀y:vec⟨m⟩(real). " +
+				"    ‖x - a‖_n < r ∧ ‖y - b‖_m < r ⇒ " +
 				"    vec_derivative_at⟨m, m⟩(λv:(num → real). F(x, v), y, Dy(x, y))",
 			"∀ε:real. " +
 				"    &0 < ε ⇒ " +
 				"    ∃δ:real. " +
 				"        &0 < δ ∧ " +
-				"        ∀x y:(num → real). " +
-				"            vec⟨n⟩(x) ∧ vec⟨m⟩(y) ∧ ‖x - a‖_n < δ ∧ ‖y - b‖_m < δ ⇒ " +
-				"            vec_op_norm⟨m, m⟩(λv:(num → real). Dy(x, y, v) - Dy(a, b, v)) ≤ ε",
+				"        (∀x:vec⟨n⟩(real). ∀y:vec⟨m⟩(real). " +
+				"            ‖x - a‖_n < δ ∧ ‖y - b‖_m < δ ⇒ " +
+				"            vec_op_norm⟨m, m⟩(λv:(num → real). Dy(x, y, v) - Dy(a, b, v)) ≤ ε)",
 			"vec_inverse_on⟨m⟩(Dy(a, b), K)",
 			"&0 < κ",
 		},
 		Conclusion: "∃δ:real. " +
 			"    &0 < δ ∧ " +
-			"    ∀x y z:(num → real). " +
-			"        vec⟨n⟩(x) ∧ vec⟨m⟩(y) ∧ vec⟨m⟩(z) ∧ ‖x - a‖_n < δ ∧ ‖y - b‖_m < δ ∧ ‖z - b‖_m < δ ⇒ " +
-			"        ‖y - K(F(x, y)) - (z - K(F(x, z)))‖_m ≤ κ * ‖y - z‖_m",
+			"    (∀x:vec⟨n⟩(real). ∀y z:vec⟨m⟩(real). " +
+			"        ‖x - a‖_n < δ ∧ ‖y - b‖_m < δ ∧ ‖z - b‖_m < δ ⇒ " +
+			"        ‖y - K(F(x, y)) - (z - K(F(x, z)))‖_m ≤ κ * ‖y - z‖_m)",
 		Abbrev: Abbrev{
 			{Name: "tolerance", Text: "κ / (vec_op_norm⟨m, m⟩(K) + &1)"},
 			{Name: "T", Text: "λw:(num → real). w - K(F(x, w))"},
@@ -122,11 +121,11 @@ var ImplicitLipschitz = implicitLipschitzThm{family.Add(registry.ProofEntry{
 			linear := inverts[0]
 			kValues := arg.Have(
 				"K carries ℝᵐ into ℝᵐ",
-				"∀h:(num → real). vec⟨m⟩(h) ⇒ vec⟨m⟩(K(h))",
+				"∀h:vec⟨m⟩(real). vec⟨m⟩(K(h))",
 				By(inverts[1]))
 			kUndoes := arg.Have(
 				"and undoes Dy(a, b) there",
-				"∀h:(num → real). vec⟨m⟩(h) ⇒ K(Dy(a, b, h)) = h",
+				"∀h:vec⟨m⟩(real). K(Dy(a, b, h)) = h",
 				By(inverts[1]))
 			size := arg.Have(
 				"the operator norm of K is not negative",
@@ -199,16 +198,15 @@ var ImplicitLipschitz = implicitLipschitzThm{family.Add(registry.ProofEntry{
 							By(inBall[3], real_sup_inf.LessThanMin.At(δ1, r, d.TermAs[Real]("‖x - a‖_n"))))
 						slice := d.Have(
 							"F(x, ·) carries ℝᵐ into ℝᵐ",
-							"∀w:(num → real). vec⟨m⟩(w) ⇒ vec⟨m⟩(F(x, w))",
+							"∀w:vec⟨m⟩(real). vec⟨m⟩(F(x, w))",
 							By(values, xIn))
 
 						local := d.Have(
 							"at every point v of the ball, T has the derivative "+
 								"u ↦ u − K(Dy(x, v)(u)), of operator norm at most κ",
 							Statement{
-								Binders: "∀v:(num → real).",
+								Binders: "∀v:vec⟨m⟩(real).",
 								Hypotheses: []string{
-									"vec⟨m⟩(v)",
 									"‖v - b‖_m < min(δ₁, r)",
 								},
 								Conclusion: "vec_derivative_at⟨m, m⟩(«T», v, λu:(num → real). u - K(Dy(x, v, u))) ∧ " +
@@ -291,7 +289,7 @@ var ImplicitLipschitz = implicitLipschitzThm{family.Add(registry.ProofEntry{
 											e.TermAs[Real]("-&1"))))
 								pointwise := e.Have(
 									"u − K(Dy(x, v)(u)) is at most κ times u in norm, on ℝᵐ",
-									"∀h:(num → real). vec⟨m⟩(h) ⇒ ‖h - K(Dy(x, v, h))‖_m ≤ κ * ‖h‖_m",
+									"∀h:vec⟨m⟩(real). ‖h - K(Dy(x, v, h))‖_m ≤ κ * ‖h‖_m",
 									Derive(func(c *Argument) {
 										h := c.VecFixAs[Real, DimM]("h")
 										hIn := c.Assume()

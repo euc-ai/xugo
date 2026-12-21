@@ -8,10 +8,11 @@ package unit_theorem
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_lattice"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/real_discrete_subgroup"
 	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
-	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates"
+	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates/product_coordinates"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/real/rational"
 	"github.com/euc-ai/xugo/library/proofs/real/real_exp_log"
@@ -208,7 +209,7 @@ var UnitLogBasis = unitLogBasisThm{family.Add(registry.ProofEntry{
 											xInv[1],
 											inverseParts[0],
 											inverseParts[1],
-											At(PlaceLogMul, K, place, x, inverse)),
+											At(number_field_places.EmbeddingLogMul, K, place, x, inverse)),
 										GroupPremises(host, embedding, yParts[0], At(UnitLogInverse, K, place, y))))
 							})
 						c.Otherwise(
@@ -791,7 +792,7 @@ var UnitGenerators = unitGeneratorsThm{family.Add(registry.ProofEntry{
 									xParts[1],
 									inverseParts[0],
 									inverseParts[1],
-									At(PlaceLogMul, K, place, x, inverse)),
+									At(number_field_places.EmbeddingLogMul, K, place, x, inverse)),
 								GroupPremises(host, embedding, PUnit, At(UnitLogInverse, K, place, P)),
 								GroupPremises(atParts[0], logP.At(i))))
 						c.Show(
@@ -799,7 +800,8 @@ var UnitGenerators = unitGeneratorsThm{family.Add(registry.ProofEntry{
 							By(
 								atParts[1],
 								logW,
-								GroupPremises(host, embedding, wParts[0], wParts[1], At(EmbeddingAbsPositive, K, place, w)),
+								GroupPremises(
+									host, embedding, wParts[0], wParts[1], At(number_field_places.EmbeddingAbsPositive, K, place, w)),
 								real_exp_log.ExpLog.At(c.TermAs[Real]("|u(i, x * K.inv(«P»))|")),
 								real_exp_log.ExpZero))
 					}))

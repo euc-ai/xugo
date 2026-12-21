@@ -6,36 +6,15 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/finite_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/different"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/galois_primes"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/relative_primes"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/valuation_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/decomposition_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/quotient_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/witt_vectors"
-	"github.com/euc-ai/xugo/library/proofs/complex/complex_polynomial"
 	"github.com/euc-ai/xugo/library/registry"
 )
-
-var AlgebraicNumbersGaloisHost = algebraicNumbersGaloisHostThm{family.Add(registry.ProofEntry{
-	Name: "AlgebraicNumbersGaloisHost",
-	Key:  "prop_1e887d4ceec2df56",
-	Reading: "Every number field inside the complex numbers consists of algebraic numbers, and " +
-		"every finite set of algebraic numbers lies in one such field that is Galois over the rationals.",
-	Deps: []registry.EntryLike{
-		complex_polynomial.AlgebraicallyClosed,
-		algebraic_closure.SplittingFieldInClosed,
-		algebraic_element.FiniteExtensionAlgebraicElements,
-		algebraic_element.FiniteSubextensionOfAlgebraic,
-		number_field_places.HostRationalExtension,
-	},
-	Build: family.Card(
-		"(∀K:field_ops(complex). nf_host(K) ⇒ K.carrier ⊆ algebraic_numbers) ∧ "+
-			"(∀S:set(complex). "+
-			"    finite(S) ∧ S ⊆ algebraic_numbers ⇒ ∃K:field_ops(complex). nf_galois(K) ∧ S ⊆ K.carrier)",
-		"A number field hosted in the complex numbers is a finite extension of the rational "+
-			"subfield, so its elements are algebraic. For a finite set of algebraic numbers take the "+
-			"splitting field inside the complex numbers of the product of their minimal polynomials. It "+
-			"is finite and normal over the rationals, and separable because the characteristic is zero."),
-})}
 
 var AlgebraicValuationExists = algebraicValuationExistsThm{family.Add(registry.ProofEntry{
 	Name: "AlgebraicValuationExists",
@@ -71,8 +50,8 @@ var AlgebraicValuationFromPrimes = algebraicValuationFromPrimesThm{family.Add(re
 		"as the traces Q ∩ K of one set Q, comes from exactly one valuation ring of the algebraic numbers.",
 	Deps: []registry.EntryLike{
 		AlgebraicNumbersGaloisHost,
-		number_field_places.LocalizationByOrder,
-		number_field_places.PrimeContraction,
+		relative_primes.LocalizationByOrder,
+		relative_primes.PrimeContraction,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀p:num. ∀Q:set(complex).",
@@ -105,9 +84,9 @@ var AlgebraicValuationRestriction = algebraicValuationRestrictionThm{family.Add(
 	Deps: []registry.EntryLike{
 		valuation_ring.ValuationRingIntegrallyClosed,
 		valuation_ring.ValuationNonUnitsPrime,
-		number_field_places.LocalizationByOrder,
+		relative_primes.LocalizationByOrder,
 		number_field_places.FinitePlaceData,
-		number_field_places.ProductFormula,
+		relative_primes.ProductFormula,
 		AlgebraicNumbersGaloisHost,
 	},
 	Build: family.Card(Statement{
@@ -256,9 +235,9 @@ var AlgebraicValuationConjugate = algebraicValuationConjugateThm{family.Add(regi
 		"of K over F, which also carries the value of the first to the value of the second.",
 	Deps: []registry.EntryLike{
 		AlgebraicValuationRestriction,
-		number_field_places.GaloisPrimeAction,
-		number_field_places.PrimeContraction,
-		number_field_places.AutomorphismOfIntegers,
+		galois_primes.GaloisPrimeAction,
+		relative_primes.PrimeContraction,
+		galois_primes.AutomorphismOfIntegers,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀p:num. ∀O₁ O₂:set(complex). ∀F K:field_ops(complex).",
@@ -291,7 +270,7 @@ var AlgebraicValuationGaloisConjugate = algebraicValuationGaloisConjugateThm{fam
 	Deps: []registry.EntryLike{
 		AlgebraicValuationConjugate,
 		AlgebraicValuationRestriction,
-		number_field_places.RationalPrimeFibre,
+		relative_primes.RationalPrimeFibre,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀p:num. ∀O₁ O₂:set(complex). ∀K:field_ops(complex).",
@@ -311,29 +290,6 @@ var AlgebraicValuationGaloisConjugate = algebraicValuationGaloisConjugateThm{fam
 			"the localization of the integers at p, the only prime of the rational subfield above p."),
 })}
 
-var AlgebraicValuationRoots = algebraicValuationRootsThm{family.Add(registry.ProofEntry{
-	Name: "AlgebraicValuationRoots",
-	Key:  "prop_8f9b6187d56e2c1e",
-	Reading: "Every element of a valuation ring of the algebraic numbers has a compatible sequence " +
-		"of p-power roots in the ring: r(0) is the element and each term is the p-th power of the next.",
-	Deps: []registry.EntryLike{
-		algebraic_closure.AlgebraicElementsAlgebraicallyClosed,
-		algebraic_closure.NthRootInClosedField,
-		valuation_ring.ValuationRingIntegrallyClosed,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀p:num. ∀O:set(complex). ∀x:complex.",
-		Hypotheses: []string{
-			"algebraic_valuation_ring(p, O)",
-			"x ∈ O",
-		},
-		Conclusion: "∃r:(num → complex). " +
-			"    r(0) = x ∧ (∀k:num. r(k) ∈ O ∧ monoid_pow(complex_mul, &1, r(k + 1), p) = r(k))",
-	},
-		"The algebraic numbers are algebraically closed, so every element has a p-th root, "+
-			"which is integral over the ring and lies in it. Choose the roots one after the other."),
-})}
-
 var UnramifiedPowerQuotient = unramifiedPowerQuotientThm{family.Add(registry.ProofEntry{
 	Name: "UnramifiedPowerQuotient",
 	Key:  "prop_ed3442a98c86cf05",
@@ -343,10 +299,10 @@ var UnramifiedPowerQuotient = unramifiedPowerQuotientThm{family.Add(registry.Pro
 		"p exactly when a multiple of it by an integer outside the prime is divisible by p^L.",
 	Deps: []registry.EntryLike{
 		number_field_places.Places,
-		number_field_places.ProductFormula,
+		relative_primes.ProductFormula,
 		number_field_places.PrimePowerMembership,
 		number_field_places.IdealMembershipByOrders,
-		number_field_places.LocalizationByOrder,
+		relative_primes.LocalizationByOrder,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀E:field_ops(complex). ∀p L:num.",
@@ -411,8 +367,8 @@ var UnramifiedResidueLift = unramifiedResidueLiftThm{family.Add(registry.ProofEn
 		"the rationals, every automorphism of the residue ring at W is induced by " +
 		"exactly one element of the Galois group, and that element fixes W.",
 	Deps: []registry.EntryLike{
-		number_field_places.GaloisPrimeAction,
-		number_field_places.RationalPrimeFibre,
+		galois_primes.GaloisPrimeAction,
+		relative_primes.RationalPrimeFibre,
 		decomposition_group.ResidueAutomorphismLift,
 		decomposition_group.InertiaOrderAndFrobenius,
 	},
@@ -439,8 +395,8 @@ var UnramifiedResidueLift = unramifiedResidueLiftThm{family.Add(registry.ProofEn
 		},
 	},
 		"A ring automorphism of the residue ring fixes the classes of the rational integers, so "+
-			"number_field_places.GaloisPrimeAction over the rational subfield lifts it to the stabilizer of "+
-			"W. An element inducing the given automorphism sends W into W, and two such elements differ by "+
+			"galois_primes.GaloisPrimeAction over the rational subfield lifts it to the stabilizer of W. "+
+			"An element inducing the given automorphism sends W into W, and two such elements differ by "+
 			"an element of the inertia group, which has one element because the ramification index is one."),
 })}
 
@@ -452,9 +408,9 @@ var UnramifiedFrobenius = unramifiedFrobeniusThm{family.Add(registry.ProofEntry{
 		"on the integers. It generates the stabilizer of W, a cyclic group whose order is the " +
 		"residue degree, and the element attached to the prime h(W) is the conjugate h g h⁻¹.",
 	Deps: []registry.EntryLike{
-		number_field_places.GaloisPrimeAction,
-		number_field_places.RationalPrimeFibre,
-		number_field_places.FrobeniusWeight,
+		galois_primes.GaloisPrimeAction,
+		relative_primes.RationalPrimeFibre,
+		galois_primes.FrobeniusWeight,
 		decomposition_group.InertiaOrderAndFrobenius,
 		UnramifiedResidueLift,
 	},
@@ -498,8 +454,8 @@ var UnramifiedEmbeddingComponents = unramifiedEmbeddingComponentsThm{family.Add(
 		"finitely many integers t(i), b(i). So the integers of E with coefficients extended to the " +
 		"residues modulo W^L split into one copy of those residues for each element of the group.",
 	Deps: []registry.EntryLike{
-		number_field_places.GaloisPrimeAction,
-		number_field_places.RationalPrimeFibre,
+		galois_primes.GaloisPrimeAction,
+		relative_primes.RationalPrimeFibre,
 		number_field_places.HostIntegralBasis,
 		different.RamifiedDividesDiscriminant,
 		UnramifiedPowerQuotient,

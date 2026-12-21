@@ -2,8 +2,8 @@
 // registers into, the chapter's table of the terms its statements share, and the family's ONE
 // shared recorded CNF cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=sheaf_cohomology_transport.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=category/site/sheaf_cohomology_transport go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=sheaf_cohomology_transport.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=category/site/sheaf_cohomology_transport go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package sheaf_cohomology_transport
 

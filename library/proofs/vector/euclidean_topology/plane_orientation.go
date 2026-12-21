@@ -71,8 +71,11 @@ var CompactPlaneRectangleOrientation = compactPlaneRectangleOrientationThm{famil
 		type point = Fun[Nat, Real]
 		type pair = Prod[point, point]
 		pointEquality := ctx.Lemma(Statement{
-			Binders:    "∀x y:(num → real).",
-			Hypotheses: []string{"vec⟨2⟩(x)", "vec⟨2⟩(y)", "x(0) = y(0)", "x(1) = y(1)"},
+			Binders: "∀x y:vec⟨2⟩(real).",
+			Hypotheses: []string{
+				"x(0) = y(0)",
+				"x(1) = y(1)",
+			},
 			Conclusion: "x = y",
 		}, func(a *Argument, x, y *Expr[point], vectorX, vectorY, first, second Fact) {
 			agree := a.Have(
@@ -371,9 +374,10 @@ var CompactPlaneRectangleOrientation = compactPlaneRectangleOrientationThm{famil
 				By(parts[0], bounds, set_product.InCrossProjections.At(c, c, p)))
 		})
 		extremeProjections := ctx.Lemma(Statement{
-			Binders: "∀u v x:(num → real).",
+			Binders: "∀u v x:vec⟨2⟩(real).",
 			Hypotheses: []string{
-				"vec⟨2⟩(u)", "vec⟨2⟩(v)", "vec⟨2⟩(x)", "«D»(x, v) ≤ «D»(u, v)", "«D»(x, u) ≤ «D»(u, v)",
+				"«D»(x, v) ≤ «D»(u, v)",
+				"«D»(x, u) ≤ «D»(u, v)",
 			},
 			Conclusion: "«aligned»(u, v, u, 0) ≤ «aligned»(u, v, x, 0) ∧ " +
 				"«aligned»(u, v, x, 0) ≤ «aligned»(u, v, v, 0) ∧ " +

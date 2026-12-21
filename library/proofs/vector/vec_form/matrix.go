@@ -13,9 +13,7 @@ var MatrixProductForm = matrixProductFormThm{family.Add(registry.ProofEntry{
 	Key:  "prop_cf54cd0079fd9572",
 	Deps: []registry.EntryLike{FormMatrixOnDef, FormMatrixProductDef, WedgeForm, FormModule},
 	Build: family.Card(Statement{
-		Binders: "∀n p q r s t:num. " +
-			"∀U:set(num → real). " +
-			"∀A B:(num → num → (num → real) → (num → num → real) → real).",
+		Binders: "∀n p q r s t:num. ∀U:set(num → real). ∀A B:(num → num → vec_form).",
 		Hypotheses: []string{
 			"vec_form_matrix_on⟨n⟩(U, p, r, s, A)",
 			"vec_form_matrix_on⟨n⟩(U, q, s, t, B)",
@@ -41,9 +39,7 @@ var MatrixProductAssociative = matrixProductAssociativeThm{family.Add(registry.P
 		WedgeBilinear,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n p q k r s t u:num. " +
-			"∀U:set(num → real). " +
-			"∀A B C:(num → num → (num → real) → (num → num → real) → real).",
+		Binders: "∀n p q k r s t u:num. ∀U:set(num → real). ∀A B C:(num → num → vec_form).",
 		Hypotheses: []string{
 			"vec_form_matrix_on⟨n⟩(U, p, r, s, A)",
 			"vec_form_matrix_on⟨n⟩(U, q, s, t, B)",
@@ -76,9 +72,7 @@ var MatrixDerivativeForm = matrixDerivativeFormThm{family.Add(registry.ProofEntr
 	Key:  "prop_b34b477589eb7415",
 	Deps: []registry.EntryLike{FormMatrixDerivativeDef, ExteriorDerivativeForm},
 	Build: family.Card(Statement{
-		Binders: "∀n k r s:num. " +
-			"∀U:set(num → real). " +
-			"∀A:(num → num → (num → real) → (num → num → real) → real).",
+		Binders:    "∀n k r s:num. ∀U:set(num → real). ∀A:(num → num → vec_form).",
 		Hypotheses: []string{"vec_form_matrix_on⟨n⟩(U, k, r, s, A)"},
 		Conclusion: "vec_form_matrix_on⟨n⟩(U, k + 1, r, s, vec_form_matrix_derivative⟨n⟩(U, k, r, s, A))",
 	},
@@ -95,9 +89,7 @@ var MatrixDerivativeSquareZero = matrixDerivativeSquareZeroThm{family.Add(regist
 		ExteriorDerivativeSquareZero,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n k r s:num. " +
-			"∀U:set(num → real). " +
-			"∀A:(num → num → (num → real) → (num → num → real) → real).",
+		Binders:    "∀n k r s:num. ∀U:set(num → real). ∀A:(num → num → vec_form).",
 		Hypotheses: []string{"vec_form_matrix_on⟨n⟩(U, k, r, s, A)"},
 		Conclusion: "vec_form_matrix_derivative⟨n⟩(U, " +
 			"    k + 1, " +
@@ -120,9 +112,7 @@ var MatrixDerivativeLeibniz = matrixDerivativeLeibnizThm{family.Add(registry.Pro
 		ExteriorDerivativeLeibniz,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n p q r s t:num. " +
-			"∀U:set(num → real). " +
-			"∀A B:(num → num → (num → real) → (num → num → real) → real).",
+		Binders: "∀n p q r s t:num. ∀U:set(num → real). ∀A B:(num → num → vec_form).",
 		Hypotheses: []string{
 			"vec_form_matrix_on⟨n⟩(U, p, r, s, A)",
 			"vec_form_matrix_on⟨n⟩(U, q, s, t, B)",
@@ -172,7 +162,7 @@ var MatrixPullbackForm = matrixPullbackFormThm{family.Add(registry.ProofEntry{
 		Binders: "∀n m k r s:num. " +
 			"∀U V:set(num → real). " +
 			"∀f:((num → real) → num → real). " +
-			"∀A:(num → num → (num → real) → (num → num → real) → real).",
+			"∀A:(num → num → vec_form).",
 		Hypotheses: []string{
 			"U ∈ euclidean_topology(n)",
 			"vec_smooth_map_on⟨n, m⟩(U, f)",
@@ -198,7 +188,7 @@ var MatrixPullbackProduct = matrixPullbackProductThm{family.Add(registry.ProofEn
 		Binders: "∀n m p q r s t:num. " +
 			"∀U V:set(num → real). " +
 			"∀f:((num → real) → num → real). " +
-			"∀A B:(num → num → (num → real) → (num → num → real) → real).",
+			"∀A B:(num → num → vec_form).",
 		Hypotheses: []string{
 			"U ∈ euclidean_topology(n)",
 			"vec_smooth_map_on⟨n, m⟩(U, f)",
@@ -237,7 +227,7 @@ var MatrixPullbackDerivative = matrixPullbackDerivativeThm{family.Add(registry.P
 		Binders: "∀n m k r s:num. " +
 			"∀U V:set(num → real). " +
 			"∀f:((num → real) → num → real). " +
-			"∀A:(num → num → (num → real) → (num → num → real) → real).",
+			"∀A:(num → num → vec_form).",
 		Hypotheses: []string{
 			"U ∈ euclidean_topology(n)",
 			"vec_smooth_map_on⟨n, m⟩(U, f)",
@@ -262,9 +252,7 @@ var MatrixTraceForm = matrixTraceFormThm{family.Add(registry.ProofEntry{
 	Key:  "prop_3a43db4fe96657b0",
 	Deps: []registry.EntryLike{formMatrixTraceDef, FormModule},
 	Build: family.Card(Statement{
-		Binders: "∀n k r:num. " +
-			"∀U:set(num → real). " +
-			"∀A:(num → num → (num → real) → (num → num → real) → real).",
+		Binders:    "∀n k r:num. ∀U:set(num → real). ∀A:(num → num → vec_form).",
 		Hypotheses: []string{"vec_form_matrix_on⟨n⟩(U, k, r, r, A)"},
 		Conclusion: "vec_form_on⟨n⟩(U, k, vec_form_matrix_trace(r, A))",
 	},
@@ -280,9 +268,7 @@ var MatrixTraceCyclic = matrixTraceCyclicThm{family.Add(registry.ProofEntry{
 		"entries of arbitrary degrees cannot be treated as commuting scalars.",
 	Deps: []registry.EntryLike{formMatrixTraceDef, FormMatrixProductDef, WedgeGradedCommutative},
 	Build: family.Card(Statement{
-		Binders: "∀n p q r s:num. " +
-			"∀U:set(num → real). " +
-			"∀A B:(num → num → (num → real) → (num → num → real) → real).",
+		Binders: "∀n p q r s:num. ∀U:set(num → real). ∀A B:(num → num → vec_form).",
 		Hypotheses: []string{
 			"vec_form_matrix_on⟨n⟩(U, p, r, s, A)",
 			"vec_form_matrix_on⟨n⟩(U, q, s, r, B)",
@@ -307,9 +293,7 @@ var MatrixTraceDerivative = matrixTraceDerivativeThm{family.Add(registry.ProofEn
 		ExteriorDerivativeLinear,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n k r:num. " +
-			"∀U:set(num → real). " +
-			"∀A:(num → num → (num → real) → (num → num → real) → real).",
+		Binders:    "∀n k r:num. ∀U:set(num → real). ∀A:(num → num → vec_form).",
 		Hypotheses: []string{"vec_form_matrix_on⟨n⟩(U, k, r, r, A)"},
 		Conclusion: "vec_exterior_derivative⟨n⟩(U, k, vec_form_matrix_trace(r, A)) = " +
 			"vec_form_matrix_trace(r, vec_form_matrix_derivative⟨n⟩(U, k, r, r, A))",
@@ -325,9 +309,7 @@ var MatrixTransposeProduct = matrixTransposeProductThm{family.Add(registry.Proof
 		"In particular, the square of a skew matrix of one-forms is skew, not symmetric.",
 	Deps: []registry.EntryLike{FormMatrixProductDef, WedgeGradedCommutative},
 	Build: family.Card(Statement{
-		Binders: "∀n p q r s t:num. " +
-			"∀U:set(num → real). " +
-			"∀A B:(num → num → (num → real) → (num → num → real) → real).",
+		Binders: "∀n p q r s t:num. ∀U:set(num → real). ∀A B:(num → num → vec_form).",
 		Hypotheses: []string{
 			"vec_form_matrix_on⟨n⟩(U, p, r, s, A)",
 			"vec_form_matrix_on⟨n⟩(U, q, s, t, B)",

@@ -4,7 +4,8 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/relations/graph/certified_separator"
 	"github.com/euc-ai/xugo/library/proofs/relations/graph/disk_compression"
-	"github.com/euc-ai/xugo/library/proofs/relations/graph/port_map"
+	"github.com/euc-ai/xugo/library/proofs/relations/graph/port_map/port_map"
+	"github.com/euc-ai/xugo/library/proofs/relations/graph/port_map/port_sparsity"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/diagonal_host"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/diagonal_scale"
 	"github.com/euc-ai/xugo/library/registry"
@@ -18,7 +19,7 @@ var CableAssembly = cableAssemblyThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		disk_compression.CircuitCompression,
 		diagonal_host.CubeCables,
-		port_map.DiskSparse,
+		port_sparsity.DiskSparse,
 		port_map.PortAreaSplit,
 	},
 	Build: family.Card(Statement{

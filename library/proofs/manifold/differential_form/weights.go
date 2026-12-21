@@ -25,11 +25,7 @@ var FunctionFormInChart = functionFormInChartThm{family.Add(registry.ProofEntry{
 	Name: "FunctionFormInChart",
 	Key:  "prop_e780017fa221ed19",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀s:(A → real). " +
-			"∀c:prod(set(A), A → num → real). " +
-			"∀x:A. " +
-			"∀P:(num → num → real).",
+		Binders:    "∀M:manifold_ops(A). ∀s:(A → real). ∀c:chart(A). ∀x:A. ∀P:(num → num → real).",
 		Hypotheses: []string{"compatible_chart(M, c)", "x ∈ fst(c)"},
 		Conclusion: "manifold_function_form(M, s, c, snd(c, x), P) = s(x)",
 	}, func(
@@ -216,11 +212,7 @@ var ZeroFormInChart = zeroFormInChartThm{family.Add(registry.ProofEntry{
 	Name: "ZeroFormInChart",
 	Key:  "prop_4170a53bcd213906",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀c:prod(set(A), A → num → real). " +
-			"∀y:(num → real). " +
-			"∀P:(num → num → real).",
+		Binders:    "∀M:manifold_ops(A). ∀ω:form(A). ∀c:chart(A). ∀y:(num → real). ∀P:(num → num → real).",
 		Hypotheses: []string{"manifold_form_on(M, 0, ω)", "compatible_chart(M, c)"},
 		Conclusion: "ω(c, y, P) = COND(y ∈ «chart image»(c), ω(c, y, «empty frame»), &0)",
 	}, func(
@@ -256,11 +248,7 @@ var ZeroFormChartIndependent = zeroFormChartIndependentThm{family.Add(registry.P
 	Name: "ZeroFormChartIndependent",
 	Key:  "prop_6c42e4dca2541c9",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀c d:prod(set(A), A → num → real). " +
-			"∀x:A. " +
-			"∀P Q:(num → num → real).",
+		Binders: "∀M:manifold_ops(A). ∀ω:form(A). ∀c d:chart(A). ∀x:A. ∀P Q:(num → num → real).",
 		Hypotheses: []string{
 			"manifold_form_on(M, 0, ω)",
 			"compatible_chart(M, c)",
@@ -354,8 +342,7 @@ var FormZeroDegree = formZeroDegreeThm{family.Add(registry.ProofEntry{
 		"values. On an empty manifold every component is zero, including compatible " +
 		"empty-domain components, and the unique scalar is the everywhere-zero function.",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders:    "∀M:manifold_ops(A). ∀ω:form(A).",
 		Hypotheses: []string{"manifold_form_on(M, 0, ω)"},
 		Conclusion: "∃f:(A → real). " +
 			"    smooth_manifold_function(M, f) ∧ " +
@@ -377,7 +364,7 @@ var FormZeroDegree = formZeroDegreeThm{family.Add(registry.ProofEntry{
 		values := a.Have(
 			"at each point ω reads one value in every compatible chart around it, zero off the carrier",
 			"∀x:A. ∃v:real. "+
-				"    (∀c:prod(set(A), A → num → real). ∀P:(num → num → real). "+
+				"    (∀c:chart(A). ∀P:(num → num → real). "+
 				"        compatible_chart(M, c) ∧ x ∈ fst(c) ⇒ ω(c, snd(c, x), P) = v) ∧ "+
 				"    (x ∉ ⋃M.topology ⇒ v = &0)",
 			Derive(func(b *Argument) {
@@ -388,7 +375,7 @@ var FormZeroDegree = formZeroDegreeThm{family.Add(registry.ProofEntry{
 					func(c *Argument, inCarrier Fact) {
 						e, around := c.ObtainAs[Prod[Set[A], Fun2[A, Nat, Real]]](
 							"a compatible chart e around x",
-							"∃e:prod(set(A), A → num → real). compatible_chart(M, e) ∧ x ∈ fst(e)",
+							"∃e:chart(A). compatible_chart(M, e) ∧ x ∈ fst(e)",
 							By(atlas, inCarrier, smooth_manifold.CompatibleChartAround))
 						c.Take(c.TermAs[Real]("ω(e, snd(e, x), «empty frame»)"))
 						c.Show(
@@ -420,14 +407,14 @@ var FormZeroDegree = formZeroDegreeThm{family.Add(registry.ProofEntry{
 		f, chosen := a.ObtainAs[Fun[A, Real]](
 			"so the values form a function f",
 			"∃f:(A → real). ∀x:A. "+
-				"    (∀c:prod(set(A), A → num → real). ∀P:(num → num → real). "+
+				"    (∀c:chart(A). ∀P:(num → num → real). "+
 				"        compatible_chart(M, c) ∧ x ∈ fst(c) ⇒ ω(c, snd(c, x), P) = f(x)) ∧ "+
 				"    (x ∉ ⋃M.topology ⇒ f(x) = &0)",
 			By(values))
 		overPoint := a.Have(
 			"in a compatible chart, ω at a point y of the chart image is f at the point of the chart over y",
 			Statement{
-				Binders:    "∀c:prod(set(A), A → num → real). ∀y:(num → real). ∀P:(num → num → real).",
+				Binders:    "∀c:chart(A). ∀y:(num → real). ∀P:(num → num → real).",
 				Hypotheses: []string{"compatible_chart(M, c)", "y ∈ «chart image»(c)"},
 				Conclusion: "ω(c, y, P) = f(«chart inverse»(c)(y))",
 			},
@@ -540,7 +527,7 @@ var FormZeroDegree = formZeroDegreeThm{family.Add(registry.ProofEntry{
 							func(d *Argument, inCarrier Fact) {
 								e, around := d.ObtainAs[Prod[Set[A], Fun2[A, Nat, Real]]](
 									"a compatible chart e around x",
-									"∃e:prod(set(A), A → num → real). compatible_chart(M, e) ∧ x ∈ fst(e)",
+									"∃e:chart(A). compatible_chart(M, e) ∧ x ∈ fst(e)",
 									By(atlas, inCarrier, smooth_manifold.CompatibleChartAround))
 								d.Show(
 									"the 0-form of g reads g(x) at the e-coordinates of x",
@@ -575,10 +562,7 @@ var WeightAsWedge = weightAsWedgeThm{family.Add(registry.ProofEntry{
 		"any function, and they agree as families. Only ω must be a form, so that " +
 		"the wedge's reading of ω at a block of the frame is ω at the whole frame.",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀f:(A → real). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders:    "∀M:manifold_ops(A). ∀k:num. ∀f:(A → real). ∀ω:form(A).",
 		Hypotheses: []string{"manifold_form_on(M, k, ω)"},
 		Conclusion: "manifold_form_weight(M, f, ω) = " +
 			"manifold_form_wedge(M, 0, k, manifold_function_form(M, f), ω)",
@@ -666,10 +650,7 @@ var WeightForm = weightFormThm{family.Add(registry.ProofEntry{
 	Name: "WeightForm",
 	Key:  "prop_3a854059cfb0c3d3",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀f:(A → real). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀k:num. ∀f:(A → real). ∀ω:form(A).",
 		Hypotheses: []string{
 			"smooth_manifold_function(M, f)",
 			"manifold_form_on(M, k, ω)",

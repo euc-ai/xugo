@@ -4,10 +4,10 @@
 // they never call InstallCNFCache — the replay harness installs
 // familyCNF env-side before every member's Build.
 //
-// pb maintenance (recipes in gates/record_cnf_test.go's header):
+// pb maintenance (recipes in gates/record_family_test.go's header):
 //
-//	XUGO_RECORD_FAMILY_CNF=peano.<Member> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=nat_num/peano go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=peano.<Member> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=nat_num/peano go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 //
 // The first live-records one member's refutes and merges them into the
 // family pb; the second drops the keys no member reaches any more.

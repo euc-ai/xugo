@@ -27,10 +27,7 @@ var FiberIntegralSupport = fiberIntegralSupportThm{family.Add(registry.ProofEntr
 		product_topology.ProjectionClosedMap,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀N:oriented_manifold_on(B). " +
-			"∀k:num. " +
-			"∀ω:(prod(set(prod(A, B)), prod(A, B) → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀N:oriented_manifold_on(B). ∀k:num. ∀ω:form(prod(A, B)).",
 		Hypotheses: []string{
 			"compact_in(N.topology, ⋃N.topology)",
 			"manifold_form_on(product_manifold(M, N), k + N.dim, ω)",
@@ -57,10 +54,7 @@ var FiberIntegralCompactSupport = fiberIntegralCompactSupportThm{family.Add(regi
 		compact.ClosedSubsetCompact,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀N:oriented_manifold_on(B). " +
-			"∀k:num. " +
-			"∀ω:(prod(set(prod(A, B)), prod(A, B) → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀N:oriented_manifold_on(B). ∀k:num. ∀ω:form(prod(A, B)).",
 		Hypotheses: []string{
 			"compact_in(N.topology, ⋃N.topology)",
 			"manifold_form_on(product_manifold(M, N), k + N.dim, ω)",
@@ -94,10 +88,7 @@ var FiberIntegralZeroDimension = fiberIntegralZeroDimensionThm{family.Add(regist
 		compact.DiscreteCompactIffFinite,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀N:oriented_manifold_on(B). " +
-			"∀k:num. " +
-			"∀ω:(prod(set(prod(A, B)), prod(A, B) → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀N:oriented_manifold_on(B). ∀k:num. ∀ω:form(prod(A, B)).",
 		Hypotheses: []string{
 			"N.dim = 0",
 			"compact_in(N.topology, ⋃N.topology)",
@@ -105,7 +96,7 @@ var FiberIntegralZeroDimension = fiberIntegralZeroDimensionThm{family.Add(regist
 		},
 		Conclusion: "finite(⋃N.topology) ∧ " +
 			"manifold_fiber_integral(M, N, k, ω) = " +
-			"λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
+			"λc:chart(A). λy:(num → real). λP:(num → num → real). " +
 			"    Σ_{b∈⋃N.topology} manifold_form_pullback(M, product_manifold(M, N), k, λx:A. (x, b), ω, c, y, P)",
 	},
 		"A compact zero-dimensional manifold is a finite discrete set. At each base chart and "+

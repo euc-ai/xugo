@@ -15,6 +15,7 @@ package finite_set
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
+	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/internal/setvocab"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_algebra"
@@ -1924,6 +1925,53 @@ var FiniteInductDelete = finiteInductDeleteThm{family.Add(registry.ProofEntry{
 				"so descent along ⊊ carries P to every finite set",
 				By(obligation, At(FiniteInductProperSubset, P)))
 		}),
+})}
+
+// FiniteInductLeast — induction over finite sets of numbers along the least element: a
+// property holding at ∅, and passing to a finite set from that set without its least
+// element, holds at every finite set of numbers. A non-empty set of numbers has a least
+// element by the well-ordering of the numbers, and removing it is the one-point deletion
+// FiniteInductDelete asks the step to survive.
+var FiniteInductLeast = finiteInductLeastThm{family.Add(registry.ProofEntry{
+	Name: "FiniteInductLeast",
+	Key:  "prop_399d8e5dfacfaef2",
+	Build: family.Theorem(Statement{
+		Binders: "∀P:(set(num) → bool). ∀s:set(num).",
+		Hypotheses: []string{
+			"P(∅)",
+			"∀I:set(num). ∀j:num. finite(I) ∧ j ∈ I ∧ (∀i:num. i ∈ I ⇒ j ≤ i) ∧ P(I ∖ {j}) ⇒ P(I)",
+			"finite(s)",
+		},
+		Conclusion: "P(s)",
+	}, func(a *Argument, P *Expr[Set[Set[Nat]]], atEmpty, step Fact, s *Expr[Set[Nat]], finite Fact) {
+		removable := a.Have(
+			"a non-empty finite set of numbers offers its least element, whose removal P survives",
+			"∀u:set(num). finite(u) ∧ u ≠ ∅ ⇒ ∃j:num. j ∈ u ∧ (P(delete(u, j)) ⇒ P(u))",
+			Derive(func(b *Argument) {
+				u := b.FixAs[Set[Nat]]("u")
+				nonempty := b.Assume()
+				j, least := b.ObtainAs[Nat](
+					"by the well-ordering of the numbers, u has a least element j",
+					"∃j:num. j ∈ u ∧ (∀i:num. i ∈ u ⇒ j ≤ i)",
+					By(
+						nonempty,
+						At(nat_order.WellOrdering, b.Term("λm:num. m ∈ u")),
+						nat_order.NotLessThan,
+						set_basic.MemberNotEmpty.At(u)),
+					Named("j"))
+				deleted := b.Have(
+					"deleting j from u removes {j}",
+					"delete(u, j) = u ∖ {j}",
+					BySets())
+				b.Take(j)
+				b.Show(
+					"j lies in u, and the step carries P from u ∖ {j} back to u",
+					By(step.At(u, j), deleted, nonempty, least))
+			}))
+		a.Show(
+			"so P passes along one-point deletions to every finite set",
+			By(atEmpty, removable, finite, FiniteInductDelete.At(P, s)))
+	}),
 })}
 
 // ---------------------------------------------------------------------------

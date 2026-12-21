@@ -26,10 +26,14 @@
 //     when the refuter closes every case, and declined when one stays
 //     open; a strict replay closes it from the plan and the cases'
 //     certificates.
+//  5. The pass that commits the conditioned attempt on the real leaf
+//     closes each leaf by the theorem the probe pass found for it, and
+//     runs no refute of its own for a leaf the probe closed.
 package proof
 
 import (
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 
@@ -73,7 +77,7 @@ func TestAutoDoor_StrictReplayConsumesConditionedRecording(t *testing.T) {
 	rec := groundTestEnv(t)
 	st.wire(rec, true)
 	probe := CreateGoalStack(goal)
-	ok, changed := autoConditionedRefute(rec, t.Context(), probe)
+	ok, changed := autoConditionedRefute(rec, t.Context(), probe, nil)
 	require.True(t, ok, "the conditioned close must succeed on the fixture")
 	require.True(t, changed, "grounding (the manual's S4) must have instantiated the wide ∀-hyp")
 	require.Len(t, st.Plans(), 1, "the grounding persisted its plan under the bare leaf key")
@@ -204,7 +208,7 @@ func TestAutoConditionedRefute_ClosesEveryLeafOfASplit(t *testing.T) {
 	goal := autoSplitLeaf(t, "q", autoSplitLaw,
 		"("+autoSplitWitness+") ∨ (∃z:num. P(h(h(z))) ∧ ¬K(h, h(h(z))))", autoSplitDenoted)
 	root := CreateGoalStack(goal)
-	ok, changed := autoConditionedRefute(makeStepTestEnv(), t.Context(), root)
+	ok, changed := autoConditionedRefute(makeStepTestEnv(), t.Context(), root, nil)
 	require.True(t, changed, "the stage denotes the set-builder")
 	require.True(t, ok, "the refuter closes both cases; open:\n%s", openLeaves(root))
 	require.True(t, root.Proved(), "the attempt's yes is the root closed; open:\n%s", openLeaves(root))
@@ -217,11 +221,34 @@ func TestAutoConditionedRefute_ClosesEveryLeafOfASplit(t *testing.T) {
 func TestAutoConditionedRefute_DeclinesWhereALeafOfASplitStaysOpen(t *testing.T) {
 	goal := autoSplitLeaf(t, "q", autoSplitLaw, "("+autoSplitWitness+") ∨ P(a)", autoSplitDenoted)
 	root := CreateGoalStack(goal)
-	ok, _ := autoConditionedRefute(makeStepTestEnv(), t.Context(), root)
+	ok, _ := autoConditionedRefute(makeStepTestEnv(), t.Context(), root, nil)
 	require.NotZero(t, refutedLeaves(root), "the refuter closed the cases ahead of the one it declines")
 	require.Len(t, byWorkingLeaves(root, nil), 1, "open:\n%s", openLeaves(root))
 	require.False(t, ok, "one case of the split is open")
 	require.False(t, root.Proved())
+}
+
+// TestAutoConditionedRefute_CommitsByTheProbesTheorems: the pass that
+// commits a probe's steps closes each leaf by the theorem the probe
+// found for it, in an environment whose refuter is given no time;
+// without the probe's table the same pass closes no case.
+func TestAutoConditionedRefute_CommitsByTheProbesTheorems(t *testing.T) {
+	goal := autoSplitLeaf(t, "q", autoSplitLaw,
+		"("+autoSplitWitness+") ∨ (∃z:num. P(h(h(z))) ∧ ¬K(h, h(h(z))))", autoSplitDenoted)
+	probed := newProbedRefutes()
+	ok, _ := autoConditionedRefute(makeStepTestEnv(), t.Context(), CreateGoalStack(goal), probed)
+	require.True(t, ok, "the probe closes both cases")
+
+	noTime := makeStepTestEnv()
+	noTime.CnfRefuterTimeout = time.Nanosecond
+	ok, _ = autoConditionedRefute(noTime, t.Context(), CreateGoalStack(goal), nil)
+	require.False(t, ok, "a refuter with no time closes no case by itself")
+
+	root := CreateGoalStack(goal)
+	ok, _ = autoConditionedRefute(noTime, t.Context(), root, probed)
+	require.True(t, ok, "the probe's theorems close both cases; open:\n%s", openLeaves(root))
+	require.True(t, root.Proved())
+	require.Equal(t, 2, refutedLeaves(root), "each case is a leaf of its own")
 }
 
 // TestAutoDoor_ClosesALeafItsConditioningSplits: a leaf the bare refute

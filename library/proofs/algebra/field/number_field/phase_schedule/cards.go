@@ -4,7 +4,8 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/double_window"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/ideal_norm"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/galois_primes"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/binomial"
 	"github.com/euc-ai/xugo/library/proofs/real/real_exp_log"
 	"github.com/euc-ai/xugo/library/proofs/real/real_trigonometry"
@@ -281,7 +282,7 @@ var FillerPartitionCounts = fillerPartitionCountsThm{family.Add(registry.ProofEn
 		"log 2 + b; and the fillers of a pair total log P(2) less the mark length of the symbol 2.",
 	Deps: []registry.EntryLike{
 		WindowMarkLengths,
-		number_field_places.RelativeGaloisGroup,
+		galois_primes.RelativeGaloisGroup,
 		real_exp_log.LogLessIff,
 	},
 	Build: family.Card(Statement{
@@ -322,10 +323,10 @@ var FillerMultiplierLength = fillerMultiplierLengthThm{family.Add(registry.Proof
 		"log P(i) − log P(i − 1) plus the mean over the labels of the mark length of i − 1 " +
 		"less that of i, by at most the slack. Every embedding sees the same growth log A.",
 	Deps: []registry.EntryLike{
-		number_field_places.GaloisPrimeAction,
+		galois_primes.GaloisPrimeAction,
 		number_field_places.ResidueDegree,
 		number_field_places.IdealProductNorm,
-		number_field_places.RelativeGaloisGroup,
+		galois_primes.RelativeGaloisGroup,
 		ideal_norm.PrincipalIdealIndexAbsNorm,
 		ideal_norm.IdealNormMultiplicative,
 	},
@@ -366,7 +367,7 @@ var BandPlacementExists = bandPlacementExistsThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		CalibratedPhaseHit,
 		FillerPartitionCounts,
-		number_field_places.RelativeGaloisGroup,
+		galois_primes.RelativeGaloisGroup,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀𝒲:double_window.",
@@ -399,7 +400,7 @@ var OldMarkerFrequencyGap = oldMarkerFrequencyGapThm{family.Add(registry.ProofEn
 		"the candidate intervals of the levels before it. A prime that carries a frequency " +
 		"of the candidate's interval into such a band is therefore at least exp(Λ).",
 	Deps: []registry.EntryLike{
-		number_field_places.RelativeGaloisGroup,
+		galois_primes.RelativeGaloisGroup,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀𝒲:double_window. " +

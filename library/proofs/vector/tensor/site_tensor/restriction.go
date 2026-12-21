@@ -1,11 +1,13 @@
 // restriction.go — the restriction order: T is a restriction of U on the
 // sites J when U is a tensor on J and finitely many linear maps, each at
 // one site of J, take U to T. Its laws are read off the definition's two
-// halves, the tensor U and the reflexive–transitive closure of one map. Two
-// criteria give a restriction outright, one matrix at each site
-// (RestrictionByMatrices) and a renaming of labels (RestrictionByLabelMap),
-// and by them every tensor is equivalent to one labelled by numbers
-// (LabelNumbering).
+// halves, the tensor U and the reflexive–transitive closure of one map,
+// and by that closure a property of U that passes to each map at a site of
+// J holds at every restriction of U (RestrictionInduction). Two criteria
+// give a restriction outright, one matrix at each site
+// (RestrictionByMatrices) and a renaming of labels
+// (RestrictionByLabelMap), and by them every tensor is equivalent to one
+// labelled by numbers (LabelNumbering).
 
 package site_tensor
 
@@ -128,6 +130,171 @@ var RestrictionMap = restrictionMapThm{family.Add(registry.ProofEntry{
 				"U to T followed by the map at s take U to the mapped tensor",
 			By(onJ, maps, step, closure.ReflexiveTransitiveClosureTransitive))
 	})),
+})}
+
+// RestrictionInduction — over a commutative ring, a property of tensors that holds at U and passes
+// from a tensor on the sites J to every local map of it at a site of J holds at every restriction of U:
+// a restriction is a chain of local maps ending at U, the tensors along it lie on the sites, and the
+// property passes back along the chain from U.
+var RestrictionInduction = restrictionInductionThm{family.Add(registry.ProofEntry{
+	Name: "RestrictionInduction",
+	Key:  "prop_5970b872692e95ca",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). ∀J:set(B). ∀P:(site_tensor(A, B) → bool). ∀T U:site_tensor(A, B).",
+		Hypotheses: []string{
+			"comm_ring_on(R)",
+			"∀X:site_tensor(A, B). ∀s:B. ∀L:set(num → num). ∀M:((num → num) → (num → num) → A). " +
+				"    site_tensor_on(R, J, X) ∧ " +
+				"    s ∈ J ∧ " +
+				"    finite(L) ∧ " +
+				"    (∀v u:(num → num). M(v, u) ∈ R.carrier) ∧ " +
+				"    P(X) ⇒ " +
+				"    P(site_map(R, s, L, M, X))",
+			"site_restriction(R, J, T, U)",
+			"P(U)",
+		},
+		Conclusion: "P(T)",
+		// X is Y carried by one linear map M at a single site s of J, over finitely many target labels L.
+		Abbrev: Abbrev{
+			{Name: "localStep", Text: "λX Y:site_tensor(A, B). " +
+				"∃s:B. " +
+				"∃L:set(num → num). " +
+				"∃M:((num → num) → (num → num) → A). " +
+				"    s ∈ J ∧ finite(L) ∧ (∀v u:(num → num). M(v, u) ∈ R.carrier) ∧ X = site_map(R, s, L, M, Y)"},
+		},
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[A]],
+		J *Expr[Set[B]],
+		P *Expr[Set[SiteTensor[A, B]]],
+		T, U *Expr[SiteTensor[A, B]],
+		ring comm_ring.CommRingFact[on.R],
+		passes, restricts, atU Fact,
+	) {
+		chain := a.Conjuncts(
+			a.Unfolded(restricts, SiteRestrictionDef),
+			"U lies on the sites",
+			"a chain of local maps runs from U to T")
+		eachStep := a.Have(
+			"a local map of a tensor on the sites with the property lies on the sites and has the property",
+			Statement{
+				Binders: "∀X Y:site_tensor(A, B).",
+				Hypotheses: []string{
+					"«localStep»(X, Y)",
+					"site_tensor_on(R, J, Y)",
+					"P(Y)",
+				},
+				Conclusion: "site_tensor_on(R, J, X) ∧ P(X)",
+			},
+			Derive(func(b *Argument) {
+				b.FixAs[SiteTensor[A, B]]("X")
+				Y := b.FixAs[SiteTensor[A, B]]("Y")
+				premises := b.Conjuncts(
+					b.Assume(),
+					"X is a local map of Y",
+					"Y lies on the sites",
+					"Y has the property")
+				s, L, M, local := b.Unpack3As[B, Set[Fun[Nat, Nat]], Fun2[Fun[Nat, Nat], Fun[Nat, Nat], A]](
+					premises[0], "s", "L", "M")
+				data := b.Conjuncts(
+					local,
+					"s is a site of J",
+					"L is finite",
+					"M has its entries in R",
+					"X is the map of Y")
+				b.Show(
+					"the map of Y at s lies on the sites, and it has the property",
+					data[3].Rw(),
+					By(
+						premises[1],
+						premises[2],
+						data[0],
+						data[1],
+						data[2],
+						MapOn.Read(ring).At(J, s, L, M, Y),
+						passes.At(Y, s, L, M)))
+			}))
+		a.Show(
+			"the property and lying on the sites pass back along the chain from U to T",
+			By(
+				eachStep,
+				chain[0],
+				chain[1],
+				atU,
+				closure.ReflexiveTransitiveClosureReflects.At(
+					a.TermAs[Fun2[SiteTensor[A, B], SiteTensor[A, B], Bool]]("«localStep»"),
+					a.TermAs[Set[SiteTensor[A, B]]]("λX:site_tensor(A, B). site_tensor_on(R, J, X) ∧ P(X)"),
+					T,
+					U)))
+	}),
+})}
+
+// OperationPreservesRestriction — over a commutative ring, an operation F on tensors that sends each
+// local map at a site of J of a tensor on the sites to a restriction of the images preserves
+// restriction to a tensor U whose image lies on the sites: by induction along the restriction, a
+// local map composes with the restriction of the images carried so far, and at U the image restricts
+// to itself.
+var OperationPreservesRestriction = operationPreservesRestrictionThm{family.Add(registry.ProofEntry{
+	Name: "OperationPreservesRestriction",
+	Key:  "prop_739f17e903057013",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). " +
+			"∀J:set(B). " +
+			"∀F:(site_tensor(A, B) → site_tensor(A, B)). " +
+			"∀T U:site_tensor(A, B).",
+		Hypotheses: []string{
+			"site_tensor_on(R, J, F(U))",
+			"∀X:site_tensor(A, B). ∀s:B. ∀L:set(num → num). ∀M:((num → num) → (num → num) → A). " +
+				"    site_tensor_on(R, J, X) ∧ s ∈ J ∧ finite(L) ∧ (∀u v:(num → num). M(u, v) ∈ R.carrier) ⇒ " +
+				"    site_restriction(R, J, F(site_map(R, s, L, M, X)), F(X))",
+			"site_restriction(R, J, T, U)",
+		},
+		Conclusion: "site_restriction(R, J, F(T), F(U))",
+	}, func(
+		a *Argument,
+		R comm_ring.CommRingFact[on.R],
+		J *Expr[Set[B]],
+		F *Arrow[SiteTensor[A, B], SiteTensor[A, B]],
+		T, U *Expr[SiteTensor[A, B]],
+		onImage, localMaps, restricts Fact,
+	) {
+		ops := a.TermAs[RingOps[A]]("R")
+		image := a.TermAs[SiteTensor[A, B]]("F(U)")
+		a.Show(
+			"by induction along the restriction of T to U",
+			ByInduction(
+				RestrictionInduction.At(
+					ops,
+					J,
+					a.TermAs[Set[SiteTensor[A, B]]]("λX:site_tensor(A, B). site_restriction(R, J, F(X), F(U))"),
+					T,
+					U),
+				R,
+				restricts,
+				Case(
+					"F sends a local map to a restriction, which composes with the restriction carried so far",
+					Derive(func(b *Argument) {
+						X := b.FixAs[SiteTensor[A, B]]("X")
+						s := b.FixAs[B]("s")
+						L := b.FixAs[Set[Fun[Nat, Nat]]]("L")
+						M := b.FixAs[Fun2[Fun[Nat, Nat], Fun[Nat, Nat], A]]("M")
+						carried := b.Assume()
+						b.Show(
+							"compose the restriction of the mapped image with the one carried",
+							By(
+								carried,
+								localMaps.At(X, s, L, M),
+								RestrictionTrans.At(
+									ops,
+									J,
+									b.TermAs[SiteTensor[A, B]]("F(site_map(R, s, L, M, X))"),
+									b.TermAs[SiteTensor[A, B]]("F(X)"),
+									image)))
+					})),
+				Case(
+					"at U the image restricts to itself",
+					By(onImage, RestrictionRefl.At(ops, J, image)))))
+	}),
 })}
 
 // SiteSliceRestriction — contracting a site s of a tensor against the indicator of a set K of its

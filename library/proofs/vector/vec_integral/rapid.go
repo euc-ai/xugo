@@ -173,7 +173,7 @@ var RapidCompose = rapidComposeThm{family.Add(registry.ProofEntry{
 		Hypotheses: []string{
 			"continuous_map(euclidean_topology(m), euclidean_topology(n), σ)",
 			"«rapid»(n, g)",
-			"∀x:(num → real). vec⟨m⟩(x) ⇒ ⟪x, x⟫_m ≤ ⟪σ(x), σ(x)⟫_n",
+			"∀x:vec⟨m⟩(real). ⟪x, x⟫_m ≤ ⟪σ(x), σ(x)⟫_n",
 		},
 		Conclusion: "«rapid»(m, λx:(num → real). g(σ(x)))",
 	}, func(
@@ -196,7 +196,7 @@ var RapidCompose = rapidComposeThm{family.Add(registry.ProofEntry{
 				functions.ComposeApply))
 		decay := a.Have(
 			"and it decreases rapidly, its weight at x being at most the weight at σ(x)",
-			"∀p:num. ∃C:real. ∀x:(num → real). vec⟨m⟩(x) ⇒ real_pow(&1 + ⟪x, x⟫_m, p) * |g(σ(x))| ≤ C",
+			"∀p:num. ∃C:real. ∀x:vec⟨m⟩(real). real_pow(&1 + ⟪x, x⟫_m, p) * |g(σ(x))| ≤ C",
 			Derive(func(b *Argument) {
 				p := b.FixAs[Nat]("p")
 				C, bound := b.UnpackAs[Real](parts[1].At(p), "C")
@@ -236,13 +236,13 @@ var RapidCompose = rapidComposeThm{family.Add(registry.ProofEntry{
 var JoinVec = joinVecThm{family.Add(registry.ProofEntry{
 	Name: "JoinVec",
 	Key:  "prop_c62b628d4def64d6",
-	Build: family.Theorem(Statement{
-		Binders: "∀n m:num. ∀x y:(num → real).",
-		Hypotheses: []string{
-			"vec⟨m⟩(y)",
-		},
-		Conclusion: "vec⟨n + m⟩(«join»(x, y))",
-	}, func(a *Argument, n, m *Expr[Nat], x *Expr[Fun[Nat, Real]], y *Vec[Real, DimM], yVec Fact) {
+	Build: family.Theorem("∀n m:num. ∀x:(num → real). ∀y:vec⟨m⟩(real). vec⟨n + m⟩(«join»(x, y))", func(
+		a *Argument,
+		n, m *Expr[Nat],
+		x *Expr[Fun[Nat, Real]],
+		y *Vec[Real, DimM],
+		yVec Fact,
+	) {
 		vanishes := a.Unfolded(yVec, vec_space.VecDef)
 		a.Show(
 			"from n + m on the join reads y from m on, where y vanishes",
@@ -266,18 +266,18 @@ var JoinVec = joinVecThm{family.Add(registry.ProofEntry{
 var JoinContinuous = joinContinuousThm{family.Add(registry.ProofEntry{
 	Name: "JoinContinuous",
 	Key:  "prop_b9c342bd3403928f",
-	Build: family.Theorem(Statement{
-		Binders: "∀n m:num.",
-		Conclusion: "(∀y:(num → real). " +
-			"    vec⟨m⟩(y) ⇒ " +
-			"    continuous_map(euclidean_topology(n), " +
-			"        euclidean_topology(n + m), " +
-			"        λx:(num → real). «join»(x, y))) ∧ " +
-			"(∀x:(num → real). " +
-			"    continuous_map(euclidean_topology(m), " +
-			"        euclidean_topology(n + m), " +
-			"        λy:(num → real). «join»(x, y)))",
-	}, func(a *Argument, n, m *Expr[Nat]) {
+	Build: family.Theorem("∀n m:num. "+
+		"    (∀y:vec⟨m⟩(real). "+
+		"        continuous_map(euclidean_topology(n), "+
+		"            euclidean_topology(n + m), "+
+		"            λx:(num → real). «join»(x, y))) ∧ "+
+		"    (∀x:(num → real). "+
+		"        continuous_map(euclidean_topology(m), "+
+		"            euclidean_topology(n + m), "+
+		"            λy:(num → real). «join»(x, y)))", func(
+		a *Argument,
+		n, m *Expr[Nat],
+	) {
 		first := a.TermAs[Set[Set[Fun[Nat, Real]]]]("euclidean_topology(n)")
 		second := a.TermAs[Set[Set[Fun[Nat, Real]]]]("euclidean_topology(m)")
 		total := a.TermAs[Nat]("n + m")
@@ -389,8 +389,7 @@ var JoinSlicesContinuous = joinSlicesContinuousThm{family.Add(registry.ProofEntr
 		Hypotheses: []string{
 			"continuous_map(euclidean_topology(n + m), real_topology, g)",
 		},
-		Conclusion: "(∀y:(num → real). " +
-			"    vec⟨m⟩(y) ⇒ " +
+		Conclusion: "(∀y:vec⟨m⟩(real). " +
 			"    continuous_map(euclidean_topology(n), real_topology, λx:(num → real). g(«join»(x, y)))) ∧ " +
 			"(∀x:(num → real). " +
 			"    continuous_map(euclidean_topology(m), real_topology, λy:(num → real). g(«join»(x, y))))",
@@ -463,7 +462,7 @@ var RapidJoinSlice = rapidJoinSliceThm{family.Add(registry.ProofEntry{
 	) {
 		norm := a.Have(
 			"joining w adds ⟪w, w⟫ to the squared norm",
-			"∀y:(num → real). vec⟨m⟩(y) ⇒ ⟪y, y⟫_m ≤ ⟪«join»(w, y), «join»(w, y)⟫_(n + m)",
+			"∀y:vec⟨m⟩(real). ⟪y, y⟫_m ≤ ⟪«join»(w, y), «join»(w, y)⟫_(n + m)",
 			Derive(func(b *Argument) {
 				y := b.VecFixAs[Real, DimM]("y")
 				wv := b.VecAs[Real, DimN]("w")
@@ -536,8 +535,8 @@ var RapidSliceIntegral = rapidSliceIntegralThm{family.Add(registry.ProofEntry{
 			weighted := a.Have(
 				"at z = «append»(x, t) the weight and (1 + t²)ᵖ are at most powers n "+
 					"and p of 1 + ⟪z, z⟫, so g's bound at n + p bounds a slice times both",
-				"∀p:num. ∃C:real. ∀t:real. ∀x:(num → real). "+
-					"    vec⟨n⟩(x) ⇒ (&1 + t ^ 2) ^ p * |g(«append»(x, t))| * «weight»(x) ≤ C",
+				"∀p:num. ∃C:real. ∀t:real. ∀x:vec⟨n⟩(real). "+
+					"    (&1 + t ^ 2) ^ p * |g(«append»(x, t))| * «weight»(x) ≤ C",
 				Derive(func(b *Argument) {
 					p := b.FixAs[Nat]("p")
 					C, atPower := b.UnpackAs[Real](decay.At(b.TermAs[Nat]("n + p")), "C")
@@ -585,7 +584,7 @@ var RapidSliceIntegral = rapidSliceIntegralThm{family.Add(registry.ProofEntry{
 					t := b.FixAs[Real]("t")
 					norm := b.Have(
 						"appending t adds t² to the squared norm (AppendDot)",
-						"∀x:(num → real). vec⟨n⟩(x) ⇒ ⟪x, x⟫_n ≤ ⟪«append»(x, t), «append»(x, t)⟫_(n + 1)",
+						"∀x:vec⟨n⟩(real). ⟪x, x⟫_n ≤ ⟪«append»(x, t), «append»(x, t)⟫_(n + 1)",
 						Derive(func(c *Argument) {
 							x := c.VecFixAs[Real, DimN]("x")
 							c.Show(
@@ -616,7 +615,7 @@ var RapidSliceIntegral = rapidSliceIntegralThm{family.Add(registry.ProofEntry{
 					growth := b.TermAs[Real]("&1 + t ^ 2")
 					dominated := b.Have(
 						"the slice at t obeys the weight with C/(1 + t²)ᵖ",
-						"∀x:(num → real). vec⟨n⟩(x) ⇒ |g(«append»(x, t))| * «weight»(x) ≤ C / (&1 + t ^ 2) ^ p",
+						"∀x:vec⟨n⟩(real). |g(«append»(x, t))| * «weight»(x) ≤ C / (&1 + t ^ 2) ^ p",
 						Derive(func(c *Argument) {
 							x := c.VecFixAs[Real, DimN]("x")
 							isVec := c.Assume()
@@ -640,8 +639,7 @@ var RapidSliceIntegral = rapidSliceIntegralThm{family.Add(registry.ProofEntry{
 				}))
 			D, sliceBound := a.ObtainAs[Real](
 				"the slices obey the weight over ℝⁿ times 1 + t² with one bound D, the estimate at the power 1",
-				"∃D:real. ∀t:real. ∀x:(num → real). "+
-					"    vec⟨n⟩(x) ⇒ (&1 + t ^ 2) * |g(«append»(x, t))| * «weight»(x) ≤ D",
+				"∃D:real. ∀t:real. ∀x:vec⟨n⟩(real). (&1 + t ^ 2) * |g(«append»(x, t))| * «weight»(x) ≤ D",
 				ByArith(weighted.At(a.TermAs[Nat]("1"))),
 				Named("D"))
 			estimate := a.Conjuncts(
@@ -710,8 +708,8 @@ var RapidInnerIntegral = rapidInnerIntegralThm{family.Add(registry.ProofEntry{
 		weighted := a.Have(
 			"at z = «join»(x, y) the weight and (1 + ⟪y, y⟫)ᵖ are at most powers "+
 				"n and p of 1 + ⟪z, z⟫, so g's bound at n + p bounds a slice times both",
-			"∀p:num. ∃C:real. ∀y x:(num → real). "+
-				"    vec⟨m⟩(y) ⇒ (&1 + ⟪y, y⟫_m) ^ p * |g(«join»(x, y))| * «weight»(x) ≤ C",
+			"∀p:num. ∃C:real. ∀y:vec⟨m⟩(real). ∀x:(num → real). "+
+				"    (&1 + ⟪y, y⟫_m) ^ p * |g(«join»(x, y))| * «weight»(x) ≤ C",
 			Derive(func(b *Argument) {
 				p := b.FixAs[Nat]("p")
 				C, atPower := b.UnpackAs[Real](decay.At(b.TermAs[Nat]("n + p")), "C")
@@ -755,7 +753,7 @@ var RapidInnerIntegral = rapidInnerIntegralThm{family.Add(registry.ProofEntry{
 		innerDecay := a.Have(
 			"by the weighted bound over ℝⁿ at C/(1 + ⟪y, y⟫)ᵖ, "+
 				"(1 + ⟪y, y⟫)ᵖ times the inner integral is at most Cπⁿ",
-			"∀p:num. ∃C:real. ∀y:(num → real). vec⟨m⟩(y) ⇒ (&1 + ⟪y, y⟫_m) ^ p * |«inner»(y)| ≤ C",
+			"∀p:num. ∃C:real. ∀y:vec⟨m⟩(real). (&1 + ⟪y, y⟫_m) ^ p * |«inner»(y)| ≤ C",
 			Derive(func(b *Argument) {
 				p := b.FixAs[Nat]("p")
 				_, atPower := b.UnpackAs[Real](weighted.At(p), "C")
@@ -765,7 +763,7 @@ var RapidInnerIntegral = rapidInnerIntegralThm{family.Add(registry.ProofEntry{
 				growth := b.TermAs[Real]("&1 + ⟪y, y⟫_m")
 				dominated := b.Have(
 					"the slice at y obeys the weight with C/(1 + ⟪y, y⟫)ᵖ",
-					"∀x:(num → real). vec⟨n⟩(x) ⇒ |g(«join»(x, y))| * «weight»(x) ≤ C / (&1 + ⟪y, y⟫_m) ^ p",
+					"∀x:vec⟨n⟩(real). |g(«join»(x, y))| * «weight»(x) ≤ C / (&1 + ⟪y, y⟫_m) ^ p",
 					Derive(func(c *Argument) {
 						x := c.VecFixAs[Real, DimN]("x")
 						c.Assume()
@@ -800,7 +798,7 @@ var RapidInnerIntegral = rapidInnerIntegralThm{family.Add(registry.ProofEntry{
 				lineDistance := b.TermAs[Fun2[Real, Real, Real]]("real_dist")
 				M, uniform := b.ObtainAs[Real](
 					"the slices obey one weight bound M at every m-vector, the estimate at the power 0",
-					"∃M:real. ∀y x:(num → real). vec⟨m⟩(y) ⇒ |g(«join»(x, y))| * «weight»(x) ≤ M",
+					"∃M:real. ∀y:vec⟨m⟩(real). ∀x:(num → real). |g(«join»(x, y))| * «weight»(x) ≤ M",
 					ByArith(weighted.At(b.TermAs[Nat]("0"))))
 				sequential := b.Have(
 					"along a sequence s → l of ℝᵐ the inner integrals converge to the one at l",
@@ -964,7 +962,7 @@ var RapidLastIntegral = rapidLastIntegralThm{family.Add(registry.ProofEntry{
 					rotate)))
 		norm := a.Have(
 			"the move keeps the squared norm, both being w(0)² and the squares of w(1), …, w(n)",
-			"∀w:(num → real). vec⟨1 + n⟩(w) ⇒ ⟪w, w⟫_(1 + n) ≤ ⟪«rotate»(w), «rotate»(w)⟫_(n + 1)",
+			"∀w:vec⟨1 + n⟩(real). ⟪w, w⟫_(1 + n) ≤ ⟪«rotate»(w), «rotate»(w)⟫_(n + 1)",
 			Derive(func(b *Argument) {
 				b.FixAs[Fun[Nat, Real]]("w")
 				rest := b.VecAs[Real, DimN]("λi:num. w(i + 1)")

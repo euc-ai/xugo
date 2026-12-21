@@ -7,6 +7,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
@@ -261,6 +262,155 @@ var IndependentImageCriterion = independentImageCriterionThm{family.Add(registry
 					set_image.ImageSubsetIff.At(e, X, a.TermAs[Set[B]]("M.carrier")),
 					vanishing,
 					ModuleIndependentDef))
+		}),
+})}
+
+// FiniteFamilyIndependence — over a ring with 1 ≠ 0, a family of vectors
+// indexed by a finite set X whose only vanishing combination over X is the
+// zero one is one-to-one, and its vectors are independent. A combination over
+// a part T of X extended by 0 off T is one over X, so the test holds on every
+// part of X; two indices x ≠ y with e(x) = e(y) would give the vanishing
+// combination 1·e(x) + (−1)·e(y) over {x, y}, and so 1 = 0; and a family
+// one-to-one on X passing the test on the finite parts of X has an independent
+// image (IndependentImageCriterion).
+var FiniteFamilyIndependence = finiteFamilyIndependenceThm{family.Add(registry.ProofEntry{
+	Name: "FiniteFamilyIndependence",
+	Key:  "prop_32f12ef9890ceded",
+	Build: module.ModuleOn.Law(Statement{
+		Binders: "∀e:(C → B). ∀X:set(C).",
+		Hypotheses: []string{
+			"R.one ≠ R.zero",
+			"finite(X)",
+			"∀x:C. x ∈ X ⇒ e(x) ∈ M.carrier",
+			"∀c:(C → A). " +
+				"    (∀x:C. x ∈ X ⇒ c(x) ∈ R.carrier) ∧ " +
+				"    module_sum(M.add, M.zero, X, λx:C. c(x) • e(x)) = M.zero ⇒ " +
+				"    (∀x:C. x ∈ X ⇒ c(x) = R.zero)",
+		},
+		Conclusion: "injective_on(X, e) ∧ module_independent(R, M, image(e, X))",
+	},
+		func(
+			a *Argument,
+			moduleOn module.ModuleFact[on.R, on.M],
+			e *Arrow[C, B],
+			X *Expr[Set[C]],
+			hypotheses Fact,
+		) {
+			given := a.Conjuncts(
+				hypotheses,
+				"1 ≠ 0",
+				"X is finite",
+				"e sends X into M",
+				"over X only the zero combination vanishes")
+			nontrivial, finite, vectors, clears := given[0], given[1], given[2], given[3]
+			ring := module.RingOn.Read(moduleOn)
+			monoid := module.AddMonoidOn.Read(moduleOn)
+			parts := a.Have(
+				"over a finite part of X, too, only the zero combination vanishes",
+				Statement{
+					Binders: "∀T:set(C). ∀c:(C → A).",
+					Hypotheses: []string{
+						"finite(T)",
+						"T ⊆ X",
+						"∀x:C. x ∈ T ⇒ c(x) ∈ R.carrier",
+						"module_sum(M.add, M.zero, T, λx:C. c(x) • e(x)) = M.zero",
+					},
+					Conclusion: "∀x:C. x ∈ T ⇒ c(x) = R.zero",
+				},
+				Derive(func(b *Argument) {
+					T := b.FixAs[Set[C]]("T")
+					b.FixAs[Fun[C, A]]("c")
+					onT := b.Conjuncts(
+						b.Assume(),
+						"T is finite",
+						"T lies in X",
+						"c is a scalar on T",
+						"the combination over T vanishes")
+					extension := b.TermAs[Fun[C, A]]("λx:C. COND(x ∈ T, c(x), R.zero)")
+					term := b.TermAs[Fun[C, B]]("λx:C. COND(x ∈ T, c(x), R.zero) • e(x)")
+					extended := b.Have(
+						"c extended by 0 off T is a scalar on X",
+						"∀x:C. x ∈ X ⇒ COND(x ∈ T, c(x), R.zero) ∈ R.carrier",
+						By(onT[2], comm_ring.ZeroIn.Read(ring)))
+					terms := b.Have(
+						"the terms of its combination lie in M",
+						"∀x:C. x ∈ X ⇒ COND(x ∈ T, c(x), R.zero) • e(x) ∈ M.carrier",
+						By(extended, vectors, module.SmulIn.Read(moduleOn)))
+					outside := b.Have(
+						"and vanish off T",
+						"∀x:C. x ∈ X ∧ x ∉ T ⇒ COND(x ∈ T, c(x), R.zero) • e(x) = M.zero",
+						By(vectors, module.ZeroSmul.Read(moduleOn)))
+					vanishes := b.Have(
+						"so its combination over X is the one over T, which vanishes",
+						"module_sum(M.add, M.zero, X, λx:C. COND(x ∈ T, c(x), R.zero) • e(x)) = M.zero",
+						By(
+							finite,
+							onT[1],
+							terms,
+							outside,
+							onT[3],
+							finite_sum.ModuleSumSupport.Read(monoid).At(X, T, term),
+							finite_sum.ModuleSumCongruence.At(
+								b.TermAs[Op[B]]("M.add"),
+								b.TermAs[B]("M.zero"),
+								T,
+								term,
+								b.TermAs[Fun[C, B]]("λx:C. c(x) • e(x)"))))
+					b.Show(
+						"the test on X clears the extended coefficients, which are c on T",
+						BySets(clears.At(extension), extended, vanishes, onT[1]))
+				}))
+			injective := a.Have(
+				"e is one-to-one on X",
+				"injective_on(X, e)",
+				Simp(Fwd(functions.InjectiveOnDef)),
+				Derive(func(b *Argument) {
+					x := b.FixAs[C]("x")
+					y := b.FixAs[C]("y")
+					pair := b.Conjuncts(
+						b.Assume(),
+						"x lies in X",
+						"y lies in X",
+						"e(x) = e(y)")
+					distinct := b.SupposeNot()
+					single := b.TermAs[Set[C]]("{y}")
+					signs := b.TermAs[Fun[C, B]]("λz:C. COND(z = x, R.one, -R.one) • e(z)")
+					combination := b.Have(
+						"the combination over {x, y} with coefficients 1 at x and −1 at y is 1·e(x) + (−1)·e(y)",
+						"module_sum(M.add, M.zero, {x, y}, λz:C. COND(z = x, R.one, -R.one) • e(z)) = "+
+							"R.one • e(x) + -R.one • e(y)",
+						BySets(
+							distinct,
+							pair[0],
+							pair[1],
+							vectors,
+							module.SmulIn.Read(moduleOn),
+							comm_ring.OneIn.Read(ring),
+							comm_ring.NegIn.Read(ring),
+							finite_set.FiniteSing.At(y),
+							finite_sum.ModuleSumInsert.Read(monoid).At(single, x, signs),
+							finite_sum.ModuleSumSingle.Read(monoid).At(single, y, signs)))
+					vanishes := b.Have(
+						"which vanishes, e(x) and e(y) being equal",
+						"R.one • e(x) + -R.one • e(y) = M.zero",
+						ByChase(Depth(0), moduleOn, pair[2], vectors.At(x), pair[0]))
+					b.Show(
+						"so the test on {x, y} gives 1 = 0",
+						BySets(
+							parts.At(b.TermAs[Set[C]]("{x, y}"), b.TermAs[Fun[C, A]]("λz:C. COND(z = x, R.one, -R.one)")),
+							combination,
+							vanishes,
+							pair[0],
+							pair[1],
+							nontrivial,
+							comm_ring.OneIn.Read(ring),
+							comm_ring.NegIn.Read(ring),
+							finite_set.FiniteSing.At(y),
+							finite_set.FiniteInsert.At(x, single)))
+				}))
+			a.Show(
+				"one-to-one, and the test on the finite parts of X gives an independent image",
+				By(vectors, parts, injective, IndependentImageCriterion.Read(moduleOn).At(e, X)))
 		}),
 })}
 

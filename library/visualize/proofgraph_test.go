@@ -317,7 +317,7 @@ func TestProofGraph(t *testing.T) {
 // stated is a member's statement as a node carries it, read from the
 // index the plain way.
 func stated(c *index.Corpus, m *index.Member) ProofStatement {
-	st := ProofStatement{Member: path.Ext(m.ID)[1:], Text: m.Statement, Parts: statementParts(m.Statement), Abbreviations: m.Abbreviations,
+	st := ProofStatement{Member: path.Ext(m.ID)[1:], Text: m.Statement, Parts: statementParts(m.Statement), Abbreviations: m.Abbreviations, TypeAliases: m.TypeAliases,
 		Reading: m.Reading, Note: m.Note, NoteLinks: noteLinks(m), Shape: m.Shape, Type: m.DefinesType}
 	for _, name := range m.Defines {
 		st.Defines = append(st.Defines, ProofConstant{Name: name, Notation: c.DefinitionOf(name).Notation})

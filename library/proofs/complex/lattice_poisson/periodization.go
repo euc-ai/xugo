@@ -12,7 +12,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
 	"github.com/euc-ai/xugo/library/proofs/measure/complex_measure_integral"
 	"github.com/euc-ai/xugo/library/proofs/measure/measure_integral"
-	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates"
+	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates/linear_change"
+	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates/product_coordinates"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
@@ -2271,7 +2272,7 @@ var LatticePeriodization = latticePeriodizationThm{family.Add(registry.ProofEntr
 					"vec⟨n⟩(real_of_num(0), λj:num. &0)",
 					By(At(vec_space.VecDef, arg.TermAs[Real]("&0"), n, origin))),
 				transform[0],
-				At(product_coordinates.ComplexLinearChange, n, cut, origin, modulated)),
+				At(linear_change.ComplexLinearChange, n, cut, origin, modulated)),
 			"the pull-back h is integrable",
 			"|det M| times its integral is the integral of the modulated Gaussian")
 		tiles := arg.Have(
@@ -2280,7 +2281,7 @@ var LatticePeriodization = latticePeriodizationThm{family.Add(registry.ProofEntr
 				"    λl:(num → int). "+
 				"        complex_measure_integral(«space», «borel», product_lebesgue(n), «piece»(l)), "+
 				"    complex_measure_integral(«space», «borel», product_lebesgue(n), «pullback»))",
-			By(change[0], PoissonIndicesDef.At(n), product_coordinates.CubeTranslatesTile.At(n, pullback)))
+			By(change[0], PoissonIndicesDef.At(n), linear_change.CubeTranslatesTile.At(n, pullback)))
 
 		// A translate of h by an index vector is the period's term times the character.
 		moved := arg.Have(
@@ -2678,9 +2679,9 @@ var LatticePeriodization = latticePeriodizationThm{family.Add(registry.ProofEntr
 						c.Have(
 							"l read as a real vector lies in ℝⁿ",
 							"vec⟨n⟩(real_of_num(0), «reading»(l))",
-							By(index, PoissonIndicesDef.At(n), product_coordinates.LatticePointVector.At(n, l))),
+							By(index, PoissonIndicesDef.At(n), linear_change.LatticePointVector.At(n, l))),
 						change[0],
-						At(product_coordinates.ComplexTranslate, n, m, pullback)),
+						At(linear_change.ComplexTranslate, n, m, pullback)),
 					"h translated by l is integrable",
 					"with the integral of h")
 				shifted := c.TermAs[Fun[Fun[Nat, Real], Complex]](
@@ -2692,7 +2693,7 @@ var LatticePeriodization = latticePeriodizationThm{family.Add(registry.ProofEntr
 					"cut down to the Borel cube, it is the piece at l",
 					By(
 						lebesgue,
-						GroupPremises(sigma, product_coordinates.ClosedCubeBorel.At(n),
+						GroupPremises(sigma, linear_change.ClosedCubeBorel.At(n),
 							euclidean_topology.UnitCubeDef.At(n), translated[0],
 							complex_measure_integral.ComplexIntegrableOnEvent.At(
 								space, borelSets, lebesgueMeasure, c.TermAs[Set[Fun[Nat, Real]]]("«cube»"), shifted)),
@@ -2735,8 +2736,8 @@ var LatticePeriodization = latticePeriodizationThm{family.Add(registry.ProofEntr
 			"«cube» ∈ «borel» ∧ product_lebesgue(n, «cube») ≠ extended_infinity",
 			By(
 				euclidean_topology.UnitCubeDef.At(n),
-				product_coordinates.ClosedCubeBorel.At(n),
-				product_coordinates.ClosedUnitCubeMeasure.At(n),
+				linear_change.ClosedCubeBorel.At(n),
+				linear_change.ClosedUnitCubeMeasure.At(n),
 				extended_nonneg_real.OfRealNotInfinity))
 		envelope := arg.TermAs[Fun[Fun[Nat, Real], Real]]("λx:(num → real). COND(x ∈ «cube», K, &0)")
 		integrableEnvelope := arg.Have(

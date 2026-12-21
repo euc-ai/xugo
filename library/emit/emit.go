@@ -8260,7 +8260,7 @@ func (e *_Emitter) emitMiniStep(step *proof.StepProto) string {
 			definitionDoorCall(step)))
 	}
 	// Fail loud at EMIT time: a nil Step would compile fine but nil-deref
-	// at REPLAY (TestReplayAll), far from the cause. A new ministep variant
+	// at REPLAY (TestSourceCheck), far from the cause. A new ministep variant
 	// (or one the proto knows but emit doesn't yet render — e.g. a freshly
 	// added tactic like congr/clear) must get a case above; surfacing it
 	// here pins the gap to the offending proof during emit instead.

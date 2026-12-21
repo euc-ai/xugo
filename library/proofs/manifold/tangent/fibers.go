@@ -51,7 +51,7 @@ var TangentFromChart = tangentFromChartThm{family.Add(registry.ProofEntry{
 		matrix.MatrixActVec,
 	},
 	Build: family.Card(Statement{
-		Binders:    "∀M:smooth_manifold_on(A). ∀c:prod(set(A), A → num → real). ∀x:A. ∀u:(num → real).",
+		Binders:    "∀M:smooth_manifold_on(A). ∀c:chart(A). ∀x:A. ∀u:(num → real).",
 		Hypotheses: []string{"«active»(M, x, c)", "vec⟨M.dim⟩(u)"},
 		Conclusion: "tangent_vector_on(M, x, tangent_from_chart(M, c, x, u)) ∧ " +
 			"tangent_from_chart(M, c, x, u, c) = u",
@@ -67,10 +67,7 @@ var TangentChartReconstruct = tangentChartReconstructThm{family.Add(registry.Pro
 	Key:  "prop_b2551b9a8efb4b10",
 	Deps: []registry.EntryLike{TangentVectorDef, TangentFromChartDef},
 	Build: family.Card(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀c:prod(set(A), A → num → real). " +
-			"∀x:A. " +
-			"∀v:(prod(set(A), A → num → real) → num → real).",
+		Binders:    "∀M:manifold_ops(A). ∀c:chart(A). ∀x:A. ∀v:(chart(A) → num → real).",
 		Hypotheses: []string{"tangent_vector_on(M, x, v)", "«active»(M, x, c)"},
 		Conclusion: "tangent_from_chart(M, c, x, v(c)) = v",
 	},
@@ -89,12 +86,12 @@ var TangentChartIsomorphism = tangentChartIsomorphismThm{family.Add(registry.Pro
 		TangentModuleDef,
 	},
 	Build: family.Card(Statement{
-		Binders:    "∀M:smooth_manifold_on(A). ∀c:prod(set(A), A → num → real). ∀x:A.",
+		Binders:    "∀M:smooth_manifold_on(A). ∀c:chart(A). ∀x:A.",
 		Hypotheses: []string{"«active»(M, x, c)"},
 		Conclusion: "module_isomorphism(real_ring, " +
 			"    tangent_module(M, x), " +
 			"    «Euclidean module»(M.dim), " +
-			"    λv:(prod(set(A), A → num → real) → num → real). v(c))",
+			"    λv:(chart(A) → num → real). v(c))",
 	},
 		"Evaluation respects the pointwise module operations. TangentFromChart supplies a preimage "+
 			"of every padded M.dim-vector, and TangentChartReconstruct makes evaluation injective on "+
@@ -114,21 +111,20 @@ var TangentAtlasExtension = tangentAtlasExtensionThm{family.Add(registry.ProofEn
 		smooth_manifold.AtlasDef,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). ∀x:A. ∀h:(prod(set(A), A → num → real) → num → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀x:A. ∀h:(chart(A) → num → real).",
 		Hypotheses: []string{
 			"x ∈ ⋃M.topology",
-			"∀c:prod(set(A), A → num → real). c ∈ M.atlas ∧ x ∈ fst(c) ⇒ vec⟨M.dim⟩(h(c))",
-			"∀c d:prod(set(A), A → num → real). " +
+			"∀c:chart(A). c ∈ M.atlas ∧ x ∈ fst(c) ⇒ vec⟨M.dim⟩(h(c))",
+			"∀c d:chart(A). " +
 				"    c ∈ M.atlas ∧ d ∈ M.atlas ∧ x ∈ fst(c) ∧ x ∈ fst(d) ⇒ " +
 				"    h(d) = " +
 				"    matrix_act⟨M.dim⟩(vec_jacobian_matrix⟨M.dim, M.dim⟩(«transition»(c, d), snd(c)(x)), h(c))",
 		},
-		Conclusion: "∃v:(prod(set(A), A → num → real) → num → real). " +
+		Conclusion: "∃v:(chart(A) → num → real). " +
 			"    tangent_vector_on(M, x, v) ∧ " +
-			"    (∀c:prod(set(A), A → num → real). c ∈ M.atlas ∧ x ∈ fst(c) ⇒ v(c) = h(c)) ∧ " +
-			"    (∀w:(prod(set(A), A → num → real) → num → real). " +
-			"        tangent_vector_on(M, x, w) ∧ " +
-			"        (∀c:prod(set(A), A → num → real). c ∈ M.atlas ∧ x ∈ fst(c) ⇒ w(c) = h(c)) ⇒ " +
+			"    (∀c:chart(A). c ∈ M.atlas ∧ x ∈ fst(c) ⇒ v(c) = h(c)) ∧ " +
+			"    (∀w:(chart(A) → num → real). " +
+			"        tangent_vector_on(M, x, w) ∧ (∀c:chart(A). c ∈ M.atlas ∧ x ∈ fst(c) ⇒ w(c) = h(c)) ⇒ " +
 			"        w = v)",
 	},
 		"Choose one original chart containing x and propagate h's component there by "+

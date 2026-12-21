@@ -44,7 +44,7 @@ var CompactNullSlices = compactNullSlicesThm{family.Add(registry.ProofEntry{
 		Binders: "∀n:num. ∀K:set(num → real).",
 		Hypotheses: []string{
 			"compact_in(euclidean_topology(n + 1), K)",
-			"∀t:real. vec_null_set⟨n⟩({x:num → real | vec⟨n⟩(x) ∧ «append»(x, t) ∈ K})",
+			"∀t:real. vec_null_set⟨n⟩({x:vec⟨n⟩(real) | «append»(x, t) ∈ K})",
 		},
 		Conclusion: "vec_null_set⟨n + 1⟩(K)",
 	},
@@ -610,9 +610,11 @@ var CompactNullSlices = compactNullSlicesThm{family.Add(registry.ProofEntry{
 			// truncation makes of the points of K at its height, a closed part of K. Compactness is what
 			// lets finitely many of a null slice's cubes cover it.
 			compactSlices := ctx.Lemma(Statement{
-				Binders:    "∀n:num. ∀K:set(num → real). ∀t:real.",
-				Hypotheses: []string{"compact_in(euclidean_topology(n + 1), K)"},
-				Conclusion: "compact_in(euclidean_topology(n), {x:num → real | vec⟨n⟩(x) ∧ «append»(x, t) ∈ K})",
+				Binders: "∀n:num. ∀K:set(num → real). ∀t:real.",
+				Hypotheses: []string{
+					"compact_in(euclidean_topology(n + 1), K)",
+				},
+				Conclusion: "compact_in(euclidean_topology(n), {x:vec⟨n⟩(real) | «append»(x, t) ∈ K})",
 			},
 				func(a *Argument, n *Expr[Nat], K *Expr[Set[Fun[Nat, Real]]], t *Expr[Real], compactK Fact) {
 					// p truncates a point of ℝⁿ⁺¹ to its first n coordinates, q reads its height, and T(s) is
@@ -621,7 +623,7 @@ var CompactNullSlices = compactNullSlicesThm{family.Add(registry.ProofEntry{
 						"p", "λz:(num → real). λi:num. COND(i < n, z(i), &0)")
 					q, qDef := a.LetAs[Fun[Fun[Nat, Real], Real]]("q", "λz:(num → real). z(n)")
 					_, TDef := a.LetAs[Fun[Real, Set[Fun[Nat, Real]]]](
-						"T", "λs:real. {x:num → real | vec⟨n⟩(x) ∧ «append»(x, s) ∈ K}")
+						"T", "λs:real. {x:vec⟨n⟩(real) | «append»(x, s) ∈ K}")
 					inVectors := a.Have(
 						"K lies in the space of ℝⁿ⁺¹, whose points are the (n + 1)-vectors",
 						"K ⊆ {z:num → real | vec⟨n + 1⟩(z)}",
@@ -641,7 +643,7 @@ var CompactNullSlices = compactNullSlicesThm{family.Add(registry.ProofEntry{
 						Cite(truncationContinuous, n))
 					truncation := a.Have(
 						"p takes the extension of an n-vector by t back to the vector",
-						"∀x:(num → real). vec⟨n⟩(x) ⇒ p(«append»(x, t)) = x",
+						"∀x:vec⟨n⟩(real). p(«append»(x, t)) = x",
 						Derive(func(b *Argument) {
 							x := b.FixAs[Fun[Nat, Real]]("x")
 							isVector := b.Assume()
@@ -1004,7 +1006,7 @@ var CompactNullSlices = compactNullSlicesThm{family.Add(registry.ProofEntry{
 						"p", "λz:(num → real). λi:num. COND(i < n, z(i), &0)")
 					q, qDef := a.LetAs[Fun[Fun[Nat, Real], Real]]("q", "λz:(num → real). z(n)")
 					_, TDef := a.LetAs[Fun[Real, Set[Fun[Nat, Real]]]](
-						"T", "λt:real. {x:num → real | vec⟨n⟩(x) ∧ «append»(x, t) ∈ K}")
+						"T", "λt:real. {x:vec⟨n⟩(real) | «append»(x, t) ∈ K}")
 					inVectors := a.Have(
 						"K lies in the space of ℝⁿ⁺¹, whose points are the (n + 1)-vectors",
 						"K ⊆ {z:num → real | vec⟨n + 1⟩(z)}",

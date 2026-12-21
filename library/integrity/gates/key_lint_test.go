@@ -10,7 +10,7 @@
 // The maintenance door, as the recorder has one: XUGO_PASTE_KEYS names
 // the entries whose keys the gate WRITES — a family by its name
 // (`<domain>/<family>`), a member by its entry name (`<family>.<Name>`),
-// as XUGO_REPLAY_SCOPE reads them — and each missing or moved key among
+// as XUGO_SOURCE_SCOPE reads them — and each missing or moved key among
 // them goes into its entry, the literal `Key: "…",` under the entry's
 // `Name:` line, inserted or replaced, the file formatted (xugofmt);
 // the gate reports what it wrote instead of failing on it. An entry
@@ -70,9 +70,9 @@ func TestEntryKeyIsOwnKey(t *testing.T) {
 	var outside []string
 	checked := 0
 	all := registry.All()
-	owns := fanOut(all, func(e *registry.ProofEntry) string { return string(e.Statement().Key()) })
-	for i, e := range all {
-		own := owns[i]
+	owns := allIdentities()
+	for _, e := range all {
+		own := owns[e].key
 		unminted := strings.HasPrefix(e.Key, registry.UnmintedKeyPrefix)
 		if !unminted && e.Key == own {
 			checked++

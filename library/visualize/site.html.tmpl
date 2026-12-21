@@ -270,6 +270,13 @@
   .divider:hover::after, .divider:focus-visible::after, .dragging .divider::after { background: var(--primary); }
   .divider:focus { outline: none; }
   .dragging, .dragging * { cursor: col-resize !important; user-select: none !important; }
+  /* A window too narrow for the sidebar beside the drawing: the sidebar
+     stands under it. At a phone's width the search takes what room the
+     top bar's line leaves. */
+  @media (max-width: 640px) {
+    .controls { flex: 1 1 0; min-width: 0; }
+    .search-input { flex: 1 1 0; width: auto; min-width: 96px; }
+  }
   @media (max-width: 860px) {
     .main { flex-direction: column; }
     .sidebar { width: auto; max-height: 50%; padding: 12px 16px; border-left: 0; border-top: 1px solid var(--card-border); }
@@ -623,7 +630,8 @@ window.xugoSite = (function () {
 
   // What a node states: its member's statement as the chapter states
   // it, and under it the names the statement spells as «Name» with what
-  // each stands for; what a definition's statement mints — its
+  // each stands for and the type aliases it spells, each with the type
+  // it stands for; what a definition's statement mints — its
   // constants, each with the spelling its chapter declared for it, the
   // type, named once for a node, and the shape of the definition; the
   // statement read in this encoding, where its author wrote that; and a
@@ -633,7 +641,8 @@ window.xugoSite = (function () {
     const typed = new Set();
     const parts = n.statements.map(st => {
       const where = (st.abbreviations || []).map(a =>
-        `<li>«${escHtml(a.name)}» = ${escHtml(a.text)}</li>`);
+        `<li>«${escHtml(a.name)}» = ${escHtml(a.text)}</li>`).concat((st.type_aliases || []).map(a =>
+        `<li>${escHtml(a.alias)} = ${escHtml(a.type)}</li>`));
       const mints = (st.defines || []).map(c =>
         `<code>${nameHtml(c.name)}</code>${c.notation ? ` <span class="muted">written</span> <code>${escHtml(c.notation)}</code>` : ""}`);
       if (st.type && !typed.has(st.type)) {

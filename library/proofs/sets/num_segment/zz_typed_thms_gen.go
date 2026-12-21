@@ -266,6 +266,18 @@ func (th combineRightReading) At(m ext.Typed[Nat]) Fact {
 	return th.fact.At(m)
 }
 
+type digitRowSetCodeThm struct{ entry *registry.ProofEntry }
+
+func (th digitRowSetCodeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th digitRowSetCodeThm) DepName() string { return th.entry.Name }
+
+func (th digitRowSetCodeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th digitRowSetCodeThm) At(k, W, m ext.Typed[Nat]) Fact {
+	return At(th.entry, k, W, m)
+}
+
 type disjointThm struct{ entry *registry.ProofEntry }
 
 func (th disjointThm) Entry() *registry.ProofEntry { return th.entry }
@@ -392,6 +404,34 @@ func (th finiteIndexThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th finiteIndexThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s)
+}
+
+type finiteListingFromPrefixThm struct{ entry *registry.ProofEntry }
+
+func (th finiteListingFromPrefixThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteListingFromPrefixThm) DepName() string { return th.entry.Name }
+
+func (th finiteListingFromPrefixThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteListingFromPrefixThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th finiteListingFromPrefixThm) At[Type0 TypePhantom](D ext.Typed[ext.Set[Type0]], s ext.Typed[Nat], b ext.Typed[ext.Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(D, s, b)
+}
+
+type finiteListingFromPrefixReading struct{ fact Fact }
+
+func (th finiteListingFromPrefixReading) AsFact() Fact { return th.fact }
+
+func (th finiteListingFromPrefixThm) Read(instance any) finiteListingFromPrefixReading {
+	return finiteListingFromPrefixReading{fact: Read(th.entry, instance)}
+}
+
+func (th finiteListingFromPrefixReading) At[Type0 TypePhantom](s ext.Typed[Nat], b ext.Typed[ext.Fun[Nat, Type0]]) Fact {
+	return th.fact.At(s, b)
 }
 
 type finiteMissesTwoThm struct{ entry *registry.ProofEntry }

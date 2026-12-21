@@ -4,11 +4,12 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/topology/compact"
 	"github.com/euc-ai/xugo/library/proofs/topology/product_topology"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/placement_convexity"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_diagonal"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_mean_width"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_rational_modular"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum_geometry"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/wire_geometry"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/spectral_comparison"
+	"github.com/euc-ai/xugo/library/proofs/vector/wire_geometry"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -55,8 +56,8 @@ var RationalModularPlane = rationalModularPlaneThm{family.Add(registry.ProofEntr
 	Deps: []registry.EntryLike{
 		tensor_rational_modular.RationalTwoErrors,
 		NonTreePlane,
-		tensor_spectrum_geometry.SpectralComparison,
-		tensor_spectrum_geometry.JointMotion,
+		spectral_comparison.SpectralComparison,
+		placement_convexity.JointMotion,
 		tensor_mean_width.FlatLaw,
 		compact.CompactFip,
 		product_topology.Tychonoff,

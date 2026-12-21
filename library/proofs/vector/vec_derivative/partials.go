@@ -258,24 +258,20 @@ var ContinuousPartialsIncrement = continuousPartialsIncrementThm{family.Add(regi
 	Build: family.Theorem(Statement{
 		Binders: "∀n:num. " +
 			"∀f:((num → real) → real). " +
-			"∀D:((num → real) → (num → real)). " +
-			"∀c:(num → real). " +
+			"∀D:((num → real) → num → real). " +
+			"∀c:vec⟨n⟩(real). " +
 			"∀r ε:real.",
 		Hypotheses: []string{
-			"vec⟨n⟩(c)",
 			"&0 < r",
-			"∀x:(num → real). ∀j:num. " +
-				"    vec⟨n⟩(x) ∧ ‖x - c‖_n < r ∧ j < n ⇒ partial_derivative_at(f, j, x, D(x)(j))",
+			"∀x:vec⟨n⟩(real). ∀j:num. ‖x - c‖_n < r ∧ j < n ⇒ partial_derivative_at(f, j, x, D(x)(j))",
 			"∀j:num. " +
 				"    j < n ⇒ " +
 				"    ∀η:real. " +
-				"        &0 < η ⇒ " +
-				"        ∃δ:real. &0 < δ ∧ ∀x:(num → real). vec⟨n⟩(x) ∧ ‖x - c‖_n < δ ⇒ |D(x)(j) - D(c)(j)| < η",
+				"        &0 < η ⇒ ∃δ:real. &0 < δ ∧ (∀x:vec⟨n⟩(real). ‖x - c‖_n < δ ⇒ |D(x)(j) - D(c)(j)| < η)",
 			"&0 < ε",
 		},
 		Conclusion: "∃δ:real. " +
-			"    &0 < δ ∧ " +
-			"    ∀x:(num → real). vec⟨n⟩(x) ∧ ‖x - c‖_n < δ ⇒ |f(x) - f(c) - ⟪D(c), x - c⟫_n| ≤ ε * ‖x - c‖_n",
+			"    &0 < δ ∧ (∀x:vec⟨n⟩(real). ‖x - c‖_n < δ ⇒ |f(x) - f(c) - ⟪D(c), x - c⟫_n| ≤ ε * ‖x - c‖_n)",
 	},
 		func(
 			a *Argument,
@@ -577,22 +573,20 @@ var ContinuousPartialsDerivative = continuousPartialsDerivativeThm{family.Add(re
 	Key:  "prop_4fbf9e6a4e0f092d",
 	Build: family.Theorem(Statement{
 		Binders: "∀n m:num. " +
-			"∀f:((num → real) → (num → real)). " +
-			"∀D:((num → real) → num → (num → real)). " +
-			"∀c:(num → real). " +
+			"∀f:((num → real) → num → real). " +
+			"∀D:((num → real) → num → num → real). " +
+			"∀c:vec⟨n⟩(real). " +
 			"∀r:real.",
 		Hypotheses: []string{
-			"vec⟨n⟩(c)",
 			"&0 < r",
-			"∀x:(num → real). ∀i j:num. " +
-				"    vec⟨n⟩(x) ∧ ‖x - c‖_n < r ∧ i < m ∧ j < n ⇒ " +
+			"∀x:vec⟨n⟩(real). ∀i j:num. " +
+				"    ‖x - c‖_n < r ∧ i < m ∧ j < n ⇒ " +
 				"    partial_derivative_at(λy:(num → real). f(y)(i), j, x, D(x)(i)(j))",
 			"∀i j:num. " +
 				"    i < m ∧ j < n ⇒ " +
 				"    ∀ε:real. " +
 				"        &0 < ε ⇒ " +
-				"        ∃δ:real. " +
-				"            &0 < δ ∧ ∀x:(num → real). vec⟨n⟩(x) ∧ ‖x - c‖_n < δ ⇒ |D(x)(i)(j) - D(c)(i)(j)| < ε",
+				"        ∃δ:real. &0 < δ ∧ (∀x:vec⟨n⟩(real). ‖x - c‖_n < δ ⇒ |D(x)(i)(j) - D(c)(i)(j)| < ε)",
 		},
 		Conclusion: "vec_derivative_at⟨n, m⟩(f, " +
 			"    c, " +
@@ -640,7 +634,7 @@ var ContinuousPartialsDerivative = continuousPartialsDerivativeThm{family.Add(re
 						}))))
 			into := a.Have(
 				"L carries every n-vector to an m-vector: from m on its coordinates are 0",
-				"∀u:(num → real). vec⟨n⟩(u) ⇒ vec⟨m⟩(L(u))",
+				"∀u:vec⟨n⟩(real). vec⟨m⟩(L(u))",
 				Derive(func(b *Argument) {
 					b.FixAs[Fun[Nat, Real]]("u")
 					b.Assume()
@@ -657,8 +651,7 @@ var ContinuousPartialsDerivative = continuousPartialsDerivativeThm{family.Add(re
 						"&0 < ε",
 					},
 					Conclusion: "∃δ:real. " +
-						"    &0 < δ ∧ " +
-						"    (∀x:(num → real). vec⟨n⟩(x) ∧ ‖x - c‖_n < δ ⇒ ‖f(x) - f(c) - L(x - c)‖_m ≤ ε * ‖x - c‖_n)",
+						"    &0 < δ ∧ (∀x:vec⟨n⟩(real). ‖x - c‖_n < δ ⇒ ‖f(x) - f(c) - L(x - c)‖_m ≤ ε * ‖x - c‖_n)",
 				},
 				Derive(func(b *Argument) {
 					b.FixAs[Real]("ε")

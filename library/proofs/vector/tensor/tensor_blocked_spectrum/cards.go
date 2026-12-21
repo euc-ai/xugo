@@ -3,7 +3,8 @@ package tensor_blocked_spectrum
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_lattice"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/relative_primes"
 	"github.com/euc-ai/xugo/library/proofs/sets/representative_host"
 	"github.com/euc-ai/xugo/library/proofs/topology/cat_comparison"
 	"github.com/euc-ai/xugo/library/proofs/topology/compact"
@@ -11,12 +12,15 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/topology/real_valued"
 	"github.com/euc-ai/xugo/library/proofs/topology/spectral_separation"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/finite_spectral_geometry"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/placement_convexity"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/price_distance_crossing"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/strassen_preorder"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_mean_width"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_modular_plane"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_rational_modular"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum_geometry"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/wire_geometry"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/spectral_comparison"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/tensor_scalar_extension"
+	"github.com/euc-ai/xugo/library/proofs/vector/wire_geometry"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -28,9 +32,9 @@ var BlockedComparison = blockedComparisonThm{family.Add(registry.ProofEntry{
 		"comparison over E implies unblocked rational modular comparison.",
 	Deps: []registry.EntryLike{
 		tensor_rational_modular.RationalTwoErrors,
-		tensor_spectrum_geometry.SpectralComparison,
+		spectral_comparison.SpectralComparison,
 		number_field_places.Places,
-		number_field_places.ProductFormula,
+		relative_primes.ProductFormula,
 		number_field_lattice.MinkowskiLattice,
 	},
 	Build: family.Card(Statement{
@@ -100,9 +104,9 @@ var ModularMidpoints = modularMidpointsThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		BlockedComparison,
 		ExtendModularPoint,
-		tensor_spectrum_geometry.JointMotion,
+		placement_convexity.JointMotion,
 		finite_spectral_geometry.SoftDirectSum,
-		wire_geometry.PriceDistanceCrossing,
+		price_distance_crossing.PriceDistanceCrossing,
 		wire_geometry.TightSector,
 		finite_spectral_geometry.ZeroDistanceQuotient,
 		cat_comparison.CATComparison,
@@ -144,7 +148,7 @@ var MinimalModularPlane = minimalModularPlaneThm{family.Add(registry.ProofEntry{
 		"modular plane with H_E(T) = W(S) log φ_S(T) on nondegenerate configurations.",
 	Deps: []registry.EntryLike{
 		ExtendModularPoint,
-		tensor_spectrum_geometry.JointMotion,
+		placement_convexity.JointMotion,
 		tensor_mean_width.FlatLaw,
 		compact.CompactFip,
 		product_topology.Tychonoff,
@@ -185,8 +189,8 @@ var AlgebraicTPUpper = algebraicTPUpperThm{family.Add(registry.ProofEntry{
 		"tensor-price certificate costing p bits implies H_E(T) ≤ p log 2.",
 	Deps: []registry.EntryLike{
 		MinimalModularPlane,
-		tensor_spectrum_geometry.ScalarExtension,
-		tensor_spectrum_geometry.Degeneration,
+		tensor_scalar_extension.ScalarExtension,
+		tensor_scalar_extension.Degeneration,
 		tensor_mean_width.FlatLaw,
 	},
 	Build: family.Card(Statement{

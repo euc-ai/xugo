@@ -4,10 +4,10 @@
 // family.Add(...)`); they never call InstallCNFCache — the replay
 // harness installs familyCNF env-side before every member's Build.
 //
-// pb maintenance (recipes in gates/record_cnf_test.go's header):
+// pb maintenance (recipes in gates/record_family_test.go's header):
 //
-//	XUGO_RECORD_FAMILY_CNF=free_group.<Member> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=algebra/group/free_group go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=free_group.<Member> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=algebra/group/free_group go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package free_group
 

@@ -1,0 +1,21 @@
+syntax = "proto3";
+package familyblob;
+
+option go_package = "github.com/euc-ai/xugo/library/familyblob";
+
+// Regenerate from the repository root:
+//   protoc -I . library/familyblob/family.proto --go_out=. --go_opt=paths=source_relative
+
+// One <family>.proof.pb beside the embedded <family>.cnf.pb. Only
+// certificate readers need the proof programs.
+message FamilyProofs {
+  map<string, MemberProof> members = 1;
+}
+
+message MemberProof {
+  string key = 1;
+  uint32 roots = 2;
+  bytes program = 3;
+  bytes cnf_digest = 4;
+  bytes checksum = 5;
+}

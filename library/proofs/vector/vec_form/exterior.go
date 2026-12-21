@@ -33,7 +33,7 @@ var ExteriorDerivativeForm = exteriorDerivativeFormThm{family.Add(registry.Proof
 	Name: "ExteriorDerivativeForm",
 	Key:  "prop_3053fcf25286031d",
 	Build: family.Sections(Statement{
-		Binders:    "∀n k:num. ∀U:set(num → real). ∀ω:((num → real) → (num → num → real) → real).",
+		Binders:    "∀n k:num. ∀U:set(num → real). ∀ω:vec_form.",
 		Hypotheses: []string{"vec_form_on⟨n⟩(U, k, ω)"},
 		Conclusion: "vec_form_on⟨n⟩(U, k + 1, vec_exterior_derivative⟨n⟩(U, k, ω))",
 		Abbrev: Abbrev{
@@ -657,7 +657,7 @@ var ExteriorDerivativeLinear = exteriorDerivativeLinearThm{family.Add(registry.P
 			"    vec_form_module⟨n⟩(U, k + 1), " +
 			"    vec_exterior_derivative⟨n⟩(U, k))",
 		Abbrev: Abbrev{
-			{Name: "row", Text: "λw:((num → real) → (num → num → real) → real). λj:num. " +
+			{Name: "row", Text: "λw:vec_form. λj:num. " +
 				"    Σ_{r<n} P(r, j) * partial_derivative(λy:(num → real). w(y, «omit»(P, k, j)), r, x)"},
 		},
 	}, func(ctx *Script, headline string) *GoalStackNode {
@@ -988,7 +988,7 @@ var ExteriorDerivativePartial = exteriorDerivativePartialThm{family.Add(registry
 	Build: family.Theorem(Statement{
 		Binders: "∀n k:num. " +
 			"∀U:set(num → real). " +
-			"∀ω:((num → real) → (num → num → real) → real). " +
+			"∀ω:vec_form. " +
 			"∀Q:(num → num → real). " +
 			"∀r:num. " +
 			"∀x:(num → real).",
@@ -1110,7 +1110,7 @@ var ExteriorDerivativeSquareZero = exteriorDerivativeSquareZeroThm{family.Add(re
 		"of dω. The equation is one of functions of the point and the frame, so it " +
 		"holds off U too, where the outer derivative is zero by its normalization.",
 	Build: family.Sections(Statement{
-		Binders:    "∀n k:num. ∀U:set(num → real). ∀ω:((num → real) → (num → num → real) → real).",
+		Binders:    "∀n k:num. ∀U:set(num → real). ∀ω:vec_form.",
 		Hypotheses: []string{"vec_form_on⟨n⟩(U, k, ω)"},
 		Conclusion: "vec_exterior_derivative⟨n⟩(U, k + 1, vec_exterior_derivative⟨n⟩(U, k, ω)) = «zero»",
 		Abbrev: Abbrev{
@@ -1190,7 +1190,7 @@ var ExteriorDerivativeSquareZero = exteriorDerivativeSquareZeroThm{family.Add(re
 		pairing := ctx.Lemma(Statement{
 			Binders: "∀n k:num. " +
 				"∀U:set(num → real). " +
-				"∀ω:((num → real) → (num → num → real) → real). " +
+				"∀ω:vec_form. " +
 				"∀P:(num → num → real). " +
 				"∀x:(num → real). " +
 				"∀i j:num.",
@@ -1380,7 +1380,7 @@ var ExteriorDerivativeLeibniz = exteriorDerivativeLeibnizThm{family.Add(registry
 		vec_smooth.PartialDerivativeMul,
 	},
 	Build: family.Card(Statement{
-		Binders:    "∀n p q:num. ∀U:set(num → real). ∀α β:((num → real) → (num → num → real) → real).",
+		Binders:    "∀n p q:num. ∀U:set(num → real). ∀α β:vec_form.",
 		Hypotheses: []string{"vec_form_on⟨n⟩(U, p, α)", "vec_form_on⟨n⟩(U, q, β)"},
 		Conclusion: "vec_exterior_derivative⟨n⟩(U, p + q, vec_form_wedge⟨n⟩(U, p, q, α, β)) = " +
 			"(λx:(num → real). λP:(num → num → real). " +
@@ -1406,7 +1406,7 @@ var ExteriorDerivativeRestrict = exteriorDerivativeRestrictThm{family.Add(regist
 		"the coefficient function only near that point, where normalizing to V changes nothing. U " +
 		"need not be open; V ⊆ U is what makes the right side's U-normalization invisible on V.",
 	Build: family.Theorem(Statement{
-		Binders:    "∀n k:num. ∀U V:set(num → real). ∀ω:((num → real) → (num → num → real) → real).",
+		Binders:    "∀n k:num. ∀U V:set(num → real). ∀ω:vec_form.",
 		Hypotheses: []string{"V ∈ euclidean_topology(n)", "V ⊆ U"},
 		Conclusion: "vec_exterior_derivative⟨n⟩(V, k, normalize_on(V, λP:(num → num → real). &0, ω)) = " +
 			"normalize_on(V, λP:(num → num → real). &0, vec_exterior_derivative⟨n⟩(U, k, ω))",
@@ -1501,10 +1501,7 @@ var ExteriorDerivativeIdentityFrame = exteriorDerivativeIdentityFrameThm{family.
 	Name: "ExteriorDerivativeIdentityFrame",
 	Key:  "prop_c48db926533f630a",
 	Build: family.Theorem(Statement{
-		Binders: "∀n k:num. " +
-			"∀U:set(num → real). " +
-			"∀ω:((num → real) → (num → num → real) → real). " +
-			"∀x:(num → real).",
+		Binders:    "∀n k:num. ∀U:set(num → real). ∀ω:vec_form. ∀x:(num → real).",
 		Hypotheses: []string{"k < n", "x ∈ U"},
 		Conclusion: "vec_exterior_derivative⟨n⟩(U, k, ω, x, λi:num. λj:num. COND(i = j, &1, &0)) = " +
 			"Σ_{j<k + 1} (-&1) ^ j * " +

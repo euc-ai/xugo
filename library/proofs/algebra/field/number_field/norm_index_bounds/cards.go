@@ -5,9 +5,12 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/dedekind_zeta"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/hecke_analysis"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/idele_class"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_field_extension"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_field_extension/completion_product"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_field_extension/local_decomposition_group"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_field_extension/local_field_extension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_norm_index"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/galois_primes"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/s_unit_lattice"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/separable_trace_norm"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/herbrand_quotient"
@@ -50,11 +53,11 @@ var MatchBaseChange = matchBaseChangeThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		idele_class.IdeleNormQuotient,
 		idele_class.FiniteHecke,
-		number_field_places.FrobeniusWeight,
+		galois_primes.FrobeniusWeight,
 		number_field_places.FieldHost,
 		FiniteGaloisLevels,
-		local_field_extension.LocalGlobalDecomposition,
-		local_field_extension.DecompositionAction,
+		completion_product.LocalGlobalDecomposition,
+		local_decomposition_group.DecompositionAction,
 		separable_trace_norm.TraceNormComposite,
 	},
 	Build: family.Card(Statement{

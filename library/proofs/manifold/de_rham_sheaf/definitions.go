@@ -24,9 +24,7 @@ var DeRhamSheafDef = deRhamSheafDefThm{family.Define(registry.DefEntry{
 	Name:  "DeRhamSheafDef",
 	Key:   "prop_22e6818fecdc3714",
 	Const: "de_rham_sheaf",
-	Type: "manifold_ops(A) → " +
-		"set(A) → " +
-		"complex_ops(real, prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)",
+	Type:  "manifold_ops(A) → set(A) → complex_ops(real, form(A))",
 	Equations: []string{
 		"∀M:manifold_ops(A). ∀U:set(A). de_rham_sheaf(M, U) = de_rham_complex(open_submanifold(M, U))",
 	},
@@ -47,7 +45,7 @@ var DeRhamSheafComparisonDef = deRhamSheafComparisonDefThm{family.Define(registr
 	Type: "manifold_ops(A) → " +
 		"set(A) → " +
 		"num → " +
-		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) → " +
+		"set(form(A)) → " +
 		"set(num → set(prod(num, num → prod(A, bool)) → prod(set(A), prod(bool, A → real))))",
 	Equations: []string{
 		"∀M:manifold_ops(A). ∀U:set(A). ∀k:num. " +

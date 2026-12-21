@@ -21,6 +21,12 @@ import (
 // homomorphism projection and the group homomorphism's MapOne law.
 const ringHomomorphismZeroLeaf = "R:ring_ops(A), S:ring_ops(B), f:(A → B) ⊢ ring_homomorphism(R, S, f) ⇒ f(R.zero) = S.zero"
 
+// wholeGroupBudgetMs is the budget of a retrieve whose test reads the
+// readings group to its end and asserts that it is not truncated: many
+// times what the scan takes, so that the clock cuts it on no machine
+// the tests run on.
+const wholeGroupBudgetMs = 60000
+
 // retrieveGroups are the groups retrieve answers the goal with, by the
 // name each is listed under.
 func retrieveGroups(t *testing.T, e *engine.Engine, sid, gid string) map[string]engine.RetrieveGroup {
@@ -69,7 +75,7 @@ func TestRetrieveReadings_LawThroughProjectionAtAResidentFact(t *testing.T) {
 	e := sessionEngine()
 	registry.ProjectedFromInstances() // derived off the request path; the test waits for them
 	sid, gid := sessionLeaf(t, e, ringHomomorphismZeroLeaf, "strip_imp")
-	res, err := e.Retrieve(context.Background(), sid, &engine.RetrieveRequest{Mode: engine.RetrieveByGoal, GoalID: gid, BudgetMs: 10000, MaxPerGroup: 50})
+	res, err := e.Retrieve(context.Background(), sid, &engine.RetrieveRequest{Mode: engine.RetrieveByGoal, GoalID: gid, BudgetMs: wholeGroupBudgetMs, MaxPerGroup: 50})
 	require.NoError(t, err)
 	groups := map[string]engine.RetrieveGroup{}
 	for _, g := range res.Groups {
@@ -207,7 +213,7 @@ func TestRetrieveReadings_OneStatementOnce(t *testing.T) {
 	e := sessionEngine()
 	registry.ProjectedFromInstances() // derived off the request path; the test waits for them
 	sid, gid := sessionLeaf(t, e, "R:ring_ops(A), x:A ⊢ comm_ring_on(R) ∧ x ∈ R.carrier ⇒ R.add(x, R.zero) = x", "strip_imp")
-	res, err := e.Retrieve(context.Background(), sid, &engine.RetrieveRequest{Mode: engine.RetrieveByGoal, GoalID: gid, BudgetMs: 10000, MaxPerGroup: 200})
+	res, err := e.Retrieve(context.Background(), sid, &engine.RetrieveRequest{Mode: engine.RetrieveByGoal, GoalID: gid, BudgetMs: wholeGroupBudgetMs, MaxPerGroup: 200})
 	require.NoError(t, err)
 	var g engine.RetrieveGroup
 	for _, group := range res.Groups {

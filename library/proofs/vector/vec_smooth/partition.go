@@ -95,7 +95,7 @@ var CompactlySupportedSum = compactlySupportedSumThm{family.Add(registry.ProofEn
 							compact.CompactUnion.At(b.TermAs[Set[Set[Fun[Nat, Real]]]]("euclidean_topology(n)"), C, D)))
 					vanish := b.Have(
 						"off C ∪ D both the sum of the first N terms and h(N) vanish, and so does their sum",
-						"∀x:(num → real). vec⟨n⟩(x) ∧ x ∉ C ∪ D ⇒ Σ_{i<suc(N)} h(i)(x) = &0",
+						"∀x:vec⟨n⟩(real). x ∉ C ∪ D ⇒ Σ_{i<suc(N)} h(i)(x) = &0",
 						Derive(func(c *Argument) {
 							c.FixAs[Fun[Nat, Real]]("x")
 							off := c.Assume()
@@ -316,7 +316,7 @@ var SmoothPartitionOfUnity = smoothPartitionOfUnityThm{family.Add(registry.Proof
 						"x ∈ K",
 					},
 					Conclusion: "∃r:real. ∃u:set(num → real). " +
-						"    &0 < r ∧ u ∈ c ∧ ∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n ≤ &2 * r ⇒ y ∈ u",
+						"    &0 < r ∧ u ∈ c ∧ (∀y:vec⟨n⟩(real). ‖y - x‖_n ≤ &2 * r ⇒ y ∈ u)",
 				},
 				Derive(func(b *Argument) {
 					b.VecFixAs[Real, DimN]("x")
@@ -327,7 +327,7 @@ var SmoothPartitionOfUnity = smoothPartitionOfUnityThm{family.Add(registry.Proof
 						BySets(open, covers, inK))
 					_, ball := b.ObtainAs[Real](
 						"so u holds the n-vectors within some δ > 0 of x",
-						"∃δ:real. &0 < δ ∧ ∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n < δ ⇒ y ∈ u",
+						"∃δ:real. &0 < δ ∧ (∀y:vec⟨n⟩(real). ‖y - x‖_n < δ ⇒ y ∈ u)",
 						By(member, euclidean_topology.OpenIffNorm.At(n, u)))
 					b.Take(b.TermAs[Real]("δ / &3"))
 					b.Take(u)
@@ -337,8 +337,8 @@ var SmoothPartitionOfUnity = smoothPartitionOfUnityThm{family.Add(registry.Proof
 				}))
 			_, _, chosen := a.Obtain2As[Fun[Fun[Nat, Real], Real], Fun[Fun[Nat, Real], Set[Fun[Nat, Real]]]](
 				"choose such a radius R(x) and member U(x) of c for every point x of K",
-				"∃R:(num → real) → real. ∃U:(num → real) → set(num → real). ∀x:(num → real). "+
-					"    x ∈ K ⇒ &0 < R(x) ∧ U(x) ∈ c ∧ ∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n ≤ &2 * R(x) ⇒ y ∈ U(x)",
+				"∃R:((num → real) → real). ∃U:((num → real) → set(num → real)). ∀x:(num → real). "+
+					"    x ∈ K ⇒ &0 < R(x) ∧ U(x) ∈ c ∧ (∀y:vec⟨n⟩(real). ‖y - x‖_n ≤ &2 * R(x) ⇒ y ∈ U(x))",
 				By(radius))
 			bumps := a.Have(
 				"about each point x of K there is a smooth bump, 1 within R(x) of x and 0 from 2R(x)",
@@ -347,11 +347,11 @@ var SmoothPartitionOfUnity = smoothPartitionOfUnityThm{family.Add(registry.Proof
 					Hypotheses: []string{
 						"x ∈ K",
 					},
-					Conclusion: "∃φ:(num → real) → real. " +
+					Conclusion: "∃φ:((num → real) → real). " +
 						"    vec_smooth_on⟨n⟩({u:num → real | vec⟨n⟩(u)}, φ) ∧ " +
 						"    (∀y:(num → real). &0 ≤ φ(y) ∧ φ(y) ≤ &1) ∧ " +
-						"    (∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n ≤ R(x) ⇒ φ(y) = &1) ∧ " +
-						"    ∀y:(num → real). vec⟨n⟩(y) ∧ &2 * R(x) ≤ ‖y - x‖_n ⇒ φ(y) = &0",
+						"    (∀y:vec⟨n⟩(real). ‖y - x‖_n ≤ R(x) ⇒ φ(y) = &1) ∧ " +
+						"    (∀y:vec⟨n⟩(real). &2 * R(x) ≤ ‖y - x‖_n ⇒ φ(y) = &0)",
 				},
 				Derive(func(b *Argument) {
 					x := b.VecFixAs[Real, DimN]("x")
@@ -365,12 +365,12 @@ var SmoothPartitionOfUnity = smoothPartitionOfUnityThm{family.Add(registry.Proof
 				}))
 			_, bump := a.ObtainAs[Fun2[Fun[Nat, Real], Fun[Nat, Real], Real]](
 				"choose such a bump Φ(x) for every point x of K",
-				"∃Φ:(num → real) → (num → real) → real. ∀x:(num → real). "+
+				"∃Φ:((num → real) → (num → real) → real). ∀x:(num → real). "+
 					"    x ∈ K ⇒ "+
 					"    vec_smooth_on⟨n⟩({u:num → real | vec⟨n⟩(u)}, Φ(x)) ∧ "+
 					"    (∀y:(num → real). &0 ≤ Φ(x, y) ∧ Φ(x, y) ≤ &1) ∧ "+
-					"    (∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n ≤ R(x) ⇒ Φ(x, y) = &1) ∧ "+
-					"    ∀y:(num → real). vec⟨n⟩(y) ∧ &2 * R(x) ≤ ‖y - x‖_n ⇒ Φ(x, y) = &0",
+					"    (∀y:vec⟨n⟩(real). ‖y - x‖_n ≤ R(x) ⇒ Φ(x, y) = &1) ∧ "+
+					"    (∀y:vec⟨n⟩(real). &2 * R(x) ≤ ‖y - x‖_n ⇒ Φ(x, y) = &0)",
 				By(bumps))
 
 			balls := a.Have(
@@ -380,8 +380,8 @@ var SmoothPartitionOfUnity = smoothPartitionOfUnityThm{family.Add(registry.Proof
 					Hypotheses: []string{
 						"x ∈ K",
 					},
-					Conclusion: "x ∈ {y:num → real | vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < R(x)} ∧ " +
-						"{y:num → real | vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < R(x)} ∈ euclidean_topology(n)",
+					Conclusion: "x ∈ {y:vec⟨n⟩(real) | dist⟨n⟩(x, y) < R(x)} ∧ " +
+						"{y:vec⟨n⟩(real) | dist⟨n⟩(x, y) < R(x)} ∈ euclidean_topology(n)",
 				},
 				Derive(func(b *Argument) {
 					x := b.VecFixAs[Real, DimN]("x")
@@ -403,8 +403,7 @@ var SmoothPartitionOfUnity = smoothPartitionOfUnityThm{family.Add(registry.Proof
 				"finitely many of the balls cover K, those about Y(0), …, Y(N − 1)",
 				"∃N:num. ∃Y:(num → num → real). "+
 					"    (∀i:num. i < N ⇒ Y(i) ∈ K) ∧ "+
-					"    ∀x:(num → real). "+
-					"        x ∈ K ⇒ ∃i:num. i < N ∧ x ∈ {y:num → real | vec⟨n⟩(y) ∧ dist⟨n⟩(Y(i), y) < R(Y(i))}",
+					"    (∀x:(num → real). x ∈ K ⇒ ∃i:num. i < N ∧ x ∈ {y:vec⟨n⟩(real) | dist⟨n⟩(Y(i), y) < R(Y(i))})",
 				By(
 					compactK,
 					balls,
@@ -412,7 +411,7 @@ var SmoothPartitionOfUnity = smoothPartitionOfUnityThm{family.Add(registry.Proof
 						a.TermAs[Set[Set[Fun[Nat, Real]]]]("euclidean_topology(n)"),
 						K,
 						a.TermAs[Fun[Fun[Nat, Real], Set[Fun[Nat, Real]]]](
-							"λx:(num → real). {y:num → real | vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < R(x)}"))))
+							"λx:(num → real). {y:vec⟨n⟩(real) | dist⟨n⟩(x, y) < R(x)}"))))
 			cover := a.Conjuncts(
 				subcover,
 				"the centres Y(i) are points of K",
@@ -490,14 +489,7 @@ var SmoothPartitionOfUnity = smoothPartitionOfUnityThm{family.Add(registry.Proof
 						}))
 					vanishing := b.Have(
 						"off the closed ball of radius 2R(Y(i)) about Y(i), Φ(Y(i)) and so ψ(i) vanish",
-						Statement{
-							Binders: "∀x:(num → real).",
-							Hypotheses: []string{
-								"vec⟨n⟩(x)",
-								"x ∉ {y:num → real | vec⟨n⟩(y) ∧ ‖y - Y(i)‖_n ≤ &2 * R(Y(i))}",
-							},
-							Conclusion: "ψ(i, x) = &0",
-						},
+						"∀x:vec⟨n⟩(real). x ∉ {y:vec⟨n⟩(real) | ‖y - Y(i)‖_n ≤ &2 * R(Y(i))} ⇒ ψ(i, x) = &0",
 						b.ForEach(func(x *Expr[Fun[Nat, Real]]) Action {
 							return ByArith(psiDef, below, centres.At(i), bump.At(centre))
 						}))
@@ -511,7 +503,7 @@ var SmoothPartitionOfUnity = smoothPartitionOfUnityThm{family.Add(registry.Proof
 						Unfold(CompactlySupportedInDef),
 						Derive(func(c *Argument) {
 							c.Take(c.TermAs[Set[Fun[Nat, Real]]](
-								"{y:num → real | vec⟨n⟩(y) ∧ ‖y - Y(i)‖_n ≤ &2 * R(Y(i))}"))
+								"{y:vec⟨n⟩(real) | ‖y - Y(i)‖_n ≤ &2 * R(Y(i))}"))
 							c.Show(
 								"the closed ball is compact, and lies in U(Y(i))",
 								BySets(

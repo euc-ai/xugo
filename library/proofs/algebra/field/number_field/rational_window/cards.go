@@ -3,7 +3,8 @@ package rational_window
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/galois_correspondence"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/galois_primes"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/valuation_tilt"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
 	"github.com/euc-ai/xugo/library/proofs/complex/dirichlet_l_function"
@@ -12,7 +13,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/complex/riemann_zeta"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/prime_distribution"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/sum_of_squares"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_rational_modular"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/modular_base"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -23,8 +24,8 @@ var RationalBaseGalois = rationalBaseGaloisThm{family.Add(registry.ProofEntry{
 		"degree one whose group is the identity alone. Every rational prime " +
 		"is unramified in it, with Frobenius weight one at the identity.",
 	Deps: []registry.EntryLike{
-		tensor_rational_modular.ModularBaseField,
-		number_field_places.RelativeGaloisGroup,
+		modular_base.ModularBaseField,
+		galois_primes.RelativeGaloisGroup,
 		number_field_places.Places,
 	},
 	Build: family.Card(
@@ -75,7 +76,7 @@ var GaussianFieldAutomorphisms = gaussianFieldAutomorphismsThm{family.Add(regist
 		"and conjugation. Conjugation restricts to the identity on the rationals.",
 	Deps: []registry.EntryLike{
 		GaussianFieldHost,
-		number_field_places.RelativeGaloisGroup,
+		galois_primes.RelativeGaloisGroup,
 		number_field_places.EmbeddingCount,
 		symmetric_group.PermutationRestrictUnique,
 	},
@@ -173,8 +174,8 @@ var GaussianFrobeniusWeights = gaussianFrobeniusWeightsThm{family.Add(registry.P
 	Deps: []registry.EntryLike{
 		GaussianFieldAutomorphisms,
 		GaussianPrimeSplitting,
-		number_field_places.FrobeniusWeight,
-		number_field_places.PrimeWeightSum,
+		galois_primes.FrobeniusWeight,
+		galois_primes.PrimeWeightSum,
 		valuation_tilt.UnramifiedFrobenius,
 	},
 	Build: family.Card(Statement{

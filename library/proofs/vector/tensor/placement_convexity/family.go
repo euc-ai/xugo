@@ -1,8 +1,8 @@
 // family.go — the placement_convexity family manifest: the registry handle every
 // member registers into, and the family's ONE shared recorded CNF cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=placement_convexity.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=vector/tensor/placement_convexity go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=placement_convexity.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=vector/tensor/placement_convexity go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package placement_convexity
 

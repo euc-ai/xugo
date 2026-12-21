@@ -252,12 +252,17 @@ var SmoothInverseFunction = smoothInverseFunctionThm{family.Add(registry.ProofEn
 		})
 
 		actionContinuous := ctx.Lemma(Statement{
-			Binders:    "∀n:num. ∀U:set(num → real). ∀f:((num → real) → num → real). ∀a:(num → real). ∀ε:real.",
-			Hypotheses: []string{"vec_smooth_map_on⟨n, n⟩(U, f)", "a ∈ U", "vec⟨n⟩(a)", "&0 < ε"},
+			Binders: "∀n:num. ∀U:set(num → real). ∀f:((num → real) → num → real). ∀a:(num → real). ∀ε:real.",
+			Hypotheses: []string{
+				"vec_smooth_map_on⟨n, n⟩(U, f)",
+				"a ∈ U",
+				"vec⟨n⟩(a)",
+				"&0 < ε",
+			},
 			Conclusion: "∃δ:real. " +
 				"    &0 < δ ∧ " +
-				"    (∀y:(num → real). " +
-				"        vec⟨n⟩(y) ∧ ‖y - a‖_n < δ ⇒ " +
+				"    (∀y:vec⟨n⟩(real). " +
+				"        ‖y - a‖_n < δ ⇒ " +
 				"        vec_op_norm⟨n, n⟩(λu:(num → real). " +
 				"                matrix_act⟨n⟩(«jacobians»(y), u) - matrix_act⟨n⟩(«jacobians»(a), u)) ≤ " +
 				"        ε)",
@@ -442,11 +447,10 @@ var SmoothInverseFunction = smoothInverseFunctionThm{family.Add(registry.ProofEn
 				"    &0 < ρ ∧ " +
 				"    &0 < σ ∧ " +
 				"    g(f(a)) = a ∧ " +
-				"    (∀x:(num → real). " +
-				"        vec⟨n⟩(x) ∧ ‖x - f(a)‖_n < ρ ⇒ " +
-				"        g(x) ∈ U ∧ ‖g(x) - a‖_n < s ∧ ‖g(x) - a‖_n < σ ∧ f(g(x)) = x) ∧ " +
-				"    (∀x y:(num → real). " +
-				"        vec⟨n⟩(x) ∧ y ∈ U ∧ ‖x - f(a)‖_n < ρ ∧ ‖y - a‖_n < σ ∧ f(y) = x ⇒ y = g(x)) ∧ " +
+				"    (∀x:vec⟨n⟩(real). " +
+				"        ‖x - f(a)‖_n < ρ ⇒ g(x) ∈ U ∧ ‖g(x) - a‖_n < s ∧ ‖g(x) - a‖_n < σ ∧ f(g(x)) = x) ∧ " +
+				"    (∀x:vec⟨n⟩(real). ∀y:(num → real). " +
+				"        y ∈ U ∧ ‖x - f(a)‖_n < ρ ∧ ‖y - a‖_n < σ ∧ f(y) = x ⇒ y = g(x)) ∧ " +
 				"    vec_derivative_at⟨n, n⟩(g, f(a), «inverseActions»(a))",
 		}, func(
 			arg *Argument,
@@ -479,7 +483,7 @@ var SmoothInverseFunction = smoothInverseFunctionThm{family.Add(registry.ProofEn
 				By(FDef))
 			FValues := arg.Have(
 				"the extension takes values in the carrier everywhere",
-				"∀y:(num → real). vec⟨n⟩(y) ⇒ vec⟨n⟩(F(y))",
+				"∀y:vec⟨n⟩(real). vec⟨n⟩(F(y))",
 				By(FDef, values, vec_space.VecZero.At(arg.TermAs[Real]("&0"), n)))
 			derivatives := arg.Have(
 				"the extension has the original derivative at each point of U",
@@ -489,7 +493,7 @@ var SmoothInverseFunction = smoothInverseFunctionThm{family.Add(registry.ProofEn
 					inside := b.Assume()
 					t, ball := b.ObtainAs[Real](
 						"an open ball at y lies inside U",
-						"∃t:real. &0 < t ∧ (∀z:(num → real). vec⟨n⟩(z) ∧ ‖z - y‖_n < t ⇒ z ∈ U)",
+						"∃t:real. &0 < t ∧ (∀z:vec⟨n⟩(real). ‖z - y‖_n < t ⇒ z ∈ U)",
 						By(open, inside, euclidean_topology.OpenIffNorm.At(n, U)),
 						Named("t"))
 					radius := b.Conjuncts(
@@ -498,7 +502,7 @@ var SmoothInverseFunction = smoothInverseFunctionThm{family.Add(registry.ProofEn
 						"the ball lies in U")
 					locallyEqual := b.Have(
 						"the two maps agree on that ball",
-						"∀z:(num → real). vec⟨n⟩(z) ∧ ‖z - y‖_n < t ⇒ F(z) = f(z)",
+						"∀z:vec⟨n⟩(real). ‖z - y‖_n < t ⇒ F(z) = f(z)",
 						By(radius[1], agrees))
 					atY := b.Have(
 						"f, smooth and so of class C¹ on the open U, has its Jacobian action for derivative at y",
@@ -522,7 +526,7 @@ var SmoothInverseFunction = smoothInverseFunctionThm{family.Add(registry.ProofEn
 				}))
 			r, ball := arg.ObtainAs[Real](
 				"an open ball at a lies in U",
-				"∃r:real. &0 < r ∧ (∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - a‖_n < r ⇒ y ∈ U)",
+				"∃r:real. &0 < r ∧ (∀y:vec⟨n⟩(real). ‖y - a‖_n < r ⇒ y ∈ U)",
 				By(open, inU, euclidean_topology.OpenIffNorm.At(n, U)),
 				Named("r"))
 			ballParts := arg.Conjuncts(
@@ -531,7 +535,7 @@ var SmoothInverseFunction = smoothInverseFunctionThm{family.Add(registry.ProofEn
 				"the ball lies in U")
 			ballDerivatives := arg.Have(
 				"the extension has the stated derivative throughout this ball",
-				"∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - a‖_n < r ⇒ vec_derivative_at⟨n, n⟩(F, y, D(y))",
+				"∀y:vec⟨n⟩(real). ‖y - a‖_n < r ⇒ vec_derivative_at⟨n, n⟩(F, y, D(y))",
 				By(derivatives, ballParts[1]))
 			over := arg.Have(
 				"the Jacobian at a is a real matrix",
@@ -551,12 +555,13 @@ var SmoothInverseFunction = smoothInverseFunctionThm{family.Add(registry.ProofEn
 			continuity := arg.Have(
 				"the derivative field is continuous in operator norm at a",
 				Statement{
-					Binders:    "∀ε:real.",
-					Hypotheses: []string{"&0 < ε"},
+					Binders: "∀ε:real.",
+					Hypotheses: []string{
+						"&0 < ε",
+					},
 					Conclusion: "∃δ:real. " +
 						"    &0 < δ ∧ " +
-						"    (∀y:(num → real). " +
-						"        vec⟨n⟩(y) ∧ ‖y - a‖_n < δ ⇒ vec_op_norm⟨n, n⟩(λv:(num → real). D(y, v) - D(a, v)) ≤ ε)",
+						"    (∀y:vec⟨n⟩(real). ‖y - a‖_n < δ ⇒ vec_op_norm⟨n, n⟩(λv:(num → real). D(y, v) - D(a, v)) ≤ ε)",
 				},
 				Derive(func(b *Argument) {
 					ε := b.FixAs[Real]("ε")
@@ -575,10 +580,8 @@ var SmoothInverseFunction = smoothInverseFunctionThm{family.Add(registry.ProofEn
 					"    &0 < ρ ∧ "+
 					"    &0 < σ ∧ "+
 					"    g(f(a)) = a ∧ "+
-					"    (∀x:(num → real). "+
-					"        vec⟨n⟩(x) ∧ ‖x - f(a)‖_n < ρ ⇒ vec⟨n⟩(g(x)) ∧ ‖g(x) - a‖_n < σ ∧ F(g(x)) = x) ∧ "+
-					"    (∀x y:(num → real). "+
-					"        vec⟨n⟩(x) ∧ vec⟨n⟩(y) ∧ ‖x - f(a)‖_n < ρ ∧ ‖y - a‖_n < σ ∧ F(y) = x ⇒ y = g(x)) ∧ "+
+					"    (∀x:vec⟨n⟩(real). ‖x - f(a)‖_n < ρ ⇒ vec⟨n⟩(g(x)) ∧ ‖g(x) - a‖_n < σ ∧ F(g(x)) = x) ∧ "+
+					"    (∀x y:vec⟨n⟩(real). ‖x - f(a)‖_n < ρ ∧ ‖y - a‖_n < σ ∧ F(y) = x ⇒ y = g(x)) ∧ "+
 					"    vec_derivative_at⟨n, n⟩(g, f(a), K)",
 				atCentre.RwRev(),
 				By(
@@ -609,7 +612,7 @@ var SmoothInverseFunction = smoothInverseFunctionThm{family.Add(registry.ProofEn
 				By(local[5], At(vec_derivative.VecDerivativeContinuous, n, n, g, K, f.Apply(a))))
 			_, gRadius := arg.ObtainAs[Real](
 				"near f(a), g stays within t of a",
-				"∃δ:real. &0 < δ ∧ (∀x:(num → real). vec⟨n⟩(x) ∧ ‖x - f(a)‖_n < δ ⇒ ‖g(x) - a‖_n < t)",
+				"∃δ:real. &0 < δ ∧ (∀x:vec⟨n⟩(real). ‖x - f(a)‖_n < δ ⇒ ‖g(x) - a‖_n < t)",
 				By(gCont, local[2], tLimits, At(vec_derivative.VecContinuousAtDef, n, n, g, f.Apply(a))),
 				Named("δ"))
 			gNear := arg.Conjuncts(
@@ -623,11 +626,7 @@ var SmoothInverseFunction = smoothInverseFunctionThm{family.Add(registry.ProofEn
 				ByArith(RDef, local[0], gNear[0]))
 			rangeInU := arg.Have(
 				"on the smaller target ball, g solves the equation inside U",
-				Statement{
-					Binders:    "∀x:(num → real).",
-					Hypotheses: []string{"vec⟨n⟩(x)", "‖x - f(a)‖_n < R"},
-					Conclusion: "g(x) ∈ U ∧ ‖g(x) - a‖_n < s ∧ ‖g(x) - a‖_n < σ ∧ f(g(x)) = x",
-				},
+				"∀x:vec⟨n⟩(real). ‖x - f(a)‖_n < R ⇒ g(x) ∈ U ∧ ‖g(x) - a‖_n < s ∧ ‖g(x) - a‖_n < σ ∧ f(g(x)) = x",
 				Derive(func(b *Argument) {
 					x := b.FixAs[point]("x")
 					inBall := b.Assume()
@@ -653,7 +652,7 @@ var SmoothInverseFunction = smoothInverseFunctionThm{family.Add(registry.ProofEn
 				}))
 			unique := arg.Have(
 				"the uniqueness clause restricts to the original equation on U",
-				"∀x y:(num → real). vec⟨n⟩(x) ∧ y ∈ U ∧ ‖x - f(a)‖_n < R ∧ ‖y - a‖_n < σ ∧ f(y) = x ⇒ y = g(x)",
+				"∀x:vec⟨n⟩(real). ∀y:(num → real). y ∈ U ∧ ‖x - f(a)‖_n < R ∧ ‖y - a‖_n < σ ∧ f(y) = x ⇒ y = g(x)",
 				Derive(func(b *Argument) {
 					x := b.FixAs[point]("x")
 					y := b.FixAs[point]("y")
@@ -730,14 +729,17 @@ var SmoothInverseFunction = smoothInverseFunctionThm{family.Add(registry.ProofEn
 						n, a.TermAs[topology]("euclidean_topology(n)"), f, U, x)))
 		})
 
-		ballOpenNorm := ctx.Lemma(Statement{
-			Binders:    "∀n:num. ∀x:(num → real). ∀r:real.",
-			Hypotheses: []string{"vec⟨n⟩(x)"},
-			Conclusion: "{y:num → real | vec⟨n⟩(y) ∧ ‖y - x‖_n < r} ∈ euclidean_topology(n)",
-		}, func(a *Argument, n *Expr[Nat], x *Vec[Real, DimN], r *Expr[Real], centre Fact) {
+		ballOpenNorm := ctx.Lemma("∀n:num. ∀x:vec⟨n⟩(real). ∀r:real. "+
+			"    {y:vec⟨n⟩(real) | ‖y - x‖_n < r} ∈ euclidean_topology(n)", func(
+			a *Argument,
+			n *Expr[Nat],
+			x *Vec[Real, DimN],
+			r *Expr[Real],
+			centre Fact,
+		) {
 			asMetricBall := a.Have(
 				"distance from the centre is the norm of the offset",
-				"{y:num → real | vec⟨n⟩(y) ∧ ‖y - x‖_n < r} = {y:num → real | vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < r}",
+				"{y:vec⟨n⟩(real) | ‖y - x‖_n < r} = {y:vec⟨n⟩(real) | dist⟨n⟩(x, y) < r}",
 				BySets(euclidean.DistSym, euclidean.VecDistDef))
 			a.Show(
 				"the metric ball is open",
@@ -765,18 +767,13 @@ var SmoothInverseFunction = smoothInverseFunctionThm{family.Add(registry.ProofEn
 				By(continuous, vec_derivative.VecContinuousAtDef))
 			scalarContinuity := a.Have(
 				"the vector estimate controls the coordinate increment",
-				Statement{
-					Binders:    "∀ε:real.",
-					Hypotheses: []string{"&0 < ε"},
-					Conclusion: "∃δ:real. " +
-						"    &0 < δ ∧ (∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n < δ ⇒ |g(y, i) - g(x, i)| < ε)",
-				},
+				"∀ε:real. &0 < ε ⇒ ∃δ:real. &0 < δ ∧ (∀y:vec⟨n⟩(real). ‖y - x‖_n < δ ⇒ |g(y, i) - g(x, i)| < ε)",
 				Derive(func(b *Argument) {
 					b.FixAs[Real]("ε")
 					positive := b.Assume()
 					δ, radius := b.ObtainAs[Real](
 						"vector continuity provides a radius at this tolerance",
-						"∃δ:real. &0 < δ ∧ (∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n < δ ⇒ ‖g(y) - g(x)‖_m < ε)",
+						"∃δ:real. &0 < δ ∧ (∀y:vec⟨n⟩(real). ‖y - x‖_n < δ ⇒ ‖g(y) - g(x)‖_m < ε)",
 						By(continuous, positive, At(vec_derivative.VecContinuousAtDef, n, m, g, x)),
 						Named("δ"))
 					near := b.Conjuncts(
@@ -852,11 +849,10 @@ var SmoothInverseFunction = smoothInverseFunctionThm{family.Add(registry.ProofEn
 					"    &0 < ρ ∧ "+
 					"    &0 < σ ∧ "+
 					"    g(f(a)) = a ∧ "+
-					"    (∀x:(num → real). "+
-					"        vec⟨n⟩(x) ∧ ‖x - f(a)‖_n < ρ ⇒ "+
-					"        g(x) ∈ U ∧ ‖g(x) - a‖_n < &1 ∧ ‖g(x) - a‖_n < σ ∧ f(g(x)) = x) ∧ "+
-					"    (∀x y:(num → real). "+
-					"        vec⟨n⟩(x) ∧ y ∈ U ∧ ‖x - f(a)‖_n < ρ ∧ ‖y - a‖_n < σ ∧ f(y) = x ⇒ y = g(x)) ∧ "+
+					"    (∀x:vec⟨n⟩(real). "+
+					"        ‖x - f(a)‖_n < ρ ⇒ g(x) ∈ U ∧ ‖g(x) - a‖_n < &1 ∧ ‖g(x) - a‖_n < σ ∧ f(g(x)) = x) ∧ "+
+					"    (∀x:vec⟨n⟩(real). ∀y:(num → real). "+
+					"        y ∈ U ∧ ‖x - f(a)‖_n < ρ ∧ ‖y - a‖_n < σ ∧ f(y) = x ⇒ y = g(x)) ∧ "+
 					"    vec_derivative_at⟨n, n⟩(g, f(a), «inverseActions»(a))",
 				ByArith(open, smooth, inU, atA, At(inverseGerm, n, U, f, a, arg.TermAs[Real]("&1"))),
 				Named("ρ", "σ", "g"))
@@ -868,8 +864,8 @@ var SmoothInverseFunction = smoothInverseFunctionThm{family.Add(registry.ProofEn
 				"g solves the equation on its target ball",
 				"the solution in the source ball is unique",
 				"the derivative at the centre")
-			W, WDef := arg.LetAs[domain]("W", "{y:num → real | vec⟨n⟩(y) ∧ ‖y - f(a)‖_n < ρ}")
-			C, CDef := arg.LetAs[domain]("C", "{x:num → real | vec⟨n⟩(x) ∧ ‖x - a‖_n < σ}")
+			W, WDef := arg.LetAs[domain]("W", "{y:vec⟨n⟩(real) | ‖y - f(a)‖_n < ρ}")
+			C, CDef := arg.LetAs[domain]("C", "{x:vec⟨n⟩(real) | ‖x - a‖_n < σ}")
 			S, SDef := arg.LetAs[domain]("S", "{x:num → real | x ∈ U ∧ f(x) ∈ W}")
 			V, VDef := arg.LetAs[domain]("V", "C ∩ S")
 			vectors := arg.Have(
@@ -1002,11 +998,10 @@ var SmoothInverseFunction = smoothInverseFunctionThm{family.Add(registry.ProofEn
 							"    &0 < τ ∧ "+
 							"    &0 < κ ∧ "+
 							"    h(f(b)) = b ∧ "+
-							"    (∀z:(num → real). "+
-							"        vec⟨n⟩(z) ∧ ‖z - f(b)‖_n < τ ⇒ "+
-							"        h(z) ∈ U ∧ ‖h(z) - b‖_n < s ∧ ‖h(z) - b‖_n < κ ∧ f(h(z)) = z) ∧ "+
-							"    (∀x y:(num → real). "+
-							"        vec⟨n⟩(x) ∧ y ∈ U ∧ ‖x - f(b)‖_n < τ ∧ ‖y - b‖_n < κ ∧ f(y) = x ⇒ y = h(x)) ∧ "+
+							"    (∀z:vec⟨n⟩(real). "+
+							"        ‖z - f(b)‖_n < τ ⇒ h(z) ∈ U ∧ ‖h(z) - b‖_n < s ∧ ‖h(z) - b‖_n < κ ∧ f(h(z)) = z) ∧ "+
+							"    (∀x:vec⟨n⟩(real). ∀y:(num → real). "+
+							"        y ∈ U ∧ ‖x - f(b)‖_n < τ ∧ ‖y - b‖_n < κ ∧ f(y) = x ⇒ y = h(x)) ∧ "+
 							"    vec_derivative_at⟨n, n⟩(h, f(b), «inverseActions»(b))",
 						By(open, smooth, source, nonsingular, sPos, At(inverseGerm, n, U, f, x, s)),
 						Named("τ", "κ", "h"))
@@ -1025,7 +1020,7 @@ var SmoothInverseFunction = smoothInverseFunctionThm{family.Add(registry.ProofEn
 						ByArith(qDef, hParts[0], target))
 					agreement := b.Have(
 						"both inverses agree on the common ball about y",
-						"∀z:(num → real). vec⟨n⟩(z) ∧ ‖z - y‖_n < q ⇒ g(z) = h(z)",
+						"∀z:vec⟨n⟩(real). ‖z - y‖_n < q ⇒ g(z) = h(z)",
 						Derive(func(c *Argument) {
 							z := c.VecFixAs[Real, DimN]("z")
 							near := c.Assume()
@@ -1283,7 +1278,7 @@ var SmoothInverseFunction = smoothInverseFunctionThm{family.Add(registry.ProofEn
 				By(ΔDef, nonzero, JacobianDeterminantDef, real_sgn_abs.AbsPosIffNonzero))
 			_, determinantRadius := arg.ObtainAs[Real](
 				"near a the determinant changes by less than that positive tolerance",
-				"∃δ:real. &0 < δ ∧ (∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - a‖_n < δ ⇒ |Δ(y) - Δ(a)| < |Δ(a)|)",
+				"∃δ:real. &0 < δ ∧ (∀y:vec⟨n⟩(real). ‖y - a‖_n < δ ⇒ |Δ(y) - Δ(a)| < |Δ(a)|)",
 				By(tolerance, centre, continuous, At(euclidean_topology.ContinuousAtEpsilonDelta, n, Δ, a)),
 				Named("δ"))
 			detBall := arg.Conjuncts(
@@ -1292,7 +1287,7 @@ var SmoothInverseFunction = smoothInverseFunctionThm{family.Add(registry.ProofEn
 				"each determinant in the ball is within tolerance")
 			_, domainRadius := arg.ObtainAs[Real](
 				"an open ball about a also lies inside U",
-				"∃r:real. &0 < r ∧ (∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - a‖_n < r ⇒ y ∈ U)",
+				"∃r:real. &0 < r ∧ (∀y:vec⟨n⟩(real). ‖y - a‖_n < r ⇒ y ∈ U)",
 				By(open, inU, euclidean_topology.OpenIffNorm.At(n, U)),
 				Named("r"))
 			domainBall := arg.Conjuncts(
@@ -1300,7 +1295,7 @@ var SmoothInverseFunction = smoothInverseFunctionThm{family.Add(registry.ProofEn
 				"r is positive",
 				"the ball of radius r lies in U")
 			R, RDef := arg.LetAs[Real]("R", "min(r, δ)")
-			B, BDef := arg.LetAs[domain]("B", "{y:num → real | vec⟨n⟩(y) ∧ ‖y - a‖_n < R}")
+			B, BDef := arg.LetAs[domain]("B", "{y:vec⟨n⟩(real) | ‖y - a‖_n < R}")
 			radii := arg.Have(
 				"take the smaller radius",
 				"&0 < R ∧ R ≤ r ∧ R ≤ δ",

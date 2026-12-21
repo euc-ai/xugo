@@ -7,9 +7,8 @@ package number_field_lattice
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_trace"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
@@ -21,8 +20,7 @@ import (
 // archimedean places, at least one, and positive degree. The places are
 // embeddings, finitely many since an integral basis bounds them; the
 // inclusion of K into ℂ is an embedding, and it or its conjugate is a place;
-// and K has characteristic zero and is a finite extension of ℚ, so its trace
-// form is nondegenerate and its degree is not 0.
+// and a host has positive degree.
 var ArchPlacesFiniteNonempty = archPlacesFiniteNonemptyThm{family.Add(registry.ProofEntry{
 	Name: "ArchPlacesFiniteNonempty",
 	Key:  "prop_77eb480b62fd3e3a",
@@ -33,14 +31,10 @@ var ArchPlacesFiniteNonempty = archPlacesFiniteNonemptyThm{family.Add(registry.P
 		},
 		Conclusion: "finite(nf_arch(K)) ∧ nf_arch(K) ≠ ∅ ∧ 0 < nf_degree(K)",
 	}, func(a *Argument, K *Expr[FieldOps[Complex]], host Fact) {
-		numberField := a.Have(
-			"the host field is a number field",
-			"number_field(K)",
-			By(host, number_field_places.NfHostDef))
 		fieldK := a.Have(
-			"a number field is a field",
+			"the host field is a number field, so a field",
 			"field_on(K)",
-			By(numberField, number_field.NumberFieldDef))
+			By(host, number_field_places.NfHostDef, number_field.NumberFieldDef))
 		embeddings := a.Have(
 			"there are finitely many embeddings, [K:ℚ] of them",
 			"finite(nf_embeddings(K))",
@@ -109,25 +103,9 @@ var ArchPlacesFiniteNonempty = archPlacesFiniteNonemptyThm{family.Add(registry.P
 			"it or its conjugate is a place, so there is one",
 			"nf_arch(K) ≠ ∅",
 			BySets(embedding, inside[1]))
-		positive := a.Have(
-			"K has positive degree",
-			"0 < nf_degree(K)",
-			By(
-				Normalized,
-				a.Have(
-					"K has characteristic zero and contains ℚ",
-					"characteristic_zero(field_ring(K)) ∧ subfield(K, rational_image(K))",
-					By(numberField, number_field.NumberFieldScalars.Read(fieldK))),
-				a.Have(
-					"K is a finite extension of ℚ",
-					"finite_extension(K, rational_image(K), K.carrier)",
-					By(numberField, number_field_places.HostRationalExtension.At(K))),
-				number_field_places.NfDegreeDef.At(K),
-				field_trace.CharZeroTraceNondegenerate.Read(fieldK).At(
-					a.TermAs[Set[Complex]]("rational_image(K)"))))
 		a.Show(
 			"finitely many places, at least one, and positive degree",
-			By(finitePlaces, nonempty, positive))
+			By(finitePlaces, nonempty, host, number_field_places.DegreePositive.At(K)))
 	}),
 })}
 

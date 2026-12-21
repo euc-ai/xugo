@@ -12,18 +12,13 @@ var TangentChartDef = tangentChartDefThm{family.Define(registry.DefEntry{
 	Name:  "TangentChartDef",
 	Key:   "prop_f552918da86b82b",
 	Const: "tangent_chart",
-	Type: "manifold_ops(A) → " +
-		"prod(set(A), A → num → real) → " +
-		"prod(set(prod(A, prod(set(A), A → num → real) → num → real)), " +
-		"    prod(A, prod(set(A), A → num → real) → num → real) → num → real)",
-	Deps: []registry.EntryLike{TangentBundleDef},
+	Type:  "manifold_ops(A) → chart(A) → chart(prod(A, chart(A) → num → real))",
+	Deps:  []registry.EntryLike{TangentBundleDef},
 	Equations: []string{
-		"∀M:manifold_ops(A). ∀c:prod(set(A), A → num → real). " +
+		"∀M:manifold_ops(A). ∀c:chart(A). " +
 			"    tangent_chart(M, c) = " +
-			"    ({p:prod(A, prod(set(A), A → num → real) → num → real) | " +
-			"            p ∈ tangent_bundle(M) ∧ fst(p) ∈ fst(c)}, " +
-			"        λp:prod(A, prod(set(A), A → num → real) → num → real). " +
-			"            «join»(M.dim, snd(c)(fst(p)), snd(p)(c)))",
+			"    ({p:prod(A, chart(A) → num → real) | p ∈ tangent_bundle(M) ∧ fst(p) ∈ fst(c)}, " +
+			"        λp:prod(A, chart(A) → num → real). «join»(M.dim, snd(c)(fst(p)), snd(p)(c)))",
 	},
 })}
 
@@ -34,7 +29,7 @@ var TangentManifoldDef = tangentManifoldDefThm{family.Define(registry.DefEntry{
 	Name:  "TangentManifoldDef",
 	Key:   "prop_fb35c8526456c36c",
 	Const: "tangent_manifold",
-	Type:  "manifold_ops(A) → manifold_ops(prod(A, prod(set(A), A → num → real) → num → real))",
+	Type:  "manifold_ops(A) → manifold_ops(prod(A, chart(A) → num → real))",
 	Deps: []registry.EntryLike{
 		TangentBundleDef,
 		TangentChartDef,
@@ -47,9 +42,9 @@ var TangentManifoldDef = tangentManifoldDefThm{family.Define(registry.DefEntry{
 		"∀M:manifold_ops(A). " +
 			"    tangent_manifold(M) = " +
 			"    mk_manifold(2 * M.dim, " +
-			"        {W:set(prod(A, prod(set(A), A → num → real) → num → real)) | " +
+			"        {W:set(prod(A, chart(A) → num → real)) | " +
 			"            W ⊆ tangent_bundle(M) ∧ " +
-			"            (∀c:prod(set(A), A → num → real). " +
+			"            (∀c:chart(A). " +
 			"                compatible_chart(M, c) ⇒ " +
 			"                image(snd(«lift»(M, c)), W ∩ fst(«lift»(M, c))) ∈ " +
 			"                euclidean_topology(2 * M.dim))}, " +
@@ -62,6 +57,6 @@ var ZeroSectionDef = zeroSectionDefThm{family.Define(registry.DefEntry{
 	Name:      "ZeroSectionDef",
 	Key:       "prop_8256404a682a4a16",
 	Const:     "tangent_zero_section",
-	Type:      "A → prod(A, prod(set(A), A → num → real) → num → real)",
+	Type:      "A → prod(A, chart(A) → num → real)",
 	Equations: []string{"∀x:A. tangent_zero_section(x) = (x, «zero tangent»)"},
 })}

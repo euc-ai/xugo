@@ -7,6 +7,7 @@ package order
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -110,4 +111,69 @@ var FiniteMaximal = finiteMaximalThm{family.Add(registry.ProofEntry{
 								})
 						}))))
 		}),
+})}
+
+// ExtensibleFamilyContainsWhole — a nonempty family of subsets of a finite set J in which every member
+// other than J lies strictly inside another member contains J: a member maximal under inclusion has no
+// strictly larger member, so it is J.
+var ExtensibleFamilyContainsWhole = extensibleFamilyContainsWholeThm{family.Add(registry.ProofEntry{
+	Name: "ExtensibleFamilyContainsWhole",
+	Key:  "prop_56884e084b2bdb8c",
+	Build: family.Theorem(Statement{
+		Binders: "∀J:set(A). ∀X:set(set(A)).",
+		Hypotheses: []string{
+			"finite(J)",
+			"X ≠ ∅",
+			"∀S:set(A). S ∈ X ⇒ S ⊆ J",
+			"∀S:set(A). S ∈ X ∧ S ≠ J ⇒ ∃P:set(A). P ∈ X ∧ S ⊆ P ∧ P ≠ S",
+		},
+		Conclusion: "J ∈ X",
+	}, func(
+		a *Argument,
+		J *Expr[Set[A]],
+		X *Expr[Set[Set[A]]],
+		finiteJ, nonempty, parts, extensible Fact,
+	) {
+		powerset := a.TermAs[Set[Set[A]]]("{S:set(A) | S ⊆ J}")
+		withinPowerset := a.Have(
+			"X is a family of subsets of J",
+			"X ⊆ {S:set(A) | S ⊆ J}",
+			BySets(parts))
+		finiteX := a.Have(
+			"so X is finite",
+			"finite(X)",
+			By(
+				finiteJ,
+				withinPowerset,
+				finite_set.FinitePowerset.At(J),
+				finite_set.FiniteSubset.At(X, powerset)))
+		inclusion := a.Have(
+			"inclusion preorders the subsets",
+			"preorder(λS P:set(A). S ⊆ P)",
+			By(SubsetPreorder))
+		M, maximal := a.ObtainAs[Set[A]](
+			"X has a member M maximal under inclusion",
+			"∃M:set(A). maximal(λS P:set(A). S ⊆ P, X, M)",
+			By(finiteX, nonempty, FiniteMaximal.Read(inclusion).At(X)))
+		maximality := a.Conjuncts(
+			a.Unfolded(maximal, MaximalDef),
+			"M lies in X",
+			"every member of X containing M is contained in it")
+		full := a.Have(
+			"M is J",
+			"M = J",
+			Derive(func(b *Argument) {
+				short := b.SupposeNot()
+				P, above := b.ObtainAs[Set[A]](
+					"a member short of J lies strictly inside some member P of X",
+					"∃P:set(A). P ∈ X ∧ M ⊆ P ∧ P ≠ M",
+					By(extensible.At(M), short, maximality[0]))
+				b.Show(
+					"by maximality P lies inside M, so P is M",
+					By(above, maximality[1], set_order.SubsetAntisym.At(M, P)))
+			}))
+		a.Show(
+			"so J lies in X",
+			By(Normalized, full, maximality[0]))
+	}),
 })}

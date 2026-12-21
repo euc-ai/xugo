@@ -164,11 +164,20 @@ would cost real work.
    checked, and it says which of its claims it has not: a route nobody
    measured is named as unmeasured, a cause another agent named as
    that agent's.
-8. **Replay by scope, never by reflex.** A proof body reaches no
+8. **Match verification to the edit.** For corpus additions the
+   orchestrator runs `sh library/integrity/prooflink.sh check` on the
+   assembled tree (Step 6). This includes all committed certificates.
+   Adding a proof alone needs no engine suite. If the work also changes
+   engine or kernel code, run the affected package tests described in
+   `CONTRIBUTING.md`, “Daily development”. CI groups Integrity and
+   package tests in `Tests`. The independent `Source check` job runs
+   `sh library/integrity/prooflink.sh source-check`, which regenerates
+   every program from Go in memory and checks it against the saved one.
+   Scope local source checks to the edit. A proof body reaches no
    other entry; a statement change reaches its citers, one hop
-   (`XUGO_REPLAY_SCOPE`), however many families, lanes and re-keys
+   (`XUGO_SOURCE_SCOPE`), however many families, lanes and re-keys
    the change holds, and a change to the library alone is checked by
-   the scope over the families it touched. The whole corpus runs
+   the scope over the families it touched. A local full source check runs
    for a change to the kernel (`core/`) or to engine or framework
    code in a way every member passes through — how a statement is
    parsed, normalized or keyed, how replay or the recorder runs a
@@ -516,7 +525,7 @@ erpc() { curl -s http://127.0.0.1:$PORT/rpc -d "$1"; }
 # and account for the signal, never read it as the timeout.
 
 # Smoke: ONE entry through the harness — every shared mechanism, not the corpus.
-XUGO_REPLAY_ONE=nat_arith.AddSym go test -count=1 -v -run TestReplayAll ./library/integrity/gates/
+XUGO_SOURCE_ONE=nat_arith.AddSym go test -count=1 -v -run TestSourceCheck ./library/integrity/gates/
 ```
 
 Capability probe on a reused serve: `erpc '{"cmd":"session-lineage","session_id":"x"}'`
@@ -924,7 +933,7 @@ it happens:
    silently ("no theorem here carries `is_topology`", "nothing here is
    stated about a particular space" — both fell to the first one).
 4. *Verify* as a landing: TestCards, the lint battery, the index gate
-   and the scoped replay — a card SKIPs ("served as its axiom"), so
+   and the scoped source check — a card SKIPs ("served as its axiom"), so
    the replay checks the proved members around it. The family graph
    takes an edge from every constant a statement spells, and
    `TestFamilyGraphAcyclic` refuses a card stated over a constant of a
@@ -1376,7 +1385,7 @@ each filler.
   which cards they are on where the others can see it (the branch, the
   pull request).
 - *Concurrency on one family.* Two fillers in one family change the
-  same blob; the merge is `merge_cnf_blob` over the commit both
+  same family files. The merge is `merge_family_blobs` over the commit both
   started from, never a pick (Step 6, merging worktree landings).
   Inside one session the rule is any
   wave's (Reference, "Parallelism"): a skeleton's cards cluster in a
@@ -1439,33 +1448,24 @@ each filler.
 cd "$(git rev-parse --show-toplevel)"
 N=<Name>; FAM=<path.Base of the family name>
 grep -rqE "Name:\s*\"$N\"" library/proofs/ --include='*.go' || echo "not registered"
-XUGO_REPLAY_ONE=$FAM.$N go test -count=1 -v -timeout=300s -run TestReplayAll ./library/integrity/gates/
-go test -count=1 -run TestLint ./library/integrity/gates/     # the whole lint battery — a label over the cap, a rendered role tag left on a label or a positional hyp sits in the tree until a sibling trips on it otherwise
+XUGO_SOURCE_ONE=$FAM.$N go test -count=1 -v -timeout=300s -run TestSourceCheck ./library/integrity/gates/
+sh library/integrity/prooflink.sh check >integrity.out 2>&1
 grep -rn TestThm library/proofs/ --include='*.go' | grep -v _test.go    # expect empty
 go build ./library/... && go vet ./library/... && go run ./library/cmd/xugo_fmt -l library/proofs/ && gofmt -l library/integrity/
 ```
 
-A landing that mints cards adds one gate: `go test -run TestCards
-./library/integrity/gates/`, which checks each card is closed and
-carries its note, and logs the per-family census.
+For corpus additions, run Integrity on the assembled tree. Read the
+complete log and check the exit status. It includes the full lint and cards
+batteries and `TestReplayCertificates`. No additional certificate replay
+is needed. A prover still editing one family can use
+`XUGO_LINT_SCOPE=<domain>/<family> go test -count=1 -run TestLint ./library/integrity/gates/`
+for quick feedback while other lanes work.
 
-`REPLAY_ONE` takes the REGISTERED name (`<path.Base(family)>.<Name>`)
-and fails loudly on a typo; a `-run` filter that matches nothing
-prints `ok`. That one subtest is the whole gate for an ordinary
-landing. Widen with `XUGO_REPLAY_SCOPE=<family names, comma- or
-space-separated>` when
-the landing changed a statement or landed a row another family
-cites — the
-instrument adds the consumers across family boundaries and refuses a
-bad token.
-
-The lint battery above reads the whole corpus, and a landing is held
-to that. `XUGO_LINT_SCOPE=<family names, comma- or space-separated>`
-reads the named families and no other — their proof files, members,
-blobs and READMEs — and skips the gates of the module and the site,
-saying so: it is a prover's check of the families it wrote in, and one
-lane's check on a branch that carries files another lane has still to
-curate.
+The direct **source check** above verifies the changed Go body.
+`XUGO_SOURCE_ONE` takes the registered name (`<path.Base(family)>.<Name>`)
+and rejects a typo. Widen with `XUGO_SOURCE_SCOPE` to check the named
+families or members and their direct consumers across family boundaries
+when a statement or a row another family cites changes.
 
 **Evidence audit (every restructure verdict).** Pick one checkable
 engine claim the verdict makes and reproduce it in a fresh session
@@ -1493,18 +1493,60 @@ family's package name, the last element of its path, and only a family
 no prover still writes in, which costs about the same and gives the
 next refill typed deps.
 
+**Update the CNF and kernel certificate together.** After the final
+proof edit, the prover runs the member recorder even if no refute key,
+statement or dependency changed. For example, from the module root,
+capture the full log and check the exit status and the named subtest.
+
+```sh
+XUGO_RECORD_FAMILY=list.AppendAssoc go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/ >record.log 2>&1
+```
+
+The registered name selects one proof. A comma-separated list selects
+several. The same command updates the family's embedded `<family>.cnf.pb`
+and its sibling `<family>.proof.pb`. Look for `matched strict replay`
+and the status of **each** file. A proof can change with zero new CNF
+keys. Check `git status --short` for a newly created proof file and
+include both files' changes with the proof. A dry run
+(`XUGO_RECORD_DRY_RUN=1`) writes neither. Cards have no program.
+
+When the CNF is already current and only the kernel certificate needs
+backfilling, the orchestrator can run the following after regeneration.
+Use the full family path in place of the member to select a whole family.
+
+```sh
+XUGO_REPLAY_ONE=list.AppendAssoc sh library/integrity/certificates.sh family-record >backfill.log 2>&1
+XUGO_REPLAY_ONE=list.AppendAssoc sh library/integrity/certificates.sh family-verify >verify.log 2>&1
+```
+
+Keep the selector set for a scoped run. Verification requires a program
+for every selected proof. A missing or stale row after a rename, GC or
+merge calls for recording the surviving member under its current name.
+Use the ordinary member recorder for a changed proof or stale CNF.
+Keep Step 6's independent source check and Integrity. The certificate check
+alone cannot tell whether the current Go still builds the proof.
+
+**Carry registered name changes into the family files.** Once the
+renamed source builds, run
+`go run ./library/cmd/rekey_family_blobs -rename-entries <old>=<new>`
+before recording. For a deletion use `-drop-entries <old>` instead.
+Re-record surviving members whose kernel programs the tool invalidates.
+The prover file's direct mode gives the ordering for shared trees.
+
 **GC the recorded families once per commit, never per landing.** A
 recording only adds rows and a merge only unions them, so a blob
 holds rows no member reads until it is collected; nothing reads them,
 and no gate asks for their absence, so a landing, a merge and a review
 fix each leave the blob as it is. Collect once, at the session end
 (below): after the last merge and the last recording, before the
-replay of the scope, which is what verifies the collected blob:
-`XUGO_FAMILY_CNF_GC=<domain>/<family> go test -v -run
-TestRecordFamilyCNF ./library/integrity/gates/` for every family whose
+scoped source check. Verify the collected blob with that check. Run
+`XUGO_FAMILY_GC=<domain>/<family> go test -count=1 -v -run
+'^TestRecordFamily$' ./library/integrity/gates/` for every family whose
 blob moved or that lost a member since the last commit (`git status
 --porcelain -- library/proofs` names the moved blobs), one pass each.
-A GC runs no proof: every recording writes the member's row record —
+GC also removes retired kernel certificates. It preserves valid programs
+and leaves old members without a program until they are recorded.
+For a fully measured family the GC runs no proof. Every recording writes the member's row record —
 the certificate and plan keys its run touched — and the GC keeps
 exactly the rows the members' records name and drops the rest, in the
 time it takes to decode the blob. A member the blob holds no record
@@ -1538,14 +1580,16 @@ agent's new file (or the member
 block it appended to a shared file) into your tree; merge README rows
 and any section header two siblings both invented by hand; then merge
 the blobs, which diverged from yours: `go run
-./library/cmd/merge_cnf_blob -base <that HEAD> -theirs <root>`
+./library/cmd/merge_family_blobs -base <that HEAD> -theirs <root>`
 unions the rows either tree's members read and takes each member's
-dependency and capability rows from the tree that recorded it, in
-seconds and with no proof run. A member recorded in both trees — one
+dependency, capability and kernel certificate rows from the tree that
+recorded it, including a proof-only change. Re-record any surviving
+member whose program the merge drops or reports as conflicting, once
+its final Go is in place. A member recorded in both trees — one
 card filled twice, one proof edited in both — keeps your rows and is
-named: the scope's replay holds every member to its rows, and one it
-names is recorded again, alone. Then regenerate, and replay the
-family's scope. Card-text constants
+named: the source check holds every member to its rows, and one it
+names is recorded again, alone. Then regenerate, and check the
+family's sources and direct consumers. Card-text constants
 collide when two agents each invented one: keep the family's one and
 point the others at it.
 
@@ -1692,13 +1736,14 @@ improve it.
 First bring the tree to the tip of the branch it will land on: the GC
 and every check below measure the tree that lands. Then GC every
 family whose blob moved or that lost a member (Step 6, one
-pass each), then replay the scope of every family this session touched
-(`XUGO_REPLAY_SCOPE`). Use the recorded family set and check it
+pass each), then check the source of every family this session touched
+(`XUGO_SOURCE_SCOPE`). Use the recorded family set and check it
 against the diff from the session's starting HEAD, including staged
 and unstaged changes, plus untracked files under `library/proofs/`.
 Include both families of a moved entry; distinguish pre-existing
 user changes using the initial status. A committed-only branch diff
-does not cover an uncommitted session. Then rotate the log if it
+does not cover an uncommitted session. Run Integrity on the assembled
+tree (Step 6). Then rotate the log if it
 passed 1200 lines and this clone tracks it (§"Rotating the log").
 The landing is the user's to shape (rule 10): propose it — one commit
 of the chapter files and the policy witness, with the knowledge files
@@ -1791,12 +1836,12 @@ file or kept apart where the files are the sections the mathematics
 wants. Nothing else in the package is theirs to write: `family.go`,
 the README and the generated wrappers are the orchestrator's (the
 prover file's constraint 1). Their recordings do not collide: a
-recorder holds a lock on its family's blob from its read of it to its
-write, and a second one waits. The tree is every agent's build — a
+recorder holds one directory lock over both family files throughout
+the update, and a second one waits. The tree is every agent's build — a
 save that does not compile, in any family, stops every replay in it —
 so every save compiles. Worktree-isolated agents are fine too, with
 the orchestrator recording the landed members into the blob
-afterwards, in one run (`XUGO_RECORD_FAMILY_CNF` takes a
+afterwards, in one run (`XUGO_RECORD_FAMILY` takes a
 comma-separated list and records it in the order given). The
 one thing a lane does that reaches the others is to move, rename or
 delete an entry, which stops every reader of the dependency graph in

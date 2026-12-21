@@ -523,6 +523,18 @@ func (th fibresReading) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, 
 	return th.fact.At(f, g)
 }
 
+type fourfoldSumThm struct{ entry *registry.ProofEntry }
+
+func (th fourfoldSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th fourfoldSumThm) DepName() string { return th.entry.Name }
+
+func (th fourfoldSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th fourfoldSumThm) At(X ext.Typed[ext.Fun2[Nat, Nat, Bool]], φ ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Nat, Nat, Real]]]) Fact {
+	return At(th.entry, X, φ)
+}
+
 type heardThm struct{ entry *registry.ProofEntry }
 
 func (th heardThm) Entry() *registry.ProofEntry { return th.entry }

@@ -64,7 +64,7 @@ func TestAutoConditionedRefute_DeclinesACutStage(t *testing.T) {
 	done, cancel := context.WithCancel(t.Context())
 	cancel()
 	root := CreateGoalStack(denoteThenBasicLeaf(t))
-	ok, _ := autoConditionedRefute(makeStepTestEnv(), done, root)
+	ok, _ := autoConditionedRefute(makeStepTestEnv(), done, root, nil)
 	require.False(t, ok)
 	require.False(t, root.Proved())
 }

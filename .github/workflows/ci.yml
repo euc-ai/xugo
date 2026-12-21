@@ -16,14 +16,10 @@ defaults:
   run:
     shell: bash
 
-# Three jobs, one runner each: the tree's own checks; the code's tests,
-# every package outside library/integrity; and the corpus battery,
-# library/integrity's gates and then every member replayed through the
-# kernel. The code's tests run one package at a time and the replay has
-# a runner to itself: several tests hold a wall-clock budget, and the
-# refuter gives a search up when no clause has arrived for a tenth of a
-# second, so a starved machine reports a search that did not close where
-# there is no defect.
+# The tree checks, Tests and Source check each get their own runner.
+# Tests runs Integrity and then the other Go packages, one at a time.
+# Several live searches have wall-clock budgets and can fail under CPU
+# contention. Full proof regeneration runs independently of both jobs.
 #
 # Each job compiles the whole tree from nothing, on a disk cleared
 # first. setup-go's cache is off: it is keyed by go.sum alone, so the
@@ -61,8 +57,10 @@ jobs:
       - name: go.mod and go.sum are tidy
         run: go mod tidy -diff
 
+      # Several commands import the full proof registry. Keep their
+      # links serial and omit debug data from these disposable binaries.
       - name: Build
-        run: go build ./...
+        run: go build -p 1 -ldflags='-s -w' ./...
 
       - name: Vet
         run: go vet ./...
@@ -91,10 +89,10 @@ jobs:
           done
           git diff --exit-code
 
-  code:
-    name: Code tests
+  tests:
+    name: Tests
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 240
     # A hosted runner is slower than the machine the live searches' time
     # ceilings were measured on: the tests that open with
     # wallclock.SkipOnSlowMachine are skipped here.
@@ -108,17 +106,33 @@ jobs:
           df -h /
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
+        id: setup_go
         with:
           go-version-file: go.mod
           cache: false
 
-      - name: Every package outside the corpus battery
+      # On pushes the comparison gates use HEAD. On pull requests
+      # they need the base commit from the target branch.
+      - name: Fetch the pull request base for Integrity
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: git fetch --no-tags --depth=1 origin "$BASE"
+
+      - name: Integrity (including certificate replay)
+        env:
+          XUGO_GATE_BASE: ${{ github.event.pull_request.base.sha }}
+        run: sh library/integrity/prooflink.sh check
+
+      # Keep the package test results even when Integrity fails.
+      - name: Go tests outside library/integrity
+        if: ${{ !cancelled() && steps.setup_go.outcome == 'success' }}
         run: |
           packages=$(go list ./... | grep -v '/library/integrity/')
           go test -count=1 -p 1 -timeout 180m $packages
 
-  corpus:
-    name: Corpus battery
+  source-check:
+    name: Source check
     runs-on: ubuntu-latest
     timeout-minutes: 600
     steps:
@@ -133,26 +147,5 @@ jobs:
           go-version-file: go.mod
           cache: false
 
-      # The name gate and the claim-text gate read the tree at a base
-      # commit. On a push that is HEAD, the tree itself; a pull request
-      # is compared with the commit it is to merge into.
-      - name: Fetch the base of a pull request for the gates that compare against one
-        if: github.event_name == 'pull_request'
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          git fetch --no-tags --depth=1 origin "$BASE"
-          echo "XUGO_GATE_BASE=$BASE" >> "$GITHUB_ENV"
-
-      # The replay is most of the job's time, so the gates beside it run
-      # first, as a step of their own: one that fails ends the job
-      # before the replay starts. The gate on a session's read latency
-      # holds a bound measured on a faster machine than a hosted runner
-      # and opens with wallclock.SkipOnSlowMachine: it is skipped here.
-      - name: Lints, identity, the dependency graph, the generated files
-        env:
-          XUGO_SLOW_MACHINE: "1"
-        run: go test -count=1 -p 1 -timeout 60m -skip '^TestReplayAll$' ./library/integrity/...
-
-      - name: Replay
-        run: go test -count=1 -timeout 600m -run '^TestReplayAll$' ./library/integrity/gates/
+      - name: Regenerate and verify all proof certificates
+        run: sh library/integrity/prooflink.sh source-check

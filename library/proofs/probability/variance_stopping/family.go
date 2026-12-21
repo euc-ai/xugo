@@ -2,8 +2,8 @@
 // every member registers into and the family's shared recorded CNF
 // cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=variance_stopping.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=probability/variance_stopping go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=variance_stopping.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=probability/variance_stopping go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package variance_stopping
 

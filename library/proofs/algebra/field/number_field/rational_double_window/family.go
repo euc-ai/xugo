@@ -5,7 +5,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/double_window"
-	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/phase_schedule"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/rational_window"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/short_row"
@@ -20,7 +20,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/nat_num/nat_prime"
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_exp_log"
 	_ "github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
-	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_rational_modular"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/modular_base"
 	"github.com/euc-ai/xugo/library/registry"
 )
 

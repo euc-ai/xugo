@@ -1,8 +1,8 @@
 // family.go — the singular_sheaf family manifest: the registry handle every
 // member registers into, and the family's ONE shared recorded CNF cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=singular_sheaf.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=manifold/singular_sheaf go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=singular_sheaf.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=manifold/singular_sheaf go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package singular_sheaf
 

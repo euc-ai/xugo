@@ -9,10 +9,11 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/topology/compact"
 	"github.com/euc-ai/xugo/library/proofs/topology/product_topology"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/finite_spectral_geometry"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/placement_convexity"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_blocked_spectrum"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_local_price"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_mean_width"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum_geometry"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/tensor_scalar_extension"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -24,7 +25,7 @@ var CapZeroSumMask = capZeroSumMaskThm{family.Add(registry.ProofEntry{
 		"both wire ends. This gives an algebraic three-site shared-label certificate.",
 	Deps: []registry.EntryLike{
 		tensor_mean_width.FlatLaw,
-		tensor_spectrum_geometry.ScalarExtension,
+		tensor_scalar_extension.ScalarExtension,
 		group_character.CharacterSumOverCharacters,
 		group_character.CharacterCount,
 		group_character.CharacterValueAlgebraic,
@@ -290,7 +291,7 @@ var WireConcatenationTight = wireConcatenationTightThm{family.Add(registry.Proof
 		"simultaneously while the score including its archimedean term remains nonnegative.",
 	Deps: []registry.EntryLike{
 		EnvelopeMinorant,
-		tensor_spectrum_geometry.JointMotion,
+		placement_convexity.JointMotion,
 		LocalAffordableSplit,
 		compact.CompactFip,
 		product_topology.Tychonoff,

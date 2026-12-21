@@ -320,8 +320,7 @@ func boundedPowerCover(a *Argument, n, m, q *Expr[Nat], B, C *Expr[Real],
 		"λk:num. λx:(num → real). x ∈ S ∧ (∀i:num. i < n ⇒ |x(i) - g(k,i)| ≤ &2 * B / &p)")
 	centres := a.Have(
 		"select a target cube centre in each nonempty cell image",
-		"∀k:num. ∃c:(num → real). "+
-			"    vec⟨m⟩(c) ∧ (∀x:(num → real). P(k, x) ⇒ ∀i:num. i < m ⇒ |f(x,i) - c(i)| < R)",
+		"∀k:num. ∃c:vec⟨m⟩(real). ∀x:(num → real). P(k, x) ⇒ ∀i:num. i < m ⇒ |f(x, i) - c(i)| < R",
 		Derive(func(b *Argument) {
 			b.FixAs[Nat]("k")
 			b.Cases(b.TermAs[Bool]("∃y:(num → real). P(k, y)"))

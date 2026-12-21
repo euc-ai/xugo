@@ -28,17 +28,16 @@ var VecDerivativeAtDef = vecDerivativeAtDefThm{family.Define(registry.DefEntry{
 	SourceDim: "n",
 	TargetDim: "m",
 	Equations: []string{
-		"∀n m:num. ∀f:((num → real) → (num → real)). ∀c:(num → real). ∀L:((num → real) → (num → real)). " +
+		"∀n m:num. ∀f:((num → real) → num → real). ∀c:(num → real). ∀L:((num → real) → num → real). " +
 			"    vec_derivative_at⟨n, m⟩(f, c, L) ⇔ " +
 			"    vec⟨n⟩(c) ∧ " +
 			"    vec_linear(L) ∧ " +
-			"    (∀u:(num → real). vec⟨n⟩(u) ⇒ vec⟨m⟩(L(u))) ∧ " +
-			"    ∀ε:real. " +
+			"    (∀u:vec⟨n⟩(real). vec⟨m⟩(L(u))) ∧ " +
+			"    (∀ε:real. " +
 			"        &0 < ε ⇒ " +
 			"        ∃δ:real. " +
 			"            &0 < δ ∧ " +
-			"            ∀x:(num → real). " +
-			"                vec⟨n⟩(x) ∧ ‖x - c‖_n < δ ⇒ ‖f(x) - f(c) - L(x - c)‖_m ≤ ε * ‖x - c‖_n",
+			"            (∀x:vec⟨n⟩(real). ‖x - c‖_n < δ ⇒ ‖f(x) - f(c) - L(x - c)‖_m ≤ ε * ‖x - c‖_n))",
 	},
 })}
 
@@ -54,12 +53,12 @@ var VecContinuousAtDef = vecContinuousAtDefThm{family.Define(registry.DefEntry{
 	Dim:       "n",
 	SourceDim: "n",
 	TargetDim: "m",
-	Equations: []string{"∀n m:num. ∀f:((num → real) → (num → real)). ∀c:(num → real). " +
-		"    vec_continuous_at⟨n, m⟩(f, c) ⇔ " +
-		"    vec⟨n⟩(c) ∧ " +
-		"    ∀ε:real. " +
-		"        &0 < ε ⇒ " +
-		"        ∃δ:real. &0 < δ ∧ ∀x:(num → real). vec⟨n⟩(x) ∧ ‖x - c‖_n < δ ⇒ ‖f(x) - f(c)‖_m < ε"},
+	Equations: []string{
+		"∀n m:num. ∀f:((num → real) → num → real). ∀c:(num → real). " +
+			"    vec_continuous_at⟨n, m⟩(f, c) ⇔ " +
+			"    vec⟨n⟩(c) ∧ " +
+			"    (∀ε:real. &0 < ε ⇒ ∃δ:real. &0 < δ ∧ (∀x:vec⟨n⟩(real). ‖x - c‖_n < δ ⇒ ‖f(x) - f(c)‖_m < ε))",
+	},
 })}
 
 // PartialDerivativeAtDef — `partial_derivative_at(f, j, c, d)`: the real
@@ -87,8 +86,8 @@ var VecInverseOnDef = vecInverseOnDefThm{family.Define(registry.DefEntry{
 	SourceDim: "n",
 	TargetDim: "n",
 	Equations: []string{
-		"∀n:num. ∀L K:((num → real) → (num → real)). " +
+		"∀n:num. ∀L K:((num → real) → num → real). " +
 			"    vec_inverse_on⟨n⟩(L, K) ⇔ " +
-			"    vec_linear(K) ∧ ∀h:(num → real). vec⟨n⟩(h) ⇒ vec⟨n⟩(K(h)) ∧ K(L(h)) = h ∧ L(K(h)) = h",
+			"    vec_linear(K) ∧ (∀h:vec⟨n⟩(real). vec⟨n⟩(K(h)) ∧ K(L(h)) = h ∧ L(K(h)) = h)",
 	},
 })}

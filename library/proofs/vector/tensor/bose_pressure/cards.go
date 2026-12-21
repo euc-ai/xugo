@@ -3,7 +3,7 @@ package bose_pressure
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/analysis/bose_measure"
-	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates"
+	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates/polar_coordinates"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_mean_width"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -17,7 +17,7 @@ var RadialBound = radialBoundThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		tensor_mean_width.PlaneWidth,
 		bose_measure.BoseMeasure,
-		product_coordinates.PlanePolar,
+		polar_coordinates.PlanePolar,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀f:((num → real) → real). ∀s t a:real. ∀u:(num → real).",

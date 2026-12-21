@@ -5,7 +5,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/analysis/gaussian_width"
 	"github.com/euc-ai/xugo/library/proofs/measure/complex_measure_integral"
 	"github.com/euc-ai/xugo/library/proofs/measure/integral_convergence"
-	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates"
+	"github.com/euc-ai/xugo/library/proofs/measure/product_coordinates/polar_coordinates"
 	"github.com/euc-ai/xugo/library/proofs/measure/product_measure"
 	"github.com/euc-ai/xugo/library/proofs/measure/radon_representation"
 	"github.com/euc-ai/xugo/library/registry"
@@ -54,7 +54,7 @@ var BoseMeasure = boseMeasureThm{family.Add(registry.ProofEntry{
 		"away from zero, the specified hinge integral, a finite second moment and an exponential tail.",
 	Deps: []registry.EntryLike{
 		gaussian_width.GaussianPlane,
-		product_coordinates.PlanePolar,
+		polar_coordinates.PlanePolar,
 		product_measure.ProductNonnegIntegral,
 	},
 	Build: family.Card(

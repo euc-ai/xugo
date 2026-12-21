@@ -53,7 +53,7 @@ func normalized(env *ProverEnv) int { return env.cnfNormalizeCache().PreCNF.Prop
 
 // TestExactKey_ALiveRefuteWritesTheRowWithItsCertificate: the row names
 // the certificate the refute stored, by the key of the refute prop the
-// stored goal's cold CNF gives — which is what lets rekey_cnf_blob
+// stored goal's cold CNF gives — which is what lets rekey_family_blobs
 // rebuild the table from the certificates alone.
 func TestExactKey_ALiveRefuteWritesTheRowWithItsCertificate(t *testing.T) {
 	goal := groundChainFixture(t)

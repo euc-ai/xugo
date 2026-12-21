@@ -14,7 +14,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/spectral_prices"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum_geometry"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/tensor_restriction"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -237,8 +237,8 @@ func poweredFormats(ctx *Script) *GoalStackNode {
 				commutative,
 				sourceFormat,
 				targetFormat,
-				tensor_spectrum_geometry.SitePowerDef.At(ops, X, n),
-				tensor_spectrum_geometry.SitePowerDef.At(ops, Y, n),
+				tensor_restriction.SitePowerDef.At(ops, X, n),
+				tensor_restriction.SitePowerDef.At(ops, Y, n),
 				site_tensor.PowerOn.At(ops, J, X, n),
 				site_tensor.PowerOn.At(ops, J, Y, n)))
 		diagonalFormats := a.Have(
@@ -275,7 +275,7 @@ func poweredFormats(ctx *Script) *GoalStackNode {
 				R,
 				targetFormat,
 				nonzeroY,
-				tensor_spectrum_geometry.SitePowerDef.At(ops, Y, n),
+				tensor_restriction.SitePowerDef.At(ops, Y, n),
 				site_tensor.PowerNonzero.At(ops, J, Y, n, y)))
 		returnedNonzero := a.Have(
 			"the returned diagonal is nonzero since its alphabet is nonempty",

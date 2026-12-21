@@ -107,8 +107,8 @@ later chapters cite.
 
 ## Mechanics
 
-Typed deps, the shared `real_order_field.cnf.pb`, and replay under
-`TestReplayAll/real/real_order_field/` work exactly as in every
+Typed deps, the shared `real_order_field.cnf.pb`, and source checks under
+`TestSourceCheck/real/real_order_field/` work exactly as in every
 family — see `library/registry` and `library/chapter_constitution.md`.
 Its statement alphabet comes from the ℝ domain table at
 `real/internal/realvocab`.

@@ -27,7 +27,7 @@ var NormalProjectionDef = normalProjectionDefThm{family.Define(registry.DefEntry
 			"                {u:(num → real) | vec⟨N⟩(&0, u)}) = " +
 			"            {u:(num → real) | " +
 			"                vec⟨N⟩(&0, u) ∧ " +
-			"                (∀v:(prod(set(A), A → num → real) → num → real). " +
+			"                (∀v:(chart(A) → num → real). " +
 			"                    tangent_vector_on(M, x, v) ⇒ " +
 			"                    real_sum({i:num | i < N}, " +
 			"                        λi:num. u(i) * manifold_euclidean_differential(M, N, f, x, v, i)) = " +

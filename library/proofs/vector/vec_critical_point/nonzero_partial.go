@@ -72,7 +72,7 @@ var criticalPrecomposition = criticalPrecompositionThm{family.Add(registry.Proof
 				At(vec_smooth.JacobianChain, n, d, m, W, U, K, F, y)))
 		z, missed := a.ObtainAs[Fun[Nat, Real]](
 			"K(y) is critical for F: P misses some m-vector z on the d-vectors",
-			"∃z:(num → real). vec⟨m⟩(z) ∧ ∀w:(num → real). vec⟨d⟩(w) ⇒ matrix_act⟨d⟩(P, w) ≠ z",
+			"∃z:vec⟨m⟩(real). ∀w:vec⟨d⟩(real). matrix_act⟨d⟩(P, w) ≠ z",
 			By(
 				Normalized,
 				jacobianF,
@@ -215,8 +215,8 @@ var NonzeroPartialCriticalImageLocalNull = nonzeroPartialCriticalImageLocalNullT
 					"U ∈ euclidean_topology(n + 1)",
 					"vec_smooth_map_on⟨n + 1, m⟩(U, F)",
 				},
-				Conclusion: "{u:num → real | vec⟨n⟩(u) ∧ «append»(u, t) ∈ U} ∈ euclidean_topology(n) ∧ " +
-					"vec_smooth_map_on⟨n, k⟩({u:num → real | vec⟨n⟩(u) ∧ «append»(u, t) ∈ U}, " +
+				Conclusion: "{u:vec⟨n⟩(real) | «append»(u, t) ∈ U} ∈ euclidean_topology(n) ∧ " +
+					"vec_smooth_map_on⟨n, k⟩({u:vec⟨n⟩(real) | «append»(u, t) ∈ U}, " +
 					"    λu:(num → real). λl:num. COND(l < k, F(«append»(u, t), l), &0)) ∧ " +
 					"(∀x:(num → real). ∀i j:num. " +
 					"    i < k ∧ j < n ⇒ " +
@@ -235,7 +235,7 @@ var NonzeroPartialCriticalImageLocalNull = nonzeroPartialCriticalImageLocalNullT
 					fewer, open, smoothF Fact,
 				) {
 					_, appending := a.LetAs[Fun2[Fun[Nat, Real], Nat, Real]]("E", "λu:(num → real). «append»(u, t)")
-					W, slice := a.LetAs[Set[Fun[Nat, Real]]]("W", "{u:num → real | vec⟨n⟩(u) ∧ (λl:num. E(u, l)) ∈ U}")
+					W, slice := a.LetAs[Set[Fun[Nat, Real]]]("W", "{u:vec⟨n⟩(real) | (λl:num. E(u, l)) ∈ U}")
 					_, truncating := a.LetAs[Fun2[Fun[Nat, Real], Nat, Real]](
 						"G",
 						"λu:(num → real). λl:num. COND(l < k, F(λj:num. E(u, j), l), &0)")
@@ -407,15 +407,14 @@ var NonzeroPartialCriticalImageLocalNull = nonzeroPartialCriticalImageLocalNullT
 			// with an onto Q, is onto: to reach y, Q reaches the top of y less the last
 			// column's share y(m)·P(·, n), and y(m) is appended to the solution.
 			blockSurjective := ctx.Lemma(Statement{
-				Binders: "∀n m:num. ∀P Q:(num → num → real). ∀y:(num → real).",
+				Binders: "∀n m:num. ∀P:matrix⟨m + 1, n + 1⟩(real). ∀Q:(num → num → real). ∀y:(num → real).",
 				Hypotheses: []string{
-					"matrix⟨m + 1, n + 1⟩(P)",
 					"P(m) = basis_vector(n)",
 					"∀i j:num. i < m ∧ j < n ⇒ P(i, j) = Q(i, j)",
 					"«onto»(n, m, Q)",
 					"vec⟨m + 1⟩(y)",
 				},
-				Conclusion: "∃v:(num → real). vec⟨n + 1⟩(v) ∧ matrix_act⟨n + 1⟩(P, v) = y",
+				Conclusion: "∃v:vec⟨n + 1⟩(real). matrix_act⟨n + 1⟩(P, v) = y",
 			},
 				func(
 					a *Argument,
@@ -439,7 +438,7 @@ var NonzeroPartialCriticalImageLocalNull = nonzeroPartialCriticalImageLocalNullT
 						}))
 					w, solved := a.ObtainAs[Fun[Nat, Real]](
 						"Q reaches the m-vector z",
-						"∃w:(num → real). vec⟨n⟩(w) ∧ matrix_act⟨n⟩(Q, w) = z",
+						"∃w:vec⟨n⟩(real). matrix_act⟨n⟩(Q, w) = z",
 						By(onto, truncated))
 					v, appended := a.LetAs[Fun[Nat, Real]]("v", "«append»(w, y(m))")
 					a.Take(v)
@@ -529,7 +528,7 @@ var NonzeroPartialCriticalImageLocalNull = nonzeroPartialCriticalImageLocalNullT
 					near := arg.Conjuncts(
 						arg.Have(
 							"a is an n-vector, and on a ball about it, inside the open U, F's e-th coordinate is the d-th",
-							"vec⟨n⟩(a) ∧ ∃r:real. &0 < r ∧ ∀x:(num → real). vec⟨n⟩(x) ∧ ‖x - a‖_n < r ⇒ F(x, e) = x(d)",
+							"vec⟨n⟩(a) ∧ (∃r:real. &0 < r ∧ (∀x:vec⟨n⟩(real). ‖x - a‖_n < r ⇒ F(x, e) = x(d)))",
 							By(inU, open, agree, euclidean_topology.OpenIffNorm.At(n, U))),
 						"a is an n-vector",
 						"on a ball about a the e-th coordinate of F is the d-th")
@@ -665,8 +664,7 @@ var NonzeroPartialCriticalImageLocalNull = nonzeroPartialCriticalImageLocalNullT
 				Binders: "∀m:num. ∀K:(num → set(num → real)).",
 				Hypotheses: []string{
 					"∀j:num. compact_in(euclidean_topology(m + 1), K(j))",
-					"∀t:real. " +
-						"    vec_null_set⟨m⟩({y:num → real | vec⟨m⟩(y) ∧ (λi:num. COND(i = m, t, y(i))) ∈ ⋃image(K, 𝕌)})",
+					"∀t:real. vec_null_set⟨m⟩({y:vec⟨m⟩(real) | (λi:num. COND(i = m, t, y(i))) ∈ ⋃image(K, 𝕌)})",
 				},
 				Conclusion: "vec_null_set⟨m + 1⟩(⋃image(K, 𝕌))",
 			},
@@ -684,13 +682,13 @@ var NonzeroPartialCriticalImageLocalNull = nonzeroPartialCriticalImageLocalNullT
 							j := b.FixAs[Nat]("j")
 							slices := b.Have(
 								"each slice of K(j) is null, lying in the union's slice",
-								"∀t:real. vec_null_set⟨m⟩({y:num → real | vec⟨m⟩(y) ∧ (λi:num. COND(i = m, t, y(i))) ∈ K(j)})",
+								"∀t:real. vec_null_set⟨m⟩({y:vec⟨m⟩(real) | (λi:num. COND(i = m, t, y(i))) ∈ K(j)})",
 								Derive(func(c *Argument) {
 									t := c.FixAs[Real]("t")
 									inside := c.Have(
 										"K(j) lies in the union, so its slice at t lies in the union's",
-										"{y:num → real | vec⟨m⟩(y) ∧ (λi:num. COND(i = m, t, y(i))) ∈ K(j)} ⊆ "+
-											"{y:num → real | vec⟨m⟩(y) ∧ (λi:num. COND(i = m, t, y(i))) ∈ ⋃image(K, 𝕌)}",
+										"{y:vec⟨m⟩(real) | (λi:num. COND(i = m, t, y(i))) ∈ K(j)} ⊆ "+
+											"{y:vec⟨m⟩(real) | (λi:num. COND(i = m, t, y(i))) ∈ ⋃image(K, 𝕌)}",
 										BySets())
 									c.Show(
 										"a subset of a null set is null",
@@ -700,9 +698,9 @@ var NonzeroPartialCriticalImageLocalNull = nonzeroPartialCriticalImageLocalNullT
 											vec_null.NullSubset.At(
 												m,
 												c.TermAs[Set[Fun[Nat, Real]]](
-													"{y:num → real | vec⟨m⟩(y) ∧ (λi:num. COND(i = m, t, y(i))) ∈ K(j)}"),
+													"{y:vec⟨m⟩(real) | (λi:num. COND(i = m, t, y(i))) ∈ K(j)}"),
 												c.TermAs[Set[Fun[Nat, Real]]](
-													"{y:num → real | vec⟨m⟩(y) ∧ (λi:num. COND(i = m, t, y(i))) ∈ ⋃image(K, 𝕌)}"))))
+													"{y:vec⟨m⟩(real) | (λi:num. COND(i = m, t, y(i))) ∈ ⋃image(K, 𝕌)}"))))
 								}))
 							b.Show(
 								"a compact set with null slices is null",
@@ -726,9 +724,8 @@ var NonzeroPartialCriticalImageLocalNull = nonzeroPartialCriticalImageLocalNullT
 			// and left of n: were Q onto ℝᵐ, P would be onto ℝᵐ⁺¹ by blockSurjective,
 			// and a would not be critical for F.
 			sliceCriticalPoint := ctx.Lemma(Statement{
-				Binders: "∀n m:num. ∀F G:((num → real) → num → real). ∀a u:(num → real).",
+				Binders: "∀n m:num. ∀F G:((num → real) → num → real). ∀a:(num → real). ∀u:vec⟨n⟩(real).",
 				Hypotheses: []string{
-					"vec⟨n⟩(u)",
 					"vec_critical_point⟨n + 1, m + 1⟩(F, a)",
 					"vec_jacobian_matrix⟨n + 1, m + 1⟩(F, a, m) = basis_vector(n)",
 					"∀i j:num. " +
@@ -759,7 +756,7 @@ var NonzeroPartialCriticalImageLocalNull = nonzeroPartialCriticalImageLocalNullT
 					reached := arg.Have(
 						"then P, an (m + 1) × (n + 1) matrix with last row "+
 							"e_n agreeing with Q elsewhere, is onto, and reaches z",
-						"∃v:(num → real). vec⟨n + 1⟩(v) ∧ matrix_act⟨n + 1⟩(P, v) = z",
+						"∃v:vec⟨n + 1⟩(real). matrix_act⟨n + 1⟩(P, v) = z",
 						By(
 							onto,
 							lastRow,
@@ -788,8 +785,8 @@ var NonzeroPartialCriticalImageLocalNull = nonzeroPartialCriticalImageLocalNullT
 					"∀a:(num → real). a ∈ U ⇒ F(a, m) = a(n)",
 					"«sardAt»(n, m)",
 				},
-				Conclusion: "vec_null_set⟨m⟩({y:num → real | " +
-					"        vec⟨m⟩(y) ∧ (λi:num. COND(i = m, t, y(i))) ∈ «criticalValues»(n + 1, m + 1, U, F)})",
+				Conclusion: "vec_null_set⟨m⟩( " +
+					"    {y:vec⟨m⟩(real) | (λi:num. COND(i = m, t, y(i))) ∈ «criticalValues»(n + 1, m + 1, U, F)})",
 			},
 				func(
 					a *Argument,
@@ -800,7 +797,7 @@ var NonzeroPartialCriticalImageLocalNull = nonzeroPartialCriticalImageLocalNullT
 					t *Expr[Real],
 				) {
 					_, appending := a.LetAs[Fun2[Fun[Nat, Real], Nat, Real]]("E", "λu:(num → real). «append»(u, t)")
-					W, slice := a.LetAs[Set[Fun[Nat, Real]]]("W", "{u:num → real | vec⟨n⟩(u) ∧ (λi:num. E(u, i)) ∈ U}")
+					W, slice := a.LetAs[Set[Fun[Nat, Real]]]("W", "{u:vec⟨n⟩(real) | (λi:num. E(u, i)) ∈ U}")
 					G, truncating := a.LetAs[Fun2[Fun[Nat, Real], Nat, Real]](
 						"G",
 						"λu:(num → real). λi:num. COND(i < m, F(λj:num. E(u, j), i), &0)")
@@ -809,7 +806,7 @@ var NonzeroPartialCriticalImageLocalNull = nonzeroPartialCriticalImageLocalNullT
 						"{a:num → real | a ∈ U ∧ vec_critical_point⟨n + 1, m + 1⟩(F, a)}")
 					S, sliceDef := a.LetAs[Set[Fun[Nat, Real]]](
 						"S",
-						"{y:num → real | vec⟨m⟩(y) ∧ (λi:num. COND(i = m, t, y(i))) ∈ image(F, C)}")
+						"{y:vec⟨m⟩(real) | (λi:num. COND(i = m, t, y(i))) ∈ image(F, C)}")
 					_, criticalG := a.LetAs[Set[Fun[Nat, Real]]](
 						"B",
 						"{u:num → real | u ∈ W ∧ vec_critical_point⟨n, m⟩(G, u)}")
@@ -960,8 +957,7 @@ var NonzeroPartialCriticalImageLocalNull = nonzeroPartialCriticalImageLocalNullT
 					compactPieces, union := parts[0], parts[1]
 					slices := a.Have(
 						"each slice of the union is a slice of the critical image, null by Sard one dimension down",
-						"∀t:real. "+
-							"    vec_null_set⟨m⟩({y:num → real | vec⟨m⟩(y) ∧ (λi:num. COND(i = m, t, y(i))) ∈ ⋃image(K, 𝕌)})",
+						"∀t:real. vec_null_set⟨m⟩({y:vec⟨m⟩(real) | (λi:num. COND(i = m, t, y(i))) ∈ ⋃image(K, 𝕌)})",
 						a.ForEach(func(t *Expr[Real]) Action {
 							return By(union, open, smooth, lastCoordinate, sard, At(criticalValueSlice, n, m, U, F, t))
 						}))
@@ -1023,7 +1019,7 @@ var NonzeroPartialCriticalImageLocalNull = nonzeroPartialCriticalImageLocalNullT
 						BySets(space, partsF[0]))
 					mapsSpace := a.Have(
 						"L takes m-vectors to m-vectors",
-						"∀w:(num → real). vec⟨m⟩(w) ⇒ vec⟨m⟩(L(w))",
+						"∀w:vec⟨m⟩(real). vec⟨m⟩(L(w))",
 						BySets(space, partsL[0]))
 					openV := a.Have(
 						"V, the whole of ℝᵐ, is open",
@@ -1094,7 +1090,7 @@ var NonzeroPartialCriticalImageLocalNull = nonzeroPartialCriticalImageLocalNullT
 					cancels := a.Unfolded(oneToOne, functions.InjectiveOnDef)
 					missedThrough := a.Have(
 						"the Jacobian of L ∘ F misses L(z): L(P v) = L(z) would give P v = z, L being one-to-one on ℝᵐ",
-						"∀v:(num → real). vec⟨n⟩(v) ⇒ matrix_act⟨n⟩(vec_jacobian_matrix⟨n, m⟩(L ∘ F, x), v) ≠ L(z)",
+						"∀v:vec⟨n⟩(real). matrix_act⟨n⟩(vec_jacobian_matrix⟨n, m⟩(L ∘ F, x), v) ≠ L(z)",
 						Derive(func(b *Argument) {
 							v := b.FixAs[Fun[Nat, Real]]("v")
 							inDomain := b.Assume()

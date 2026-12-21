@@ -771,6 +771,34 @@ func (th integralZeroThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S 
 	return th.Inst[Type0]().At(Ω, S, μ)
 }
 
+type nonnegIntegralEqualMeasuresThm struct{ entry *registry.ProofEntry }
+
+func (th nonnegIntegralEqualMeasuresThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th nonnegIntegralEqualMeasuresThm) DepName() string { return th.entry.Name }
+
+func (th nonnegIntegralEqualMeasuresThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th nonnegIntegralEqualMeasuresThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th nonnegIntegralEqualMeasuresThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ, ν ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]]) Fact {
+	return th.Inst[Type0]().At(Ω, S, μ, ν, f)
+}
+
+type nonnegIntegralEqualMeasuresReading struct{ fact Fact }
+
+func (th nonnegIntegralEqualMeasuresReading) AsFact() Fact { return th.fact }
+
+func (th nonnegIntegralEqualMeasuresThm) Read(instance any) nonnegIntegralEqualMeasuresReading {
+	return nonnegIntegralEqualMeasuresReading{fact: Read(th.entry, instance)}
+}
+
+func (th nonnegIntegralEqualMeasuresReading) At[Type0 TypePhantom](μ, ν ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]]) Fact {
+	return th.fact.At(μ, ν, f)
+}
+
 type realIntegrableDefThm struct{ entry *registry.ProofEntry }
 
 func (th realIntegrableDefThm) Entry() *registry.ProofEntry { return th.entry }

@@ -37,7 +37,7 @@ var CompactSupportBound = compactSupportBoundThm{family.Add(registry.ProofEntry{
 		Hypotheses: []string{
 			"vec_compactly_supported_in⟨n⟩(U, g)",
 		},
-		Conclusion: "∃R:real. ∀x:(num → real). ∀i:num. vec⟨n⟩(x) ∧ i < n ∧ R < |x(i)| ⇒ g(x) = &0",
+		Conclusion: "∃R:real. ∀x:vec⟨n⟩(real). ∀i:num. i < n ∧ R < |x(i)| ⇒ g(x) = &0",
 	}, func(
 		a *Argument,
 		n *Expr[Nat],
@@ -106,7 +106,7 @@ var CcRapid = ccRapidThm{family.Add(registry.ProofEntry{
 			Named("M"))
 		decay := a.Have(
 			"every power of 1 + ⟪x, x⟫ times |g| is at most (1 + B²)ᵖ·|M|",
-			"∀p:num. ∃C:real. ∀x:(num → real). vec⟨n⟩(x) ⇒ real_pow(&1 + ⟪x, x⟫_n, p) * |g(x)| ≤ C",
+			"∀p:num. ∃C:real. ∀x:vec⟨n⟩(real). real_pow(&1 + ⟪x, x⟫_n, p) * |g(x)| ≤ C",
 			Derive(func(b *Argument) {
 				p := b.FixAs[Nat]("p")
 				b.Take(b.Term("real_pow(&1 + B ^ 2, p) * |M|"))
@@ -164,8 +164,8 @@ var IntegralBound = integralBoundThm{family.Add(registry.ProofEntry{
 		Binders: "∀n:num. ∀g:((num → real) → real). ∀B R:real.",
 		Hypotheses: []string{
 			"&0 ≤ R",
-			"∀x:(num → real). vec⟨n⟩(x) ⇒ |g(x)| ≤ B",
-			"∀x:(num → real). ∀i:num. vec⟨n⟩(x) ∧ i < n ∧ R < |x(i)| ⇒ g(x) = &0",
+			"∀x:vec⟨n⟩(real). |g(x)| ≤ B",
+			"∀x:vec⟨n⟩(real). ∀i:num. i < n ∧ R < |x(i)| ⇒ g(x) = &0",
 		},
 		Conclusion: "|vec_integral⟨n⟩(g)| ≤ B * (&2 * R) ^ n",
 	}, func(a *Argument, n *Expr[Nat]) {
@@ -204,7 +204,7 @@ var IntegralBound = integralBoundThm{family.Add(registry.ProofEntry{
 				nonneg, bound, box := parts[0], parts[1], parts[2]
 				bounded := b.Have(
 					"every slice is at most B in absolute value at the n-vectors",
-					"∀t:real. ∀x:(num → real). vec⟨n⟩(x) ⇒ |g(«append»(x, t))| ≤ B",
+					"∀t:real. ∀x:vec⟨n⟩(real). |g(«append»(x, t))| ≤ B",
 					Derive(func(c *Argument) {
 						t := c.FixAs[Real]("t")
 						x := c.VecFixAs[Real, DimN]("x")
@@ -218,7 +218,7 @@ var IntegralBound = integralBoundThm{family.Add(registry.ProofEntry{
 					}))
 				boxed := b.Have(
 					"every slice is zero off the box ⟦−R, R⟧ⁿ",
-					"∀t:real. ∀x:(num → real). ∀i:num. vec⟨n⟩(x) ∧ i < n ∧ R < |x(i)| ⇒ g(«append»(x, t)) = &0",
+					"∀t:real. ∀x:vec⟨n⟩(real). ∀i:num. i < n ∧ R < |x(i)| ⇒ g(«append»(x, t)) = &0",
 					Derive(func(c *Argument) {
 						t := c.FixAs[Real]("t")
 						x := c.VecFixAs[Real, DimN]("x")
@@ -258,7 +258,7 @@ var IntegralBound = integralBoundThm{family.Add(registry.ProofEntry{
 						outside := c.Assume()
 						vanishing := c.Have(
 							"the slice at t is at most 0 in absolute value at the n-vectors",
-							"∀x:(num → real). vec⟨n⟩(x) ⇒ |g(«append»(x, t))| ≤ &0",
+							"∀x:vec⟨n⟩(real). |g(«append»(x, t))| ≤ &0",
 							Derive(func(d *Argument) {
 								x := d.VecFixAs[Real, DimN]("x")
 								isVec := d.Assume()
@@ -334,10 +334,9 @@ var IntegralSliceContinuous = integralSliceContinuousThm{family.Add(registry.Pro
 			"so every slice is zero at the n-vectors off the box "+
 				"⟦−R, R⟧ⁿ, «append»(x, t) keeping the coordinates of x",
 			Statement{
-				Binders: "∀t:real. ∀x:(num → real).",
+				Binders: "∀t:real. ∀x:vec⟨n⟩(real).",
 				Hypotheses: []string{
-					"vec⟨n⟩(x)",
-					"x ∉ {u:(num → real) | vec⟨n⟩(u) ∧ ∀i:num. i < n ⇒ -R ≤ u(i) ∧ u(i) ≤ R}",
+					"x ∉ {u:vec⟨n⟩(real) | ∀i:num. i < n ⇒ -R ≤ u(i) ∧ u(i) ≤ R}",
 				},
 				Conclusion: "g(«append»(x, t)) = &0",
 			},
@@ -371,7 +370,7 @@ var IntegralSliceContinuous = integralSliceContinuousThm{family.Add(registry.Pro
 						"vec_compactly_supported_in⟨n⟩({u:(num → real) | vec⟨n⟩(u)}, λx:(num → real). g(«append»(x, t)))",
 						Unfold(vec_smooth.CompactlySupportedInDef),
 						Witness(b.TermAs[Set[Fun[Nat, Real]]](
-							"{u:(num → real) | vec⟨n⟩(u) ∧ ∀i:num. i < n ⇒ -R ≤ u(i) ∧ u(i) ≤ R}")),
+							"{u:vec⟨n⟩(real) | ∀i:num. i < n ⇒ -R ≤ u(i) ∧ u(i) ≤ R}")),
 						BySets(offBox.At(t), euclidean_topology.BoxCompact.At(n, b.TermAs[Real]("-R"), R)))
 					b.Show(
 						"and it is continuous, a slice of the continuous g",
@@ -388,7 +387,7 @@ var IntegralSliceContinuous = integralSliceContinuousThm{family.Add(registry.Pro
 					large := b.Assume()
 					vanishing := b.Have(
 						"the slice at t vanishes at every n-vector, «append»(x, t) having the coordinate t at n",
-						"∀x:(num → real). vec⟨n⟩(x) ⇒ g(«append»(x, t)) = &0",
+						"∀x:vec⟨n⟩(real). g(«append»(x, t)) = &0",
 						Derive(func(c *Argument) {
 							x := c.VecFixAs[Real, DimN]("x")
 							isVec := c.Assume()
@@ -439,10 +438,9 @@ var InnerIntegralContinuous = innerIntegralContinuousThm{family.Add(registry.Pro
 		offBox := a.Have(
 			"so the inner integral is zero at the m-vectors off the box ⟦−R, R⟧ᵐ",
 			Statement{
-				Binders: "∀y:(num → real).",
+				Binders: "∀y:vec⟨m⟩(real).",
 				Hypotheses: []string{
-					"vec⟨m⟩(y)",
-					"y ∉ {u:(num → real) | vec⟨m⟩(u) ∧ ∀i:num. i < m ⇒ -R ≤ u(i) ∧ u(i) ≤ R}",
+					"y ∉ {u:vec⟨m⟩(real) | ∀i:num. i < m ⇒ -R ≤ u(i) ∧ u(i) ≤ R}",
 				},
 				Conclusion: "vec_integral⟨n⟩(λx:(num → real). g(«join»(x, y))) = &0",
 			},
@@ -484,7 +482,7 @@ var InnerIntegralContinuous = innerIntegralContinuousThm{family.Add(registry.Pro
 				"it is zero off the box ⟦−R, R⟧ᵐ, which is compact",
 				Unfold(vec_smooth.CompactlySupportedInDef),
 				Witness(a.TermAs[Set[Fun[Nat, Real]]](
-					"{u:(num → real) | vec⟨m⟩(u) ∧ ∀i:num. i < m ⇒ -R ≤ u(i) ∧ u(i) ≤ R}")),
+					"{u:vec⟨m⟩(real) | ∀i:num. i < m ⇒ -R ≤ u(i) ∧ u(i) ≤ R}")),
 				BySets(offBox, euclidean_topology.BoxCompact.At(m, a.TermAs[Real]("-R"), R)))))
 	}),
 })}

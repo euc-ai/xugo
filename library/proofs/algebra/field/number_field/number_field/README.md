@@ -8,3 +8,5 @@ A number field is finite over the rational image in its carrier. The definition 
 |---|---|
 | `NumberFieldDef` | `number_field`: field_ops(A) → bool |
 | `NumberFieldScalars` | A number field has characteristic zero; its rational image is a subfield, its integer image is a principal ideal domain inside the rational image, and the field is a module over each |
+| `NumberFieldRationalExtension` | A number field is a field of characteristic zero, finite over its rational image |
+| `NumberFieldFiniteOverRationals` | A number field is a field of characteristic zero whose rational image is a subfield over which it is finite |

@@ -30,8 +30,8 @@ var FiberIntegralProjectionFormula = fiberIntegralProjectionFormulaThm{family.Ad
 		Binders: "∀M:smooth_manifold_on(A). " +
 			"∀N:oriented_manifold_on(B). " +
 			"∀p q:num. " +
-			"∀α:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀ω:(prod(set(prod(A, B)), prod(A, B) → num → real) → (num → real) → (num → num → real) → real).",
+			"∀α:form(A). " +
+			"∀ω:form(prod(A, B)).",
 		Hypotheses: []string{
 			"compact_in(N.topology, ⋃N.topology)",
 			"manifold_form_on(M, p, α)",
@@ -70,8 +70,8 @@ var FiberIntegralRightProjection = fiberIntegralRightProjectionThm{family.Add(re
 		Binders: "∀M:smooth_manifold_on(A). " +
 			"∀N:oriented_manifold_on(B). " +
 			"∀p q:num. " +
-			"∀α:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀ω:(prod(set(prod(A, B)), prod(A, B) → num → real) → (num → real) → (num → num → real) → real).",
+			"∀α:form(A). " +
+			"∀ω:form(prod(A, B)).",
 		Hypotheses: []string{
 			"compact_in(N.topology, ⋃N.topology)",
 			"manifold_form_on(M, p, α)",
@@ -85,7 +85,7 @@ var FiberIntegralRightProjection = fiberIntegralRightProjectionThm{family.Add(re
 			"        p, " +
 			"        ω, " +
 			"        manifold_form_pullback(product_manifold(M, N), M, p, fst, α))) = " +
-			"λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
+			"λc:chart(A). λy:(num → real). λP:(num → num → real). " +
 			"    (-&1) ^ (N.dim * p) * " +
 			"    manifold_form_wedge(M, q, p, manifold_fiber_integral(M, N, q, ω), α)(c, y, P)",
 	},
@@ -109,11 +109,7 @@ var FiberIntegralProduct = fiberIntegralProductThm{family.Add(registry.ProofEntr
 		vec_form.WedgeDef,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀N:oriented_manifold_on(B). " +
-			"∀k:num. " +
-			"∀α:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀β:(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀N:oriented_manifold_on(B). ∀k:num. ∀α:form(A). ∀β:form(B).",
 		Hypotheses: []string{
 			"compact_in(N.topology, ⋃N.topology)",
 			"manifold_form_on(M, k, α)",
@@ -127,8 +123,7 @@ var FiberIntegralProduct = fiberIntegralProductThm{family.Add(registry.ProofEntr
 			"        N.dim, " +
 			"        manifold_form_pullback(product_manifold(M, N), M, k, fst, α), " +
 			"        manifold_form_pullback(product_manifold(M, N), N, N.dim, snd, β))) = " +
-			"λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
-			"    manifold_form_integral(N, β) * α(c, y, P)",
+			"λc:chart(A). λy:(num → real). λP:(num → num → real). manifold_form_integral(N, β) * α(c, y, P)",
 	},
 		"For a split frame, the pullback of α reads only the k horizontal columns and "+
 			"the pullback of β reads only the N.dim vertical columns. Exactly the "+

@@ -12,10 +12,12 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_completion"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_norm"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_field_extension"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_field_extension/completion_product"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_field_extension/local_field_extension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_fields"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/unit_theorem"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/relative_primes"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/separable_trace_norm"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/valuation_order"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
@@ -164,10 +166,7 @@ var adicUnitsSubgroup = adicUnitsSubgroupThm{family.Add(registry.ProofEntry{
 						"y ∈ adic_field(K, P).carrier ∧ "+
 						"x ≠ adic_field(K, P).zero ∧ "+
 						"y ≠ adic_field(K, P).zero",
-					By(
-						members,
-						local_field_extension.InFieldUnits.At(D, x),
-						local_field_extension.InFieldUnits.At(D, y)))
+					By(members, completion_product.InFieldUnits.At(D, x), completion_product.InFieldUnits.At(D, y)))
 				add := b.Have(
 					"the order of the product is the sum of the orders",
 					"adic_order(K, P, adic_field(K, P).mul(x, y)) = adic_order(K, P, x) + adic_order(K, P, y)",
@@ -193,7 +192,7 @@ var adicUnitsSubgroup = adicUnitsSubgroupThm{family.Add(registry.ProofEntry{
 				nonzero := b.Have(
 					"the valuation reads this nonzero element",
 					"x ∈ adic_field(K, P).carrier ∧ x ≠ adic_field(K, P).zero",
-					By(member, local_field_extension.InFieldUnits.At(D, x)))
+					By(member, completion_product.InFieldUnits.At(D, x)))
 				zero := b.Have(
 					"negating the order leaves it zero",
 					"adic_order(K, P, «localUnits».inv(x)) = 0",
@@ -291,7 +290,7 @@ var adicSeparated = adicSeparatedThm{family.Add(registry.ProofEntry{
 						return By(
 							nonzero,
 							everyDepth.At(n),
-							local_field_extension.InAdicIdeal.At(
+							completion_product.InAdicIdeal.At(
 								K, P, n, e.TermAs[Complex]("«difference»")))
 					}))
 				m, exceeds := e.ObtainAs[Nat](
@@ -392,7 +391,7 @@ var primeAboveInTower = primeAboveInTowerThm{family.Add(registry.ProofEntry{
 		middle := a.Have(
 			"W is a prime of E containing P",
 			"nf_prime(E, W) ∧ P ⊆ W",
-			By(lower, prime, middleAbove, number_field_places.PrimeAboveContraction.At(F, E, P, W)))
+			By(lower, prime, middleAbove, relative_primes.PrimeAboveContraction.At(F, E, P, W)))
 		a.Show(
 			"L extends F, and V contains W, which contains P",
 			BySets(
@@ -419,7 +418,7 @@ func adicLiftIdeal(ctx *Script) *GoalStackNode {
 		bound := a.Have(
 			"the difference is zero or its order is at least n",
 			"d ∈ adic_field(F, P).carrier ∧ (d = adic_field(F, P).zero ∨ n ≤ adic_order(F, P, d))",
-			By(small, local_field_extension.InAdicIdeal.At(F, P, n, d)))
+			By(small, completion_product.InAdicIdeal.At(F, P, n, d)))
 		ramification := a.Have(
 			"the relative ramification index is positive",
 			"0 < nf_rel_e(F, E, P, W)",
@@ -594,8 +593,8 @@ var adicLiftTower = adicLiftTowerThm{family.Add(registry.ProofEntry{
 					prime,
 					middleAbove,
 					topAbove,
-					number_field_places.PrimeAboveContraction.At(F, E, P, W),
-					number_field_places.PrimeAboveContraction.At(F, L, P, V)))
+					relative_primes.PrimeAboveContraction.At(F, E, P, W),
+					relative_primes.PrimeAboveContraction.At(F, L, P, V)))
 			lowerCompletion := a.TermAs[FieldOps[Complex]]("adic_field(F, P)")
 			topMap := a.TermAs[Fun[Complex, Complex]]("adic_map(L, V)")
 			topHom := a.Have(
@@ -785,7 +784,7 @@ var adicNormTower = adicNormTowerThm{family.Add(registry.ProofEntry{
 		middlePrime := a.Have(
 			"W is a prime of E",
 			"nf_prime(E, W)",
-			By(lower, prime, middleAbove, number_field_places.PrimeAboveContraction.At(F, E, P, W)))
+			By(lower, prime, middleAbove, relative_primes.PrimeAboveContraction.At(F, E, P, W)))
 		baseEmbedding := a.Have(
 			"the base completion is a field and the completion map embeds F",
 			"field_on(adic_field(F, P)) ∧ "+
@@ -798,7 +797,7 @@ var adicNormTower = adicNormTowerThm{family.Add(registry.ProofEntry{
 				host,
 				baseEmbedding,
 				number_field_places.NfHostDef.At(F),
-				number_field_places.HostRationalExtension.At(F),
+				number_field.NumberFieldFiniteOverRationals.At(F),
 				separable_trace_norm.CharacteristicZeroAlongEmbedding.At(F, base, embed)))
 		baseMaps := a.Have(
 			"each completion embedding gives a finite extension",
@@ -890,7 +889,7 @@ var adicNormProduct = adicNormProductThm{family.Add(registry.ProofEntry{
 				prime,
 				above,
 				number_field_places.NfExtensionDef.At(F, E),
-				number_field_places.PrimeAboveContraction.At(F, E, P, W)))
+				relative_primes.PrimeAboveContraction.At(F, E, P, W)))
 		upperMonoid := a.Have(
 			"the nonzero elements at W form a commutative multiplicative monoid",
 			"comm_monoid_on(field_units(adic_field(E, W)).carrier, adic_field(E, W).mul, adic_field(E, W).one)",
@@ -900,7 +899,7 @@ var adicNormProduct = adicNormProductThm{family.Add(registry.ProofEntry{
 			"group_homomorphism(field_units(adic_field(E, W)), "+
 				"    field_units(adic_field(F, P)), "+
 				"    adic_norm(F, E, P, W))",
-			By(extension, prime, above, local_field_extension.AdicNormHomomorphism.At(F, E, P, W)))
+			By(extension, prime, above, completion_product.AdicNormHomomorphism.At(F, E, P, W)))
 		one := a.Have(
 			"the local norm carries one to one",
 			"adic_norm(F, E, P, W, adic_field(E, W).one) = adic_field(F, P).one",
@@ -967,14 +966,14 @@ var fieldNormUnit = fieldNormUnitThm{family.Add(registry.ProofEntry{
 				hosts,
 				unit,
 				lower,
-				number_field_places.ExtensionSubfield.At(F, E),
+				relative_primes.ExtensionSubfield.At(F, E),
 				number_field_places.NfHostDef.At(E),
-				number_field_places.HostRationalExtension.At(E),
-				number_field_places.ExtensionFinite.At(F, E),
+				number_field.NumberFieldFiniteOverRationals.At(E),
+				relative_primes.ExtensionFinite.At(F, E),
 				separable_trace_norm.TraceNormInBase.At(E, b.TermAs[Set[Complex]]("F.carrier"), a),
 				field_norm.FieldNormZeroIffZero.At(E, b.TermAs[Set[Complex]]("F.carrier"), a),
-				local_field_extension.InFieldUnits.At(E, a),
-				local_field_extension.InFieldUnits.At(
+				completion_product.InFieldUnits.At(E, a),
+				completion_product.InFieldUnits.At(
 					F, b.TermAs[Complex]("field_norm(field_ring(E), F.carrier, a)")),
 				number_field_places.HostOperations.At(E),
 				number_field_places.HostOperations.At(F)))
@@ -1225,18 +1224,14 @@ var multiplicativeProductFormula = multiplicativeProductFormulaThm{family.Add(re
 			scalar := b.Have(
 				"a is a nonzero element of K",
 				"a ∈ K.carrier ∧ a ≠ complex_of_real(&0)",
-				By(
-					host,
-					unit,
-					local_field_extension.InFieldUnits.At(K, a),
-					number_field_places.HostComplexOperations.At(K)))
+				By(host, unit, completion_product.InFieldUnits.At(K, a), number_field_places.HostOperations.At(K)))
 			formula := b.Have(
 				"the normalized logarithmic sum vanishes",
 				"finite(nf_support(K, a)) ∧ "+
 					"(Σ_{u∈nf_embeddings(K)} log(|u(a)|)) / real_of_num(nf_degree(K)) + "+
 					"real_sum(nf_support(K, a), «weightedLogs») = "+
 					"&0",
-				By(host, scalar, number_field_places.ProductFormula.At(K, a)))
+				By(host, scalar, relative_primes.ProductFormula.At(K, a)))
 			degree := b.Have(
 				"the normalization degree is positive",
 				"real_of_num(0) < real_of_num(nf_degree(K))",
@@ -1248,7 +1243,7 @@ var multiplicativeProductFormula = multiplicativeProductFormulaThm{family.Add(re
 			archPositive := b.Have(
 				"every archimedean factor is positive",
 				"∀u:(complex → complex). u ∈ nf_embeddings(K) ⇒ &0 < |u(a)|",
-				By(host, scalar, unit_theorem.EmbeddingAbsPositive))
+				By(host, scalar, number_field_places.EmbeddingAbsPositive))
 			archLog := b.Have(
 				"the archimedean product is positive and has the archimedean log sum",
 				"&0 < «archProduct» ∧ log(«archProduct») = Σ_{u∈nf_embeddings(K)} log(|u(a)|)",

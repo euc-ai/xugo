@@ -745,12 +745,13 @@ func ClosedSpelling(p Prop) string {
 // LibraryThm returns the library theorem the env binds under name
 // (ProverEnv.LookupLibraryThm) or panics with a clear message. A cite
 // of a corpus entry reads its theorem here, by the entry's registered
-// name.
+// name, and the proof's scope notes the read (ProofScope.read).
 func (s *Script) LibraryThm(name string) Thm {
 	thm, ok := s.Env.LookupLibraryThm(name)
 	if !ok {
 		panic(fmt.Sprintf("Script.LibraryThm: no library theorem %q is bound in this env", name))
 	}
+	s.Scope.noteRead(name)
 	return thm
 }
 

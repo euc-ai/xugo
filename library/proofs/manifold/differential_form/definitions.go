@@ -15,24 +15,18 @@ var FormOnDef = formOnDefThm{family.Define(registry.DefEntry{
 	Name:  "FormOnDef",
 	Key:   "prop_69c25a45cd79b8af",
 	Const: "manifold_form_on",
-	Type: "manifold_ops(A) → " +
-		"num → " +
-		"(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) → " +
-		"bool",
+	Type:  "manifold_ops(A) → num → form(A) → bool",
 	Reading: "The ambient dimension M.dim and degree k are separate. Compatible charts " +
 		"carry Euclidean forms normalized outside their coordinate images; every incompatible " +
 		"chart carries the zero form. Overlap compatibility uses normalized restriction, so " +
 		"the equations hold as total functions, including arbitrary matrix tails.",
 	Equations: []string{
-		"∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+		"∀M:manifold_ops(A). ∀k:num. ∀ω:form(A). " +
 			"    manifold_form_on(M, k, ω) ⇔ " +
 			"    smooth_manifold_on(M) ∧ " +
-			"    (∀c:prod(set(A), A → num → real). " +
-			"        compatible_chart(M, c) ⇒ vec_form_on⟨M.dim⟩(«chart image»(c), k, ω(c))) ∧ " +
-			"    (∀c:prod(set(A), A → num → real). ¬compatible_chart(M, c) ⇒ ω(c) = «zero») ∧ " +
-			"    (∀c d:prod(set(A), A → num → real). " +
+			"    (∀c:chart(A). compatible_chart(M, c) ⇒ vec_form_on⟨M.dim⟩(«chart image»(c), k, ω(c))) ∧ " +
+			"    (∀c:chart(A). ¬compatible_chart(M, c) ⇒ ω(c) = «zero») ∧ " +
+			"    (∀c d:chart(A). " +
 			"        compatible_chart(M, c) ∧ compatible_chart(M, d) ⇒ " +
 			"        normalize_on(«overlap»(c, d), λP:(num → num → real). &0, ω(c)) = " +
 			"        vec_form_pullback⟨M.dim, M.dim⟩(«overlap»(c, d), k, «transition»(c, d), ω(d)))",
@@ -44,19 +38,16 @@ var FormModuleDef = formModuleDefThm{family.Define(registry.DefEntry{
 	Name:  "FormModuleDef",
 	Key:   "prop_e5a4f7da08166f9",
 	Const: "manifold_form_module",
-	Type: "manifold_ops(A) → " +
-		"num → " +
-		"module_ops(real, prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)",
-	Deps: []registry.EntryLike{FormOnDef},
+	Type:  "manifold_ops(A) → num → module_ops(real, form(A))",
+	Deps:  []registry.EntryLike{FormOnDef},
 	Equations: []string{
 		"∀M:manifold_ops(A). ∀k:num. " +
 			"    manifold_form_module(M, k) = " +
 			"    restrict_module(function_module(function_module( " +
 			"                function_module(regular_module(real_ring), 𝕌⟨A:num → num → real⟩), " +
 			"                𝕌⟨A:num → real⟩), " +
-			"            𝕌⟨A:prod(set(A), A → num → real)⟩), " +
-			"        {ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) | " +
-			"            manifold_form_on(M, k, ω)})",
+			"            𝕌⟨A:chart(A)⟩), " +
+			"        {ω:form(A) | manifold_form_on(M, k, ω)})",
 	},
 })}
 
@@ -65,20 +56,9 @@ var WedgeDef = wedgeDefThm{family.Define(registry.DefEntry{
 	Name:  "WedgeDef",
 	Key:   "prop_ca622baf6aea7858",
 	Const: "manifold_form_wedge",
-	Type: "manifold_ops(A) → " +
-		"num → " +
-		"num → " +
-		"(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) → " +
-		"(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) → " +
-		"prod(set(A), A → num → real) → " +
-		"(num → real) → " +
-		"(num → num → real) → " +
-		"real",
+	Type:  "manifold_ops(A) → num → num → form(A) → form(A) → form(A)",
 	Equations: []string{
-		"∀M:manifold_ops(A). " +
-			"∀p q:num. " +
-			"∀α β:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀c:prod(set(A), A → num → real). " +
+		"∀M:manifold_ops(A). ∀p q:num. ∀α β:form(A). ∀c:chart(A). " +
 			"    manifold_form_wedge(M, p, q, α, β, c) = " +
 			"    COND(compatible_chart(M, c), " +
 			"        vec_form_wedge⟨M.dim⟩(«chart image»(c), p, q, α(c), β(c)), " +
@@ -91,18 +71,9 @@ var ExteriorDerivativeDef = exteriorDerivativeDefThm{family.Define(registry.DefE
 	Name:  "ExteriorDerivativeDef",
 	Key:   "prop_2f356be30788798d",
 	Const: "manifold_exterior_derivative",
-	Type: "manifold_ops(A) → " +
-		"num → " +
-		"(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) → " +
-		"prod(set(A), A → num → real) → " +
-		"(num → real) → " +
-		"(num → num → real) → " +
-		"real",
+	Type:  "manifold_ops(A) → num → form(A) → form(A)",
 	Equations: []string{
-		"∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀c:prod(set(A), A → num → real). " +
+		"∀M:manifold_ops(A). ∀k:num. ∀ω:form(A). ∀c:chart(A). " +
 			"    manifold_exterior_derivative(M, k, ω, c) = " +
 			"    COND(compatible_chart(M, c), " +
 			"        vec_exterior_derivative⟨M.dim⟩(«chart image»(c), k, ω(c)), " +
@@ -115,15 +86,11 @@ var UnitDef = unitDefThm{family.Define(registry.DefEntry{
 	Name:  "UnitDef",
 	Key:   "prop_4dc200c23888ee13",
 	Const: "manifold_form_unit",
-	Type: "manifold_ops(A) → " +
-		"prod(set(A), A → num → real) → " +
-		"(num → real) → " +
-		"(num → num → real) → " +
-		"real",
+	Type:  "manifold_ops(A) → form(A)",
 	Reading: "The unit is zero on incompatible charts and outside coordinate images. On " +
 		"the empty manifold it is the zero family, as required for the trivial form algebra.",
 	Equations: []string{
-		"∀M:manifold_ops(A). ∀c:prod(set(A), A → num → real). ∀y:(num → real). ∀P:(num → num → real). " +
+		"∀M:manifold_ops(A). ∀c:chart(A). ∀y:(num → real). ∀P:(num → num → real). " +
 			"    manifold_form_unit(M, c, y, P) = COND(compatible_chart(M, c) ∧ y ∈ «chart image»(c), &1, &0)",
 	},
 })}
@@ -133,17 +100,9 @@ var RestrictDef = restrictDefThm{family.Define(registry.DefEntry{
 	Name:  "RestrictDef",
 	Key:   "prop_611274beb475a3e4",
 	Const: "manifold_form_restrict",
-	Type: "manifold_ops(A) → " +
-		"set(A) → " +
-		"(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) → " +
-		"prod(set(A), A → num → real) → " +
-		"(num → real) → " +
-		"(num → num → real) → " +
-		"real",
+	Type:  "manifold_ops(A) → set(A) → form(A) → form(A)",
 	Equations: []string{
-		"∀M:manifold_ops(A). " +
-			"∀U:set(A). " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+		"∀M:manifold_ops(A). ∀U:set(A). ∀ω:form(A). " +
 			"    manifold_form_restrict(M, U, ω) = normalize_on(open_submanifold(M, U).atlas, «zero», ω)",
 	},
 })}

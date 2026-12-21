@@ -986,6 +986,18 @@ func (th powBaseMonotoneReading) At(k ext.Typed[Nat]) Fact {
 	return th.fact.At(k)
 }
 
+type powBernoulliThm struct{ entry *registry.ProofEntry }
+
+func (th powBernoulliThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th powBernoulliThm) DepName() string { return th.entry.Name }
+
+func (th powBernoulliThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th powBernoulliThm) At(b, n ext.Typed[Nat]) Fact {
+	return At(th.entry, b, n)
+}
+
 type powPositiveThm struct{ entry *registry.ProofEntry }
 
 func (th powPositiveThm) Entry() *registry.ProofEntry { return th.entry }

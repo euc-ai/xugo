@@ -43,7 +43,7 @@ var HomotopyInvariance = homotopyInvarianceThm{family.Add(registry.ProofEntry{
 			"∀J:set(num → real). " +
 			"∀H:(prod(A, num → real) → B). " +
 			"∀f g:(A → B). " +
-			"∀s:set(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real).",
+			"∀s:set(form(B)).",
 		Hypotheses: []string{
 			"J ∈ euclidean_topology(1)",
 			"∀t:real. &0 ≤ t ∧ t ≤ &1 ⇒ «time point»(t) ∈ J",

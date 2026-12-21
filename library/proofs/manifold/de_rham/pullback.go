@@ -83,11 +83,7 @@ var PullbackCocycle = pullbackCocycleThm{family.Add(registry.ProofEntry{
 	Name: "PullbackCocycle",
 	Key:  "prop_d69de023d7087b34",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀N:manifold_ops(B). " +
-			"∀k:num. " +
-			"∀f:(A → B). " +
-			"∀ω:(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀k:num. ∀f:(A → B). ∀ω:form(B).",
 		Hypotheses: []string{
 			"smooth_manifold_map(M, N, f)",
 			"ω ∈ cocycles(de_rham_complex(N), k)",

@@ -798,22 +798,17 @@ var ClosedConvexRetract = closedConvexRetractThm{family.Add(registry.ProofEntry{
 			BySets(closed, topological_space.ClosedInDef.At(space, k), euclidean_topology.EuclideanSpace.At(n)))
 		nearest := a.Have(
 			"every n-vector has a nearest point in k",
-			Statement{
-				Binders: "∀x:(num → real).",
-				Hypotheses: []string{
-					"vec⟨n⟩(x)",
-				},
-				Conclusion: "∃y:(num → real). y ∈ k ∧ (∀z:(num → real). z ∈ k ⇒ dist⟨n⟩(x, y) ≤ dist⟨n⟩(x, z))",
-			},
+			"∀x:vec⟨n⟩(real). ∃y:(num → real). "+
+				"    y ∈ k ∧ (∀z:(num → real). z ∈ k ⇒ dist⟨n⟩(x, y) ≤ dist⟨n⟩(x, z))",
 			By(closed, nonempty, NearestPointExists))
 		P, selection := a.ObtainAs[Fun[point, point]](
 			"choose one for each n-vector",
-			"∃P:((num → real) → num → real). ∀x:(num → real). "+
-				"    vec⟨n⟩(x) ⇒ P(x) ∈ k ∧ (∀z:(num → real). z ∈ k ⇒ dist⟨n⟩(x, P(x)) ≤ dist⟨n⟩(x, z))",
+			"∃P:((num → real) → num → real). ∀x:vec⟨n⟩(real). "+
+				"    P(x) ∈ k ∧ (∀z:(num → real). z ∈ k ⇒ dist⟨n⟩(x, P(x)) ≤ dist⟨n⟩(x, z))",
 			By(nearest))
 		nonexpansive := a.Have(
 			"the choice moves no two n-vectors farther apart",
-			"∀x y:(num → real). vec⟨n⟩(x) ∧ vec⟨n⟩(y) ⇒ dist⟨n⟩(P(x), P(y)) ≤ dist⟨n⟩(x, y)",
+			"∀x y:vec⟨n⟩(real). dist⟨n⟩(P(x), P(y)) ≤ dist⟨n⟩(x, y)",
 			Derive(func(b *Argument) {
 				x := b.VecFixAs[Real, DimN]("x")
 				y := b.VecFixAs[Real, DimN]("y")

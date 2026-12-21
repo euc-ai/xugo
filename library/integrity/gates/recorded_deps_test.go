@@ -1,7 +1,7 @@
 // recorded_deps_test.go — the dependency record a proved member's
 // replay is served and the record of the definitions it opens, and the
 // drift gates on them (checkRecordedDeps, checkRecordedUnfolds,
-// replay_test.go).
+// source_check_test.go).
 
 package gates
 
@@ -69,6 +69,40 @@ func TestRecordedDeps_DriftFailsBothWays(t *testing.T) {
 	err = verifyRecordedMember(t, member, with(added), setup)
 	if err == nil || !strings.Contains(err.Error(), "dependencies drifted") {
 		t.Fatalf("%s with %s put on its record: want a drift, got %v", member.Name, unread.Name, err)
+	}
+}
+
+// TestRecordedDeps_AuditProbesReadNothingOfTheMember: the recorder arms
+// the economy audit, whose probes rerun a By with one element taken out;
+// what a probe reads is not the member's. Here the probes that drop a
+// premise of the BySets in module_homomorphism.CombinationClassValueFiber
+// reach a record reading the close does not, which reads
+// group.GroupInvDef. Read as the member's, it went into the recorded
+// dependencies, and the merged blob did not replay the member: its
+// replay runs no audit and reads no such entry. The recording must
+// leave the entry out and replay against its own blob.
+func TestRecordedDeps_AuditProbesReadNothingOfTheMember(t *testing.T) {
+	member, ok := registry.ByName("module_homomorphism.CombinationClassValueFiber")
+	if !ok {
+		t.Skip("algebra/module/module_homomorphism is not in this build")
+	}
+	const probeOnly = "group.GroupInvDef"
+	setup := prepareRecorder(t)
+	existing := currentFamilyPB(t, member.Family())
+	blob, _, _, err := captureMemberCNF(t, member, existing, setup)
+	if err != nil {
+		t.Fatalf("record %s: %v", member.Name, err)
+	}
+	record, _, _ := blobDeps(member, blob)
+	if slices.Contains(record, probeOnly) {
+		t.Fatalf("%s's recorded deps take in %s, which only the audit's probes read: %v", member.Name, probeOnly, record)
+	}
+	merged, _, err := unionCNFBlobs(existing, blob)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := verifyRecordedMember(t, member, merged, setup); err != nil {
+		t.Fatalf("%s against the blob its audited recording leaves: %v", member.Name, err)
 	}
 }
 

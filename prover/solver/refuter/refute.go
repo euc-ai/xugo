@@ -120,9 +120,9 @@ func (s *_RefuteState) refute(ctx context.Context) _RefuteStatus {
 
 	succeedChan, failChan := make(chan struct{}, 1), make(chan struct{}, 1)
 
-	// Start processing all active clauses
-	// This initiates the core inference process through factoring and resolution
-	for _, c := range s.activeSet.snapshot() {
+	// The opening pass: factoring and resolution of the clauses the
+	// initial derivations left, then of the initial clauses.
+	for _, c := range s.openingClauses() {
 		s.processNewClause(ctx, succeedChan, c)
 	}
 
@@ -184,6 +184,50 @@ func (s *_RefuteState) refute(ctx context.Context) _RefuteStatus {
 	case <-succeedChan:
 		return succeed
 	}
+}
+
+// openingClauses moves into the active set, and returns in the order
+// they are to be resolved, the clauses the search resolves before its
+// given-clause loop: the initial clauses still active, each retired one
+// replaced by what retired it. An initial clause a derivation at init
+// rewrote — the goal clause with a function value FUNEXT named folded
+// into its name — is retired, and its rewrite waits in the passive set
+// (derivedAtInit); read there, it waits on every resolution of the
+// initial clauses with each other, the hypotheses before the goal. It
+// opens the search instead, in front of the initial clauses: the
+// rewrite stands for the clause it retired (rewrites), and the rest
+// of what the derivations left keeps its place in the passive set. A
+// rewrite the loop selects no other way is left to it: an inequality
+// (selectNewClause) and a divisible clause (it divides the search).
+func (s *_RefuteState) openingClauses() []*Clause {
+	initial := s.activeSet.snapshot()
+	var opening []*Clause
+	for _, c := range s.derivedAtInit {
+		if c.IsNeq() || c.Divisible() || !s.passiveSet.has(c) || !s.rewritesInitClause(c) {
+			continue
+		}
+		if !s.activeSet.has(c) && s.activeSet.insert(c) {
+			opening = append(opening, c)
+		}
+	}
+	return append(opening, initial...)
+}
+
+// rewritesInitClause reports whether c was derived from a clause it
+// retired — an initial clause, or one that itself rewrote an initial
+// clause it retired: c stands for that initial clause.
+func (s *_RefuteState) rewritesInitClause(c *Clause) bool {
+	step := s.deductionRecords.lookup(c)
+	if step == nil {
+		return false
+	}
+	for h := range step.clauseThm.HypClauseIter() {
+		retired := !s.activeSet.has(h) && !s.passiveSet.has(h)
+		if retired && (s.isInitClause(h) || s.rewritesInitClause(h)) {
+			return true
+		}
+	}
+	return false
 }
 
 // divisionHasExistingClause reports whether a proposed branch clause already
@@ -324,6 +368,7 @@ func (s *_RefuteState) divideConquer(
 				s.whistle, // no clone, same across sub states
 				s.fault,   // no clone, same across sub states
 			)
+			states[i].derivedAtInit = s.derivedAtInit
 			// Add the new clause as an assumption in this sub-state
 			states[i].passiveSet.add(newClause)
 			states[i].assumptionClauses[newClause.Key()] = newClause
@@ -678,6 +723,25 @@ func (s *_RefuteState) triageClauseThm(
 			}
 		}
 	}
+}
+
+// deriveAtInit runs the search's two enrichments over the initial
+// clauses, once, before the search and before any divide-and-conquer
+// cloning, so sub states inherit what they derive; the initial clause
+// set — and hence RefuteProp() and the cnf_proofs cache key — is
+// untouched. FUNEXT (ext/clause/funext.go) derives the function-typed
+// equalities of pointwise initial clauses, so unit-equality Simplifies
+// can paramodulate them into argument positions of opaque heads (the
+// set_tac gap). ALPHA-MERGE (ext/clause/alpha_merge.go) equates
+// α-duplicated Skolem-abstraction symbols (the same ∃-under-λ body
+// denoted apart across sibling hyps) and enters their rewritten twins,
+// so the H, ¬H ⊢ ⊥ class closes at init. What the two leave in the
+// passive set, beside the initial clauses, is derivedAtInit, the head
+// of the opening pass (openingClauses).
+func (s *_RefuteState) deriveAtInit(ctx context.Context) {
+	s.deriveInitFunext(ctx)
+	s.deriveInitAlphaMerge(ctx)
+	s.derivedAtInit = slices.DeleteFunc(s.passiveSet.snapshot(), s.activeSet.has)
 }
 
 // deriveInitFunext runs the FUNEXT enrichment over the ORIGINAL initial

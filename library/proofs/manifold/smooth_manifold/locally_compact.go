@@ -40,7 +40,7 @@ var SmoothManifoldLocallyCompact = smoothManifoldLocallyCompactThm{family.Add(re
 			inSpace := a.Assume()
 			c, around := a.ObtainAs[Prod[Set[A], Fun2[A, Nat, Real]]](
 				"a chart c compatible with M holds x",
-				"∃c:prod(set(A), A → num → real). compatible_chart(M, c) ∧ x ∈ fst(c)",
+				"∃c:chart(A). compatible_chart(M, c) ∧ x ∈ fst(c)",
 				By(manifold, inSpace, SmoothManifoldAtlas, CompatibleChartAround.At(M, x)),
 				Named("c"))
 			atX := a.Conjuncts(

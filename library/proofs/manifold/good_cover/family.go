@@ -1,8 +1,8 @@
 // family.go — the good_cover family manifest: the registry handle every
 // member registers into, and the family's ONE shared recorded CNF cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=good_cover.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=manifold/good_cover go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=good_cover.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=manifold/good_cover go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package good_cover
 
@@ -30,7 +30,7 @@ var family = registry.NewFamily("manifold/good_cover", familyCNF).
 		{Name: "second block", Text: "λn:num. λw:(num → real). λi:num. COND(i < n, w(n + i), &0)"},
 		{Name: "weighted distance", Text: "λM:manifold_ops(A). " +
 			"λρ:(num → A → real). " +
-			"λc:(num → prod(set(A), A → num → real)). " +
+			"λc:(num → chart(A)). " +
 			"λp:A. " +
 			"λq:A. " +
 			"λs:real. " +
@@ -38,9 +38,9 @@ var family = registry.NewFamily("manifold/good_cover", familyCNF).
 			"    (&1 - s) * chord_distance⟨M.dim⟩(ρ, c, p, z) + s * chord_distance⟨M.dim⟩(ρ, c, q, z)"},
 		{Name: "minimizer chart", Text: "λM:manifold_ops(A). " +
 			"λρ:(num → A → real). " +
-			"λc:(num → prod(set(A), A → num → real)). " +
+			"λc:(num → chart(A)). " +
 			"λW:set(A). " +
-			"λe:prod(set(A), A → num → real). " +
+			"λe:chart(A). " +
 			"    W ∈ M.topology ∧ " +
 			"    W ⊆ fst(e) ∧ " +
 			"    compatible_chart(M, e) ∧ " +
@@ -51,8 +51,7 @@ var family = registry.NewFamily("manifold/good_cover", familyCNF).
 			"            z ∈ ⋃M.topology ∧ z ≠ chord_minimizer(M, ρ, c, p, q, s) ⇒ " +
 			"            «weighted distance»(M, ρ, c, p, q, s, chord_minimizer(M, ρ, c, p, q, s)) < " +
 			"            «weighted distance»(M, ρ, c, p, q, s, z))) ∧ " +
-			"    vec_smooth_map_on⟨2 * M.dim + 1, M.dim⟩({w:num → real | " +
-			"            vec⟨2 * M.dim + 1⟩(w) ∧ " +
+			"    vec_smooth_map_on⟨2 * M.dim + 1, M.dim⟩({w:vec⟨2 * M.dim + 1⟩(real) | " +
 			"            «first block»(M.dim, w) ∈ image(snd(e), W) ∧ " +
 			"            «second block»(M.dim, w) ∈ image(snd(e), W) ∧ " +
 			"            -(&1 / &2) < w(2 * M.dim) ∧ " +

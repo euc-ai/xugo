@@ -2,7 +2,8 @@
 
 A form reads a point x and a matrix P whose columns are its vector
 arguments. All dimensions and degrees share the host type
-`(num → real) → (num → num → real) → real`. The predicate
+`(num → real) → (num → num → real) → real`, which the chapters write
+`vec_form`, the chapter's type alias for it. The predicate
 `vec_form_on⟨n⟩(U, k, ω)` fixes the ambient dimension n, open domain U
 and degree k. It requires zero values off U, ignores matrix entries
 outside the n×k block, and gives literal function equality for form laws.

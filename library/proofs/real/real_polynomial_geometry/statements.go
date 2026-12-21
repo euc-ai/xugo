@@ -324,8 +324,8 @@ var PolynomialNearby = polynomialNearbyThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "∃δ:real. " +
 			"    &0 < δ ∧ " +
-			"    (∀y:(num → real). " +
-			"        vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < δ ⇒ " +
+			"    (∀y:vec⟨n⟩(real). " +
+			"        dist⟨n⟩(x, y) < δ ⇒ " +
 			"        dist(polynomial_value(real_ring, p, x), polynomial_value(real_ring, p, y)) < ε)",
 	}, func(
 		a *Argument,
@@ -744,14 +744,7 @@ var ClosedConstraintsCompact = closedConstraintsCompactThm{family.Add(registry.P
 				Fwd(real_field.RealFieldOpsDef))))
 		outsideOpen := a.Have(
 			"about a point of ℝⁿ outside C some ball misses C",
-			Statement{
-				Binders: "∀x:(num → real).",
-				Hypotheses: []string{
-					"vec⟨n⟩(x)",
-					"x ∉ C",
-				},
-				Conclusion: "∃r:real. &0 < r ∧ (∀y:(num → real). vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < r ⇒ y ∉ C)",
-			},
+			"∀x:vec⟨n⟩(real). x ∉ C ⇒ ∃r:real. &0 < r ∧ (∀y:vec⟨n⟩(real). dist⟨n⟩(x, y) < r ⇒ y ∉ C)",
 			Derive(func(b *Argument) {
 				x := b.FixAs[point]("x")
 				outside := b.Conjuncts(
@@ -776,8 +769,8 @@ var ClosedConstraintsCompact = closedConstraintsCompactThm{family.Add(registry.P
 							"within some δ of x the value of h(j) stays closer to h(j)(x) than its size",
 							"∃δ:real. "+
 								"    &0 < δ ∧ "+
-								"    (∀y:(num → real). "+
-								"        vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < δ ⇒ "+
+								"    (∀y:vec⟨n⟩(real). "+
+								"        dist⟨n⟩(x, y) < δ ⇒ "+
 								"        dist(polynomial_value(real_ring, h(j), x), polynomial_value(real_ring, h(j), y)) < "+
 								"        |polynomial_value(real_ring, h(j), x)|)",
 							By(
@@ -797,7 +790,7 @@ var ClosedConstraintsCompact = closedConstraintsCompactThm{family.Add(registry.P
 						c.Take(δ)
 						stays := c.Have(
 							"so h(j) does not vanish within δ of x",
-							"∀y:(num → real). vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < δ ⇒ polynomial_value(real_ring, h(j), y) ≠ &0",
+							"∀y:vec⟨n⟩(real). dist⟨n⟩(x, y) < δ ⇒ polynomial_value(real_ring, h(j), y) ≠ &0",
 							Derive(func(e *Argument) {
 								y := e.FixAs[point]("y")
 								nearby := e.Assume()
@@ -829,8 +822,8 @@ var ClosedConstraintsCompact = closedConstraintsCompactThm{family.Add(registry.P
 							"within some δ of x the value of g(j) stays within -g(j)(x) of g(j)(x)",
 							"∃δ:real. "+
 								"    &0 < δ ∧ "+
-								"    (∀y:(num → real). "+
-								"        vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < δ ⇒ "+
+								"    (∀y:vec⟨n⟩(real). "+
+								"        dist⟨n⟩(x, y) < δ ⇒ "+
 								"        dist(polynomial_value(real_ring, g(j), x), polynomial_value(real_ring, g(j), y)) < "+
 								"        -polynomial_value(real_ring, g(j), x))",
 							ByArith(
@@ -849,7 +842,7 @@ var ClosedConstraintsCompact = closedConstraintsCompactThm{family.Add(registry.P
 						c.Take(δ)
 						stays := c.Have(
 							"so g(j) stays negative within δ of x",
-							"∀y:(num → real). vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < δ ⇒ polynomial_value(real_ring, g(j), y) < &0",
+							"∀y:vec⟨n⟩(real). dist⟨n⟩(x, y) < δ ⇒ polynomial_value(real_ring, g(j), y) < &0",
 							Derive(func(e *Argument) {
 								y := e.FixAs[point]("y")
 								nearby := e.Assume()
@@ -887,7 +880,7 @@ var ClosedConstraintsCompact = closedConstraintsCompactThm{family.Add(registry.P
 				outside := b.Assume()
 				r, radius := b.ObtainAs[Real](
 					"a radius r about x missing C",
-					"∃r:real. &0 < r ∧ (∀y:(num → real). vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < r ⇒ y ∉ C)",
+					"∃r:real. &0 < r ∧ (∀y:vec⟨n⟩(real). dist⟨n⟩(x, y) < r ⇒ y ∉ C)",
 					By(outsideOpen.At(x), outside))
 				b.Take(r)
 				b.Show(

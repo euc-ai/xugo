@@ -12,6 +12,7 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
@@ -23,6 +24,7 @@ import (
 // family reads it from there, so the Go type is ONE type wherever a
 // signature spells it. A proof file of this family names them bare.
 type (
+	Complex                 = complex_field.Complex
 	FieldOps[X TypePhantom] = field.FieldOps[X]
 )
 
@@ -197,6 +199,37 @@ func (th multiplicationIntertwinesDiagonalReading[Car0]) At[Type0, Type1 TypePha
 	return WithMembers(th.fact.At(O, T, u, x, n, e, σ), x)
 }
 
+type relationGraphIsomorphismThm struct{ entry *registry.ProofEntry }
+
+func (th relationGraphIsomorphismThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th relationGraphIsomorphismThm) DepName() string { return th.entry.Name }
+
+func (th relationGraphIsomorphismThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th relationGraphIsomorphismThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th relationGraphIsomorphismThm) At[Type0, Type1 TypePhantom](F ext.Typed[FieldOps[Type0]], G ext.Typed[FieldOps[Type1]], S ext.Typed[ext.Set[ext.Prod[Type0, Type1]]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, G, S)
+}
+
+type relationGraphIsomorphismReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th relationGraphIsomorphismReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th relationGraphIsomorphismThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) relationGraphIsomorphismReading[Car0] {
+	return relationGraphIsomorphismReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th relationGraphIsomorphismReading[Car0]) At[Type0, Type1 TypePhantom](G ext.Typed[FieldOps[Type1]], S ext.Typed[ext.Set[ext.Prod[Type0, Type1]]]) Fact {
+	return th.fact.At(G, S)
+}
+
 type relativeNormDefThm struct{ entry *registry.ProofEntry }
 
 func (th relativeNormDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -215,6 +248,30 @@ func (th relativeNormDefThm) Inst(bindA, bindB TypeBinding) Fact {
 
 func (th relativeNormDefThm) At[Type0, Type1 TypePhantom](F ext.Typed[FieldOps[Type0]], E ext.Typed[FieldOps[Type1]], u ext.Typed[ext.Fun[Type0, Type1]], x ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, E, u, x)
+}
+
+type relativeNormTraceIsomorphismThm struct{ entry *registry.ProofEntry }
+
+func (th relativeNormTraceIsomorphismThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th relativeNormTraceIsomorphismThm) DepName() string { return th.entry.Name }
+
+func (th relativeNormTraceIsomorphismThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th relativeNormTraceIsomorphismThm) At(F, E, M ext.Typed[FieldOps[Complex]], u, t, h ext.Typed[ext.Fun[Complex, Complex]], x ext.Typed[Complex]) Fact {
+	return At(th.entry, F, E, M, u, t, h, x)
+}
+
+type relativeNormTraceIsomorphismReading struct{ fact Fact }
+
+func (th relativeNormTraceIsomorphismReading) AsFact() Fact { return th.fact }
+
+func (th relativeNormTraceIsomorphismThm) Read(instance any) relativeNormTraceIsomorphismReading {
+	return relativeNormTraceIsomorphismReading{fact: Read(th.entry, instance)}
+}
+
+func (th relativeNormTraceIsomorphismReading) At(M ext.Typed[FieldOps[Complex]], t, h ext.Typed[ext.Fun[Complex, Complex]], x *proof.Member[Complex, on.Any]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(M, t, h, x), x)
 }
 
 type relativeTraceDefThm struct{ entry *registry.ProofEntry }

@@ -1,8 +1,8 @@
 // family.go — the ideal_colength family manifest: the registry handle every
 // member registers into, and the family's ONE shared recorded CNF cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=ideal_colength.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=algebra/ring/ideal_colength go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=ideal_colength.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=algebra/ring/ideal_colength go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package ideal_colength
 

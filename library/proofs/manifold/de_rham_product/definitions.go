@@ -11,26 +11,17 @@ var WedgeDef = wedgeDefThm{family.Define(registry.DefEntry{
 	Name:  "WedgeDef",
 	Key:   "prop_d590024020974d54",
 	Const: "de_rham_wedge",
-	Type: "manifold_ops(A) → " +
-		"num → " +
-		"num → " +
-		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) → " +
-		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) → " +
-		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)",
-	Deps: []registry.EntryLike{},
+	Type:  "manifold_ops(A) → num → num → set(form(A)) → set(form(A)) → set(form(A))",
+	Deps:  []registry.EntryLike{},
 	Reading: "Defined by induced_map on the two cosets: every member of a genuine cohomology " +
 		"class is a closed form representing it, and WedgeClass proves independence of the " +
 		"selected representatives. No value or law is prescribed outside the cohomology carriers.",
 	Equations: []string{
-		"∀M:manifold_ops(A). " +
-			"∀p q:num. " +
-			"∀s t:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+		"∀M:manifold_ops(A). ∀p q:num. ∀s t:set(form(A)). " +
 			"    de_rham_wedge(M, p, q, s, t) = " +
-			"    induced_map(λα:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			"    induced_map(λα:form(A). " +
 			"            induced_map( " +
-			"                λβ:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"                    de_rham_class(M, p + q, manifold_form_wedge(M, p, q, α, β)), " +
-			"                t), " +
+			"                λβ:form(A). de_rham_class(M, p + q, manifold_form_wedge(M, p, q, α, β)), t), " +
 			"        s)",
 	},
 })}
@@ -43,18 +34,14 @@ var ExternalProductDef = externalProductDefThm{family.Define(registry.DefEntry{
 		"manifold_ops(B) → " +
 		"num → " +
 		"num → " +
-		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) → " +
-		"set(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real) → " +
-		"set(prod(set(prod(A, B)), prod(A, B) → num → real) → (num → real) → (num → num → real) → real)",
+		"set(form(A)) → " +
+		"set(form(B)) → " +
+		"set(form(prod(A, B)))",
 	Deps: []registry.EntryLike{WedgeDef},
 	Reading: "The order is first-factor pullback followed by second-factor pullback " +
 		"in the wedge. Its result is a class of whole forms on the product point type.",
 	Equations: []string{
-		"∀M:manifold_ops(A). " +
-			"∀N:manifold_ops(B). " +
-			"∀p q:num. " +
-			"∀s:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀t:set(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real). " +
+		"∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀p q:num. ∀s:set(form(A)). ∀t:set(form(B)). " +
 			"    de_rham_external_product(M, N, p, q, s, t) = " +
 			"    de_rham_wedge(product_manifold(M, N), " +
 			"        p, " +

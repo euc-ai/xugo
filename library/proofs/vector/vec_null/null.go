@@ -711,11 +711,11 @@ var NullCoordinateSubspace = nullCoordinateSubspaceThm{family.Add(registry.Proof
 		Conclusion: "vec_null_set⟨b⟩({x:num → real | vec⟨a⟩(x)})",
 	}, func(d *Argument, a, b *Expr[Nat], lower Fact) {
 		K, pieces := d.LetAs[Fun[Nat, Set[Fun[Nat, Real]]]]("K",
-			"λj:num. {x:num → real | vec⟨a⟩(x) ∧ ‖x‖_a ≤ &(j + 1)}")
+			"λj:num. {x:vec⟨a⟩(real) | ‖x‖_a ≤ &(j + 1)}")
 		D, family := d.LetAs[Set[Set[Fun[Nat, Real]]]]("D", "image(K, 𝕌⟨A:num⟩)")
 		normBound := d.Have(
 			"the ambient norm of an a-vector is bounded by b times its source norm",
-			"∀u:(num → real). vec⟨a⟩(u) ⇒ ‖u‖_b ≤ &b * ‖u‖_a",
+			"∀u:vec⟨a⟩(real). ‖u‖_b ≤ &b * ‖u‖_a",
 			Derive(func(e *Argument) {
 				u := e.FixAs[Fun[Nat, Real]]("u")
 				inSource := e.Assume()

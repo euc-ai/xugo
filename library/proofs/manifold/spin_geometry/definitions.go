@@ -32,7 +32,7 @@ var SpinAtlasDef = spinAtlasDefThm{family.Define(registry.DefEntry{
 			"            2 * σ.half_dim, " +
 			"            σ.cover(i), " +
 			"            λx:A. λa:num. λb:num. complex_of_real(σ.frame(i, x, a, b))) ∧ " +
-			"        (∀c:prod(set(A), A → num → real). ∀x:A. " +
+			"        (∀c:chart(A). ∀x:A. " +
 			"            positive_manifold_chart(M, c) ∧ x ∈ fst(c) ∩ σ.cover(i) ⇒ " +
 			"            &0 < " +
 			"            determinant(real_ring, " +
@@ -152,7 +152,7 @@ var localSpinConnectionDef = localSpinConnectionDefThm{family.Define(registry.De
 		"num → " +
 		"num → " +
 		"num → " +
-		"prod(set(A), A → num → real) → " +
+		"chart(A) → " +
 		"(num → real) → " +
 		"(num → num → real) → " +
 		"complex",
@@ -160,7 +160,7 @@ var localSpinConnectionDef = localSpinConnectionDefThm{family.Define(registry.De
 		"∀M:manifold_ops(A). " +
 			"∀σ:spin_structure_ops(A). " +
 			"∀i p q:num. " +
-			"∀c:prod(set(A), A → num → real). " +
+			"∀c:chart(A). " +
 			"∀y:(num → real). " +
 			"∀V:(num → num → real). " +
 			"    spin_local_connection(M, σ, i, p, q, c, y, V) = " +
@@ -212,7 +212,7 @@ var SpinConnectionDef = spinConnectionDefThm{family.Define(registry.DefEntry{
 			"    spinor_connection(M, σ) ⇔ " +
 			"    spinor_realization(M, σ) ∧ " +
 			"    projection_connection(M, σ.bundle, σ.connection) ∧ " +
-			"    (∀i p q:num. ∀c:prod(set(A), A → num → real). ∀y:(num → real). ∀V:(num → num → real). " +
+			"    (∀i p q:num. ∀c:chart(A). ∀y:(num → real). ∀V:(num → num → real). " +
 			"        i < σ.count ∧ " +
 			"        compatible_chart(M, c) ∧ " +
 			"        fst(c) ⊆ σ.cover(i) ∧ " +
@@ -260,18 +260,11 @@ var FrameVectorDef = frameVectorDefThm{family.Define(registry.DefEntry{
 		SpinStructureOpsData.Fields[5],
 	},
 	Const: "spin_frame_vector",
-	Type: "manifold_ops(A) → " +
-		"spin_structure_ops(A) → " +
-		"num → " +
-		"A → " +
-		"num → " +
-		"prod(set(A), A → num → real) → " +
-		"num → " +
-		"real",
+	Type:  "manifold_ops(A) → spin_structure_ops(A) → num → A → num → chart(A) → num → real",
 	Equations: []string{
 		"∀M:manifold_ops(A). ∀σ:spin_structure_ops(A). ∀i:num. ∀x:A. ∀j:num. " +
 			"    spin_frame_vector(M, σ, i, x, j) = " +
-			"    εv:(prod(set(A), A → num → real) → num → real). " +
+			"    εv:(chart(A) → num → real). " +
 			"        tangent_vector_on(M, x, v) ∧ " +
 			"        manifold_euclidean_differential(M, σ.ambient_dim, σ.embedding, x, v) = " +
 			"        (λa:num. σ.frame(i, x, a, j))",

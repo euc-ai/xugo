@@ -19,112 +19,11 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
-	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
 )
-
-func unguardedFiniteProductSection(ctx *Script) *GoalStackNode {
-	return ctx.Lemma(Statement{
-		Binders: "∀U:set(B). ∀op:(B → B → B). ∀e:B. ∀s:set(A). ∀f:(A → B).",
-		Hypotheses: []string{
-			"comm_monoid_on(U, op, e)",
-			"finite(s)",
-			"∀x:A. f(x) ∈ U",
-		},
-		Conclusion: "module_sum(op, e, s, f) = set_fold(λx:A. λy:B. op(f(x), y), s, e)",
-	},
-		func(
-			a *Argument,
-			U *Expr[Set[B]],
-			op *Arrow2[B, B, B],
-			e *Expr[B],
-			s *Expr[Set[A]],
-			f *Arrow[A, B],
-			given Fact,
-		) {
-			identityInCarrier := a.Have(
-				"The monoid unit belongs to its carrier",
-				"e ∈ U",
-				By(given, At(comm_monoid.IdentityIn.Inst[B](), U, op, e)),
-			)
-			factorsPreserveCarrier := a.Have(
-				"Multiplication by any factor preserves the carrier",
-				"∀x:A. ∀z:B. z ∈ U ⇒ op(f(x), z) ∈ U",
-				By(given, At(comm_monoid.OpIn.Inst[B](), U, op, e)),
-			)
-			factorsCommute := a.Have(
-				"Two factor multiplications commute on the carrier",
-				"∀x y:A. ∀z:B. z ∈ U ⇒ op(f(x), op(f(y), z)) = op(f(y), op(f(x), z))",
-				By(given, At(comm_monoid.LeftCommOn.Inst[B](), U, op, e)),
-			)
-			guardedAtMember := a.Have(
-				"The guarded and ordinary factors agree on the index set",
-				"∀x:A. x ∈ s ⇒ op(f(x)) = λz:B. COND(x ∈ s, op(f(x), z), z)",
-				BySets(Normalized),
-			)
-			guardedClosure := a.Have(
-				"The guarded factor preserves the monoid carrier",
-				"∀x:A. ∀z:B. z ∈ U ⇒ COND(x ∈ s, op(f(x), z), z) ∈ U",
-				Derive(func(a *Argument) {
-					x := a.FixAs[A]("x")
-					z := a.FixAs[B]("z")
-					membership := a.Assume()
-					a.Show(
-						"either branch stays in U",
-						By(membership, factorsPreserveCarrier.At(x, z)))
-				}),
-			)
-			guardedCommutation := a.Have(
-				"The guarded factors commute on the monoid carrier",
-				Statement{
-					Binders: "∀x y:A. ∀z:B.",
-					Hypotheses: []string{
-						"z ∈ U",
-					},
-					Conclusion: "COND(x ∈ s, op(f(x), COND(y ∈ s, op(f(y), z), z)), COND(y ∈ s, op(f(y), z), z)) = " +
-						"COND(y ∈ s, op(f(y), COND(x ∈ s, op(f(x), z), z)), COND(x ∈ s, op(f(x), z), z))",
-				},
-				Derive(func(a *Argument) {
-					x := a.FixAs[A]("x")
-					y := a.FixAs[A]("y")
-					z := a.FixAs[B]("z")
-					member := a.Assume()
-					a.Show(
-						"each branch commutes, or is the identity",
-						By(member, factorsCommute.At(x, y, z)))
-				}),
-			)
-			equalFolds := a.Have(
-				"The two finite folds agree on the index set",
-				"set_fold(λx:A. λy:B. op(f(x), y), s, e) = set_fold(λx:A. λy:B. COND(x ∈ s, op(f(x), y), y), s, e)",
-				By(
-					factorsCommute,
-					guardedCommutation,
-					factorsPreserveCarrier,
-					guardedClosure,
-					guardedAtMember,
-					identityInCarrier,
-					given,
-					At(
-						cardinality.FoldOfAgreeingStepsWithin.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[B]()),
-						s,
-						a.TermAs[Fun2[A, B, B]]("λx:A. λy:B. op(f(x), y)"),
-						a.TermAs[Fun2[A, B, B]]("λx:A. λy:B. COND(x ∈ s, op(f(x), y), y)"),
-						e,
-						U),
-				),
-			)
-			a.Show(
-				"the finite product is the fold with the ordinary steps",
-				By(
-					equalFolds,
-					At(finite_sum.ModuleSumDef.Inst(TypeBinder.BindB[B](), TypeBinder.BindD[A]()), op, e, s, f),
-				))
-		})
-}
 
 func signedIdealPowerSection(ctx *Script) *GoalStackNode {
 	return ctx.Lemma("∀R:ring_ops(A). ∀S I:set(A). ∀k:int. "+
@@ -286,7 +185,6 @@ var FractionalExponentProductOnSupport = fractionalExponentProductOnSupportThm{f
 			"    U, " +
 			"    λI:set(A). signed_ideal_power(field_ring(L), S, I, v(I)))",
 	}, func(ctx *Script, headline string) *GoalStackNode {
-		unguardedFiniteProduct := unguardedFiniteProductSection(ctx)
 		signedIdealPower := signedIdealPowerSection(ctx)
 		zeroSignedPower := zeroSignedPowerSection(ctx)
 		return ctx.Theorem(headline, func(
@@ -375,13 +273,7 @@ var FractionalExponentProductOnSupport = fractionalExponentProductOnSupportThm{f
 					finiteSupport,
 					monoid,
 					factorsInMonoid,
-					At(
-						ctx.AtTypeVars(unguardedFiniteProduct, TypeBinder.BindA[Set[A]](), TypeBinder.BindB[Set[A]]()),
-						submodules,
-						product,
-						S,
-						support,
-						signedPowers),
+					finite_sum.ModuleSumAsFold.At(submodules, product, S, support, signedPowers),
 				),
 			)
 			unitOffSupport := a.Have(

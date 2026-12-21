@@ -147,14 +147,7 @@ var MatrixMulMatrix = matrixMulMatrixThm{family.Add(registry.ProofEntry{
 	Name: "MatrixMulMatrix",
 	Key:  "prop_702b6f93d919247a",
 	Build: comm_ring.CommRing.Law(
-		Statement{
-			Binders: "∀n k m:num. ∀P Q:(num → num → A).",
-			Hypotheses: []string{
-				"matrix⟨n, k⟩(P)",
-				"matrix⟨k, m⟩(Q)",
-			},
-			Conclusion: "matrix⟨n, m⟩(matrix_mul(k, P, Q))",
-		},
+		"∀n k m:num. ∀P:matrix⟨n, k⟩(A). ∀Q:matrix⟨k, m⟩(A). matrix⟨n, m⟩(matrix_mul(k, P, Q))",
 		func(
 			a *Argument,
 			ring Fact,
@@ -345,11 +338,7 @@ var MatrixActIdentity = matrixActIdentityThm{family.Add(registry.ProofEntry{
 	Name: "MatrixActIdentity",
 	Key:  "prop_62469c3b16313f37",
 	Build: comm_ring.CommRing.Law(
-		Statement{
-			Binders:    "∀n:num. ∀u:(num → A).",
-			Hypotheses: []string{"vec⟨n⟩(u)"},
-			Conclusion: "matrix_act⟨n⟩(matrix_identity(R, n), u) = u",
-		},
+		"∀n:num. ∀u:vec⟨n⟩(A). matrix_act⟨n⟩(matrix_identity(R, n), u) = u",
 		func(a *Argument, ring Fact, n *Expr[Nat], u *Vec[A, DimN], vector Fact) {
 			a.Do(Funext())
 			i := a.FixAs[Nat]("i")

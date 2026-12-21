@@ -184,7 +184,29 @@ type Family struct {
 	// chapter too, and are listed on their own pages.
 	Abbrev      dsl.Abbrev `json:"abbreviations,omitempty"`
 	AbbrevOuter []string   `json:"abbreviations_under,omitempty"`
-	Members     []*Member  `json:"members"`
+	// TypeAliases are the type aliases the chapter declares
+	// (registry.Family.WithTypeAlias), in order: names every text of
+	// the corpus above it may spell in a type position.
+	TypeAliases []TypeAlias `json:"type_aliases,omitempty"`
+	Members     []*Member   `json:"members"`
+}
+
+// TypeAlias is a type alias as a page states it: the alias at its type
+// letters, and the type it stands for.
+type TypeAlias struct {
+	Alias string `json:"alias"`
+	Type  string `json:"type"`
+}
+
+func typeAliasRows(aliases []dsl.TypeAlias) []TypeAlias {
+	if len(aliases) == 0 {
+		return nil
+	}
+	out := make([]TypeAlias, len(aliases))
+	for i, a := range aliases {
+		out[i] = TypeAlias{Alias: a.Head(), Type: a.Type}
+	}
+	return out
 }
 
 // Counts sizes a family, a domain or the corpus. Definitions counts
@@ -244,6 +266,10 @@ type Member struct {
 	// (registry.ProofEntry.Abbreviations); what the proof spells beyond
 	// the statement is not here.
 	Abbreviations dsl.Abbrev `json:"abbreviations,omitempty"`
+	// TypeAliases are the type aliases Statement and the terms of
+	// Abbreviations spell, and the ones their types spell, each with the
+	// type it stands for, whichever chapter declared it.
+	TypeAliases []TypeAlias `json:"type_aliases,omitempty"`
 	// Source is the chapter file and line the member is registered at,
 	// relative to library/proofs.
 	Source string `json:"source,omitempty"`
@@ -744,6 +770,7 @@ func (c *Corpus) readFamily(rf *registry.Family, frontiers *registry.CardFrontie
 	f.Gloss = gloss
 	f.Abbrev = rf.AbbrevOwn()
 	f.AbbrevOuter = rf.AbbrevOuter()
+	f.TypeAliases = typeAliasRows(rf.TypeAliases())
 	for _, e := range rf.Entries() {
 		m := readMember(e, frontiers)
 		f.Members = append(f.Members, m)
@@ -849,18 +876,35 @@ func statementAbbreviations(e *registry.ProofEntry) dsl.Abbrev {
 	return e.AbbreviationTable().Needed(dsl.AbbreviationNames(e.StatementText()))
 }
 
+// servedTypeAliases is the type aliases the texts a member is served
+// with spell: its statement's, then those of the terms its
+// abbreviations stand for, each alias once.
+func servedTypeAliases(statement string, abbreviations dsl.Abbrev) []dsl.TypeAlias {
+	aliases := dsl.TypeAliasesIn(statement)
+	for _, a := range abbreviations {
+		for _, alias := range dsl.TypeAliasesIn(a.Text) {
+			if !slices.ContainsFunc(aliases, func(listed dsl.TypeAlias) bool { return listed.Name == alias.Name }) {
+				aliases = append(aliases, alias)
+			}
+		}
+	}
+	return aliases
+}
+
 // readMember reads one member off its registered entry. The cards it
 // stands on come from frontiers, the one table a reading of the corpus
 // shares across its members.
 func readMember(e *registry.ProofEntry, frontiers *registry.CardFrontiers) *Member {
 	st := e.Statement()
+	abbreviations := statementAbbreviations(e)
 	m := &Member{
 		ID:            MemberID(e),
 		Entry:         e.Name,
 		Family:        e.Family().Name,
 		Key:           e.Key,
 		Statement:     e.StatementText(),
-		Abbreviations: statementAbbreviations(e),
+		Abbreviations: abbreviations,
+		TypeAliases:   typeAliasRows(servedTypeAliases(e.StatementText(), abbreviations)),
 		Source:        e.Source(),
 		Constants:     constantsOf(st.Prop),
 		Defines:       e.Defines(),

@@ -5,7 +5,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_lattice"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/trace_dual"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
@@ -125,6 +125,27 @@ var IdealClassEqIffUnitMultiple = idealClassEqIffUnitMultipleThm{family.Add(regi
 	}),
 })}
 
+// ClassSectionFiniteInvertible — a class section is a finite set of invertible
+// ideals: both are clauses of its definition, the second read at each member.
+var ClassSectionFiniteInvertible = classSectionFiniteInvertibleThm{family.Add(registry.ProofEntry{
+	Name: "ClassSectionFiniteInvertible",
+	Key:  "prop_3f2e75251a5a12fb",
+	Build: family.Theorem(Statement{
+		Binders:    "∀K:field_ops(complex). ∀T:set(set(complex)).",
+		Hypotheses: []string{"nf_class_section(K, T)"},
+		Conclusion: "finite(T) ∧ " +
+			"(∀I:set(complex). I ∈ T ⇒ invertible_fractional(field_ring(K), nf_integers(K).carrier, I))",
+	}, func(a *Argument, K *Expr[FieldOps[Complex]], T *Expr[Set[Set[Complex]]], section Fact) {
+		clauses := a.Have(
+			"by its definition T is finite and lies among the invertible ideals",
+			"finite(T) ∧ T ⊆ invertible_ideals(field_ring(K), nf_integers(K).carrier)",
+			By(section, NfClassSectionDef.At(K, T)))
+		a.Show(
+			"which are the invertible fractional ideals",
+			BySets(clauses, ideal_class_group.InvertibleIdealsDef))
+	}),
+})}
+
 // ClassSectionBijection — a class section meets each ideal class exactly once:
 // the class map is one to one on it, two of its members of one class being
 // unit multiples of each other and so equal, and its classes are the classes
@@ -138,13 +159,6 @@ var ClassSectionBijection = classSectionBijectionThm{family.Add(registry.ProofEn
 		Hypotheses: []string{"nf_host(K)", "nf_class_section(K, T)"},
 		Conclusion: "injective_on(T, «idealClass») ∧ " +
 			"image(«idealClass», T) = image(«idealClass», «invertibles»)",
-		Abbrev: Abbrev{
-			{Name: "idealClass", Text: "λI:set(complex). " +
-				"    ideal_class(field_ring(K), nf_integers(K).carrier, I)"},
-			{Name: "idealInvertible", Text: "λI:set(complex). " +
-				"    invertible_fractional(field_ring(K), nf_integers(K).carrier, I)"},
-			{Name: "invertibles", Text: "invertible_ideals(field_ring(K), nf_integers(K).carrier)"},
-		},
 	}, func(a *Argument, K *Expr[FieldOps[Complex]], T *Expr[Set[Set[Complex]]], host, section Fact) {
 		integers := a.TermAs[Set[Complex]]("nf_integers(K).carrier")
 		classOf := a.TermAs[Fun2[Set[Complex], Set[Complex], Bool]]("«idealClass»")
@@ -160,10 +174,6 @@ var ClassSectionBijection = classSectionBijectionThm{family.Add(registry.ProofEn
 			"K is a field with its integers a subring",
 			"field_on(K) ∧ subring(field_ring(K), nf_integers(K).carrier)",
 			By(host, number_field_places.IntegersSubring))
-		invertibleMembers := a.Have(
-			"each member of T is invertible",
-			"∀I:set(complex). I ∈ T ⇒ «idealInvertible»(I)",
-			BySets(inInvertibles, ideal_class_group.InvertibleIdealsDef))
 		oneEach := a.Have(
 			"two members of T of one class are equal, one being a unit multiple of the other",
 			"∀I J:set(complex). I ∈ T ∧ J ∈ T ∧ «idealClass»(I) = «idealClass»(J) ⇒ I = J",
@@ -174,7 +184,12 @@ var ClassSectionBijection = classSectionBijectionThm{family.Add(registry.ProofEn
 				_, multiple := b.ObtainAs[Complex](
 					"J is a unit multiple a·I",
 					"∃a:complex. a ∈ field_units(K).carrier ∧ J = image(K.mul(a), I)",
-					By(given, field, invertibleMembers, IdealClassEqIffUnitMultiple.At(K, integers, I, J)),
+					By(
+						given,
+						field,
+						section,
+						ClassSectionFiniteInvertible.At(K, T),
+						IdealClassEqIffUnitMultiple.At(K, integers, I, J)),
 					Named("a"))
 				b.Show(
 					"so J is I, T meeting each class once",
@@ -264,8 +279,6 @@ var ClassSectionSum = classSectionSumThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "module_sum(complex_add, &0, T, f) = module_sum(complex_add, &0, U, g)",
 		Abbrev: Abbrev{
-			{Name: "idealClass", Text: "λI:set(complex). " +
-				"    ideal_class(field_ring(K), nf_integers(K).carrier, I)"},
 			{Name: "classSummand", Text: "λC:set(set(complex)). g(inverse_on(U, «idealClass», C))"},
 		},
 	}, func(
@@ -297,7 +310,11 @@ var ClassSectionSum = classSectionSumThm{family.Add(registry.ProofEntry{
 		finite := a.Have(
 			"T and U are finite",
 			"finite(T) ∧ finite(U)",
-			By(sectionT, sectionU, At(NfClassSectionDef, K, T), At(NfClassSectionDef, K, U)))
+			By(
+				sectionT,
+				sectionU,
+				ClassSectionFiniteInvertible.At(K, T),
+				ClassSectionFiniteInvertible.At(K, U)))
 		sameClasses := a.Have(
 			"so T and U have the same classes",
 			"image(«idealClass», T) = image(«idealClass», U)",
@@ -437,12 +454,6 @@ var TraceDualIdealClass = traceDualIdealClassThm{family.Add(registry.ProofEntry{
 			"«idealClass»(I) = «idealClass»(J)",
 		},
 		Conclusion: "«idealClass»(«dual»(I)) = «idealClass»(«dual»(J))",
-		Abbrev: Abbrev{
-			{Name: "idealClass", Text: "λI:set(complex). " +
-				"    ideal_class(field_ring(K), nf_integers(K).carrier, I)"},
-			{Name: "idealInvertible", Text: "λI:set(complex). " +
-				"    invertible_fractional(field_ring(K), nf_integers(K).carrier, I)"},
-		},
 	}, func(
 		a *Argument,
 		K *Expr[FieldOps[Complex]],
@@ -495,13 +506,6 @@ var TraceDualClassSection = traceDualClassSectionThm{family.Add(registry.ProofEn
 		Binders:    "∀K:field_ops(complex). ∀T:set(set(complex)).",
 		Hypotheses: []string{"nf_host(K)", "nf_class_section(K, T)"},
 		Conclusion: "nf_class_section(K, image(«dual», T))",
-		Abbrev: Abbrev{
-			{Name: "idealClass", Text: "λI:set(complex). " +
-				"    ideal_class(field_ring(K), nf_integers(K).carrier, I)"},
-			{Name: "idealInvertible", Text: "λI:set(complex). " +
-				"    invertible_fractional(field_ring(K), nf_integers(K).carrier, I)"},
-			{Name: "invertibles", Text: "invertible_ideals(field_ring(K), nf_integers(K).carrier)"},
-		},
 	}, func(a *Argument, K *Expr[FieldOps[Complex]], T *Expr[Set[Set[Complex]]], host, section Fact) {
 		integers := a.TermAs[Set[Complex]]("nf_integers(K).carrier")
 		unitMultiple := a.Ctx().AtTypeVars(
@@ -512,7 +516,7 @@ var TraceDualClassSection = traceDualClassSectionThm{family.Add(registry.ProofEn
 			"T consists of invertible ideals",
 			"every invertible ideal is a unit multiple of a member of T",
 			"of only one member of T")
-		finiteT, inInvertibles, covers, onlyOne := parts[0], parts[1], parts[2], parts[3]
+		finiteT, amongInvertibles, covers, onlyOne := parts[0], parts[1], parts[2], parts[3]
 		field := a.Have(
 			"K is a field with its integers a subring",
 			"field_on(K) ∧ subring(field_ring(K), nf_integers(K).carrier)",
@@ -524,7 +528,7 @@ var TraceDualClassSection = traceDualClassSectionThm{family.Add(registry.ProofEn
 		invertibleMembers := a.Have(
 			"each member of T is invertible",
 			"∀I:set(complex). I ∈ T ⇒ «idealInvertible»(I)",
-			BySets(inInvertibles, ideal_class_group.InvertibleIdealsDef))
+			BySets(amongInvertibles, ideal_class_group.InvertibleIdealsDef))
 		invertibleDuals := a.Have(
 			"so is its dual",
 			"∀I:set(complex). I ∈ T ⇒ «idealInvertible»(«dual»(I))",
@@ -674,10 +678,6 @@ var TraceDualInjectiveOnSection = traceDualInjectiveOnSectionThm{family.Add(regi
 		Hypotheses: []string{"nf_host(K)", "nf_class_section(K, T)"},
 		Conclusion: "injective_on(T, «dual»)",
 	}, func(a *Argument, K *Expr[FieldOps[Complex]], T *Expr[Set[Set[Complex]]], host, section Fact) {
-		invertibles := a.Have(
-			"T consists of invertible ideals",
-			"T ⊆ invertible_ideals(field_ring(K), nf_integers(K).carrier)",
-			By(section, NfClassSectionDef))
 		equalDuals := a.Have(
 			"members of T with equal duals are equal",
 			"∀I J:set(complex). I ∈ T ∧ J ∈ T ∧ «dual»(I) = «dual»(J) ⇒ I = J",
@@ -689,7 +689,7 @@ var TraceDualInjectiveOnSection = traceDualInjectiveOnSectionThm{family.Add(regi
 					"I and J are invertible",
 					"invertible_fractional(field_ring(K), nf_integers(K).carrier, I) ∧ "+
 						"invertible_fractional(field_ring(K), nf_integers(K).carrier, J)",
-					BySets(given, invertibles, ideal_class_group.InvertibleIdealsDef))
+					By(given, section, ClassSectionFiniteInvertible.At(K, T)))
 				b.Show(
 					"each is the dual of its dual",
 					By(

@@ -22,7 +22,7 @@ var chartDef = chartDefThm{family.Define(registry.DefEntry{
 	Key:   "prop_57311ea59ca64a9",
 	Deps:  []registry.EntryLike{CarrierDef},
 	Const: "smooth_torus_chart",
-	Type:  "num → (num → complex) → prod(set(num → complex), (num → complex) → num → real)",
+	Type:  "num → (num → complex) → chart(num → complex)",
 	Equations: []string{
 		"∀n:num. ∀c:(num → complex). " +
 			"    smooth_torus_chart(n, c) = " +

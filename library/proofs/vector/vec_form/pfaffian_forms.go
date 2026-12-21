@@ -19,9 +19,7 @@ var PfaffianHomogeneous = pfaffianHomogeneousThm{family.Add(registry.ProofEntry{
 		pfaffian.PfaffianDef,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n r:num. " +
-			"∀U:set(num → real). " +
-			"∀B:(num → num → (num → real) → (num → num → real) → real).",
+		Binders:    "∀n r:num. ∀U:set(num → real). ∀B:(num → num → vec_form).",
 		Hypotheses: []string{"vec_form_matrix_on⟨n⟩(U, 2, r, r, B)"},
 		Conclusion: "pfaffian(vec_even_form_ring⟨n⟩(U), " +
 			"    r, " +
@@ -44,9 +42,7 @@ var PfaffianForm = pfaffianFormThm{family.Add(registry.ProofEntry{
 		pfaffian.PfaffianInCarrier,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n r:num. " +
-			"∀U:set(num → real). " +
-			"∀B:(num → num → (num → real) → (num → num → real) → real).",
+		Binders:    "∀n r:num. ∀U:set(num → real). ∀B:(num → num → vec_form).",
 		Hypotheses: []string{"vec_form_matrix_on⟨n⟩(U, 2, r, r, B)"},
 		Conclusion: "vec_form_on⟨n⟩(U, r, vec_form_pfaffian⟨n⟩(U, r, B))",
 	},
@@ -66,9 +62,7 @@ var PfaffianEmpty = pfaffianEmptyThm{family.Add(registry.ProofEntry{
 	},
 	Reading: "On the empty domain the normalized unit is zero, consistently with the zero ring.",
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀U:set(num → real). " +
-			"∀B:(num → num → (num → real) → (num → num → real) → real).",
+		Binders:    "∀n:num. ∀U:set(num → real). ∀B:(num → num → vec_form).",
 		Hypotheses: []string{"U ∈ euclidean_topology(n)"},
 		Conclusion: "vec_form_pfaffian⟨n⟩(U, 0, B) = «unit»",
 	},
@@ -81,9 +75,7 @@ var PfaffianOdd = pfaffianOddThm{family.Add(registry.ProofEntry{
 	Key:  "prop_b0df34af708df88d",
 	Deps: []registry.EntryLike{FormPfaffianDef, evenFormRingDef, pfaffian.PfaffianDef},
 	Build: family.Card(Statement{
-		Binders: "∀n r:num. " +
-			"∀U:set(num → real). " +
-			"∀B:(num → num → (num → real) → (num → num → real) → real).",
+		Binders:    "∀n r:num. ∀U:set(num → real). ∀B:(num → num → vec_form).",
 		Hypotheses: []string{"¬nat_even(r)"},
 		Conclusion: "vec_form_pfaffian⟨n⟩(U, r, B) = «zero»",
 	},
@@ -107,7 +99,7 @@ var PfaffianPullback = pfaffianPullbackThm{family.Add(registry.ProofEntry{
 		Binders: "∀n m r:num. " +
 			"∀U V:set(num → real). " +
 			"∀f:((num → real) → num → real). " +
-			"∀B:(num → num → (num → real) → (num → num → real) → real).",
+			"∀B:(num → num → vec_form).",
 		Hypotheses: []string{
 			"U ∈ euclidean_topology(n)",
 			"vec_smooth_map_on⟨n, m⟩(U, f)",
@@ -132,10 +124,7 @@ var PfaffianScale = pfaffianScaleThm{family.Add(registry.ProofEntry{
 		pfaffian.PfaffianDef,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n m:num. " +
-			"∀U:set(num → real). " +
-			"∀B:(num → num → (num → real) → (num → num → real) → real). " +
-			"∀t:real.",
+		Binders:    "∀n m:num. ∀U:set(num → real). ∀B:(num → num → vec_form). ∀t:real.",
 		Hypotheses: []string{"vec_form_matrix_on⟨n⟩(U, 2, 2 * m, 2 * m, B)"},
 		Conclusion: "vec_form_pfaffian⟨n⟩(U, " +
 			"    2 * m, " +
@@ -163,9 +152,7 @@ var PfaffianCongruence = pfaffianCongruenceThm{family.Add(registry.ProofEntry{
 		"the empty frame because H has degree zero; at order zero the real determinant is " +
 		"one even outside U, and the normalized Pfaffian supplies the domain guard.",
 	Build: family.Card(Statement{
-		Binders: "∀n m:num. " +
-			"∀U:set(num → real). " +
-			"∀H B:(num → num → (num → real) → (num → num → real) → real).",
+		Binders: "∀n m:num. ∀U:set(num → real). ∀H B:(num → num → vec_form).",
 		Hypotheses: []string{
 			"vec_form_skew_matrix_on⟨n⟩(U, 2, 2 * m, B)",
 			"vec_form_matrix_on⟨n⟩(U, 0, 2 * m, 2 * m, H)",
@@ -187,9 +174,7 @@ var PfaffianOrientedFrame = pfaffianOrientedFrameThm{family.Add(registry.ProofEn
 	Reading: "Determinant one suffices for invariance. Positive " +
 		"determinant without unit value would still rescale the Pfaffian.",
 	Build: family.Card(Statement{
-		Binders: "∀n m:num. " +
-			"∀U:set(num → real). " +
-			"∀H B:(num → num → (num → real) → (num → num → real) → real).",
+		Binders: "∀n m:num. ∀U:set(num → real). ∀H B:(num → num → vec_form).",
 		Hypotheses: []string{
 			"vec_form_skew_matrix_on⟨n⟩(U, 2, 2 * m, B)",
 			"vec_form_matrix_on⟨n⟩(U, 0, 2 * m, 2 * m, H)",
@@ -218,10 +203,7 @@ var PfaffianUnitKernel = pfaffianUnitKernelThm{family.Add(registry.ProofEntry{
 	Reading: "No assumption on the tail of u is needed: the algebraic vector is explicitly padded. " +
 		"At m=0 the unit-length hypothesis forces U empty, so the normalized empty Pfaffian also vanishes.",
 	Build: family.Card(Statement{
-		Binders: "∀n m:num. " +
-			"∀U:set(num → real). " +
-			"∀B:(num → num → (num → real) → (num → num → real) → real). " +
-			"∀u:(num → (num → real) → (num → num → real) → real).",
+		Binders: "∀n m:num. ∀U:set(num → real). ∀B:(num → num → vec_form). ∀u:(num → vec_form).",
 		Hypotheses: []string{
 			"vec_form_skew_matrix_on⟨n⟩(U, 2, 2 * m, B)",
 			"∀i:num. i < 2 * m ⇒ vec_form_on⟨n⟩(U, 0, u(i))",

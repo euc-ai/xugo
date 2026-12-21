@@ -156,7 +156,7 @@ var PrecomposeExtension = precomposeExtensionThm{family.Add(registry.ProofEntry{
 				continuous.PreimageOpen.Read(continuity).AsFact().At(U)))
 		landing := a.Have(
 			"g carries ℝᵐ⁺¹ into ℝᵖ⁺¹",
-			"∀u:(num → real). vec⟨m + 1⟩(u) ⇒ vec⟨p + 1⟩(g(u))",
+			"∀u:vec⟨m + 1⟩(real). vec⟨p + 1⟩(g(u))",
 			BySets(continuous.MapsInto.Read(continuity), euclidean_topology.EuclideanSpace))
 		inside := a.Have(
 			"and V into U",

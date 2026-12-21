@@ -16,12 +16,10 @@ var CriticalPointDef = criticalPointDefThm{family.Define(registry.DefEntry{
 	SourceDim: "n",
 	TargetDim: "m",
 	Equations: []string{
-		"∀n m:num. ∀f:((num → real) → (num → real)). ∀x:(num → real). " +
+		"∀n m:num. ∀f:((num → real) → num → real). ∀x:(num → real). " +
 			"    vec_critical_point⟨n, m⟩(f, x) ⇔ " +
 			"    vec⟨n⟩(x) ∧ " +
-			"    ∃y:(num → real). " +
-			"        vec⟨m⟩(y) ∧ " +
-			"        ∀v:(num → real). vec⟨n⟩(v) ⇒ matrix_act⟨n⟩(vec_jacobian_matrix⟨n, m⟩(f, x), v) ≠ y",
+			"    (∃y:vec⟨m⟩(real). ∀v:vec⟨n⟩(real). matrix_act⟨n⟩(vec_jacobian_matrix⟨n, m⟩(f, x), v) ≠ y)",
 	},
 	Reading: "This is non-surjectivity on the zero-padded carriers, not on the full sequence " +
 		"type. The Jacobian uses chosen partial derivatives, so the differential interpretation " +

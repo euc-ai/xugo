@@ -7,7 +7,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_element"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/finite_field"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/galois_correspondence"
-	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/rational_image"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"

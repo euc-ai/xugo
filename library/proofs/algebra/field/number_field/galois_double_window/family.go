@@ -7,7 +7,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/double_window"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/frobenius_primes"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/ideal_norm"
-	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/phase_schedule"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/short_row"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"

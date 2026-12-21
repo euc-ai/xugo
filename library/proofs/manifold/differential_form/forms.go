@@ -73,10 +73,8 @@ var FormModule = formModuleThm{family.Add(registry.ProofEntry{
 		Abbrev: Abbrev{
 			{Name: "functions", Text: "function_module(function_module( " +
 				"        function_module(regular_module(real_ring), 𝕌⟨A:num → num → real⟩), 𝕌⟨A:num → real⟩), " +
-				"    𝕌⟨A:prod(set(A), A → num → real)⟩)"},
-			{Name: "forms", Text: "{ω:( " +
-				"        prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) | " +
-				"    manifold_form_on(M, k, ω)}"},
+				"    𝕌⟨A:chart(A)⟩)"},
+			{Name: "forms", Text: "{ω:form(A) | manifold_form_on(M, k, ω)}"},
 		},
 	}, func(arg *Argument, manifold Fact, k *Expr[Nat]) {
 		M := arg.TermAs[smooth_manifold.ManifoldOps[A]]("M")
@@ -88,13 +86,12 @@ var FormModule = formModuleThm{family.Add(registry.ProofEntry{
 			arg.Have(
 				"the zero, sum and scaling of the module of functions are the pointwise ones",
 				"«functions».zero = «zero family» ∧ "+
-					"(∀α β:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). "+
+					"(∀α β:form(A). "+
 					"    «functions».add(α, β) = "+
-					"    (λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). "+
-					"        α(c, y, P) + β(c, y, P))) ∧ "+
-					"(∀a:real. ∀α:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). "+
+					"    (λc:chart(A). λy:(num → real). λP:(num → num → real). α(c, y, P) + β(c, y, P))) ∧ "+
+					"(∀a:real. ∀α:form(A). "+
 					"    «functions».smul(a, α) = "+
-					"    (λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). a * α(c, y, P)))",
+					"    (λc:chart(A). λy:(num → real). λP:(num → num → real). a * α(c, y, P)))",
 				By(FormModuleDef, module_record.RestrictModuleDef, FormModulePointwise)),
 			"the zero is the zero family",
 			"sums are pointwise",
@@ -122,11 +119,7 @@ var FormModule = formModuleThm{family.Add(registry.ProofEntry{
 					By(Normalized, pointwise[0], zeroForm))
 				sums := b.Have(
 					"the k-forms are closed under its sum",
-					Statement{
-						Binders:    "∀u v:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
-						Hypotheses: []string{"u ∈ «forms»", "v ∈ «forms»"},
-						Conclusion: "«functions».add(u, v) ∈ «forms»",
-					},
+					"∀u v:form(A). u ∈ «forms» ∧ v ∈ «forms» ⇒ «functions».add(u, v) ∈ «forms»",
 					Derive(func(c *Argument) {
 						u := c.FixAs[Fun3[Prod[Set[A], Fun2[A, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]](
 							"u")
@@ -139,12 +132,7 @@ var FormModule = formModuleThm{family.Add(registry.ProofEntry{
 					}))
 				scaled := b.Have(
 					"the k-forms are closed under its scaling",
-					Statement{
-						Binders: "∀t:real. " +
-							"∀u:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
-						Hypotheses: []string{"t ∈ real_ring.carrier", "u ∈ «forms»"},
-						Conclusion: "«functions».smul(t, u) ∈ «forms»",
-					},
+					"∀t:real. ∀u:form(A). t ∈ real_ring.carrier ∧ u ∈ «forms» ⇒ «functions».smul(t, u) ∈ «forms»",
 					Derive(func(c *Argument) {
 						t := c.FixAs[Real]("t")
 						u := c.FixAs[Fun3[Prod[Set[A], Fun2[A, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]](
@@ -195,18 +183,14 @@ var FormCombination = formCombinationThm{family.Add(registry.ProofEntry{
 	Name: "FormCombination",
 	Key:  "prop_eb8c3073d2d0fb8c",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀α β:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀a:real.",
+		Binders: "∀M:manifold_ops(A). ∀k:num. ∀α β:form(A). ∀a:real.",
 		Hypotheses: []string{
 			"manifold_form_on(M, k, α)",
 			"manifold_form_on(M, k, β)",
 		},
 		Conclusion: "manifold_form_on(M, " +
 			"    k, " +
-			"    λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
-			"        a * α(c, y, P) + β(c, y, P))",
+			"    λc:chart(A). λy:(num → real). λP:(num → num → real). a * α(c, y, P) + β(c, y, P))",
 	}, func(
 		arg *Argument,
 		M *Expr[smooth_manifold.ManifoldOps[A]],
@@ -332,21 +316,15 @@ var FormModulePointwise = formModulePointwiseThm{family.Add(registry.ProofEntry{
 	Reading: "No hypothesis is needed: the operations are those of the " +
 		"three nested function modules over the real ring, total on every chart " +
 		"family, and the restriction only replaces the carrier by the k-forms.",
-	Build: family.Theorem("∀M:manifold_ops(A). "+
-		"∀k:num. "+
-		"∀a:real. "+
-		"∀α β:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). "+
-		"    manifold_form_module(M, k).carrier = "+
-		"    {ω:prod(set(A), A → num → real) → (num → real) → (num → num → real) → real | "+
-		"        manifold_form_on(M, k, ω)} ∧ "+
+	Build: family.Theorem("∀M:manifold_ops(A). ∀k:num. ∀a:real. ∀α β:form(A). "+
+		"    manifold_form_module(M, k).carrier = {ω:form(A) | manifold_form_on(M, k, ω)} ∧ "+
 		"    manifold_form_module(M, k).zero = «zero family» ∧ "+
 		"    manifold_form_module(M, k).add(α, β) = "+
-		"    (λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). "+
-		"        α(c, y, P) + β(c, y, P)) ∧ "+
+		"    (λc:chart(A). λy:(num → real). λP:(num → num → real). α(c, y, P) + β(c, y, P)) ∧ "+
 		"    manifold_form_module(M, k).neg(α) = "+
-		"    (λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). -α(c, y, P)) ∧ "+
+		"    (λc:chart(A). λy:(num → real). λP:(num → num → real). -α(c, y, P)) ∧ "+
 		"    manifold_form_module(M, k).smul(a, α) = "+
-		"    (λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). a * α(c, y, P))",
+		"    (λc:chart(A). λy:(num → real). λP:(num → num → real). a * α(c, y, P))",
 		func(
 			arg *Argument,
 			M *Expr[smooth_manifold.ManifoldOps[A]],
@@ -396,17 +374,14 @@ var FormAdd = formAddThm{family.Add(registry.ProofEntry{
 	Name: "FormAdd",
 	Key:  "prop_e8db7e7cafecc3dc",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀α β:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:manifold_ops(A). ∀k:num. ∀α β:form(A).",
 		Hypotheses: []string{
 			"manifold_form_on(M, k, α)",
 			"manifold_form_on(M, k, β)",
 		},
 		Conclusion: "manifold_form_on(M, " +
 			"    k, " +
-			"    λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
-			"        α(c, y, P) + β(c, y, P))",
+			"    λc:chart(A). λy:(num → real). λP:(num → num → real). α(c, y, P) + β(c, y, P))",
 	},
 		func(
 			a *Argument,
@@ -428,9 +403,7 @@ var FormAboveDimension = formAboveDimensionThm{family.Add(registry.ProofEntry{
 	Name: "FormAboveDimension",
 	Key:  "prop_c8abc741aa0379e2",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders:    "∀M:manifold_ops(A). ∀k:num. ∀ω:form(A).",
 		Hypotheses: []string{"manifold_form_on(M, k, ω)", "M.dim < k"},
 		Conclusion: "ω = «zero family»",
 	}, func(
@@ -442,7 +415,7 @@ var FormAboveDimension = formAboveDimensionThm{family.Add(registry.ProofEntry{
 	) {
 		chartwise := a.Have(
 			"the form vanishes on every chart",
-			"∀c:prod(set(A), A → num → real). ω(c) = «zero»",
+			"∀c:chart(A). ω(c) = «zero»",
 			Derive(func(b *Argument) {
 				c := b.FixAs[Prod[Set[A], Fun2[A, Nat, Real]]]("c")
 				b.Cases(b.TermAs[Bool]("compatible_chart(M, c)"))

@@ -68,12 +68,10 @@ var FormSheaf = formSheafThm{family.Add(registry.ProofEntry{
 	Build: family.Sections(Statement{
 		Binders: "∀M:smooth_manifold_on(A). ∀q:num.",
 		Conclusion: "sheaf(M.topology, " +
-			"    λU:set(A). " +
-			"        {ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) | " +
-			"            manifold_form_on(open_submanifold(M, U), q, ω)}, " +
+			"    λU:set(A). {ω:form(A) | manifold_form_on(open_submanifold(M, U), q, ω)}, " +
 			"    λU V:set(A). manifold_form_restrict(M, V))",
 		Abbrev: Abbrev{
-			{Name: "coverCharts", Text: "{c:prod(set(A), A → num → real) | " +
+			{Name: "coverCharts", Text: "{c:chart(A) | " +
 				"    compatible_chart(M, c) ∧ (∃W:set(A). W ∈ 𝒱 ∧ fst(c) ⊆ W)}"},
 			{Name: "coverManifold", Text: "mk_manifold(M.dim, subtopology(M.topology, U), «coverCharts»)"},
 		},
@@ -83,7 +81,7 @@ var FormSheaf = formSheafThm{family.Add(registry.ProofEntry{
 			Binders:    "∀M:smooth_manifold_on(A). ∀U:set(A). ∀𝒱:set(set(A)).",
 			Hypotheses: []string{"U ∈ M.topology", "𝒱 ⊆ M.topology", "⋃𝒱 = U"},
 			Conclusion: "smooth_manifold_on(«coverManifold») ∧ " +
-				"(∀k:num. ∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+				"(∀k:num. ∀ω:form(A). " +
 				"    manifold_form_on(«coverManifold», k, ω) ⇔ manifold_form_on(open_submanifold(M, U), k, ω))",
 		}, func(
 			a *Argument,
@@ -99,12 +97,7 @@ var FormSheaf = formSheafThm{family.Add(registry.ProofEntry{
 			atlas := smooth_manifold.SmoothManifoldAtlas.Read(manifold)
 			local := a.Have(
 				"each point of U lies in a compatible chart inside a member of the cover",
-				Statement{
-					Binders:    "∀x:A.",
-					Hypotheses: []string{"x ∈ U"},
-					Conclusion: "∃e:prod(set(A), A → num → real). " +
-						"    compatible_chart(M, e) ∧ (∃W:set(A). W ∈ 𝒱 ∧ fst(e) ⊆ W) ∧ x ∈ fst(e)",
-				},
+				"∀x:A. x ∈ U ⇒ ∃e:chart(A). compatible_chart(M, e) ∧ (∃W:set(A). W ∈ 𝒱 ∧ fst(e) ⊆ W) ∧ x ∈ fst(e)",
 				Derive(func(b *Argument) {
 					x := b.FixAs[A]("x")
 					inU := b.Assume()
@@ -118,7 +111,7 @@ var FormSheaf = formSheafThm{family.Add(registry.ProofEntry{
 						BySets(uOpen, inU))
 					c, around := b.ObtainAs[chart](
 						"a compatible chart c is defined at x",
-						"∃c:prod(set(A), A → num → real). compatible_chart(M, c) ∧ x ∈ fst(c)",
+						"∃c:chart(A). compatible_chart(M, c) ∧ x ∈ fst(c)",
 						By(atlas, inSpace, smooth_manifold.CompatibleChartAround.At(M, x)))
 					cDomain := b.TermAs[Set[A]]("fst(c)")
 					wOpen := b.Have(
@@ -165,8 +158,8 @@ var FormSheaf = formSheafThm{family.Add(registry.ProofEntry{
 			subcover := a.Have(
 				"so they are a smooth atlas of it with its compatible charts",
 				"smooth_atlas⟨M.dim⟩(subtopology(M.topology, U), «coverCharts») ∧ "+
-					"{c:prod(set(A), A → num → real) | compatible_chart(«coverManifold», c)} = "+
-					"{c:prod(set(A), A → num → real) | compatible_chart(open_submanifold(M, U), c)}",
+					"{c:chart(A) | compatible_chart(«coverManifold», c)} = "+
+					"{c:chart(A) | compatible_chart(open_submanifold(M, U), c)}",
 				By(
 					subSmooth,
 					inAtlas,
@@ -179,8 +172,7 @@ var FormSheaf = formSheafThm{family.Add(registry.ProofEntry{
 				By(subSmooth, subcover, smooth_manifold.SmoothManifoldOn, smooth_manifold.OpenSubmanifoldDef))
 			sameCharts := a.Have(
 				"and it has the compatible charts of the open submanifold on U",
-				"∀c:prod(set(A), A → num → real). "+
-					"    compatible_chart(«coverManifold», c) ⇔ compatible_chart(open_submanifold(M, U), c)",
+				"∀c:chart(A). compatible_chart(«coverManifold», c) ⇔ compatible_chart(open_submanifold(M, U), c)",
 				BySets(subcover))
 			a.Show(
 				"one dimension and the same compatible charts give the same forms",
@@ -193,11 +185,7 @@ var FormSheaf = formSheafThm{family.Add(registry.ProofEntry{
 		})
 
 		glue := ctx.Lemma(Statement{
-			Binders: "∀M:smooth_manifold_on(A). " +
-				"∀q:num. " +
-				"∀U:set(A). " +
-				"∀𝒱:set(set(A)). " +
-				"∀g:(set(A) → prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+			Binders: "∀M:smooth_manifold_on(A). ∀q:num. ∀U:set(A). ∀𝒱:set(set(A)). ∀g:(set(A) → form(A)).",
 			Hypotheses: []string{
 				"U ∈ M.topology",
 				"𝒱 ⊆ M.topology",
@@ -207,7 +195,7 @@ var FormSheaf = formSheafThm{family.Add(registry.ProofEntry{
 					"    W₁ ∈ 𝒱 ∧ W₂ ∈ 𝒱 ⇒ " +
 					"    manifold_form_restrict(M, W₁ ∩ W₂, g(W₁)) = manifold_form_restrict(M, W₁ ∩ W₂, g(W₂))",
 			},
-			Conclusion: "∃s:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			Conclusion: "∃s:form(A). " +
 				"    manifold_form_on(open_submanifold(M, U), q, s) ∧ " +
 				"    (∀W:set(A). W ∈ 𝒱 ⇒ manifold_form_restrict(M, W, s) = g(W))",
 		}, func(
@@ -228,7 +216,7 @@ var FormSheaf = formSheafThm{family.Add(registry.ProofEntry{
 			consistent := a.Have(
 				"at a chart inside two members the two pieces agree",
 				Statement{
-					Binders: "∀c:prod(set(A), A → num → real). ∀W₁ W₂:set(A).",
+					Binders: "∀c:chart(A). ∀W₁ W₂:set(A).",
 					Hypotheses: []string{
 						"compatible_chart(M, c)",
 						"W₁ ∈ 𝒱",
@@ -255,14 +243,10 @@ var FormSheaf = formSheafThm{family.Add(registry.ProofEntry{
 				}))
 			h, hDef := a.LetAs[manifoldForm](
 				"h",
-				"λc:prod(set(A), A → num → real). g(εW:set(A). W ∈ 𝒱 ∧ fst(c) ⊆ W, c)")
+				"λc:chart(A). g(εW:set(A). W ∈ 𝒱 ∧ fst(c) ⊆ W, c)")
 			chosen := a.Have(
 				"at a compatible chart inside a member W, h reads the piece on W",
-				Statement{
-					Binders:    "∀c:prod(set(A), A → num → real). ∀W:set(A).",
-					Hypotheses: []string{"compatible_chart(M, c)", "W ∈ 𝒱", "fst(c) ⊆ W"},
-					Conclusion: "h(c) = g(W, c)",
-				},
+				"∀c:chart(A). ∀W:set(A). compatible_chart(M, c) ∧ W ∈ 𝒱 ∧ fst(c) ⊆ W ⇒ h(c) = g(W, c)",
 				By(consistent, hDef))
 			cover := a.Conjuncts(
 				GroupPremises(manifold, uOpen, coverOpen, covers, At(coverAtlas, M, U, 𝒱)),
@@ -271,7 +255,7 @@ var FormSheaf = formSheafThm{family.Add(registry.ProofEntry{
 			components := a.Have(
 				"at a compatible chart inside a member, h is a q-form on the chart image",
 				Statement{
-					Binders:    "∀c:prod(set(A), A → num → real).",
+					Binders:    "∀c:chart(A).",
 					Hypotheses: []string{"compatible_chart(M, c)", "∃W:set(A). W ∈ 𝒱 ∧ fst(c) ⊆ W"},
 					Conclusion: "vec_form_on⟨M.dim⟩(image(snd(c), fst(c)), q, h(c))",
 				},
@@ -308,7 +292,7 @@ var FormSheaf = formSheafThm{family.Add(registry.ProofEntry{
 			overlapEq := a.Have(
 				"on the overlap of two such charts, h of the one is h of the other pulled back",
 				Statement{
-					Binders: "∀c d:prod(set(A), A → num → real).",
+					Binders: "∀c d:chart(A).",
 					Hypotheses: []string{
 						"compatible_chart(M, c)",
 						"compatible_chart(M, d)",
@@ -482,10 +466,9 @@ var FormSheaf = formSheafThm{family.Add(registry.ProofEntry{
 				}))
 			ω, extension := a.ObtainAs[manifoldForm](
 				"the components h on the cover atlas extend to one q-form on U",
-				"∃ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). "+
+				"∃ω:form(A). "+
 					"    manifold_form_on(open_submanifold(M, U), q, ω) ∧ "+
-					"    (∀c:prod(set(A), A → num → real). "+
-					"        compatible_chart(M, c) ∧ (∃W:set(A). W ∈ 𝒱 ∧ fst(c) ⊆ W) ⇒ ω(c) = h(c))",
+					"    (∀c:chart(A). compatible_chart(M, c) ∧ (∃W:set(A). W ∈ 𝒱 ∧ fst(c) ⊆ W) ⇒ ω(c) = h(c))",
 				By(cover[0], cover[1], components, overlapEq, differential_form.FormAtlasExtension.At(N, q, h)))
 			parts := a.Conjuncts(
 				extension,
@@ -510,11 +493,7 @@ var FormSheaf = formSheafThm{family.Add(registry.ProofEntry{
 						By(manifold, uOpen, placed, parts[0], At(differential_form.OpenSubsetFormRestrict, M, q, U, W, ω)))
 					agree := b.Have(
 						"at each chart of W it is the piece on W",
-						Statement{
-							Binders:    "∀c:prod(set(A), A → num → real).",
-							Hypotheses: []string{"c ∈ open_submanifold(M, W).atlas"},
-							Conclusion: "manifold_form_restrict(M, W, ω, c) = g(W, c)",
-						},
+						"∀c:chart(A). c ∈ open_submanifold(M, W).atlas ⇒ manifold_form_restrict(M, W, ω, c) = g(W, c)",
 						Derive(func(d *Argument) {
 							c := d.FixAs[chart]("c")
 							inAtlas := d.Assume()
@@ -552,8 +531,7 @@ var FormSheaf = formSheafThm{family.Add(registry.ProofEntry{
 			keeps := a.Have(
 				"restricting a q-form on U to U keeps it",
 				Statement{
-					Binders: "∀U:set(A). " +
-						"∀s:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+					Binders:    "∀U:set(A). ∀s:form(A).",
 					Hypotheses: []string{"U ∈ M.topology", "manifold_form_on(open_submanifold(M, U), q, s)"},
 					Conclusion: "manifold_form_restrict(M, U, s) = s",
 				},
@@ -576,8 +554,7 @@ var FormSheaf = formSheafThm{family.Add(registry.ProofEntry{
 			composes := a.Have(
 				"restricting from U to V and then to W is restricting from U to W",
 				Statement{
-					Binders: "∀U V W:set(A). " +
-						"∀s:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+					Binders: "∀U V W:set(A). ∀s:form(A).",
 					Hypotheses: []string{
 						"U ∈ M.topology",
 						"V ∈ M.topology",
@@ -638,9 +615,7 @@ var FormSheaf = formSheafThm{family.Add(registry.ProofEntry{
 			restriction := a.Have(
 				"restriction makes the q-forms a presheaf on the open sets",
 				"presheaf(M.topology, "+
-					"    λU:set(A). "+
-					"        {ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) | "+
-					"            manifold_form_on(open_submanifold(M, U), q, ω)}, "+
+					"    λU:set(A). {ω:form(A) | manifold_form_on(open_submanifold(M, U), q, ω)}, "+
 					"    λU V:set(A). manifold_form_restrict(M, V))",
 				By(
 					presheaf.Presheaf,
@@ -652,9 +627,7 @@ var FormSheaf = formSheafThm{family.Add(registry.ProofEntry{
 			local := a.Have(
 				"two q-forms on U that restrict alike to the members of a cover are equal",
 				Statement{
-					Binders: "∀U:set(A). " +
-						"∀𝒱:set(set(A)). " +
-						"∀s t:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+					Binders: "∀U:set(A). ∀𝒱:set(set(A)). ∀s t:form(A).",
 					Hypotheses: []string{
 						"U ∈ M.topology",
 						"𝒱 ⊆ M.topology",
@@ -685,11 +658,7 @@ var FormSheaf = formSheafThm{family.Add(registry.ProofEntry{
 						"its forms are those of the open submanifold on U")
 					agree := b.Have(
 						"s and t agree at each compatible chart inside a member",
-						Statement{
-							Binders:    "∀c:prod(set(A), A → num → real). ∀W:set(A).",
-							Hypotheses: []string{"compatible_chart(M, c)", "W ∈ 𝒱", "fst(c) ⊆ W"},
-							Conclusion: "s(c) = t(c)",
-						},
+						"∀c:chart(A). ∀W:set(A). compatible_chart(M, c) ∧ W ∈ 𝒱 ∧ fst(c) ⊆ W ⇒ s(c) = t(c)",
 						Derive(func(d *Argument) {
 							c := d.FixAs[chart]("c")
 							W := d.FixAs[Set[A]]("W")
@@ -926,7 +895,7 @@ var WholeDeRhamSheaf = wholeDeRhamSheafThm{family.Add(registry.ProofEntry{
 				By(topological_space.SpaceOpen.Read(smooth_manifold.SmoothManifoldTopology.Read(manifold))))
 			domains := a.Have(
 				"a compatible chart has an open domain, which lies in the space",
-				"∀c:prod(set(A), A → num → real). compatible_chart(M, c) ⇒ fst(c) ⊆ ⋃M.topology",
+				"∀c:chart(A). compatible_chart(M, c) ⇒ fst(c) ⊆ ⋃M.topology",
 				Derive(func(b *Argument) {
 					b.FixAs[chart]("c")
 					compatible := b.Assume()
@@ -940,8 +909,7 @@ var WholeDeRhamSheaf = wholeDeRhamSheafThm{family.Add(registry.ProofEntry{
 				}))
 			sameCharts := a.Have(
 				"the open submanifold on the space has the compatible charts of M",
-				"∀c:prod(set(A), A → num → real). "+
-					"    compatible_chart(open_submanifold(M, ⋃M.topology), c) ⇔ compatible_chart(M, c)",
+				"∀c:chart(A). compatible_chart(open_submanifold(M, ⋃M.topology), c) ⇔ compatible_chart(M, c)",
 				a.ForEach(func(c *Expr[chart]) Action {
 					return By(
 						Normalized,
@@ -1037,10 +1005,7 @@ var RestrictionDerivative = restrictionDerivativeThm{family.Add(registry.ProofEn
 	Name: "RestrictionDerivative",
 	Key:  "prop_2ebf74d42fc8a0c2",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀q:num. " +
-			"∀U V:set(A). " +
-			"∀s:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀q:num. ∀U V:set(A). ∀s:form(A).",
 		Hypotheses: []string{
 			"U ∈ M.topology",
 			"V ∈ M.topology",
@@ -1100,10 +1065,7 @@ var RestrictedCocycle = restrictedCocycleThm{family.Add(registry.ProofEntry{
 	Name: "RestrictedCocycle",
 	Key:  "prop_2ba02da26e94c587",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀j:num. " +
-			"∀U V:set(A). " +
-			"∀s:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀j:num. ∀U V:set(A). ∀s:form(A).",
 		Hypotheses: []string{
 			"U ∈ M.topology",
 			"V ∈ M.topology",

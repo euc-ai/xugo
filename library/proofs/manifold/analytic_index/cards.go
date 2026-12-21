@@ -35,16 +35,16 @@ var SymbolExtensionExists = symbolExtensionExistsThm{family.Add(registry.ProofEn
 		Binders: "∀M:manifold_ops(A). " +
 			"∀E F:projection_bundle_ops(A). " +
 			"∀m:int. " +
-			"∀σ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex).",
+			"∀σ:(prod(A, chart(A) → num → real) → num → num → complex).",
 		Hypotheses: []string{"compact_in(M.topology, ⋃M.topology)", "ps_elliptic_symbol(M, E, F, m, σ)"},
-		Conclusion: "∃τ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
+		Conclusion: "∃τ:(prod(A, chart(A) → num → real) → num → num → complex). " +
 			"    ps_symbol_extension(M, E, F, σ, τ) ∧ " +
 			"    kc_triple(cotangent_manifold(M).topology, " +
 			"        mk_kc_triple(projection_pullback(cotangent_manifold(M).topology, " +
-			"                λp:prod(A, prod(set(A), A → num → real) → num → real). fst(p), " +
+			"                λp:prod(A, chart(A) → num → real). fst(p), " +
 			"                E), " +
 			"            projection_pullback(cotangent_manifold(M).topology, " +
-			"                λp:prod(A, prod(set(A), A → num → real) → num → real). fst(p), " +
+			"                λp:prod(A, chart(A) → num → real). fst(p), " +
 			"                F), " +
 			"            τ))",
 	},
@@ -66,7 +66,7 @@ var SymbolExtensionIndependent = symbolExtensionIndependentThm{family.Add(regist
 		Binders: "∀M:manifold_ops(A). " +
 			"∀E F:projection_bundle_ops(A). " +
 			"∀m:int. " +
-			"∀σ τ υ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex).",
+			"∀σ τ υ:(prod(A, chart(A) → num → real) → num → num → complex).",
 		Hypotheses: []string{
 			"compact_in(M.topology, ⋃M.topology)",
 			"ps_elliptic_symbol(M, E, F, m, σ)",
@@ -75,26 +75,26 @@ var SymbolExtensionIndependent = symbolExtensionIndependentThm{family.Add(regist
 		},
 		Conclusion: "kc_class(cotangent_manifold(M).topology, " +
 			"    mk_kc_triple(projection_pullback(cotangent_manifold(M).topology, " +
-			"            λp:prod(A, prod(set(A), A → num → real) → num → real). fst(p), " +
+			"            λp:prod(A, chart(A) → num → real). fst(p), " +
 			"            E), " +
 			"        projection_pullback(cotangent_manifold(M).topology, " +
-			"            λp:prod(A, prod(set(A), A → num → real) → num → real). fst(p), " +
+			"            λp:prod(A, chart(A) → num → real). fst(p), " +
 			"            F), " +
 			"        τ)) = " +
 			"kc_class(cotangent_manifold(M).topology, " +
 			"    mk_kc_triple(projection_pullback(cotangent_manifold(M).topology, " +
-			"            λp:prod(A, prod(set(A), A → num → real) → num → real). fst(p), " +
+			"            λp:prod(A, chart(A) → num → real). fst(p), " +
 			"            E), " +
 			"        projection_pullback(cotangent_manifold(M).topology, " +
-			"            λp:prod(A, prod(set(A), A → num → real) → num → real). fst(p), " +
+			"            λp:prod(A, chart(A) → num → real). fst(p), " +
 			"            F), " +
 			"        υ)) ∧ " +
 			"kc_class(cotangent_manifold(M).topology, " +
 			"    mk_kc_triple(projection_pullback(cotangent_manifold(M).topology, " +
-			"            λp:prod(A, prod(set(A), A → num → real) → num → real). fst(p), " +
+			"            λp:prod(A, chart(A) → num → real). fst(p), " +
 			"            E), " +
 			"        projection_pullback(cotangent_manifold(M).topology, " +
-			"            λp:prod(A, prod(set(A), A → num → real) → num → real). fst(p), " +
+			"            λp:prod(A, chart(A) → num → real). fst(p), " +
 			"            F), " +
 			"        τ)) = " +
 			"ps_symbol_class(M, E, F, σ)",
@@ -113,14 +113,13 @@ var SymbolClassRealization = symbolClassRealizationThm{family.Add(registry.Proof
 		smooth_projection_bundle.SmoothBundleContinuous,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀M:smooth_manifold_on(A). " +
-			"∀a:set(relative_triple(prod(A, prod(set(A), A → num → real) → num → real))).",
+		Binders: "∀M:smooth_manifold_on(A). ∀a:set(relative_triple(prod(A, chart(A) → num → real))).",
 		Hypotheses: []string{
 			"compact_in(M.topology, ⋃M.topology)",
 			"a ∈ (kc_group(cotangent_manifold(M).topology)).carrier",
 		},
 		Conclusion: "∃E F:projection_bundle_ops(A). " +
-			"∃σ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
+			"∃σ:(prod(A, chart(A) → num → real) → num → num → complex). " +
 			"∃D:((A → num → complex) → A → num → complex). " +
 			"    pseudo_differential_operator(M, E, F, int_of_num(0), σ, D) ∧ " +
 			"    ps_elliptic_symbol(M, E, F, int_of_num(0), σ) ∧ " +
@@ -151,7 +150,7 @@ var IndexSobolevIndependent = indexSobolevIndependentThm{family.Add(registry.Pro
 			"∀E F:projection_bundle_ops(A). " +
 			"∀L:sobolev_localization(A). " +
 			"∀m s t:int. " +
-			"∀σ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
+			"∀σ:(prod(A, chart(A) → num → real) → num → num → complex). " +
 			"∀D:((A → num → complex) → A → num → complex).",
 		Hypotheses: []string{
 			"pseudo_differential_operator(M, E, F, m, σ, D)",
@@ -183,7 +182,7 @@ var IndexLocalizationIndependent = indexLocalizationIndependentThm{family.Add(re
 			"∀E F:projection_bundle_ops(A). " +
 			"∀L₁ L₂:sobolev_localization(A). " +
 			"∀m s:int. " +
-			"∀σ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
+			"∀σ:(prod(A, chart(A) → num → real) → num → num → complex). " +
 			"∀D:((A → num → complex) → A → num → complex).",
 		Hypotheses: []string{
 			"pseudo_differential_operator(M, E, F, m, σ, D)",
@@ -210,7 +209,7 @@ var IndexSameSymbol = indexSameSymbolThm{family.Add(registry.ProofEntry{
 			"∀E F:projection_bundle_ops(A). " +
 			"∀L:sobolev_localization(A). " +
 			"∀m s:int. " +
-			"∀σ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
+			"∀σ:(prod(A, chart(A) → num → real) → num → num → complex). " +
 			"∀D₁ D₂:((A → num → complex) → A → num → complex).",
 		Hypotheses: []string{
 			"pseudo_differential_operator(M, E, F, m, σ, D₁)",
@@ -239,7 +238,7 @@ var IndexClassIndependent = indexClassIndependentThm{family.Add(registry.ProofEn
 		Binders: "∀M:manifold_ops(A). " +
 			"∀E₁ F₁ E₂ F₂:projection_bundle_ops(A). " +
 			"∀L₁ L₂:sobolev_localization(A). " +
-			"∀σ τ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
+			"∀σ τ:(prod(A, chart(A) → num → real) → num → num → complex). " +
 			"∀D₁ D₂:((A → num → complex) → A → num → complex).",
 		Hypotheses: []string{
 			"sobolev_localization_on(M, L₁)",
@@ -266,7 +265,7 @@ var AnalyticIndexOnOperators = analyticIndexOnOperatorsThm{family.Add(registry.P
 		Binders: "∀M:manifold_ops(A). " +
 			"∀E F:projection_bundle_ops(A). " +
 			"∀L:sobolev_localization(A). " +
-			"∀σ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
+			"∀σ:(prod(A, chart(A) → num → real) → num → num → complex). " +
 			"∀D:((A → num → complex) → A → num → complex).",
 		Hypotheses: []string{
 			"sobolev_localization_on(M, L)",
@@ -328,7 +327,7 @@ var OrderReduction = orderReductionThm{family.Add(registry.ProofEntry{
 			"∀E F:projection_bundle_ops(A). " +
 			"∀L:sobolev_localization(A). " +
 			"∀m s:int. " +
-			"∀σ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
+			"∀σ:(prod(A, chart(A) → num → real) → num → num → complex). " +
 			"∀D:((A → num → complex) → A → num → complex).",
 		Hypotheses: []string{
 			"pseudo_differential_operator(M, E, F, m, σ, D)",

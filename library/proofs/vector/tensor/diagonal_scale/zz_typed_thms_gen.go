@@ -14,6 +14,30 @@ import (
 	"github.com/euc-ai/xugo/prover/proof"
 )
 
+type additionProgramThm struct{ entry *registry.ProofEntry }
+
+func (th additionProgramThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th additionProgramThm) DepName() string { return th.entry.Name }
+
+func (th additionProgramThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th additionProgramThm) At(w ext.Typed[Nat]) Fact {
+	return At(th.entry, w)
+}
+
+type andProgramThm struct{ entry *registry.ProofEntry }
+
+func (th andProgramThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th andProgramThm) DepName() string { return th.entry.Name }
+
+func (th andProgramThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th andProgramThm) At(w ext.Typed[Nat]) Fact {
+	return At(th.entry, w)
+}
+
 type bitwiseArithmeticGatesThm struct{ entry *registry.ProofEntry }
 
 func (th bitwiseArithmeticGatesThm) Entry() *registry.ProofEntry { return th.entry }
@@ -23,6 +47,30 @@ func (th bitwiseArithmeticGatesThm) DepName() string { return th.entry.Name }
 func (th bitwiseArithmeticGatesThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th bitwiseArithmeticGatesThm) At(w ext.Typed[Nat]) Fact {
+	return At(th.entry, w)
+}
+
+type borrowProgramThm struct{ entry *registry.ProofEntry }
+
+func (th borrowProgramThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th borrowProgramThm) DepName() string { return th.entry.Name }
+
+func (th borrowProgramThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th borrowProgramThm) At(w ext.Typed[Nat]) Fact {
+	return At(th.entry, w)
+}
+
+type comparisonProgramThm struct{ entry *registry.ProofEntry }
+
+func (th comparisonProgramThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th comparisonProgramThm) DepName() string { return th.entry.Name }
+
+func (th comparisonProgramThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th comparisonProgramThm) At(w ext.Typed[Nat]) Fact {
 	return At(th.entry, w)
 }
 
@@ -58,6 +106,30 @@ func (th diagGatesDefThm) At(m, n ext.Typed[Nat], l, r ext.Typed[ext.Fun[Nat, Na
 	return At(th.entry, m, n, l, r, g, x, y)
 }
 
+type diagProgramAgreesThm struct{ entry *registry.ProofEntry }
+
+func (th diagProgramAgreesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th diagProgramAgreesThm) DepName() string { return th.entry.Name }
+
+func (th diagProgramAgreesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th diagProgramAgreesThm) At(m, w, n ext.Typed[Nat], f, g ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return At(th.entry, m, w, n, f, g)
+}
+
+type diagProgramAgreesReading struct{ fact Fact }
+
+func (th diagProgramAgreesReading) AsFact() Fact { return th.fact }
+
+func (th diagProgramAgreesThm) Read(instance any) diagProgramAgreesReading {
+	return diagProgramAgreesReading{fact: Read(th.entry, instance)}
+}
+
+func (th diagProgramAgreesReading) At(g ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.fact.At(g)
+}
+
 type diagProgramDefThm struct{ entry *registry.ProofEntry }
 
 func (th diagProgramDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -72,6 +144,18 @@ func (th diagProgramDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th diagProgramDefThm) At(m, w, n ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, m, w, n, f)
+}
+
+type diagProgramOfValuesThm struct{ entry *registry.ProofEntry }
+
+func (th diagProgramOfValuesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th diagProgramOfValuesThm) DepName() string { return th.entry.Name }
+
+func (th diagProgramOfValuesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th diagProgramOfValuesThm) At(m, w, n ext.Typed[Nat], l, r, o ext.Typed[ext.Fun[Nat, Nat]], g ext.Typed[ext.Fun3[Nat, Bool, Bool, Bool]], y ext.Typed[ext.Fun2[Nat, Nat, Bool]], f ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return At(th.entry, m, w, n, l, r, o, g, y, f)
 }
 
 type diagonalScaleThm struct{ entry *registry.ProofEntry }
@@ -102,6 +186,18 @@ func (th diagonalScaleAtDefThm) At(a, T, n, L, N, D ext.Typed[Nat]) Fact {
 	return At(th.entry, a, T, n, L, N, D)
 }
 
+type equalityProgramThm struct{ entry *registry.ProofEntry }
+
+func (th equalityProgramThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th equalityProgramThm) DepName() string { return th.entry.Name }
+
+func (th equalityProgramThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th equalityProgramThm) At(w ext.Typed[Nat]) Fact {
+	return At(th.entry, w)
+}
+
 type recordArithmeticThm struct{ entry *registry.ProofEntry }
 
 func (th recordArithmeticThm) Entry() *registry.ProofEntry { return th.entry }
@@ -112,4 +208,52 @@ func (th recordArithmeticThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th recordArithmeticThm) At(w, b ext.Typed[Nat]) Fact {
 	return At(th.entry, w, b)
+}
+
+type rippleProgramThm struct{ entry *registry.ProofEntry }
+
+func (th rippleProgramThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rippleProgramThm) DepName() string { return th.entry.Name }
+
+func (th rippleProgramThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rippleProgramThm) At(m, w, e ext.Typed[Nat], h ext.Typed[ext.Set[Bool]], S, O ext.Typed[ext.Fun3[Bool, Bool, Bool, Bool]], c ext.Typed[ext.Fun2[Nat, Nat, Bool]]) Fact {
+	return At(th.entry, m, w, e, h, S, O, c)
+}
+
+type rippleProgramReading struct{ fact Fact }
+
+func (th rippleProgramReading) AsFact() Fact { return th.fact }
+
+func (th rippleProgramThm) Read(instance any) rippleProgramReading {
+	return rippleProgramReading{fact: Read(th.entry, instance)}
+}
+
+func (th rippleProgramReading) At(w ext.Typed[Nat], h ext.Typed[ext.Set[Bool]], S, O ext.Typed[ext.Fun3[Bool, Bool, Bool, Bool]], c ext.Typed[ext.Fun2[Nat, Nat, Bool]]) Fact {
+	return th.fact.At(w, h, S, O, c)
+}
+
+type selectionProgramThm struct{ entry *registry.ProofEntry }
+
+func (th selectionProgramThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th selectionProgramThm) DepName() string { return th.entry.Name }
+
+func (th selectionProgramThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th selectionProgramThm) At(w ext.Typed[Nat]) Fact {
+	return At(th.entry, w)
+}
+
+type subtractionProgramThm struct{ entry *registry.ProofEntry }
+
+func (th subtractionProgramThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th subtractionProgramThm) DepName() string { return th.entry.Name }
+
+func (th subtractionProgramThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th subtractionProgramThm) At(w ext.Typed[Nat]) Fact {
+	return At(th.entry, w)
 }

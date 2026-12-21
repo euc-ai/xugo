@@ -2,8 +2,8 @@
 // every member registers into and the family's shared recorded CNF
 // cache.
 //
-//	XUGO_RECORD_FAMILY_CNF=black_scholes.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=probability/black_scholes go test -run TestRecordFamilyCNF ./library/integrity/gates/
+//	XUGO_RECORD_FAMILY=black_scholes.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
+//	XUGO_FAMILY_GC=probability/black_scholes go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/
 
 package black_scholes
 

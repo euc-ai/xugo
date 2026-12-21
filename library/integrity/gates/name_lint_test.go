@@ -98,60 +98,84 @@ func declaredNameKeysIn(af *ast.File) map[string]string {
 	return out
 }
 
-// gitShowAll returns the content of each repo-relative path at ref,
-// keyed by path, from ONE `git cat-file --batch` process fed every
-// `<ref>:<path>` spec on its stdin; a path the ref does not have is
-// absent from the result. One process rather than one `git show` per
-// file: 704 of those were 7 s of a gate whose own work is under a
-// second. A spec is one line, so a path holding a newline is refused —
-// the corpus has none.
-func gitShowAll(repo, ref string, rels []string) (map[string][]byte, error) {
+// walkBase reads the selected files in package order. Git answers in
+// request order, so a missing file consumes its own header and no bytes.
+func walkBase(t *testing.T, repo, base string, groups [][]string, visit func([]string, map[string][]byte)) {
+	t.Helper()
 	var specs bytes.Buffer
-	for _, rel := range rels {
-		if strings.Contains(rel, "\n") {
-			return nil, fmt.Errorf("path %q holds a newline, which one cat-file spec cannot carry", rel)
+	for _, files := range groups {
+		for _, f := range files {
+			abs, err := filepath.Abs(f)
+			if err != nil {
+				t.Fatal(err)
+			}
+			rel, err := filepath.Rel(repo, abs)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.ContainsAny(rel, "\r\n") {
+				t.Fatalf("cat-file cannot read a path containing a newline: %q", rel)
+			}
+			specs.WriteString(base + ":" + filepath.ToSlash(rel) + "\n")
 		}
-		specs.WriteString(ref + ":" + rel + "\n")
 	}
 	cmd := exec.Command("git", "-C", repo, "cat-file", "--batch")
 	cmd.Stdin = &specs
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
-	out, err := cmd.Output()
+	out, err := cmd.StdoutPipe()
 	if err != nil {
-		return nil, fmt.Errorf("git cat-file --batch: %v: %s", err, strings.TrimSpace(stderr.String()))
+		t.Fatal(err)
 	}
-	// Each spec answers in order: `<oid> blob <size>`, the bytes, a
-	// newline — or `<spec> missing`.
-	r := bufio.NewReader(bytes.NewReader(out))
-	got := make(map[string][]byte, len(rels))
-	for _, rel := range rels {
-		header, err := r.ReadString('\n')
-		if err != nil {
-			return nil, fmt.Errorf("git cat-file --batch: output ends before %s:%s: %v", ref, rel, err)
-		}
-		header = strings.TrimSuffix(header, "\n")
-		if strings.HasSuffix(header, " missing") {
-			continue
-		}
-		fields := strings.Fields(header)
-		if len(fields) != 3 || fields[1] != "blob" {
-			return nil, fmt.Errorf("git cat-file --batch: %s:%s: unexpected header %q", ref, rel, header)
-		}
-		size, err := strconv.Atoi(fields[2])
-		if err != nil {
-			return nil, fmt.Errorf("git cat-file --batch: %s:%s: size in %q: %v", ref, rel, header, err)
-		}
-		content := make([]byte, size)
-		if _, err := io.ReadFull(r, content); err != nil {
-			return nil, fmt.Errorf("git cat-file --batch: %s:%s: %d bytes announced, fewer read: %v", ref, rel, size, err)
-		}
-		if nl, err := r.ReadByte(); err != nil || nl != '\n' {
-			return nil, fmt.Errorf("git cat-file --batch: %s:%s: no newline after its %d bytes", ref, rel, size)
-		}
-		got[rel] = content
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
 	}
-	return got, nil
+	defer func() {
+		out.Close()
+		if err := cmd.Wait(); err != nil {
+			t.Errorf("git cat-file --batch: %v: %s", err, strings.TrimSpace(stderr.String()))
+		}
+	}()
+	reader := bufio.NewReader(out)
+	for _, files := range groups {
+		sources := map[string][]byte{}
+		for _, file := range files {
+			src, err := readBaseBlob(reader)
+			if err != nil {
+				t.Fatalf("git cat-file --batch: %s:%s: %v", base, file, err)
+			}
+			if src != nil {
+				sources[file] = src
+			}
+		}
+		visit(files, sources)
+	}
+}
+
+func readBaseBlob(r *bufio.Reader) ([]byte, error) {
+	header, err := r.ReadString('\n')
+	if err != nil {
+		return nil, err
+	}
+	if strings.HasSuffix(header, " missing\n") {
+		return nil, nil
+	}
+	fields := strings.Fields(header)
+	if len(fields) != 3 || fields[1] != "blob" {
+		return nil, fmt.Errorf("unexpected header %q", header)
+	}
+	size, err := strconv.Atoi(fields[2])
+	if err != nil || size < 0 {
+		return nil, fmt.Errorf("bad size in %q", header)
+	}
+	content := make([]byte, size)
+	if _, err := io.ReadFull(r, content); err != nil {
+		return nil, err
+	}
+	if nl, err := r.ReadByte(); err != nil || nl != '\n' {
+		return nil, fmt.Errorf("no newline after %d bytes", size)
+	}
+	return content, nil
 }
 
 // envGateBase names the git ref the gates that compare the tree against
@@ -182,73 +206,6 @@ func gateBase(t *testing.T) (repo, base string) {
 	return repo, base
 }
 
-// chapterCopy is one chapter proof file as the tree or a commit holds
-// it: its bytes, and its syntax tree in fset. Where the bytes do not
-// parse the tree is nil and err says why.
-type chapterCopy struct {
-	src  []byte
-	fset *token.FileSet
-	af   *ast.File
-	err  error
-}
-
-// chapterTreeCopy is f as the tree holds it.
-func chapterTreeCopy(t *testing.T, f string) chapterCopy {
-	t.Helper()
-	return chapterCopy{src: chapterSource(t, f), fset: chapterFileSet(t), af: chapterAST(t, f)}
-}
-
-// chapterBaseCopies is chapterCopiesAtBase's answer for each base asked.
-var chapterBaseCopies = map[string]map[string]chapterCopy{}
-
-// chapterCopiesAtBase is each chapter proof file as base holds it, keyed
-// by the file as chapterProofFiles lists it; a file the base does not
-// have is absent. The files are read from git and parsed once for a
-// base, and a file whose bytes at base are the tree's is the tree's
-// copy, parsed once for both.
-func chapterCopiesAtBase(t *testing.T, repo, base string) map[string]chapterCopy {
-	t.Helper()
-	if copies, done := chapterBaseCopies[base]; done {
-		return copies
-	}
-	files := chapterProofFiles(t)
-	rels := make([]string, len(files))
-	for i, f := range files {
-		abs, err := filepath.Abs(f)
-		if err != nil {
-			t.Fatalf("abs %s: %v", f, err)
-		}
-		rel, err := filepath.Rel(repo, abs)
-		if err != nil {
-			t.Fatalf("rel %s: %v", abs, err)
-		}
-		rels[i] = filepath.ToSlash(rel)
-	}
-	atBase, err := gitShowAll(repo, base, rels)
-	if err != nil {
-		t.Fatalf("reading the chapter files at %s: %v", base, err)
-	}
-	baseSet := token.NewFileSet()
-	copies := make(map[string]chapterCopy, len(atBase))
-	for i, f := range files {
-		src, ok := atBase[rels[i]]
-		if !ok {
-			continue
-		}
-		if bytes.Equal(src, chapterSource(t, f)) {
-			copies[f] = chapterTreeCopy(t, f)
-			continue
-		}
-		af, err := parser.ParseFile(baseSet, f, src, 0)
-		if err != nil {
-			af = nil
-		}
-		copies[f] = chapterCopy{src: src, fset: baseSet, af: af, err: err}
-	}
-	chapterBaseCopies[base] = copies
-	return copies
-}
-
 func TestLintRepointedNames(t *testing.T) {
 	repo, base := gateBase(t)
 
@@ -258,42 +215,41 @@ func TestLintRepointedNames(t *testing.T) {
 	}
 	var findings []finding
 	compared := 0
-	atBase := chapterCopiesAtBase(t, repo, base)
-	for _, f := range chapterProofFiles(t) {
-		held, exists := atBase[f]
-		if !exists {
-			continue // a file the base does not have declares nothing there
-		}
-		if held.af == nil {
-			// The base's copy of a file need not parse under the current
-			// toolchain's expectations; a file that does not parse
-			// declares nothing this gate can read.
-			t.Logf("%s at %s does not parse (%v) — skipped", chapterRel(f), base, held.err)
-			continue
-		}
-		declared := declaredNameKeysIn(held.af)
-		fam := famByDir[path.Dir(filepath.ToSlash(f))]
-		if fam == nil {
-			continue
-		}
-		prefix := path.Base(fam.Name) + "."
-		for short, oldKey := range declared {
-			name := prefix + short
-			entry, ok := registry.ByName(name)
+	walkBase(t, repo, base, chapterGroups(chapterProofFiles(t)), func(files []string, sources map[string][]byte) {
+		for _, f := range files {
+			src, ok := sources[f]
 			if !ok {
-				continue // the name is gone: a rename or a retirement, no citer resolves it
-			}
-			compared++
-			if entry.Key == oldKey {
 				continue
 			}
-			occupant, live := registry.ByKey(oldKey)
-			if !live || occupant.Name == name {
-				continue // the theorem itself moved key: a restatement, the citers' replay checks it
+			af, err := parser.ParseFile(token.NewFileSet(), f, src, parser.SkipObjectResolution)
+			if err != nil {
+				t.Logf("%s at %s does not parse (%v) — skipped", chapterRel(f), base, err)
+				continue
 			}
-			findings = append(findings, finding{name: name, oldKey: oldKey, newKey: entry.Key, occupant: occupant.Name, file: chapterRel(f)})
+			declared := declaredNameKeysIn(af)
+			fam := famByDir[path.Dir(filepath.ToSlash(f))]
+			if fam == nil {
+				continue
+			}
+			prefix := path.Base(fam.Name) + "."
+			for short, oldKey := range declared {
+				name := prefix + short
+				entry, ok := registry.ByName(name)
+				if !ok {
+					continue // the name is gone: a rename or a retirement, no citer resolves it
+				}
+				compared++
+				if entry.Key == oldKey {
+					continue
+				}
+				occupant, live := registry.ByKey(oldKey)
+				if !live || occupant.Name == name {
+					continue // the theorem itself moved key: a restatement, the citers' replay checks it
+				}
+				findings = append(findings, finding{name: name, oldKey: oldKey, newKey: entry.Key, occupant: occupant.Name, file: chapterRel(f)})
+			}
 		}
-	}
+	})
 	sort.Slice(findings, func(i, j int) bool { return findings[i].name < findings[j].name })
 	for _, x := range findings {
 		t.Logf("re-pointed: %s: registered name %s pointed at %s at %s and now resolves to %s, while %s is registered as %s — "+

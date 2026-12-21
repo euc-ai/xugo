@@ -41,6 +41,7 @@ not see.
 | `AbsInv` | `complex_abs(complex_inv(z)) = real_inv(complex_abs(z))` |
 | `AbsDiv` | `complex_abs(w / v) = complex_abs(w) / complex_abs(v)` |
 | `AbsPow` | `complex_abs(z ^ n) = real_pow(complex_abs(z), n)` |
+| `ComplexAbsProduct` | `finite(s) ⇒ complex_abs(Π_{x∈s} F(x)) = Π_{x∈s} complex_abs(F(x))` |
 | `AbsRootOfUnity` | `z ^ n = complex_of_real(&1) ∧ n ≠ 0 ⇒ complex_abs(z) = &1` |
 
 The radicand of `z · w` is the product of the two radicands — the
@@ -51,8 +52,10 @@ uniqueness of the root.
 The inverse follows from the product: the modulus is a map from ℂ to
 ℝ that respects zero, one and products — not sums, which `field.MapInv`
 does not ask for — so it carries inverses to inverses, and with the
-product, quotients to quotients. So does the
-power: a map keeping one and products carries powers to powers
+product, quotients to quotients. A finite product goes the same way:
+the modulus carries the fold of the factors under ℂ's product to the fold
+of their moduli under ℝ's (`finite_sum.ModuleSumMonoidHomomorphism`). So
+does the power: a map keeping one and products carries powers to powers
 (`comm_monoid.MapPow`), and ℝ's power is its product's
 (`real_pow.MonoidPow`). `z ^ n` is ℂ's power, the monoid power of its
 product, which this chapter binds. A root of unity has modulus 1.

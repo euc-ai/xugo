@@ -26,7 +26,7 @@ var DiagonalFiberMapZero = diagonalFiberMapZeroThm{family.Add(registry.ProofEntr
 			"∀N:num. " +
 			"∀i:(A → num → real). " +
 			"∀r:((num → real) → A). " +
-			"∀c:prod(set(A), A → num → real). " +
+			"∀c:chart(A). " +
 			"∀x:A.",
 		Hypotheses: []string{"r(i(x)) = x"},
 		Conclusion: "diagonal_fiber_map(M, N, i, r, c, x)((λj:num. &0)) = x",
@@ -59,7 +59,7 @@ var DiagonalFiberMapZeroJacobian = diagonalFiberMapZeroJacobianThm{family.Add(re
 			"∀i:(A → num → real). " +
 			"∀U:set(num → real). " +
 			"∀r:((num → real) → A). " +
-			"∀c:prod(set(A), A → num → real). " +
+			"∀c:chart(A). " +
 			"∀x:A.",
 		Hypotheses: []string{
 			"smooth_manifold_embedding(M, euclidean_manifold(N), i)",
@@ -109,7 +109,7 @@ var DiagonalFiberDiffeomorphism = diagonalFiberDiffeomorphismThm{family.Add(regi
 			"∀r:((num → real) → A). " +
 			"∀δ:real. " +
 			"∀W:set(prod(A, A)). " +
-			"∀c:prod(set(A), A → num → real). " +
+			"∀c:chart(A). " +
 			"∀x:A.",
 		Hypotheses: []string{
 			"smooth_manifold_embedding(M, euclidean_manifold(N), i)",

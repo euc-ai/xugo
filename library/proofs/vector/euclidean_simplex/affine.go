@@ -40,11 +40,13 @@ type pointMap = Fun2[point, Nat, Real]
 var SimplexReading = simplexReadingThm{family.Add(registry.ProofEntry{
 	Name: "SimplexReading",
 	Key:  "prop_95f173fd6adbbd62",
-	Build: family.Theorem(Statement{
-		Binders: "∀m:num. ∀x:(num → real).",
-		Conclusion: "x ∈ {y:num → real | vec⟨m⟩(y) ∧ (∀i:num. i < m ⇒ &0 ≤ y(i)) ∧ Σ_{i<m} y(i) ≤ &1} ⇔ " +
-			"vec⟨m⟩(x) ∧ simplex_affine_coordinates(m, x) ∈ euclidean_simplex(m)",
-	}, func(a *Argument, m *Expr[Nat], x *Expr[Fun[Nat, Real]]) {
+	Build: family.Theorem("∀m:num. ∀x:(num → real). "+
+		"    x ∈ {y:vec⟨m⟩(real) | (∀i:num. i < m ⇒ &0 ≤ y(i)) ∧ Σ_{i<m} y(i) ≤ &1} ⇔ "+
+		"    vec⟨m⟩(x) ∧ simplex_affine_coordinates(m, x) ∈ euclidean_simplex(m)", func(
+		a *Argument,
+		m *Expr[Nat],
+		x *Expr[Fun[Nat, Real]],
+	) {
 		zero := a.TermAs[Nat]("0")
 		first := a.Have(
 			"the first affine coordinate is 1 − Σ x",
@@ -148,10 +150,7 @@ var AffineCoordinatesPrepend = affineCoordinatesPrependThm{family.Add(registry.P
 	Name: "AffineCoordinatesPrepend",
 	Key:  "prop_11440d37249204a1",
 	Build: family.Theorem(Statement{
-		Binders: "∀k:num. ∀y:(num → real).",
-		Hypotheses: []string{
-			"vec⟨k⟩(y)",
-		},
+		Binders:    "∀k:num. ∀y:vec⟨k⟩(real).",
 		Conclusion: "simplex_affine_coordinates(k, y) = «cons»(&1 - Σ_{i<k} y(i), y)",
 		Abbrev: Abbrev{
 			{Name: "cons", Text: "λs:real. λy:(num → real). λi:num. COND(i = 0, s, y(i - 1))"},
@@ -242,7 +241,7 @@ var AffineCoordinatesSmooth = affineCoordinatesSmoothThm{family.Add(registry.Pro
 			vectors := a.TermAs[Set[point]]("{x:num → real | vec⟨m⟩(x)}")
 			lands := a.Have(
 				"L carries ℝᵐ into ℝᵐ⁺¹",
-				"∀u:(num → real). vec⟨m⟩(u) ⇒ vec⟨m + 1⟩(L(u))",
+				"∀u:vec⟨m⟩(real). vec⟨m + 1⟩(L(u))",
 				LDef.Rw(),
 				Simp(Fwd(vec_space.VecDef)),
 				ByArith())
@@ -497,18 +496,19 @@ var AffineCoordinatesFace = affineCoordinatesFaceThm{family.Add(registry.ProofEn
 var CofaceSmooth = cofaceSmoothThm{family.Add(registry.ProofEntry{
 	Name: "CofaceSmooth",
 	Key:  "prop_f8b1c7d0fb9af8a2",
-	Build: family.Theorem(Statement{
-		Binders: "∀k j:num.",
-		Conclusion: "vec_smooth_map_on⟨k, k + 1⟩({x:num → real | vec⟨k⟩(x)}, euclidean_coface(j)) ∧ " +
-			"(∀y:(num → real). " +
-			"    vec⟨k⟩(y) ⇒ " +
-			"    vec_jacobian_matrix⟨k, k + 1⟩(euclidean_coface(j), y) = " +
-			"    (λa:num. λb:num. COND(a < k + 1 ∧ b < k, COND(a = COND(b < j, b, b + 1), &1, &0), &0)))",
-	}, func(a *Argument, k, j *Expr[Nat]) {
+	Build: family.Theorem("∀k j:num. "+
+		"    vec_smooth_map_on⟨k, k + 1⟩({x:num → real | vec⟨k⟩(x)}, euclidean_coface(j)) ∧ "+
+		"    (∀y:vec⟨k⟩(real). "+
+		"        vec_jacobian_matrix⟨k, k + 1⟩(euclidean_coface(j), y) = "+
+		"        λa:num. λb:num. "+
+		"            COND(a < k + 1 ∧ b < k, COND(a = COND(b < j, b, b + 1), &1, &0), &0))", func(
+		a *Argument,
+		k, j *Expr[Nat],
+	) {
 		vectors := a.TermAs[Set[point]]("{x:num → real | vec⟨k⟩(x)}")
 		lands := a.Have(
 			"the coface carries ℝᵏ into ℝᵏ⁺¹",
-			"∀u:(num → real). vec⟨k⟩(u) ⇒ vec⟨k + 1⟩(euclidean_coface(j, u))",
+			"∀u:vec⟨k⟩(real). vec⟨k + 1⟩(euclidean_coface(j, u))",
 			Simp(Fwd(vec_space.VecDef), Fwd(EuclideanCofaceDef)),
 			Derive(func(b *Argument) {
 				b.FixAs[point]("u")

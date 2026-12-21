@@ -10,11 +10,12 @@ import (
 
 // The type vocabulary of a statement text.
 //
-// A type position names one of four things: a type variable (a single
+// A type position names one of five things: a type variable (a single
 // uppercase letter, or the `var:<name>` form), a type the engine itself
 // mints (BuiltinTypeArity: bool, num, prod and the arithmetic
 // carriers the parser dispatches on), a spelling the DSL defines (the
-// alias below), or a type constructor some chapter minted — `list(A)`,
+// alias below), a spelling a chapter declared (typealias.go), or a
+// type constructor some chapter minted — `list(A)`,
 // `option(A)`, a datatype. The last kind is the corpus's vocabulary,
 // not the DSL's: a ParseScope's TypeResolver answers for it (the
 // process ConstMetaManager, where a type name is known exactly when a
@@ -26,7 +27,7 @@ import (
 // round-trip probes) the check keeps only the DSL's own facts: the
 // alias's arity and the built-in types' arities.
 
-// typeAliasSet is the DSL's one type alias: `set(τ)` spells `τ → bool`.
+// typeAliasSet is the DSL's own type alias: `set(τ)` spells `τ → bool`.
 // It is a spelling, not a type — resolveType lowers it, so keys,
 // matching and the printers never see a type named set. A set and a
 // predicate are one type in the logic; the alias lets an author say
@@ -35,13 +36,30 @@ import (
 // never applied.
 const typeAliasSet = "set"
 
-// TypeAliasArity reports whether name is a spelling the DSL defines —
-// a name no chapter may mint a type under — and the arity it takes.
+// TypeAliasArity reports whether name is a spelling and not a type —
+// the DSL's own set, or an alias a chapter declared (typealias.go): a
+// name no chapter may mint a type under — and the arity it takes.
 func TypeAliasArity(name string) (arity int, ok bool) {
 	if name == typeAliasSet {
 		return 1, true
 	}
+	if alias := lookupTypeAlias(name); alias != nil {
+		return len(alias.Params), true
+	}
 	return 0, false
+}
+
+// TypeAliasMeaning is the alias named name with the type it stands
+// for, as a refusal quotes it: `set(τ) = τ → bool`, `chart(A) =
+// prod(set(A), A → num → real)`. "" for a name that is no alias.
+func TypeAliasMeaning(name string) string {
+	if name == typeAliasSet {
+		return "set(τ) = τ → bool"
+	}
+	if alias := lookupTypeAlias(name); alias != nil {
+		return alias.Head() + " = " + alias.Type
+	}
+	return ""
 }
 
 // builtinTypes is every type the engine mints for itself, read off the
@@ -82,14 +100,23 @@ func checkTypeNames(names []*astTypeNamed, resolver func(string) (int, bool)) []
 	var out []InputDiagnostic
 	for _, n := range names {
 		nargs := len(n.args)
+		if len(n.dims) > 0 {
+			// A predicate binder the expansion did not write out: one
+			// standing where no binder's whole type does, or naming a
+			// constant that declares no subject.
+			out = append(out, typeNameDiag(n, CodeValidation,
+				fmt.Sprintf("%s⟨…⟩ is no type here: a predicate stands as the whole type of a ∀ or ∃ binder or of a set-builder's variable, and only one that declares its subject", n.name),
+				predicateBinderSuggestion))
+			continue
+		}
 		if nargs == 0 && isTypeVarName(n.name) {
 			continue
 		}
 		if arity, ok := TypeAliasArity(n.name); ok {
 			if nargs != arity {
 				out = append(out, typeNameDiag(n, CodeArityMismatch,
-					fmt.Sprintf("type %s takes %d argument, got %d", n.name, arity, nargs),
-					"write set(τ) for the type of sets of τ"))
+					fmt.Sprintf("type %s takes %d argument(s), got %d", n.name, arity, nargs),
+					"it is the alias "+TypeAliasMeaning(n.name)))
 			}
 			continue
 		}

@@ -31,7 +31,7 @@ var SmoothFunctionDef = smoothFunctionDefThm{family.Define(registry.DefEntry{
 			"    smooth_manifold_function(M, f) ⇔ " +
 			"    smooth_manifold_on(M) ∧ " +
 			"    (∀x:A. x ∉ ⋃M.topology ⇒ f(x) = &0) ∧ " +
-			"    (∀c:prod(set(A), A → num → real). " +
+			"    (∀c:chart(A). " +
 			"        compatible_chart(M, c) ⇒ vec_smooth_on⟨M.dim⟩(«chart image»(c), f ∘ «chart inverse»(c)))",
 	},
 })}
@@ -74,7 +74,7 @@ var SmoothFunctionInCharts = smoothFunctionInChartsThm{family.Add(registry.Proof
 	Name: "SmoothFunctionInCharts",
 	Key:  "prop_e2a77cf1847129f",
 	Build: family.Theorem(Statement{
-		Binders:    "∀M:manifold_ops(A). ∀f:(A → real). ∀c:prod(set(A), A → num → real).",
+		Binders:    "∀M:manifold_ops(A). ∀f:(A → real). ∀c:chart(A).",
 		Hypotheses: []string{"smooth_manifold_function(M, f)", "compatible_chart(M, c)"},
 		Conclusion: "vec_smooth_on⟨M.dim⟩(«chart image»(c), f ∘ «chart inverse»(c))",
 	},

@@ -15,6 +15,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/indexed_functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -478,6 +479,26 @@ var DiagonalOn = diagonalOnThm{family.Add(registry.ProofEntry{
 					"off the choices of labels no one label of L sits at every site of S, so the coefficient is zero",
 					By(isChoice)),
 			))
+	}),
+})}
+
+// NumberedDiagonalOn — the diagonal on all of a finite set of sites J with the first n numbered labels
+// is a tensor on J: the numbered labels are finitely many, and J lies in itself.
+var NumberedDiagonalOn = numberedDiagonalOnThm{family.Add(registry.ProofEntry{
+	Name: "NumberedDiagonalOn",
+	Key:  "prop_90831e8b4ce1e739",
+	Build: family.Theorem(Statement{
+		Binders:    "∀R:comm_ring_on(A). ∀J:set(B). ∀n:num.",
+		Hypotheses: []string{"finite(J)"},
+		Conclusion: "site_tensor_on(R, J, site_diagonal(R, J, number_labels(n)))",
+	}, func(a *Argument, R comm_ring.CommRingFact[on.R], J *Expr[Set[B]], finiteJ Fact, n *Expr[Nat]) {
+		a.Show(
+			"the numbered labels are finitely many, and J lies in itself",
+			By(
+				finiteJ,
+				NumberLabelsCard.At(n),
+				set_order.SubsetRefl.At(J),
+				DiagonalOn.Read(R).At(J, J, a.TermAs[Set[Fun[Nat, Nat]]]("number_labels(n)"))))
 	}),
 })}
 

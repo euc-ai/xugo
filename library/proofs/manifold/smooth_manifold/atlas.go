@@ -36,7 +36,7 @@ var ChartOpenImage = chartOpenImageThm{family.Add(registry.ProofEntry{
 	Name: "ChartOpenImage",
 	Key:  "prop_5e5ddb7a06820d2a",
 	Build: family.Theorem(Statement{
-		Binders: "∀n:num. ∀T:set(set(A)). ∀c:prod(set(A), A → num → real). ∀U:set(A).",
+		Binders: "∀n:num. ∀T:set(set(A)). ∀c:chart(A). ∀U:set(A).",
 		Hypotheses: []string{
 			"manifold_chart⟨n⟩(T, c)",
 			"U ∈ T",
@@ -94,7 +94,7 @@ var ChartInjective = chartInjectiveThm{family.Add(registry.ProofEntry{
 	Name: "ChartInjective",
 	Key:  "prop_e430f4ebbbb2f6da",
 	Build: family.Theorem(Statement{
-		Binders: "∀n:num. ∀T:set(set(A)). ∀c:prod(set(A), A → num → real).",
+		Binders: "∀n:num. ∀T:set(set(A)). ∀c:chart(A).",
 		Hypotheses: []string{
 			"manifold_chart⟨n⟩(T, c)",
 		},
@@ -134,7 +134,7 @@ var ChartCoordinateVector = chartCoordinateVectorThm{family.Add(registry.ProofEn
 	Name: "ChartCoordinateVector",
 	Key:  "prop_20a58d045391464d",
 	Build: family.Theorem(Statement{
-		Binders:    "∀n:num. ∀T:set(set(A)). ∀c:prod(set(A), A → num → real). ∀z:A.",
+		Binders:    "∀n:num. ∀T:set(set(A)). ∀c:chart(A). ∀z:A.",
 		Hypotheses: []string{"manifold_chart⟨n⟩(T, c)", "z ∈ fst(c)"},
 		Conclusion: "vec⟨n⟩(snd(c, z))",
 	},
@@ -171,7 +171,7 @@ var ChartRestrict = chartRestrictThm{family.Add(registry.ProofEntry{
 	Name: "ChartRestrict",
 	Key:  "prop_9460a8927168f2a4",
 	Build: family.Theorem(Statement{
-		Binders:    "∀n:num. ∀T:set(set(A)). ∀c:prod(set(A), A → num → real). ∀U:set(A).",
+		Binders:    "∀n:num. ∀T:set(set(A)). ∀c:chart(A). ∀U:set(A).",
 		Hypotheses: []string{"manifold_chart⟨n⟩(T, c)", "U ∈ T", "U ⊆ fst(c)"},
 		Conclusion: "manifold_chart⟨n⟩(T, (U, snd(c)))",
 	},
@@ -241,7 +241,7 @@ var ChartOverlapOpen = chartOverlapOpenThm{family.Add(registry.ProofEntry{
 	Name: "ChartOverlapOpen",
 	Key:  "prop_913fe1db091f736",
 	Build: family.Theorem(Statement{
-		Binders:    "∀n:num. ∀T:set(set(A)). ∀c d:prod(set(A), A → num → real).",
+		Binders:    "∀n:num. ∀T:set(set(A)). ∀c d:chart(A).",
 		Hypotheses: []string{"manifold_chart⟨n⟩(T, c)", "manifold_chart⟨n⟩(T, d)"},
 		Conclusion: "«overlap»(c, d) ∈ euclidean_topology(n)",
 	},
@@ -271,7 +271,7 @@ var ChartPreimageOpen = chartPreimageOpenThm{family.Add(registry.ProofEntry{
 	Name: "ChartPreimageOpen",
 	Key:  "prop_2a6463b0855c4375",
 	Build: family.Theorem(Statement{
-		Binders: "∀n:num. ∀T:set(set(A)). ∀c:prod(set(A), A → num → real). ∀E:set(num → real).",
+		Binders: "∀n:num. ∀T:set(set(A)). ∀c:chart(A). ∀E:set(num → real).",
 		Hypotheses: []string{
 			"manifold_chart⟨n⟩(T, c)",
 			"E ∈ euclidean_topology(n)",
@@ -340,7 +340,7 @@ var TransitionAtChartPoint = transitionAtChartPointThm{family.Add(registry.Proof
 	Name: "TransitionAtChartPoint",
 	Key:  "prop_de63509e311c669a",
 	Build: family.Theorem(Statement{
-		Binders:    "∀c d:prod(set(A), A → num → real). ∀z:A.",
+		Binders:    "∀c d:chart(A). ∀z:A.",
 		Hypotheses: []string{"injective_on(fst(c), snd(c))", "z ∈ fst(c)"},
 		Conclusion: "«transition»(c, d)(snd(c, z)) = snd(d, z)",
 	},
@@ -369,7 +369,7 @@ var CutTransition = cutTransitionThm{family.Add(registry.ProofEntry{
 	Name: "CutTransition",
 	Key:  "prop_2e7117e3fd831a2d",
 	Build: family.Theorem(Statement{
-		Binders:    "∀c d:prod(set(A), A → num → real). ∀V:set(A). ∀y:(num → real).",
+		Binders:    "∀c d:chart(A). ∀V:set(A). ∀y:(num → real).",
 		Hypotheses: []string{"injective_on(fst(c), snd(c))", "y ∈ image(snd(c), fst(c) ∩ V)"},
 		Conclusion: "«transition»(«chart cut»(c, V), d)(y) = «transition»(c, d)(y)",
 	},
@@ -403,7 +403,7 @@ var CompatibleChartInjective = compatibleChartInjectiveThm{family.Add(registry.P
 	Name: "CompatibleChartInjective",
 	Key:  "prop_3fcfdabeec810e88",
 	Build: family.Theorem(Statement{
-		Binders:    "∀M:manifold_ops(A). ∀c:prod(set(A), A → num → real).",
+		Binders:    "∀M:manifold_ops(A). ∀c:chart(A).",
 		Hypotheses: []string{"compatible_chart(M, c)"},
 		Conclusion: "injective_on(fst(c), snd(c))",
 	},
@@ -428,7 +428,7 @@ var CompatibleChartDomainOpen = compatibleChartDomainOpenThm{family.Add(registry
 	Name: "CompatibleChartDomainOpen",
 	Key:  "prop_bb21ffe7bbdb23d7",
 	Build: family.Theorem(Statement{
-		Binders:    "∀M:manifold_ops(A). ∀c:prod(set(A), A → num → real).",
+		Binders:    "∀M:manifold_ops(A). ∀c:chart(A).",
 		Hypotheses: []string{"compatible_chart(M, c)"},
 		Conclusion: "fst(c) ∈ M.topology",
 	},
@@ -454,7 +454,7 @@ var CompatibleChartImage = compatibleChartImageThm{family.Add(registry.ProofEntr
 	Name: "CompatibleChartImage",
 	Key:  "prop_7e059c5af2a56c58",
 	Build: family.Theorem(Statement{
-		Binders:    "∀M:manifold_ops(A). ∀c:prod(set(A), A → num → real).",
+		Binders:    "∀M:manifold_ops(A). ∀c:chart(A).",
 		Hypotheses: []string{"compatible_chart(M, c)"},
 		Conclusion: "«chart image»(c) ∈ euclidean_topology(M.dim) ∧ " +
 			"(∀y:(num → real). y ∈ «chart image»(c) ⇒ inverse_on(fst(c), snd(c), y) ∈ ⋃M.topology)",
@@ -481,7 +481,7 @@ var AtlasMemberCompatible = atlasMemberCompatibleThm{family.Add(registry.ProofEn
 	Name: "AtlasMemberCompatible",
 	Key:  "prop_1bd8eb94b079f6e1",
 	Build: family.Theorem(Statement{
-		Binders:    "∀M:manifold_ops(A). ∀c:prod(set(A), A → num → real).",
+		Binders:    "∀M:manifold_ops(A). ∀c:chart(A).",
 		Hypotheses: []string{"smooth_atlas⟨M.dim⟩(M.topology, M.atlas)", "c ∈ M.atlas"},
 		Conclusion: "compatible_chart(M, c)",
 	},
@@ -513,7 +513,7 @@ var CompatibleChartAround = compatibleChartAroundThm{family.Add(registry.ProofEn
 	Build: family.Theorem(Statement{
 		Binders:    "∀M:manifold_ops(A). ∀x:A.",
 		Hypotheses: []string{"smooth_atlas⟨M.dim⟩(M.topology, M.atlas)", "x ∈ ⋃M.topology"},
-		Conclusion: "∃c:prod(set(A), A → num → real). compatible_chart(M, c) ∧ x ∈ fst(c)",
+		Conclusion: "∃c:chart(A). compatible_chart(M, c) ∧ x ∈ fst(c)",
 	},
 		func(
 			a *Argument,
@@ -551,7 +551,7 @@ var CompatibleChartRestrict = compatibleChartRestrictThm{family.Add(registry.Pro
 		"makes each atlas domain open, so the restricted chart's overlap images " +
 		"are open and its transitions are the original ones on smaller open sets.",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). ∀c:prod(set(A), A → num → real). ∀U:set(A).",
+		Binders: "∀M:manifold_ops(A). ∀c:chart(A). ∀U:set(A).",
 		Hypotheses: []string{
 			"smooth_atlas⟨M.dim⟩(M.topology, M.atlas)",
 			"compatible_chart(M, c)",
@@ -585,7 +585,7 @@ var CompatibleChartRestrict = compatibleChartRestrictThm{family.Add(registry.Pro
 			transitions := a.Have(
 				"The restriction changes smoothly to and from every atlas chart",
 				Statement{
-					Binders:    "∀d:prod(set(A), A → num → real).",
+					Binders:    "∀d:chart(A).",
 					Hypotheses: []string{"d ∈ M.atlas"},
 					Conclusion: "vec_smooth_map_on⟨M.dim, M.dim⟩(image(snd(c), U ∩ fst(d)), " +
 						"    snd(d) ∘ inverse_on(U, snd(c))) ∧ " +
@@ -694,7 +694,7 @@ var CompatibleChartCut = compatibleChartCutThm{family.Add(registry.ProofEntry{
 	Name: "CompatibleChartCut",
 	Key:  "prop_c6ddef3f76adb227",
 	Build: family.Theorem(Statement{
-		Binders:    "∀M:smooth_manifold_on(A). ∀c:prod(set(A), A → num → real). ∀V:set(A).",
+		Binders:    "∀M:smooth_manifold_on(A). ∀c:chart(A). ∀V:set(A).",
 		Hypotheses: []string{"compatible_chart(M, c)", "V ∈ M.topology"},
 		Conclusion: "compatible_chart(M, «chart cut»(c, V))",
 	}, func(
@@ -737,7 +737,7 @@ var CompatibleTransitionSmooth = compatibleTransitionSmoothThm{family.Add(regist
 		"empty, noncovering chart family would impose no smoothness. No " +
 		"Hausdorff or countability assumption is needed for this local argument.",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). ∀c d:prod(set(A), A → num → real).",
+		Binders: "∀M:manifold_ops(A). ∀c d:chart(A).",
 		Hypotheses: []string{
 			"smooth_atlas⟨M.dim⟩(M.topology, M.atlas)",
 			"compatible_chart(M, c)",
@@ -807,7 +807,7 @@ var CompatibleTransitionSmooth = compatibleTransitionSmoothThm{family.Add(regist
 						BySets(atPoint, cOpen, set_order.MemberSubsetUnions.At(T, b.TermAs[Set[A]]("fst(c)"))))
 					e, eAtPoint := b.ObtainAs[chart](
 						"Choose an atlas chart e through z",
-						"∃e:prod(set(A), A → num → real). e ∈ M.atlas ∧ z ∈ fst(e)",
+						"∃e:chart(A). e ∈ M.atlas ∧ z ∈ fst(e)",
 						BySets(covers, zInSpace))
 					eChart := b.Have(
 						"e is a chart",
@@ -953,7 +953,7 @@ var CompatibleTransition = compatibleTransitionThm{family.Add(registry.ProofEntr
 	Reading: "The two overlap images are stated open beside the " +
 		"diffeomorphism, which vec_diffeomorphic_map means between open sets.",
 	Build: family.Sections(Statement{
-		Binders: "∀M:manifold_ops(A). ∀c d:prod(set(A), A → num → real).",
+		Binders: "∀M:manifold_ops(A). ∀c d:chart(A).",
 		Hypotheses: []string{
 			"smooth_atlas⟨M.dim⟩(M.topology, M.atlas)",
 			"compatible_chart(M, c)",
@@ -969,7 +969,7 @@ var CompatibleTransition = compatibleTransitionThm{family.Add(registry.ProofEntr
 			type vectorMap = Fun2[point, Nat, Real]
 
 			roundTrip := ctx.Lemma(Statement{
-				Binders: "∀c d:prod(set(A), A → num → real). ∀x:(num → real).",
+				Binders: "∀c d:chart(A). ∀x:(num → real).",
 				Hypotheses: []string{
 					"injective_on(fst(c), snd(c))",
 					"injective_on(fst(d), snd(d))",
@@ -1077,7 +1077,7 @@ var CompatibleAtlas = compatibleAtlasThm{family.Add(registry.ProofEntry{
 		func(a *Argument, M *Expr[ManifoldOps[A]], atlas Fact) {
 			inSpace := a.Have(
 				"The domain of a compatible chart is open, so it lies in the space",
-				"∀c:prod(set(A), A → num → real). compatible_chart(M, c) ⇒ fst(c) ⊆ ⋃M.topology",
+				"∀c:chart(A). compatible_chart(M, c) ⇒ fst(c) ⊆ ⋃M.topology",
 				By(CompatibleChartDomainOpen, set_order.MemberSubsetUnions))
 			a.Show(
 				"The compatible charts are charts on the topology of M "+
@@ -1108,7 +1108,7 @@ var CompatibleAtlasInvariant = compatibleAtlasInvariantThm{family.Add(registry.P
 	Name: "CompatibleAtlasInvariant",
 	Key:  "prop_61aefa5d64572a7e",
 	Build: family.Theorem(Statement{
-		Binders:    "∀M:manifold_ops(A). ∀c:prod(set(A), A → num → real).",
+		Binders:    "∀M:manifold_ops(A). ∀c:chart(A).",
 		Hypotheses: []string{"smooth_atlas⟨M.dim⟩(M.topology, M.atlas)"},
 		Conclusion: "compatible_chart(mk_manifold(M.dim, M.topology, «compatible atlas»(M)), c) ⇔ " +
 			"compatible_chart(M, c)",
@@ -1139,7 +1139,7 @@ var CompatibleAtlasInvariant = compatibleAtlasInvariantThm{family.Add(registry.P
 					transitions := b.Have(
 						"c changes smoothly to and from every chart compatible with the atlas",
 						Statement{
-							Binders:    "∀d:prod(set(A), A → num → real).",
+							Binders:    "∀d:chart(A).",
 							Hypotheses: []string{"compatible_chart(M, d)"},
 							Conclusion: "vec_smooth_map_on⟨M.dim, M.dim⟩(«overlap»(c, d), «transition»(c, d)) ∧ " +
 								"vec_smooth_map_on⟨M.dim, M.dim⟩(«overlap»(d, c), «transition»(d, c))",
@@ -1173,7 +1173,7 @@ var AtlasSubcover = atlasSubcoverThm{family.Add(registry.ProofEntry{
 	Name: "AtlasSubcover",
 	Key:  "prop_38545d148d2bc2ce",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:manifold_ops(A). ∀ℬ:set(prod(set(A), A → num → real)).",
+		Binders: "∀M:manifold_ops(A). ∀ℬ:set(chart(A)).",
 		Hypotheses: []string{
 			"smooth_atlas⟨M.dim⟩(M.topology, M.atlas)",
 			"ℬ ⊆ M.atlas",
@@ -1205,11 +1205,7 @@ var AtlasSubcover = atlasSubcoverThm{family.Add(registry.ProofEntry{
 					set_basic.SubsetDef.At(ℬ, 𝒜)))
 			restrict := a.Have(
 				"A chart compatible with M.atlas is compatible with its part ℬ",
-				Statement{
-					Binders:    "∀c:prod(set(A), A → num → real).",
-					Hypotheses: []string{"compatible_chart(M, c)"},
-					Conclusion: "compatible_chart(mk_manifold(M.dim, M.topology, ℬ), c)",
-				},
+				"∀c:chart(A). compatible_chart(M, c) ⇒ compatible_chart(mk_manifold(M.dim, M.topology, ℬ), c)",
 				Derive(func(b *Argument) {
 					c := b.FixAs[chart]("c")
 					compatible := b.Assume()
@@ -1224,11 +1220,7 @@ var AtlasSubcover = atlasSubcoverThm{family.Add(registry.ProofEntry{
 				}))
 			atlasCharts := a.Have(
 				"So every chart of M.atlas, being compatible with M.atlas, is compatible with ℬ",
-				Statement{
-					Binders:    "∀d:prod(set(A), A → num → real).",
-					Hypotheses: []string{"d ∈ M.atlas"},
-					Conclusion: "compatible_chart(mk_manifold(M.dim, M.topology, ℬ), d)",
-				},
+				"∀d:chart(A). d ∈ M.atlas ⇒ compatible_chart(mk_manifold(M.dim, M.topology, ℬ), d)",
 				By(restrict, atlas, AtlasMemberCompatible))
 			sameCharts := a.Have(
 				"ℬ and M.atlas have the same compatible charts",
@@ -1243,7 +1235,7 @@ var AtlasSubcover = atlasSubcoverThm{family.Add(registry.ProofEntry{
 							transitions := forward.Have(
 								"c changes smoothly to and from every chart of M.atlas",
 								Statement{
-									Binders:    "∀d:prod(set(A), A → num → real).",
+									Binders:    "∀d:chart(A).",
 									Hypotheses: []string{"d ∈ M.atlas"},
 									Conclusion: "vec_smooth_map_on⟨M.dim, M.dim⟩(«overlap»(c, d), «transition»(c, d)) ∧ " +
 										"vec_smooth_map_on⟨M.dim, M.dim⟩(«overlap»(d, c), «transition»(d, c))",
@@ -1315,7 +1307,7 @@ var CountableAtlasDomains = countableAtlasDomainsThm{family.Add(registry.ProofEn
 					domain := b.Assume()
 					c, chartDomain := b.ObtainAs[Prod[Set[A], Fun2[A, Nat, Real]]](
 						"The domain comes from an atlas chart",
-						"∃c:prod(set(A), A → num → real). U = fst(c) ∧ c ∈ M.atlas",
+						"∃c:chart(A). U = fst(c) ∧ c ∈ M.atlas",
 						By(domain, set_basic.InImage),
 						Named("c"))
 					chart := b.Have(
@@ -1343,7 +1335,7 @@ var CountableAtlas = countableAtlasThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{SmoothManifoldOn, CountableAtlasDomains, AtlasSubcover},
 	Build: family.Card(Statement{
 		Binders: "∀M:smooth_manifold_on(A).",
-		Conclusion: "∃ℬ:set(prod(set(A), A → num → real)). " +
+		Conclusion: "∃ℬ:set(chart(A)). " +
 			"    ℬ ⊆ M.atlas ∧ " +
 			"    countable(ℬ) ∧ " +
 			"    smooth_atlas⟨M.dim⟩(M.topology, ℬ) ∧ " +
@@ -1367,7 +1359,7 @@ var ConvexChartNeighbourhood = convexChartNeighbourhoodThm{family.Add(registry.P
 	Build: family.Theorem(Statement{
 		Binders:    "∀M:smooth_manifold_on(A). ∀W:set(A). ∀x:A.",
 		Hypotheses: []string{"W ∈ M.topology", "x ∈ W"},
-		Conclusion: "∃c:prod(set(A), A → num → real). ∃B:set(A). " +
+		Conclusion: "∃c:chart(A). ∃B:set(A). " +
 			"    compatible_chart(M, c) ∧ " +
 			"    B ∈ M.topology ∧ " +
 			"    x ∈ B ∧ " +
@@ -1387,7 +1379,7 @@ var ConvexChartNeighbourhood = convexChartNeighbourhoodThm{family.Add(registry.P
 			BySets(open, inW))
 		c, around := arg.ObtainAs[chart](
 			"a compatible chart c has x in its domain",
-			"∃c:prod(set(A), A → num → real). compatible_chart(M, c) ∧ x ∈ fst(c)",
+			"∃c:chart(A). compatible_chart(M, c) ∧ x ∈ fst(c)",
 			By(inSpace, SmoothManifoldAtlas.Read(manifold), At(CompatibleChartAround, M, x)))
 		at := arg.Conjuncts(
 			around,

@@ -63,10 +63,11 @@ on, and quantified forms of either.
   remainder. The rules read backwards give one direction; induction at
   that very disjunction gives the other.
 
-The last two members turn the induction round, and walk a finite set
+The last three members turn the induction round, and walk a finite set
 *down* along `⊊` instead of up along `insert`. The first is the descent
 principle itself, which Hall's theorem (`relations/matching`) descends
-along; the second is the removal rule built on it.
+along; the second is the removal rule built on it; the third is the
+removal rule for sets of numbers along their least element.
 
 - **`FiniteInductProperSubset`** — a property that holds at every finite set whose
   proper subsets all carry it holds at every finite set. What makes a
@@ -94,6 +95,14 @@ along; the second is the removal rule built on it.
   whole content is `FiniteInductProperSubset` read at `P`: what descent hands the
   step is that every proper subset already carries `P`, and the point
   the hypothesis names deletes the set to one of them.
+- **`FiniteInductLeast`** — induction over finite sets of numbers along
+  the least element: a property holding at ∅, and passing to a finite set
+  `I` from `I ∖ {j}` where `j` is the least element of `I`, holds at every
+  finite set of numbers. It is `FiniteInductDelete` with the point chosen
+  as the least one, which the well-ordering of the numbers supplies. The
+  step receives the least element together with its leastness, which is
+  what a recursion along the least index needs — a minor expanded along
+  its least row, a Fock coefficient along its least mode.
 
 ## Finiteness and the subset order
 

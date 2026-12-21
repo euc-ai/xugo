@@ -9,5 +9,12 @@ mask's VALUE, the complement as arithmetic (`ValNot`, `NegOneIsNotZero`,
 the complement-in-the-ring laws), and disjunction as the sum of
 conjunction and difference (`OrXorGen`).
 
+Place by place, the column laws of binary arithmetic: bit k of u + v is
+the parity of the two bits and the carry into place k, and the carry out
+is their majority (`FullAdder`); comparing the low k + 1 bits of two
+numbers steps from bit k and the low k bits (`BitComparator`); and bit k
+of the w-bit difference is the parity of the two bits and the borrow
+(`DifferenceBit`).
+
 Reads bits through `words/word_bits` and states values over
 `words/machine_word`'s substrate.

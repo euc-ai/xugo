@@ -47,10 +47,7 @@ var ConvexProductCohomology = convexProductCohomologyThm{family.Add(registry.Pro
 			"    de_rham_cohomology_module(M, k), " +
 			"    de_rham_cohomology_module(product_manifold(euclidean_open_manifold(n, U), M), k), " +
 			"    de_rham_pullback(product_manifold(euclidean_open_manifold(n, U), M), M, k, snd)) ∧ " +
-			"(∀s:set(prod(set(prod(num → real, A)), prod(num → real, A) → num → real) → " +
-			"        (num → real) → " +
-			"        (num → num → real) → " +
-			"        real). " +
+			"(∀s:set(form(prod(num → real, A))). " +
 			"    s ∈ " +
 			"    de_rham_cohomology_module(product_manifold(euclidean_open_manifold(n, U), M), k).carrier ⇒ " +
 			"    de_rham_pullback(product_manifold(euclidean_open_manifold(n, U), M), M, k, snd)( " +
@@ -59,7 +56,7 @@ var ConvexProductCohomology = convexProductCohomologyThm{family.Add(registry.Pro
 			"            k, " +
 			"            «convex section»(a))(s)) = " +
 			"    s) ∧ " +
-			"(∀t:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			"(∀t:set(form(A)). " +
 			"    t ∈ de_rham_cohomology_module(M, k).carrier ⇒ " +
 			"    de_rham_pullback(M, " +
 			"        product_manifold(euclidean_open_manifold(n, U), M), " +

@@ -26,7 +26,7 @@ var OrientedDiffeomorphismDef = orientedDiffeomorphismDefThm{family.Define(regis
 			"    smooth_manifold_map(M, N, f) ∧ " +
 			"    homeomorphic_map(M.topology, N.topology, f) ∧ " +
 			"    smooth_manifold_map(N, M, inverse_on(⋃M.topology, f)) ∧ " +
-			"    (∀c:prod(set(A), A → num → real). ∀d:prod(set(B), B → num → real). " +
+			"    (∀c:chart(A). ∀d:chart(B). " +
 			"        positive_manifold_chart(M, c) ∧ positive_manifold_chart(N, d) ⇒ " +
 			"        (∀y:(num → real). " +
 			"            y ∈ «map domain»(c, d, f) ⇒ " +

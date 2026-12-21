@@ -69,7 +69,7 @@ var SimplexAlternatingDivergence = simplexAlternatingDivergenceThm{family.Add(re
 				"    vec_integral⟨m⟩(λx:(num → real). " +
 				"            COND(vec⟨m⟩(x) ∧ simplex_affine_coordinates(m, x) ∈ euclidean_simplex(m), h(x), &0))"},
 			{Name: "reduced simplex", Text: "λm:num. " +
-				"    {x:num → real | vec⟨m⟩(x) ∧ simplex_affine_coordinates(m, x) ∈ euclidean_simplex(m)}"},
+				"    {x:vec⟨m⟩(real) | simplex_affine_coordinates(m, x) ∈ euclidean_simplex(m)}"},
 		},
 	}, func(
 		a *Argument,
@@ -99,14 +99,7 @@ var SimplexAlternatingDivergence = simplexAlternatingDivergenceThm{family.Add(re
 			BySets(open, euclidean_topology.EuclideanSpace.At(k1)))
 		inV := a.Have(
 			"the reduced (k + 1)-simplex lies in V, pointwise",
-			Statement{
-				Binders: "∀x:(num → real).",
-				Hypotheses: []string{
-					"vec⟨k + 1⟩(x)",
-					"simplex_affine_coordinates(k + 1, x) ∈ euclidean_simplex(k + 1)",
-				},
-				Conclusion: "x ∈ V",
-			},
+			"∀x:vec⟨k + 1⟩(real). simplex_affine_coordinates(k + 1, x) ∈ euclidean_simplex(k + 1) ⇒ x ∈ V",
 			BySets(contains))
 
 		// Each ∂_j f_j integrates by the divergence theorem.
@@ -394,7 +387,7 @@ var EuclideanSimplexStokes = euclideanSimplexStokesThm{family.Add(registry.Proof
 	Name: "EuclideanSimplexStokes",
 	Key:  "prop_180d475841754d45",
 	Build: family.Theorem(Statement{
-		Binders: "∀k:num. ∀U:set(num → real). ∀α:((num → real) → (num → num → real) → real).",
+		Binders: "∀k:num. ∀U:set(num → real). ∀α:vec_form.",
 		Hypotheses: []string{
 			"U ∈ euclidean_topology(k + 1 + 1)",
 			"euclidean_simplex(k + 1) ⊆ U",
@@ -423,7 +416,7 @@ var EuclideanSimplexStokes = euclideanSimplexStokesThm{family.Add(registry.Proof
 			{Name: "coface domain", Text: "λi:num. " +
 				"    preimage_on(⋃euclidean_topology(k + 1), euclidean_coface(i), U)"},
 			{Name: "reduced simplex", Text: "λm:num. " +
-				"    {x:num → real | vec⟨m⟩(x) ∧ simplex_affine_coordinates(m, x) ∈ euclidean_simplex(m)}"},
+				"    {x:vec⟨m⟩(real) | simplex_affine_coordinates(m, x) ∈ euclidean_simplex(m)}"},
 			{Name: "frame without", Text: "λj:num. λa:num. λb:num. " +
 				"    COND(a < k + 1 ∧ b < k, COND(a = COND(b < j, b, b + 1), &1, &0), &0)"},
 		},
@@ -499,21 +492,14 @@ var EuclideanSimplexStokes = euclideanSimplexStokesThm{family.Add(registry.Proof
 			ByArith())
 		vectorsInto := a.Have(
 			"A_k carries ℝᵏ into ℝᵏ⁺¹",
-			"∀x:(num → real). vec⟨k⟩(x) ⇒ vec⟨k + 1⟩(simplex_affine_coordinates(k, x))",
+			"∀x:vec⟨k⟩(real). vec⟨k + 1⟩(simplex_affine_coordinates(k, x))",
 			Simp(Fwd(vec_space.VecDef)),
 			ByArith(euclidean_simplex.AffineCoordinatesDef))
 		spaceOpen := euclidean_topology.EuclideanSpaceOpen.At(k1)
 		spaceOpenK := euclidean_topology.EuclideanSpaceOpen.At(k)
 		inV := a.Have(
 			"the reduced (k + 1)-simplex lies in V, A carrying it onto Δᵏ⁺¹ ⊆ U",
-			Statement{
-				Binders: "∀x:(num → real).",
-				Hypotheses: []string{
-					"vec⟨k + 1⟩(x)",
-					"simplex_affine_coordinates(k + 1, x) ∈ euclidean_simplex(k + 1)",
-				},
-				Conclusion: "x ∈ V",
-			},
+			"∀x:vec⟨k + 1⟩(real). simplex_affine_coordinates(k + 1, x) ∈ euclidean_simplex(k + 1) ⇒ x ∈ V",
 			VDef.Rw(),
 			Simp(Fwd(functions.PreimageOnDef), Fwd(euclidean_topology.EuclideanSpace)),
 			BySets(contains))
@@ -551,7 +537,7 @@ var EuclideanSimplexStokes = euclideanSimplexStokesThm{family.Add(registry.Proof
 			}))
 		cofaceVectors := a.Have(
 			"each coface δʲ, j ≤ k, carries ℝᵏ into ℝᵏ⁺¹",
-			"∀j:num. j ≤ k ⇒ ∀u:(num → real). vec⟨k⟩(u) ⇒ vec⟨k + 1⟩(euclidean_coface(j, u))",
+			"∀j:num. j ≤ k ⇒ ∀u:vec⟨k⟩(real). vec⟨k + 1⟩(euclidean_coface(j, u))",
 			Derive(func(b *Argument) {
 				b.FixAs[Nat]("j")
 				early := b.Assume()
@@ -568,8 +554,10 @@ var EuclideanSimplexStokes = euclideanSimplexStokesThm{family.Add(registry.Proof
 			"A_k carries the reduced k-simplex onto Δᵏ, which δⁱ carries "+
 				"into Δᵏ⁺¹ ⊆ U, and A ∘ A_k = δ⁰ ∘ A_k, A ∘ δʲ = δʲ⁺¹ ∘ A_k",
 			Statement{
-				Binders:    "∀y:(num → real).",
-				Hypotheses: []string{"vec⟨k⟩(y) ∧ simplex_affine_coordinates(k, y) ∈ euclidean_simplex(k)"},
+				Binders: "∀y:vec⟨k⟩(real).",
+				Hypotheses: []string{
+					"simplex_affine_coordinates(k, y) ∈ euclidean_simplex(k)",
+				},
 				Conclusion: "simplex_affine_coordinates(k, y) ∈ V ∧ " +
 					"(∀j:num. j ≤ k ⇒ euclidean_coface(j, y) ∈ V) ∧ " +
 					"(∀i:num. simplex_affine_coordinates(k, y) ∈ «coface domain»(i))",
@@ -684,9 +672,8 @@ var EuclideanSimplexStokes = euclideanSimplexStokesThm{family.Add(registry.Proof
 		face0 := a.Have(
 			"face 0 reads η at A_k(y) on the tangent frame, which is the alternating sum of the f_j there",
 			Statement{
-				Binders: "∀y:(num → real).",
+				Binders: "∀y:vec⟨k⟩(real).",
 				Hypotheses: []string{
-					"vec⟨k⟩(y)",
 					"simplex_affine_coordinates(k, y) ∈ euclidean_simplex(k)",
 				},
 				Conclusion: "vec_form_pullback⟨k + 1, k + 1 + 1⟩(«coface domain»(0), " +

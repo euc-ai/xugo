@@ -296,6 +296,34 @@ func (th reflexiveTransitiveClosurePreservesReading) At[Type0 TypePhantom](P ext
 	return th.fact.At(P)
 }
 
+type reflexiveTransitiveClosureReflectsThm struct{ entry *registry.ProofEntry }
+
+func (th reflexiveTransitiveClosureReflectsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th reflexiveTransitiveClosureReflectsThm) DepName() string { return th.entry.Name }
+
+func (th reflexiveTransitiveClosureReflectsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th reflexiveTransitiveClosureReflectsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th reflexiveTransitiveClosureReflectsThm) At[Type0 TypePhantom](R ext.Typed[ext.Fun2[Type0, Type0, Bool]], P ext.Typed[ext.Set[Type0]], u, v ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(R, P, u, v)
+}
+
+type reflexiveTransitiveClosureReflectsReading struct{ fact Fact }
+
+func (th reflexiveTransitiveClosureReflectsReading) AsFact() Fact { return th.fact }
+
+func (th reflexiveTransitiveClosureReflectsThm) Read(instance any) reflexiveTransitiveClosureReflectsReading {
+	return reflexiveTransitiveClosureReflectsReading{fact: Read(th.entry, instance)}
+}
+
+func (th reflexiveTransitiveClosureReflectsReading) At[Type0 TypePhantom](P ext.Typed[ext.Set[Type0]]) Fact {
+	return th.fact.At(P)
+}
+
 type reflexiveTransitiveClosureStepThm struct{ entry *registry.ProofEntry }
 
 func (th reflexiveTransitiveClosureStepThm) Entry() *registry.ProofEntry { return th.entry }

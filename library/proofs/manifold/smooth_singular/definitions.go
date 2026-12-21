@@ -112,20 +112,13 @@ var simplexIntegralDef = simplexIntegralDefThm{family.Define(registry.DefEntry{
 	Name:  "simplexIntegralDef",
 	Key:   "prop_ec27a72672dea22f",
 	Const: "smooth_simplex_integral",
-	Type: "manifold_ops(A) → " +
-		"num → " +
-		"(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) → " +
-		"((num → real) → A) → " +
-		"real",
-	Deps: []registry.EntryLike{simplicesDef},
+	Type:  "manifold_ops(A) → num → form(A) → ((num → real) → A) → real",
+	Deps:  []registry.EntryLike{simplicesDef},
 	Reading: "The integrand is the coefficient of the pullback in the oriented affine simplex " +
 		"chart, extended by zero outside the closed simplex. Its discontinuity at the boundary is " +
 		"harmless for the iterated Lebesgue integral. Degree zero evaluates the form at the single vertex.",
 	Equations: []string{
-		"∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀σ:((num → real) → A). " +
+		"∀M:manifold_ops(A). ∀k:num. ∀ω:form(A). ∀σ:((num → real) → A). " +
 			"    smooth_simplex_integral(M, k, ω, σ) = " +
 			"    COND(σ ∈ smooth_singular_simplices(M, k), " +
 			"        vec_integral⟨k⟩(λx:(num → real). " +
@@ -152,16 +145,10 @@ var IntegrationDef = integrationDefThm{family.Define(registry.DefEntry{
 	Name:  "IntegrationDef",
 	Key:   "prop_11b3e3fdeaf8797a",
 	Const: "de_rham_integration_cochain",
-	Type: "manifold_ops(A) → " +
-		"num → " +
-		"(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) → " +
-		"((num → real) → A) → " +
-		"real",
-	Deps: []registry.EntryLike{simplexIntegralDef},
+	Type:  "manifold_ops(A) → num → form(A) → ((num → real) → A) → real",
+	Deps:  []registry.EntryLike{simplexIntegralDef},
 	Equations: []string{
-		"∀M:manifold_ops(A). " +
-			"∀k:num. " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+		"∀M:manifold_ops(A). ∀k:num. ∀ω:form(A). " +
 			"    de_rham_integration_cochain(M, k, ω) = smooth_simplex_integral(M, k, ω)",
 	},
 })}
@@ -170,11 +157,8 @@ var IntegrationClassDef = integrationClassDefThm{family.Define(registry.DefEntry
 	Name:  "IntegrationClassDef",
 	Key:   "prop_7bad694d3c5cbdeb",
 	Const: "de_rham_integration_class",
-	Type: "manifold_ops(A) → " +
-		"num → " +
-		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) → " +
-		"set(((num → real) → A) → real)",
-	Deps: []registry.EntryLike{IntegrationDef, SingularSetDef},
+	Type:  "manifold_ops(A) → num → set(form(A)) → set(((num → real) → A) → real)",
+	Deps:  []registry.EntryLike{IntegrationDef, SingularSetDef},
 	Equations: []string{
 		"∀M:manifold_ops(A). " +
 			"    de_rham_integration_class(M) = " +

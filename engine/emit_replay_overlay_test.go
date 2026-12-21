@@ -29,7 +29,7 @@ func replayEmittedInFamily(t *testing.T, family, name string, out *EmitSectionRe
 	t.Helper()
 	t.Logf("--- emitted member: ---\n%s", out.Go)
 	if os.Getenv("XUGO_EMIT_REPLAY") == "" {
-		t.Skip("set XUGO_EMIT_REPLAY=1 to land the emitted member through a build overlay and replay it with the gates harness")
+		t.Skip("set XUGO_EMIT_REPLAY=1 to land the emitted member through a build overlay and check its source with the gates harness")
 	}
 	fam, ok := registry.FamilyByName(family)
 	require.True(t, ok, "family %s", family)
@@ -56,14 +56,14 @@ func replayEmittedInFamily(t *testing.T, family, name string, out *EmitSectionRe
 	overlayFile := filepath.Join(scratch, "overlay.json")
 	require.NoError(t, os.WriteFile(overlayFile, overlay, 0o644))
 
-	cmd := exec.Command("go", "test", "-overlay", overlayFile, "-count=1", "-v", "-run", "TestReplayAll", "./library/integrity/gates/")
+	cmd := exec.Command("go", "test", "-overlay", overlayFile, "-count=1", "-v", "-run", "TestSourceCheck", "./library/integrity/gates/")
 	cmd.Dir = root
-	cmd.Env = append(os.Environ(), "XUGO_REPLAY_ONE="+entryName)
+	cmd.Env = append(os.Environ(), "XUGO_SOURCE_ONE="+entryName)
 	got, err := cmd.CombinedOutput()
-	require.NoError(t, err, "the emitted member %s does not land and replay:\n%s\n--- member: ---\n%s", entryName, got, out.Go)
-	require.Contains(t, string(got), "replaying entry "+entryName, "the harness replayed the member:\n%s", got)
-	require.Contains(t, string(got), "--- PASS: TestReplayAll", "the harness replayed the member:\n%s", got)
-	t.Logf("%s landed through an overlay and replayed", entryName)
+	require.NoError(t, err, "the emitted member %s failed its source check:\n%s\n--- member: ---\n%s", entryName, got, out.Go)
+	require.Contains(t, string(got), "regenerated "+entryName+" roots=", "the harness regenerated the member certificate:\n%s", got)
+	require.Contains(t, string(got), "--- PASS: TestSourceCheck", "the harness regenerated the member certificate:\n%s", got)
+	t.Logf("%s passed the source check through an overlay", entryName)
 }
 
 // mergeCNFBlob is the family's blob with the member recorded as the

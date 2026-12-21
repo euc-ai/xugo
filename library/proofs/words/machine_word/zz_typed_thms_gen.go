@@ -150,6 +150,18 @@ func (th forallWordThm) At(n_ ext.Typed[Nat], P ext.Typed[ext.Set[Nat]]) Fact {
 	return At(th.entry, n_, P)
 }
 
+type highWordBelowThm struct{ entry *registry.ProofEntry }
+
+func (th highWordBelowThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th highWordBelowThm) DepName() string { return th.entry.Name }
+
+func (th highWordBelowThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th highWordBelowThm) At(w, x ext.Typed[Nat]) Fact {
+	return At(th.entry, w, x)
+}
+
 type mulAssocThm struct{ entry *registry.ProofEntry }
 
 func (th mulAssocThm) Entry() *registry.ProofEntry { return th.entry }
@@ -292,6 +304,18 @@ func (th subZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th subZeroThm) At(n, x ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x)
+}
+
+type twoWordsReducedThm struct{ entry *registry.ProofEntry }
+
+func (th twoWordsReducedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th twoWordsReducedThm) DepName() string { return th.entry.Name }
+
+func (th twoWordsReducedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th twoWordsReducedThm) At(w, x ext.Typed[Nat]) Fact {
+	return At(th.entry, w, x)
 }
 
 type valCongThm struct{ entry *registry.ProofEntry }

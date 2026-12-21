@@ -46,7 +46,7 @@
 <section class="section wrap" id="about">
   <div class="prose">
     <!-- from README.zh-CN.md -->
-    <p>2026 年 11 月 20 日，Levent Alpöge 与 AI 协作交出了一份 Lean 代码的黎曼猜想形式化证明，并通过了机器内核与独立检查器的核验。</p>
+    <p>2026 年年底，Anthropic 和 OpenAI 的团队分别证明了黎曼猜想。</p>
     <p>未来的困难从验证转向了理解与共生：当一份证明的正确性已经可以交给机器确认，人类还要怎么读懂它、消化它，并在此基础上继续做数学？</p>
     <p>XuGo 是为此原生设计的人与 AI 共同做数学的基础设施：</p>
     <div class="pillars">
@@ -56,7 +56,7 @@
       </div>
       <div class="pillar">
         <h3>压缩与提纯：从一次性膨胀的证明，走向持续压实的结构。</h3>
-        <p>数学的长期推进依赖的是把散落的技巧提炼成可复用的底层结构。XuGo 的设计把 AI 擅长的软件工程重构能力（寻找重复代码、提取公共抽象、修改调用处）直接转化为了数学上的概念提纯：结构建在载体集合上，没有跨类型搬运的负担；定理依赖在源码中完全显式；从皮亚诺公理到完整曲线 Weil 猜想、类群有限性、形变理论、拟范畴、概率论与因果分析等领域一共只用了一万多个成员。配合家用多核电脑上即可完成的快速重放，agent 能够高频地跨章节去重、剥离冗余假设、把局部跳板升格为共享的底层定理。</p>
+        <p>数学的长期推进依赖的是把散落的技巧提炼成可复用的底层结构。XuGo 的设计把 AI 擅长的软件工程重构能力（寻找重复代码、提取公共抽象、修改调用处）直接转化为了数学上的概念提纯：结构建在载体集合上，没有跨类型搬运的负担；定理依赖在源码中完全显式。配合家用多核电脑上即可完成的快速重放，agent 能够高频地跨章节去重、剥离冗余假设、把局部跳板升格为共享的底层定理。</p>
       </div>
       <div class="pillar">
         <h3>人机交互与人类主体性：人是架构师，不是观众。</h3>
@@ -203,6 +203,10 @@
     <details>
       <summary>如何安装并初次使用 XuGo？</summary>
       <div class="answer">
+        <h4>在浏览器里浏览全库</h4>
+        <p>全库已经发布成一个网站，不用安装就能看：<a href="../corpus/">https://xugo.ai/corpus/</a>。它由 master 分支的最新提交生成。</p>
+        <p>它的首页是全库的章节依赖图：点一个章节，右侧显示它的介绍，以及其中的定义和定理列表。点一个定理进入它的页面，可以看到陈述、说明以及证明所依赖的结论，并沿着依赖继续跳转；点一个定义，可以看到它由什么构成、哪些定理用到它。页面上方的搜索框按名称、章节或陈述搜索全库的定理。</p>
+        <p>你也可以浏览<a href="../corpus/zh/member/algebra/field/number_field/dedekind_critical_line/RiemannHypothesis">黎曼猜想的页面</a>，在可交互界面下理解这个证明。</p>
         <h4>交给 AI 安装</h4>
         <p>把下面这段发给能运行终端命令的 AI：</p>
         <blockquote>请帮我安装 XuGo。克隆 https://github.com/euc-ai/xugo.git，阅读仓库里的 skill 文档，按 go.mod 的要求准备 Go，并在仓库根目录构建 xugo。然后在本地打开 browse 页面。完成后告诉我仓库装在哪里，以及页面的访问地址。</blockquote>
@@ -211,12 +215,8 @@
         <p>在终端执行：</p>
         <pre>git clone https://github.com/euc-ai/xugo.git
 cd xugo
-go build -o xugo ./engine/cmd/xugo/</pre>
-        <h4>在浏览器里浏览全库</h4>
-        <p>全库已经发布成一个网站，不用安装就能看：<a href="../corpus/">https://xugo.ai/corpus/</a>。它由 master 分支的最新提交生成。</p>
-        <p>它的首页是全库的章节依赖图：点一个章节，右侧显示它的介绍，以及其中的定义和定理列表。点一个定理进入它的页面，可以看到陈述、说明以及证明所依赖的结论，并沿着依赖继续跳转；点一个定义，可以看到它由什么构成、哪些定理用到它。页面上方的搜索框按名称、章节或陈述搜索全库的定理。</p>
-        <p>在本地也能打开同样的页面，内容是你检出的这份代码：</p>
-        <pre>./xugo browse</pre>
+go build -o xugo ./engine/cmd/xugo/
+./xugo browse</pre>
         <p>读库需要几秒，随后打印访问地址，默认是 <code>http://127.0.0.1:8717/</code>，用浏览器打开即可；按 Ctrl-C 结束，端口被占用时用 <code>--port</code> 换一个。</p>
         <h4>开始与 AI 一起工作</h4>
         <p>仓库已经附带 <code>prove</code> skill，描述了从讨论数学目标、探索证明到检查和审阅的完整工作流。</p>
@@ -370,6 +370,7 @@ a.Show(
       <summary>我可以怎样参与 XuGo，或者联系你们？</summary>
       <div class="answer">
         <p>欢迎任何形式的参与：讨论 XuGo 可能的应用，对它的发展方向提出建议，或者用它写数学，再告诉我们体验如何。这些都可以在 <a href="https://github.com/euc-ai/xugo/discussions">Discussions</a> 里展开。</p>
+        <p>只增补数学库时，运行 <code>sh library/integrity/prooflink.sh check</code>。Integrity 包括全库证明证书的内核回放。修改引擎或内核时，还要运行受影响的包测试。CI 的 <code>Tests</code> 任务执行这两类测试，独立的 <code>Source check</code> 任务从 Go 源码重新生成和验证全库证书。具体命令见<a href="https://github.com/euc-ai/xugo/blob/master/CONTRIBUTING.md#daily-development">日常检查</a>。</p>
         <p>发现缺陷，尤其是能让内核接受错误命题的漏洞，请开一个 issue，附上能复现问题的最小 Go 测试。</p>
         <p>如需直接联系我们，请发邮件至 <a href="mailto:contact@xugo.ai">contact@xugo.ai</a>。</p>
       </div>

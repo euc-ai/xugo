@@ -4,10 +4,14 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/cyclotomic"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/idele_class"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_field_extension"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_field_extension/completion_product"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_field_extension/local_decomposition_group"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_field_extension/local_field_extension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/norm_index_bounds"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_lattice"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/galois_primes"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/relative_primes"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/roots_of_unity"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/separable_trace_norm"
 	"github.com/euc-ai/xugo/library/proofs/complex/group_character"
@@ -25,8 +29,8 @@ var FreshPrimeInertia = freshPrimeInertiaThm{family.Add(registry.ProofEntry{
 		number_field_places.FieldHost,
 		norm_index_bounds.FiniteGaloisLevels,
 		separable_trace_norm.TraceNormEmbeddings,
-		number_field_places.RelativePrimeSplitting,
-		number_field_places.GaloisPrimeAction,
+		relative_primes.RelativePrimeSplitting,
+		galois_primes.GaloisPrimeAction,
 		number_field_lattice.DiscriminantRamification,
 		cyclotomic.CyclotomicIrreducible,
 		roots_of_unity.PrimitiveRootsArePowers,
@@ -66,8 +70,8 @@ var CyclotomicLaw = cyclotomicLawThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		idele_class.RayClass,
 		idele_class.FiniteHecke,
-		number_field_places.FrobeniusWeight,
-		number_field_places.GaloisPrimeAction,
+		galois_primes.FrobeniusWeight,
+		galois_primes.GaloisPrimeAction,
 		cyclotomic.CyclotomicIrreducible,
 		roots_of_unity.PrimitiveRootsArePowers,
 	},
@@ -102,9 +106,9 @@ var SinglePlaceTest = singlePlaceTestThm{family.Add(registry.ProofEntry{
 		norm_index_bounds.MatchBaseChange,
 		number_field_places.FieldHost,
 		number_field_places.Places,
-		local_field_extension.LocalNormOrder,
+		completion_product.LocalNormOrder,
 		norm_index_bounds.FiniteGaloisLevels,
-		local_field_extension.DecompositionAction,
+		local_decomposition_group.DecompositionAction,
 		group_character.CharacterExtends,
 		group_character.CyclicCharacter,
 	},
@@ -138,7 +142,7 @@ var FreshInertiaTwist = freshInertiaTwistThm{family.Add(registry.ProofEntry{
 		CyclotomicLaw,
 		norm_index_bounds.MatchBaseChange,
 		norm_index_bounds.FiniteGaloisLevels,
-		local_field_extension.DecompositionAction,
+		local_decomposition_group.DecompositionAction,
 		group_character.CyclicCharacter,
 	},
 	Build: family.Card(Statement{
@@ -204,8 +208,8 @@ var FrobeniusDescent = frobeniusDescentThm{family.Add(registry.ProofEntry{
 		norm_index_bounds.MatchBaseChange,
 		norm_index_bounds.MatchUniqueness,
 		norm_index_bounds.FiniteGaloisLevels,
-		local_field_extension.LocalNormOrder,
-		local_field_extension.DecompositionAction,
+		completion_product.LocalNormOrder,
+		local_decomposition_group.DecompositionAction,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀F:field_ops(complex). " +
@@ -271,10 +275,10 @@ var UnramifiedMatch = unramifiedMatchThm{family.Add(registry.ProofEntry{
 		CyclotomicLaw,
 		norm_index_bounds.MatchBaseChange,
 		norm_index_bounds.MatchUniqueness,
-		local_field_extension.LocalNormOrder,
+		completion_product.LocalNormOrder,
 		norm_index_bounds.FiniteGaloisLevels,
 		local_field_extension.CompletionDegree,
-		local_field_extension.DecompositionAction,
+		local_decomposition_group.DecompositionAction,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀F:field_ops(complex). " +

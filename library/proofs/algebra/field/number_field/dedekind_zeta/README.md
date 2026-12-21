@@ -11,7 +11,11 @@ I and the product of the widths standing as the factor; multiplication
 by a unit permutes I, so scaling the widths by the unit's absolute
 values leaves the series unchanged; and with the widths bounded below
 and scaled by a ≥ 1, the series exceeds 1 by at most C·exp(−d a²). The
-gamma factors are the chapter complex/gamma_factors.
+gamma factors are the chapter complex/gamma_factors. The integrals over
+ℝⁿ are the chapter measure/euclidean_integral, the Mellin and line
+integrals and their estimates complex/mellin_integral, and the unit
+strip with its orbit representatives and transverse section the chapter
+unit_theorem.
 
 The lattice side is stated for a real matrix. The ideal side reads the
 ideal in coordinates and assembles `IdealTheta`. The Mellin unfolding
@@ -56,17 +60,20 @@ A theta series reindexed by coordinates is a Gaussian series; an ideal with an i
 
 ## The functional equation (functional_equation.go)
 
-Choose an archimedean chart, a unit strip and an ideal-class section. The
-unit strip meets each orbit of the unit log lattice once
-(`UnitStripOrbitRepresentative`) and fixes a transverse section of positive
-finite measure (`UnitStripTransverseSection`), whose volume gives the
-coefficient of the integrated zero modes (`ZeroModeLineIntegral`,
-`RadialProductIntegral`). Each Mellin integral splits at normalized radius
-one. The large-radius theta tail is entire by exponential domination
-(`HolomorphicMellinIntegral`, `HalfWeightedTailEntire`); below one, Poisson
-summation and theta inversion (`ThetaInversionAtLogWidths`) turn the tail
-into the dual ideal's tail at 1 − s, and summing it over a class section
-gives the same class sum because trace duality permutes the ideal classes
+Choose an archimedean chart, a unit strip and an ideal-class section.
+The unit strip meets each orbit of the unit log lattice once
+(`unit_theorem.UnitStripOrbitRepresentative`) and fixes a transverse
+section of positive finite measure
+(`unit_theorem.UnitStripTransverseSection`), whose volume gives the
+coefficient of the integrated zero modes
+(`mellin_integral.ZeroModeLineIntegral`,
+`euclidean_integral.RadialProductIntegral`). Each Mellin integral splits
+at normalized radius one. The large-radius theta tail is entire by
+exponential domination (`mellin_integral.HolomorphicMellinIntegral`,
+`mellin_integral.HalfWeightedTailEntire`); below one, Poisson summation
+and theta inversion (`ThetaInversionAtLogWidths`) turn the tail into the
+dual ideal's tail at 1 − s, and summing it over a class section gives
+the same class sum because trace duality permutes the ideal classes
 (`TraceDualClassSection`, `ClassSectionSum`). Unfolding on Re s > 1
 identifies the completed Dirichlet series (`ZetaUnfold`).
 
@@ -87,76 +94,22 @@ identifies the completed Dirichlet series (`ZetaUnfold`).
 | `IdealNormFibres` | Nonzero integral ideals have positive norm, and each norm fibre is the finite set of ideals of that norm. |
 | `DedekindContinuation` | The unique entire regularization is nonzero at one. It gives both series expressions to the right of one, reflects zeros in the open strip, and yields the same zeta function on isomorphic complex hosts. |
 
-## Ideal classes and the unit log lattice ([ideal_classes.go](ideal_classes.go), [unit_log_lattice.go](unit_log_lattice.go))
+## Ideal classes ([ideal_classes.go](ideal_classes.go))
 
 | Member | Statement |
 |---|---|
 | `IdealClassMemberIff` | An invertible ideal lies in the class of another exactly when their classes are equal. |
 | `IdealClassEqIffUnitMultiple` | Two invertible ideals have one class exactly when one is a unit multiple of the other. |
+| `ClassSectionFiniteInvertible` | A class section is a finite set of invertible ideals. |
 | `ClassSectionBijection` | A class section meets each ideal class exactly once: the class map is one to one on it and onto the classes of the invertible ideals. |
 | `ClassSectionSum` | Sums over two class sections agree when the summands agree on members of one class. |
 | `TraceDualIdealClass` | The trace dual sends ideals of one class to ideals of one class. |
 | `TraceDualClassSection` | The trace duals of a class section form a class section. |
 | `TraceDualInjectiveOnSection` | The trace dual is one-to-one on a class section. |
 | `TraceDualOfMultiple` | For a nonzero a in K, a times the trace dual of aI is the trace dual of I. |
-| `ArchChartWeightedSum` | An archimedean chart enumerates the places one to one, and a weighted sum over the places is the sum over the chart's indices. |
-| `ArchChartTransition` | Two archimedean charts differ by a permutation of the indices, with inverses composing as expected. |
-| `ArchChartPositive` | An archimedean chart lists at least one place, and the weights of the places it lists have a positive sum. |
-| `UnitStripReflection` | The reflection of a unit strip is a unit strip for the same chart. |
-| `UnitLogShiftsCountable` | The logarithmic shifts of the units are countably many. |
-| `UnitLogShiftQuotient` | For units a and b, a·b⁻¹ is a unit whose logarithmic shift is that of a minus that of b. |
-| `UnitLogShiftNegative` | A logarithmic unit shift is padded, and its negative is the shift of the inverse unit. |
-| `UnitStripOrbitRepresentative` | A unit strip meets the orbit of each point of ℝⁿ under the unit shifts exactly once. |
-| `UnitStripTransverseSection` | [Proof](transverse_section.go) The transverse section of a unit strip is Borel of finite positive measure and detects membership in the strip. |
-
-## Integrals over ℝⁿ ([euclidean_integrals.go](euclidean_integrals.go), [radial_coordinates.go](radial_coordinates.go), [complex_measurable.go](complex_measurable.go))
-
-| Member | Statement |
-|---|---|
-| `CountablePartitionIntegral` | Over a countable measurable partition of where an integrable h is nonzero, the pieces' integrals sum to the integral of h. |
-| `TranslatedFundamentalDomainIntegral` | Two fundamental domains of ℝⁿ for countably many translations carry the same integral of a periodic function. |
-| `FundamentalDomainPullback` | An equivariant map pulls a set meeting every orbit of one translation set exactly once back to such a set for another. |
-| `PeriodicMeasurableFromDomain` | A function on ℝⁿ periodic under countably many translations is measurable once its cut to a Borel set meeting every orbit is. |
-| `AffinePreimageBorel` | The coordinatewise affine map x ↦ k·x + a pulls Borel sets of ℝⁿ back to Borel sets. |
-| `PermutedAffineMeasurable` | Permuting the coordinates of ℝⁿ, scaling them and translating by a padded vector is a Borel measurable map of ℝⁿ. |
-| `TranslatePreimagesBorel` | Translating ℝⁿ by a padded vector, either way, pulls Borel sets back to Borel sets. |
-| `AffineFormMeasurable` | An affine form b + Σ m(j)·x(j) on ℝⁿ is Borel measurable, and the region where it is nonnegative is a Borel set. |
-| `GaussianIntegrableEuclidean` | The Gaussian exp(−π∣x∣²) is integrable on ℝⁿ. |
-| `OrthogonalChangeOfVariables` | An orthogonal affine change of variables of ℝⁿ preserves complex integrability and the integral. |
-| `SignedPermutationOrthogonal` | The matrix with entry k at (p(j), j), for p one-to-one from the first n indices into themselves and k² = 1, is orthogonal. |
-| `SignedPermutationChangeOfVariables` | A signed coordinate permutation followed by a translation preserves complex integrability and the integral on ℝⁿ. |
-| `NegationChangeOfVariables` | The reflection x ↦ −x of ℝⁿ preserves complex integrability and the integral. |
-| `CoveringTranslatesPositiveMeasure` | A Borel set of finite measure whose countably many translates cover ℝᵏ has positive measure. |
-| `FirstRowMatrixDeterminant` | The matrix with first row m and identity rows below, and its transpose, have determinant m(0). |
-| `FirstRowMatrixAction` | That matrix sends x to the weighted sum in coordinate 0 and keeps the other coordinates; its transpose spreads x(0) by the weights. |
-| `RadialProductIntegral` | Integrating g at the radial coordinate times h at the transverse coordinates over ℝ^{k+1} gives ∫g·∫h over the total weight. |
-| `ComplexMeasurableRealCompose` | A Borel measurable complex function of the line composed with a real measurable function is complex measurable. |
-| `ComplexMeasurableAfterMap` | A complex measurable function after a measurable map is complex measurable. |
-| `ComplexMeasurableExponentialOfReal` | A real measurable r is complex measurable, and so is exp(r·s) for every complex s. |
-| `ComplexMeasurableOnEvent` | Cutting a complex measurable function down to a measurable set, zero off it, keeps it measurable. |
-| `CountableCoverMeasurable` | A map agreeing with a measurable map on each set of a countable measurable cover is measurable. |
-| `ComplexMeasurableCoverPullback` | A function equal on each set of a countable measurable cover to a complex measurable function read through a measurable map is complex measurable. |
-
-## Mellin integrals, line integrals and estimates ([mellin_integral.go](mellin_integral.go), [line_integrals.go](line_integrals.go), [estimates.go](estimates.go), [complex_algebra.go](complex_algebra.go))
-
-| Member | Statement |
-|---|---|
-| `MellinKernelDerivative` | The Mellin kernel a·q^s has derivative a·q^s·log q, with the moduli summing to ∣a∣·exp(Re s·log q)·(1 + ∣log q∣). |
-| `HolomorphicMellinIntegral` | A Mellin integral of a(x)·q(x)^s with integrable majorants for every exponent is entire. |
-| `EntireExponentialMellinIntegral` | If r ≥ 0 wherever a ≠ 0 and every exponential weight of a has an integrable majorant, the integral of a(x)·exp(r(x)·s) is defined for every s and is entire. |
-| `HalfWeightedTailEntire` | Halving the radial tail's weight where the radius vanishes keeps it integrable with an entire Mellin integral. |
-| `ComplexIntegralSub` | The integral over [a, b] of a difference of complex functions with continuous parts is the difference of the integrals. |
-| `ComplexExpIntervalIntegral` | For c ≠ 0, the integral of exp(t·c) over [a, b] is (exp(b·c) − exp(a·c))/c. |
-| `ExpNegativeMultiplesTendToZero` | For re z > 0, exp(−n·z) tends to 0. |
-| `ZeroModeLineIntegral` | For re z, re w > 0, the difference of the zero modes exp(t⁻z) − exp(t⁻w) is integrable on the line with integral 1/z − 1/w. |
-| `WeightedSumUpperBound` | A nonnegatively weighted sum of values within R of x(v) is at most the total weight times x(v) + R. |
-| `PolynomialMinusExponentialBounded` | A polynomial minus a positive multiple of exp(c r) is bounded above on r ≥ 0. |
-| `DoubleExponentialDecayBound` | exp(−d·exp(c r))·exp(A r)·(1 + r) decays faster than any Gaussian on r ≥ 0. |
-| `ExponentialDecayCauchyBound` | For a > 0, exp(−a·∣t∣) is at most (1 + 4/a²)/(1 + t²). |
-| `ComplexAddPow` | The n-th power of x in the additive monoid of ℂ is n·x. |
 
 ## Cards (cards.go)
 
 | Member | Statement |
 |---|---|
-| `ZetaUnfold` | For Re s > 1 the theta Mellin integral over ideal classes and a unit fundamental domain equals the ideal Dirichlet series times its discriminant and archimedean factors. — card |
+| `ZetaUnfold` | For Re s > 1 the theta Mellin integral over ideal classes and any unit fundamental domain equals the ideal Dirichlet series times its discriminant and archimedean factors. — card |

@@ -91,7 +91,7 @@ var EmbeddingProjectionStep = embeddingProjectionStepThm{family.Add(registry.Pro
 		},
 		Conclusion: "∃L:((num → real) → num → real). " +
 			"    vec_linear(L) ∧ " +
-			"    (∀u:(num → real). vec⟨N⟩(u) ⇒ vec⟨N - 1⟩(L(u))) ∧ " +
+			"    (∀u:vec⟨N⟩(real). vec⟨N - 1⟩(L(u))) ∧ " +
 			"    smooth_manifold_embedding(M, euclidean_manifold(N - 1), L ∘ i)",
 	},
 		"In finitely many chart pairs, the secant cone t(i(x)−i(y)) has parameter dimension 2*M.dim+1; "+
@@ -129,7 +129,7 @@ var ImmersionProjectionStep = immersionProjectionStepThm{family.Add(registry.Pro
 		},
 		Conclusion: "∃L:((num → real) → num → real). " +
 			"    vec_linear(L) ∧ " +
-			"    (∀u:(num → real). vec⟨N⟩(u) ⇒ vec⟨N - 1⟩(L(u))) ∧ " +
+			"    (∀u:vec⟨N⟩(real). vec⟨N - 1⟩(L(u))) ∧ " +
 			"    smooth_manifold_immersion(M, euclidean_manifold(N - 1), L ∘ i)",
 	},
 		"The chartwise tangent cone Di(x)v is the image of a smooth map on an open subset of "+
@@ -228,14 +228,13 @@ var EmbeddingStabilizationIsotopy = embeddingStabilizationIsotopyThm{family.Add(
 			"    smooth_manifold_map(product_manifold(M, euclidean_manifold(1)), " +
 			"        euclidean_manifold(N₁ + N₂), " +
 			"        H) ∧ " +
-			"    (∀t:(num → real). " +
-			"        vec⟨1⟩(t) ⇒ " +
+			"    (∀t:vec⟨1⟩(real). " +
 			"        smooth_manifold_embedding(M, euclidean_manifold(N₁ + N₂), λx:A. H((x, t)))) ∧ " +
 			"    (∀x:A. " +
 			"        x ∈ ⋃M.topology ⇒ " +
-			"        H((x, (λj:num. &0))) = f₁(x) ∧ " +
-			"        H((x, (λj:num. COND(j = 0, &1, &0)))) = " +
-			"        (λj:num. COND(j < N₁, &0, COND(j < N₁ + N₂, f₂(x, j - N₁), &0))))",
+			"        H((x, λj:num. &0)) = f₁(x) ∧ " +
+			"        H((x, λj:num. COND(j = 0, &1, &0))) = " +
+			"        λj:num. COND(j < N₁, &0, COND(j < N₁ + N₂, f₂(x, j - N₁), &0)))",
 	},
 		"Set H((x, t), j) = (1 − t(0)) f₁(x, j) for j < N₁, t(0) f₂(x, j − N₁) for N₁ ≤ j < N₁ + N₂, and "+
 			"0 otherwise. In product charts of M × ℝ each coordinate is smooth (SmoothMapCompatibleCharts, "+
