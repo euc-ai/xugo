@@ -9,6 +9,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/complex/complex_exp"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	_ "github.com/euc-ai/xugo/library/proofs/complex/complex_topology"
+	_ "github.com/euc-ai/xugo/library/proofs/complex/laplace_transform"
 	_ "github.com/euc-ai/xugo/library/proofs/measure/complex_measure_integral"
 	_ "github.com/euc-ai/xugo/library/proofs/nat_num/nat_prime"
 	_ "github.com/euc-ai/xugo/library/proofs/nat_num/prime_distribution"

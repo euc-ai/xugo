@@ -192,6 +192,47 @@ the chapter form asks of them:
   diagram chase at k pull-back rounds. The list is a claim about what the argument
   needs, so a close reached before the list ends is an error: it makes
   the list dishonest.
+- For a finite sum, a judgment or a comparison of constructed terms,
+  or an indexed coordinate, use
+  `ByModuleSum`, `ByStructure` or `ByIndex` when the
+  [supported forms](../engine/xugo-engine.md#module-sums-and-structural-laws)
+  fit. Each infers the relevant law instances and records their citations.
+  Name the facts that supply the guards and the edges of a comparison.
+  For `ByModuleSum`, keep the mathematical reason for a change of
+  index visible. Name the injection, the containment and the proof
+  that terms off its image are the identity. For a scaled split,
+  state the pointwise equation with the factor on its intended side.
+  For tensor powers write `site_power(R,T,n)`. Use `ByStructure` for
+  a format, nonvanishing or their conjunction. It visits a constructor
+  once the constructor's law is declared a structural law
+  (`Structural: true` on the entry): a chapter that introduces a
+  constructor states each judgment it preserves, a tensor constructor
+  its format and its nonvanishing where it has one, from the same
+  judgments of its arguments and declares them. Give the domain and
+  nonzero factors for a product or power. For a coefficient witness
+  use the [monoid power laws](proofs/vector/tensor/site_tensor/products.go).
+  For a word's label off the sites, cite `WordLabelAtSite` with the
+  format and the choice of labels. Keep the fibre of a packed choice explicit.
+  In a comparison, keep the ring, sites and exponent fixed. For a
+  Strassen preorder name the structure and the carrier evidence for
+  every element along the comparison. A chapter that introduces a
+  comparison declares its reflexivity and transitivity laws structural,
+  and the law of each operation the comparison is compatible with.
+- Use [law groups](../engine/xugo-engine.md#composing-law-groups)
+  inside `By`, `BySets` or `ByArith` for a calculation within a larger
+  claim. Supply each group with its own evidence. Keep the choice of
+  placement, valuation, support and upper bounds visible. A
+  [price calculation](proofs/vector/tensor/tensor_mean_width/triangle_wires.go)
+  cites the price law of each product it splits and ends with `ByArith`. For a
+  [restriction class](proofs/vector/tensor/tensor_spectrum/spectral_comparison/tensor_classes.go)
+  distinguish a directed bound from equality, which takes both
+  restrictions. Keep raw representative equations out of class arguments.
+- For a [sum of tensors](proofs/vector/tensor/tensor_family/README.md),
+  distinguish the union of the family's labels from the first summand's
+  labels in `site_sum`. Keep the nonempty premise when deriving a
+  format. A [simultaneous restriction](proofs/vector/tensor/simultaneous_restriction/README.md)
+  uses one chain of maps for all indices. In a restriction through
+  truncations the source level too must work for all indices.
 - `Derive(func(a *Argument) {...})` is the ordinary deduction block, and a
   verb exists exactly where a paper proof has a word for the move — "we
   have", "obtain", "suppose not", "let", "take", "hence".
@@ -208,7 +249,12 @@ the chapter form asks of them:
 Use `Unpack` to eliminate an established existential, including a named
 theorem or a ground instance. Use `Obtain` when the existential itself must be
 proved. Use `ObtainChosen` only when the argument must continue with the
-canonical Hilbert-choice term rather than a fresh witness.
+canonical Hilbert-choice term rather than a fresh witness. A verb opens as
+many witnesses as its number says, one to five, from the front of the prefix,
+and returns the rest bound in its fact: an existential of more witnesses is
+stated in one prefix and opened in groups (`Unpack5`, then `Unpack2` on the
+fact it returns). A statement is not regrouped for the verbs, and no conjunct
+is put between two groups of witnesses to make two prefixes of one.
 
 Nested arguments may reuse receiver name `a`. Use `b`, then `c`, when the
 inner block needs to reference the enclosing argument.
@@ -596,7 +642,7 @@ generic method can express, and the walls — is pinned executable in
 The verb set grows by demand, not by symmetry. Only INTRODUCTION verbs
 qualify for a typed variant — verbs whose result is a term the body threads
 onward (`Fix`/`Term`/`Let`/`Const`/`Var`/`Numeral`, and the existential
-eliminations `Obtain`/`Unpack` with their two- and three-witness twins;
+eliminations `Obtain`/`Unpack` with their twins of two to five witnesses;
 `Binder` is the reserve bench). Shaping markers (`DenotedAs`,
 `HilbertDenoteTerm`), closers, and Fact-valued results never get one: a Fact
 carries a statement, and the typed layer types TERMS. The variant must be the
@@ -747,7 +793,10 @@ or has a record declaring the corresponding fields — the only one, or
 the one the application's types pick among records on different
 carriers — the text leaves them out; records on one carrier leave the
 choice to the text, which names the record. A locally bound component or record takes priority
-over a family instance's default; a variable that has the name of one component and carries no
+over a family instance's default, a record wherever the application's types leave its reading
+standing: where they contradict every record declaring the component and fit the instance, the
+instance is read, so a member stated over a field K in a family at the real ring writes `⟪u, v⟫_2`
+for two real vectors; a variable that has the name of one component and carries no
 structure — no structure predicate is applied to it and it is no record — beside components a record
 or the instance supplies is refused, being no component of that structure. A law under `S.Law` binds its components by its ∀-prefix, so
 its body spells `vec_add(u, v)`, `vec⟨n⟩(u)`, `monoidal_op(vec_add)`,
@@ -870,9 +919,12 @@ keyless. It is ONE cite target for the three faces a law is wanted on: a
 `By` premise, a `Simp` rule and the typed ground cite. The instance may
 also be a RESIDENT structure fact of the proof in progress — the
 hypothesis a Law's closure receives, a Have's fact — and the reading is
-then the law UNDER that hypothesis. What a reading derives, what its `At`
-takes and how a `By` materializes one are the manual's (the cheat sheet's
-`Read` row). Three rules are the chapter form's:
+then the law UNDER that hypothesis; or a fact with binders of its own
+taken at its witnesses, the ground instance — an entry `∀n. S(c(n))`, a
+resident `∀k. S(c(k))` — as `law.Read(inst.At(n))`. What a reading
+derives, what its `At` takes and how a `By` materializes one are the
+manual's (the cheat sheet's `Read` row). Three rules are the chapter
+form's:
 
 - A member whose whole body is such a cite is not written: the value is
   cited where it is used, and the query tools find it. A law whose body
@@ -1469,9 +1521,15 @@ sh library/integrity/prooflink.sh check >integrity.out 2>&1
 While iterating, check one proof directly from source with
 `XUGO_SOURCE_ONE=list.AppendAssoc go test -v ./library/integrity/gates/ -run '^TestSourceCheck$' -count=1`.
 Use `XUGO_SOURCE_SCOPE` for a family or entry plus its direct consumers.
-A proof-body-only change normally needs a source check of the changed
-entry. A statement, dependency, registry, vocabulary, induction, or framework change
-has a wider blast radius and must be tested accordingly. A renamed CONSTANT
+A change to the library is checked by recording what it changed: the
+recording builds the member from source, and Integrity then names what
+the change left behind — a citer whose import a restatement moved
+(`invalid import` at the replay), a member whose source is no longer
+the one its certificate was recorded from (`TestLintFamilyProofs`) —
+each of which is recorded again. A source check is for a change to how
+members are built: a registry, vocabulary, induction or framework change
+has a wider blast radius than any recording and must be tested
+accordingly. A renamed CONSTANT
 — and likewise a restated member or a changed verb spelling — reaches
 outside the library: tests under `engine/` state goals in the chapters'
 vocabulary as text, which no build compiles and the battery above does

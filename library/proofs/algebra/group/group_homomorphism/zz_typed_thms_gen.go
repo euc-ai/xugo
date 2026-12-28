@@ -27,6 +27,13 @@ type (
 	GroupOps[X TypePhantom] = group.GroupOps[X]
 )
 
+// I is the statement letter this family's statements bind beyond
+// the shared A–E: the phantom of the HOL type variable :I, declared
+// here for every proof file of the family.
+type I struct{}
+
+func (I) Reify() HolType { return MakeVarType("I") }
+
 // GroupHomomorphismStructure is the structure phantom of group_homomorphism: its predicate and the
 // argument positions of its carriers, what a fact of it is typed by
 // (proof.StructureFact).
@@ -256,6 +263,34 @@ func (th fibreFiniteThm) Read[S interface {
 
 func (th fibreFiniteReading[Car0, Car1]) At[Type1 TypePhantom](b ext.Typed[Type1]) Fact {
 	return th.fact.At(b)
+}
+
+type finiteProductGroupThm struct{ entry *registry.ProofEntry }
+
+func (th finiteProductGroupThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteProductGroupThm) DepName() string { return th.entry.Name }
+
+func (th finiteProductGroupThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteProductGroupThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th finiteProductGroupThm) At[Type0 TypePhantom](J ext.Typed[ext.Set[Type0]], B ext.Typed[ext.Fun[Type0, GroupOps[Nat]]]) Fact {
+	return th.Inst[Type0]().At(J, B)
+}
+
+type finiteProductGroupReading struct{ fact Fact }
+
+func (th finiteProductGroupReading) AsFact() Fact { return th.fact }
+
+func (th finiteProductGroupThm) Read(instance any) finiteProductGroupReading {
+	return finiteProductGroupReading{fact: Read(th.entry, instance)}
+}
+
+func (th finiteProductGroupReading) At[Type0 TypePhantom](B ext.Typed[ext.Fun[Type0, GroupOps[Nat]]]) Fact {
+	return th.fact.At(B)
 }
 
 type groupHomomorphismThm struct{ *registry.Structure }

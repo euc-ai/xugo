@@ -1,6 +1,7 @@
 // metrizable.go — metrizable spaces: a topology that is the topology of
-// some distance. A subspace of one is one, the product of two is one, a
-// discrete space is one, and so is a space homeomorphic to one.
+// some distance. One is a Hausdorff topology. A subspace of one is one,
+// the product of two is one, a discrete space is one, and so is a space
+// homeomorphic to one.
 
 package metric_space
 
@@ -15,6 +16,40 @@ import (
 // ---------------------------------------------------------------------------
 // Metrizable spaces
 // ---------------------------------------------------------------------------
+
+// MetrizableTopology — a metrizable space is a topology: it is the
+// topology of a distance, and the open sets of a metric space are one.
+var MetrizableTopology = metrizableTopologyThm{family.Add(registry.ProofEntry{
+	Name: "MetrizableTopology",
+	Key:  "prop_7f940fd0ab056973",
+	Build: family.Theorem(Statement{
+		Binders:    "∀T:set(set(A)).",
+		Hypotheses: []string{"metrizable_space(T)"},
+		Conclusion: "is_topology(T)",
+	}, func(a *Argument, T *Expr[Set[Set[A]]], metrizable Fact) {
+		_, _, metric := a.Unpack2(a.Unfolded(metrizable, MetrizableSpaceDef), "M", "d")
+		a.Show(
+			"T is the topology of a distance d on M",
+			By(metric, MetricTopology))
+	}),
+})}
+
+// MetrizableHausdorff — a metrizable space is Hausdorff: the open sets of
+// a metric space separate points.
+var MetrizableHausdorff = metrizableHausdorffThm{family.Add(registry.ProofEntry{
+	Name: "MetrizableHausdorff",
+	Key:  "prop_5ba758cbccc1cd57",
+	Build: family.Theorem(Statement{
+		Binders:    "∀T:set(set(A)).",
+		Hypotheses: []string{"metrizable_space(T)"},
+		Conclusion: "hausdorff(T)",
+	}, func(a *Argument, T *Expr[Set[Set[A]]], metrizable Fact) {
+		_, _, metric := a.Unpack2(a.Unfolded(metrizable, MetrizableSpaceDef), "M", "d")
+		a.Show(
+			"T is the topology of a distance d on M, whose open sets separate points",
+			By(Normalized, metric, MetricHausdorff))
+	}),
+})}
 
 // MetrizableSubtopology — a subspace of a metrizable space is
 // metrizable. With T the topology of a distance d on M, cutting to s is

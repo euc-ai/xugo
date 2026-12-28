@@ -157,6 +157,13 @@ type astApp struct {
 	// the prefix still spelled, its first arguments are the components,
 	// not the operands.
 	elided bool
+	// behindRecord marks an elided application whose dropped prefix was
+	// the family's instance, read behind a record in scope that declares
+	// the component (implicit.go's shortReadings): it keeps its call
+	// form, because an operator is built at the records and at a
+	// resident structure before anything else (operator.go's
+	// buildChapterOperator) and would not read the symbol back here.
+	behindRecord bool
 	// stated marks an application a definition's equation states
 	// (bundle.go's markStatements): the definiendum on the left of its
 	// ⇔, and on the right each conjunct — through ∀ binders and ⇒

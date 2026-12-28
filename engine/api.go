@@ -34,6 +34,7 @@ import (
 
 	"github.com/euc-ai/xugo/core"
 	"github.com/euc-ai/xugo/ext/dsl"
+	"github.com/euc-ai/xugo/prover/proof"
 )
 
 // ---------------------------------------------------------------------------
@@ -171,7 +172,8 @@ type TacticReq struct {
 	// ReadAt makes a "lemma" cite a structure LAW read at an instance —
 	// the Go `Law.Read(instance)` (reading.go): LemmaKey names the law,
 	// ReadAt the instance (an entry, a resident hypothesis of the goal,
-	// or a reading), exactly as on a `by` premise or a `simp_with` rule.
+	// or a reading), as on a `by` premise or a `simp_with` rule; an
+	// instance taken at witnesses is theirs alone, and refused here.
 	// The reading is the law's statement with its components pinned to
 	// the instance's and its structure hypothesis discharged, derived by
 	// the kernel. Go's `Cite(Law.Read(h))`: a goal the reading states
@@ -201,6 +203,12 @@ type TacticReq struct {
 	// `a.Unfolded(fact, <c's definition>)`).
 	// Pointer (not int) so absence is distinguishable from explicit 0.
 	HypIndex *int `json:"hyp_index,omitempty"`
+	// Count is "strip_quant"'s number of leading ∃-binders to open at
+	// HypIndex, which it requires: those are Skolemized and the rest stay
+	// bound in the hypothesis that replaces it (Go: `a.Unpack2(fact)` on
+	// `∃x y z. …`). Absent, the whole prefix opens. At least 1 and at
+	// most the prefix's length; no other tactic takes it.
+	Count *int `json:"count,omitempty"`
 	// Terms is "instantiate"'s multi-witness form: ground the ∀-hyp at
 	// HypIndex (required with Terms) by peeling one leading binder per
 	// entry, in binder order — recorded as ONE composite `specialize`
@@ -347,6 +355,11 @@ type TacticReq struct {
 	// Mutually exclusive with arith and settac; premises are required.
 	// Ignored by every other tactic.
 	Chase *ByChaseReq `json:"chase,omitempty"`
+	// These by macros supply named law instances for one goal.
+	Index     bool                 `json:"index,omitempty"`
+	LawGroups []proof.LawGroupSpec `json:"law_groups,omitempty"`
+	ModuleSum bool                 `json:"module_sum,omitempty"`
+	Structure bool                 `json:"structure,omitempty"`
 	// Broadcast, on `by`, runs the terminal closer over every leaf the
 	// shaping fanned out instead of demanding a single one (the math
 	// layer's Broadcast premise-list option). Ignored by every other
@@ -396,7 +409,8 @@ type ApplyStepRequest struct {
 	// refute / expand). When > 0, ApplyStep wraps its ctx with this
 	// deadline so the inner CNF refuter honors the agent's budget
 	// instead of falling back to ProverEnv.CnfRefuterTimeout. Absent
-	// or ≤ 0: the prover-env default applies.
+	// or ≤ 0: each refute has the prover-env default, and the apply
+	// the default deadline (applyDefaultDeadline).
 	BudgetMs int `json:"budget_ms,omitempty"`
 }
 
@@ -903,7 +917,9 @@ type BatchApplyRequest struct {
 
 // BatchApplyResult is one result per tactic, in order. A tactic that
 // met an engine fault ends the batch: its result carries the fault,
-// and each later tactic's result says it was not run.
+// and each later tactic's result says it was not run. So does the
+// result of a tactic whose turn came after the batch's default
+// deadline had passed.
 type BatchApplyResult struct {
 	Results     []StepResult `json:"results"`
 	WinnerIndex int          `json:"winner_index"` // -1 if none succeeded

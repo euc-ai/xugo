@@ -10,18 +10,20 @@ import (
 	"github.com/euc-ai/xugo/utils"
 )
 
-// nat_pow (exponentiation) layer. nat_pow is unbounded in general, so
-// linarith treats a nat_pow atom with a SYMBOLIC exponent as opaque; a literal
-// exponent is read in the monomial basis (pow_basis.go, natPowChainUnfold), so
-// `nat_pow(x, 2)` and `x * x` are one unknown. The ONLY tractable case for ring is
-// a LITERAL exponent c, which can be unfolded to a product chain `m·m·…·m` (c
-// copies) feeding RingProveFull. expUnfold is that recursive unfolding:
+// nat_pow (exponentiation) layer. A power is read in the monomial basis as
+// its base under its exponent (pow_basis.go, monomial.go), so
+// `nat_pow(x, 2)` and `x * x` are one unknown, and so are `x * nat_pow(x, n)`
+// and `nat_pow(x, n + 1)`; the TERM is left as written. What rewrites the
+// term is the unfolding of a LITERAL exponent c to a product chain
+// `m·m·…·m` (c copies). expUnfold is that recursive unfolding:
 // arithSimpStep fires it for c ≤ 1 (expSimp), ExpandEXPRewrite for every
 // literal c on request.
 //
 // Bound: expUnfoldMax caps the unfolding depth at 32. Corpus uses are typically
 // c ≤ 5 (`(a+b)² = a²+2ab+b²` is the canonical case); anything beyond ~32 would
-// produce a product chain too large for ring to normalize practically.
+// produce a product chain too large for ring to normalize practically. A
+// power of two LITERALS is not unfolded: NormNatExp (nat_norm.go) computes it
+// by the bits of its exponent, bounded by the length of its value.
 
 const expUnfoldMax = 32
 
@@ -75,11 +77,10 @@ func expStep(m Term, c uint64) *prop.PropWrapper {
 
 // natPowChainUnfold proves `⊢ nat_pow(m, c) = natDomain.powChain(m, c)` — the
 // UNIFORM product chain `m·(m·(…·1))`, c factors over the numeral 1 — for a
-// literal c within expUnfoldMax. It is the pow basis's proof half for num
-// (pow_basis.go): expUnfold shortcuts c = 1 and c = 2 to their own shapes
-// (`m`, `m·m`), which the basis cannot read as one chain, so the basis takes
-// this unfold while the simp step keeps expUnfold. nil when the nat_pow
-// bundle is unsupplied or c exceeds the cap.
+// literal c within expUnfoldMax. It is num's ring's powUnfold (pow_basis.go):
+// expUnfold shortcuts c = 1 and c = 2 to their own shapes (`m`, `m·m`),
+// which are not the uniform chain the rings' unfolds share. nil when the
+// nat_pow bundle is unsupplied or c exceeds the cap.
 func natPowChainUnfold(m Term, c uint64) *prop.PropWrapper {
 	if c > expUnfoldMax {
 		return nil
@@ -118,6 +119,50 @@ func expStepFrom(m Term, c uint64, inner *prop.PropWrapper) *prop.PropWrapper {
 	// result: ⊢ nat_pow(m, c) = m · P   [chain step2 with congMul]
 	return step2.EqTrans(congMul)
 }
+
+// powAdd: ⊢ nat_pow(m, n + p) = nat_pow(m, n) · nat_pow(m, p)   (real: PowAdd).
+func powAdd(m, n, p Term) *prop.PropWrapper {
+	return eqLeaf(powAddThm(), []Term{m, n, p}, expT(m, plus(n, p)), star(expT(m, n), expT(m, p)))
+}
+
+// natPowZero: ⊢ nat_pow(m, 0) = 1 and natPowOne: ⊢ nat_pow(m, 1) = m, as the
+// monomial basis reads them: straight off their theorems, with no decline
+// where the bundle is unsupplied.
+func natPowZero(m Term) *prop.PropWrapper {
+	return clauseLeaf(natPowThm(), nil, expT(m, natZero), Numeral(1))
+}
+
+func natPowOne(m Term) *prop.PropWrapper {
+	return eqLeaf(powOneThm(), []Term{m}, expT(m, Numeral(1)), m)
+}
+
+// natPowPow: ⊢ nat_pow(nat_pow(m, a), b) = nat_pow(m, a * b)   (real: PowPow).
+func natPowPow(m, a, b Term) *prop.PropWrapper {
+	return eqLeaf(powPowThm(), []Term{m, a, b}, expT(expT(m, a), b), expT(m, star(a, b)))
+}
+
+// natMulPow: ⊢ nat_pow(x * y, n) = nat_pow(x, n) · nat_pow(y, n)   (real: MulPowDistrib).
+func natMulPow(x, y, n Term) *prop.PropWrapper {
+	return eqLeaf(mulPowDistribThm(), []Term{x, y, n}, expT(star(x, y), n), star(expT(x, n), expT(y, n)))
+}
+
+// powBit0: ⊢ nat_pow(m, bit0 k) = nat_pow(m, k) · nat_pow(m, k). DERIVED:
+// bit0 k = k + k (Bit0), and the power at a sum is the product of the
+// powers (PowAdd).
+var powBit0 = bitClause(func(m, k Term) *prop.PropWrapper {
+	doubled := bit0Eq(k).LeftApply(ext.Apply(natExp, m)) // nat_pow(m, bit0 k) = nat_pow(m, k + k)
+	return doubled.EqTrans(powAdd(m, k, k))              // = nat_pow(m, k) · nat_pow(m, k)
+}).at
+
+// powBit1: ⊢ nat_pow(m, bit1 k) = m · (nat_pow(m, k) · nat_pow(m, k)).
+// DERIVED: bit1 k = suc (k + k) (Bit1), the recursion's step clause at
+// k + k, and PowAdd.
+var powBit1 = bitClause(func(m, k Term) *prop.PropWrapper {
+	doubled := bit1Eq(k).LeftApply(ext.Apply(natExp, m))      // nat_pow(m, bit1 k) = nat_pow(m, suc (k + k))
+	step := expRecursion2(m, plus(k, k)).EqSym()              // = m · nat_pow(m, k + k)
+	split := powAdd(m, k, k).LeftApply(ext.Apply(natStar, m)) // = m · (nat_pow(m, k) · nat_pow(m, k))
+	return doubled.EqTrans(step).EqTrans(split)
+}).at
 
 // expBase: ⊢ nat_pow(m, 0) = 1   (from nat_pow recursion clause 1, oriented).
 // clauseLeaf via projectMatch auto-orients the bound clause to the wanted shape
@@ -206,7 +251,8 @@ func zeroPow(n Term) *prop.PropWrapper {
 //
 //	nat_pow(&m, &c) for literal m, c ≥ 2  (NormNatExp evaluates to a single &literal —
 //	                                   strictly term-shrinking, the sibling of
-//	                                   NormNatAdd/Mul that auto-fire on &m+&n / &m·&n)
+//	                                   NormNatAdd/Mul that auto-fire on &m+&n / &m·&n;
+//	                                   a value past literalPowBits stays as written)
 func expSimp(t Term) *prop.PropWrapper {
 	m, n, ok := MatchesExp(t)
 	if !ok {

@@ -127,14 +127,31 @@ func arithSimpStep(t Term) *prop.PropWrapper {
 // RealLinProve's is: the case split asks its branch questions once per atom
 // per direction, and the enrichments re-enter with the facts they injected.
 func proveLinThenInt(hyps iter.Seq[Term], goal Term) (*prop.PropWrapper, bool) {
+	return proveLinThenIntUnder(natRing, hyps, goal)
+}
+
+// proveLinThenIntWithin is proveLinThenInt for a decision under ctx: its
+// refutations normalize with natRing polling ctx (ringVocab.under), so a
+// run on a comparison of products and powers, whose normal forms take
+// seconds, is cut off inside them once ctx is done. Under a context that
+// is never done it is proveLinThenInt. A run that is cut answers nothing
+// and the memo keeps nothing of it.
+func proveLinThenIntWithin(ctx context.Context) proveFn {
+	ring := natRing.under(utils.Stopper(ctx))
+	return func(hyps iter.Seq[Term], goal Term) (*prop.PropWrapper, bool) {
+		return proveLinThenIntUnder(ring, hyps, goal)
+	}
+}
+
+func proveLinThenIntUnder(ring *ringVocab, hyps iter.Seq[Term], goal Term) (*prop.PropWrapper, bool) {
 	hs := slices.Collect(hyps)
 	key := linQuestionKey(hs, goal)
 	if e, ok := natLinMemo.lookup(key, hs, goal); ok {
 		return e.proof, e.proof != nil
 	}
-	proof, ok := LinProve(slices.Values(hs), goal)
+	proof, ok := linProveUnder(ring, slices.Values(hs), goal)
 	if !ok {
-		proof, ok = OmegaProve(slices.Values(hs), goal)
+		proof, ok = omegaProveUnder(ring, slices.Values(hs), goal)
 	}
 	if !ok {
 		proof = nil
@@ -181,30 +198,35 @@ func proveDecAtomWithin(ctx context.Context, hyps iter.Seq[Term], goal Term) (*p
 	return proof, ok
 }
 
-// proveDecAtomChain is the decide chain behind proveDecAtom.
+// proveDecAtomChain is the decide chain behind proveDecAtom. lin is the
+// linear prover of the decision (proveLinThenIntWithin): the chain's own
+// linear runs and those of the products', the scaling's and the
+// cancellation's facts, which are where a comparison of products and
+// powers spends its seconds, read ctx inside their normal forms.
 func proveDecAtomChain(ctx context.Context, hs []Term, goal Term) (*prop.PropWrapper, bool) {
+	lin := proveLinThenIntWithin(ctx)
 	if l, r, ok := ext.MatchesEQ(goal); ok && isNat(l) {
-		if w, ok := RingProveFull(l, r); ok {
+		if w, ok := natRing.under(utils.Stopper(ctx)).ringProveFull(l, r); ok {
 			return w, true
 		}
 	}
-	if w, ok := proveLinThenInt(slices.Values(hs), goal); ok {
+	if w, ok := lin(slices.Values(hs), goal); ok {
 		return w, true
 	}
 	// Parity-hyp enrichment: a nat_even/nat_odd hyp is dropped by the
 	// linear core; inject its nat_mod-2 equation as a fact and retry. (The goal-side
 	// nat_even/nat_odd is already bridged by parityBridge before we get here.)
-	if w, ok := proveLinParity(hs, goal); ok {
+	if w, ok := proveLinParity(lin, hs, goal); ok {
 		return w, true
 	}
 	// nat_div/nat_mod enrichment fallback: inject the bounds of every
 	// nat_div/nat_mod atom in hyps∪{goal} (divModFacts) and retry linarith.
 	// Cheap, sound (the facts are real `Thm`), and useful enough that most
 	// opaque-nat_div/nat_mod comparisons close here before reaching the case split.
-	divMod := divModFacts(collectDivModAtoms(append(slices.Clone(hs), goal)), hs)
+	divMod := divModFacts(lin, collectDivModAtoms(append(slices.Clone(hs), goal)), hs)
 	if len(divMod) > 0 {
 		if w, ok := enrichAndCut(
-			func(h []Term) (*prop.PropWrapper, bool) { return proveLinThenInt(slices.Values(h), goal) },
+			func(h []Term) (*prop.PropWrapper, bool) { return lin(slices.Values(h), goal) },
 			hs, divMod); ok {
 			return w, true
 		}
@@ -215,11 +237,11 @@ func proveDecAtomChain(ctx context.Context, hs []Term, goal Term) (*prop.PropWra
 	// (nat_scaling.go): these join the enrichment's facts, for one more
 	// linear run and for the split below.
 	facts := divMod
-	products := append(natPositiveProducts(hs, goal), natZeroPowerFacts(hs)...)
-	if products = append(products, natCancelFacts(hs)...); len(products) > 0 {
+	products := append(natPositiveProducts(lin, hs, goal), natZeroPowerFacts(hs)...)
+	if products = append(products, natCancelFacts(lin, hs)...); len(products) > 0 {
 		facts = append(slices.Clone(divMod), products...)
 		if w, ok := enrichAndCut(
-			func(h []Term) (*prop.PropWrapper, bool) { return proveLinThenInt(slices.Values(h), goal) },
+			func(h []Term) (*prop.PropWrapper, bool) { return lin(slices.Values(h), goal) },
 			hs, facts); ok {
 			return w, true
 		}
@@ -231,10 +253,10 @@ func proveDecAtomChain(ctx context.Context, hs []Term, goal Term) (*prop.PropWra
 	// follows by cancelling the factor.
 	if w, ok := enrichAndCut(
 		func(h []Term) (*prop.PropWrapper, bool) {
-			if w, ok := natProveScaled(h, goal); ok {
+			if w, ok := natProveScaled(lin, h, goal); ok {
 				return w, true
 			}
-			return natProveCancelled(h, goal)
+			return natProveCancelled(lin, h, goal)
 		},
 		hs, facts); ok {
 		return w, true
@@ -254,7 +276,7 @@ func proveDecAtomChain(ctx context.Context, hs []Term, goal Term) (*prop.PropWra
 			leaf := func(hyps iter.Seq[Term], goal Term) (*prop.PropWrapper, bool) {
 				return natProveLeaf(ctx, hyps, goal)
 			}
-			return proveSplit(ctx, proveLinThenInt, leaf, h, goal, nil)
+			return proveSplit(ctx, lin, leaf, h, goal, nil)
 		},
 		hs, facts); ok {
 		return w, true

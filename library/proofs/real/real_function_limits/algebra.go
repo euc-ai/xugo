@@ -1,7 +1,10 @@
 // algebra.go — the elementary limits and the algebra of limits (README,
 // "The elementary limits", "The algebra of limits"): the constant and the
 // identity, then the negative, the sum, the difference, the product, the
-// scalar multiple and the reciprocal of functions with limits.
+// scalar multiple and the reciprocal of functions with limits; and at +∞
+// a constant tends to its value, limits add, and a constant factor
+// multiplies the limit, each the ε-bound of the definition met past a
+// bound the hypotheses supply.
 //
 // The two engine facts every ε-δ body here obeys — unfolding the goal's
 // real_limit_at opens every resident hypothesis it occurs in as well, and
@@ -489,5 +492,127 @@ var LimitAtInv = limitAtInvThm{family.Add(registry.ProofEntry{
 							})),
 					))
 				})
+		}),
+})}
+
+// LimitAtPosInfinityConst — a constant function tends to its value at +∞: every value is k
+// itself, at distance |k − k| = 0 from k, past any bound.
+var LimitAtPosInfinityConst = limitAtPosInfinityConstThm{family.Add(registry.ProofEntry{
+	Name: "LimitAtPosInfinityConst",
+	Key:  "prop_629a370d484376e9",
+	Build: family.Theorem("∀k:real. (λx:real. k) ⟶ k (at +∞)",
+		func(a *Argument, k *Expr[Real]) {
+			near := a.Have(
+				"for every positive ε, past some bound the constant k lies within ε of k",
+				"∀ε:real. &0 < ε ⇒ ∃M:real. ∀x:real. M < x ⇒ |k - k| < ε",
+				Derive(func(b *Argument) {
+					b.FixAs[Real]("ε")
+					pos := b.Assume()
+					b.Take(b.TermAs[Real]("&0"))
+					b.Show(
+						"past 0, as past any bound, every value is k, at distance |k − k| = 0 < ε from k",
+						b.ForEach(func(x *Expr[Real]) Action { return ByArith(pos) }))
+				}))
+			a.Show(
+				"which is the limit of the constant k at +∞",
+				By(near, RealLimitAtPosInfinityDef))
+		}),
+})}
+
+// LimitAtPosInfinityAdd — the sum of two functions with limits at +∞ tends to the sum of the
+// limits. Each limit is given half of ε: past a bound M₁ the values of f lie within ε/2 of l,
+// past M₂ those of g within ε/2 of m, and past |M₁| + |M₂| both hold, so the triangle inequality
+// puts f + g within ε of l + m.
+var LimitAtPosInfinityAdd = limitAtPosInfinityAddThm{family.Add(registry.ProofEntry{
+	Name: "LimitAtPosInfinityAdd",
+	Key:  "prop_3d3dcbdea9c2923",
+	Build: family.Theorem(Statement{
+		Binders: "∀f g:(real → real). ∀l m:real.",
+		Hypotheses: []string{
+			"f ⟶ l (at +∞)",
+			"g ⟶ m (at +∞)",
+		},
+		Conclusion: "(λx:real. f(x) + g(x)) ⟶ l + m (at +∞)",
+	},
+		func(a *Argument, f, g *Arrow[Real, Real], l, m *Expr[Real], toL, toM Fact) {
+			near := a.Have(
+				"for every positive ε, past some bound f + g lies within ε of l + m",
+				"∀ε:real. &0 < ε ⇒ ∃M:real. ∀x:real. M < x ⇒ |f(x) + g(x) - (l + m)| < ε",
+				Derive(func(b *Argument) {
+					b.FixAs[Real]("ε")
+					pos := b.Assume()
+					half := b.Have(
+						"half of ε is positive",
+						"&0 < ε / &2",
+						ByArith(pos))
+					_, nearL := b.ObtainAs[Real](
+						"past some M₁ the values of f lie within ε/2 of l",
+						"∃M:real. ∀x:real. M < x ⇒ |f(x) - l| < ε / &2",
+						By(toL, RealLimitAtPosInfinityDef, half),
+						Named("M₁"))
+					_, nearM := b.ObtainAs[Real](
+						"and past some M₂ the values of g lie within ε/2 of m",
+						"∃M:real. ∀x:real. M < x ⇒ |g(x) - m| < ε / &2",
+						By(toM, RealLimitAtPosInfinityDef, half),
+						Named("M₂"))
+					b.Take(b.TermAs[Real]("|M₁| + |M₂|"))
+					b.Show(
+						"past |M₁| + |M₂| both bounds hold, and the two distances add to less than ε",
+						Derive(func(c *Argument) {
+							x := c.FixAs[Real]("x")
+							past := c.Assume()
+							c.Show(
+								"|f(x) + g(x) − (l + m)| ≤ |f(x) − l| + |g(x) − m| < ε/2 + ε/2",
+								ByArith(nearL.At(x), nearM.At(x), past))
+						}))
+				}))
+			a.Show(
+				"which is the limit of f + g at +∞",
+				By(near, RealLimitAtPosInfinityDef))
+		}),
+})}
+
+// LimitAtPosInfinityScale — a constant multiple of a function with a limit at +∞ tends to the
+// same multiple of the limit. Given ε, the limit answers ε/(|k| + 1): past its bound f(x) lies
+// within ε/(|k| + 1) of l, so k·f(x) lies within |k|·ε/(|k| + 1) < ε of k·l.
+var LimitAtPosInfinityScale = limitAtPosInfinityScaleThm{family.Add(registry.ProofEntry{
+	Name: "LimitAtPosInfinityScale",
+	Key:  "prop_50e6273ddd0bad40",
+	Build: family.Theorem(Statement{
+		Binders: "∀f:(real → real). ∀l k:real.",
+		Hypotheses: []string{
+			"f ⟶ l (at +∞)",
+		},
+		Conclusion: "(λx:real. k * f(x)) ⟶ k * l (at +∞)",
+	},
+		func(a *Argument, f *Arrow[Real, Real], l, k *Expr[Real], limit Fact) {
+			near := a.Have(
+				"for every positive ε, past some bound k·f lies within ε of k·l",
+				"∀ε:real. &0 < ε ⇒ ∃M:real. ∀x:real. M < x ⇒ |k * f(x) - k * l| < ε",
+				Derive(func(b *Argument) {
+					b.FixAs[Real]("ε")
+					pos := b.Assume()
+					share := b.Have(
+						"ε shared over |k| + 1 is positive",
+						"&0 < ε / (|k| + &1)",
+						ByArith(pos))
+					M, nearL := b.ObtainAs[Real](
+						"past some M the values of f lie within ε/(|k| + 1) of l",
+						"∃M:real. ∀x:real. M < x ⇒ |f(x) - l| < ε / (|k| + &1)",
+						By(limit, RealLimitAtPosInfinityDef, share))
+					b.Take(M)
+					b.Show(
+						"the factor k stretches the distance to l by |k|, less than |k| + 1",
+						Derive(func(d *Argument) {
+							x := d.FixAs[Real]("x")
+							past := d.Assume()
+							d.Show(
+								"|k·f(x) − k·l| = |k|·|f(x) − l| < ε",
+								ByArith(nearL.At(x), past, pos))
+						}))
+				}))
+			a.Show(
+				"which is the limit of k·f at +∞",
+				By(near, RealLimitAtPosInfinityDef))
 		}),
 })}

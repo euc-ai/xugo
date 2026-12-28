@@ -162,25 +162,16 @@ var ExteriorSplitSum = exteriorSplitSumThm{family.Add(registry.ProofEntry{
 				"summed over j the anticommutator keeps the term j = i, δ_ab w(i)",
 				CalcEq(
 					Leg(
-						arg.TermAs[A]("module_sum(R.add, "+
-							"    R.zero, "+
-							"    {j:num | j < Q}, "+
-							"    λj:num. «contractAfterCreate»(j) * w(j) + «createAfterContract»(j) * w(j))"),
-						"the two sums over j merge termwise",
-						By(
-							sums,
-							wIn,
-							finiteGenerators,
-							comm_ring.MulIn.Read(R),
-							finite_sum.ModuleSumAdd.Read(comm_ring.AddMonoidOn.Read(R)).At(
-								generators,
-								arg.TermAs[Fun[Nat, A]]("λj:num. «contractAfterCreate»(j) * w(j)"),
-								arg.TermAs[Fun[Nat, A]]("λj:num. «createAfterContract»(j) * w(j)")))),
-					Leg(
 						arg.TermAs[A](
 							"module_sum(R.add, R.zero, {j:num | j < Q}, λj:num. COND(i = j ∧ a = b, w(j), R.zero))"),
-						"term by term, δ_ij δ_ab times w(j)",
-						By(termwise, finite_sum.ModuleSumCongruence)),
+						"the two sums combine term by term to give δ_ij δ_ab times w(j)",
+						ByModuleSum(
+							comm_ring.AddMonoidOn.Read(R),
+							finiteGenerators,
+							sums,
+							wIn,
+							comm_ring.MulIn.Read(R),
+							termwise)),
 					FinalLeg(
 						"only the term j = i survives",
 						By(
@@ -460,8 +451,9 @@ var ExteriorSplitEntriesIn = exteriorSplitEntriesInThm{family.Add(registry.Proof
 // since away from m, α and β it is y; so V's coefficients there vanish, and with
 // them the sum.
 var ExteriorTermOn = exteriorTermOnThm{family.Add(registry.ProofEntry{
-	Name: "ExteriorTermOn",
-	Key:  "prop_b6bd10f6f94e6f12",
+	Name:       "ExteriorTermOn",
+	Key:        "prop_b6bd10f6f94e6f12",
+	Structural: true,
 	Build: family.Theorem(Statement{
 		Binders: "∀R:comm_ring_on(A). " +
 			"∀I:set(num). " +

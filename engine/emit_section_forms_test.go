@@ -199,6 +199,91 @@ func TestEmitSection_AnObtainOpensItsWholePrefix(t *testing.T) {
 	}
 }
 
+// TestEmitSection_AnObtainOpensItsCountOfALongerPrefix: `strip_quant`
+// with a count beside its hyp_index opens that many witnesses of the
+// asserted ∃, from the front, and leaves the rest bound in the
+// hypothesis. Of six witnesses it opens five, which renders as Obtain5,
+// and the sixth is opened by a strip of what is left; the member
+// replays as emitted, Obtain5 opening five of the claim's six. A count
+// the prefix does not have, one with no hypothesis, and one on another
+// tactic are refused, each with its reason.
+func TestEmitSection_AnObtainOpensItsCountOfALongerPrefix(t *testing.T) {
+	binders := []string{"a", "b", "c", "d", "e", "f"}
+	e, s := boundSession(t, "nat_num/nat_arith")
+	relation := strings.Repeat("num → ", len(binders)) + "bool"
+	zeros := strings.TrimSuffix(strings.Repeat("0, ", len(binders)), ", ")
+	args := strings.Join(binders, ", ")
+	addTextGoal(t, s, "∀R:("+relation+"). ∀P:bool. R("+zeros+") ⇒ (∀"+strings.Join(binders, " ")+":num. R("+args+") ⇒ P) ⇒ P")
+	applyOnSoleGoal(t, e, s.ID, TacticReq{Type: "strip_quant"})
+	applyOnSoleGoal(t, e, s.ID, TacticReq{Type: "strip_imp"})
+	applyOnSoleGoal(t, e, s.ID, TacticReq{Type: "strip_imp"})
+	applyOnSoleGoal(t, e, s.ID, TacticReq{Type: "assert", ClaimText: "∃" + strings.Join(binders, " ") + ":num. R₀(" + args + ")"})
+	ctx := context.Background()
+	state, err := e.InspectState(ctx, s.ID)
+	require.NoError(t, err)
+	claimGoal := ""
+	for _, g := range state.Goals {
+		if !ext.MatchesEXISTS(g.Statement.Conclusion()).IsZero() {
+			claimGoal = g.ID
+		}
+	}
+	require.NotEmpty(t, claimGoal, "the asserted ∃ is an open goal")
+	res, err := e.ApplyStep(ctx, s.ID, &ApplyStepRequest{GoalID: claimGoal,
+		Tactic: TacticReq{Type: "by", ByHyps: []ByHypSpec{hyp(0), hyp(1)}}})
+	require.NoError(t, err)
+	require.True(t, res.Success, "claim: %v", res.Diagnostics)
+
+	// existential is the index of the sole goal's ∃-hypothesis, and how
+	// many binders its prefix has.
+	existential := func() (goalID string, at, prefix int) {
+		t.Helper()
+		state, err := e.InspectState(ctx, s.ID)
+		require.NoError(t, err)
+		require.Len(t, state.Goals, 1)
+		at = -1
+		for i := range state.Goals[0].Statement.NumHyps() {
+			h := state.Goals[0].Statement.Hyp(i)
+			if !ext.MatchesEXISTS(h).IsZero() {
+				at = i
+				vars, _ := ext.DecomposesEXISTS(h)
+				prefix = vars.Size()
+			}
+		}
+		require.GreaterOrEqual(t, at, 0, "an ∃ is among the hyps")
+		return state.Goals[0].ID, at, prefix
+	}
+	goalID, opened, prefix := existential()
+	require.Equal(t, 6, prefix)
+
+	refused := func(tactic TacticReq) string {
+		t.Helper()
+		res, err := e.ApplyStep(ctx, s.ID, &ApplyStepRequest{GoalID: goalID, Tactic: tactic})
+		require.NoError(t, err)
+		require.False(t, res.Success, "%+v", tactic)
+		require.NotEmpty(t, res.Diagnostics)
+		return res.Diagnostics[0].Message
+	}
+	seven, zero, five := 7, 0, 5
+	assert.Contains(t, refused(TacticReq{Type: "strip_quant", HypIndex: &opened, Count: &seven}),
+		"the hypothesis has 6 leading ∃-binder(s)")
+	assert.Contains(t, refused(TacticReq{Type: "strip_quant", HypIndex: &opened, Count: &zero}), "count must be at least 1")
+	assert.Contains(t, refused(TacticReq{Type: "strip_quant", Count: &five}), "names no hypothesis")
+	assert.Contains(t, refused(TacticReq{Type: "split_disj", HypIndex: &opened, Count: &five}), "takes no count")
+
+	applyOnSoleGoal(t, e, s.ID, TacticReq{Type: "strip_quant", HypIndex: &opened, Count: &five})
+	_, rest, prefix := existential()
+	require.Equal(t, 1, prefix, "five of six are open and the sixth stays bound")
+	applyOnSoleGoal(t, e, s.ID, TacticReq{Type: "strip_quant", HypIndex: &rest})
+	applyOnSoleGoal(t, e, s.ID, TacticReq{Type: "by", ByHyps: []ByHypSpec{hyp(0), hyp(1), hyp(2)}})
+	const pkg = "zzobtaincount"
+	src := emitInto(t, e, s, pkg, "ZzObtainCount")
+	assert.Contains(t, src, ".Obtain5(\n", "--- source: ---\n%s", src)
+	assert.Contains(t, src, "StripQuantAt(", "the strip of what is left is no part of the Obtain\n--- source: ---\n%s", src)
+	assert.NotContains(t, src, "StripQuantAtFirst(", "--- source: ---\n%s", src)
+	assert.NotContains(t, src, "AssertStep(", "--- source: ---\n%s", src)
+	replayEmitted(t, pkg, "ZzObtainCount", src)
+}
+
 // TestEmitSection_TheHeadlineSpellsSetsAndNoTieItsArgumentsFix: a
 // headline over sets prints its set binders `set(τ)` and a constant the
 // statement holds at several instances without the ties its arguments

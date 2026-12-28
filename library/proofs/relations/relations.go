@@ -29,15 +29,6 @@
 package relations
 
 import (
-	_ "github.com/euc-ai/xugo/library/proofs/relations/graph/certified_separator"
-	_ "github.com/euc-ai/xugo/library/proofs/relations/graph/disk_compression"
-	_ "github.com/euc-ai/xugo/library/proofs/relations/graph/greedy_basis_tree"
-	_ "github.com/euc-ai/xugo/library/proofs/relations/graph/port_map/disk_euler"
-	_ "github.com/euc-ai/xugo/library/proofs/relations/graph/port_map/disk_value"
-	_ "github.com/euc-ai/xugo/library/proofs/relations/graph/port_map/port_map"
-	_ "github.com/euc-ai/xugo/library/proofs/relations/graph/port_map/port_sparsity"
-
-	_ "github.com/euc-ai/xugo/library/proofs/relations/graph/hypercube"
 	// The properties a relation can have — reflexive, symmetric,
 	// transitive, and their conjunction — with the classes of an
 	// equivalence and the partition theorem in both directions.
@@ -53,22 +44,6 @@ import (
 	// Orders: preorders, partial and total orders, the chains and
 	// bounds of a set under one, and Zorn's lemma.
 	_ "github.com/euc-ai/xugo/library/proofs/relations/order"
-	// Simple undirected graphs: degrees, connected components, and the
-	// edge count of a tree.
-	_ "github.com/euc-ai/xugo/library/proofs/relations/graph/simple_graph"
-	// Finite directed acyclic graphs: parents, ancestors, deleting the
-	// edges into or out of a set, and well-foundedness.
-	_ "github.com/euc-ai/xugo/library/proofs/relations/graph/dag"
-	// Separation in a directed acyclic graph, read on the moral graph of
-	// an ancestral set; semigraphoids and the local-to-global theorem.
-	_ "github.com/euc-ai/xugo/library/proofs/relations/graph/d_separation"
-	// Open paths: Pearl's reading of separation by colliders.
-	_ "github.com/euc-ai/xugo/library/proofs/relations/graph/d_connection"
-	// Acyclic directed mixed graphs: m-separation, districts, C-forests
-	// and hedges.
-	_ "github.com/euc-ai/xugo/library/proofs/relations/graph/mixed_graph"
-	// The latent projection of a DAG onto its observed vertices.
-	_ "github.com/euc-ai/xugo/library/proofs/relations/graph/latent_projection"
 	// Finite Hall matchings for a family of sets.
 	_ "github.com/euc-ai/xugo/library/proofs/relations/matching"
 )

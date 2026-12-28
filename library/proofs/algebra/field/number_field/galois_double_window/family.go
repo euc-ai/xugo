@@ -9,7 +9,6 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/ideal_norm"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/phase_schedule"
-	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/short_row"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
 	_ "github.com/euc-ai/xugo/library/proofs/complex/complex_abs"
 	_ "github.com/euc-ai/xugo/library/proofs/complex/complex_derivative"

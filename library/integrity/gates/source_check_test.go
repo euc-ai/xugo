@@ -1,7 +1,7 @@
 // source_check_test.go builds proof bodies and regenerates kernel
 // certificates in memory. TestReplayCertificates checks persisted proofs.
-// CORPUS-WIDE TRUST + ONE PROCESS PER FAMILY + PARALLEL FAMILIES via
-// per-family subprocess fanout.
+// CORPUS-WIDE TRUST + ONE PROCESS PER CHUNK OF A FAMILY + PARALLEL
+// CHUNKS via subprocess fanout.
 //
 // - CARDS. A member stated without a proof (registry.Family.Card) has
 // no proof to build: its subtest is skipped, and a member citing it is
@@ -18,13 +18,21 @@
 // NatBundle. An entry's statement is ProofEntry.Statement —
 // elaborated once per process, no LibraryThms required.
 //
-// - ONE PROCESS PER FAMILY. Each family runs in a fresh copy of
-// its assigned test binary (XUGO_SOURCE_FAMILY=<family>), building its entries
-// one after another in registration order.
-// A process per family rather than per entry because the process
-// floor — linking and initializing the corpus, installing the lemma
-// bundles — is about a CPU-second, more than half of a typical entry's
-// cost, and a family pays it once.
+// - ONE PROCESS PER CHUNK. A family's selected entries are cut, in
+// registration order, into chunks (replayHistory.chunks): a chunk is
+// closed at chunkBudget of estimated regeneration or at chunkEntries
+// proofs, so a family within both is one chunk. Each chunk runs in a
+// fresh copy of the family's assigned test binary
+// (XUGO_SOURCE_FAMILY=<family>, XUGO_SOURCE_ENTRIES=<the chunk>),
+// building its entries one after another.
+// A process per chunk rather than per entry because the process
+// floor — initializing the linked corpus, installing the lemma
+// bundles — is several seconds, more than a typical entry's cost, and
+// a chunk pays it once. Several processes for a long family rather than
+// one because a process keeps derivations of the entries it has built:
+// its live heap grows with its entries toward the memory limit
+// (childEnv), and the family's later entries then take several times
+// their own time. And a family's chunks run in parallel, as families do.
 //
 // What sharing a process means. A force bounded at the trust frontier
 // settles every ROOT promise it reaches whose statement is trusted, and
@@ -54,9 +62,10 @@
 //
 // A hang still names its entry: a per-entry watchdog in the child
 // writes the entry's failure and exits with every goroutine dumped
-// (entryDeadline). A crash ends the family's process, and the entries
-// it had not reached are reported NOT RUN, never green. A panic an
-// entry's source check recovers (regenerateCertificate) fails that entry and the family
+// (entryDeadline). A crash ends the chunk's process, and the entries
+// it had not reached are reported NOT RUN, never green; the family's
+// other chunks run on. A panic an
+// entry's source check recovers (regenerateCertificate) fails that entry and the chunk
 // goes on: a cell settles only with a completed certificate, so what
 // a cut-short build leaves behind is kernel-backed or absent.
 //
@@ -71,12 +80,14 @@
 // build was observed to read; this is what the kernel saw it stand on,
 // and an edge the record lacks fails here.
 //
-// - PARALLEL. t.Parallel() lets the parent fan out family subprocesses,
-// at most replayParallelism() at once (half the machine's cores unless
-// -test.parallel is given), by estimated cost of the selected members.
-// The coordinator starts children in queue order. Every entry is still its own subtest
-// under its family (`TestSourceCheck/<family path>/<entry>`): the child
-// writes one record per entry and the parent turns each into a subtest,
+// - PARALLEL. t.Parallel() lets the parent fan out the chunks'
+// subprocesses, at most replayParallelism() at once (half the machine's
+// cores unless -test.parallel is given) whichever families they belong
+// to, the chunk of the costliest estimate first (replayQueue.start).
+// Every entry is still its own subtest
+// under its family (`TestSourceCheck/<family path>/<entry>`): a child
+// writes one record per entry and the parent turns the records of a
+// family's children into its subtests, in registration order,
 // so every -run spelling below selects exactly what it names.
 //
 // Why forcing is the real correctness check (not just Build + a contract
@@ -98,7 +109,7 @@
 // family recorder is the only recording path.
 //
 // Narrow to one proof (the parent reads the -run pattern's element at
-// the entry's level and hands it to the family's child, so the first
+// the entry's level and hands it to the family's children, so the first
 // form checks that one entry and nothing around it):
 //
 //	go test -count=1 -v ./library/integrity/gates/ -run 'TestSourceCheck/<family>/<NAME>$'
@@ -163,14 +174,16 @@ import (
 const envSourceOne = "XUGO_SOURCE_ONE"
 
 // envSourceFamily names the child-mode family to check: its entries in
-// registration order, one process. The parent fanout's door.
+// registration order, one process. The parent fanout's door, where
+// envSourceEntries names the chunk.
 const envSourceFamily = "XUGO_SOURCE_FAMILY"
 
 // envSourceEntries, set alongside envSourceFamily, narrows the child to
-// a comma-separated subset of the family's registered entry names — the
-// parent's scope (envSourceScope) and the -run pattern's entry element,
-// applied child-side so a one-entry -run checks one entry and not the
-// family around it. Unset means every entry.
+// a comma-separated subset of the family's registered entry names — one
+// chunk of what the parent's scope (envSourceScope) and the -run
+// pattern's entry element select, applied child-side so a one-entry
+// -run checks one entry and not the family around it. Unset means every
+// entry.
 const envSourceEntries = "XUGO_SOURCE_ENTRIES"
 
 // envSourceResults, set alongside envSourceFamily, names the file the
@@ -180,10 +193,13 @@ const envSourceEntries = "XUGO_SOURCE_ENTRIES"
 // a crash, the watchdog — is reported as such, never as green.
 const envSourceResults = "XUGO_SOURCE_RESULTS"
 
-// entryDeadline bounds one entry's source check inside a family's process: the
-// watchdog (checkFamilySource) names the hung entry. A one-entry run
-// (envSourceOne) has the test binary's timeout.
-const entryDeadline = 300 * time.Second
+// entryDeadline bounds one entry's source check inside a chunk's process: the
+// watchdog (checkFamilySource) names the hung entry. It is there to end
+// a hang, and stands well above what a member takes: the heaviest is
+// about 160 s on a developer machine beside the check's other children,
+// and CI's runner is about four times slower (ciSlowdown). A one-entry
+// run (envSourceOne) has the test binary's timeout.
+const entryDeadline = 1200 * time.Second
 
 // envDumpSteps, set alongside envSourceOne, prints the
 // built member's proof tree — every node's ministep and goal, in
@@ -317,8 +333,18 @@ func scopeEntries(t *testing.T, env, spec string) map[string]bool {
 	return named
 }
 
+// familyJob is a family's selected entries, in registration order, and
+// the chunks its children check them in.
 type familyJob struct {
 	fam      *registry.Family
+	batch    []*registry.ProofEntry
+	chunks   []sourceChunk
+	estimate time.Duration
+}
+
+// sourceChunk is one child's assignment: consecutive entries of a
+// family's selection, and what checking them is estimated to cost.
+type sourceChunk struct {
 	batch    []*registry.ProofEntry
 	estimate time.Duration
 }
@@ -368,9 +394,10 @@ func TestSourceCheck(t *testing.T) {
 		return
 	}
 
-	// Parent mode: run a worker once per family. Each child
-	// checks that family's selected entries and writes a record per
-	// entry; the parent turns the records into subtests.
+	// Parent mode: cut each family's selected entries into chunks and
+	// run a worker per chunk. Each child checks its chunk and writes a
+	// record per entry; the parent turns a family's records into
+	// subtests.
 	self, err := os.Executable()
 	if err != nil {
 		t.Fatalf("os.Executable: %v", err)
@@ -402,17 +429,14 @@ func TestSourceCheck(t *testing.T) {
 	historyPath := os.Getenv("XUGO_REPLAY_HISTORY")
 	history := loadHistory(t, historyPath)
 	for i := range jobs {
-		jobs[i].estimate = history.estimate(jobs[i])
+		job := &jobs[i]
+		job.chunks = history.chunks(job.fam, job.batch)
+		for _, chunk := range job.chunks {
+			job.estimate += chunk.estimate
+		}
 	}
 	sort.SliceStable(jobs, func(i, j int) bool { return jobs[i].estimate > jobs[j].estimate })
 	links := planLinks(t, self, jobs)
-	if *replayBase != "" {
-		if links == nil || links.inventory.Plan == nil {
-			t.Fatal("differential source check requires an inventory plan")
-		}
-		plan := links.inventory.Plan
-		t.Logf("advice: %d proofs from %d registrations, full source check reasons %v", len(plan.Selected), plan.Total, plan.Full)
-	}
 	queue := new(replayQueue)
 	t.Cleanup(func() { queue.remember(t, history, historyPath) })
 	limit := replayParallelism()
@@ -429,18 +453,17 @@ func TestSourceCheck(t *testing.T) {
 			if links != nil {
 				worker = links.binary(t, job.fam)
 			}
-			task := prepareReplayChild(t, worker, job.fam, job.batch, links)
-			queue.tasks = append(queue.tasks, task)
-			if *replayBase != "" {
-				queue.differential(t, worker, links, job, task)
+			tasks := make([]*replayTask, len(job.chunks))
+			for i, chunk := range job.chunks {
+				tasks[i] = prepareReplayChild(t, worker, job.fam, chunk, links)
 			}
+			queue.tasks = append(queue.tasks, tasks...)
 			t.Parallel()
-			queue.once.Do(func() { go queue.dispatch(limit) })
-			<-task.done
-			task.report(t, job)
-			if *replayBase != "" {
-				task.compare(t, job, links.inventory.Plan)
+			queue.once.Do(func() { queue.start(limit) })
+			for _, task := range tasks {
+				<-task.done
 			}
+			job.report(t, tasks)
 		})
 		if !ok && links != nil {
 			// A link or inventory check failed before t.Parallel.
@@ -479,24 +502,34 @@ func replayParallelism() int {
 // collector is about half of its CPU. GOGC=400 buys that back for a
 // doubled peak heap — measured on one family's 14-way per-entry fan-out:
 // 37% less CPU, 31% less wall; the heaviest member's peak RSS 0.6 →
-// 1.2 GB — and the memory limit caps what a family's run accumulates
-// across its entries and what a pathological member reaches.
+// 1.2 GB — and the memory limit caps what a child accumulates across
+// its entries and what a pathological member reaches. A child whose
+// live heap nears the limit collects without rest, on every core the
+// machine has, and its entries take several times their own time. What
+// a child accumulates is the arithmetic decisions' memos
+// (prover/solver/omega, the domains' constraint memos), whose entries
+// carry their kernel derivations in a process that records them: half
+// a gigabyte over eighty entries of the heaviest statements, on a base
+// of a third of one. The chunks (replayHistory.chunks) keep a child
+// short of that. A member whose own build passes the limit — three
+// gigabytes live, for the largest — pays the collector whatever the
+// child held before it.
 func childEnv(pairs ...string) []string {
 	return append(append(os.Environ(), pairs...), "GOGC=400", "GOMEMLIMIT=2GiB")
 }
 
-// prepareReplayChild assigns a family to its binary. The child's timeout is
-// a backstop only: the watchdog inside it names a hung entry at
-// entryDeadline.
-func prepareReplayChild(t *testing.T, self string, fam *registry.Family, batch []*registry.ProofEntry, links *replayLinks) *replayTask {
+// prepareReplayChild assigns a chunk of a family to the family's binary.
+// The child's timeout is a backstop only: the watchdog inside it names a
+// hung entry at entryDeadline.
+func prepareReplayChild(t *testing.T, self string, fam *registry.Family, chunk sourceChunk, links *replayLinks) *replayTask {
 	resultsPath := filepath.Join(t.TempDir(), "results.jsonl")
-	names := make([]string, len(batch))
-	for i, e := range batch {
+	names := make([]string, len(chunk.batch))
+	for i, e := range chunk.batch {
 		names[i] = e.Name
 	}
 	args := []string{
 		"-test.run", "^TestSourceCheck$",
-		"-test.timeout", (time.Duration(len(batch)+1) * entryDeadline).String(),
+		"-test.timeout", (time.Duration(len(chunk.batch)+1) * entryDeadline).String(),
 	}
 	if links != nil {
 		args = append(args, "-prooflink-index", links.indexFile(), "-prooflink-digest", links.inventory.Digest)
@@ -510,30 +543,46 @@ func prepareReplayChild(t *testing.T, self string, fam *registry.Family, batch [
 		envSourceEntries+"="+strings.Join(names, ","),
 		envSourceResults+"="+resultsPath,
 	)
-	return &replayTask{cmd: cmd, path: resultsPath, done: make(chan struct{})}
+	return &replayTask{cmd: cmd, path: resultsPath, estimate: chunk.estimate, done: make(chan struct{})}
 }
 
-func (task *replayTask) report(t *testing.T, job familyJob) {
-	batch, runErr := job.batch, task.err
-	t.Logf("estimated=%s queue=%s child=%s", job.estimate, task.wait, task.elapsed)
-	records := readReplayResults(t, task.path, batch)
-	task.records = records
-	for _, e := range batch {
-		if init := records[e.Name].Init; init != nil {
-			init.log(t)
-			break
+// report turns the records of a family's children, tasks[i] the child
+// of job.chunks[i], into the family's per-entry subtests, in
+// registration order.
+func (job familyJob) report(t *testing.T, tasks []*replayTask) {
+	records := make(map[string]replayRecord, len(job.batch))
+	child := make(map[string]*replayTask, len(job.batch))
+	for i, task := range tasks {
+		chunk := job.chunks[i]
+		if len(tasks) > 1 {
+			t.Logf("child %d of %d: entries=%d", i+1, len(tasks), len(chunk.batch))
+		}
+		t.Logf("estimated=%s queue=%s child=%s", chunk.estimate, task.wait, task.elapsed)
+		task.records = readReplayResults(t, task.path, chunk.batch)
+		for _, e := range chunk.batch {
+			child[e.Name] = task
+			if rec, ok := task.records[e.Name]; ok {
+				records[e.Name] = rec
+			}
+		}
+		for _, e := range chunk.batch {
+			if init := task.records[e.Name].Init; init != nil {
+				init.log(t)
+				break
+			}
+		}
+		if task.err != nil {
+			t.Errorf("family %s: child failed: %v\n%s", job.fam.Name, task.err, task.output.Bytes())
 		}
 	}
-	if runErr != nil {
-		t.Errorf("family %s: child failed: %v\n%s", job.fam.Name, runErr, task.output.Bytes())
-	}
-	for _, e := range batch {
+	for _, e := range job.batch {
 		e := e
 		t.Run(e.Name, func(t *testing.T) {
 			if e.ServedAsAxiom() {
 				t.Skip("stated without a proof (a card, or the postulate), served as its axiom")
 			}
 			rec, ok := records[e.Name]
+			runErr := child[e.Name].err
 			switch {
 			case !ok:
 				t.Errorf("source check for %s (%s): NOT RUN — the family child exited before reaching it (%v)",
@@ -736,7 +785,6 @@ type replayRecord struct {
 	roots        []core.ThmCert // Process-local, never part of a worker report.
 	RootCount    int            `json:"roots,omitempty"`
 	ProgramBytes int            `json:"bytes,omitempty"`
-	Evidence     string         `json:"evidence,omitempty"`
 	Entry        string         `json:"entry"`
 	Key          string         `json:"key"`
 	State        string         `json:"state"` // started | ok | fail
@@ -1212,7 +1260,7 @@ func regenerateCertificate(t *testing.T, e *registry.ProofEntry, lookup statemen
 			err = fmt.Errorf("regenerating %s: %v\n%s", e.Name, r, debug.Stack())
 		}
 	}()
-	data := proofcert.Encode(e.Name, rec.roots)
+	data := proofcert.Encode(e.Name, rec.roots, certificateResolver(e, lookup))
 	check := func(program []byte) error {
 		got, err := replayProgram(e, lookup, e.DepEntries(), registry.RecordedCapabilities(e), program, len(rec.roots))
 		if err != nil {
@@ -1231,10 +1279,14 @@ func regenerateCertificate(t *testing.T, e *registry.ProofEntry, lookup statemen
 		if int(p.Roots) != len(rec.roots) {
 			return fmt.Errorf("saved certificate has %d roots, source has %d, re-record %s", p.Roots, len(rec.roots), e.Name)
 		}
+		stored, err := p.Unpack()
+		if err != nil {
+			return fmt.Errorf("saved certificate of %s: %w", e.Name, err)
+		}
 		// Equivalent programs may take different proof paths. Compare
 		// their actual roots and assumption doors when the bytes differ.
-		if !bytes.Equal(p.Program, data) {
-			if err := check(p.Program); err != nil {
+		if !bytes.Equal(stored, data) {
+			if err := check(stored); err != nil {
 				return fmt.Errorf("saved certificate differs from source, re-record %s: %w", e.Name, err)
 			}
 		}
@@ -1316,9 +1368,6 @@ func buildMember(t *testing.T, e *registry.ProofEntry, lookup statementLookup, r
 		return err
 	}
 	rec.roots = certs
-	if os.Getenv("XUGO_SOURCE_EVIDENCE") == "1" {
-		rec.Evidence = replayEvidence(certs, lib.Read(), unfoldedDefiners(e, env.Scope), env.Scope.Used())
-	}
 	return nil
 }
 

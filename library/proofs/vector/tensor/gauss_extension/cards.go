@@ -8,8 +8,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/measure/integral_convergence"
 	"github.com/euc-ai/xugo/library/proofs/topology/borel_space"
 	"github.com/euc-ai/xugo/library/proofs/topology/real_valued"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_value"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/price_average"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_functional"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -89,8 +90,8 @@ var GaussExtensionBound = gaussExtensionBoundThm{family.Add(registry.ProofEntry{
 		"not depend on the functional, so the convergence is uniform over the price systems.",
 	Deps: []registry.EntryLike{
 		GaussValuationFraction,
-		cone_value.LocalPriceFunctional,
-		cone_value.GeomPriceFunctional,
+		tensor_functional.LocalPriceFunctional,
+		tensor_functional.GeomPriceFunctional,
 		price_average.TensorPriceLaw,
 		price_average.PriceSystemDomination,
 	},
@@ -177,9 +178,9 @@ var GaussExtensionConvex = gaussExtensionConvexThm{family.Add(registry.ProofEntr
 		"jointly convex in the sites of the legs and the weights of the variables.",
 	Deps: []registry.EntryLike{
 		GaussExtensionBound,
-		cone_value.TensorFunctionalMotion,
-		cone_value.LocalPriceFunctional,
-		cone_value.GeomPriceFunctional,
+		tensor_functional.TensorFunctionalMotion,
+		tensor_functional.LocalPriceFunctional,
+		tensor_functional.GeomPriceFunctional,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀H p:(site_tensor(complex, num → real) → real). " +

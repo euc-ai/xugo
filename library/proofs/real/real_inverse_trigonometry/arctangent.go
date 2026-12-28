@@ -4,7 +4,9 @@
 // tangent on the interval, and its derivative is the reciprocal of the
 // tangent's, 1/(1 + y²). The tangent being odd, so is the arctangent; and
 // arctan n is at least x once n ≥ tan x, for every x below π/2, so arctan n
-// tends to π/2.
+// tends to π/2. Arctan is strictly increasing, and the direction of angle
+// arctan(y) is the point (1, y) of slope y scaled to length one: its cosine
+// is 1/√(1 + y²) and its sine y/√(1 + y²).
 
 package real_inverse_trigonometry
 
@@ -14,6 +16,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/real_continuous"
 	"github.com/euc-ai/xugo/library/proofs/real/real_derivative"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sequences"
+	"github.com/euc-ai/xugo/library/proofs/real/real_sqrt"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sup_inf"
 	"github.com/euc-ai/xugo/library/proofs/real/real_trigonometry"
 	"github.com/euc-ai/xugo/library/registry"
@@ -232,4 +235,98 @@ var ArctanTendsToHalfPi = arctanTendsToHalfPiThm{family.Add(registry.ProofEntry{
 				"so π/2 − ε < x ≤ arctan n < π/2",
 				ByArith(near, climbed, ArctanBounds.At(nReal)))
 		}),
+})}
+
+// CosArctanPositive — the cosine of arctan(y) is positive: the angle lies strictly between −π/2
+// and π/2, where the cosine is positive.
+var CosArctanPositive = cosArctanPositiveThm{family.Add(registry.ProofEntry{
+	Name: "CosArctanPositive",
+	Key:  "prop_cffab7050426e9af",
+	Build: family.Theorem("∀y:real. &0 < cos(arctan(y))",
+		func(a *Argument, y *Expr[Real]) {
+			a.Show(
+				"arctan(y) lies strictly between −π/2 and π/2, where the cosine is positive",
+				By(ArctanBounds.At(y), real_trigonometry.CosPositiveHalfPi.At(a.TermAs[Real]("arctan(y)"))))
+		}),
+})}
+
+// SinArctanCos — the sine of arctan(y) is y times its cosine: the tangent of arctan(y), the
+// quotient of the two, is y, and the cosine is not zero.
+var SinArctanCos = sinArctanCosThm{family.Add(registry.ProofEntry{
+	Name: "SinArctanCos",
+	Key:  "prop_8c707aaf11e27989",
+	Build: family.Theorem("∀y:real. sin(arctan(y)) = y * cos(arctan(y))",
+		func(a *Argument, y *Expr[Real]) {
+			a.Show(
+				"the tangent of arctan(y) is y, and its cosine is positive",
+				ByArith(At(CosArctanPositive, y), TanArctan.At(y), RealTanDef.At(a.TermAs[Real]("arctan(y)"))))
+		}),
+})}
+
+// CosArctan — the cosine of arctan(y) is 1/√(1 + y²). The cosine is positive
+// (CosArctanPositive) and the sine is y times it (SinArctanCos), so sin² + cos² = 1 makes 1 + y²
+// the square of the reciprocal of the cosine, whose positive square root that reciprocal is.
+var CosArctan = cosArctanThm{family.Add(registry.ProofEntry{
+	Name: "CosArctan",
+	Key:  "prop_5daa845dc79e21d3",
+	Build: family.Theorem("∀y:real. cos(arctan(y)) = &1 / real_sqrt(&1 + y ^ 2)",
+		func(a *Argument, y *Expr[Real]) {
+			angle := a.TermAs[Real]("arctan(y)")
+			positive := At(CosArctanPositive, y)
+			sine := At(SinArctanCos, y)
+			square := a.Have(
+				"by sin² + cos² = 1, 1 + y² is the square of the reciprocal of the cosine",
+				"&1 + y ^ 2 = (&1 / cos(arctan(y))) ^ 2",
+				ByArith(sine, positive, real_trigonometry.SinSquareAddCosSquare.At(angle)))
+			a.Show(
+				"that reciprocal is positive, so it is the square root of 1 + y²",
+				ByArith(
+					square,
+					positive,
+					real_sqrt.SqrtUnique.At(a.TermAs[Real]("&1 + y ^ 2"), a.TermAs[Real]("&1 / cos(arctan(y))"))))
+		}),
+})}
+
+// SinArctan — the sine of arctan(y) is y/√(1 + y²): it is y times the cosine (SinArctanCos),
+// which is 1/√(1 + y²) (CosArctan).
+var SinArctan = sinArctanThm{family.Add(registry.ProofEntry{
+	Name: "SinArctan",
+	Key:  "prop_aacbb59647b3e459",
+	Build: family.Theorem("∀y:real. sin(arctan(y)) = y / real_sqrt(&1 + y ^ 2)",
+		func(a *Argument, y *Expr[Real]) {
+			a.Show(
+				"the sine is y times the cosine, and the cosine is 1/√(1 + y²)",
+				ByArith(At(SinArctanCos, y), CosArctan.At(y)))
+		}),
+})}
+
+// ArctanStrictlyIncreasing — arctan is strictly increasing. For x < y, arctan(y) < arctan(x) is
+// ruled out by the tangent, strictly increasing between −π/2 and π/2, which would carry it to
+// y < x; and arctan(x) = arctan(y) would give x = tan(arctan(x)) = tan(arctan(y)) = y. That
+// leaves arctan(x) < arctan(y).
+var ArctanStrictlyIncreasing = arctanStrictlyIncreasingThm{family.Add(registry.ProofEntry{
+	Name: "ArctanStrictlyIncreasing",
+	Key:  "prop_f4b4fa1d5b5e6c47",
+	Build: family.Theorem(Statement{
+		Binders:    "∀x y:real.",
+		Hypotheses: []string{"x < y"},
+		Conclusion: "arctan(x) < arctan(y)",
+	}, func(a *Argument, x, y *Expr[Real], ordered Fact) {
+		smaller := a.Have(
+			"were arctan(y) below arctan(x), the tangent would carry the order of the two angles to y < x",
+			"arctan(y) < arctan(x) ⇒ y < x",
+			ByArith(
+				ArctanBounds.At(x),
+				ArctanBounds.At(y),
+				TanArctan.At(x),
+				TanArctan.At(y),
+				TanStrictlyIncreasing.At(a.TermAs[Real]("arctan(y)"), a.TermAs[Real]("arctan(x)"))))
+		equal := a.Have(
+			"and were the two angles equal, x = tan(arctan(x)) = tan(arctan(y)) = y",
+			"arctan(x) = arctan(y) ⇒ x = y",
+			By(TanArctan.At(x), TanArctan.At(y)))
+		a.Show(
+			"x < y rules out both, which leaves arctan(x) < arctan(y)",
+			ByArith(ordered, smaller, equal))
+	}),
 })}

@@ -627,6 +627,10 @@ var CoordinateToEmbeddingBound = coordinateToEmbeddingBoundThm{family.Add(regist
 				By(
 					given,
 					EmbedBasisExpansion.At(K, b, x, u),
+					NfCombinationDef.At(
+						a.TermAs[Fun[Nat, Complex]]("λj:num. u(b(j))"),
+						a.TermAs[Nat]("nf_degree(K)"),
+						a.TermAs[Fun[Nat, Int]]("nf_coordinates(K, b, x)")),
 					num_segment.FiniteBelowStrict.At(a.TermAs[Nat]("nf_degree(K)")),
 					summandEstimate,
 					complex_abs.AbsSumDominated.At(
@@ -746,7 +750,11 @@ var CoordinateAsTrace = coordinateAsTraceThm{family.Add(registry.ProofEntry{
 					"    &0, "+
 					"    {j:num | j < nf_degree(K)}, "+
 					"    λj:num. complex_of_real(real_of_int(nf_coordinates(K, b, x, j))) * b(j))",
-				By(given, CoordinateExpansion.At(K, b, x)),
+				By(
+					given,
+					CoordinateExpansion.At(K, b, x),
+					NfCombinationDef.At(
+						b, arg.TermAs[Nat]("nf_degree(K)"), arg.TermAs[Fun[Nat, Int]]("nf_coordinates(K, b, x)"))),
 			)
 			formedSummands := arg.Have(
 				"Each coefficient lies in the base and its vector lies in the regular module",

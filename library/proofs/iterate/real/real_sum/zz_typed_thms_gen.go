@@ -535,6 +535,50 @@ func (th fourfoldSumThm) At(X ext.Typed[ext.Fun2[Nat, Nat, Bool]], φ ext.Typed[
 	return At(th.entry, X, φ)
 }
 
+type fubiniThm struct{ entry *registry.ProofEntry }
+
+func (th fubiniThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th fubiniThm) DepName() string { return th.entry.Name }
+
+func (th fubiniThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th fubiniThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th fubiniThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Fun2[Type0, Type1, Bool]], f ext.Typed[ext.Fun2[Type0, Type1, Real]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, t, f)
+}
+
+type fubiniReading struct{ fact Fact }
+
+func (th fubiniReading) AsFact() Fact { return th.fact }
+
+func (th fubiniThm) Read(instance any) fubiniReading {
+	return fubiniReading{fact: Read(th.entry, instance)}
+}
+
+func (th fubiniReading) At[Type0, Type1 TypePhantom](t ext.Typed[ext.Fun2[Type0, Type1, Bool]], f ext.Typed[ext.Fun2[Type0, Type1, Real]]) Fact {
+	return th.fact.At(t, f)
+}
+
+type halvedEvenWeightedSumThm struct{ entry *registry.ProofEntry }
+
+func (th halvedEvenWeightedSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th halvedEvenWeightedSumThm) DepName() string { return th.entry.Name }
+
+func (th halvedEvenWeightedSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th halvedEvenWeightedSumThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th halvedEvenWeightedSumThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], m ext.Typed[ext.Fun[Type0, Nat]], L ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.Inst[Type0]().At(S, m, L)
+}
+
 type heardThm struct{ entry *registry.ProofEntry }
 
 func (th heardThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1671,6 +1715,18 @@ func (th subsetsSumToggleOddReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[e
 	return th.fact.At(f)
 }
 
+type sumBelowFourThm struct{ entry *registry.ProofEntry }
+
+func (th sumBelowFourThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sumBelowFourThm) DepName() string { return th.entry.Name }
+
+func (th sumBelowFourThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sumBelowFourThm) At(h ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, h)
+}
+
 type sumBelowPeelFirstThm struct{ entry *registry.ProofEntry }
 
 func (th sumBelowPeelFirstThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1681,6 +1737,18 @@ func (th sumBelowPeelFirstThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th sumBelowPeelFirstThm) At(k ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, k, f)
+}
+
+type sumBelowTwoThm struct{ entry *registry.ProofEntry }
+
+func (th sumBelowTwoThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sumBelowTwoThm) DepName() string { return th.entry.Name }
+
+func (th sumBelowTwoThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sumBelowTwoThm) At(h ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, h)
 }
 
 type sumInvolutionCancelsThm struct{ entry *registry.ProofEntry }

@@ -6,6 +6,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	_ "github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	_ "github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_sum"
 	_ "github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
@@ -14,6 +15,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
 	_ "github.com/euc-ai/xugo/library/proofs/real/lebesgue_integral"
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_exp_log"
+	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_sgn_abs"
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_sup_inf"
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_topology"
@@ -43,5 +45,9 @@ import (
 //go:embed bose_pressure.cnf.pb
 var familyCNF []byte
 
-var family = registry.NewFamily("vector/tensor/bose_pressure", familyCNF).WithCoerceDomain(
-	RealDomain)
+// family is the family handle. The instance binds the components of a
+// commutative ring to the real ring's, so a statement writes the dot product
+// of two points of the plane as `⟪u, v⟫_2`.
+var family = registry.NewFamily("vector/tensor/bose_pressure", familyCNF).
+	WithInstance(comm_ring.CommRing, real_ring.CommRing).
+	WithCoerceDomain(RealDomain)

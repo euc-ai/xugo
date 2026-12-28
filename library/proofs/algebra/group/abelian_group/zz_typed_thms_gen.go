@@ -87,6 +87,37 @@ func (th abelianGroupOnUniverseThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[T
 	return th.Inst[Type0]().At(G)
 }
 
+type abelianGroupTransportThm struct{ entry *registry.ProofEntry }
+
+func (th abelianGroupTransportThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th abelianGroupTransportThm) DepName() string { return th.entry.Name }
+
+func (th abelianGroupTransportThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th abelianGroupTransportThm) Inst(bindB, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA)
+}
+
+func (th abelianGroupTransportThm) At[Type0, Type1 TypePhantom](G ext.Typed[GroupOps[Type0]], S ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1]()).At(G, S, f)
+}
+
+type abelianGroupTransportReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th abelianGroupTransportReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th abelianGroupTransportThm) Read[S interface {
+	proof.StructurePhantom
+	AbelianGroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) abelianGroupTransportReading[Car0] {
+	return abelianGroupTransportReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th abelianGroupTransportReading[Car0]) At[Type0, Type1 TypePhantom](S ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
+	return th.fact.At(S, f)
+}
+
 type clearDenominatorsThm struct{ entry *registry.ProofEntry }
 
 func (th clearDenominatorsThm) Entry() *registry.ProofEntry { return th.entry }

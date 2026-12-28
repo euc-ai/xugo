@@ -20,6 +20,11 @@
 //     law read at an instance states the sub-structure at its
 //     components, and the outer law is read at that.
 //
+// Each may be taken AT WITNESSES, the Go `law.Read(inst.At(w…))`: an
+// entry or a reading by `term_specialize`, a prefix of its binders, a
+// hypothesis by `terms`, in its binder order. The law is read at the
+// instance the fact states there (proof.GroundInstance).
+//
 // The kernel derives the reading from the two theorems
 // (proof.ReadLawAt): nothing about it is taken on trust, it reaches no
 // refuter, and the premise or rule it becomes is the one the Go
@@ -31,6 +36,7 @@ import (
 	"fmt"
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/euc-ai/xugo/core"
 	"github.com/euc-ai/xugo/ext"
@@ -43,11 +49,27 @@ import (
 // ReadAtSpec names the instance a law is read at. Exactly one form:
 // `key` alone (an instance entry), `hyp_index` alone (a resident
 // hypothesis of the focused goal), or `key` with `read_at` (the law
-// `key` read at that instance — a reading as the instance).
+// `key` read at that instance — a reading as the instance). The fact a
+// form names may be taken at witnesses, the law then read at the
+// instance it states there: `term_specialize` beside `key`, a table
+// naming a prefix of the entry's or the reading's binders, as a
+// `with_lemmas` premise grounds one; `terms` beside `hyp_index`, in the
+// hypothesis's binder order, as a `by_hyps` premise grounds one.
 type ReadAtSpec struct {
-	Key      string      `json:"key,omitempty"`
-	HypIndex *int        `json:"hyp_index,omitempty"`
-	ReadAt   *ReadAtSpec `json:"read_at,omitempty"`
+	Key            string            `json:"key,omitempty"`
+	HypIndex       *int              `json:"hyp_index,omitempty"`
+	ReadAt         *ReadAtSpec       `json:"read_at,omitempty"`
+	Terms          []string          `json:"terms,omitempty"`
+	TermSpecialize map[string]string `json:"term_specialize,omitempty"`
+}
+
+// groundRooted reports an instance taken at witnesses, or a reading
+// whose own instance is: the chain of laws ends at a ground instance.
+func (at *ReadAtSpec) groundRooted() bool {
+	if at == nil {
+		return false
+	}
+	return len(at.Terms) > 0 || len(at.TermSpecialize) > 0 || at.ReadAt.groundRooted()
 }
 
 // sessionReading is a law read at an instance, resolved at a goal.
@@ -56,9 +78,13 @@ type sessionReading struct {
 	// entry, `S(c) ⊢ body[comps := c]` under a resident hypothesis.
 	theorem core.Prop
 	// instance is the immediate structure theorem read by this law.
-	// For a nested reading it is the inner theorem, under its own hypotheses.
+	// For a nested reading it is the inner theorem, under its own
+	// hypotheses; at a ground instance, the fact at its witnesses.
 	instance core.Prop
 	inner    *sessionReading
+	// at is the instance as the request named it: what a `by` resolves
+	// the premise of a ground instance from.
+	at *ReadAtSpec
 	// record is what it was read from, for the wire.
 	record *proof.ReadingRecord
 	// law is the law's own theorem and lawKey the spelling that cited
@@ -192,6 +218,8 @@ func (e *Engine) resolveReading(s *Session, goal core.Prop, lawKey string, at *R
 	var instance core.Prop
 	var innerReading *sessionReading
 	var where string
+	// ground is the tuple the fact the form names is taken at.
+	var ground []core.Term
 	switch {
 	case at == nil:
 		return nil, fmt.Errorf("read_at is missing")
@@ -199,6 +227,10 @@ func (e *Engine) resolveReading(s *Session, goal core.Prop, lawKey string, at *R
 		if at.Key != "" || at.ReadAt != nil {
 			return nil, fmt.Errorf("read_at names ONE instance: an entry {\"key\":…}, a resident hypothesis " +
 				"{\"hyp_index\":…}, or a reading {\"key\":…,\"read_at\":…}")
+		}
+		if len(at.TermSpecialize) > 0 {
+			return nil, fmt.Errorf("read_at: term_specialize names the binders of an entry or a reading — a " +
+				"hypothesis is taken at witnesses by terms, in its binder order: {\"hyp_index\":…,\"terms\":[…]}")
 		}
 		idx := *at.HypIndex
 		if idx < 0 || idx >= goal.NumHyps() {
@@ -208,9 +240,17 @@ func (e *Engine) resolveReading(s *Session, goal core.Prop, lawKey string, at *R
 		instance = core.Assume(hyp)
 		record.Under = hyp
 		where = fmt.Sprintf("hyp %d", idx)
+		if len(at.Terms) > 0 {
+			if ground, err = e.byHypWitnesses(s, goal, idx, at.Terms); err != nil {
+				return nil, fmt.Errorf("read_at: %w", err)
+			}
+		}
 	case at.Key == "":
 		return nil, fmt.Errorf("read_at names an instance: an entry {\"key\":…}, a resident hypothesis " +
 			"{\"hyp_index\":…}, or a reading {\"key\":…,\"read_at\":…}")
+	case len(at.Terms) > 0:
+		return nil, fmt.Errorf("read_at: terms grounds a hypothesis — an entry or a reading is taken at witnesses " +
+			"by term_specialize, a prefix of its binders by name: {\"key\":…,\"term_specialize\":{…}}")
 	case at.ReadAt != nil:
 		inner, err := e.resolveReading(s, goal, at.Key, at.ReadAt)
 		if err != nil {
@@ -220,6 +260,12 @@ func (e *Engine) resolveReading(s *Session, goal core.Prop, lawKey string, at *R
 		innerReading = inner
 		record.Inner = inner.record
 		where = "(" + inner.describe + ")"
+		if len(at.TermSpecialize) > 0 {
+			if ground, err = e.readAtWitnesses(s, goal, inner.statement(), at.TermSpecialize,
+				proof.ReadingFixedLetters(inner.theorem), inner.renamedBinders()); err != nil {
+				return nil, fmt.Errorf("read_at: %s: %w", inner.describe, err)
+			}
+		}
 	default:
 		entry, name, ok, err := s.citedTheorem(at.Key)
 		if err != nil {
@@ -234,6 +280,25 @@ func (e *Engine) resolveReading(s *Session, goal core.Prop, lawKey string, at *R
 		instance = entry
 		record.Instance = core.MakeProp(entry.Conclusion())
 		where = name
+		if len(at.TermSpecialize) > 0 {
+			if ground, err = e.readAtWitnesses(s, goal, core.MakeProp(entry.Conclusion()), at.TermSpecialize,
+				utils.EmptyPredicate[core.VarType], nil); err != nil {
+				return nil, fmt.Errorf("read_at: %s: %w", name, err)
+			}
+		}
+	}
+	if len(ground) > 0 {
+		fact := instance
+		if instance, err = proof.GroundInstance(fact, ground); err != nil {
+			return nil, fmt.Errorf("read_at: %s states no instance at its witnesses: %v\n  the fact: %s",
+				where, err, extprop.PrintProp(fact))
+		}
+		record.Ground = ground
+		printed := make([]string, len(ground))
+		for i, w := range ground {
+			printed[i] = ext.PrintTerm(w)
+		}
+		where += " at (" + strings.Join(printed, ", ") + ")"
 	}
 	theorem, err := proof.ReadLawAt(law, instance)
 	if err != nil {
@@ -244,12 +309,32 @@ func (e *Engine) resolveReading(s *Session, goal core.Prop, lawKey string, at *R
 		theorem:  theorem,
 		instance: instance,
 		inner:    innerReading,
+		at:       at,
 		record:   record,
 		law:      law,
 		lawKey:   lawKey,
 		section:  section,
 		describe: lawName + " read at " + where,
 	}, nil
+}
+
+// readAtWitnesses reads the `term_specialize` table of a `read_at` — the
+// witnesses an entry or a reading is taken at — against the fact's
+// stated form, as a `by` premise's table is read (byPremiseTable). The
+// table names a PREFIX of the fact's binders: a ground instance is the
+// fact at a tuple, and a binder pinned out of order states none.
+func (e *Engine) readAtWitnesses(
+	s *Session, goal, stated core.Prop, table map[string]string, fixed core.VarTypePredicate, renamed map[string]string,
+) ([]core.Term, error) {
+	witnesses, named, _, _, err := e.byPremiseTable(s, goal, stated, table, fixed, renamed)
+	if err != nil {
+		return nil, err
+	}
+	if len(named) > 0 {
+		return nil, fmt.Errorf("term_specialize names a binder its stated prefix does not reach — a ground instance is " +
+			"the fact at a prefix of its binders, in the order it states them")
+	}
+	return witnesses, nil
 }
 
 // sectionLaw resolves a read_at law key that names a section of the

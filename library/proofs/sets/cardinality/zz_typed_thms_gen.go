@@ -31,6 +31,30 @@ func (th atMostOneIffInSingletonThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[T
 	return th.Inst[Type0]().At(s)
 }
 
+type bijectiveOnCardThm struct{ entry *registry.ProofEntry }
+
+func (th bijectiveOnCardThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th bijectiveOnCardThm) DepName() string { return th.entry.Name }
+
+func (th bijectiveOnCardThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th bijectiveOnCardThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th bijectiveOnCardThm) At[Type0, Type1 TypePhantom](X ext.Typed[ext.Set[Type0]], Y ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, f)
+}
+
+type bijectiveOnCardReading struct{ fact Fact }
+
+func (th bijectiveOnCardReading) AsFact() Fact { return th.fact }
+
+func (th bijectiveOnCardThm) Read(instance any) bijectiveOnCardReading {
+	return bijectiveOnCardReading{fact: Read(th.entry, instance)}
+}
+
 type boundedCountOfImageThm struct{ entry *registry.ProofEntry }
 
 func (th boundedCountOfImageThm) Entry() *registry.ProofEntry { return th.entry }
@@ -277,6 +301,34 @@ func (th cardEqZeroThm) Read(instance any) cardEqZeroReading {
 	return cardEqZeroReading{fact: Read(th.entry, instance)}
 }
 
+type cardFibreInjThm struct{ entry *registry.ProofEntry }
+
+func (th cardFibreInjThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cardFibreInjThm) DepName() string { return th.entry.Name }
+
+func (th cardFibreInjThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cardFibreInjThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th cardFibreInjThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Type1]], y ext.Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, f, y)
+}
+
+type cardFibreInjReading struct{ fact Fact }
+
+func (th cardFibreInjReading) AsFact() Fact { return th.fact }
+
+func (th cardFibreInjThm) Read(instance any) cardFibreInjReading {
+	return cardFibreInjReading{fact: Read(th.entry, instance)}
+}
+
+func (th cardFibreInjReading) At[Type1 TypePhantom](y ext.Typed[Type1]) Fact {
+	return th.fact.At(y)
+}
+
 type cardFunspaceThm struct{ entry *registry.ProofEntry }
 
 func (th cardFunspaceThm) Entry() *registry.ProofEntry { return th.entry }
@@ -439,6 +491,22 @@ func (th cardLeInjThm) Read(instance any) cardLeInjReading {
 
 func (th cardLeInjReading) At[Type1 TypePhantom](t ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(t)
+}
+
+type cardNonzeroHasPointThm struct{ entry *registry.ProofEntry }
+
+func (th cardNonzeroHasPointThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cardNonzeroHasPointThm) DepName() string { return th.entry.Name }
+
+func (th cardNonzeroHasPointThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cardNonzeroHasPointThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th cardNonzeroHasPointThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(s)
 }
 
 type cardOfDisjointPartsThm struct{ entry *registry.ProofEntry }
@@ -1867,6 +1935,34 @@ func (th overlapOfShortUnionThm) Read(instance any) overlapOfShortUnionReading {
 
 func (th overlapOfShortUnionReading) At[Type0 TypePhantom](t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(t)
+}
+
+type pairFibreCardThm struct{ entry *registry.ProofEntry }
+
+func (th pairFibreCardThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th pairFibreCardThm) DepName() string { return th.entry.Name }
+
+func (th pairFibreCardThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th pairFibreCardThm) Inst(bindA, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindD)
+}
+
+func (th pairFibreCardThm) At[Type0, Type1 TypePhantom](P ext.Typed[ext.Set[ext.Prod[Type0, Type1]]], x ext.Typed[Type0]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(P, x)
+}
+
+type pairFibreCardReading struct{ fact Fact }
+
+func (th pairFibreCardReading) AsFact() Fact { return th.fact }
+
+func (th pairFibreCardThm) Read(instance any) pairFibreCardReading {
+	return pairFibreCardReading{fact: Read(th.entry, instance)}
+}
+
+func (th pairFibreCardReading) At[Type0 TypePhantom](x ext.Typed[Type0]) Fact {
+	return th.fact.At(x)
 }
 
 type psubsetIffFewerElementsThm struct{ entry *registry.ProofEntry }

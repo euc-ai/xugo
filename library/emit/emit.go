@@ -1391,6 +1391,7 @@ func (e *_Emitter) walkMiniStep(step *proof.StepProto) {
 		if under := e.readingHypothesis(s.KnownThm.GetReading()); under != nil {
 			e.walkProp(under)
 		}
+		e.walkReadingGround(s.KnownThm.GetReading())
 	case *proof.StepProto_SimpWith:
 		// Each rule the rendering keeps renders through the LeanRw
 		// payload resolver; when a rule falls back to the inline
@@ -1418,6 +1419,7 @@ func (e *_Emitter) walkMiniStep(step *proof.StepProto) {
 					if under := e.readingHypothesis(reading); under != nil {
 						e.walkProp(under)
 					}
+					e.walkReadingGround(reading)
 					continue
 				}
 				if kept != nil && !kept[i] {
@@ -1485,6 +1487,7 @@ func (e *_Emitter) walkMiniStep(step *proof.StepProto) {
 					// A reading under a hypothesis prints that hypothesis.
 					e.walkProp(under)
 				}
+				e.walkReadingGround(pr.GetReading())
 				if pr.GetScaled() {
 					e.walkTerm(e.reader.Term(pr.GetCoefficient()))
 				}
@@ -5694,8 +5697,8 @@ func (e *_Emitter) collectAssertStaircase(n *msNode) (chain []*msNode, tail *msN
 // obtainStrip reports the step that opens an assert's ∃ at once — the
 // shape Argument.Obtain records: the assert, and on its continuation a
 // `strip_quant` at the very hypothesis the assert added, with one
-// child. nil for anything else, and for a claim whose ∃-prefix no
-// Obtain verb opens (obtainVerbs).
+// child. nil for anything else, and for a strip that opens more
+// witnesses than an Obtain verb does (obtainVerbs).
 func (e *_Emitter) obtainStrip(n *msNode) *msNode {
 	strip := n.children[1]
 	sq, ok := strip.step.Step.(*proof.StepProto_StripQuant)
@@ -5705,18 +5708,29 @@ func (e *_Emitter) obtainStrip(n *msNode) *msNode {
 	claim, _ := e.reader.Prop(n.step.Step.(*proof.StepProto_Assert).Assert)
 	goal, _ := e.reader.Prop(strip.step.Goal)
 	idx := int(*sq.StripQuant.HypIndex)
-	if claim == nil || goal == nil || idx >= goal.NumHyps() || obtainVerbs[existsPrefixLen(claim.Conclusion())] == "" ||
+	if claim == nil || goal == nil || idx >= goal.NumHyps() || obtainVerbs[stripOpens(sq.StripQuant, claim.Conclusion())] == "" ||
 		!goal.Hyp(idx).AlphaEquals(claim.Conclusion()) {
 		return nil
 	}
 	return strip
 }
 
-// obtainVerbs names the Obtain verb by its witness count. The strip
-// opens the claim's whole ∃-prefix and each verb opens exactly its own
-// count (prover/proof/derive.go obtainN), so the prefix length picks
-// the verb; a longer prefix has none and stays an assert and its strip.
+// obtainVerbs names the Obtain verb by its witness count: each verb
+// opens its own count of the claim's ∃-prefix, from the front
+// (prover/proof/derive.go obtainN), so the witnesses the strip opens
+// pick the verb (stripOpens). A strip that opens more than five has
+// none and stays an assert and its strip.
 var obtainVerbs = map[int]string{1: "Obtain", 2: "Obtain2", 3: "Obtain3", 4: "Obtain4", 5: "Obtain5"}
+
+// stripOpens is the number of witnesses the strip sq opens of the
+// ∃-hypothesis t: its count where it carries one, and the whole of t's
+// ∃-prefix where it does not.
+func stripOpens(sq *proof.StripQuantProto, t core.Term) int {
+	if sq != nil && sq.Count != nil {
+		return int(*sq.Count)
+	}
+	return existsPrefixLen(t)
+}
 
 // existsPrefixLen counts t's leading ∃-binders.
 func existsPrefixLen(t core.Term) int {
@@ -5935,7 +5949,7 @@ func (e *_Emitter) byInductionAt(n *msNode) *byInductionFusion {
 		return nil
 	}
 	by, isBy := cur.step.Step.(*proof.StepProto_By)
-	if !isBy || by.By == nil || by.By.GetArith() || by.By.GetSettac() || by.By.GetBroadcast() {
+	if !isBy || by.By == nil || len(by.By.Arguments) > 0 || by.By.GetArith() || by.By.GetSettac() || by.By.GetBroadcast() {
 		return nil
 	}
 	var principle *proof.ByPremiseProto
@@ -6531,7 +6545,8 @@ func (e *_Emitter) renderDeriveStatements(b *strings.Builder, s *_SectionEmit, c
 		if e.obtained[node.step] != nil {
 			// The witnesses are the Skolems the block's declarations
 			// already name (ctx.Var), so only the instance is bound.
-			witnesses := existsPrefixLen(claim.Conclusion())
+			strip := e.obtained[node.step].step.Step.(*proof.StepProto_StripQuant)
+			witnesses := stripOpens(strip.StripQuant, claim.Conclusion())
 			verb = obtainVerbs[witnesses]
 			if handles[i] != "" {
 				bind = strings.Repeat("_, ", witnesses) + handles[i] + " := "
@@ -7879,6 +7894,9 @@ func (e *_Emitter) emitMiniStep(step *proof.StepProto) string {
 		return "StripImp()"
 	case *proof.StepProto_StripQuant:
 		if s.StripQuant != nil && s.StripQuant.HypIndex != nil {
+			if s.StripQuant.Count != nil {
+				return fmt.Sprintf("StripQuantAtFirst(%d, %d)", *s.StripQuant.HypIndex, *s.StripQuant.Count)
+			}
 			return fmt.Sprintf("StripQuantAt(%d)", *s.StripQuant.HypIndex)
 		}
 		return "StripQuant()"

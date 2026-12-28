@@ -39,12 +39,8 @@ var TensorDistributivityUpToRestriction = tensorDistributivityUpToRestrictionThm
 		// payload at the odd ones. The shuffle takes the tag inside the second half of a label to the front
 		// and pairs the two labels behind it; on a label tagged at the front it moves the tag back inside.
 		Abbrev: Abbrev{
-			{Name: "even", Text: "λw:(num → num). λk:num. w(2 * k)"},
-			{Name: "odd", Text: "λw:(num → num). λk:num. w(2 * k + 1)"},
-			{Name: "evens", Text: "λx:(B → num → num). λt:B. «even»(x(t))"},
-			{Name: "odds", Text: "λx:(B → num → num). λt:B. «odd»(x(t))"},
 			{Name: "shuffle", Text: "λw:(num → num). " +
-				"    label_pair(«tag»(«odd»(w)), label_pair(«even»(w), «payload»(«odd»(w))))"},
+				"    label_pair(«tag»(«payload»(w)), label_pair(«tag»(w), «payload»(«payload»(w))))"},
 			{Name: "shuffledWord", Text: "λJ:set(B). λy:(B → num → num). λs:B. " +
 				"    COND(s ∈ J, «shuffle»(y(s)), λk:num. 0)"},
 			{Name: "productOfSum", Text: "site_product(R, T, site_direct_sum(R, J, U, V))"},
@@ -126,18 +122,20 @@ var TensorDistributivityUpToRestriction = tensorDistributivityUpToRestrictionThm
 		) {
 			halves := a.Have(
 				"the label pairs a label of T with a label of the sum",
-				"«even»(w) ∈ T.labels(s) ∧ "+
-					"«odd»(w) ∈ site_direct_sum(R, J, U, V).labels(s) ∧ "+
-					"label_pair(«even»(w), «odd»(w)) = w",
+				"«tag»(w) ∈ T.labels(s) ∧ "+
+					"«payload»(w) ∈ site_direct_sum(R, J, U, V).labels(s) ∧ "+
+					"label_pair(«tag»(w), «payload»(w)) = w",
 				By(
 					labelled,
-					ProductLabelHalves.At(R, T, a.TermAs[SiteTensor[A, B]]("site_direct_sum(R, J, U, V)"), s, w)))
+					site_tensor.ProductLabelHalves.At(
+						R, T, a.TermAs[SiteTensor[A, B]]("site_direct_sum(R, J, U, V)"), s, w)))
 			summands := a.Have(
 				"the label of the sum tags a label of U or of V",
-				"«payload»(«odd»(w)) ∈ U.labels(s) ∧ "+
-					"«odd»(w) = label_pair(number_label(0), «payload»(«odd»(w))) ∨ "+
-					"(«payload»(«odd»(w)) ∈ V.labels(s) ∧ «odd»(w) = label_pair(number_label(1), «payload»(«odd»(w))))",
-				By(active, halves, DirectSumLabels.At(R, J, U, V, s, a.TermAs[Fun[Nat, Nat]]("«odd»(w)"))))
+				"«payload»(«payload»(w)) ∈ U.labels(s) ∧ "+
+					"«payload»(w) = label_pair(number_label(0), «payload»(«payload»(w))) ∨ "+
+					"(«payload»(«payload»(w)) ∈ V.labels(s) ∧ "+
+					"    «payload»(w) = label_pair(number_label(1), «payload»(«payload»(w))))",
+				By(active, halves, DirectSumLabels.At(R, J, U, V, s, a.TermAs[Fun[Nat, Nat]]("«payload»(w)"))))
 			// A label written as an explicit pair: shuffle it and read where its tag went.
 			shuffleBlock := func(b *Argument, t, u Term, pairing Fact, tagged *GoalStackNode) {
 				parts := b.Conjuncts(
@@ -225,10 +223,10 @@ var TensorDistributivityUpToRestriction = tensorDistributivityUpToRestrictionThm
 					Given(func(b *Argument, first Fact) {
 						halves := b.Have(
 							"its payload pairs a label of T with a label of U",
-							"«even»(«payload»(w)) ∈ T.labels(s) ∧ "+
-								"«odd»(«payload»(w)) ∈ U.labels(s) ∧ "+
-								"label_pair(«even»(«payload»(w)), «odd»(«payload»(w))) = «payload»(w)",
-							By(first, ProductLabelHalves.At(R, T, U, s, payload)))
+							"«tag»(«payload»(w)) ∈ T.labels(s) ∧ "+
+								"«payload»(«payload»(w)) ∈ U.labels(s) ∧ "+
+								"label_pair(«tag»(«payload»(w)), «payload»(«payload»(w))) = «payload»(w)",
+							By(first, site_tensor.ProductLabelHalves.At(R, T, U, s, payload)))
 						t, u, pairing := b.Obtain2(
 							"write the label as the first tag over a pair of a label of T and a label of U",
 							"∃t u:(num → num). "+
@@ -241,10 +239,10 @@ var TensorDistributivityUpToRestriction = tensorDistributivityUpToRestrictionThm
 					Given(func(b *Argument, second Fact) {
 						halves := b.Have(
 							"its payload pairs a label of T with a label of V",
-							"«even»(«payload»(w)) ∈ T.labels(s) ∧ "+
-								"«odd»(«payload»(w)) ∈ V.labels(s) ∧ "+
-								"label_pair(«even»(«payload»(w)), «odd»(«payload»(w))) = «payload»(w)",
-							By(second, ProductLabelHalves.At(R, T, V, s, payload)))
+							"«tag»(«payload»(w)) ∈ T.labels(s) ∧ "+
+								"«payload»(«payload»(w)) ∈ V.labels(s) ∧ "+
+								"label_pair(«tag»(«payload»(w)), «payload»(«payload»(w))) = «payload»(w)",
+							By(second, site_tensor.ProductLabelHalves.At(R, T, V, s, payload)))
 						t, v, pairing := b.Obtain2(
 							"write the label as the second tag over a pair of a label of T and a label of V",
 							"∃t v:(num → num). "+
@@ -256,8 +254,8 @@ var TensorDistributivityUpToRestriction = tensorDistributivityUpToRestrictionThm
 
 		shuffleHalves := ctx.Lemma(
 			"∀w:(num → num). "+
-				"    «tag»(«shuffle»(w)) = «tag»(«odd»(w)) ∧ "+
-				"    «payload»(«shuffle»(w)) = label_pair(«even»(w), «payload»(«odd»(w)))",
+				"    «tag»(«shuffle»(w)) = «tag»(«payload»(w)) ∧ "+
+				"    «payload»(«shuffle»(w)) = label_pair(«tag»(w), «payload»(«payload»(w)))",
 			func(a *Argument, w *Arrow[Nat, Nat]) {
 				a.Show(
 					"read the halves of the shuffled label",
@@ -286,18 +284,18 @@ var TensorDistributivityUpToRestriction = tensorDistributivityUpToRestrictionThm
 			sum := a.TermAs[SiteTensor[A, B]]("site_direct_sum(R, J, U, V)")
 			productOfSum := a.TermAs[SiteTensor[A, B]]("«productOfSum»")
 			zero := a.TermAs[Fun2[B, Nat, Nat]]("λs:B. λk:num. 0")
-			evens := a.TermAs[Fun2[B, Nat, Nat]]("«evens»(y)")
-			odds := a.TermAs[Fun2[B, Nat, Nat]]("«odds»(y)")
-			oddPayloads := a.TermAs[Fun2[B, Nat, Nat]]("«payloads»(«odds»(y))")
+			evens := a.TermAs[Fun2[B, Nat, Nat]]("«tags»(y)")
+			odds := a.TermAs[Fun2[B, Nat, Nat]]("«payloads»(y)")
+			oddPayloads := a.TermAs[Fun2[B, Nat, Nat]]("«payloads»(«payloads»(y))")
 			shuffled := a.TermAs[Fun2[B, Nat, Nat]]("«shuffledWord»(J, y)")
 			sumOn := a.Have(
 				"the sum lies on the sites",
 				"site_tensor_on(R, J, site_direct_sum(R, J, U, V))",
-				By(onU, onV, At(site_tensor.DirectSumOn.Read(R), J, U, V)))
+				ByStructure(R, onU, onV))
 			productOfSumOn := a.Have(
 				"the product with the sum lies on the sites",
 				"site_tensor_on(R, J, «productOfSum»)",
-				By(onT, sumOn, At(site_tensor.ProductOn.Read(R), J, T, sum)))
+				ByStructure(R, onT, sumOn))
 			labelled := a.Have(
 				"the word reads a label of the product at every site",
 				"∀s:B. y(s) ∈ «productOfSum».labels(s)",
@@ -305,25 +303,25 @@ var TensorDistributivityUpToRestriction = tensorDistributivityUpToRestrictionThm
 					s := b.FixAs[B]("s")
 					b.Show(
 						"a word reads a label at every site",
-						By(productOfSumOn, word, WordLabelAtSite.At(ops, J, productOfSum, y, s)))
+						By(productOfSumOn, word, site_tensor.WordLabelAtSite.At(ops, J, productOfSum, y, s)))
 				}))
 			halves := a.Conjuncts(
-				GroupPremises(labelled, ProductWordComponents.At(ops, T, sum, y)),
+				GroupPremises(labelled, site_tensor.ProductWordComponents.At(ops, T, sum, y)),
 				"the even halves are labels of T",
 				"the odd halves are labels of the sum",
 				"the halves pair back to the word",
 				"the coefficient is the product of the coefficients of the halves")
 			oddWord := a.Have(
 				"the odd halves form a word of the sum",
-				"«odds»(y) ∈ «Words»(J, site_direct_sum(R, J, U, V).labels)",
-				By(sumOn, halves[1], LabelledWordOnSites.At(ops, J, sum, odds)))
+				"«payloads»(y) ∈ «Words»(J, site_direct_sum(R, J, U, V).labels)",
+				By(sumOn, halves[1], site_tensor.LabelledWordOnSites.At(ops, J, sum, odds)))
 			productOfSumCoefficient := a.Have(
 				"the coefficient is T's at the even halves times the summand's its tags select at the odd ones",
 				"«productOfSum».coeff(y) = "+
-					"T.coeff(«evens»(y)) * "+
-					"COND(«uniformTag»(J, «odds»(y), 0), "+
-					"    U.coeff(«payloads»(«odds»(y))), "+
-					"    COND(«uniformTag»(J, «odds»(y), 1), V.coeff(«payloads»(«odds»(y))), R.zero))",
+					"T.coeff(«tags»(y)) * "+
+					"COND(«uniformTag»(J, «payloads»(y), 0), "+
+					"    U.coeff(«payloads»(«payloads»(y))), "+
+					"    COND(«uniformTag»(J, «payloads»(y), 1), V.coeff(«payloads»(«payloads»(y))), R.zero))",
 				By(halves[3], oddWord, DirectSumCoefficientByTags.At(ops, J, U, V, odds)))
 			shuffledWord := a.Have(
 				"the shuffled word is a word of the sum of products",
@@ -369,7 +367,7 @@ var TensorDistributivityUpToRestriction = tensorDistributivityUpToRestrictionThm
 			}
 			sameTests := a.Have(
 				"at each active site the shuffled word carries the tag of the odd half of the word",
-				"∀i:num. «uniformTag»(J, «shuffledWord»(J, y), i) ⇔ «uniformTag»(J, «odds»(y), i)",
+				"∀i:num. «uniformTag»(J, «shuffledWord»(J, y), i) ⇔ «uniformTag»(J, «payloads»(y), i)",
 				Derive(func(b *Argument) {
 					b.FixAs[Nat]("i")
 					b.Iff()
@@ -382,10 +380,10 @@ var TensorDistributivityUpToRestriction = tensorDistributivityUpToRestrictionThm
 				}))
 			payloadsOfShuffle := a.Have(
 				"the payloads of the shuffled word pair the even halves with the payloads of the odd halves",
-				"«payloads»(«shuffledWord»(J, y)) = (λt:B. label_pair(«even»(y(t)), «payload»(«odd»(y(t)))))",
+				"«payloads»(«shuffledWord»(J, y)) = (λt:B. label_pair(«tag»(y(t)), «payload»(«payload»(y(t)))))",
 				Funext(),
 				Derive(func(b *Argument) {
-					t := b.FixAs[B]("t")
+					b.FixAs[B]("t")
 					b.Cases(b.TermAs[Bool]("t ∈ J"))
 					b.When(
 						"at an active site read the shuffled label",
@@ -395,20 +393,11 @@ var TensorDistributivityUpToRestriction = tensorDistributivityUpToRestrictionThm
 								By(active, At(shuffleHalves, c.TermAs[Fun[Nat, Nat]]("y(t)"))))
 						})
 					b.Otherwise(
-						"off the sites both read the zero label",
+						"off the sites both read the empty label",
 						func(c *Argument, outside Fact) {
 							c.Show(
-								"the pair of two zero labels is the zero label",
-								By(
-									outside,
-									word,
-									indexed_functions.IndexedFunctionsInactive.At(
-										J,
-										zero,
-										c.TermAs[Fun2[B, Fun[Nat, Nat], Bool]]("«productOfSum».labels"),
-										t,
-										y),
-									site_tensor.LabelPairZero))
+								"the pair of two empty labels is the empty label",
+								ByIndex(Normalized, outside, word, site_tensor.LabelPairZero))
 						})
 				}))
 			// Both sides are read off the same two tag tests of the odd halves.
@@ -417,14 +406,14 @@ var TensorDistributivityUpToRestriction = tensorDistributivityUpToRestrictionThm
 				productsCoefficient.Rw(),
 				sameTests.At(a.TermAs[Nat]("0")).Rw(),
 				sameTests.At(a.TermAs[Nat]("1")).Rw())
-			a.Cases(a.TermAs[Bool]("«uniformTag»(J, «odds»(y), 0)"))
+			a.Cases(a.TermAs[Bool]("«uniformTag»(J, «payloads»(y), 0)"))
 			a.When(
 				"the odd halves carry the first tag: both sides are T's coefficient times U's",
 				func(b *Argument, firstTags Fact) {
 					productCoefficient := b.Have(
 						"the first product reads the shuffled payloads as T's coefficient times U's",
 						"site_product(R, T, U).coeff(«payloads»(«shuffledWord»(J, y))) = "+
-							"T.coeff(«evens»(y)) * U.coeff(«payloads»(«odds»(y)))",
+							"T.coeff(«tags»(y)) * U.coeff(«payloads»(«payloads»(y)))",
 						payloadsOfShuffle.Rw(),
 						By(
 							halves[0],
@@ -440,14 +429,14 @@ var TensorDistributivityUpToRestriction = tensorDistributivityUpToRestrictionThm
 			a.Otherwise(
 				"the odd halves do not carry the first tag",
 				func(b *Argument, notFirst Fact) {
-					b.Cases(b.TermAs[Bool]("«uniformTag»(J, «odds»(y), 1)"))
+					b.Cases(b.TermAs[Bool]("«uniformTag»(J, «payloads»(y), 1)"))
 					b.When(
 						"they carry the second tag: both sides are T's coefficient times V's",
 						func(c *Argument, secondTags Fact) {
 							productCoefficient := c.Have(
 								"the second product reads the shuffled payloads as T's coefficient times V's",
 								"site_product(R, T, V).coeff(«payloads»(«shuffledWord»(J, y))) = "+
-									"T.coeff(«evens»(y)) * V.coeff(«payloads»(«odds»(y)))",
+									"T.coeff(«tags»(y)) * V.coeff(«payloads»(«payloads»(y)))",
 								payloadsOfShuffle.Rw(),
 								By(
 									halves[0],
@@ -470,7 +459,7 @@ var TensorDistributivityUpToRestriction = tensorDistributivityUpToRestrictionThm
 									notSecond,
 									onT,
 									At(site_tensor.OnCoeffIn.Read(R), J, T, evens),
-									At(comm_ring.MulRightZeroOn.Read(R), c.TermAs[A]("T.coeff(«evens»(y))"))))
+									At(comm_ring.MulRightZeroOn.Read(R), c.TermAs[A]("T.coeff(«tags»(y))"))))
 						})
 				})
 		})
@@ -483,28 +472,10 @@ var TensorDistributivityUpToRestriction = tensorDistributivityUpToRestrictionThm
 			onT, onU, onV Fact,
 		) {
 			ops := a.TermAs[RingOps[A]]("R")
-			sum := a.TermAs[SiteTensor[A, B]]("site_direct_sum(R, J, U, V)")
-			firstProduct := a.TermAs[SiteTensor[A, B]]("site_product(R, T, U)")
-			secondProduct := a.TermAs[SiteTensor[A, B]]("site_product(R, T, V)")
-			productOfSumOn := a.Have(
-				"the product with the sum lies on the sites",
-				"site_tensor_on(R, J, «productOfSum»)",
-				By(
-					onT,
-					onU,
-					onV,
-					At(site_tensor.DirectSumOn.Read(R), J, U, V),
-					At(site_tensor.ProductOn.Read(R), J, T, sum)))
-			sumOfProductsOn := a.Have(
-				"the sum of the products lies on the sites",
-				"site_tensor_on(R, J, «sumOfProducts»)",
-				By(
-					onT,
-					onU,
-					onV,
-					At(site_tensor.ProductOn.Read(R), J, T, U),
-					At(site_tensor.ProductOn.Read(R), J, T, V),
-					At(site_tensor.DirectSumOn.Read(R), J, firstProduct, secondProduct)))
+			bothOn := a.Have(
+				"the product of the sum and the sum of the products lie on the sites",
+				"site_tensor_on(R, J, «productOfSum») ∧ site_tensor_on(R, J, «sumOfProducts»)",
+				ByStructure(R, onT, onU, onV))
 			a.Show(
 				"shuffle the labels in both directions",
 				By(
@@ -515,8 +486,7 @@ var TensorDistributivityUpToRestriction = tensorDistributivityUpToRestrictionThm
 					onU,
 					onV,
 					At(coefficientsAgree, ops, J, T, U, V),
-					productOfSumOn,
-					sumOfProductsOn,
+					bothOn,
 					site_tensor.RestrictionBothWays.Read(R).At(
 						J,
 						a.TermAs[SiteTensor[A, B]]("«productOfSum»"),

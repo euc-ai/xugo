@@ -643,6 +643,42 @@ func ApplyStripQuantAt(n *GoalStackNode, hypIdx int) bool {
 	return n.runStep(_StripQuant{hypIndex: &hypIdx})
 }
 
+// ApplyStripQuantAtFirst is ApplyStripQuantAt for the first count
+// binders of the ∃-hyp's prefix, the rest left bound in the hypothesis.
+// A count equal to the prefix's length opens it whole and records the
+// step ApplyStripQuantAt records. Returns false where the hyp has fewer
+// leading ∃-binders than count.
+func ApplyStripQuantAtFirst(n *GoalStackNode, hypIdx, count int) bool {
+	step, witnesses := stripQuantAtFirst(n.Goal, hypIdx, count, nil)
+	return len(witnesses) == count && n.runStep(step)
+}
+
+// LeadingWitnessesAt is the number of witnesses ApplyStripQuantAt opens
+// at the hypothesis hypIdx of goal: the binders of its leading
+// ∃-prefix, read as that strip reads the hypothesis; 0 where it does
+// not apply.
+func LeadingWitnessesAt(goal Prop, hypIdx int) int {
+	return len(tactic.ExistsWitnessesAt(goal, hypIdx, 0, nil))
+}
+
+// stripQuantAtFirst is the ∃-elimination of the first count binders of
+// the hypothesis at hypIdx of goal: the step that records it, and the
+// variables that step fixes, one per binder it opens
+// (tactic.ExistsWitnessesAt). Where the hypothesis has more binders than
+// count the step carries the count; where count is the whole prefix it
+// is the step that opens the prefix whole, written without one. Where
+// the prefix is shorter than count the step and the witnesses are the
+// whole prefix's, fewer than count, for the caller to refuse.
+func stripQuantAtFirst(goal Prop, hypIdx, count int, refused func(core.VarTerm) bool) (step _StripQuant, witnesses []core.VarTerm) {
+	step = _StripQuant{hypIndex: &hypIdx, refused: refused}
+	witnesses = tactic.ExistsWitnessesAt(goal, hypIdx, 0, refused)
+	if len(witnesses) > count {
+		step.count = count
+		witnesses = tactic.ExistsWitnessesAt(goal, hypIdx, count, refused)
+	}
+	return step, witnesses
+}
+
 // ApplySplitIff splits conclusion A⇔B into subgoals B⊢A and A⊢B, in
 // that order — the ⇐ direction FIRST (tactic.ConclIffTactic builds
 // goal0 with conclusion A under hypothesis B). Case labels on a
@@ -779,10 +815,20 @@ func ApplySubst(n *GoalStackNode, hypIndex int) bool {
 // false, reversed when true. Returns false when the hyp isn't a
 // top-level equality or no occurrence of the oriented LHS rewrites.
 //
-// ctx cuts the rewrite off between the passes of its fixpoint: a done
-// context raises a utils.Cut there, and n is left as it was.
+// ctx cuts the rewrite off between the passes of its fixpoint and
+// inside a pass's rule rewrite (tactic.RwHypTacticUntil): a done context
+// raises a utils.Cut there, and n is left as it was.
 func ApplyRw(ctx context.Context, n *GoalStackNode, hypIndex int, flip bool) bool {
 	return n.runStep(_RwStep{hypIndex: hypIndex, flip: flip, ctx: ctx})
+}
+
+// RwApplies reports whether ApplyRw with the same hypothesis and
+// direction rewrites a node whose goal is goal and which has no scope:
+// the step's own tactic stopped at its first rewrite
+// (tactic.RwHypApplies). Used by inspect, which asks it of every
+// equality hypothesis in both directions.
+func RwApplies(ctx context.Context, goal Prop, hypIndex int, flip bool) bool {
+	return tactic.RwHypApplies(ctx, hypIndex, flip, nil)(goal)
 }
 
 // ApplyTrans splits ⊢ a = c into ⊢ a = b and ⊢ b = c via the supplied

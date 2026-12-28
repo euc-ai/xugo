@@ -1,7 +1,8 @@
 // cyclic_power_group.go — the group (ℤ/n)^s on sequences of residues: it is
 // an abelian group, a cyclic group of order n is isomorphic to its case s = 1,
 // and reduction modulo n carries the additive group of the integers onto that
-// case with kernel nℤ.
+// case with kernel nℤ; so every finite nonempty set is the carrier of an
+// abelian group.
 
 package abelian_torsion
 
@@ -20,6 +21,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
+	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/registry"
@@ -388,5 +390,72 @@ var IntegerResidueHomomorphism = integerResidueHomomorphismThm{family.Add(regist
 								int_div_rem.DividesIffRemZero.At(z, modulus),
 								int_embed.OfNumRetract.At(b.TermAs[Nat]("0"))))
 					}))))
+	}),
+})}
+
+// FiniteSetAbelianGroup — a finite nonempty set S carries an abelian group: it
+// is listed as δ(0), …, δ(n − 1), n its size, with an inverse π
+// (FiniteListing), so the map reading a residue modulo n at its coordinate as an
+// index of the list takes the cyclic group of order n one-to-one onto S, and
+// carries the group to S (AbelianGroupTransport).
+var FiniteSetAbelianGroup = finiteSetAbelianGroupThm{family.Add(registry.ProofEntry{
+	Name: "FiniteSetAbelianGroup",
+	Key:  "prop_654fbc48c0dda6bc",
+	Reading: "Every finite nonempty set is the carrier of an abelian group: " +
+		"the cyclic group of its order, carried along a listing of the set.",
+	Build: family.Theorem(Statement{
+		Binders: "∀S:set(A).",
+		Hypotheses: []string{
+			"finite(S)",
+			"S ≠ ∅",
+		},
+		Conclusion: "∃G:group_ops(A). abelian_group_on(G) ∧ G.carrier = S",
+		Abbrev: Abbrev{
+			{Name: "residues", Text: "cyclic_power_group(card(S), 1)"},
+		},
+	}, func(
+		a *Argument,
+		S *Expr[Set[A]],
+		finite, nonempty Fact,
+	) {
+		listed := a.Have(
+			"S is listed by the numbers below its size, with an inverse",
+			"∃δ:(num → A). ∃π:(A → num). "+
+				"    (∀i:num. i < card(S) ⇒ δ(i) ∈ S ∧ π(δ(i)) = i) ∧ (∀d:A. d ∈ S ⇒ π(d) < card(S) ∧ δ(π(d)) = d)",
+			By(finite, num_segment.FiniteListing))
+		_, _, listing := a.Unpack2(listed, "δ", "π")
+		parts := a.Conjuncts(
+			listing,
+			"the list runs in S, read back by π",
+			"every point of S is listed at its index")
+		runs, covers := parts[0], parts[1]
+		positive := a.Have(
+			"S has a point, so its size is positive",
+			"0 < card(S)",
+			ByArith(finite, nonempty, At(cardinality.CardEqZero, S)))
+		abelian := a.Have(
+			"the residues modulo the size form an abelian group",
+			"abelian_group_on(«residues»)",
+			By(positive, CyclicPowerGroupAbelian))
+		oneToOne := a.Have(
+			"reading a residue at its coordinate as an index of the list is one-to-one",
+			"injective_on(«residues».carrier, λr:(num → num). δ(r(0)))",
+			Simp(Fwd(CyclicPowerGroupOneCarrier), Fwd(functions.InjectiveOnDef)),
+			Derive(func(b *Argument) {
+				b.FixAs[Fun[Nat, Nat]]("x")
+				b.FixAs[Fun[Nat, Nat]]("y")
+				given := b.Assume()
+				b.Show(
+					"residues listed at one point have one coordinate, read back by π",
+					BySets(runs, given))
+			}))
+		onto := a.Have(
+			"and takes the residues onto S",
+			"image(λr:(num → num). δ(r(0)), «residues».carrier) = S",
+			Simp(Fwd(CyclicPowerGroupOneCarrier)),
+			BySets(covers, runs))
+		a.Show(
+			"carried along the list, the residues are an abelian group on S",
+			By(abelian, oneToOne, onto, abelian_group.AbelianGroupTransport))
 	}),
 })}

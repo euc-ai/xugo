@@ -1,12 +1,12 @@
 package omega
 
-// The pow basis (pow_basis.go, domain.go powChainOf, ring.go's mirrored
-// branch): a literal-exponent `real_pow`/`int_pow` is read as the monomial it
+// The pow basis (pow_basis.go, monomial.go powerOf, ring.go's mirrored
+// branch): a `real_pow`/`int_pow`/`nat_pow` is read as the monomial it
 // denotes, so a power and a written-out product are one unknown. These tests
 // pin the two spellings meeting, the lockstep between the model and the
-// unfold, the boundary (symbolic exponent), a base that carries a
-// subtraction, num's twin, and that the term itself is untouched so the pow
-// handlers still see what the author wrote.
+// proof, a symbolic exponent, a base that carries a subtraction, num's twin,
+// and that the term itself is untouched so the pow handlers still see what
+// the author wrote.
 
 import (
 	"slices"
@@ -56,20 +56,21 @@ func TestPowBasis_SquareSignRow(t *testing.T) {
 	}
 }
 
-// TestPowBasis_SymbolicExponentStaysOpaque: only a canonical literal exponent
-// within the cap expands; a symbolic one is the atom it always was.
-func TestPowBasis_SymbolicExponentStaysOpaque(t *testing.T) {
+// TestPowBasis_SymbolicExponentIsOneFactor: a power at a symbolic exponent
+// is its base under that exponent, one factor, and says nothing of the
+// square; and a literal exponent past any unfolding is one factor as well.
+func TestPowBasis_SymbolicExponentIsOneFactor(t *testing.T) {
 	installTestBundle(t)
 	n := ext.Var(ext.TermName("n"), dsl.NumType)
-	hyp := realLeT(realPowT(rr("x"), n), rr("y"))
-	if realDecides(t, []Term{hyp}, pb("x * x <= y")) {
-		t.Error("a symbolic exponent must not expand")
+	power := realPowT(rr("x"), n)
+	if realDecides(t, []Term{realLeT(power, rr("y"))}, pb("x * x <= y")) {
+		t.Error("a symbolic exponent is not the square")
 	}
-	if _, ok := realDomain.powChainOf(realPowT(rr("x"), n)); ok {
-		t.Error("powChainOf accepted a symbolic exponent")
-	}
-	if _, ok := realDomain.powChainOf(realPowT(rr("x"), Numeral(powChainMax+1))); ok {
-		t.Error("powChainOf accepted an exponent past the cap")
+	for _, p := range []Term{power, realPowT(rr("x"), Numeral(expUnfoldMax+1)), realPowT(rr("x"), Numeral(1000))} {
+		lf, ok := realDomain.linOf(p)
+		if !ok || !sameLinForm(lf, linAtom(p)) {
+			t.Errorf("%v is read as %v, want the one factor it is", p, realDomain.buildTerm(lf))
+		}
 	}
 }
 
@@ -83,8 +84,8 @@ func TestPowBasis_SubNegBaseIsItsProduct(t *testing.T) {
 	for _, base := range []string{"x - w", "-x", "(x - w) * y", "x + (y - w)"} {
 		b := rr(base)
 		power, product := realPowT(b, Numeral(2)), realStarT(b, b)
-		if _, ok := realDomain.powChainOf(power); !ok {
-			t.Errorf("powChainOf declined real_pow(%s, 2)", base)
+		if _, _, ok := realDomain.readPower(power); !ok {
+			t.Errorf("readPower declined real_pow(%s, 2)", base)
 		}
 		model, ok := realDomain.linOf(power)
 		written, okWritten := realDomain.linOf(product)
@@ -107,10 +108,11 @@ func TestPowBasis_SubNegBaseIsItsProduct(t *testing.T) {
 			t.Errorf("real_pow(%s, 2): the signed form is proved of %v", base, prop.Lhs(wp))
 		}
 	}
-	// A power the basis does not read carries nothing: a symbolic exponent.
+	// A power the signed normalizer does not multiply out carries nothing:
+	// a symbolic exponent.
 	n := ext.Var(ext.TermName("n"), dsl.NumType)
 	if realSubneg.hasSubNeg(realPowT(rr("x - w"), n)) {
-		t.Error("a symbolic power is one atom, whatever its base")
+		t.Error("a symbolic power is one factor, whatever its base")
 	}
 }
 
@@ -159,25 +161,36 @@ func TestPowBasis_SubNegBaseUnderACofactor(t *testing.T) {
 	}
 }
 
-// TestPowBasis_ModelProofLockstep is the contract the runtime asserts: each
-// domain's unfold proves the power equal to the chain the extraction reads.
-// A drift here is a panic inside normalizeProof, so exercise both halves
-// directly on the shapes the corpus carries.
+// TestPowBasis_ModelProofLockstep is the contract the runtime asserts: the
+// proof of a power proves the form the extraction reads. A drift here is a
+// panic inside normalizeProof, so exercise both halves directly, at small
+// exponents and past every unfolding, over an atom, a product and a sum.
 func TestPowBasis_ModelProofLockstep(t *testing.T) {
 	installTestBundle(t)
+	for _, text := range []string{"x", "x * y", "&3 * x", "x + y", "x + y + &1"} {
+		for _, c := range []uint64{2, 5, 33, 64, 1000} {
+			powTerm := realPowT(rr(text), Numeral(c))
+			lf, w, ok := realRing.normalizeProof(powTerm)
+			if !ok {
+				t.Fatalf("normalizeProof declined real_pow(%s, %d)", text, c)
+			}
+			if !prop.Lhs(w).AlphaEquals(powTerm) || !prop.Rhs(w).AlphaEquals(realDomain.buildTerm(lf)) {
+				t.Errorf("real_pow(%s, %d): normalizeProof proves %v", text, c, w.Conclusion())
+			}
+			if model, ok := realDomain.linOf(powTerm); !ok || !sameLinForm(model, lf) {
+				t.Errorf("real_pow(%s, %d): the model and the proof forms diverge", text, c)
+			}
+		}
+	}
 	for c := uint64(0); c <= 4; c++ {
 		base := rr("x")
 		powTerm := realPowT(base, Numeral(c))
-		chain, ok := realDomain.powChainOf(powTerm)
-		if !ok {
-			t.Fatalf("powChainOf declined real_pow(x, %d)", c)
-		}
 		unfold := realPowUnfold(base, c)
 		if unfold == nil {
 			t.Fatalf("realPowUnfold declined c=%d inside the cap", c)
 		}
-		if !prop.Rhs(unfold).AlphaEquals(chain) {
-			t.Errorf("c=%d: the unfold proves %v, the basis reads %v", c, prop.Rhs(unfold), chain)
+		if chain := realDomain.powChain(base, c); !prop.Rhs(unfold).AlphaEquals(chain) {
+			t.Errorf("c=%d: the unfold proves %v, its chain is %v", c, prop.Rhs(unfold), chain)
 		}
 		lf, w, ok := realRing.normalizeProof(powTerm)
 		if !ok {
@@ -231,16 +244,12 @@ func TestPowBasis_NumTwin(t *testing.T) {
 	a := numVar("a")
 	for c := uint64(0); c <= 4; c++ {
 		powTerm := ext.Apply(natExp, a, Numeral(c))
-		chain, ok := natDomain.powChainOf(powTerm)
-		if !ok {
-			t.Fatalf("powChainOf declined nat_pow(a, %d)", c)
-		}
 		unfold := natPowChainUnfold(a, c)
 		if unfold == nil {
 			t.Fatalf("natPowChainUnfold declined c=%d inside the cap", c)
 		}
-		if !prop.Rhs(unfold).AlphaEquals(chain) {
-			t.Errorf("c=%d: the unfold proves %v, the basis reads %v", c, prop.Rhs(unfold), chain)
+		if chain := natDomain.powChain(a, c); !prop.Rhs(unfold).AlphaEquals(chain) {
+			t.Errorf("c=%d: the unfold proves %v, its chain is %v", c, prop.Rhs(unfold), chain)
 		}
 		lf, w, ok := natRing.normalizeProof(powTerm)
 		if !ok {
@@ -280,10 +289,11 @@ func TestPowBasis_NumTwin(t *testing.T) {
 			}
 		})
 	}
-	// A symbolic exponent is the atom it always was.
+	// A symbolic exponent is one factor, its base under the exponent.
 	n := numVar("n")
-	if _, ok := natDomain.powChainOf(ext.Apply(natExp, a, n)); ok {
-		t.Error("powChainOf accepted a symbolic num exponent")
+	symbolic := ext.Apply(natExp, a, n)
+	if lf, ok := natDomain.linOf(symbolic); !ok || !sameLinForm(lf, linAtom(symbolic)) {
+		t.Error("a power at a symbolic num exponent is not read as the one factor it is")
 	}
 }
 

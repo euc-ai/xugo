@@ -9,6 +9,7 @@ import (
 	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/dsl"
 	"github.com/euc-ai/xugo/ext/prop"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/field" // the record field_ops
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/vector/euclidean"
 	"github.com/euc-ai/xugo/library/proofs/vector/lattice"
@@ -451,6 +452,60 @@ func TestImplicitArgs_SecondInstance(t *testing.T) {
 	long := parseIn(t, bare, "∀u:(num → int). vec_zero(int_of_num(0), 0) = u(0)")
 	if short.AlphaKey() != long.AlphaKey() {
 		t.Fatalf("numeral index: short ≠ explicit\n  %s\n  %s", prop.PrintProp(short), prop.PrintProp(long))
+	}
+}
+
+// A member of a family at the real ring, stated over a field K, reads
+// the inner product of two plane vectors at the family's instance: K is
+// a record declaring `add` and `mul` on a carrier of its own, which the
+// vectors' types contradict (ext/dsl/implicit.go, shortReadings). The
+// claim door reads the text at the member's variables, the statement
+// door under its binders; at K's own carrier the record still stands.
+func TestImplicitArgs_InstanceBehindAMembersRecord(t *testing.T) {
+	eucl := euclidean.VecNormDef.Entry().Family()
+	typ := func(text string) core.HolType {
+		ty, err := dsl.ParseTypeText(text)
+		if err != nil {
+			t.Fatalf("type %q: %v", text, err)
+		}
+		return ty
+	}
+	claimScope := *familyScope(t, eucl)
+	claimScope.Vars = map[string]core.HolType{
+		"K": typ("field_ops(A)"), "b": typ("num → real"), "d": typ("num → real"), "x": typ("real"),
+		"u": typ("num → A"), "v": typ("num → A"),
+	}
+	atDoor := func(text string) ext.Prop {
+		t.Helper()
+		res := dsl.ParsePropTextAtDoor(text, &claimScope)
+		if len(res.Errors) > 0 {
+			t.Fatalf("%q: %s", text, res.Errors[0].Message)
+		}
+		return res.Prop
+	}
+	if short, long := atDoor("⟪b, d⟫_2 ≤ x"), atDoor("dot⟨2⟩(real_add, real_mul, b, d) ≤ x"); short.AlphaKey() != long.AlphaKey() {
+		t.Fatalf("claim door: short ≠ explicit\n  %s\n  %s", prop.PrintProp(short), prop.PrintProp(long))
+	}
+	if short, long := atDoor("⟪u, v⟫_2 = K.zero"), atDoor("dot⟨2⟩(K.add, K.mul, u, v) = K.zero"); short.AlphaKey() != long.AlphaKey() {
+		t.Fatalf("claim door, at the record's carrier: short ≠ explicit\n  %s\n  %s", prop.PrintProp(short), prop.PrintProp(long))
+	}
+	scope := familyScope(t, eucl)
+	const binders = "∀K:field_ops(A). ∀b d:(num → real). ∀x:real. "
+	short := parseIn(t, scope, binders+"⟪b, d⟫_2 ≤ x")
+	long := parseIn(t, scope, binders+"dot⟨2⟩(real_add, real_mul, b, d) ≤ x")
+	if short.AlphaKey() != long.AlphaKey() {
+		t.Fatalf("statement door: short ≠ explicit\n  %s\n  %s", prop.PrintProp(short), prop.PrintProp(long))
+	}
+	// The served spelling is the notation, and reads back.
+	typed, ok := engine.FormatStatementTypedUnder(long, eucl)
+	if !ok {
+		t.Fatal("no served spelling")
+	}
+	if !strings.Contains(typed, "⟪b, d⟫_2") {
+		t.Errorf("served spelling keeps the instance's components: %s", typed)
+	}
+	if back := parseIn(t, scope, typed); back.AlphaKey() != long.AlphaKey() {
+		t.Fatalf("served spelling parses to a different statement: %s", typed)
 	}
 }
 

@@ -2,9 +2,9 @@ package diagonal_host
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/graph/simple_graph"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
-	"github.com/euc-ai/xugo/library/proofs/relations/graph/simple_graph"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"

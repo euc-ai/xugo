@@ -27,8 +27,9 @@ import (
 // SubsetRefl — inclusion is reflexive. Each element of s is required to
 // be an element of s, which asks nothing.
 var SubsetRefl = subsetReflThm{family.Add(registry.ProofEntry{
-	Name: "SubsetRefl",
-	Key:  "prop_a7a10fe9bd15bca5",
+	Name:       "SubsetRefl",
+	Key:        "prop_a7a10fe9bd15bca5",
+	Structural: true,
 	Build: family.Theorem(
 		"∀s:set(A). s ⊆ s",
 		BySets()),
@@ -37,8 +38,9 @@ var SubsetRefl = subsetReflThm{family.Add(registry.ProofEntry{
 // SubsetTrans — inclusion composes. An element of the smallest set is
 // carried into the middle one, and from there into the largest.
 var SubsetTrans = subsetTransThm{family.Add(registry.ProofEntry{
-	Name: "SubsetTrans",
-	Key:  "prop_81de800f45f9039c",
+	Name:       "SubsetTrans",
+	Key:        "prop_81de800f45f9039c",
+	Structural: true,
 	Build: family.Theorem(
 		Statement{
 			Binders: "∀s t u:set(A).",
@@ -385,8 +387,9 @@ var MemberSubsetUnions = memberSubsetUnionsThm{family.Add(registry.ProofEntry{
 // the larger family. Note the two ⊆ here are at different types — the
 // hypothesis compares families, the conclusion compares sets.
 var SubsetUnions = subsetUnionsThm{family.Add(registry.ProofEntry{
-	Name: "SubsetUnions",
-	Key:  "prop_3bd75db2583752ce",
+	Name:       "SubsetUnions",
+	Key:        "prop_3bd75db2583752ce",
+	Structural: true,
 	Build: family.Theorem(
 		Statement{
 			Binders: "∀f g:set(set(A)).",
@@ -403,8 +406,9 @@ var SubsetUnions = subsetUnionsThm{family.Add(registry.ProofEntry{
 // more conditions, and every condition it adds cuts the intersection
 // down further. The two ⊆ are again at different types.
 var IntersAntitone = intersAntitoneThm{family.Add(registry.ProofEntry{
-	Name: "IntersAntitone",
-	Key:  "prop_39188a0c79c11679",
+	Name:       "IntersAntitone",
+	Key:        "prop_39188a0c79c11679",
+	Structural: true,
 	Build: family.Theorem(
 		Statement{
 			Binders: "∀f g:set(set(A)).",

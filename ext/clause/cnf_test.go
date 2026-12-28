@@ -946,3 +946,64 @@ func TestRemoveHypExistsVars_ABlockOverAWideBodyIsLinearInTheBody(t *testing.T) 
 			"each variable's choice term is walked once per binder of the body")
 	}
 }
+
+// nestedQuantifierBlock is a hypothesis of the shape the denoting stage
+// takes out one nested quantifier a round of: ∀i. G(i) ⇒ ∃x. Q(i, x) ∧
+// ∃u. ⋀ₖ R(cₖ, i, u, S(λy. ∃z. T(cₖ, i, u, y, z))), n clauses.
+func nestedQuantifierBlock(n int) Term {
+	ind := core.MakeCompositeType(core.MakeMetaType("ind", 0))
+	G := Var("G", MakeFun(ind, TypeBool))
+	Q := Var("Q", MakeFun(ind, ind, TypeBool))
+	R := Var("R", MakeFun(ind, ind, ind, ind, TypeBool))
+	S := Var("S", MakeFun(MakeFun(ind, TypeBool), ind))
+	T := Var("T", MakeFun(ind, ind, ind, ind, ind, TypeBool))
+	i, x, y, z, u := Var("i", ind), Var("x", ind), Var("y", ind), Var("z", ind), Var("u", ind)
+	var block *ext.TermWrapper
+	for k := n - 1; k >= 0; k-- {
+		c := Var(core.TermName("c"+strconv.Itoa(k)), ind)
+		clause := R.Apply(c, i, u, S.Apply(y.To(Exists(z)(T.Apply(c, i, u, y, z)))))
+		if block == nil {
+			block = clause
+		} else {
+			block = clause.And(block)
+		}
+	}
+	return ForAll(i)(G.Apply(i).Imply(Exists(x)(Q.Apply(i, x).And(Exists(u)(block))))).Core()
+}
+
+// TestDenoteRoundsAnswerAsTheWorkflowDoes: the stage's rounds, whose
+// renormalizations keep their memos from round to round, end at the term
+// the rounds over NormalizeRewriteWorkflow end at, names included.
+func TestDenoteRoundsAnswerAsTheWorkflowDoes(t *testing.T) {
+	ctx := context.Background()
+	entry := prop.Refl(nestedQuantifierBlock(6)).RewriteConclRhs(prop.NormalizeRewriteWorkflow)
+	plain := denoteRounds(ctx, entry, prop.ChainRewrites(insideDenoteRewrite(ctx), prop.NormalizeRewriteWorkflow))
+	kept := denoteRounds(ctx, entry, rewriteWorkflow(ctx))
+	require.NotNil(t, plain)
+	require.NotNil(t, kept)
+	require.True(t, Rhs(plain).Equals(Rhs(kept)))
+	require.Nil(t, ext.InsideQuantifierBoolOp(Rhs(kept)))
+}
+
+// TestDenotingStageOnABlockOfNestedQuantifiers: the CNF prelude of a
+// hypothesis holding 48 quantifiers nested inside atoms, a round of the
+// denoting stage each. Each round once walked the whole term for the
+// next nested term and for each of its three renormalizations, and asked
+// the kernel of every node whether it had each candidate for the round's
+// fresh name: 27 s on a quiet machine, where the stage now takes about
+// 3 s. The watchdog fails the test short of the suite's own timeout.
+func TestDenotingStageOnABlockOfNestedQuantifiers(t *testing.T) {
+	goal := prop.MakeProp(F, nestedQuantifierBlock(48))
+	done := make(chan struct{})
+	start := time.Now()
+	go func() {
+		defer close(done)
+		_, _ = NegateGoalCNFFromPreNormalized(context.Background(), goal, nil)
+	}()
+	select {
+	case <-done:
+		t.Logf("the prelude of a block of 48 nested quantifiers took %v", time.Since(start))
+	case <-time.After(90 * time.Second):
+		t.Fatal("the prelude of a block of 48 nested quantifiers exceeded 90s: a round of the denoting stage walks the whole term again")
+	}
+}

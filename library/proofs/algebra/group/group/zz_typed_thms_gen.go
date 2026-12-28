@@ -668,6 +668,33 @@ func (th inOwnLeftCosetOnReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Ty
 	return WithMembers(th.fact.At(x, h), x)
 }
 
+type invBijectiveOnThm struct{ entry *registry.ProofEntry }
+
+func (th invBijectiveOnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th invBijectiveOnThm) DepName() string { return th.entry.Name }
+
+func (th invBijectiveOnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th invBijectiveOnThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th invBijectiveOnThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(G)
+}
+
+type invBijectiveOnReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th invBijectiveOnReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th invBijectiveOnThm) Read[S interface {
+	proof.StructurePhantom
+	GroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) invBijectiveOnReading[Car0] {
+	return invBijectiveOnReading[Car0]{fact: Read(th.entry, instance)}
+}
+
 type invInThm struct{ entry *registry.ProofEntry }
 
 func (th invInThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1699,6 +1726,37 @@ func (th mulInvCancelRightOnThm) Read[S interface {
 
 func (th mulInvCancelRightOnReading[Car0]) At[Type0 TypePhantom](x, y *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, y), x, y)
+}
+
+type mulRightBijectiveOnThm struct{ entry *registry.ProofEntry }
+
+func (th mulRightBijectiveOnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mulRightBijectiveOnThm) DepName() string { return th.entry.Name }
+
+func (th mulRightBijectiveOnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mulRightBijectiveOnThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th mulRightBijectiveOnThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], a ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(G, a)
+}
+
+type mulRightBijectiveOnReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th mulRightBijectiveOnReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th mulRightBijectiveOnThm) Read[S interface {
+	proof.StructurePhantom
+	GroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) mulRightBijectiveOnReading[Car0] {
+	return mulRightBijectiveOnReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th mulRightBijectiveOnReading[Car0]) At[Type0 TypePhantom](a *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(a), a)
 }
 
 type normalSubgroupConjugateThm struct{ entry *registry.ProofEntry }

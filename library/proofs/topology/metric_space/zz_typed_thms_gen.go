@@ -1453,6 +1453,30 @@ func (th metricTopologySubspaceReading[Car0]) At[Type0 TypePhantom](s ext.Typed[
 	return th.fact.At(s)
 }
 
+type metrizableHausdorffThm struct{ entry *registry.ProofEntry }
+
+func (th metrizableHausdorffThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th metrizableHausdorffThm) DepName() string { return th.entry.Name }
+
+func (th metrizableHausdorffThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th metrizableHausdorffThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th metrizableHausdorffThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(T)
+}
+
+type metrizableHausdorffReading struct{ fact Fact }
+
+func (th metrizableHausdorffReading) AsFact() Fact { return th.fact }
+
+func (th metrizableHausdorffThm) Read(instance any) metrizableHausdorffReading {
+	return metrizableHausdorffReading{fact: Read(th.entry, instance)}
+}
+
 type metrizableProductThm struct{ entry *registry.ProofEntry }
 
 func (th metrizableProductThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1527,6 +1551,34 @@ func (th metrizableSubtopologyThm) Read(instance any) metrizableSubtopologyReadi
 
 func (th metrizableSubtopologyReading) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(s)
+}
+
+type metrizableTopologyThm struct{ entry *registry.ProofEntry }
+
+func (th metrizableTopologyThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th metrizableTopologyThm) DepName() string { return th.entry.Name }
+
+func (th metrizableTopologyThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th metrizableTopologyThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th metrizableTopologyThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(T)
+}
+
+type metrizableTopologyReading struct{ fact Fact }
+
+func (th metrizableTopologyReading) AsFact() Fact { return th.fact }
+
+func (th metrizableTopologyReading) InstanceOf(proof.AnyStructure, on.Any) {}
+
+func (th metrizableTopologyReading) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
+
+func (th metrizableTopologyThm) Read(instance any) metrizableTopologyReading {
+	return metrizableTopologyReading{fact: Read(th.entry, instance)}
 }
 
 type openIffThm struct{ entry *registry.ProofEntry }

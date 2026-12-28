@@ -1,0 +1,1072 @@
+{
+ "watershed": {
+  "title": "The prime number theorem",
+  "root": "PrimeNumberTheorem",
+  "direction": "premise_to_conclusion",
+  "outline": {
+   "steps": 67,
+   "landmarks": 18,
+   "streams": 9,
+   "add": [
+    "nat_num/prime_distribution.PrimeCountingDef",
+    "nat_num/prime_distribution.ChebyshevPsiDef",
+    "nat_num/prime_distribution.VonMangoldtDef",
+    "nat_num/prime_distribution.PsiMonotone",
+    "nat_num/prime_distribution.PsiLessEqPiLog",
+    "nat_num/prime_distribution.PrimePowerCountLogBound",
+    "nat_num/prime_distribution.MangoldtSumByPrimes",
+    "nat_num/prime_distribution.PrimeCountingThroughPsi",
+    "real/real_rpow.LogOverRpowTendsToZero",
+    "real/real_series.SumsCauchy",
+    "nat_num/prime_distribution.PsiRatioBound",
+    "complex/dirichlet_series.DirichletPartialSummation",
+    "nat_num/prime_distribution.ChebyshevUpperBound",
+    "nat_num/prime_distribution.ChebyshevUpperPower",
+    "nat_num/prime_distribution.PrimorialBound",
+    "nat_num/prime_distribution.MangoldtNonneg",
+    "nat_num/prime_distribution.LogPrimeFactorization",
+    "complex/complex_topology.StripInsideOpen",
+    "complex/dirichlet_series.PartialSumHolomorphic",
+    "complex/tauberian.KernelOnCircle",
+    "complex/tauberian.NewmanWeightedNumerator",
+    "complex/tauberian.NewmanEventualError",
+    "complex/tauberian.NewmanSidesBounded",
+    "complex/riemann_zeta.RiemannZetaDef",
+    "complex/complex_power_series.ExponentialOfPrimitive",
+    "complex/dirichlet_series.DirichletSumsDef",
+    "nat_num/prime_distribution.MangoldtPrimePower",
+    "nat_num/prime_distribution.PrimeCountingLessEqSelf",
+    "complex/dirichlet_series.DirichletConvolutionDef",
+    "complex/dirichlet_series.DirichletTermDerivative",
+    "complex/complex_cpow.CpowHolomorphicExponent"
+   ],
+   "drop": [
+    "real/tower/real_completeness.RealComplete",
+    "real/tower/eudoxus_slope.MulLeftInverse",
+    "real/real_derivative.MeanValueBetween",
+    "real/real_integral.IntegrableBounded",
+    "real/real_sqrt.Works",
+    "complex/complex_log.ArgUnique",
+    "complex/complex_exp.EulerOfReal",
+    "real/real_continuous.ValuesInterval",
+    "nat_num/nat_prime.EuclidLemma"
+   ]
+  },
+  "nodes": {
+   "AbsSumLessEq": "complex/complex_series.AbsSumLessEq",
+   "AbsolutelyConvergentRight": "complex/dirichlet_series.AbsolutelyConvergentRight",
+   "BoundedCoefficientsConverge": "complex/dirichlet_series.BoundedCoefficientsConverge",
+   "CauchyEstimate": "complex/cauchy_integral.CauchyEstimate",
+   "CauchyEstimateDisc": "complex/cauchy_integral.CauchyEstimateDisc",
+   "CauchyIntegralFormula": "complex/cauchy_integral.CauchyIntegralFormula",
+   "ChebyshevPsiDef": "nat_num/prime_distribution.ChebyshevPsiDef",
+   "ChebyshevUpperBound": "nat_num/prime_distribution.ChebyshevUpperBound",
+   "ChebyshevUpperPower": "nat_num/prime_distribution.ChebyshevUpperPower",
+   "CircleFormula": "complex/tauberian.CircleFormula",
+   "CircleHigherTermVanishes": "complex/cauchy_integral.CircleHigherTermVanishes",
+   "CircleRemainder": "complex/cauchy_integral.CircleRemainder",
+   "CircleWindingInside": "complex/cauchy_integral.CircleWindingInside",
+   "ComplexCompactIff": "complex/complex_topology.ComplexCompactIff",
+   "ContourFormula": "complex/tauberian.ContourFormula",
+   "ContourInverseIntegral": "complex/tauberian.ContourInverseIntegral",
+   "ConvexPrimitive": "complex/cauchy_integral.ConvexPrimitive",
+   "CpowDifferenceBound": "complex/complex_cpow.CpowDifferenceBound",
+   "CpowHolomorphicExponent": "complex/complex_cpow.CpowHolomorphicExponent",
+   "CpowPathDerivative": "complex/complex_cpow.CpowPathDerivative",
+   "CpowTangentRemainderBound": "complex/complex_cpow.CpowTangentRemainderBound",
+   "DirichletConvolutionDef": "complex/dirichlet_series.DirichletConvolutionDef",
+   "DirichletPartialSummation": "complex/dirichlet_series.DirichletPartialSummation",
+   "DirichletProduct": "complex/dirichlet_series.DirichletProduct",
+   "DirichletSeriesAtInfinity": "complex/dirichlet_series.DirichletSeriesAtInfinity",
+   "DirichletSeriesDerivative": "complex/dirichlet_series.DirichletSeriesDerivative",
+   "DirichletSeriesNonzero": "complex/dirichlet_series.DirichletSeriesNonzero",
+   "DirichletSumsDef": "complex/dirichlet_series.DirichletSumsDef",
+   "DirichletTermDerivative": "complex/dirichlet_series.DirichletTermDerivative",
+   "DominatedSeriesHolomorphic": "complex/dirichlet_series.DominatedSeriesHolomorphic",
+   "DoubleSeriesRegroup": "complex/complex_series.DoubleSeriesRegroup",
+   "ExponentialOfPrimitive": "complex/complex_power_series.ExponentialOfPrimitive",
+   "HeadBoundLeft": "complex/tauberian.HeadBoundLeft",
+   "HolomorphicDerivative": "complex/cauchy_integral.HolomorphicDerivative",
+   "KernelOnCircle": "complex/tauberian.KernelOnCircle",
+   "LeftArcBound": "complex/tauberian.LeftArcBound",
+   "LeftSidesBound": "complex/tauberian.LeftSidesBound",
+   "LogContinuous": "complex/complex_log.LogContinuous",
+   "LogDerivative": "complex/complex_log.LogDerivative",
+   "LogDerivativeHolomorphic": "complex/cauchy_integral.LogDerivativeHolomorphic",
+   "LogOverRpowTendsToZero": "real/real_rpow.LogOverRpowTendsToZero",
+   "LogPrimeFactorization": "nat_num/prime_distribution.LogPrimeFactorization",
+   "LogSeriesProduct": "complex/dirichlet_series.LogSeriesProduct",
+   "LogarithmicDerivative": "complex/dirichlet_series.LogarithmicDerivative",
+   "LogarithmicSeries": "complex/dirichlet_series.LogarithmicSeries",
+   "MangoldtDivisorSum": "nat_num/prime_distribution.MangoldtDivisorSum",
+   "MangoldtNonneg": "nat_num/prime_distribution.MangoldtNonneg",
+   "MangoldtPrimePower": "nat_num/prime_distribution.MangoldtPrimePower",
+   "MangoldtSeriesContinuation": "complex/riemann_zeta.MangoldtSeriesContinuation",
+   "MangoldtSeriesContinuationOffZeros": "complex/riemann_zeta.MangoldtSeriesContinuationOffZeros",
+   "MangoldtSumByPrimes": "nat_num/prime_distribution.MangoldtSumByPrimes",
+   "MertensInequality": "complex/riemann_zeta.MertensInequality",
+   "MertensNonvanishing": "complex/riemann_zeta.MertensNonvanishing",
+   "NewmanApproximation": "complex/tauberian.NewmanApproximation",
+   "NewmanEventualError": "complex/tauberian.NewmanEventualError",
+   "NewmanSidesBounded": "complex/tauberian.NewmanSidesBounded",
+   "NewmanTauberian": "complex/tauberian.NewmanTauberian",
+   "NewmanWeightedNumerator": "complex/tauberian.NewmanWeightedNumerator",
+   "PartialSumHolomorphic": "complex/dirichlet_series.PartialSumHolomorphic",
+   "PowerSeriesDerivative": "complex/complex_power_series.PowerSeriesDerivative",
+   "PowerSeriesExpansion": "complex/cauchy_integral.PowerSeriesExpansion",
+   "PowerSeriesExpansionCircle": "complex/cauchy_integral.PowerSeriesExpansionCircle",
+   "PrimeCountingDef": "nat_num/prime_distribution.PrimeCountingDef",
+   "PrimeCountingLessEqSelf": "nat_num/prime_distribution.PrimeCountingLessEqSelf",
+   "PrimeCountingThroughPsi": "nat_num/prime_distribution.PrimeCountingThroughPsi",
+   "PrimeCountingUpperAsymptotic": "nat_num/prime_asymptotics.PrimeCountingUpperAsymptotic",
+   "PrimeNumberTheorem": "nat_num/prime_asymptotics.PrimeNumberTheorem",
+   "PrimePowerCountLogBound": "nat_num/prime_distribution.PrimePowerCountLogBound",
+   "PrimorialBound": "nat_num/prime_distribution.PrimorialBound",
+   "PsiCorrectionHolomorphic": "nat_num/prime_asymptotics.PsiCorrectionHolomorphic",
+   "PsiCorrectionSums": "nat_num/prime_asymptotics.PsiCorrectionSums",
+   "PsiCorrectionTermBound": "nat_num/prime_asymptotics.PsiCorrectionTermBound",
+   "PsiLessEqPiLog": "nat_num/prime_distribution.PsiLessEqPiLog",
+   "PsiLinearBound": "nat_num/prime_distribution.PsiLinearBound",
+   "PsiLowerAsymptotic": "nat_num/prime_asymptotics.PsiLowerAsymptotic",
+   "PsiMonotone": "nat_num/prime_distribution.PsiMonotone",
+   "PsiRatioBound": "nat_num/prime_distribution.PsiRatioBound",
+   "PsiSeriesContinuation": "nat_num/prime_asymptotics.PsiSeriesContinuation",
+   "PsiSeriesConverges": "nat_num/prime_asymptotics.PsiSeriesConverges",
+   "PsiSeriesIdentity": "nat_num/prime_asymptotics.PsiSeriesIdentity",
+   "PsiUpperAsymptotic": "nat_num/prime_asymptotics.PsiUpperAsymptotic",
+   "RiemannZetaDef": "complex/riemann_zeta.RiemannZetaDef",
+   "RightArcBound": "complex/tauberian.RightArcBound",
+   "SeriesDerivative": "complex/cauchy_integral.SeriesDerivative",
+   "SeriesHolomorphic": "complex/cauchy_integral.SeriesHolomorphic",
+   "StripInsideOpen": "complex/complex_topology.StripInsideOpen",
+   "SumsCauchy": "real/real_series.SumsCauchy",
+   "TailBoundRight": "complex/tauberian.TailBoundRight",
+   "TangentRemainderBound": "complex/cauchy_integral.TangentRemainderBound",
+   "TaylorRemainder": "complex/cauchy_integral.TaylorRemainder",
+   "VonMangoldtDef": "nat_num/prime_distribution.VonMangoldtDef",
+   "WeightedKernelArcBound": "complex/tauberian.WeightedKernelArcBound",
+   "XiAtOne": "complex/riemann_zeta.XiAtOne",
+   "XiHolomorphic": "complex/riemann_zeta.XiHolomorphic",
+   "XiNonzero": "complex/riemann_zeta.XiNonzero",
+   "XiSums": "complex/riemann_zeta.XiSums",
+   "ZetaContinuation": "complex/riemann_zeta.ZetaContinuation",
+   "ZetaExponential": "complex/riemann_zeta.ZetaExponential",
+   "ZetaHolomorphic": "complex/riemann_zeta.ZetaHolomorphic",
+   "ZetaMangoldt": "complex/riemann_zeta.ZetaMangoldt",
+   "ZetaMertens": "complex/riemann_zeta.ZetaMertens",
+   "ZetaNonzeroOnLine": "complex/riemann_zeta.ZetaNonzeroOnLine",
+   "ZetaNonzeroRight": "complex/riemann_zeta.ZetaNonzeroRight",
+   "ZetaRealBounds": "complex/riemann_zeta.ZetaRealBounds",
+   "ZetaShift": "complex/riemann_zeta.ZetaShift",
+   "ZetaSums": "complex/riemann_zeta.ZetaSums",
+   "centeredBlockMass": "nat_num/prime_asymptotics.centeredBlockMass"
+  },
+  "streams": [
+   {
+    "title": "How many primes?",
+    "edges": [],
+    "description": "Among the integers up to $n$, the proportion of [primes](xugo:nat_num/prime_distribution.PrimeCountingDef) is asymptotic to $1/\\log n$. First count prime powers with logarithmic weights. Their [total weight](xugo:nat_num/prime_distribution.ChebyshevPsiDef) is asymptotic to $n$. Grouping powers by prime gives a [lower bound](xugo:nat_num/prime_distribution.PsiLessEqPiLog) on the count. Splitting the primes at a carefully chosen power of $n$ gives the [matching upper bound](xugo:nat_num/prime_asymptotics.PrimeCountingUpperAsymptotic)."
+   },
+   {
+    "title": "Too high or too low",
+    "edges": [
+     [
+      "PsiUpperAsymptotic",
+      "PrimeCountingUpperAsymptotic"
+     ],
+     [
+      "PrimeCountingThroughPsi",
+      "PrimeCountingUpperAsymptotic"
+     ],
+     [
+      "LogOverRpowTendsToZero",
+      "PrimeCountingUpperAsymptotic"
+     ],
+     [
+      "centeredBlockMass",
+      "PsiLowerAsymptotic"
+     ],
+     [
+      "PsiMonotone",
+      "PsiLowerAsymptotic"
+     ],
+     [
+      "PsiSeriesConverges",
+      "centeredBlockMass"
+     ],
+     [
+      "ChebyshevPsiDef",
+      "PsiMonotone"
+     ],
+     [
+      "MangoldtNonneg",
+      "PsiMonotone"
+     ],
+     [
+      "VonMangoldtDef",
+      "ChebyshevPsiDef"
+     ],
+     [
+      "PrimeCountingUpperAsymptotic",
+      "PrimeNumberTheorem"
+     ],
+     [
+      "PsiLowerAsymptotic",
+      "PrimeNumberTheorem"
+     ],
+     [
+      "centeredBlockMass",
+      "PsiUpperAsymptotic"
+     ],
+     [
+      "PsiMonotone",
+      "PsiUpperAsymptotic"
+     ],
+     [
+      "MangoldtNonneg",
+      "PrimeCountingThroughPsi"
+     ],
+     [
+      "MangoldtNonneg",
+      "PsiRatioBound"
+     ],
+     [
+      "MangoldtNonneg",
+      "PsiCorrectionTermBound"
+     ],
+     [
+      "MangoldtNonneg",
+      "LogSeriesProduct"
+     ],
+     [
+      "ChebyshevPsiDef",
+      "PrimeCountingThroughPsi"
+     ],
+     [
+      "ChebyshevPsiDef",
+      "PsiLessEqPiLog"
+     ],
+     [
+      "ChebyshevPsiDef",
+      "PsiCorrectionTermBound"
+     ],
+     [
+      "VonMangoldtDef",
+      "MangoldtPrimePower"
+     ]
+    ],
+    "description": "The series with terms $(\\psi(n)-n)/n^2$ [converges](xugo:nat_num/prime_asymptotics.PsiSeriesConverges), so every sufficiently late [block sum](xugo:nat_num/prime_asymptotics.centeredBlockMass) is small. Since $\\psi$ [never decreases](xugo:nat_num/prime_distribution.PsiMonotone), an excess at $n$ persists [to the right](xugo:nat_num/prime_asymptotics.PsiUpperAsymptotic) and a deficit [to the left](xugo:nat_num/prime_asymptotics.PsiLowerAsymptotic). Either would give a whole block too much weight of one sign. This pins down the leading constant in both counts."
+   },
+   {
+    "title": "Why subtract one?",
+    "edges": [
+     [
+      "ZetaContinuation",
+      "PsiSeriesContinuation"
+     ],
+     [
+      "PsiCorrectionHolomorphic",
+      "PsiSeriesContinuation"
+     ],
+     [
+      "XiAtOne",
+      "ZetaContinuation"
+     ],
+     [
+      "XiSums",
+      "XiAtOne"
+     ],
+     [
+      "CpowTangentRemainderBound",
+      "XiSums"
+     ],
+     [
+      "CpowDifferenceBound",
+      "CpowTangentRemainderBound"
+     ],
+     [
+      "CpowPathDerivative",
+      "CpowDifferenceBound"
+     ],
+     [
+      "PsiSeriesContinuation",
+      "PsiSeriesConverges"
+     ],
+     [
+      "XiAtOne",
+      "MangoldtSeriesContinuationOffZeros"
+     ],
+     [
+      "XiAtOne",
+      "XiNonzero"
+     ],
+     [
+      "XiSums",
+      "ZetaSums"
+     ],
+     [
+      "XiSums",
+      "XiHolomorphic"
+     ],
+     [
+      "CpowTangentRemainderBound",
+      "PsiCorrectionTermBound"
+     ],
+     [
+      "CpowPathDerivative",
+      "CpowTangentRemainderBound"
+     ]
+    ],
+    "description": "The series for $\\psi(n)/n$ and the series for the constant $1$ have the same pole at $s=1$. Subtracting [zeta](xugo:complex/riemann_zeta.ZetaContinuation) leaves a [holomorphic function](xugo:nat_num/prime_asymptotics.PsiSeriesContinuation) on a neighborhood of the closed half-plane $\\operatorname{Re}s\\ge1$. One [estimate for powers](xugo:complex/complex_cpow.CpowTangentRemainderBound) controls both the regularization of zeta and the [correction](xugo:nat_num/prime_asymptotics.PsiCorrectionHolomorphic) in the first series."
+   },
+   {
+    "title": "Convergence on the line",
+    "edges": [
+     [
+      "NewmanApproximation",
+      "NewmanTauberian"
+     ],
+     [
+      "ContourFormula",
+      "NewmanApproximation"
+     ],
+     [
+      "LeftArcBound",
+      "NewmanApproximation"
+     ],
+     [
+      "NewmanSidesBounded",
+      "NewmanApproximation"
+     ],
+     [
+      "NewmanWeightedNumerator",
+      "NewmanApproximation"
+     ],
+     [
+      "StripInsideOpen",
+      "NewmanApproximation"
+     ],
+     [
+      "LeftSidesBound",
+      "NewmanApproximation"
+     ],
+     [
+      "NewmanEventualError",
+      "NewmanApproximation"
+     ],
+     [
+      "ContourInverseIntegral",
+      "ContourFormula"
+     ],
+     [
+      "HeadBoundLeft",
+      "LeftArcBound"
+     ],
+     [
+      "LogDerivative",
+      "ContourInverseIntegral"
+     ],
+     [
+      "AbsSumLessEq",
+      "HeadBoundLeft"
+     ],
+     [
+      "LogContinuous",
+      "LogDerivative"
+     ],
+     [
+      "CpowHolomorphicExponent",
+      "NewmanWeightedNumerator"
+     ],
+     [
+      "ComplexCompactIff",
+      "NewmanSidesBounded"
+     ],
+     [
+      "NewmanTauberian",
+      "PsiSeriesConverges"
+     ],
+     [
+      "CpowHolomorphicExponent",
+      "WeightedKernelArcBound"
+     ],
+     [
+      "CpowHolomorphicExponent",
+      "LeftSidesBound"
+     ],
+     [
+      "CpowHolomorphicExponent",
+      "XiHolomorphic"
+     ],
+     [
+      "CpowHolomorphicExponent",
+      "PsiCorrectionHolomorphic"
+     ],
+     [
+      "ComplexCompactIff",
+      "PowerSeriesExpansionCircle"
+     ]
+    ],
+    "description": "[Newman’s theorem](xugo:complex/tauberian.NewmanTauberian) turns continuation and bounded coefficients into convergence. The continuation may extend only a [little way to the left](xugo:complex/complex_topology.StripInsideOpen). Close its right semicircle with [three straight sides](xugo:complex/tauberian.ContourFormula), where the weight $N^z$ makes the integral [tend to zero](xugo:complex/tauberian.LeftSidesBound). Compare with a full circle for the partial sum. At radius $R$ the [eventual error](xugo:complex/tauberian.NewmanApproximation) is at most $3B/R$ for coefficient bound $B>0$."
+   },
+   {
+    "title": "One pole to remove",
+    "edges": [
+     [
+      "MangoldtSeriesContinuation",
+      "PsiSeriesContinuation"
+     ]
+    ],
+    "description": "The Dirichlet series of the prime power weights equals $-\\zeta'/\\zeta$ to the right of the line. The [logarithmic derivative](xugo:complex/riemann_zeta.MangoldtSeriesContinuationOffZeros) identifies its singular part, and the [absence of zeros](xugo:complex/riemann_zeta.XiNonzero) puts the whole line in the domain of the remainder. Thus subtracting $1/(s-1)$ leaves a [holomorphic remainder](xugo:complex/riemann_zeta.MangoldtSeriesContinuation) near every point needed by Newman."
+   },
+   {
+    "title": "A circle for a finite sum",
+    "edges": [
+     [
+      "CauchyIntegralFormula",
+      "CircleFormula"
+     ],
+     [
+      "CircleWindingInside",
+      "CauchyIntegralFormula"
+     ],
+     [
+      "ConvexPrimitive",
+      "CauchyIntegralFormula"
+     ],
+     [
+      "CircleRemainder",
+      "CircleWindingInside"
+     ],
+     [
+      "CircleHigherTermVanishes",
+      "CircleRemainder"
+     ],
+     [
+      "CircleFormula",
+      "NewmanApproximation"
+     ],
+     [
+      "CauchyIntegralFormula",
+      "TaylorRemainder"
+     ],
+     [
+      "ConvexPrimitive",
+      "ContourFormula"
+     ]
+    ],
+    "description": "A geometric series shows that $1/(z-w)$ [integrates to $2\\pi i$](xugo:complex/cauchy_integral.CircleWindingInside) around a circle enclosing $w$. A [primitive](xugo:complex/cauchy_integral.ConvexPrimitive) takes care of the remaining difference quotient in [Cauchy’s formula](xugo:complex/cauchy_integral.CauchyIntegralFormula). For Newman, split the [full circle](xugo:complex/tauberian.CircleFormula) into semicircles. The right half can now be compared directly with the same arc for the continuation."
+   },
+   {
+    "title": "From jumps to totals",
+    "edges": [
+     [
+      "PsiRatioBound",
+      "PsiSeriesIdentity"
+     ],
+     [
+      "PsiCorrectionSums",
+      "PsiSeriesIdentity"
+     ],
+     [
+      "DirichletPartialSummation",
+      "PsiSeriesIdentity"
+     ],
+     [
+      "PsiCorrectionTermBound",
+      "PsiCorrectionSums"
+     ],
+     [
+      "PsiLinearBound",
+      "PsiRatioBound"
+     ],
+     [
+      "ChebyshevUpperBound",
+      "PsiLinearBound"
+     ],
+     [
+      "PsiLessEqPiLog",
+      "PsiLinearBound"
+     ],
+     [
+      "ChebyshevUpperPower",
+      "ChebyshevUpperBound"
+     ],
+     [
+      "MangoldtSumByPrimes",
+      "PsiLessEqPiLog"
+     ],
+     [
+      "PrimePowerCountLogBound",
+      "PsiLessEqPiLog"
+     ],
+     [
+      "MangoldtPrimePower",
+      "MangoldtSumByPrimes"
+     ],
+     [
+      "PrimeCountingLessEqSelf",
+      "ChebyshevUpperPower"
+     ],
+     [
+      "PrimorialBound",
+      "ChebyshevUpperPower"
+     ],
+     [
+      "PrimeCountingDef",
+      "PrimeCountingLessEqSelf"
+     ],
+     [
+      "PsiSeriesIdentity",
+      "PsiSeriesContinuation"
+     ],
+     [
+      "PsiCorrectionSums",
+      "PsiCorrectionHolomorphic"
+     ],
+     [
+      "PsiLinearBound",
+      "PsiCorrectionSums"
+     ],
+     [
+      "MangoldtSumByPrimes",
+      "MangoldtDivisorSum"
+     ],
+     [
+      "MangoldtPrimePower",
+      "MangoldtNonneg"
+     ],
+     [
+      "PrimeCountingDef",
+      "PrimeCountingThroughPsi"
+     ],
+     [
+      "PrimeCountingDef",
+      "PsiLessEqPiLog"
+     ],
+     [
+      "PsiCorrectionTermBound",
+      "PsiCorrectionHolomorphic"
+     ]
+    ],
+    "description": "[Partial summation](xugo:complex/dirichlet_series.DirichletPartialSummation) replaces each jump $\\Lambda(n)$ by the running total $\\psi(n)$ times a difference of powers. Replacing that difference by a derivative gives the [series for $\\psi(n)/n$](xugo:nat_num/prime_asymptotics.PsiSeriesIdentity) with a [controlled correction](xugo:nat_num/prime_asymptotics.PsiCorrectionTermBound). An elementary bound on the [product of primes](xugo:nat_num/prime_distribution.PrimorialBound) yields $\\psi(n)\\le5n$, enough for both the correction and [bounded coefficients](xugo:nat_num/prime_distribution.PsiRatioBound)."
+   },
+   {
+    "title": "A factor with two zeros",
+    "edges": [
+     [
+      "PartialSumHolomorphic",
+      "RightArcBound"
+     ],
+     [
+      "WeightedKernelArcBound",
+      "RightArcBound"
+     ],
+     [
+      "TailBoundRight",
+      "RightArcBound"
+     ],
+     [
+      "KernelOnCircle",
+      "WeightedKernelArcBound"
+     ],
+     [
+      "DirichletTermDerivative",
+      "PartialSumHolomorphic"
+     ],
+     [
+      "RightArcBound",
+      "NewmanApproximation"
+     ],
+     [
+      "WeightedKernelArcBound",
+      "LeftArcBound"
+     ],
+     [
+      "PartialSumHolomorphic",
+      "LeftArcBound"
+     ],
+     [
+      "DirichletTermDerivative",
+      "DirichletSeriesDerivative"
+     ]
+    ],
+    "description": "On the right semicircle the difference between the sum and its finite part is a [tail](xugo:complex/tauberian.TailBoundRight). Its estimate deteriorates near the endpoints. Newman’s [kernel](xugo:complex/tauberian.KernelOnCircle) vanishes at precisely those points. The [weighted integral estimate](xugo:complex/tauberian.WeightedKernelArcBound) works both for this [tail on the right](xugo:complex/tauberian.RightArcBound) and for the [finite sum on the left](xugo:complex/tauberian.LeftArcBound)."
+   },
+   {
+    "title": "Prime powers in zeta",
+    "edges": [
+     [
+      "ZetaNonzeroRight",
+      "MangoldtSeriesContinuationOffZeros"
+     ],
+     [
+      "LogDerivativeHolomorphic",
+      "MangoldtSeriesContinuationOffZeros"
+     ],
+     [
+      "ZetaMangoldt",
+      "MangoldtSeriesContinuationOffZeros"
+     ],
+     [
+      "DirichletSeriesNonzero",
+      "ZetaNonzeroRight"
+     ],
+     [
+      "LogarithmicSeries",
+      "DirichletSeriesNonzero"
+     ],
+     [
+      "LogarithmicDerivative",
+      "LogarithmicSeries"
+     ],
+     [
+      "ExponentialOfPrimitive",
+      "LogarithmicSeries"
+     ],
+     [
+      "DirichletSeriesAtInfinity",
+      "LogarithmicSeries"
+     ],
+     [
+      "LogSeriesProduct",
+      "LogarithmicDerivative"
+     ],
+     [
+      "DirichletSeriesDerivative",
+      "LogarithmicDerivative"
+     ],
+     [
+      "AbsolutelyConvergentRight",
+      "DirichletSeriesDerivative"
+     ],
+     [
+      "DirichletProduct",
+      "LogSeriesProduct"
+     ],
+     [
+      "MangoldtDivisorSum",
+      "LogSeriesProduct"
+     ],
+     [
+      "HolomorphicDerivative",
+      "LogDerivativeHolomorphic"
+     ],
+     [
+      "PowerSeriesExpansion",
+      "HolomorphicDerivative"
+     ],
+     [
+      "DoubleSeriesRegroup",
+      "DirichletProduct"
+     ],
+     [
+      "DirichletConvolutionDef",
+      "DirichletProduct"
+     ],
+     [
+      "BoundedCoefficientsConverge",
+      "DirichletSeriesAtInfinity"
+     ],
+     [
+      "DirichletSumsDef",
+      "AbsolutelyConvergentRight"
+     ],
+     [
+      "PowerSeriesDerivative",
+      "ExponentialOfPrimitive"
+     ],
+     [
+      "LogPrimeFactorization",
+      "MangoldtDivisorSum"
+     ],
+     [
+      "SumsCauchy",
+      "PowerSeriesDerivative"
+     ],
+     [
+      "MangoldtSeriesContinuationOffZeros",
+      "MangoldtSeriesContinuation"
+     ],
+     [
+      "ZetaNonzeroRight",
+      "XiNonzero"
+     ],
+     [
+      "LogarithmicSeries",
+      "ZetaExponential"
+     ],
+     [
+      "LogarithmicDerivative",
+      "ZetaMangoldt"
+     ],
+     [
+      "HolomorphicDerivative",
+      "ZetaContinuation"
+     ],
+     [
+      "PowerSeriesExpansion",
+      "TangentRemainderBound"
+     ],
+     [
+      "BoundedCoefficientsConverge",
+      "PsiSeriesIdentity"
+     ],
+     [
+      "PowerSeriesDerivative",
+      "CpowHolomorphicExponent"
+     ],
+     [
+      "PowerSeriesDerivative",
+      "DirichletTermDerivative"
+     ],
+     [
+      "PowerSeriesDerivative",
+      "CpowPathDerivative"
+     ],
+     [
+      "PowerSeriesDerivative",
+      "AbsolutelyConvergentRight"
+     ],
+     [
+      "PowerSeriesDerivative",
+      "LogDerivative"
+     ],
+     [
+      "PowerSeriesDerivative",
+      "BoundedCoefficientsConverge"
+     ],
+     [
+      "PowerSeriesDerivative",
+      "TailBoundRight"
+     ],
+     [
+      "PowerSeriesDerivative",
+      "HeadBoundLeft"
+     ],
+     [
+      "PowerSeriesDerivative",
+      "DirichletProduct"
+     ],
+     [
+      "PowerSeriesDerivative",
+      "CauchyEstimate"
+     ],
+     [
+      "PowerSeriesDerivative",
+      "PowerSeriesExpansion"
+     ],
+     [
+      "SumsCauchy",
+      "DoubleSeriesRegroup"
+     ],
+     [
+      "SumsCauchy",
+      "NewmanEventualError"
+     ],
+     [
+      "SumsCauchy",
+      "LogOverRpowTendsToZero"
+     ],
+     [
+      "SumsCauchy",
+      "PrimePowerCountLogBound"
+     ],
+     [
+      "SumsCauchy",
+      "MangoldtNonneg"
+     ],
+     [
+      "SumsCauchy",
+      "LogPrimeFactorization"
+     ],
+     [
+      "SumsCauchy",
+      "ChebyshevUpperBound"
+     ],
+     [
+      "SumsCauchy",
+      "LogContinuous"
+     ],
+     [
+      "SumsCauchy",
+      "CircleHigherTermVanishes"
+     ],
+     [
+      "DirichletSumsDef",
+      "BoundedCoefficientsConverge"
+     ],
+     [
+      "DirichletSumsDef",
+      "TailBoundRight"
+     ],
+     [
+      "DirichletSumsDef",
+      "ZetaSums"
+     ],
+     [
+      "DirichletSumsDef",
+      "DirichletProduct"
+     ],
+     [
+      "DirichletSeriesDerivative",
+      "LogarithmicSeries"
+     ]
+    ],
+    "description": "[Factorization](xugo:nat_num/prime_distribution.MangoldtDivisorSum) writes $\\log n$ as a sum of $\\Lambda$ over divisors. [Multiplying Dirichlet series](xugo:complex/dirichlet_series.DirichletProduct) produces just this sum, while [differentiating](xugo:complex/dirichlet_series.DirichletSeriesDerivative) produces the logarithm. Comparing the results gives [zeta’s derivative](xugo:complex/riemann_zeta.ZetaMangoldt). The same calculation yields an [exponential formula](xugo:complex/dirichlet_series.LogarithmicSeries) for the completely multiplicative phases $n^{-it}$ used to exclude zeros. Power series justify differentiation, and the [Cauchy criterion](xugo:real/real_series.SumsCauchy) also controls the final blocks."
+   },
+   {
+    "title": "No zeros on the line",
+    "edges": [
+     [
+      "ZetaNonzeroOnLine",
+      "XiNonzero"
+     ],
+     [
+      "ZetaHolomorphic",
+      "ZetaNonzeroOnLine"
+     ],
+     [
+      "MertensNonvanishing",
+      "ZetaNonzeroOnLine"
+     ],
+     [
+      "ZetaMertens",
+      "ZetaNonzeroOnLine"
+     ],
+     [
+      "MertensInequality",
+      "ZetaMertens"
+     ],
+     [
+      "ZetaShift",
+      "ZetaMertens"
+     ],
+     [
+      "ZetaExponential",
+      "MertensInequality"
+     ],
+     [
+      "XiHolomorphic",
+      "ZetaHolomorphic"
+     ],
+     [
+      "DominatedSeriesHolomorphic",
+      "XiHolomorphic"
+     ],
+     [
+      "SeriesHolomorphic",
+      "DominatedSeriesHolomorphic"
+     ],
+     [
+      "SeriesDerivative",
+      "SeriesHolomorphic"
+     ],
+     [
+      "TangentRemainderBound",
+      "SeriesDerivative"
+     ],
+     [
+      "CauchyEstimateDisc",
+      "TangentRemainderBound"
+     ],
+     [
+      "CauchyEstimate",
+      "CauchyEstimateDisc"
+     ],
+     [
+      "PowerSeriesExpansionCircle",
+      "CauchyEstimate"
+     ],
+     [
+      "TaylorRemainder",
+      "PowerSeriesExpansionCircle"
+     ],
+     [
+      "ZetaRealBounds",
+      "MertensNonvanishing"
+     ],
+     [
+      "ZetaSums",
+      "ZetaRealBounds"
+     ],
+     [
+      "RiemannZetaDef",
+      "ZetaSums"
+     ],
+     [
+      "XiNonzero",
+      "MangoldtSeriesContinuation"
+     ],
+     [
+      "XiHolomorphic",
+      "ZetaContinuation"
+     ],
+     [
+      "XiHolomorphic",
+      "MangoldtSeriesContinuationOffZeros"
+     ],
+     [
+      "DominatedSeriesHolomorphic",
+      "PsiCorrectionHolomorphic"
+     ],
+     [
+      "SeriesDerivative",
+      "DirichletSeriesDerivative"
+     ],
+     [
+      "PowerSeriesExpansionCircle",
+      "PowerSeriesExpansion"
+     ],
+     [
+      "ZetaSums",
+      "ZetaShift"
+     ],
+     [
+      "ZetaSums",
+      "ZetaMangoldt"
+     ],
+     [
+      "ZetaSums",
+      "ZetaExponential"
+     ],
+     [
+      "ZetaSums",
+      "ZetaNonzeroRight"
+     ],
+     [
+      "RiemannZetaDef",
+      "ZetaHolomorphic"
+     ],
+     [
+      "RiemannZetaDef",
+      "ZetaContinuation"
+     ]
+    ],
+    "description": "[Cauchy estimates](xugo:complex/cauchy_integral.CauchyEstimateDisc) justify differentiating locally dominated series and give a [holomorphic numerator](xugo:complex/riemann_zeta.XiHolomorphic) for zeta. At $1$ it equals $1$. Elsewhere on the line, a zero of zeta would make a [product of three values](xugo:complex/riemann_zeta.ZetaMertens) tend to zero even after allowing for the pole. The product stays at least one, so [no such zero exists](xugo:complex/riemann_zeta.ZetaNonzeroOnLine)."
+   }
+  ]
+ },
+ "qa": [
+  {
+   "question": "If we double the search range, how many more primes should we expect?",
+   "answer": "For large $n$, the stretch from $n+1$ to $2n$ contains about as many primes as all the integers from $1$ to $n$ do. This holds even though the fraction of integers that are prime tends to zero.\n\nWrite $\\pi(n)$ for the [number of primes at most $n$](xugo:nat_num/prime_distribution.PrimeCountingDef). The [prime number theorem](xugo:nat_num/prime_asymptotics.PrimeNumberTheorem) says $\\pi(n)\\log n/n\\to1$, with the natural logarithm. In other words, $n/\\log n$ estimates the count with [relative error tending to zero](xugo:real/real_sequences.RealConvergesToDef) as the integer $n$ grows.\n\nTo see what this predicts for doubling, compare the two estimates. Their ratio is $2\\log n/\\log(2n)$, which tends to $2$. So $\\pi(2n)/\\pi(n)\\to2$. Subtract the primes already counted and the [extra count](xugo:nat_num/prime_distribution.PrimeCountingSplit) is asymptotic to $\\pi(n)$. The limit leaves open how far we must go to achieve a given accuracy.",
+   "zh": {
+    "question": "把搜索范围扩大一倍，能多找到多少个素数？",
+    "answer": "当 $n$ 很大时，从 $n+1$ 到 $2n$ 这段新范围里的素数，大约和从 $1$ 到 $n$ 的素数一样多。与此同时，素数在所有正整数中所占的比例却趋于零。\n\n用 $\\pi(n)$ 表示[不超过 $n$ 的素数个数](xugo:nat_num/prime_distribution.PrimeCountingDef)。[素数定理](xugo:nat_num/prime_asymptotics.PrimeNumberTheorem)说，$\\pi(n)\\log n/n\\to1$，这里取自然对数。也就是说，用 $n/\\log n$ 估计素数个数，随着整数 $n$ 增大，[相对误差趋于零](xugo:real/real_sequences.RealConvergesToDef)。\n\n把上限扩大一倍，前后两个估计值之比为 $2\\log n/\\log(2n)$，趋于 $2$。于是 $\\pi(2n)/\\pi(n)\\to2$。扣掉原来数过的素数，[新增的个数](xugo:nat_num/prime_distribution.PrimeCountingSplit)就与 $\\pi(n)$ 渐近相等。至于要达到指定精度，究竟从多大的整数算起，定理没有给出具体数值。"
+   }
+  },
+  {
+   "question": "Why give $4$ and $8$ a place in a count of primes?",
+   "answer": "Try to recover $\\log 12$ by adding weights over the divisors of $12$. Counting only the prime divisors gives $\\log 2+\\log 3$. The factorization $12=2^2\\cdot3$ needs a second copy of $\\log 2$. Put it on the divisor $4$.\n\nThe [von Mangoldt function](xugo:nat_num/prime_distribution.VonMangoldtDef) does this for every integer. It assigns [weight $\\log p$](xugo:nat_num/prime_distribution.MangoldtPrimePower) to each $p^k$ with $p$ prime and $k\\ge1$, and zero elsewhere. Thus $2,4,8$ each contribute $\\log 2$ when they occur. For every $m\\ge1$ the [sum over divisors](xugo:nat_num/prime_distribution.MangoldtDivisorSum) is $\\sum_{d\\mid m}\\Lambda(d)=\\log m$.\n\nNow sum the same weights in numerical order. [Chebyshev’s function](xugo:nat_num/prime_distribution.ChebyshevPsiDef) is $\\psi(n)=\\sum_{m=1}^n\\Lambda(m)$. The divisor sum will connect the weights to zeta. The running total will bring us back to the number of primes.",
+   "zh": {
+    "question": "数素数时，为什么还要给 $4$ 和 $8$ 算上一份？",
+    "answer": "试着给 $12$ 的各个约数分配权重，使总和等于 $\\log 12$。只算素因子，得到 $\\log 2+\\log 3$。从分解式 $12=2^2\\cdot3$ 看，还缺一份 $\\log 2$。把这一份记在约数 $4$ 上，正好补齐。\n\n[冯·曼戈尔特函数](xugo:nat_num/prime_distribution.VonMangoldtDef)对每个整数都这样分配。若 $p$ 是素数且 $k\\ge1$，就给 $p^k$ 赋予[权重 $\\log p$](xugo:nat_num/prime_distribution.MangoldtPrimePower)，其余整数的权重为零。这样，$2,4,8$ 每出现一个就贡献一份 $\\log 2$。对每个 $m\\ge1$，[沿约数求和](xugo:nat_num/prime_distribution.MangoldtDivisorSum)便得到 $\\sum_{d\\mid m}\\Lambda(d)=\\log m$。\n\n再把同样的权重按整数大小依次相加，就得到[切比雪夫函数](xugo:nat_num/prime_distribution.ChebyshevPsiDef) $\\psi(n)=\\sum_{m=1}^n\\Lambda(m)$。沿约数求和把这些权重同 ζ 函数联系起来，按大小累加则能把我们带回素数计数。"
+   }
+  },
+  {
+   "question": "What would make a large error in $\\psi(n)$ easy to detect?",
+   "answer": "Suppose the running total at a million were already above 1.1 million. Even if the next fifty thousand terms added nothing, the total would still be at least fifty thousand ahead. This thought experiment uses a simple fact. The weights are [nonnegative](xugo:nat_num/prime_distribution.MangoldtNonneg), so [the total cannot fall](xugo:nat_num/prime_distribution.PsiMonotone). A large deficit has a similar effect if we look backwards.\n\nThe proof looks for such stretches in a series. Write $a_n=\\psi(n)/n-1$ for the relative discrepancy and $b_n=a_n/n$. An error proportional to $n$ can give a single $b_n$ of size only $1/n$. But a whole stretch of comparable terms with the same sign can have a sum bounded away from zero.\n\nThe analytic goal is therefore [convergence of $\\sum_{n\\ge1}b_n$](xugo:nat_num/prime_asymptotics.PsiSeriesConverges). By the [Cauchy criterion](xugo:real/real_series.SumsCauchy), this would make every sufficiently late block sum small, whatever its length.",
+   "zh": {
+    "question": "怎样才能看出 $\\psi(n)$ 在某一点偏差很大？",
+    "answer": "假设累加到一百万时，总权重已经超过一百一十万。即使接下来五万项一点分量也不添，总数还是至少超前五万。这个思想实验只用到一个事实。各项权重都[非负](xugo:nat_num/prime_distribution.MangoldtNonneg)，所以[累加值不会下降](xugo:nat_num/prime_distribution.PsiMonotone)。如果总数落后很多，往回看也会发现一整段偏差。\n\n证明用一个级数来检测这样的区间。记相对偏差为 $a_n=\\psi(n)/n-1$，再令 $b_n=a_n/n$。即便偏差与 $n$ 成正比，单独一项 $b_n$ 的量级也可能只有 $1/n$。可是一整段大小相近、符号相同的项加起来，和的绝对值就可能始终离零有一段距离。\n\n因此，解析部分的目标是证明[级数 $\\sum_{n\\ge1}b_n$ 收敛](xugo:nat_num/prime_asymptotics.PsiSeriesConverges)。按[柯西准则](xugo:real/real_series.SumsCauchy)，只要起点足够靠后，任意长的有限区间上的和都得很小。"
+   }
+  },
+  {
+   "question": "How can a bound of $5n$ help prove a leading term of $n$?",
+   "answer": "First [group the weights by prime](xugo:nat_num/prime_distribution.MangoldtSumByPrimes). If $p^k$ is the last power of $p$ up to $n$, all its powers together weigh $k\\log p\\le\\log n$. This gives [one side of the final comparison](xugo:nat_num/prime_distribution.PsiLessEqPiLog) immediately, $\\psi(n)\\le\\pi(n)\\log n$.\n\nAn elementary estimate starts with the [product of the primes up to $n$](xugo:nat_num/prime_distribution.PrimorialBound), at most $4^n$. Put $m=\\lfloor\\sqrt n\\rfloor$. There are at most $m$ primes up to $m$, and $n<(m+1)^2\\le4^m$. So their share of $n^{\\pi(n)}$ is at most $4^{m^2}\\le4^n$. Each larger prime has square greater than $n$, so their contribution is at most the square of the prime product. Thus [$n^{\\pi(n)}\\le64^n$](xugo:nat_num/prime_distribution.ChebyshevUpperPower). Taking logarithms gives [the bound $5n$](xugo:nat_num/prime_distribution.ChebyshevUpperBound) for $\\pi(n)\\log n$.\n\nNow [$0\\le\\psi(n)/n\\le5$](xugo:nat_num/prime_distribution.PsiRatioBound). This supplies a uniform bound for $a_n$ and controls an error in partial summation. The precise leading constant will come from cancellation at a pole.",
+   "zh": {
+    "question": "离目标 $n$ 还差这么远，$5n$ 这个上界有什么用？",
+    "answer": "先[按素数底数分组](xugo:nat_num/prime_distribution.MangoldtSumByPrimes)。若 $p^k$ 是不超过 $n$ 的最后一个 $p$ 的幂，这一组的总权重就是 $k\\log p\\le\\log n$。这立刻给出[最后比较时要用的一边](xugo:nat_num/prime_distribution.PsiLessEqPiLog)，即 $\\psi(n)\\le\\pi(n)\\log n$。\n\n初等估计从[不超过 $n$ 的素数之积](xugo:nat_num/prime_distribution.PrimorialBound)入手，这个积至多为 $4^n$。令 $m=\\lfloor\\sqrt n\\rfloor$。不超过 $m$ 的素数至多有 $m$ 个，又有 $n<(m+1)^2\\le4^m$，所以这组素数在 $n^{\\pi(n)}$ 中贡献的因子相乘至多为 $4^{m^2}\\le4^n$。每个大素数的平方都超过 $n$，所以大素数这一组的贡献至多是所有素数之积的平方。合起来得到 [$n^{\\pi(n)}\\le64^n$](xugo:nat_num/prime_distribution.ChebyshevUpperPower)。取对数，便为 $\\pi(n)\\log n$ 得到[上界 $5n$](xugo:nat_num/prime_distribution.ChebyshevUpperBound)。\n\n现在有了 [$0\\le\\psi(n)/n\\le5$](xugo:nat_num/prime_distribution.PsiRatioBound)。它给出 $a_n$ 的一致界，还能控制分部求和中的误差。主项的精确系数要等到极点相消时才会显现。"
+   }
+  },
+  {
+   "question": "How does differentiating zeta pick out prime powers?",
+   "answer": "The factor $1/n$ in our target series is the value of $n^{-s}$ at $s=1$. To see what varying the exponent buys us, start in $\\operatorname{Re}s>1$. Write $D(f,s)=\\sum_{n\\ge1}f(n)n^{-s}$ whenever the [Dirichlet series converges](xugo:complex/dirichlet_series.DirichletSumsDef). In particular, [$\\zeta(s)=D(1,s)$](xugo:complex/riemann_zeta.ZetaSums). Put $L(s)=D(\\Lambda,s)$. [Termwise differentiation](xugo:complex/dirichlet_series.DirichletSeriesDerivative) gives $-\\zeta'(s)=\\sum_{n\\ge1}(\\log n)n^{-s}$. The index still runs through all positive integers.\n\nNow [multiply](xugo:complex/dirichlet_series.DirichletProduct) $\\zeta(s)$ by $L(s)$. To get the term with index $12$, pair each divisor $d$ with $12/d$. Its coefficient is $\\sum_{d\\mid12}\\Lambda(d)=\\log 12$. The [same calculation](xugo:complex/dirichlet_series.LogSeriesProduct) works at every index, and absolute convergence allows the regrouping. Thus [$-\\zeta'(s)=\\zeta(s)L(s)$](xugo:complex/riemann_zeta.ZetaMangoldt).\n\nHere [zeta is nonzero](xugo:complex/riemann_zeta.ZetaNonzeroRight), so $L(s)=-\\zeta'(s)/\\zeta(s)$. Dividing out the extra factor of zeta is what leaves exactly the weights on prime powers.",
+   "zh": {
+    "question": "给 ζ 函数求导，怎么就能找出素数幂？",
+    "answer": "目标级数中的因子 $1/n$，就是 $n^{-s}$ 在 $s=1$ 处的值。让指数变化有什么用？先看 $\\operatorname{Re}s>1$ 的情形。只要[狄利克雷级数收敛](xugo:complex/dirichlet_series.DirichletSumsDef)，就把它的和记为 $D(f,s)=\\sum_{n\\ge1}f(n)n^{-s}$。特别地，[$\\zeta(s)=D(1,s)$](xugo:complex/riemann_zeta.ZetaSums)。令 $L(s)=D(\\Lambda,s)$。[逐项求导](xugo:complex/dirichlet_series.DirichletSeriesDerivative)给出 $-\\zeta'(s)=\\sum_{n\\ge1}(\\log n)n^{-s}$。这时每个正整数仍然都在求和范围内。\n\n现在把 $\\zeta(s)$ 和 $L(s)$ [相乘](xugo:complex/dirichlet_series.DirichletProduct)。要凑出下标为 $12$ 的项，就让每个约数 $d$ 与 $12/d$ 配对。所得系数是 $\\sum_{d\\mid12}\\Lambda(d)=\\log 12$。对任意下标都能[照样计算](xugo:complex/dirichlet_series.LogSeriesProduct)，绝对收敛保证了这样的重排。于是 [$-\\zeta'(s)=\\zeta(s)L(s)$](xugo:complex/riemann_zeta.ZetaMangoldt)。\n\n在这个范围内，[ζ 函数处处非零](xugo:complex/riemann_zeta.ZetaNonzeroRight)，所以 $L(s)=-\\zeta'(s)/\\zeta(s)$。除去多出来的这个 ζ 因子，留下的才恰好是素数幂上的权重。"
+   }
+  },
+  {
+   "question": "How do we see the pole when the defining sum stops converging?",
+   "answer": "Multiply the zeta series by $s-1$. Its term $(s-1)n^{-s}$ is the negative derivative of $x^{1-s}$ at $n$. Compare it with the actual drop $n^{1-s}-(n+1)^{1-s}$. For $\\operatorname{Re}s>1$ those drops telescope to $1$.\n\nFor each index subtract the drop from the negative derivative. Add $1$ to the sum of these errors and call the result $\\xi(s)$. This is the [numerator used here](xugo:complex/riemann_zeta.RiemannZetaDef). The [tangent estimate](xugo:complex/complex_cpow.CpowTangentRemainderBound) bounds each difference by $|s-1||s|n^{-\\operatorname{Re}s-1}$. The extra power of decay makes [$\\xi$ holomorphic](xugo:complex/riemann_zeta.XiHolomorphic) throughout $\\operatorname{Re}s>0$. At $s=1$ all differences vanish, so [$\\xi(1)=1$](xugo:complex/riemann_zeta.XiAtOne).\n\nAway from $1$, $\\zeta(s)=\\xi(s)/(s-1)$. Splitting off the value of the numerator at $1$ gives [$\\zeta(s)=1/(s-1)+k(s)$](xugo:complex/riemann_zeta.ZetaContinuation), where $k$ is holomorphic even at the pole.",
+   "zh": {
+    "question": "原来的级数不再收敛，怎样看出 ζ 的极点？",
+    "answer": "把 ζ 级数乘以 $s-1$。所得的项 $(s-1)n^{-s}$，正好是 $x^{1-s}$ 在 $n$ 处导数的相反数。把它和实际的差分 $n^{1-s}-(n+1)^{1-s}$ 比较。当 $\\operatorname{Re}s>1$ 时，这些差分相加，首尾相消只留下 $1$。\n\n把前一项减去后一项，求和后再加 $1$，记作 $\\xi(s)$。这就是[这里定义 ζ 时用的分子](xugo:complex/riemann_zeta.RiemannZetaDef)。[切线余项估计](xugo:complex/complex_cpow.CpowTangentRemainderBound)把每项误差的模控制在 $|s-1||s|n^{-\\operatorname{Re}s-1}$ 以内。多衰减的这一次幂使得 [$\\xi$ 在整个右半平面上全纯](xugo:complex/riemann_zeta.XiHolomorphic)，范围是 $\\operatorname{Re}s>0$。当 $s=1$ 时，每项误差都为零，所以 [$\\xi(1)=1$](xugo:complex/riemann_zeta.XiAtOne)。\n\n在 $1$ 以外有 $\\zeta(s)=\\xi(s)/(s-1)$。把分子在 $1$ 处的值单独提出来，就得到 [$\\zeta(s)=1/(s-1)+k(s)$](xugo:complex/riemann_zeta.ZetaContinuation)，其中 $k$ 在极点处也全纯。"
+   }
+  },
+  {
+   "question": "Where do the exponents $3,4,1$ come from?",
+   "answer": "To continue $-\\zeta'/\\zeta$ across the line, we must rule out a zero at $1+it$ for real $t\\ne0$. A useful clue is the identity $3+4\\cos\\theta+\\cos(2\\theta)=2(1+\\cos\\theta)^2$. It makes a weighted sum of a constant and two cosines nonnegative.\n\nFor $\\sigma>1$, [zeta is an exponential](xugo:complex/riemann_zeta.ZetaExponential) whose exponent has weights $\\Lambda(n)n^{-\\sigma}/\\log n$ for $n\\ge2$. These weights are nonnegative. [Shifting by $it$](xugo:complex/riemann_zeta.ZetaShift) multiplies the terms by $n^{-it}$, and shifting by $2it$ squares that phase. The [exponential formula](xugo:complex/dirichlet_series.LogarithmicSeries) applies to both phases with $f(n)=n^{-it}$ or its square. Each is completely multiplicative on positive integers, has modulus one there and satisfies $f(1)=1$. Set $f(0)=0$ since the series starts at one.\n\nTake real parts of the exponents with multipliers $3,4,1$. Each contribution is nonnegative by the identity with $\\theta=t\\log n$. Exponentiating gives [Mertens’ inequality for zeta](xugo:complex/riemann_zeta.ZetaMertens), $|\\zeta(\\sigma)|^3|\\zeta(\\sigma+it)|^4|\\zeta(\\sigma+2it)|\\ge1$.",
+   "zh": {
+    "question": "指数 $3,4,1$ 是怎么选出来的？",
+    "answer": "要把 $-\\zeta'/\\zeta$ 延拓到直线的另一侧，必须先排除实数 $t\\ne0$ 时 $1+it$ 处的零点。来看恒等式 $3+4\\cos\\theta+\\cos(2\\theta)=2(1+\\cos\\theta)^2$。把一个常数和两个余弦按这个比例组合，结果一定非负。\n\n当 $\\sigma>1$ 时，[ζ 可以写成指数函数](xugo:complex/riemann_zeta.ZetaExponential)，指数中 $n\\ge2$ 各项的权重为 $\\Lambda(n)n^{-\\sigma}/\\log n$，全都非负。[平移 $it$](xugo:complex/riemann_zeta.ZetaShift) 相当于给各项乘上相位因子 $n^{-it}$，平移 $2it$ 则乘上它的平方。对 $f(n)=n^{-it}$ 及其平方都可以用[指数表示公式](xugo:complex/dirichlet_series.LogarithmicSeries)。两者在正整数上都是模为一的完全积性函数，且满足 $f(1)=1$。级数从一开始求和，因此可约定 $f(0)=0$。\n\n把三个指数取实部，按 $3,4,1$ 加权相加。取 $\\theta=t\\log n$，开头的恒等式就说明每个下标的贡献都非负。再取指数，便得到 [ζ 函数的默滕斯不等式](xugo:complex/riemann_zeta.ZetaMertens) $|\\zeta(\\sigma)|^3|\\zeta(\\sigma+it)|^4|\\zeta(\\sigma+2it)|\\ge1$。"
+   }
+  },
+  {
+   "question": "Could the pole hide a zero on the same line?",
+   "answer": "Suppose $\\zeta(1+it)=0$ for real $t\\ne0$. Approach from the right with $\\sigma=1+h$ and $h>0$. Since [zeta is holomorphic near this putative zero](xugo:complex/riemann_zeta.ZetaHolomorphic), differentiability bounds $|\\zeta(\\sigma+it)|$ by a constant times $h$ for small $h$. The factor at $\\sigma+2it$ stays bounded by continuity.\n\nThe [real factor](xugo:complex/riemann_zeta.ZetaRealBounds) is at most $1+1/h$. Cubing it costs at most three inverse powers of $h$. The fourth power of the vanishing factor supplies four powers of $h$. One survives, so the product tends to zero. This [contradicts the lower bound](xugo:complex/riemann_zeta.MertensNonvanishing).\n\nThus [zeta has no zero](xugo:complex/riemann_zeta.ZetaNonzeroOnLine) on $\\operatorname{Re}s=1$ away from $1$. At $1$ use $\\xi(1)=1$ instead. Now [$\\xi$ has no zero on the closed half-plane](xugo:complex/riemann_zeta.XiNonzero), so $-\\xi'/\\xi$ is holomorphic on an open set containing it.",
+   "zh": {
+    "question": "同一条直线上的极点会不会把零点遮住？",
+    "answer": "假设对某个实数 $t\\ne0$ 有 $\\zeta(1+it)=0$。令 $\\sigma=1+h$，取 $h>0$ 从右侧逼近。由于 [ζ 在这个假设的零点附近全纯](xugo:complex/riemann_zeta.ZetaHolomorphic)，可导性告诉我们，$h$ 很小时 $|\\zeta(\\sigma+it)|$ 至多是 $h$ 的常数倍。由连续性，$\\sigma+2it$ 处的因子保持有界。\n\n[实轴上的因子](xugo:complex/riemann_zeta.ZetaRealBounds)至多为 $1+1/h$，取三次方至多带来三个 $h$ 的倒数。趋于零的因子取四次方却能提供四个 $h$。相消后还剩一个，乘积就趋于零，这和[乘积的下界矛盾](xugo:complex/riemann_zeta.MertensNonvanishing)。\n\n于是，在 $\\operatorname{Re}s=1$ 上除 $1$ 以外的地方，[ζ 没有零点](xugo:complex/riemann_zeta.ZetaNonzeroOnLine)。在 $1$ 处改用 $\\xi(1)=1$。这样一来，[$\\xi$ 在整个闭半平面上都非零](xugo:complex/riemann_zeta.XiNonzero)，所以 $-\\xi'/\\xi$ 在包含这个闭半平面的某个开集上全纯。"
+   }
+  },
+  {
+   "question": "How do we pass from the jumps $\\Lambda(n)$ to the totals $\\psi(n)$?",
+   "answer": "Write $\\Delta_n=n^{-s}-(n+1)^{-s}$. In a finite sum, [partial summation](xugo:complex/dirichlet_series.DirichletPartialSummation) replaces $\\Lambda(n)n^{-s}$ by $\\psi(n)\\Delta_n$ and adds one endpoint term, $\\psi(N)(N+1)^{-s}$. For $\\operatorname{Re}s>1$ the [linear bound](xugo:nat_num/prime_distribution.PsiLinearBound) makes that endpoint term tend to zero.\n\nThe derivative of $x^{-s}$ suggests $\\Delta_n\\approx s n^{-s-1}$. Keep the error exactly. Let $E(s)$ be the [sum of the corrections](xugo:nat_num/prime_asymptotics.PsiCorrectionSums) $\\psi(n)(n^{-s-1}-\\Delta_n/s)$ over $n\\ge1$. Then the [series identity](xugo:nat_num/prime_asymptotics.PsiSeriesIdentity) reads $\\sum_{n\\ge1}\\psi(n)n^{-s-1}=L(s)/s+E(s)$.\n\nWhy is this useful at the boundary? Apply the same tangent estimate as for zeta, now with exponent parameter $s+1$. Even after multiplying by the running total, the [error per term](xugo:nat_num/prime_asymptotics.PsiCorrectionTermBound) is at most $5|s+1|n^{-\\operatorname{Re}s-1}$. Thus [$E$ is holomorphic](xugo:nat_num/prime_asymptotics.PsiCorrectionHolomorphic) all the way through $\\operatorname{Re}s>0$.",
+   "zh": {
+    "question": "怎样从每一步的增量 $\\Lambda(n)$ 转到累加值 $\\psi(n)$？",
+    "answer": "记 $\\Delta_n=n^{-s}-(n+1)^{-s}$。对有限和做[分部求和](xugo:complex/dirichlet_series.DirichletPartialSummation)，就能把求和项 $\\Lambda(n)n^{-s}$ 换成 $\\psi(n)\\Delta_n$，再补上一个端点项 $\\psi(N)(N+1)^{-s}$。当 $\\operatorname{Re}s>1$ 时，由[线性上界](xugo:nat_num/prime_distribution.PsiLinearBound)可知端点项趋于零。\n\n从 $x^{-s}$ 的导数看，$\\Delta_n\\approx s n^{-s-1}$。把误差完整保留下来，记 $E(s)$ 为 $\\psi(n)(n^{-s-1}-\\Delta_n/s)$ 在 $n\\ge1$ 上的[修正项之和](xugo:nat_num/prime_asymptotics.PsiCorrectionSums)。这就得到[级数恒等式](xugo:nat_num/prime_asymptotics.PsiSeriesIdentity) $\\sum_{n\\ge1}\\psi(n)n^{-s-1}=L(s)/s+E(s)$。\n\n这对研究边界有什么帮助？再用一次处理 ζ 时的切线估计，这次把参数换成 $s+1$。即使乘上累加值，[每项误差的模](xugo:nat_num/prime_asymptotics.PsiCorrectionTermBound)仍然至多为 $5|s+1|n^{-\\operatorname{Re}s-1}$。因而 [$E$ 在整个 $\\operatorname{Re}s>0$ 上全纯](xugo:nat_num/prime_asymptotics.PsiCorrectionHolomorphic)。"
+   }
+  },
+  {
+   "question": "Why is the right constant to subtract from $\\psi(n)/n$ exactly one?",
+   "answer": "For $\\operatorname{Re}s>1$, logarithmically differentiating $\\zeta(s)=\\xi(s)/(s-1)$ gives [$L(s)=1/(s-1)+g(s)$](xugo:complex/riemann_zeta.MangoldtSeriesContinuationOffZeros) with $g=-\\xi'/\\xi$. Since $\\xi$ stays nonzero on the closed half-plane, $g$ [extends holomorphically across the line](xugo:complex/riemann_zeta.MangoldtSeriesContinuation). Compare this with [$\\zeta(s)=1/(s-1)+k(s)$](xugo:complex/riemann_zeta.ZetaContinuation).\n\nSubtracting one from every coefficient of the series for $\\psi(n)/n$ subtracts one copy of zeta. With the factor $1/s$ in front of $L(s)$, the pole terms leave $1/(s(s-1))-1/(s-1)=-1/s$. Thus the series for $a_n=\\psi(n)/n-1$ agrees with $F(s)=(g(s)-1)/s+E(s)-k(s)$.\n\nThis formula gives a [holomorphic continuation](xugo:nat_num/prime_asymptotics.PsiSeriesContinuation) to an open set containing $\\operatorname{Re}s\\ge1$. If we had subtracted any other constant $c$, we would have removed only $c$ times the pole of zeta. A term with coefficient $1-c$ would still be singular at the very point where we need convergence.",
+   "zh": {
+    "question": "为什么 $\\psi(n)/n$ 恰好要减去一？",
+    "answer": "在 $\\operatorname{Re}s>1$ 上，对 $\\zeta(s)=\\xi(s)/(s-1)$ 取对数导数，得到 [$L(s)=1/(s-1)+g(s)$](xugo:complex/riemann_zeta.MangoldtSeriesContinuationOffZeros)，其中 $g=-\\xi'/\\xi$。由于 $\\xi$ 在闭半平面上没有零点，$g$ 就能[全纯延拓到边界线的另一侧](xugo:complex/riemann_zeta.MangoldtSeriesContinuation)。把这个式子与 [$\\zeta(s)=1/(s-1)+k(s)$](xugo:complex/riemann_zeta.ZetaContinuation) 放在一起看。\n\n从 $\\psi(n)/n$ 的级数中把每个系数减去一，整个级数就减去一份 ζ。考虑到 $L(s)$ 前面有因子 $1/s$，两个极点项相减后就留下 $1/(s(s-1))-1/(s-1)=-1/s$。因此，以 $a_n=\\psi(n)/n-1$ 为系数的级数与 $F(s)=(g(s)-1)/s+E(s)-k(s)$ 相等。\n\n这个公式把级数的和[全纯延拓](xugo:nat_num/prime_asymptotics.PsiSeriesContinuation)到包含 $\\operatorname{Re}s\\ge1$ 的某个开集上。若减去任何别的常数 $c$，减掉的就只是 ζ 的极点项的 $c$ 倍。在我们需要级数收敛的那个点，仍会留下系数为 $1-c$ 的奇异项。"
+   }
+  },
+  {
+   "question": "Why does knowing $F(1)$ leave a question about convergence?",
+   "answer": "A formula for $F(1)$ gives us a number. The argument about long stretches needs something more. It compares two finite sums, so it needs the actual [partial sums](xugo:real/real_series.RealSumsDef) of $\\sum_{n\\ge1}a_n/n$ to approach a limit. Our series identity so far holds only for $\\operatorname{Re}s>1$.\n\n[Newman’s Tauberian theorem](xugo:complex/tauberian.NewmanTauberian) bridges this gap. The coefficients must be uniformly bounded, and the sum must extend holomorphically to an open set containing the entire closed half-plane. Then at every $w$ with $\\operatorname{Re}w\\ge1$ the original series converges to $F(w)$.\n\nHere [the ratio bound](xugo:nat_num/prime_distribution.PsiRatioBound) allows $|a_n|\\le5$, and the cancellation supplies the required neighborhood. Take $w=1$. We get [convergence at this point](xugo:nat_num/prime_asymptotics.PsiSeriesConverges), and taking [real parts](xugo:complex/complex_series.ComplexSumsDef) gives the real series needed for the block argument.",
+   "zh": {
+    "question": "已经知道了 $F(1)$，为什么还要证明级数收敛？",
+    "answer": "有了 $F(1)$ 的公式，我们就有了一个数。要分析一整段偏差，还得比较两个有限和，所以需要知道 $\\sum_{n\\ge1}a_n/n$ 的[部分和](xugo:real/real_series.RealSumsDef)确实趋于某个极限。到目前为止，级数恒等式只在 $\\operatorname{Re}s>1$ 时成立。\n\n[纽曼的陶伯型定理](xugo:complex/tauberian.NewmanTauberian)补上了这一步。若系数一致有界，且级数的和能全纯延拓到包含整个闭半平面的开集上，那么在每个满足 $\\operatorname{Re}w\\ge1$ 的点 $w$，原级数都收敛到 $F(w)$。\n\n这里由[比值的界](xugo:nat_num/prime_distribution.PsiRatioBound)可取 $|a_n|\\le5$，极点相消又给出了所需的邻域。取 $w=1$，就得到[级数在这个点收敛](xugo:nat_num/prime_asymptotics.PsiSeriesConverges)。再取[实部](xugo:complex/complex_series.ComplexSumsDef)，便得到区间和论证需要的实级数。"
+   }
+  },
+  {
+   "question": "Why does Newman draw two different contours?",
+   "answer": "Compare the continuation $F$ with the finite sum $S_N(s)=\\sum_{n=1}^N a_n n^{-s}$ at a boundary point $w$. Use $z$ as the displacement from $w$. For either function write $G(z)$ for its value at $w+z$. The [weighted numerator](xugo:complex/tauberian.NewmanWeightedNumerator) $H(z)=G(z)N^z(1+z^2/R^2)$ still satisfies $H(0)=G(0)$.\n\nThe [finite sum is entire](xugo:complex/dirichlet_series.PartialSumHolomorphic), so integrate $H(z)/z$ around the [full circle](xugo:complex/tauberian.CircleFormula) of radius $R$. For $F$ only a [thin strip](xugo:complex/complex_topology.StripInsideOpen) to the left is guaranteed at this height. Follow the same right semicircle from $-iR$ to $iR$, then return along [three sides of a narrow rectangle](xugo:complex/tauberian.ContourFormula) reaching only as far left as $-\\delta$.\n\nEach integral equals $2\\pi iG(0)$. Their difference is $2\\pi i(F(w)-S_N(w))$. On the common arc we need to estimate only the tail. On the left, each function is estimated on a path suited to it.",
+   "zh": {
+    "question": "纽曼为什么要画两条不同的积分围道？",
+    "answer": "要在边界点 $w$ 比较延拓函数 $F$ 与有限和 $S_N(s)=\\sum_{n=1}^N a_n n^{-s}$。用 $z$ 表示相对 $w$ 的位移，把两个函数中的任意一个在 $w+z$ 处的值记为 $G(z)$。取[加权后的分子](xugo:complex/tauberian.NewmanWeightedNumerator) $H(z)=G(z)N^z(1+z^2/R^2)$，仍有 $H(0)=G(0)$。\n\n[有限和是整函数](xugo:complex/dirichlet_series.PartialSumHolomorphic)，因此可以沿半径为 $R$ 的[整圆](xugo:complex/tauberian.CircleFormula)对 $H(z)/z$ 积分。对于 $F$，在这个高度范围内只保证能向左延拓[一小段宽度](xugo:complex/complex_topology.StripInsideOpen)。于是从 $-iR$ 到 $iR$ 仍走同一个右半圆，再沿[窄矩形的三条边](xugo:complex/tauberian.ContourFormula)返回，最左只到实部为 $-\\delta$ 的地方。\n\n每个积分都等于相应的 $2\\pi iG(0)$，两者之差就是 $2\\pi i(F(w)-S_N(w))$。在公共圆弧上，只需要估计级数尾和。在左边，每个函数都可以沿适合自己的路径来估计。"
+   }
+  },
+  {
+   "question": "What is the extra $z/R^2$ doing in the kernel?",
+   "answer": "Let $x=\\operatorname{Re}z$ and $|a_n|\\le B$ with $B>0$. On the right arc, for $x>0$, the [tail bound](xugo:complex/tauberian.TailBoundRight) is $BN^{-x}/x$. The factor $N^z$ cancels $N^{-x}$ in modulus, but the estimate blows up at both ends of the arc.\n\nDividing the quadratic factor in the weight by $z$ produces the kernel. On $|z|=R$ the [kernel](xugo:complex/tauberian.KernelOnCircle) satisfies $1/z+z/R^2=2x/R^2$. It cancels the troublesome denominator and vanishes at the endpoints. Multiply the resulting bound $2B/R^2$ by the arc length $\\pi R$. The [right arc integral](xugo:complex/tauberian.RightArcBound) is at most $2\\pi B/R$ in modulus. The same trick applied to the [finite sum on the left](xugo:complex/tauberian.LeftArcBound) gives $2\\pi B(1/N+1/R)$.\n\nFor fixed $R$ and $\\delta$, the [three straight sides](xugo:complex/tauberian.LeftSidesBound) contribute at most a constant times $2/\\log N+2R N^{-\\delta}$. Divide by $2\\pi$. The terms tending to zero [eventually fit within $B/R$](xugo:complex/tauberian.NewmanEventualError), leaving [total error at most $3B/R$](xugo:complex/tauberian.NewmanApproximation). Choose the radius first for the desired accuracy, then take $N$ large.",
+   "zh": {
+    "question": "积分核里为什么要多加一项 $z/R^2$？",
+    "answer": "记 $x=\\operatorname{Re}z$，设 $|a_n|\\le B$，其中 $B>0$。在右半圆上，当 $x>0$ 时，[尾和的上界](xugo:complex/tauberian.TailBoundRight)是 $BN^{-x}/x$。因子 $N^z$ 的模抵消了 $N^{-x}$，可是一靠近圆弧两端，这个估计就趋于无穷。\n\n把权重中的二次因子除以 $z$，就得到了积分核。在 $|z|=R$ 上，[积分核](xugo:complex/tauberian.KernelOnCircle)满足 $1/z+z/R^2=2x/R^2$。它刚好消去分母中麻烦的因子，并在两个端点取零。把所得的界 $2B/R^2$ 乘以弧长 $\\pi R$，[右半圆上的积分](xugo:complex/tauberian.RightArcBound)的模至多为 $2\\pi B/R$。在左半圆上对[有限和的积分](xugo:complex/tauberian.LeftArcBound)用同一技巧，得到上界 $2\\pi B(1/N+1/R)$。\n\n固定 $R$ 和 $\\delta$ 后，[三条直边上的积分](xugo:complex/tauberian.LeftSidesBound)的模至多是 $2/\\log N+2R N^{-\\delta}$ 的常数倍。除以 $2\\pi$，趋于零的各项加起来[最终不超过 $B/R$](xugo:complex/tauberian.NewmanEventualError)，于是[总误差至多为 $3B/R$](xugo:complex/tauberian.NewmanApproximation)。先按所需精度选半径，再让 $N$ 足够大。"
+   }
+  },
+  {
+   "question": "Why look forward after an excess and backward after a deficit?",
+   "answer": "We now know that $\\sum_{j\\ge1}b_j$ converges, where $b_j=(\\psi(j)-j)/j^2$. Given $\\varepsilon>0$, choose an integer $q\\ge2/\\varepsilon+2$ and put $\\delta=1/q$, $D=\\lfloor n/q\\rfloor$. The [same block estimate](xugo:nat_num/prime_asymptotics.centeredBlockMass) serves both directions. Every sufficiently late block has sum of modulus less than $\\delta^2/8$.\n\nIf $\\psi(n)>(1+\\varepsilon)n$, look [forward](xugo:nat_num/prime_asymptotics.PsiUpperAsymptotic) from $n$ through $n+D$. Since [$\\psi$ cannot fall](xugo:nat_num/prime_distribution.PsiMonotone) and $D\\le\\delta n$, we have $\\psi(j)-j\\ge\\delta n$ throughout. If $\\psi(n)<(1-\\varepsilon)n$, look [backward](xugo:nat_num/prime_asymptotics.PsiLowerAsymptotic) from $n$ to $n-D$. Now $\\psi(j)-j\\le-\\delta n$. Both arguments use $2\\delta\\le\\varepsilon$.\n\nEither block lies between $n/2$ and $2n$. Its $D+1$ terms have one sign and each has modulus at least $\\delta/(4n)$. Since $D+1\\ge\\delta n$, the sum has modulus at least $\\delta^2/4$. For large $n$ this contradicts the block estimate. Thus $\\psi(n)/n\\to1$.",
+   "zh": {
+    "question": "为什么偏大时要往后看，偏小时要往前看？",
+    "answer": "已经知道 $\\sum_{j\\ge1}b_j$ 收敛，其中 $b_j=(\\psi(j)-j)/j^2$。给定 $\\varepsilon>0$，选整数 $q\\ge2/\\varepsilon+2$，令 $\\delta=1/q$，$D=\\lfloor n/q\\rfloor$。两个方向共用[同一个区间和估计](xugo:nat_num/prime_asymptotics.centeredBlockMass)。只要区间起点足够靠后，和的绝对值就小于 $\\delta^2/8$。\n\n若 $\\psi(n)>(1+\\varepsilon)n$，就从 $n$ [往后看](xugo:nat_num/prime_asymptotics.PsiUpperAsymptotic)到 $n+D$。由于 [$\\psi$ 不会下降](xugo:nat_num/prime_distribution.PsiMonotone)，且 $D\\le\\delta n$，整段都有 $\\psi(j)-j\\ge\\delta n$。若 $\\psi(n)<(1-\\varepsilon)n$，就从 $n$ [往前看](xugo:nat_num/prime_asymptotics.PsiLowerAsymptotic)到 $n-D$。这时整段都有 $\\psi(j)-j\\le-\\delta n$。两边都用到了 $2\\delta\\le\\varepsilon$。\n\n无论取哪一段，下标都在 $n/2$ 和 $2n$ 之间。这 $D+1$ 项同号，每项的绝对值至少为 $\\delta/(4n)$。又因 $D+1\\ge\\delta n$，和的绝对值至少为 $\\delta^2/4$。当 $n$ 足够大时，这与区间和的估计矛盾。于是 $\\psi(n)/n\\to1$。"
+   }
+  },
+  {
+   "question": "How do we remove the weights without losing the constant one?",
+   "answer": "Grouping prime powers gave [$\\psi(n)\\le\\pi(n)\\log n$](xugo:nat_num/prime_distribution.PsiLessEqPiLog), so the [lower estimate for $\\psi$](xugo:nat_num/prime_asymptotics.PsiLowerAsymptotic) already gives the desired lower estimate for the prime count. For the upper estimate, each prime above a cutoff $m$ [contributes at least $\\log m$](xugo:nat_num/prime_distribution.PrimeCountingThroughPsi). At $m=\\sqrt n$ that weight would be only half of $\\log n$.\n\nInstead take $m=\\lceil n^\\beta\\rceil$ with $\\beta$ just below one. Then $\\log m\\ge\\beta\\log n$, so the large primes contribute at most $\\psi(n)/\\beta$ to $\\pi(n)\\log n$. For the small ones, [$\\pi(m)\\le m$](xugo:nat_num/prime_distribution.PrimeCountingLessEqSelf) and $m\\le2n^\\beta$ give $\\pi(m)\\log n/n\\le2\\log n/n^{1-\\beta}$, which [tends to zero](xugo:real/real_rpow.LogOverRpowTendsToZero) for fixed $\\beta$.\n\nFor $\\varepsilon>0$ the [proof chooses](xugo:nat_num/prime_asymptotics.PrimeCountingUpperAsymptotic) $\\beta=1-\\varepsilon/(4+4\\varepsilon)$ so that $(1+\\varepsilon/4)/\\beta\\le1+\\varepsilon/2$. The [upper estimate for $\\psi$](xugo:nat_num/prime_asymptotics.PsiUpperAsymptotic) at tolerance $\\varepsilon/4$ then bounds the contribution of the large primes by $(1+\\varepsilon/2)n$. The small ones eventually cost at most $\\varepsilon n/2$. Together with the lower estimate this gives [the limit $\\pi(n)\\log n/n\\to1$](xugo:nat_num/prime_asymptotics.PrimeNumberTheorem).",
+   "zh": {
+    "question": "去掉权重，怎样才能保住主项的系数一？",
+    "answer": "把素数幂按底数分组时已经得到 [$\\psi(n)\\le\\pi(n)\\log n$](xugo:nat_num/prime_distribution.PsiLessEqPiLog)，所以 [$\\psi$ 的下界](xugo:nat_num/prime_asymptotics.PsiLowerAsymptotic)直接给出所需的素数计数下界。要估计上界，可以选一个分界点 $m$。大于它的每个素数[至少贡献 $\\log m$](xugo:nat_num/prime_distribution.PrimeCountingThroughPsi)。若取 $m=\\sqrt n$，这个权重就只有 $\\log n$ 的一半。\n\n取 $m=\\lceil n^\\beta\\rceil$，让 $\\beta$ 略小于一。此时 $\\log m\\ge\\beta\\log n$，所以大素数对 $\\pi(n)\\log n$ 的贡献至多为 $\\psi(n)/\\beta$。对小素数，用 [$\\pi(m)\\le m$](xugo:nat_num/prime_distribution.PrimeCountingLessEqSelf) 和 $m\\le2n^\\beta$ 得到 $\\pi(m)\\log n/n\\le2\\log n/n^{1-\\beta}$。固定 $\\beta$ 后，右端[趋于零](xugo:real/real_rpow.LogOverRpowTendsToZero)。\n\n给定 $\\varepsilon>0$，[证明中取](xugo:nat_num/prime_asymptotics.PrimeCountingUpperAsymptotic) $\\beta=1-\\varepsilon/(4+4\\varepsilon)$，使得 $(1+\\varepsilon/4)/\\beta\\le1+\\varepsilon/2$。把容许误差取为 $\\varepsilon/4$，就能用 [$\\psi$ 的上界](xugo:nat_num/prime_asymptotics.PsiUpperAsymptotic)把大素数的贡献控制在 $(1+\\varepsilon/2)n$ 以内。小素数的贡献最终至多为 $\\varepsilon n/2$。再结合下界，便得到[极限 $\\pi(n)\\log n/n\\to1$](xugo:nat_num/prime_asymptotics.PrimeNumberTheorem)。"
+   }
+  }
+ ]
+}

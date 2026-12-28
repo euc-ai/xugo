@@ -74,11 +74,58 @@ var ScaledIn = scaledInThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
+// OrderRefl — a Strassen preorder is reflexive on its carrier.
+var OrderRefl = orderReflThm{family.Add(registry.ProofEntry{
+	Name:       "OrderRefl",
+	Key:        "prop_79f2b615e3f37046",
+	Structural: true,
+	Build: StrassenOrderOn.Law(Statement{
+		Binders:    "∀x:A.",
+		Hypotheses: []string{"x ∈ S.carrier"},
+		Conclusion: "x ≤ x",
+	}, func(arg *Argument, S *Expr[StrassenOps[A]], order Fact, x *Expr[A], xIn Fact) {
+		laws := readStrassenOrder(arg, order)
+		arg.Show(
+			"the element laws give reflexivity at x",
+			By(xIn, At(laws.elements, x)))
+	}),
+})}
+
+// OrderTrans — a Strassen preorder is transitive on its carrier.
+var OrderTrans = orderTransThm{family.Add(registry.ProofEntry{
+	Name:       "OrderTrans",
+	Key:        "prop_65ade235ef6df538",
+	Structural: true,
+	Build: StrassenOrderOn.Law(Statement{
+		Binders: "∀x y t:A.",
+		Hypotheses: []string{
+			"x ∈ S.carrier",
+			"y ∈ S.carrier",
+			"t ∈ S.carrier",
+			"x ≤ y",
+			"y ≤ t",
+		},
+		Conclusion: "x ≤ t",
+	}, func(
+		arg *Argument,
+		S *Expr[StrassenOps[A]],
+		order Fact,
+		x, y, t *Expr[A],
+		xIn, yIn, tIn, xy, yt Fact,
+	) {
+		laws := readStrassenOrder(arg, order)
+		arg.Show(
+			"chain the comparisons through y",
+			By(xIn, yIn, tIn, xy, yt, At(laws.operations, x, y, t)))
+	}),
+})}
+
 // PowerMonotone — powers are monotone in a Strassen preorder: x ≤ y gives
 // xⁿ ≤ yⁿ, by induction on n, replacing one factor at a time.
 var PowerMonotone = powerMonotoneThm{family.Add(registry.ProofEntry{
-	Name: "PowerMonotone",
-	Key:  "prop_a78a40b195df0564",
+	Name:       "PowerMonotone",
+	Key:        "prop_a78a40b195df0564",
+	Structural: true,
 	Build: StrassenOrderOn.Law(Statement{
 		Binders: "∀x y:A. ∀n:num.",
 		Hypotheses: []string{
@@ -96,13 +143,12 @@ var PowerMonotone = powerMonotoneThm{family.Add(registry.ProofEntry{
 		n *Expr[Nat],
 		xIn, yIn, compared Fact,
 	) {
-		one := arg.TermAs[A]("S.one")
 		laws := readStrassenOrder(arg, order)
 		arg.Induct(n)
 		arg.Base(
 			"the zeroth powers are both the unit",
 			Simp(Fwd(comm_monoid.MonoidPowDef)),
-			By(comm_monoid.IdentityIn.Read(laws.multiplication), At(laws.elements, one)))
+			ByStructure(order, comm_monoid.IdentityIn.Read(laws.multiplication)))
 		arg.Step(
 			"replace one factor and then compare the remaining power",
 			func(step *Argument, previous Fact) {
@@ -141,7 +187,8 @@ var PowerMonotone = powerMonotoneThm{family.Add(registry.ProofEntry{
 				step.Show(
 					"chain the two comparisons of the successor powers",
 					Simp(Fwd(comm_monoid.MonoidPowDef)),
-					By(
+					ByStructure(
+						order,
 						xIn,
 						yIn,
 						xPowerIn,
@@ -150,9 +197,7 @@ var PowerMonotone = powerMonotoneThm{family.Add(registry.ProofEntry{
 						commonFactor,
 						At(comm_monoid.OpIn.Read(laws.multiplication), x, xPower),
 						At(comm_monoid.OpIn.Read(laws.multiplication), y, xPower),
-						At(comm_monoid.OpIn.Read(laws.multiplication), y, yPower),
-						At(laws.operations, step.TermAs[A]("x * «power»(x, j)"),
-							step.TermAs[A]("y * «power»(x, j)"), step.TermAs[A]("y * «power»(y, j)"))))
+						At(comm_monoid.OpIn.Read(laws.multiplication), y, yPower)))
 			})
 	}),
 })}
@@ -229,7 +274,7 @@ var AsymptoticExtendsOrder = asymptoticExtendsOrderThm{family.Add(registry.Proof
 						powerComparison := d.Have(
 							"the n-th powers compare",
 							"monoid_pow(S.mul, S.one, x, n) ≤ monoid_pow(S.mul, S.one, y, n)",
-							By(order, xIn, yIn, compared, PowerMonotone.At(S, x, y, n)))
+							ByStructure(order, xIn, yIn, compared))
 						oneCopy := d.Have(
 							"one copy of the unit is the unit",
 							"monoid_pow(S.add, S.zero, S.one, 1) = S.one",

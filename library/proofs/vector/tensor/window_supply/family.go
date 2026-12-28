@@ -14,7 +14,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
-	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	_ "github.com/euc-ai/xugo/library/proofs/analysis/bose_measure"
 	_ "github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
@@ -31,6 +31,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_exp_log"
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_integral"
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_pow"
+	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_sequences"
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_sgn_abs"
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_sup_inf"
@@ -43,7 +44,6 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/vector/dot"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/euclidean"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/euclidean_topology"
-	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/power_query"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/probe_lattice"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/probe_limit"
@@ -56,7 +56,10 @@ import (
 //go:embed window_supply.cnf.pb
 var familyCNF []byte
 
-// family is the family handle. Its statements write `&` for the embedding
-// of the natural numbers into the real line.
-var family = registry.NewFamily("vector/tensor/window_supply", familyCNF).WithCoerceDomain(
-	RealDomain)
+// family is the family handle. The instance binds the module chapters'
+// components to the real ring's, so a statement here writes the dot product of
+// two points of the plane as `⟪u, v⟫_2`; its statements write `&` for the
+// embedding of the natural numbers into the real line.
+var family = registry.NewFamily("vector/tensor/window_supply", familyCNF).
+	WithInstance(comm_ring.CommRing, real_ring.CommRing).
+	WithCoerceDomain(RealDomain)

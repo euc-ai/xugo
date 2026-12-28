@@ -21,9 +21,9 @@ package extended_nonneg_real
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_field"
+	"github.com/euc-ai/xugo/library/proofs/real/real_order_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sequences"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sup_inf"
 	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
@@ -393,6 +393,43 @@ var InfApprox = infApproxThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
+// InfApproxWithin — a set whose infimum is finite has, for every e > 0, a
+// point at most its infimum plus e. The infimum is a real r, so the
+// infimum plus e is the larger real r + e; it lies strictly above the
+// infimum, and InfApprox gives a point of the set below it.
+var InfApproxWithin = infApproxWithinThm{family.Add(registry.ProofEntry{
+	Name: "InfApproxWithin",
+	Key:  "prop_386617ebb9dd3b8c",
+	Build: family.Theorem(Statement{
+		Binders: "∀s:set(extended_nonneg_real). ∀e:real.",
+		Hypotheses: []string{
+			"extended_inf(s) ≠ extended_infinity",
+			"&0 < e",
+		},
+		Conclusion: "∃y:extended_nonneg_real. y ∈ s ∧ y ≤ extended_inf(s) + extended_of_real(e)",
+	}, func(a *Argument, s *Expr[Set[ExtendedNonnegReal]], e *Expr[Real], finite, positive Fact) {
+		r, value := a.ObtainAs[Real](
+			"the infimum is finite, a nonnegative real r",
+			"∃r:real. &0 ≤ r ∧ extended_inf(s) = extended_of_real(r)",
+			By(ExtendedCases.At(a.TermAs[ExtendedNonnegReal]("extended_inf(s)")), finite))
+		sum := a.Have(
+			"the infimum plus e is the real r + e",
+			"extended_inf(s) + extended_of_real(e) = extended_of_real(r + e)",
+			By(Normalized, value, positive, real_order_ring.LessEqOfLessThan, OfRealAdd.At(r, e)))
+		above := a.Have(
+			"r + e does not lie below r",
+			"¬(extended_of_real(r + e) ≤ extended_of_real(r))",
+			ByArith(value, positive, OfRealLe.At(a.TermAs[Real]("r + e"), r)))
+		strict := a.Have(
+			"so the infimum lies strictly below the infimum plus e",
+			"extended_inf(s) < extended_inf(s) + extended_of_real(e)",
+			By(value, sum, above, LtIffNotLe))
+		a.Show(
+			"a point of s lies strictly below the infimum plus e",
+			By(strict, InfApprox, ExtendedLtDef))
+	}),
+})}
+
 // SupScale — a factor c in ⟦0, ∞⟧ moves through the supremum of a set:
 // c · sup(T) is the supremum of the c·x for x in T. Each c·x lies below
 // c · sup(T). For the other bound: at c = 0, c · sup(T) is 0; at c = ∞,
@@ -732,6 +769,39 @@ var SupAddLe = supAddLeThm{family.Add(registry.ProofEntry{
 						SupLeast.At(s, gap),
 						AddLeMono.At(b.TermAs[ExtendedNonnegReal]("extended_sup(s)"), gap, y)))
 			})
+	}),
+})}
+
+// SupAddLeWithBound — a bound z on x + y over the points x of a set passes
+// to its supremum when y itself lies below z. On a nonempty set this is
+// SupAddLe; the empty set has supremum 0, and the sum is y.
+var SupAddLeWithBound = supAddLeWithBoundThm{family.Add(registry.ProofEntry{
+	Name: "SupAddLeWithBound",
+	Key:  "prop_3b60b5f71ef36317",
+	Build: family.Theorem(Statement{
+		Binders: "∀s:set(extended_nonneg_real). ∀y z:extended_nonneg_real.",
+		Hypotheses: []string{
+			"∀x:extended_nonneg_real. x ∈ s ⇒ x + y ≤ z",
+			"y ≤ z",
+		},
+		Conclusion: "extended_sup(s) + y ≤ z",
+	}, func(
+		a *Argument,
+		s *Expr[Set[ExtendedNonnegReal]],
+		y, z *Expr[ExtendedNonnegReal],
+		each, below Fact,
+	) {
+		nonempty := a.Unless(
+			a.Term("s = ∅"),
+			"the empty set has supremum 0, so the sum is y",
+			Given(func(b *Argument, empty Fact) {
+				b.Show(
+					"y lies below z",
+					By(empty, below, SupEmpty, AddComm, AddZero))
+			}))
+		a.Show(
+			"on a nonempty set the bound passes to the supremum",
+			By(nonempty, each, SupAddLe))
 	}),
 })}
 

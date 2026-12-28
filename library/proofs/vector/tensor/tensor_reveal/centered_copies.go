@@ -11,11 +11,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
-	"github.com/euc-ai/xugo/library/proofs/sets/indexed_functions"
 	"github.com/euc-ai/xugo/library/proofs/vector/euclidean"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/spectral_prices"
-	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -208,10 +206,8 @@ var CenteredCopies = centeredCopiesThm{family.Add(registry.ProofEntry{
 				},
 				Simp(Fwd(LabelTensorDef), Fwd(site_tensor.SiteLabelsDef), Fwd(site_tensor.SiteCoeffDef)),
 				Derive(func(b *Argument) {
-					y := b.FixAs[Fun[Fun[Nat, Real], Fun[Nat, Nat]]]()
+					b.FixAs[Fun[Fun[Nat, Real], Fun[Nat, Nat]]]()
 					choice := b.Assume()
-					zero := b.TermAs[Fun[Fun[Nat, Real], Fun[Nat, Nat]]]("«padded»")
-					local := b.TermAs[Fun[Fun[Nat, Real], Set[Fun[Nat, Nat]]]]("λx:(num → real). image(L(x), E)")
 					sameRows := b.Have(
 						"each row matches the source tuple exactly where it matches the transported tuple",
 						"∀e:num. e ∈ E ⇒ ∀x:(num → real). y(x) = L(x, e) ⇔ «tupleMap»(y, x) = K(x, e)",
@@ -226,7 +222,7 @@ var CenteredCopies = centeredCopiesThm{family.Add(registry.ProofEntry{
 									label := d.Have(
 										"the tuple selects a label from this column",
 										"y(x) ∈ image(L(x), E)",
-										By(active, choice, indexed_functions.IndexedFunctionsCoordinate.At(J, zero, local, x, y)))
+										ByIndex(active, choice))
 									match := d.Have(
 										"the original and image labels match the same row",
 										"φ(x, y(x)) = K(x, e) ⇔ y(x) = L(x, e)",
@@ -241,7 +237,7 @@ var CenteredCopies = centeredCopiesThm{family.Add(registry.ProofEntry{
 									padding := d.Have(
 										"the source choice is zero at this site",
 										"y(x) = λk:num. 0",
-										By(inactive, choice, indexed_functions.IndexedFunctionsInactive.At(J, zero, local, x, y)))
+										ByIndex(inactive, choice))
 									d.Show(
 										"both tests hold at this site",
 										By(Normalized, inactive, padding, inE, pads.At(x, e)))
@@ -314,60 +310,6 @@ var CenteredCopies = centeredCopiesThm{family.Add(registry.ProofEntry{
 						J, a.TermAs[SiteTensor[A, Fun[Nat, Real]]]("label_tensor(R, E, L)"),
 						a.TermAs[SiteTensor[A, Fun[Nat, Real]]]("label_tensor(R, E, K)"), φ)))
 		})
-
-		planePoints := ctx.Lemma("∃a b:(num → real). a ∈ vec_plane ∧ b ∈ vec_plane ∧ a ≠ b",
-			func(a *Argument) {
-				a.Take(a.Term("digit_axis(&0)"))
-				a.Take(a.Term("digit_axis(&1)"))
-				a.Show(
-					"the origin and the first axis point differ at coordinate zero",
-					SplitConjAll(
-						Case(
-							"the origin is padded with zero",
-							Simp(Fwd(euclidean.VecPlaneDef), Fwd(vec_space.VecDef), Fwd(DigitAxisDef)),
-							BySets()),
-						Case(
-							"the first axis point is zero from index two onward",
-							Simp(Fwd(euclidean.VecPlaneDef), Fwd(vec_space.VecDef), Fwd(DigitAxisDef)),
-							Derive(func(b *Argument) {
-								padded := b.Have(
-									"every index from two onward misses the first entry",
-									"∀i:num. 2 ≤ i ⇒ COND(i = 0, &1, &0) = &0",
-									Derive(func(c *Argument) {
-										c.FixAs[Nat]()
-										late := c.Assume()
-										notFirst := c.Have(
-											"this index is nonzero",
-											"i ≠ 0",
-											ByArith(late))
-										c.Show(
-											"the axis point has entry zero here",
-											By(notFirst))
-									}))
-								b.Show(
-									"the first axis point has the required padding",
-									BySets(padded))
-							})),
-						Case(
-							"the two first entries are distinct",
-							Derive(func(b *Argument) {
-								equal := b.SupposeNot()
-								atZero := b.Have(
-									"equal points agree at index zero",
-									"digit_axis(&0, 0) = digit_axis(&1, 0)",
-									By(Normalized, equal))
-								zero := b.TermAs[Real]("&0")
-								one := b.TermAs[Real]("&1")
-								impossible := b.Have(
-									"the first entries would equate zero and one",
-									"&0 = &1",
-									By(Normalized, atZero, DigitAxisDef.At(zero), DigitAxisDef.At(one)))
-								b.Show(
-									"zero and one are distinct reals",
-									ByArith(impossible))
-							})),
-					))
-			})
 
 		sameFibers := ctx.Lemma(Statement{
 			Binders:    "∀E:set(num). ∀V:((num → real) → num → num → num). ∀z:(num → B). ∀T:set(num → real).",
@@ -598,10 +540,6 @@ var CenteredCopies = centeredCopiesThm{family.Add(registry.ProofEntry{
 				"the copied tensor has a nonzero coefficient",
 				"site_nonzero(R, label_tensor(R, E, K))",
 				By(oneNotZero, nonemptyE, LabelTensorNonzero.At(R, E, K)))
-			twoSites := a.Have(
-				"the price plane has two distinct points",
-				"∃p q:(num → real). p ∈ vec_plane ∧ q ∈ vec_plane ∧ p ≠ q",
-				Cite(planePoints))
 			M := a.TermAs[Set[Fun[Nat, Real]]]("vec_plane")
 			copied := a.TermAs[SiteTensor[A, Fun[Nat, Real]]]("label_tensor(R, E, K)")
 			original := a.TermAs[SiteTensor[A, Fun[Nat, Real]]]("label_tensor(R, E, V)")
@@ -612,7 +550,7 @@ var CenteredCopies = centeredCopiesThm{family.Add(registry.ProofEntry{
 					ringLaw,
 					prices,
 					insideJ,
-					twoSites,
+					euclidean.PlaneTwoPoints,
 					fromCopied,
 					fromOriginal,
 					nonzeroCopied,

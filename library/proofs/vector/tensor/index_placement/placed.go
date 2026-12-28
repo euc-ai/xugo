@@ -1,6 +1,7 @@
 // placed.go — restrictions between tensors whose indices are placed at
 // sites: one matrix at each site, reading the labels of the indices each
-// tensor places there, takes the one tensor to the other.
+// tensor places there, takes the one tensor to the other. A map at an
+// index, once the indices are placed, is one map at the site of the index.
 
 package index_placement
 
@@ -184,9 +185,13 @@ var GroupChoices = groupChoicesThm{family.Add(registry.ProofEntry{
 					Derive(func(a *Argument) {
 						i := a.FixAs[Nat]()
 						w, chosen := a.UnpackAs[Fun2[Nat, Nat, Nat]](GroupPremises(grouped, picks.At(z, x.Apply(i))), "w")
+						read := a.Have(
+							"the pack at x(i) reads back w(i)",
+							"(λj:num. z(x(i), num_pair(i, j))) = w(i)",
+							By(chosen, At(LabelPackEval, w, i)))
 						a.Show(
-							"the place num_pair(i, j) of the pack of w holds w(i, j), and i is placed at x(i)",
-							By(chosen, At(LabelPackEval, w, i), indexed_functions.IndexedFunctionsCoordinate))
+							"i is placed at x(i), so w(i) is a label of T",
+							ByIndex(read, chosen))
 					}))
 				a.Show(
 					"on I the labels read off are T's, and off I T's one label is λk. 0",
@@ -211,14 +216,15 @@ var GroupChoices = groupChoicesThm{family.Add(registry.ProofEntry{
 					chosen,
 					"w is a choice over the indices placed at b",
 					"z(b) is the pack of w")
+				choiceW, packOfW := parts[0], parts[1]
 				placedAtB := a.Have(
 					"the family the unpacking places at b is w: at an index "+
 						"placed at b it reads w off z(b), elsewhere both are λk. 0",
 					"(λi:num. COND(x(i) = b, λj:num. z(x(i), num_pair(i, j)), λk:num. 0)) = w",
-					By(parts[1], a.Unfolded(parts[0], indexed_functions.IndexedFunctionsDef), LabelPackEval))
+					By(packOfW, a.Unfolded(choiceW, indexed_functions.IndexedFunctionsDef), LabelPackEval))
 				a.Show(
 					"so its pack at b is the pack of w, which is z(b)",
-					By(placedAtB, parts[1]))
+					By(placedAtB, packOfW))
 			}))
 		a.Show(
 			"unpacking is a two-sided inverse of packing between the "+
@@ -294,9 +300,8 @@ var PlacedRestriction = placedRestrictionThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "site_restriction(R, S, site_group(R, T, x), site_group(R, U, y))",
 		Abbrev: Abbrev{
-			// The family a packed label holds, and the product of the entries the
-			// matrices read off two choices of grouped labels.
-			{Name: "unpack", Text: "λv:(num → num). λi:num. λj:num. v(num_pair(i, j))"},
+			// The product of the entries the matrices read off two choices of grouped
+			// labels.
 			{Name: "matrixProduct", Text: "λY:(B → num → num). λZ:(B → num → num). " +
 				"    module_sum(R.mul, " +
 				"        R.one, " +
@@ -327,18 +332,17 @@ var PlacedRestriction = placedRestrictionThm{family.Add(registry.ProofEntry{
 			"packing T's choices of labels on I is one-to-one",
 			"onto the grouped T's choices on S",
 			"and keeps the coefficient")
+		ontoT, keepsT := packingT[1], packingT[2]
 		packingU := a.Conjuncts(
 			GroupPremises(site_tensor.OnOutside.Read(onU), inSy, At(GroupChoices, ring, K, S, U, y)),
 			"packing U's choices of labels on K is one-to-one",
 			"onto the grouped U's choices on S",
 			"and keeps the coefficient")
+		oneToOneU, ontoU, keepsU := packingU[0], packingU[1], packingU[2]
 		finiteChoices := a.Have(
 			"U has finitely many choices of labels on K",
 			"finite(indexed_functions(K, λi:num. λk:num. 0, U.labels))",
-			By(
-				site_tensor.OnFinite.Read(onU),
-				site_tensor.OnLabelsFinite.Read(onU),
-				indexed_functions.IndexedFunctionsFinite))
+			ByIndex(site_tensor.OnFinite.Read(onU), site_tensor.OnLabelsFinite.Read(onU)))
 		readBack := a.Have(
 			"the family a label packed at s holds, placed back at s, is the family placed there",
 			"∀z:(num → B). ∀t:(num → num → num). ∀s:B. "+
@@ -362,7 +366,7 @@ var PlacedRestriction = placedRestrictionThm{family.Add(registry.ProofEntry{
 				t, packs := a.ObtainAs[Fun2[Nat, Nat, Nat]](
 					"Y is the pack of a choice t of T's labels on I",
 					"∃t:(num → num → num). Y = «pack»(x, t) ∧ t ∈ indexed_functions(I, λi:num. λk:num. 0, T.labels)",
-					By(inY, packingT[1], set_basic.InImage))
+					By(inY, ontoT, set_basic.InImage))
 				parts := a.Conjuncts(
 					packs,
 					"Y is the pack of t",
@@ -384,7 +388,7 @@ var PlacedRestriction = placedRestrictionThm{family.Add(registry.ProofEntry{
 						a.Show(
 							"Y packs t, and each packed label reads back as its family",
 							isPack.Rw(),
-							By(chosenU, packingU[2].At(u), readBack))
+							By(chosenU, keepsU.At(u), readBack))
 					}))
 				terms := a.Have(
 					"each term of the sum over the grouped U's choices lies in the carrier",
@@ -403,7 +407,7 @@ var PlacedRestriction = placedRestrictionThm{family.Add(registry.ProofEntry{
 							a.TermAs[A]("T.coeff(t)"),
 							"Y packs t, where the grouped coefficient is T's",
 							isPack.Rw(),
-							By(chosen, packingT[2].At(t))),
+							By(chosen, keepsT.At(t))),
 						Leg(
 							a.TermAs[A](
 								"module_sum(R.add, "+
@@ -425,8 +429,8 @@ var PlacedRestriction = placedRestrictionThm{family.Add(registry.ProofEntry{
 						FinalLeg(
 							"packing U's choices onto the grouped ones reindexes the sum",
 							By(
-								packingU[1],
-								packingU[0],
+								ontoU,
+								oneToOneU,
 								finiteChoices,
 								terms,
 								finite_sum.ModuleSumImage.Read(comm_ring.AddMonoidOn.Read(R)).At(
@@ -530,9 +534,10 @@ var NetworkRestriction = networkRestrictionThm{family.Add(registry.ProofEntry{
 					a.Assume(),
 					"g is a gate",
 					"sitting at s")
+				isGate, atS := placed[0], placed[1]
 				a.Show(
 					"s is the gate's own site, where it reads only the families placed there",
-					By(Normalized, local.At(g, t, u), placed[0], placed[1]))
+					By(Normalized, local.At(g, t, u), isGate, atS))
 			}))
 		weight := a.Have(
 			"the product over the sites of the matrices at the "+
@@ -862,6 +867,606 @@ var GroupMap = groupMapThm{family.Add(registry.ProofEntry{
 					x,
 					x,
 					a.TermAs[Fun3[Nat, Op[Nat], Op[Nat], A]]("«gate»"))))
+	}),
+})}
+
+// GroupMapAtSite — a linear map M at an index i of a tensor on I, once the indices are placed at
+// sites by x, is one linear map at the site x(i) of the placed tensor. Its new labels there are those
+// of the placed mapped tensor, and its matrix reads two packed labels at i: where they agree at
+// every other index, the entry of M at their labels at i, and zero elsewhere. Off x(i) no label
+// moves. At a choice of the placed labels, the pack of a choice t of the mapped tensor's labels, the
+// placed coefficient is the mapped one, the sum over T's labels u at i of M(t(i), u) times T's
+// coefficient at t updated at i; the map at x(i) sums over the packed labels at x(i), and only the
+// packs of t updated at i by some u survive its matrix, one for each u, with the same term.
+var GroupMapAtSite = groupMapAtSiteThm{family.Add(registry.ProofEntry{
+	Name: "GroupMapAtSite",
+	Key:  "prop_d65a2d52eaaf51de",
+	Build: family.Sections(Statement{
+		Binders: "∀R:comm_ring_on(A). " +
+			"∀I:set(num). " +
+			"∀i:num. " +
+			"∀L:set(num → num). " +
+			"∀M:((num → num) → (num → num) → A). " +
+			"∀T:site_tensor(A, num). " +
+			"∀x:(num → B).",
+		Hypotheses: []string{
+			"site_tensor_on(R, I, T)",
+			"i ∈ I",
+			"finite(L)",
+			"∀v u:(num → num). M(v, u) ∈ R.carrier",
+		},
+		Conclusion: "«grouped» = " +
+			"site_map(R, x(i), «grouped».labels(x(i)), «packedMatrix»(R, i, M), site_group(R, T, x))",
+		Abbrev: Abbrev{
+			// The mapped tensor, and placed at sites.
+			{Name: "mapped", Text: "site_map(R, i, L, M, T)"},
+			{Name: "grouped", Text: "site_group(R, «mapped», x)"},
+			// M read on packed labels: where two packed labels agree at every index but i, the entry
+			// of M at their labels at i; zero elsewhere.
+			{Name: "packedMatrix", Text: "λR:ring_ops(A). " +
+				"λi:num. " +
+				"λM:((num → num) → (num → num) → A). " +
+				"λv w:(num → num). " +
+				"    COND(∀j:num. j ≠ i ⇒ «unpack»(v, j) = «unpack»(w, j), " +
+				"        M(«unpack»(v, i), «unpack»(w, i)), " +
+				"        R.zero)"},
+			// The choice t with the label of the index i replaced by u, and its pack at x(i).
+			{Name: "update", Text: "λt:(num → num → num). λi:num. λu:(num → num). λj:num. " +
+				"    COND(j = i, u, t(j))"},
+			{Name: "updatePack", Text: "λt:(num → num → num). λu:(num → num). " +
+				"    «pack»(x, «update»(t, i, u), x(i))"},
+			// The map at x(i) of the placed T, and the term at the label w of the sum it makes at the
+			// pack of a choice t.
+			{Name: "atSite", Text: "site_map(R, " +
+				"    x(i), " +
+				"    «grouped».labels(x(i)), " +
+				"    «packedMatrix»(R, i, M), " +
+				"    site_group(R, T, x))"},
+			{Name: "term", Text: "λt:(num → num → num). λw:(num → num). " +
+				"    «packedMatrix»(R, i, M, «pack»(x, t, x(i)), w) * " +
+				"    site_group(R, T, x).coeff(λs:B. COND(s = x(i), w, «pack»(x, t, s)))"},
+		},
+	}, func(ctx *Script, headline string) *GoalStackNode {
+		// A pack holds the label of the index j at the places num_pair(j, k).
+		readBack := ctx.Lemma(
+			"∀y:(num → num → num). ∀j:num. «unpack»(label_pack(y), j) = y(j)",
+			func(a *Argument, y *Arrow2[Nat, Nat, Nat], j *Expr[Nat]) {
+				a.Show(
+					"the pack holds y(j, k) at num_pair(j, k)",
+					Simp(Fwd(LabelPackEval)),
+					Basic())
+			})
+		packedReadBack := ctx.Lemma(
+			"∀x:(num → B). ∀t:(num → num → num). ∀s:B. ∀j:num. "+
+				"    «unpack»(«pack»(x, t, s), j) = COND(x(j) = s, t(j), λk:num. 0)",
+			func(a *Argument, x *Arrow[Nat, B], t *Arrow2[Nat, Nat, Nat], s *Expr[B], j *Expr[Nat]) {
+				a.Show(
+					"the pack at s holds t's label of j when x places j at s, the empty label otherwise",
+					Simp(Fwd(LabelPackEval)),
+					Basic())
+			})
+		// Updating a choice at i changes its pack at the site of i alone.
+		updatedElsewhere := ctx.Lemma(Statement{
+			Binders:    "∀x:(num → B). ∀t:(num → num → num). ∀i:num. ∀u:(num → num). ∀s:B.",
+			Hypotheses: []string{"s ≠ x(i)"},
+			Conclusion: "«pack»(x, «update»(t, i, u), s) = «pack»(x, t, s)",
+		}, func(
+			a *Argument,
+			x *Arrow[Nat, B],
+			t *Arrow2[Nat, Nat, Nat],
+			i *Expr[Nat],
+			u *Expr[Fun[Nat, Nat]],
+			s *Expr[B],
+			off Fact,
+		) {
+			same := a.Have(
+				"x places i elsewhere, so at the indices placed at s the update reads t",
+				"(λj:num. COND(x(j) = s, «update»(t, i, u, j), λk:num. 0)) = "+
+					"(λj:num. COND(x(j) = s, t(j), λk:num. 0))",
+				By(off))
+			a.Show(
+				"and the two choices pack alike",
+				By(same))
+		})
+		// Off the site of i the placed labels do not move.
+		offSite := ctx.Lemma(Statement{
+			Binders: "∀R:ring_ops(A). " +
+				"∀i:num. " +
+				"∀L:set(num → num). " +
+				"∀M:((num → num) → (num → num) → A). " +
+				"∀T:site_tensor(A, num). " +
+				"∀x:(num → B). " +
+				"∀s:B.",
+			Hypotheses: []string{"s ≠ x(i)"},
+			Conclusion: "«grouped».labels(s) = site_group(R, T, x).labels(s)",
+		}, func(
+			a *Argument,
+			R *Expr[RingOps[A]],
+			i *Expr[Nat],
+			L *Expr[Set[Fun[Nat, Nat]]],
+			M *Arrow2[Fun[Nat, Nat], Fun[Nat, Nat], A],
+			T *Expr[SiteTensor[A, Nat]],
+			x *Arrow[Nat, B],
+			s *Expr[B],
+			off Fact,
+		) {
+			fibre := a.Have(
+				"no index placed at s is i, and the map keeps T's labels at every other index",
+				"∀j:num. x(j) = s ⇒ «mapped».labels(j) = T.labels(j)",
+				By(off, site_tensor.SiteMapLabels.At(R, i, L, M, T)))
+			choices := a.Have(
+				"so the mapped tensor and T offer the same choices over those indices",
+				"indexed_functions({j:num | x(j) = s}, λj:num. λk:num. 0, «mapped».labels) = "+
+					"indexed_functions({j:num | x(j) = s}, λj:num. λk:num. 0, T.labels)",
+				By(fibre, indexed_functions.IndexedFunctionsCongruence))
+			a.Show(
+				"and the same packs",
+				By(choices, SiteGroupDef, site_tensor.SiteLabelsDef))
+		})
+		// The sum the map at x(i) makes at the pack of a choice t is the sum M makes at t: the
+		// labels at x(i) whose term survives the matrix are the packs of t updated at i.
+		reindex := ctx.Lemma(Statement{
+			Binders: "∀R:comm_ring_on(A). " +
+				"∀I:set(num). " +
+				"∀i:num. " +
+				"∀M:((num → num) → (num → num) → A). " +
+				"∀T:site_tensor(A, num). " +
+				"∀x:(num → B). " +
+				"∀t:(num → num → num).",
+			Hypotheses: []string{
+				"site_tensor_on(R, I, T)",
+				"∀v u:(num → num). M(v, u) ∈ R.carrier",
+				"∀j:num. j ≠ i ⇒ t(j) ∈ T.labels(j)",
+			},
+			Conclusion: "module_sum(R.add, R.zero, site_group(R, T, x).labels(x(i)), «term»(t)) = " +
+				"module_sum(R.add, R.zero, T.labels(i), λu:(num → num). M(t(i), u) * T.coeff(«update»(t, i, u)))",
+		}, func(
+			a *Argument,
+			R comm_ring.CommRingFact[on.R],
+			I *Expr[Set[Nat]],
+			i *Expr[Nat],
+			M *Arrow2[Fun[Nat, Nat], Fun[Nat, Nat], A],
+			T *Expr[SiteTensor[A, Nat]],
+			x *Arrow[Nat, B],
+			t *Arrow2[Nat, Nat, Nat],
+			onT, entries, offI Fact,
+		) {
+			ops := a.TermAs[RingOps[A]]("R")
+			onGrouped := a.Have(
+				"placed at sites, T is a tensor on the sites of I",
+				"site_tensor_on(R, image(x, I), site_group(R, T, x))",
+				ByStructure(R, onT))
+			finite := a.Have(
+				"both sums run over finitely many labels",
+				"finite(site_group(R, T, x).labels(x(i))) ∧ finite(T.labels(i))",
+				ByStructure(onGrouped, onT))
+			coefficients := a.Have(
+				"every coefficient of the placed T lies in the ring",
+				"∀z:(B → num → num). site_group(R, T, x).coeff(z) ∈ R.carrier",
+				By(onGrouped, site_tensor.OnCoeffIn.Read(R)))
+			choices := a.Have(
+				"t updated at i by a label of T chooses T's labels over the indices placed at every site",
+				Statement{
+					Binders:    "∀u:(num → num). ∀s:B.",
+					Hypotheses: []string{"u ∈ T.labels(i)"},
+					Conclusion: "(λj:num. COND(x(j) = s, «update»(t, i, u, j), λk:num. 0)) ∈ " +
+						"indexed_functions({j:num | x(j) = s}, λj:num. λk:num. 0, T.labels)",
+				},
+				Derive(func(b *Argument) {
+					b.FixAs[Fun[Nat, Nat]]("u")
+					b.FixAs[B]("s")
+					label := b.Assume()
+					b.Show(
+						"t's labels off i and u at i",
+						Simp(Fwd(indexed_functions.IndexedFunctionsDef)),
+						BySets(offI, label))
+				}))
+			updates := a.Have(
+				"so t updated at i by a label of T packs at x(i) to a label of the placed T",
+				"∀u:(num → num). u ∈ T.labels(i) ⇒ «updatePack»(t, u) ∈ site_group(R, T, x).labels(x(i))",
+				Derive(func(b *Argument) {
+					u := b.FixAs[Fun[Nat, Nat]]("u")
+					label := b.Assume()
+					b.Show(
+						"the pack of a choice over the indices placed at x(i) is a label there",
+						By(label, choices.At(u, x.Apply(i)), SiteGroupLabelPack))
+				}))
+			into := a.Have(
+				"so the packs of the updates lie among the labels at x(i)",
+				"image(«updatePack»(t), T.labels(i)) ⊆ site_group(R, T, x).labels(x(i))",
+				By(updates, set_image.ImageSubsetIff))
+			oneToOne := a.Have(
+				"an update is read back at i, so different labels give different packs",
+				"injective_on(T.labels(i), «updatePack»(t))",
+				Unfold(functions.InjectiveOnDef),
+				Derive(func(b *Argument) {
+					b.FixAs[Fun[Nat, Nat]]("u")
+					b.FixAs[Fun[Nat, Nat]]("w")
+					packsAlike := b.Assume()
+					b.Show(
+						"read the two packs back at i",
+						By(
+							packsAlike,
+							At(packedReadBack, x, b.TermAs[Fun2[Nat, Nat, Nat]]("«update»(t, i, u)"), x.Apply(i), i),
+							At(packedReadBack, x, b.TermAs[Fun2[Nat, Nat, Nat]]("«update»(t, i, w)"), x.Apply(i), i)))
+				}))
+			terms := a.Have(
+				"every term lies in the ring: an entry of M or zero, times a coefficient of the placed T",
+				"∀w:(num → num). «term»(t, w) ∈ R.carrier",
+				By(entries, coefficients, comm_ring.MulIn.Read(R), comm_ring.ZeroIn.Read(R)))
+			agreeing := a.Have(
+				"a label at x(i) that reads t at every index but i is the pack of an update of t",
+				Statement{
+					Binders: "∀w:(num → num).",
+					Hypotheses: []string{
+						"w ∈ site_group(R, T, x).labels(x(i))",
+						"∀j:num. j ≠ i ⇒ «unpack»(«pack»(x, t, x(i)), j) = «unpack»(w, j)",
+					},
+					Conclusion: "w ∈ image(«updatePack»(t), T.labels(i))",
+				},
+				Derive(func(b *Argument) {
+					b.FixAs[Fun[Nat, Nat]]("w")
+					given := b.Conjuncts(
+						b.Assume(),
+						"w is a label at x(i)",
+						"and reads t at every index but i")
+					label, agree := given[0], given[1]
+					y, chosen := b.ObtainAs[Fun2[Nat, Nat, Nat]](
+						"w packs a choice y of T's labels over the indices placed at x(i)",
+						"∃y:(num → num → num). "+
+							"    y ∈ indexed_functions({j:num | x(j) = x(i)}, λj:num. λk:num. 0, T.labels) ∧ w = label_pack(y)",
+						By(label, SiteGroupLabel))
+					parts := b.Conjuncts(
+						chosen,
+						"y is such a choice",
+						"and w is its pack")
+					choice, pack := parts[0], parts[1]
+					readAgree := b.Have(
+						"at every index but i, y reads t where x places the index at x(i), the empty label elsewhere",
+						"∀j:num. j ≠ i ⇒ COND(x(j) = x(i), t(j), λk:num. 0) = y(j)",
+						Derive(func(c *Argument) {
+							j := c.FixAs[Nat]("j")
+							other := c.Assume()
+							c.Show(
+								"read w and the pack of t back at j",
+								By(other, agree.At(j), pack, At(readBack, y, j), At(packedReadBack, x, t, x.Apply(i), j)))
+						}))
+					updated := b.Have(
+						"so y is t updated at i by y(i), on the indices placed at x(i)",
+						"y = λj:num. COND(x(j) = x(i), «update»(t, i, y(i), j), λk:num. 0)",
+						By(readAgree))
+					atI := b.Have(
+						"x places i at x(i), so y(i) is a label of T at i",
+						"y(i) ∈ T.labels(i)",
+						ByIndex(choice))
+					packs := b.Have(
+						"and w is the pack of that update",
+						"w = «updatePack»(t, y(i))",
+						By(updated, pack))
+					b.Show(
+						"w lies among the packs of the updates",
+						By(
+							atI,
+							packs,
+							set_image.FunInImage.At(
+								b.TermAs[Fun[Fun[Nat, Nat], Fun[Nat, Nat]]]("«updatePack»(t)"),
+								b.TermAs[Set[Fun[Nat, Nat]]]("T.labels(i)"),
+								b.TermAs[Fun[Nat, Nat]]("y(i)"))))
+				}))
+			vanish := a.Have(
+				"off the packs of the updates every term vanishes",
+				Statement{
+					Binders: "∀w:(num → num).",
+					Hypotheses: []string{
+						"w ∈ site_group(R, T, x).labels(x(i))",
+						"w ∉ image(«updatePack»(t), T.labels(i))",
+					},
+					Conclusion: "«term»(t, w) = R.zero",
+				},
+				Derive(func(b *Argument) {
+					w := b.FixAs[Fun[Nat, Nat]]("w")
+					given := b.Conjuncts(
+						b.Assume(),
+						"w is a label at x(i)",
+						"outside the packs of the updates")
+					label, outside := given[0], given[1]
+					b.Cases(b.Term("∀j:num. j ≠ i ⇒ «unpack»(«pack»(x, t, x(i)), j) = «unpack»(w, j)"))
+					b.When(
+						"a label reading t at every index but i would be the pack of an update",
+						func(c *Argument, agree Fact) {
+							c.Show(
+								"and w is none",
+								By(label, agree, outside, agreeing.At(w)))
+						})
+					b.Otherwise(
+						"so w differs from the pack of t at an index other than i, where the matrix is zero",
+						func(c *Argument, differs Fact) {
+							zero := c.Have(
+								"the entry of the matrix is zero",
+								"«packedMatrix»(R, i, M, «pack»(x, t, x(i)), w) = R.zero",
+								By(differs))
+							c.Show(
+								"and zero times a coefficient is zero",
+								By(zero, coefficients, comm_ring.MulLeftZeroOn.Read(R)))
+						})
+				}))
+			entry := a.Have(
+				"at the pack of an update by u the matrix reads M at t(i) and u",
+				"∀u:(num → num). «packedMatrix»(R, i, M, «pack»(x, t, x(i)), «updatePack»(t, u)) = M(t(i), u)",
+				Derive(func(b *Argument) {
+					b.FixAs[Fun[Nat, Nat]]("u")
+					updatedT := b.TermAs[Fun2[Nat, Nat, Nat]]("«update»(t, i, u)")
+					agree := b.Have(
+						"the two packs read the same label at every index but i",
+						"∀j:num. j ≠ i ⇒ «unpack»(«pack»(x, t, x(i)), j) = «unpack»(«updatePack»(t, u), j)",
+						Derive(func(c *Argument) {
+							j := c.FixAs[Nat]("j")
+							other := c.Assume()
+							c.Show(
+								"at an index other than i the update is t",
+								By(other, At(packedReadBack, x, t, x.Apply(i), j), At(packedReadBack, x, updatedT, x.Apply(i), j)))
+						}))
+					b.Show(
+						"and at i they read t(i) and u",
+						By(agree, At(packedReadBack, x, t, x.Apply(i), i), At(packedReadBack, x, updatedT, x.Apply(i), i)))
+				}))
+			coefficient := a.Have(
+				"at the pack of an update the placed coefficient is T's at the update",
+				Statement{
+					Binders:    "∀u:(num → num).",
+					Hypotheses: []string{"u ∈ T.labels(i)"},
+					Conclusion: "site_group(R, T, x).coeff( " +
+						"    λs:B. COND(s = x(i), «updatePack»(t, u), «pack»(x, t, s))) = " +
+						"T.coeff(«update»(t, i, u))",
+				},
+				Derive(func(b *Argument) {
+					u := b.FixAs[Fun[Nat, Nat]]("u")
+					label := b.Assume()
+					sitewise := b.Have(
+						"off x(i) the packs of t are those of the update",
+						"∀s:B. COND(s = x(i), «updatePack»(t, u), «pack»(x, t, s)) = «pack»(x, «update»(t, i, u), s)",
+						Derive(func(c *Argument) {
+							s := c.FixAs[B]("s")
+							c.Cases(c.Term("s = x(i)"))
+							c.When(
+								"at x(i) both are the pack of the update",
+								func(d *Argument, at Fact) {
+									d.Show(
+										"the site is x(i)",
+										By(at))
+								})
+							c.Otherwise(
+								"elsewhere the update packs as t does",
+								func(d *Argument, other Fact) {
+									d.Show(
+										"x places i at x(i) alone",
+										By(other, At(updatedElsewhere, x, t, i, u, s)))
+								})
+						}))
+					packs := b.Have(
+						"so the packs of t with the update at x(i) are the packs of the update",
+						"(λs:B. COND(s = x(i), «updatePack»(t, u), «pack»(x, t, s))) = "+
+							"(λs:B. «pack»(x, «update»(t, i, u), s))",
+						By(sitewise))
+					b.Show(
+						"packing a choice keeps its coefficient",
+						packs.Rw(),
+						By(
+							label,
+							choices.At(u),
+							At(GroupCoeffPacking,
+								ops,
+								T,
+								x,
+								b.TermAs[Fun3[B, Nat, Nat, Nat]]("λs:B. λj:num. COND(x(j) = s, «update»(t, i, u, j), λk:num. 0)"))))
+				}))
+			values := a.Have(
+				"term by term, the update by u gives M(t(i), u) times T's coefficient at the update",
+				Statement{
+					Binders:    "∀u:(num → num).",
+					Hypotheses: []string{"u ∈ T.labels(i)"},
+					Conclusion: "«term»(t, «updatePack»(t, u)) = M(t(i), u) * T.coeff(«update»(t, i, u))",
+				},
+				By(entry, coefficient))
+			a.Show(
+				"sum over the labels of T at i through the packs of the updates",
+				CalcEq(
+					Leg(
+						a.TermAs[A](
+							"module_sum(R.add, R.zero, T.labels(i), λu:(num → num). «term»(t, «updatePack»(t, u)))"),
+						"only the packs of the updates contribute, each once",
+						ByModuleSum(R, finite, into, oneToOne, terms, vanish)),
+					FinalLeg(
+						"and each contributes M's entry times T's coefficient",
+						ByModuleSum(values))))
+		})
+
+		return ctx.Theorem(headline, func(
+			a *Argument,
+			R comm_ring.CommRingFact[on.R],
+			I *Expr[Set[Nat]],
+			i *Expr[Nat],
+			L *Expr[Set[Fun[Nat, Nat]]],
+			M *Arrow2[Fun[Nat, Nat], Fun[Nat, Nat], A],
+			T *Expr[SiteTensor[A, Nat]],
+			x *Arrow[Nat, B],
+			onT, active, finiteL, entries Fact,
+		) {
+			ops := a.TermAs[RingOps[A]]("R")
+			onMapped := a.Have(
+				"the map keeps T a tensor on I",
+				"site_tensor_on(R, I, «mapped»)",
+				By(onT, active, finiteL, entries, site_tensor.MapOn.Read(R)))
+			onGrouped := a.Have(
+				"placed at sites, the mapped tensor is a tensor on the sites of I",
+				"site_tensor_on(R, image(x, I), «grouped»)",
+				ByStructure(R, onMapped))
+			onGroupedT := a.Have(
+				"and so is T",
+				"site_tensor_on(R, image(x, I), site_group(R, T, x))",
+				ByStructure(R, onT))
+			site := a.Have(
+				"x(i) is a site of the image of I",
+				"x(i) ∈ image(x, I)",
+				By(active, set_image.FunInImage.At(x, I, i)))
+			labelsAt := a.Have(
+				"at x(i) the map at the site takes the placed mapped tensor's labels, and elsewhere neither moves",
+				"∀s:B. «grouped».labels(s) = «atSite».labels(s)",
+				Derive(func(b *Argument) {
+					s := b.FixAs[B]("s")
+					b.Cases(b.Term("s = x(i)"))
+					b.When(
+						"at x(i) both carry the placed mapped tensor's labels",
+						func(c *Argument, at Fact) {
+							c.Show(
+								"by the labels of a site map",
+								By(at, site_tensor.SiteMapLabels))
+						})
+					b.Otherwise(
+						"off x(i) both carry the placed T's labels",
+						func(c *Argument, other Fact) {
+							c.Show(
+								"by the labels of a site map and of the placed mapped tensor",
+								By(other, At(offSite, ops, i, L, M, T, x, s), site_tensor.SiteMapLabels))
+						})
+				}))
+			labels := a.Have(
+				"so the two carry the same labels",
+				"«grouped».labels = «atSite».labels",
+				By(labelsAt))
+			matrixIn := a.Have(
+				"the entries of the matrix at x(i) lie in the ring",
+				"∀v w:(num → num). «packedMatrix»(R, i, M, v, w) ∈ R.carrier",
+				By(entries, comm_ring.ZeroIn.Read(R)))
+			finiteNew := a.Have(
+				"finitely many labels at x(i)",
+				"finite(«grouped».labels(x(i)))",
+				ByStructure(onGrouped))
+			onAtSite := a.Have(
+				"the map at x(i) keeps the placed T a tensor on the sites of I",
+				"site_tensor_on(R, image(x, I), «atSite»)",
+				By(onGroupedT, site, finiteNew, matrixIn, site_tensor.MapOn.Read(R)))
+			offI := a.Have(
+				"off I the mapped tensor has the one label λk. 0",
+				"∀j:num. j ∉ I ⇒ «mapped».labels(j) = {λk:num. 0}",
+				By(onMapped, site_tensor.OnOutside))
+			packing := a.Have(
+				"packing is onto the choices of the placed mapped tensor's labels, and keeps the coefficients",
+				"image(λt:(num → num → num). λs:B. «pack»(x, t, s), "+
+					"    indexed_functions(I, λj:num. λk:num. 0, «mapped».labels)) = "+
+					"indexed_functions(image(x, I), λs:B. λk:num. 0, «grouped».labels) ∧ "+
+					"(∀t:(num → num → num). "+
+					"    t ∈ indexed_functions(I, λj:num. λk:num. 0, «mapped».labels) ⇒ "+
+					"    «grouped».coeff(λs:B. «pack»(x, t, s)) = «mapped».coeff(t))",
+				By(
+					offI,
+					set_order.SubsetRefl,
+					GroupChoices.At(
+						ops, I, a.TermAs[Set[B]]("image(x, I)"), a.TermAs[SiteTensor[A, Nat]]("«mapped»"), x)))
+			packingParts := a.Conjuncts(
+				packing,
+				"packing is onto the choices",
+				"and keeps the coefficients")
+			onto, keeps := packingParts[0], packingParts[1]
+			coefficients := a.Have(
+				"the placed mapped tensor and the map at x(i) have the same coefficients",
+				"∀z:(B → num → num). «grouped».coeff(z) = «atSite».coeff(z)",
+				Derive(func(b *Argument) {
+					z := b.FixAs[Fun2[B, Nat, Nat]]("z")
+					b.Cases(b.Term("z ∈ indexed_functions(image(x, I), λs:B. λk:num. 0, «grouped».labels)"))
+					b.Otherwise(
+						"off the choices of labels both coefficients are zero",
+						func(c *Argument, notChoice Fact) {
+							c.Show(
+								"the two carry the same labels",
+								By(notChoice, labels, onGrouped, onAtSite, site_tensor.OnOffChoiceZero))
+						})
+					b.When(
+						"a choice of labels is the pack of a choice t of the mapped tensor's labels",
+						func(c *Argument, choice Fact) {
+							inImage := c.Have(
+								"z is a pack of a choice of the mapped tensor's labels",
+								"z ∈ "+
+									"image(λt:(num → num → num). λs:B. «pack»(x, t, s), "+
+									"    indexed_functions(I, λj:num. λk:num. 0, «mapped».labels))",
+								By(onto, choice))
+							t, picked := c.ObtainAs[Fun2[Nat, Nat, Nat]](
+								"z packs a choice t of the mapped tensor's labels",
+								"∃t:(num → num → num). "+
+									"    t ∈ indexed_functions(I, λj:num. λk:num. 0, «mapped».labels) ∧ z = (λs:B. «pack»(x, t, s))",
+								By(
+									inImage,
+									set_basic.InImage.At(
+										c.TermAs[Fun[Fun2[Nat, Nat, Nat], Fun2[B, Nat, Nat]]](
+											"λt:(num → num → num). λs:B. «pack»(x, t, s)"),
+										c.TermAs[Set[Fun2[Nat, Nat, Nat]]]("indexed_functions(I, λj:num. λk:num. 0, «mapped».labels)"),
+										z)))
+							tParts := c.Conjuncts(
+								picked,
+								"t is such a choice",
+								"and z is its pack")
+							chosen, isPack := tParts[0], tParts[1]
+							offIndex := c.Have(
+								"at every index but i, t reads a label of T",
+								"∀j:num. j ≠ i ⇒ t(j) ∈ T.labels(j)",
+								Derive(func(d *Argument) {
+									j := d.FixAs[Nat]("j")
+									other := d.Assume()
+									d.Show(
+										"t reads the mapped tensor's labels, which are T's off i",
+										By(
+											other,
+											onMapped,
+											chosen,
+											site_tensor.WordLabelAtSite.At(ops, I, d.TermAs[SiteTensor[A, Nat]]("«mapped»"), t, j),
+											site_tensor.SiteMapLabels.At(ops, i, L, M, T)))
+								}))
+							packedT := c.TermAs[Fun2[B, Nat, Nat]]("λs:B. «pack»(x, t, s)")
+							atSiteChoice := c.Have(
+								"the pack of t is a choice of the labels of the map at x(i)",
+								"(λs:B. «pack»(x, t, s)) ∈ indexed_functions(image(x, I), λs:B. λk:num. 0, «atSite».labels)",
+								By(choice, labels, isPack))
+							c.Show(
+								"read both coefficients at the pack of t",
+								isPack.Rw(),
+								CalcEq(
+									Leg(
+										c.TermAs[A]("«mapped».coeff(t)"),
+										"packing keeps the coefficient",
+										By(chosen, keeps.At(t))),
+									Leg(
+										c.TermAs[A](
+											"module_sum(R.add, R.zero, T.labels(i), λu:(num → num). M(t(i), u) * T.coeff(«update»(t, i, u)))"),
+										"the map at i applies the row of M at t(i)",
+										By(onT, active, chosen, site_tensor.SiteMapCoefficient.At(ops, I, T, i, L, M, t))),
+									Leg(
+										c.TermAs[A]("module_sum(R.add, R.zero, site_group(R, T, x).labels(x(i)), «term»(t))"),
+										"which is the sum the map at x(i) makes at the pack of t",
+										By(R, onT, entries, offIndex, At(reindex, ops, I, i, M, T, x, t))),
+									FinalLeg(
+										"the map at x(i) applies the matrix row at the pack of t",
+										By(
+											onGroupedT,
+											site,
+											atSiteChoice,
+											site_tensor.SiteMapCoefficient.At(
+												ops,
+												c.TermAs[Set[B]]("image(x, I)"),
+												c.TermAs[SiteTensor[A, B]]("site_group(R, T, x)"),
+												x.Apply(i),
+												c.TermAs[Set[Fun[Nat, Nat]]]("«grouped».labels(x(i))"),
+												c.TermAs[Fun2[Fun[Nat, Nat], Fun[Nat, Nat], A]]("«packedMatrix»(R, i, M)"),
+												packedT)))))
+						})
+				}))
+			coefficientsEq := a.Have(
+				"so the two have the same coefficients",
+				"«grouped».coeff = «atSite».coeff",
+				By(coefficients))
+			a.Show(
+				"a tensor is its labels and its coefficients",
+				By(labels, coefficientsEq, site_tensor.SiteTensorData.Ext))
+		})
 	}),
 })}
 

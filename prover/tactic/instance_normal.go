@@ -166,6 +166,19 @@ func RecordNormalGeneration() uint64 {
 	return 0
 }
 
+// ObserveRecordReads wraps the session's reader without forcing any
+// promises. Like InstanceNormal(nil), it uses the installed equations.
+func ObserveRecordReads(note func(string)) LibraryRead {
+	tb := installedRecords.Load()
+	if tb == nil || tb.fallback == nil {
+		return nil
+	}
+	return func(name string) *prop.PropWrapper {
+		note(name)
+		return tb.fallback(name)
+	}
+}
+
 // InstanceNormal is the normal form as a rewrite, reading each equation
 // it computes with through read; a nil read reads through the installed
 // fallback.

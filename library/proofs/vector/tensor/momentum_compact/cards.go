@@ -40,9 +40,7 @@ var MomentumClosure = momentumClosureThm{family.Add(registry.ProofEntry{
 			"(P(u) ≤ momentum_bound(a) ∧ Q(u) ≤ momentum_bound(b) ⇒ Z(u) ≤ momentum_bound(a + b)) ∧ " +
 			"((∃w:(num → real). |P(w)| = &1) ⇒ " +
 			"    ∃v:(num → real). " +
-			"        vec⟨2⟩(real_of_num(0), v) ∧ " +
-			"        ‖v‖_2 = &1 ∧ " +
-			"        (∀y:(num → real). &0 < dot⟨2⟩(real_add, real_mul, v, y) ⇒ P(y) = &1))",
+			"        vec⟨2⟩(real_of_num(0), v) ∧ ‖v‖_2 = &1 ∧ (∀y:(num → real). &0 < ⟪v, y⟫_2 ⇒ P(y) = &1))",
 	},
 		"Close the addition graph in the triple product. Pass bounds to limits along nets, "+
 			"avoiding cancellation of opposite infinities. Separate distinct candidate directions "+
@@ -74,8 +72,7 @@ var CompactProfiles = compactProfilesThm{family.Add(registry.ProofEntry{
 			"        g) ∧ " +
 			"    (∀x:(num → real). " +
 			"        vec⟨2⟩(real_of_num(0), x) ⇒ " +
-			"        g(λu:(num → real). momentum_bound(dot⟨2⟩(real_add, real_mul, x, u))) = " +
-			"        momentum_bound(f(x))) ∧ " +
+			"        g(λu:(num → real). momentum_bound(⟪x, u⟫_2)) = momentum_bound(f(x))) ∧ " +
 			"    (∀P:((num → real) → real). momentum(P) ⇒ |g(P)| ≤ &1) ∧ " +
 			"    (∀h:(((num → real) → real) → real). " +
 			"        continuous_map(subtopology(indexed_product_topology(𝕌, " +
@@ -86,8 +83,7 @@ var CompactProfiles = compactProfilesThm{family.Add(registry.ProofEntry{
 			"            h) ∧ " +
 			"        (∀x:(num → real). " +
 			"            vec⟨2⟩(real_of_num(0), x) ⇒ " +
-			"            h(λu:(num → real). momentum_bound(dot⟨2⟩(real_add, real_mul, x, u))) = " +
-			"            momentum_bound(f(x))) ⇒ " +
+			"            h(λu:(num → real). momentum_bound(⟪x, u⟫_2)) = momentum_bound(f(x))) ⇒ " +
 			"        ∀P:((num → real) → real). momentum(P) ⇒ g(P) = h(P))",
 	},
 		"Extend each linear coordinate with its finite intercept, then apply finite maxima "+

@@ -16,8 +16,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_context"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_functional"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_window"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -31,7 +32,7 @@ import (
 // signature spells it. A proof file of this family names them bare.
 type (
 	Complex                      = complex_field.Complex
-	ConeContext[X TypePhantom]   = cone_value.ConeContext[X]
+	ConeContext[X TypePhantom]   = cone_context.ConeContext[X]
 	ExtendedNonnegReal           = extended_nonneg_real.ExtendedNonnegReal
 	FieldOps[X TypePhantom]      = field.FieldOps[X]
 	GroupOps[X TypePhantom]      = group.GroupOps[X]
@@ -39,46 +40,6 @@ type (
 	SiteTensor[X, Y TypePhantom] = site_tensor.SiteTensor[X, Y]
 	WindowSystem[X TypePhantom]  = tensor_window.WindowSystem[X]
 )
-
-type compositionFirstPartTailThm struct{ entry *registry.ProofEntry }
-
-func (th compositionFirstPartTailThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th compositionFirstPartTailThm) DepName() string { return th.entry.Name }
-
-func (th compositionFirstPartTailThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th compositionFirstPartTailThm) At(n, m, h ext.Typed[Nat]) Fact {
-	return At(th.entry, n, m, h)
-}
-
-type compositionFirstPartTailReading struct{ fact Fact }
-
-func (th compositionFirstPartTailReading) AsFact() Fact { return th.fact }
-
-func (th compositionFirstPartTailThm) Read(instance any) compositionFirstPartTailReading {
-	return compositionFirstPartTailReading{fact: Read(th.entry, instance)}
-}
-
-func (th compositionFirstPartTailReading) At(n ext.Typed[Nat]) Fact {
-	return th.fact.At(n)
-}
-
-type compositionMeanDefThm struct{ entry *registry.ProofEntry }
-
-func (th compositionMeanDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th compositionMeanDefThm) DepName() string { return th.entry.Name }
-
-func (th compositionMeanDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th compositionMeanDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th compositionMeanDefThm) At(n, D ext.Typed[Nat], h ext.Typed[ext.Fun[Nat, Real]]) Fact {
-	return At(th.entry, n, D, h)
-}
 
 type compositionMeanGeometricThm struct{ entry *registry.ProofEntry }
 
@@ -184,15 +145,18 @@ func (th degreeBlockNearValueThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Typ
 	return th.Inst[Type0]().At(K, ν, p, X, I, τ, u, η, a, b, r, e)
 }
 
-type degreeBlockNearValueReading struct{ fact Fact }
+type degreeBlockNearValueReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th degreeBlockNearValueReading) AsFact() Fact { return th.fact }
+func (th degreeBlockNearValueReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th degreeBlockNearValueThm) Read(instance any) degreeBlockNearValueReading {
-	return degreeBlockNearValueReading{fact: Read(th.entry, instance)}
+func (th degreeBlockNearValueThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) degreeBlockNearValueReading[Car0] {
+	return degreeBlockNearValueReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th degreeBlockNearValueReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], τ ext.Typed[ext.Fun[Nat, Type0]], u *proof.Member[Type0, on.Any], η ext.Typed[Type0], a, b ext.Typed[ext.Fun[Nat, Real]], r, e ext.Typed[Real]) proof.PremiseGroup {
+func (th degreeBlockNearValueReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], τ ext.Typed[ext.Fun[Nat, Type0]], u *proof.Member[Type0, Car0], η ext.Typed[Type0], a, b ext.Typed[ext.Fun[Nat, Real]], r, e ext.Typed[Real]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(X, I, τ, u, η, a, b, r, e), u)
 }
 
@@ -722,20 +686,4 @@ func (th valuedIsometryDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th valuedIsometryDefThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], Q ext.Typed[ext.Set[ext.Fun[Nat, Nat]]], M ext.Typed[ext.Fun2[ext.Fun[Nat, Nat], ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst[Type0]().At(K, ν, Q, M)
-}
-
-type weakCompositionsDefThm struct{ entry *registry.ProofEntry }
-
-func (th weakCompositionsDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th weakCompositionsDefThm) DepName() string { return th.entry.Name }
-
-func (th weakCompositionsDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th weakCompositionsDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th weakCompositionsDefThm) At(n, D ext.Typed[Nat]) Fact {
-	return At(th.entry, n, D)
 }

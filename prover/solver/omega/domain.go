@@ -137,13 +137,28 @@ type Domain struct {
 	polyMul func(la, lb linForm) (linForm, bool)
 
 	// matchPow recognizes this domain's exponentiation `pow(base, n)` with a
-	// num exponent. A domain that sets it has an unfold (real_ops.go
-	// realPowUnfold, int.go intPowUnfold, nat_exp.go natPowChainUnfold, a
-	// structure ring's own in structure_ring.go) that proves
-	// `pow(m, c) = powChain(m, c)` for every literal c within powChainMax —
-	// the shape contract linOf, normalizeProof and the signed normalizer
-	// lean on.
+	// num exponent, and pow builds it in the spelling a monomial's factor
+	// is written in. A domain that sets them reads a power as the monomial
+	// it denotes (monomial.go powerOf), and its ring supplies the proof
+	// half: the law of a sum of exponents and the unfolds at zero and at
+	// one (ringVocab powAdd, powUnfold).
 	matchPow func(Term) (Term, Term, bool)
+	pow      func(base, exponent Term) Term
+
+	// powerOfProduct and powerOfPower report that the domain's ring
+	// supplies the law of a product's power, `pow(x·y, n) = pow(x, n) ·
+	// pow(y, n)`, and of a power's power, `pow(pow(x, m), n) = pow(x, m·n)`
+	// (ringVocab mulPow, powPow): what a SYMBOLIC exponent over a product
+	// or over a power is read through. Without one, such a power is one
+	// factor over its whole base.
+	powerOfProduct, powerOfPower bool
+
+	// literalPowersOnly keeps the domain's reading of a power to a literal
+	// exponent within powLiteralMax, any other power an atom. A structure
+	// ring sets it: it reads a term on the memberships the context holds,
+	// and decides which powers it reads into — whose bases' memberships it
+	// then needs — by powLiteral (structure_ring.go).
+	literalPowersOnly bool
 
 	// quotientProduct reads a quotient by a SYMBOLIC divisor as the product
 	// it denotes, `u / v ↦ u · inv(v)` — the quotient basis (quotient_basis.go).
@@ -162,13 +177,17 @@ type Domain struct {
 	matchInverse func(Term) (Term, bool)
 	inverse      func(Term) Term
 
-	// castSplit reads a cast of a num sum, product or successor as the sum
-	// or product of the casts it denotes — `&(a + b) ↦ &a + &b`,
-	// `&(a * b) ↦ &a * &b`, `&(suc a) ↦ &a + &1` — the cast basis
-	// (cast_basis.go). One level: the readers recurse on what it returns.
-	// nil for num; ok=false for a cast of anything else — a variable, a
-	// truncated difference, a power — which stays the one unknown it was,
-	// and where the bridge the split is proved by is not bound.
+	// inverseOfPower marks a domain whose inverse basis reads the inverse
+	// of a power (powerProduct).
+	inverseOfPower bool
+
+	// castSplit reads a cast of a num sum, product, successor or power as
+	// the sum, product or power of the casts it denotes — `&(a + b) ↦ &a +
+	// &b`, `&(a * b) ↦ &a * &b`, `&(suc a) ↦ &a + &1`, `&(a ^ n) ↦ &a ^ n`
+	// — the cast basis (cast_basis.go). One level: the readers recurse on
+	// what it returns. nil for num; ok=false for a cast of anything else —
+	// a variable, a truncated difference — which stays the one unknown it
+	// was, and where the bridge the split is proved by is not bound.
 	castSplit func(Term) (Term, bool)
 
 	// constraints memoizes hypConstraintsOf per hypothesis term — see there.
@@ -272,6 +291,8 @@ func ReleaseStepMemos() {
 	natDecMemo.reset()
 	realCancelMemo.reset()
 	structureMoveMemo.reset()
+	realProductsMemo.reset()
+	intProductsMemo.reset()
 }
 
 // natDomain is the num vocabulary: the nat operator consts and the raw
@@ -286,6 +307,7 @@ var natDomain = &Domain{
 	matchStar: MatchesStar,
 	matchSuc:  MatchesSuc,
 	matchPow:  MatchesExp,
+	pow:       expT,
 	matchLt:   MatchesLt,
 	matchLe:   MatchesLe,
 	matchGt:   MatchesGt,
@@ -298,8 +320,7 @@ var natDomain = &Domain{
 		n, ok := literalValue(x)
 		return n, true, ok
 	},
-	isElem:  isNat,
-	polyMul: natPolyMul,
+	isElem: isNat,
 }
 
 // unnegateVocab is the per-domain supply the negated-comparison normalizer
@@ -360,23 +381,21 @@ func literalValue(x Term) (_Integer, bool) {
 // form holds none. The sign rows read their monomials and their powers off
 // one such pass.
 func (d *Domain) atomsOf(cs []LinConstraint) []Term {
-	var atoms []Term
+	var atoms atomTable
 	add := func(t Term) {
 		lf, ok := d.linOf(t)
 		if !ok {
 			return
 		}
 		for _, mono := range lf.monos {
-			if !slices.ContainsFunc(atoms, mono.atom.AlphaEquals) {
-				atoms = append(atoms, mono.atom)
-			}
+			atoms.index(mono.atom)
 		}
 	}
 	for _, c := range cs {
 		add(c.Lhs)
 		add(c.Rhs)
 	}
-	return atoms
+	return atoms.atoms
 }
 
 // linOf computes the linear form of t over this domain (untrusted; the ring
@@ -415,7 +434,7 @@ func (d *Domain) linOf(t Term) (linForm, bool) {
 			}
 			// Nonlinear product (atom·atom, e.g. m·suc(n)): expand it over the
 			// canonical monomial basis — the polynomial the product denotes,
-			// with each monomial (a Compare-sorted product term) as one linear
+			// with each monomial (a product of power factors, monomial.go) as one linear
 			// atom. `m·p` and `p·m` are now the SAME unknown, and `(n+1)·(n+2)`
 			// meets `n·n + 3·n + 2` in the same basis, so hypothesis equations
 			// with polynomial content combine under Farkas. Sound over num —
@@ -452,17 +471,21 @@ func (d *Domain) linOf(t Term) (linForm, bool) {
 		// SAME product behind the law's equation.
 		return d.linOf(product)
 	}
-	if chain, ok := d.powChainOf(t); ok {
-		// `pow(base, c)` denotes base·(base·(…·1)), and reading it as that
-		// chain puts the power in the SAME monomial basis a written-out
-		// product lands in: `real_pow(x, 2)` and `x * x` become one unknown
-		// rather than two. The term itself is untouched — only its linear
-		// form expands — so the pow handlers (sign, base monotonicity, the
-		// of_num bridge) keep meeting the spelling the author wrote.
-		// normalizeProof (ring.go) recurses on the SAME chain behind the
-		// unfold's equation, so every branch below — the monomial expansion
-		// and its fuse fallback alike — is taken identically on both sides.
-		return d.linOf(chain)
+	if base, exp, ok := d.readPower(t); ok {
+		// `pow(base, e)` denotes the monomial of its base's factors at the
+		// exponent, and reading it so puts the power in the SAME monomial
+		// basis a written-out product lands in: `real_pow(x, 2)` and
+		// `x * x` are one unknown, and so are `x * real_pow(x, n)` and
+		// `real_pow(x, n + 1)`. The term itself is untouched — only its
+		// linear form is read — so the pow handlers (sign, base
+		// monotonicity, the of_num bridge) keep meeting the spelling the
+		// author wrote. normalizeProof (ring.go) proves the SAME form
+		// (monomial.go powerProof).
+		lb, ok := d.linOf(base)
+		if !ok {
+			return linForm{}, false
+		}
+		return d.powerOf(lb, exp), true
 	}
 	if d.castSplit != nil {
 		if split, ok := d.castSplit(t); ok {
@@ -481,15 +504,13 @@ func (d *Domain) linOf(t Term) (linForm, bool) {
 	return linAtom(t), true // atom
 }
 
-// powChainMax bounds the exponent the basis expands, matching the unfold's own
-// cap (expUnfoldMax): past it the unfold declines, and a model that expanded
-// where the proof could not would leave the replay without a normal form.
-const powChainMax = expUnfoldMax
+// powLiteralMax bounds the literal exponent powLiteral peels: the exponent
+// a power is unfolded to a product chain at (expUnfoldMax), by the signed
+// normalizer and by a structure ring's own readers.
+const powLiteralMax = expUnfoldMax
 
 // powChain is the product chain `base·(base·(…·numeral(1)))` with c factors —
-// the shape each domain's unfold proves `pow(base, c)` equal to. It is the
-// lockstep contract between the untrusted extraction and the proof: ring.go's
-// normalizeProof asserts the unfold's right-hand side against it.
+// the shape each domain's unfold proves `pow(base, c)` equal to.
 func (d *Domain) powChain(base Term, c uint64) Term {
 	chain := d.numeral(integerOne)
 	for i := uint64(0); i < c; i++ {
@@ -498,20 +519,12 @@ func (d *Domain) powChain(base Term, c uint64) Term {
 	return chain
 }
 
-// powChainOf recognizes a power with a literal exponent within the cap and
-// returns the chain it denotes. ok=false for any other term, for a symbolic or
-// non-canonical exponent, and for a domain with no exponentiation.
-func (d *Domain) powChainOf(t Term) (Term, bool) {
-	base, c, ok := d.powLiteral(t)
-	if !ok {
-		return nil, false
-	}
-	return d.powChain(base, c), true
-}
-
 // inverseProduct reads the inverse of a product as the product of the
-// inverses it denotes, `inv(a·b) ↦ inv(a)·inv(b)`; ok=false for any other
-// term, and in a domain without an inverse.
+// inverses it denotes, `inv(a·b) ↦ inv(a)·inv(b)`, and the inverse of a
+// power as the inverse of the product the power denotes (powerProduct),
+// `inv(x ^ (a + b)) ↦ inv(x ^ a · x ^ b)`, which the readers then read as
+// the product of two inverses; ok=false for any other term, and in a
+// domain without an inverse.
 func (d *Domain) inverseProduct(t Term) (Term, bool) {
 	if d.matchInverse == nil {
 		return nil, false
@@ -520,11 +533,32 @@ func (d *Domain) inverseProduct(t Term) (Term, bool) {
 	if !ok {
 		return nil, false
 	}
-	a, b, ok := d.matchStar(x)
-	if !ok {
+	if a, b, ok := d.matchStar(x); ok {
+		return d.star(d.inverse(a), d.inverse(b)), true
+	}
+	if product, ok := d.powerProduct(x); ok {
+		return d.inverse(product), true
+	}
+	return nil, false
+}
+
+// powerProduct reads a power, or a cast the basis reads as one, as the
+// product of the factors its exponent unrolls to (unrolled): the factors a
+// monomial holds it as, so that a divisor that is a power meets the
+// inverses of the factors a product of powers of its base is read over.
+// ok=false in a domain whose inverse basis does not read powers, for any
+// other term, for a power that is one such factor in its own spelling,
+// and past flatFactorMax factors.
+func (d *Domain) powerProduct(x Term) (Term, bool) {
+	if !d.inverseOfPower {
 		return nil, false
 	}
-	return d.star(d.inverse(a), d.inverse(b)), true
+	parts := d.unrolled(d.writtenFactor(x), flatFactorMax)
+	if parts == nil {
+		return nil, false
+	}
+	product := d.productOf(parts)
+	return product, !product.AlphaEquals(x)
 }
 
 // fieldProduct reads a field term as the product it denotes: a quotient by
@@ -540,11 +574,10 @@ func (d *Domain) fieldProduct(t Term) (Term, bool) {
 	return d.inverseProduct(t)
 }
 
-// powLiteral peels a power with a literal exponent within the cap, whatever
-// its base is: a base that carries a subtraction or a negation is read as
-// the same base standing in a written-out product is, by linOf as the
-// factor it atomizes and by the signed normalizer (subneg.go) as the
-// difference it multiplies out.
+// powLiteral peels a power with a literal exponent within powLiteralMax,
+// whatever its base is: what the signed normalizer (subneg.go) multiplies
+// out as the product chain it unfolds to, where the base carries a
+// subtraction or a negation, and what a structure ring reads into.
 func (d *Domain) powLiteral(t Term) (Term, uint64, bool) {
 	if d.matchPow == nil {
 		return nil, 0, false
@@ -554,7 +587,7 @@ func (d *Domain) powLiteral(t Term) (Term, uint64, bool) {
 		return nil, 0, false
 	}
 	c, ok := BitsToUint(exponent)
-	if !ok || !ext.IsCanonicalNumeral(exponent) || c > powChainMax {
+	if !ok || !ext.IsCanonicalNumeral(exponent) || c > powLiteralMax {
 		return nil, 0, false
 	}
 	return base, c, true
@@ -597,16 +630,14 @@ func (d *Domain) isLinear(t Term) bool {
 // genuinelyLinear — so `x·x ≤ 4` is still recognized as worth enumerating
 // rather than handed to a linarith that cannot relate the unknown `x·x` to
 // x's bounds. (linOf never atomizes `c·a` to a product atom — that scales to
-// a monomial with atom `a` — so any `*`-headed atom here is a product.)
+// a monomial with atom `a` — so an atom that is a product or a power here is
+// a monomial the ring multiplied out.)
 func (d *Domain) genuinelyLinear(t Term) bool {
 	lf, ok := d.linOf(t)
 	if !ok {
 		return false
 	}
-	return !slices.ContainsFunc(lf.monos, func(m monomialL) bool {
-		_, _, isProduct := d.matchStar(m.atom)
-		return isProduct
-	})
+	return !slices.ContainsFunc(lf.monos, func(m monomialL) bool { return d.isProductAtom(m.atom) })
 }
 
 // linConstraint builds a `l Op r` constraint only when both sides are linear
@@ -937,6 +968,7 @@ var realDomain = &Domain{
 	matchGt:   ext.MatchesBinaryOp(realGt),
 	matchGe:   ext.MatchesBinaryOp(realGe),
 	matchPow:  MatchesRealPow,
+	pow:       realPowT,
 	quotientProduct: func(t Term) (Term, bool) {
 		u, v, ok := MatchesRealDiv(t)
 		if !ok || isRealLit(v) {
@@ -1143,6 +1175,7 @@ var intDomain = &Domain{
 	matchGt:   ext.MatchesBinaryOp(intGt),
 	matchGe:   ext.MatchesBinaryOp(intGe),
 	matchPow:  MatchesIntPow,
+	pow:       intPowT,
 	asLiteral: func(t Term) (_Integer, bool, bool) {
 		x, ok := MatchesIntOfNum(t)
 		if !ok {

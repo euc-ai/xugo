@@ -17,6 +17,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/topology/ultrafilter"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/index_placement"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/placed_networks"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_functional"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_local_price"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -30,7 +31,7 @@ var TensorSampleAverage = tensorSampleAverageThm{family.Add(registry.ProofEntry{
 		"families may repeat, so the average is any one with rational weights. No " +
 		"single family is asked to score well on every tensor, and the list is not empty.",
 	Deps: []registry.EntryLike{
-		tensor_local_price.LocalJointMotion,
+		tensor_functional.LocalJointMotion,
 		tensor_local_price.ModularIndexMembership,
 		relative_primes.ProductFormula,
 	},

@@ -14,7 +14,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/finite_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/ideal_norm"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/valuation_order"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ideal_factorization"
@@ -289,7 +288,6 @@ var OrderRestriction = orderRestrictionThm{family.Add(registry.ProofEntry{
 						"so has E",
 						"E.zero = complex_of_real(&0) ∧ E.inv = complex_inv",
 						By(hosts, number_field_places.HostOperations.At(E), number_field_places.HostRestriction.At(E)))
-					fieldF := GroupPremises(hosts, number_field_places.IntegersSubring.At(F))
 					nonzeroInF := b.Have(
 						"x is a nonzero element of F",
 						"x ∈ F.carrier ∧ x ≠ F.zero",
@@ -298,32 +296,8 @@ var OrderRestriction = orderRestrictionThm{family.Add(registry.ProofEntry{
 						"and of E",
 						"x ∈ E.carrier ∧ x ≠ E.zero",
 						BySets(inF, nonzero, hosts, opsE))
-					inverseInF := b.Have(
-						"x⁻¹ is a nonzero element of F",
-						"complex_inv(x) ∈ F.carrier ∧ complex_inv(x) ≠ F.zero",
-						By(Normalized, inF, nonzero, fieldF, opsF, field.InvIn.At(F, x), field.InvEqZeroOn.At(F, x)))
-					inverseAtP := b.Have(
-						"inverting x negates its order at P",
-						"nf_order(F, P, complex_inv(x)) = -nf_order(F, P, x)",
-						By(
-							Normalized,
-							nonzeroInF,
-							opsF,
-							fieldF,
-							number_field_places.FinitePlaceValuation.At(F, P),
-							hosts,
-							valuation_order.InverseOrder.At(F, b.TermAs[Fun[Complex, Int]]("nf_order(F, P)"))))
-					inverseAtW := b.Have(
-						"and at W",
-						"nf_order(E, W, complex_inv(x)) = -nf_order(E, W, x)",
-						By(
-							Normalized,
-							nonzeroInE,
-							opsE,
-							number_field_places.IntegersSubring.At(E),
-							number_field_places.FinitePlaceValuation.At(E, W),
-							hosts,
-							valuation_order.InverseOrder.At(E, b.TermAs[Fun[Complex, Int]]("nf_order(E, W)"))))
+					inverseAtP := GroupPremises(hosts, nonzeroInF, number_field_places.OrderInverse.At(F, P, x))
+					inverseAtW := GroupPremises(hosts, nonzeroInE, number_field_places.OrderInverse.At(E, W, x))
 					orderOfInverse := b.Have(
 						"the case above applies to x⁻¹",
 						"nf_order(E, W, complex_inv(x)) = nf_rel_e(F, E, P, W) * nf_order(F, P, complex_inv(x))",
@@ -331,7 +305,6 @@ var OrderRestriction = orderRestrictionThm{family.Add(registry.ProofEntry{
 							extension,
 							prime,
 							above,
-							inverseInF,
 							opsF,
 							inverseAtP,
 							negative,
@@ -412,32 +385,8 @@ var RamificationProduct = ramificationProductThm{family.Add(registry.ProofEntry{
 			"p ≥ 2 is not zero in F or in E",
 			"complex_of_real(&nf_below(F, P)) ≠ F.zero ∧ complex_of_real(&nf_below(F, P)) ≠ E.zero",
 			ByArith(zeros, placeP, nat_prime.PrimeAtLeastTwo.At(p)))
-		nonnegative := a.Have(
-			"an integer has nonnegative order, so p does at P and at W",
-			"0 ≤ nf_order(F, P, &nf_below(F, P)) ∧ 0 ≤ nf_order(E, W, &nf_below(F, P))",
-			By(
-				hosts,
-				prime,
-				primeW,
-				pIntegral,
-				pNonzero,
-				number_field_places.IntegralOrder.At(F, P, rationalPrime),
-				number_field_places.IntegralOrder.At(E, W, rationalPrime)))
-		indexAtP := a.Have(
-			"e(P) is the order of p at P",
-			"nf_e(F, P) = nf_order(F, P, &nf_below(F, P))",
-			By(
-				nonnegative,
-				number_field_places.NfEDef.At(F, P),
-				int_embed.NumOfIntSection.At(a.TermAs[Int]("nf_order(F, P, &nf_below(F, P))"))))
-		indexAtW := a.Have(
-			"e(W) is the order of p at W",
-			"nf_e(E, W) = nf_order(E, W, &nf_below(F, P))",
-			By(
-				nonnegative,
-				sameRationalPrime,
-				number_field_places.NfEDef.At(E, W),
-				int_embed.NumOfIntSection.At(a.TermAs[Int]("nf_order(E, W, &nf_below(F, P))"))))
+		indexAtP := GroupPremises(hosts, prime, number_field_places.RationalPrimeOrder.At(F, P))
+		indexAtW := GroupPremises(hosts, primeW, number_field_places.RationalPrimeOrder.At(E, W))
 		restricted := a.Have(
 			"the order of p at W is e(W/P) times its order at P",
 			"nf_order(E, W, &nf_below(F, P)) = nf_rel_e(F, E, P, W) * nf_order(F, P, &nf_below(F, P))",
@@ -454,6 +403,7 @@ var RamificationProduct = ramificationProductThm{family.Add(registry.ProofEntry{
 			By(
 				indexAtW,
 				indexAtP,
+				sameRationalPrime,
 				restricted,
 				int_embed.OfNumMul.At(a.TermAs[Nat]("nf_e(F, P)"), a.TermAs[Nat]("nf_rel_e(F, E, P, W)")),
 				int_embed.OfNumEq.At(

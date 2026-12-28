@@ -219,6 +219,34 @@ func (th integerClosedUnderNegThm) Read(instance any) integerClosedUnderNegReadi
 	return integerClosedUnderNegReading{fact: Read(th.entry, instance)}
 }
 
+type integerClosedUnderSumThm struct{ entry *registry.ProofEntry }
+
+func (th integerClosedUnderSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th integerClosedUnderSumThm) DepName() string { return th.entry.Name }
+
+func (th integerClosedUnderSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th integerClosedUnderSumThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th integerClosedUnderSumThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.Inst[Type0]().At(s, f)
+}
+
+type integerClosedUnderSumReading struct{ fact Fact }
+
+func (th integerClosedUnderSumReading) AsFact() Fact { return th.fact }
+
+func (th integerClosedUnderSumThm) Read(instance any) integerClosedUnderSumReading {
+	return integerClosedUnderSumReading{fact: Read(th.entry, instance)}
+}
+
+func (th integerClosedUnderSumReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.fact.At(f)
+}
+
 type integerDefThm struct{ entry *registry.ProofEntry }
 
 func (th integerDefThm) Entry() *registry.ProofEntry { return th.entry }

@@ -485,3 +485,27 @@ func TestDenoteRewriteFoldsUnderAShadowingBinder(t *testing.T) {
 	denote(under(i, next), folded(i, next))
 	denote(under(next, i), folded(next, i))
 }
+
+// λi. λk. c names a constant function: a site that carries c alone gives
+// no value for i or k, so the site is no instance and stays as it is,
+// and the λ-term itself is folded where it occurs.
+func TestDenoteRewriteLeavesASiteThatDeterminesNoInstance(t *testing.T) {
+	defer goleak.VerifyNone(t)
+
+	i := Var("i", TypeA)
+	k := Var("k", TypeA)
+	c := Var("c", TypeInd)
+	P := Var("P", MakeFun(TypeInd, TypeBool))
+	G := Var("G", MakeFun(MakeFun(TypeA, TypeA, TypeInd), TypeBool))
+	z := Var("z", MakeFun(TypeA, TypeA, TypeInd))
+
+	lam := i.To(k.To(c))
+	rewrite := DenoteRewrite(z.Core().(VarTerm), lam)
+
+	assert.Nil(t, rewrite(P.Apply(c)))
+
+	w := rewrite(P.Apply(c).And(G.Apply(lam)))
+	if assert.NotNil(t, w) {
+		assertTermAlphaEqual(t, Rhs(w), P.Apply(c).And(G.Apply(z)))
+	}
+}

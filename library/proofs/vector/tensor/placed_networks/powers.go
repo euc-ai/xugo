@@ -103,7 +103,7 @@ var PlacedProductPrice = placedProductPriceThm{family.Add(registry.ProofEntry{
 		productOn := a.Have(
 			"T ⊗ U is a tensor on I",
 			"site_tensor_on(R, I, site_product(R, T, U))",
-			By(onT, onU, Read(site_tensor.ProductOn, ring).At(I, T, U)))
+			ByStructure(ring, onT, onU))
 		placedProductNonzero := a.Have(
 			"T ⊗ U is nonzero at the pairing of y and z, a "+
 				"domain having no zero divisors, and so is its placing",
@@ -124,21 +124,13 @@ var PlacedProductPrice = placedProductPriceThm{family.Add(registry.ProofEntry{
 					p,
 					a.TermAs[Fun2[Nat, Nat, Nat]]("λs:num. label_pair(y(s), z(s))"))))
 		productOfPlacedNonzero := a.Have(
-			"the placed factors are nonzero at some u and v, so "+
-				"their product is nonzero at the pairing of u and v",
+			"the two placed factors remain nonzero, so their product is nonzero over the domain",
 			"site_nonzero(R, «productOfPlaced»)",
-			Derive(func(b *Argument) {
-				u, atU := b.UnpackAs[Fun2[B, Nat, Nat]](b.Unfolded(placedNonzeroT, site_tensor.SiteNonzeroDef), "u")
-				v, atV := b.UnpackAs[Fun2[B, Nat, Nat]](b.Unfolded(placedNonzeroU, site_tensor.SiteNonzeroDef), "v")
-				b.Show(
-					"the placed factors are tensors on image(p, I), and a domain has no zero divisors",
-					By(
-						atU,
-						atV,
-						placed,
-						site_tensor.SiteNonzeroDef,
-						Read(site_tensor.ProductNonzero, R).At(sites, placedT, placedU, u, v)))
-			}))
+			By(
+				placed,
+				placedNonzeroT,
+				placedNonzeroU,
+				site_tensor.SiteProductNonzero.Read(R).At(sites, placedT, placedU)))
 
 		samePrice := a.Have(
 			"the placed product and the product of the placed factors restrict "+

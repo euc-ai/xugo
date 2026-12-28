@@ -6,6 +6,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"testing"
 
 	"github.com/euc-ai/xugo/core"
@@ -56,19 +57,19 @@ func TestRoundTrip(t *testing.T) {
 		core.PropAbs(x, r), core.EqMP(r, a), core.Deduct(a, a), core.DeriveTrans(a, a), lazy, typeRule, termRule, def.DefThm(), first, second} {
 		roots = append(roots, core.Force(context.Background(), core.AsThm(p)))
 	}
-	data := Encode("example", roots)
 	resolve := func(p core.Prop, door core.AssumptionDoor) core.ThmCert {
 		if door == core.AxiomDoor {
 			return ax
 		}
 		return trusted
 	}
+	data := Encode("example", roots, resolve)
 	got, err := Replay(data, "example", resolve)
 	require.NoError(t, err)
 	require.NoError(t, Compare(roots, got))
 	require.Error(t, Compare(roots, got[:len(got)-1]))
 	require.Error(t, Compare([]core.ThmCert{ax}, []core.ThmCert{trusted}))
-	require.Panics(t, func() { Encode("test", []core.ThmCert{core.TestThm(x)}) })
+	require.Panics(t, func() { Encode("test", []core.ThmCert{core.TestThm(x)}, nil) })
 	_, err = Replay(data, "wrong", resolve)
 	require.Error(t, err)
 	_, err = Replay(data, "example", func(core.Prop, core.AssumptionDoor) core.ThmCert { return ax })
@@ -82,20 +83,29 @@ func TestRoundTrip(t *testing.T) {
 	require.Error(t, err)
 }
 
-// A v1 file can give two identical instructions distinct IDs. Both
-// references must remain valid when reading such a file.
-func TestReplayRepeatedInstructions(t *testing.T) {
+// program assembles a file by hand: the names, then the instructions.
+func program(member string, names []string, body ...int) packet {
 	p := packet(Magic)
-	p.str("repeated")
-	p.put(2, 3)
-	p.put(1)
-	p.str("A")
-	p.put(3)
-	p.str("x")
-	p.put(1)
-	p.put(int(core.RuleRefl), 2, int(core.RuleRefl), 2)
-	p.put(int(core.RuleEqTrans), 1, 2)
-	p.put(1, 3)
+	p.str(member)
+	p.put(len(names))
+	for _, n := range names {
+		p.str(n)
+	}
+	for _, b := range body {
+		p = append(p, byte(b))
+	}
+	return p
+}
+
+func rule(r core.InferenceRule) int { return opRule + int(r) }
+
+// A program may write one instruction twice where the encoder would
+// keep its result. Both theorems must be usable.
+func TestReplayRepeatedInstructions(t *testing.T) {
+	p := program("repeated", []string{"A", "x"},
+		opVarType, 0, opVar, 1, rule(core.RuleRefl),
+		opVarType, 0, opVar, 1, rule(core.RuleRefl),
+		rule(core.RuleEqTrans), opEnd)
 	got, err := Replay(p, "repeated", nil)
 	require.NoError(t, err)
 	want := core.Refl(core.Var("x", core.MakeVarType("A")))
@@ -104,31 +114,63 @@ func TestReplayRepeatedInstructions(t *testing.T) {
 
 func TestRejectBadInstructions(t *testing.T) {
 	for _, name := range []string{"%", "%0", "%-1", "%01", "%+1", "%abc", "%99999999999999999999999"} {
-		p := packet(Magic)
-		p.str("bad")
-		p.put(2, 1, 1)
-		p.str("A")
-		p.put(3)
-		p.str(name)
-		p.put(1, int(core.RuleRefl), 2, 1, 1)
+		p := program("bad", []string{"A", name}, opVarType, 0, opVar, 1, rule(core.RuleRefl), opEnd)
 		got, err := Replay(p, "bad", nil)
 		require.ErrorContains(t, err, "invalid de Bruijn variable name")
 		require.Nil(t, got)
 	}
 
-	for _, body := range [][]byte{
-		{0, 1, 255, 1, 1, 1},                  // unknown rule
-		{0, 1, byte(core.RuleEqSym), 1, 1, 1}, // forward reference
-		{0, 1, byte(core.RuleEqSym), 0, 1, 1},
-		{0, 0, 0},                  // no theorem
-		{0, 0, 255, 255, 255, 127}, // invalid allocation
-		{1, 0, 5, 1, 1, 1, 1},      // term cycle
+	x := []int{opVarType, 0, opVar, 1}
+	refl := append(slices.Clone(x), rule(core.RuleRefl))
+	with := func(head []int, tail ...int) []int { return append(slices.Clone(head), tail...) }
+	for wanted, body := range map[string][]int{
+		"missing end":               with(refl),
+		"missing theorem":           {opEnd},
+		"unused type or term":       with(refl, opVarType, 0, opEnd),
+		"trailing bytes":            with(refl, opEnd, opEnd),
+		"unknown instruction":       {keep},
+		"unknown table entry":       {opTable},
+		"unknown kept type or term": with(x, opKeptNode, 0),
+		"unknown kept theorem":      with(refl, opKeptThm, 0),
+		"missing premise":           {rule(core.RuleEqSym)},
+		"missing type or term":      {opApply},
+		"missing type argument":     {opType, 0, 1},
+		"missing binding":           with(refl, rule(core.RuleTermInst), 1),
+		"invalid integer":           {opType, 0, 255, 255, 255, 255, 255, 255, 255, 255, 255, 127},
+		"index out of range":        {opVarType, 2},
+		"interface conversion":      with(x, opVarType, 0, opApply),
 	} {
-		in := packet(Magic)
-		in.str("bad")
-		_, err := Replay(append(in, body...), "bad", nil)
-		require.Error(t, err)
+		_, err := Replay(program("bad", []string{"A", "x"}, body...), "bad", nil)
+		require.ErrorContains(t, err, wanted)
 	}
+}
+
+// With more shared terms than the table holds, the rest are kept and
+// named by distance.
+func TestKeptBeyondTable(t *testing.T) {
+	if !recordingProcess(t) {
+		return
+	}
+	ty := core.TypeBool()
+	var roots []core.ThmCert
+	for i := range 2 * tableSize {
+		// Every variable is in two theorems, the early ones in three.
+		v := core.Var("v"+strconv.Itoa(i), ty)
+		roots = append(roots, core.Assume(v), core.Refl(v))
+		if i < tableSize {
+			roots = append(roots, core.Refl(core.Eq(v, v)))
+		}
+	}
+	data := Encode("kept", roots, nil)
+	m := machine{in: packet(data)}
+	require.NoError(t, m.start("kept"))
+	m.run()
+	require.Len(t, m.table, tableSize)
+	require.NotEmpty(t, m.keptNodes)
+	got, err := Replay(data, "kept", nil)
+	require.NoError(t, err)
+	require.NoError(t, Compare(roots, got))
+	require.Equal(t, data, Encode("kept", got, nil))
 }
 
 func TestAuditBinding(t *testing.T) {
@@ -167,11 +209,11 @@ func TestStableEncoding(t *testing.T) {
 		for i, p := range ps {
 			roots[i] = p.AsThmCert()
 		}
-		data := Encode("stable", roots)
+		data := Encode("stable", roots, nil)
 		got, err := Replay(data, "stable", nil)
 		require.NoError(t, err)
 		require.NoError(t, Compare(roots, got))
-		require.Equal(t, data, Encode("stable", got))
+		require.Equal(t, data, Encode("stable", got, nil))
 		return data
 	}
 	t.Run("reserved binder names", func(t *testing.T) {
@@ -184,20 +226,43 @@ func TestStableEncoding(t *testing.T) {
 		encode(t, core.Refl(source))
 	})
 	t.Run("sharing", func(t *testing.T) {
-		branch := func() core.Prop { return core.EqSym(core.Refl(core.Var("x", core.TypeBool()))) }
+		p := core.Var("p", core.TypeBool())
+		branch := func() core.Prop { return core.Deduct(core.Assume(p), core.Assume(p)) }
 		a, b := branch(), branch()
 		require.False(t, a.AsThmCert().Derivation() == b.AsThmCert().Derivation())
-		shared := core.EqTrans(a, a)
-		split := core.EqTrans(a, b)
-		data := encode(t, shared, a, shared)
-		require.Equal(t, data, encode(t, split, branch(), core.EqTrans(branch(), branch())))
-		p := packet(data[len(Magic):])
-		require.Equal(t, "stable", p.name())
-		p.get()                      // term and type count
-		require.Equal(t, 3, p.get()) // Refl, EqSym, EqTrans
-		// All of these roots prove the same sequent, by distinct instructions.
-		require.NotEqual(t, encode(t, shared), encode(t, a))
-		require.NotEqual(t, encode(t, core.EqTrans(a, shared)), encode(t, core.EqTrans(shared, a)))
+		assumed := core.Assume(p)
+		data := encode(t, a, a, assumed)
+		require.Equal(t, data, encode(t, a, b, core.Assume(p)))
+		// Assume and Deduct are written once each: the second premise
+		// and the later roots name what was kept.
+		require.Equal(t, []byte(program("stable", []string{"bool", "p"},
+			opType, 0, 0, opVar, 1, keep+rule(core.RuleAssume),
+			opKeptThm, 0, keep+rule(core.RuleDeduct),
+			opKeptThm, 0, opKeptThm, 1, opEnd)), data)
+		require.NotEqual(t, data, encode(t, a, assumed, a))
+	})
+	t.Run("one step for a theorem", func(t *testing.T) {
+		x := core.Var("x", core.TypeBool())
+		refl := core.Refl(x)
+		// Three derivations of ⊢ x = x, and a transitivity that returns
+		// its premise.
+		again := core.EqSym(refl)
+		round := core.EqTrans(again, refl)
+		data := encode(t, round, again, refl)
+		require.Equal(t, data, encode(t, refl, refl, refl))
+		require.Equal(t, []byte(program("stable", []string{"bool", "x"},
+			opType, 0, 0, opVar, 1, keep+rule(core.RuleRefl),
+			opKeptThm, 0, opKeptThm, 0, opEnd)), data)
+		// What only a later derivation used is not written. The first
+		// derivation of a theorem stays, whatever its length.
+		y := core.Var("y", core.TypeBool())
+		detour := core.PropTermInst(core.Refl(y), core.MakeTermSubst(y, x))
+		require.Equal(t, encode(t, refl, refl), encode(t, refl, detour))
+		require.Equal(t, encode(t, refl, refl, core.Refl(y)), encode(t, refl, detour, core.Refl(y)))
+		require.NotEqual(t, encode(t, refl, refl), encode(t, detour, refl))
+		// The same statement from another assumption is another theorem.
+		p := core.Assume(core.Eq(x, x))
+		require.NotEqual(t, encode(t, refl, refl), encode(t, refl, p))
 	})
 	t.Run("term substitutions", func(t *testing.T) {
 		ty := core.TypeBool()

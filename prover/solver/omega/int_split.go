@@ -355,7 +355,7 @@ func intNegComparison(guard Term) (negPos Term, bridge *prop.PropWrapper, ok boo
 func intCondPin(def *prop.PropWrapper, guardHyp Term) *prop.PropWrapper {
 	// Raw (no pre-simp): guardHyp is a branch-pin whose AlphaEquals identity
 	// downstream paths rely on — see intArithDecideWithHypsRaw.
-	simp := intArithDecideWithHypsRaw([]Term{guardHyp})(prop.Rhs(def))
+	simp := intArithDecideWithHypsRaw(context.Background(), []Term{guardHyp})(prop.Rhs(def))
 	if simp == nil {
 		return nil
 	}
@@ -457,7 +457,7 @@ func intProveBoolBranch(ctx context.Context, hyps []Term, goal Term, done []Term
 		stop("before an integer Boolean branch")
 	}
 	// A bool-split branch is INSIDE a case-split handler, so it takes the
-	// branch discipline intProveDecAtomBranch documents — linear core, ring,
+	// branch discipline intProverBranch documents — linear core, ring,
 	// enrichments, structural splits, never a case-split handler. Concretely
 	// the NoSignSplit decider on both legs below: the full decider's
 	// intImageSplit (a 4-way sign split per int variable, its branches

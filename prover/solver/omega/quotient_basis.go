@@ -30,9 +30,19 @@ import "github.com/euc-ai/xugo/ext/prop"
 // are read — and each factor's inverse is an atom the unit facts can cancel
 // against that factor. inv(x·y) = inv x · inv y holds of every pair, zero
 // included (InvMul), so nothing is read here either.
+//
+// A power is a product of the factors its exponent unrolls to
+// (Domain.unrolled), and its inverse is read as that product's: `inv(x ^
+// (a + b))` as inv(x ^ a)·inv(x ^ b), `inv(x ^ 2)` as inv(x)·inv(x), and
+// the inverse of a cast `&(2 ^ k)` as the inverse of the power the cast
+// basis reads it as. A product of two powers of one base is one factor of
+// a monomial (monomial.go), so a quotient by it is a quotient by a power,
+// and this is what keeps the quotient over the divisors a quotient by the
+// written-out product is over.
 func init() {
 	realRing.quotientUnfold = realQuotientUnfold
 	realRing.inverseUnfold = realInverseUnfold
+	realDomain.inverseOfPower = true
 }
 
 // realQuotientUnfold: ⊢ u / v = u · inv v.

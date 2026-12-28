@@ -339,8 +339,10 @@ func archLemmaYLeqX(
 // The sections construct the maxima, prove their slope estimate, and
 // establish the upper-bound and leastness properties.
 
-// The vocabulary of the construction. These builders also supply the
-// display patterns, so each named property has one statement text.
+// The vocabulary of the construction. These builders supply the
+// display patterns of display.go; the lemmas below spell the same
+// properties as literal texts, and display_test.go checks that the
+// lemmas' goals display folded by the patterns.
 
 // attainableText says some x in set satisfies of(value) ≤ scale·x.
 func attainableText(set, value, scale string) string {
@@ -384,10 +386,6 @@ func destComputesText(fn string) string {
 func isUpperBoundText(set, bound string) string {
 	return "∀x:nadd.(" + set + "(x) ⇒ (x ≤ " + bound + "))"
 }
-
-// tightBoundText also supplies the display test's standalone statement.
-var tightBoundText = "∀P:(nadd → bool).∀r_fn:(num → num).((" + isNumericalMaxText("P", "r_fn") +
-	") ⇒ (" + isTightBoundText("P", "r_fn") + "))"
 
 // destSimpRig computes dest_nadd through sums, products, and numerals.
 func destSimpRig() Action {

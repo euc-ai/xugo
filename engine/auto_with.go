@@ -23,11 +23,13 @@ type LemmaWithSpec struct {
 	// ReadAt makes the entry a structure LAW read at an instance — the
 	// Go `law.Read(instance)` (reading.go): `key` names the law, ReadAt
 	// the instance (an entry, a resident hypothesis of the goal, or a
-	// reading). The premise or rule is the law's statement with its
-	// components pinned to the instance's and its structure hypothesis
-	// discharged, derived by the kernel; a term_specialize table then
-	// names the READING's binders, the component slots being gone. On a
-	// `by` premise and a `simp_with` rule; `auto_with` refuses it.
+	// reading, each as it stands or at witnesses — the ground instance
+	// of a fact with binders of its own). The premise or rule is the
+	// law's statement with its components pinned to the instance's and
+	// its structure hypothesis discharged, derived by the kernel; a
+	// term_specialize table then names the READING's binders, the
+	// component slots being gone. On a `by` premise and a `simp_with`
+	// rule; `auto_with` refuses it.
 	ReadAt *ReadAtSpec `json:"read_at,omitempty"`
 	// Flip flips the orientation of an equation/iff rule for `simp_with`
 	// — a first-class per-rule bit. When

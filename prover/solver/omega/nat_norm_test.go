@@ -1,8 +1,11 @@
 package omega
 
 import (
+	"math/big"
 	"testing"
 
+	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/prop"
 )
 
@@ -88,14 +91,12 @@ func TestNormNatDeclinesNonLiteral(t *testing.T) {
 }
 
 // NormNatExp pinned end-to-end against Go's math: literal m^n folds to a
-// single literal via expUnfold + the literal product-chain fold. Soundness
-// rides on both pieces — expUnfold proves the chain via nat_pow-recursion, the
-// fold via NormNatMul + congruence. The expUnfoldMax cap (= 32) bounds the
-// exponent we exercise here. Needs the nat_pow bundle (and NumeralSuc for sucBits)
-// — installExpTestBundle fabricates the placeholder leaves.
+// single literal by the bits of n (powBits) — the power at bit0 k is the
+// square of the power at k, by Bit0 and PowAdd, and the squares are
+// NormNatMul's. Needs the nat_pow recursion and PowAdd —
+// installExpTestBundle supplies both and fabricates the other leaves.
 func TestNormNatExpRange(t *testing.T) {
 	defer installExpTestBundle(t, true)()
-	// Modest range: each (m,n) costs ~n NormNatMul calls. Keep m·n small.
 	cases := []struct{ m, n uint64 }{
 		{0, 0}, {0, 1}, {0, 5}, // 0^n
 		{1, 0}, {1, 1}, {1, 10}, // 1^n
@@ -262,5 +263,126 @@ func runRealNormNumCases(t *testing.T) {
 	for _, c := range cases {
 		w, ok := c.run()
 		checkRealNormEval(t, c.name, w, ok, c.want)
+	}
+}
+
+// checkWide is checkBinop for values past a machine word: the evaluator's
+// right-hand side is the canonical numeral of want.
+func checkWide(t *testing.T, name string, l, r Term, want *big.Int,
+	f func(Term, Term) (*prop.PropWrapper, bool)) {
+	t.Helper()
+	w, ok := f(l, r)
+	if !ok {
+		t.Fatalf("%s: evaluator declined", name)
+	}
+	if !prop.Lhs(w).AlphaEquals(applyOp(name, l, r)) {
+		t.Errorf("%s: Lhs = %v", name, prop.Lhs(w))
+	}
+	if !prop.Rhs(w).AlphaEquals(ext.MakeNumeral(want)) {
+		t.Errorf("%s: the result is not the numeral %s", name, want)
+	}
+}
+
+// wideOperands are numerals of mixed bits at lengths from one word to
+// several, with their neighbours, where a carry runs the whole length.
+func wideOperands() []*big.Int {
+	var out []*big.Int
+	for _, bits := range []uint{63, 64, 65, 130, 257} {
+		ones := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), bits), big.NewInt(1))
+		mixed := new(big.Int).Div(ones, big.NewInt(5))
+		mixed.Mul(mixed, big.NewInt(3)) // 1001 1001 …
+		out = append(out, ones, mixed, new(big.Int).Add(ones, big.NewInt(1)))
+	}
+	return out
+}
+
+// TestNormNatWide: the bit recursions against math/big on numerals of
+// several words — sums, products and the three comparisons of every pair.
+func TestNormNatWide(t *testing.T) {
+	operands := wideOperands()
+	for _, x := range operands {
+		for _, y := range operands {
+			lx, ly := ext.MakeNumeral(x), ext.MakeNumeral(y)
+			checkWide(t, "add", lx, ly, new(big.Int).Add(x, y), NormNatAdd)
+			checkWide(t, "mul", lx, ly, new(big.Int).Mul(x, y), NormNatMul)
+			order := x.Cmp(y)
+			checkCmp(t, "lt", lx, ly, lt(lx, ly), order < 0, NormNatLt)
+			checkCmp(t, "le", lx, ly, le(lx, ly), order <= 0, NormNatLe)
+			checkCmp(t, "eq", lx, ly, eqT(lx, ly), order == 0, NormNatEq)
+		}
+	}
+}
+
+// TestNormNatExpByBits: powers whose exponent is past any unfolding, and
+// the bound on the value's length — a power of exactly literalPowBits bits
+// is computed and one bit more is declined, whatever the exponent.
+func TestNormNatExpByBits(t *testing.T) {
+	defer installExpTestBundle(t, true)()
+	pow := func(m, n int64) *big.Int { return new(big.Int).Exp(big.NewInt(m), big.NewInt(n), nil) }
+	for _, c := range []struct{ m, n int64 }{
+		{2, 33}, {2, 64}, {2, 255}, {3, 100}, {7, 91}, {10, 40}, {10, 77}, {65537, 15},
+		{0, 1000}, {1, 1000}, {123456789, 9},
+	} {
+		lm, ln := ext.MakeNumeral(big.NewInt(c.m)), ext.MakeNumeral(big.NewInt(c.n))
+		checkWide(t, "exp", lm, ln, pow(c.m, c.n), NormNatExp)
+	}
+	if got := pow(2, 255).BitLen(); got != literalPowBits {
+		t.Fatalf("2^255 is %d bits long, the test reads the bound as %d", got, literalPowBits)
+	}
+	for _, c := range []struct{ m, n int64 }{{2, 256}, {10, 78}, {3, 162}, {65537, 16}, {2, 1 << 40}} {
+		lm, ln := ext.MakeNumeral(big.NewInt(c.m)), ext.MakeNumeral(big.NewInt(c.n))
+		if _, ok := NormNatExp(lm, ln); ok {
+			t.Errorf("%d^%d is past %d bits and was computed", c.m, c.n, literalPowBits)
+		}
+	}
+	// A power of 1 at an exponent past a machine word is still 1.
+	huge := new(big.Int).Lsh(big.NewInt(1), 70)
+	checkWide(t, "exp", Numeral(1), ext.MakeNumeral(huge), big.NewInt(1), NormNatExp)
+}
+
+// TestNormNatExpNeedsPowAdd: without the addition law of exponents the
+// evaluator declines; it does not fall back to a stand-in.
+func TestNormNatExpNeedsPowAdd(t *testing.T) {
+	defer installExpTestBundle(t, true)()
+	bundle := *natLemmaBundle
+	bundle.PowAdd = nil
+	SetNatLemmaBundle(&bundle)
+	if _, ok := NormNatExp(Numeral(2), Numeral(10)); ok {
+		t.Error("NormNatExp computed a power with no PowAdd in the bundle")
+	}
+}
+
+// TestBitClauseOperands: a clause is read at any operands, the variables it
+// was proved at among them, and is proved again under another bundle.
+func TestBitClauseOperands(t *testing.T) {
+	a, b := core.Term(bitClauseA), core.Term(bitClauseB)
+	swapped := addB0B0(b, a)
+	if !swapped.Conclusion().AlphaEquals(eqT(plus(bit0(b), bit0(a)), bit0(plus(b, a)))) {
+		t.Errorf("the clause at its own variables swapped: %v", swapped.Conclusion())
+	}
+	nested := addB0B1(plus(a, b), bit1(a))
+	if !nested.Conclusion().AlphaEquals(eqT(plus(bit0(plus(a, b)), bit1(bit1(a))), bit1(plus(plus(a, b), bit1(a))))) {
+		t.Errorf("the clause at operands that mention its variables: %v", nested.Conclusion())
+	}
+	if got := sucB1(b); !got.Conclusion().AlphaEquals(eqT(sucT(bit1(b)), bit0(sucT(b)))) {
+		t.Errorf("a one-operand clause at the other variable: %v", got.Conclusion())
+	}
+
+	clause := bitClause(func(x, y Term) *prop.PropWrapper {
+		return cmpLeaf(numeralAddThm(), []Term{x, y}, plus(bit0(x), bit0(y)), bit0(plus(x, y)))
+	})
+	first := clause.clause()
+	if clause.clause() != first {
+		t.Error("the clause was proved twice under one bundle")
+	}
+	prev := natLemmaBundle
+	other := &NatLemmaBundle{}
+	if prev != nil {
+		*other = *prev
+	}
+	SetNatLemmaBundle(other)
+	defer SetNatLemmaBundle(prev)
+	if clause.clause() == first {
+		t.Error("the clause of the earlier bundle was read under another")
 	}
 }

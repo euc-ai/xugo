@@ -36,3 +36,4 @@ prescribed map, so its count and its empty product are both one.
 | Member | Statement |
 |---|---|
 | `HasSizeIndexedFunctions` | The maps on a finite index set J with each active coordinate in its own finite factor X(i) number the product of the card(X(i)) |
+| `SmallSubsetFamilyCount` | Indices naming distinct subsets of a finite set R, each holding at least one and at most m elements of R, are finitely many, at most card(R)^m. |

@@ -85,6 +85,7 @@ type chapterPackage struct {
 	claims  *claimCollection
 	env     *envCollection
 	entries *entryCollection
+	source  *packageSource
 }
 
 func chapterGroups(files []string) [][]string {

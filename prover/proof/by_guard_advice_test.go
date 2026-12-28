@@ -1,7 +1,9 @@
 package proof
 
 import (
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/euc-ai/xugo/ext/dsl"
 	"github.com/stretchr/testify/require"
@@ -80,4 +82,46 @@ func TestBy_AClauseFormGuardArithmeticDecidesIsNamed(t *testing.T) {
 	opaque := failure("∀b:num. ∀u:(num → bool). b ∈ u ∧ zz_gs_finite(u) ⇒ zz_gs_finite(zz_gs_insert(b, u))")
 	require.Contains(t, opaque, "installed in its clause form", "fixture: the law must fall to its clause form: %s", opaque)
 	require.NotContains(t, opaque, advice, "arithmetic does not decide the guard a ∈ t")
+}
+
+// The arithmetic closer's reading of a failure's guards has a time of
+// its own (guardAdviceBudget): it words a hint, and the step has failed
+// with or without it. A guard asked once that time has ended is not
+// decided, and its line says so in place of the advice, on the
+// still-guarded line and on the line of a law in its clause form alike.
+// A failure names the time once: the lines of its later guards say
+// only that they were not asked. The rungs of one ladder have the one
+// time between them; an attempt outside a ladder has its own.
+func TestBy_AGuardAskedPastTheAdviceTimeIsSaidUndecided(t *testing.T) {
+	const advice, undecided = "arithmetic decides this guard from the leaf, and", "is not said: the -1s a failing By has"
+	kept := guardAdviceBudget
+	guardAdviceBudget = -time.Second
+	t.Cleanup(func() { guardAdviceBudget = kept })
+
+	guarded := byFailureAt(t, "(n + 1 ≤ n + 1 ⇒ Q) ⇒ Q", 1)
+	require.Contains(t, guarded, "still guarded", "the By must fail on the guard: %s", guarded)
+	require.Contains(t, guarded, undecided, "the guard's line does not say it was not decided: %s", guarded)
+	require.NotContains(t, guarded, advice, "a guard asked past the time was decided: %s", guarded)
+
+	out := runGuardSupply(t, []string{"zz_gs_finite(t)"}, "zz_gs_finite(zz_gs_insert(a, t))", residentAt(0),
+		lawAt("∀b:num. ∀u:(num → bool). b ≤ b ∧ zz_gs_finite(u) ⇒ zz_gs_finite(zz_gs_insert(b, u))", "a", "t"))
+	require.False(t, out.live, "fixture: the refuter reads no arithmetic and the By must fail")
+	require.Contains(t, out.liveFailure, "installed in its clause form", "fixture: the law must fall to its clause form: %s", out.liveFailure)
+	require.Contains(t, out.liveFailure, undecided, "the law's line does not say its guard was not decided: %s", out.liveFailure)
+	require.NotContains(t, out.liveFailure, advice)
+
+	// A guard arithmetic has nothing to say of is not asked, and its
+	// line stays as it is.
+	require.NotContains(t, byFailureAt(t, "(0 < 2 ⇒ Q) ⇒ S", 1), undecided)
+
+	two := byFailureAt(t, "(n + 1 ≤ n + 1 ⇒ Q) ⇒ (n + 2 ≤ n + 2 ⇒ Q) ⇒ Q", 2)
+	require.Equal(t, 1, strings.Count(two, undecided), "the time is named once in a failure: %s", two)
+	require.Contains(t, two, "is not said either: the time for asking had ended", "the second guard's line: %s", two)
+
+	guardAdviceBudget = time.Hour
+	rung := _ByStep{ladder: &byLadderState{}}
+	first := rung.guardAdviceDeadline()
+	next := rung
+	require.Equal(t, first, next.guardAdviceDeadline(), "a later rung of the ladder has a time of its own")
+	require.True(t, _ByStep{}.guardAdviceDeadline().After(first), "an attempt outside a ladder read another's time")
 }

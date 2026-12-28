@@ -9,7 +9,9 @@
 // it, so the set is closed, and two disjoint ones lie in disjoint open
 // sets; compactness of a subset of a subspace, which is its compactness in
 // the whole space; and locally compact spaces, with their closed subspaces
-// and, Hausdorff, their open ones.
+// and, Hausdorff, their open ones: the open sets inside compact sets cover
+// such a space, and a compact set of it lies in the interior of a compact
+// set.
 
 package compact
 
@@ -1542,5 +1544,120 @@ var LocallyCompactOpenSubtopology = locallyCompactOpenSubtopologyThm{family.Add(
 					topological_space.OpenInOpenSubtopology.Read(topology).At(uMember, v),
 					CompactInSubtopology.At(T, u, closureV),
 					topological_space.SubsetClosure.At(T, v)))
+		}),
+})}
+
+// LocallyCompactCover — the open sets lying inside compact sets cover a
+// locally compact space: each point of the space has an open
+// neighbourhood inside a compact set.
+var LocallyCompactCover = locallyCompactCoverThm{family.Add(registry.ProofEntry{
+	Name: "LocallyCompactCover",
+	Key:  "prop_2161cb14ac1a3486",
+	Build: family.Theorem(Statement{
+		Binders:    "∀T:set(set(A)).",
+		Hypotheses: []string{"locally_compact_space(T)"},
+		Conclusion: "⋃T ⊆ ⋃{u:set(A) | u ∈ T ∧ (∃k:set(A). compact_in(T, k) ∧ u ⊆ k)}",
+	}, func(a *Argument, T *Expr[Set[Set[A]]], locallyCompact Fact) {
+		neighbourhoods := a.Unfolded(locallyCompact, LocallyCompactSpaceDef)
+		a.Show(
+			"each point of the space lies in one of those open sets",
+			Simp(Fwd(set_basic.SubsetDef)),
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				xIn := b.Assume()
+				_, _, around := b.Obtain2As[Set[A], Set[A]](
+					"x has an open neighbourhood u inside a compact k",
+					"∃u k:set(A). u ∈ T ∧ compact_in(T, k) ∧ x ∈ u ∧ u ⊆ k",
+					By(neighbourhoods.At(x), xIn))
+				b.Show(
+					"u is an open set inside a compact set, holding x",
+					BySets(around))
+			}))
+	}),
+})}
+
+// LocallyCompactCompactNeighbourhood — in a locally compact space a
+// compact set s lies in the interior of a compact set. The open sets
+// lying inside compact sets cover the space (LocallyCompactCover), so s,
+// and finitely many of them, the family d, already do. Choose a compact h(u) containing each; the union of the
+// h(u) over d is compact, a finite union of compact sets (CompactUnions),
+// and each u in d is an open set inside it, so in its interior
+// (InteriorMaximal). No axiom of a topology is read.
+var LocallyCompactCompactNeighbourhood = locallyCompactCompactNeighbourhoodThm{family.Add(registry.ProofEntry{
+	Name: "LocallyCompactCompactNeighbourhood",
+	Key:  "prop_ca6b05b114fd4b6d",
+	Build: family.Theorem(Statement{
+		Binders: "∀T:set(set(A)). ∀s:set(A).",
+		Hypotheses: []string{
+			"locally_compact_space(T)",
+			"compact_in(T, s)",
+		},
+		Conclusion: "∃k:set(A). compact_in(T, k) ∧ s ⊆ interior(T, k)",
+	},
+		func(a *Argument, T *Expr[Set[Set[A]]], s *Expr[Set[A]], locallyCompact, compactS Fact) {
+			compactness := a.Conjuncts(
+				a.Unfolded(compactS, CompactInDef),
+				"s lies in the space",
+				"every open cover of s has a finite subcover")
+			inSpace, finiteSubcover := compactness[0], compactness[1]
+			c, cDef := a.LetAs[Set[Set[A]]]("c", "{u:set(A) | u ∈ T ∧ ∃k:set(A). compact_in(T, k) ∧ u ⊆ k}")
+
+			open := a.Have(
+				"the members of c are open",
+				"c ⊆ T",
+				BySets(cDef))
+			covers := a.Have(
+				"c covers the space",
+				"⋃T ⊆ ⋃c",
+				cDef.Rw(),
+				By(locallyCompact, At(LocallyCompactCover, T)))
+			coversS := a.Have(
+				"so it covers s, which lies in the space",
+				"s ⊆ ⋃c",
+				By(inSpace, covers, set_order.SubsetTrans))
+			d, subcover := a.ObtainAs[Set[Set[A]]](
+				"s being compact, a finite part d of c covers it",
+				"∃d:set(set(A)). d ⊆ c ∧ finite(d) ∧ s ⊆ ⋃d",
+				By(finiteSubcover.At(c), open, coversS))
+			parts := a.Conjuncts(
+				subcover,
+				"d is a part of c",
+				"d is finite",
+				"d covers s")
+			inC, finiteD, coversD := parts[0], parts[1], parts[2]
+			h, chosen := a.ObtainAs[Fun[Set[A], Set[A]]](
+				"choose for each member u of c a compact h(u) containing it",
+				"∃h:(set(A) → set(A)). ∀u:set(A). u ∈ c ⇒ compact_in(T, h(u)) ∧ u ⊆ h(u)",
+				BySets(cDef))
+			hulls := a.TermAs[Set[Set[A]]]("image(h, d)")
+			compactHulls := a.Have(
+				"the sets h(u) for u in d are compact",
+				"∀k:set(A). k ∈ image(h, d) ⇒ compact_in(T, k)",
+				BySets(chosen, inC))
+
+			k := a.TermAs[Set[A]]("⋃image(h, d)")
+			a.Take(k)
+			a.Do(SplitConjAll(
+				Case(
+					"the union of the finitely many compact h(u) is compact",
+					By(compactHulls, finiteD, CompactUnions.At(T, hulls), finite_set.FiniteImage.At(h, d))),
+				Case(
+					"a point of s lies in some u of d, an open set inside h(u), so inside the union",
+					Simp(Fwd(set_basic.SubsetDef)),
+					Derive(func(b *Argument) {
+						b.FixAs[A]("x")
+						xIn := b.Assume()
+						u, uIn := b.ObtainAs[Set[A]](
+							"d covers s, so x lies in a member u of d",
+							"∃u:set(A). u ∈ d ∧ x ∈ u",
+							BySets(xIn, coversD))
+						inside := b.Have(
+							"u is open and lies in h(u), part of the union",
+							"u ∈ T ∧ u ⊆ ⋃image(h, d)",
+							BySets(chosen.At(u), uIn, open, inC))
+						b.Show(
+							"x lies in u, an open set inside the union, so in its interior",
+							BySets(inside, uIn, topological_space.InteriorMaximal.At(T, k, u)))
+					}))))
 		}),
 })}

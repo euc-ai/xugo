@@ -3,11 +3,12 @@ package tensor_window
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/valuation_tilt"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_probe"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/gauss_extension"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/power_query"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/probe_lattice"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/probe_limit"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_functional"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -171,7 +172,7 @@ var LocalSystemPlace = localSystemPlaceThm{family.Add(registry.ProofEntry{
 		WindowSystemLimit,
 		WindowResidueRing,
 		gauss_extension.GaussValuationFraction,
-		cone_value.LocalPriceFunctional,
+		tensor_functional.LocalPriceFunctional,
 		valuation_tilt.AlgebraicValuationFromPrimes,
 		valuation_tilt.AlgebraicValuationRestriction,
 		valuation_tilt.AlgebraicValuationLaws,
@@ -338,7 +339,7 @@ var WindowReadingBound = windowReadingBoundThm{family.Add(registry.ProofEntry{
 		probe_limit.ProbeLimitOrderSupply,
 		probe_limit.ProbeLimitDefectBound,
 		probe_lattice.ProbeCostNonneg,
-		probe_lattice.ProbeTapOn,
+		cone_probe.ProbeTapOn,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀H:(site_tensor(complex, num → real) → real). " +

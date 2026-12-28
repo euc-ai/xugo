@@ -358,37 +358,6 @@ func (th signalPriceDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], H
 	return th.Inst[Type0]().At(R, H, E, V)
 }
 
-type tensorPowerPriceThm struct{ entry *registry.ProofEntry }
-
-func (th tensorPowerPriceThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th tensorPowerPriceThm) DepName() string { return th.entry.Name }
-
-func (th tensorPowerPriceThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th tensorPowerPriceThm) Inst(bindA, bindB TypeBinding) Fact {
-	return Inst(th.entry, bindA, bindB)
-}
-
-func (th tensorPowerPriceThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M, J ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], U ext.Typed[SiteTensor[Type0, Type1]], n ext.Typed[Nat]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, J, H, U, n)
-}
-
-type tensorPowerPriceReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th tensorPowerPriceReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th tensorPowerPriceThm) Read[S interface {
-	proof.StructurePhantom
-	integral_domain.IntegralDomainStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) tensorPowerPriceReading[Car0] {
-	return tensorPowerPriceReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th tensorPowerPriceReading[Car0]) At[Type0, Type1 TypePhantom](M, J ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], U ext.Typed[SiteTensor[Type0, Type1]], n ext.Typed[Nat]) Fact {
-	return th.fact.At(M, J, H, U, n)
-}
-
 type borrowedDiagonalCurveThm struct{ entry *registry.ProofEntry }
 
 func (th borrowedDiagonalCurveThm) Entry() *registry.ProofEntry { return th.entry }

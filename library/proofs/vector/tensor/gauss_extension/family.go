@@ -28,7 +28,6 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/topology/borel_space"
 	_ "github.com/euc-ai/xugo/library/proofs/topology/continuous"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/euclidean"
-	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/index_placement"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/price_average"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"

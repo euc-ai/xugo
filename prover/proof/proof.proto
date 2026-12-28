@@ -111,19 +111,35 @@ message CongrFunProto {
 }
 
 // HypIndexProto is the shared payload of the hyp-targeted ministeps
-// (`split_disj`, `split_hyp_iff`, `split_hyp_imply`, `strip_quant`).
+// (`split_disj`, `split_hyp_iff`, `split_hyp_imply`).
 // Wire-compatible with the pre-payload `google.protobuf.Empty` form: an
 // empty message decodes as hyp_index unset, which the tactic layer
 // treats as "pick the first matching hyp" — the behavior legacy
 // records were recorded and replayed under.
 message HypIndexProto {
     // Optional 0-based index of the hyp the step acts on. Absent = pick
-    // the first hyp of the matching shape (∨ / ⇔ / ⇒ / ∃ — and for
-    // strip_quant the conclusion's ∀-prefix comes before any hyp).
+    // the first hyp of the matching shape (∨ / ⇔ / ⇒).
     // Explicit index disambiguates when several hyps share the shape —
     // the recurring "split_disj ignored my hyp_index and picked hyp 13
     // instead of hyp 15" navigation defeat this field exists to fix.
     optional int32 hyp_index = 1;
+}
+
+// StripQuantProto is the payload of `strip_quant`. It is HypIndexProto
+// with a count: the two share field 1, so a record written with either,
+// and one written as `google.protobuf.Empty`, decodes here to the step
+// it was.
+message StripQuantProto {
+    // Optional 0-based index of the ∃-hypothesis the step opens. Absent =
+    // the strip-everything form: the conclusion's ∀-prefix, else the
+    // first ∃-hypothesis.
+    optional int32 hyp_index = 1;
+    // Optional number of leading ∃-binders of that hypothesis the step
+    // opens, from the front; the rest stay bound in the hypothesis.
+    // Absent = the whole prefix. Set only with hyp_index, and only where
+    // it is less than the prefix's length: a step that opens the whole
+    // prefix is written without it.
+    optional int32 count = 2;
 }
 
 // RwProto carries the data for the `rw` ministep: the 0-based index of
@@ -258,12 +274,14 @@ message StepProto {
         // whole leading ∀-prefix), else hyp ∃x.P(x) ⊢ C → P(x) ⊢ C on
         // the first ∃-hyp.
         //
-        // Payload is HypIndexProto: with hyp_index set, the step is
+        // Payload is StripQuantProto: with hyp_index set, the step is
         // ∃-elimination on THAT hyp alone and the conclusion is not
-        // touched. Absent = the strip-everything form above (also the
-        // byte encoding old records carrying `google.protobuf.Empty`
+        // touched, and with a count it opens that many leading binders
+        // of the hyp and leaves the rest bound. Absent = the
+        // strip-everything form above (also the byte encoding old
+        // records carrying `google.protobuf.Empty` or HypIndexProto
         // decode as, so legacy rows replay unchanged).
-        HypIndexProto strip_quant = 19;
+        StripQuantProto strip_quant = 19;
         // strip_quant1: bounded sibling of strip_quant — peel EXACTLY
         // ONE leading conclusion ∀-binder (Skolemizing that binder to a
         // fixed var), leaving every inner quantifier intact. Conclusion
@@ -834,16 +852,20 @@ message SimpWithProto {
 // `law.Read(instance)`): the recorded statement is the law's with its
 // components pinned to the instance's and its structure hypothesis
 // discharged, and this is the law and the instance. `law` is the law's
-// stated form. Exactly one of the other three is set: `instance`, an
+// stated form. Exactly one of the next three is set: `instance`, an
 // instance entry's stated form; `under`, the resident hypothesis the
 // reading is taken under (a hyp-free prop whose conclusion is that
 // hypothesis); `inner`, when the instance is itself a reading — a
-// projection law read at an instance.
+// projection law read at an instance. `ground` is the witness tuple
+// that fact is taken at, node indices into the section pool in the
+// fact's binder order, when the law is read at a ground instance of it
+// (`law.Read(inst.At(w…))`); empty when the fact is the instance.
 message ReadingProto {
     ext.HolPropProto law = 1;
     ext.HolPropProto instance = 2;
     ext.HolPropProto under = 3;
     ReadingProto inner = 4;
+    repeated uint32 ground = 5;
 }
 
 // ClearHypsProto carries the 0-based hyp indices dropped by the
@@ -929,6 +951,9 @@ message ByPremiseProto {
     // collector) installs it as the executor did. Absent for every other
     // premise, whose clause form, where it has one, is Normalize(install).
     ext.HolPropProto clause = 11;
+    // The authoring macro that supplied this law. Replay uses the
+    // recorded premise itself. Only source rendering elides the law.
+    string inferred_by = 12;
 }
 
 // NamedWitnessProto is one (binder, term) pin of a By premise's named
@@ -999,6 +1024,17 @@ message ByProto {
     // exclusive with arith and settac.
     bool chase = 7;
     uint32 chase_depth = 8;
+    // Present only for composed calls. Indices refer to the installed
+    // premises above, after inserting reading companions and reordering.
+    repeated ByArgumentProto arguments = 9;
+}
+
+// A group has a constructor name and any number of explicit inputs.
+// An ordinary argument has no constructor and one input. Multiple
+// arguments can refer to the same installed premise.
+message ByArgumentProto {
+    string constructor = 1;
+    repeated uint32 inputs = 2;
 }
 
 message DetailedProofProto {

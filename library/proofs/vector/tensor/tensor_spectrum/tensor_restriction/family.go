@@ -15,13 +15,16 @@ var familyCNF []byte
 // it spell them too.
 var family = registry.NewFamily(
 	"vector/tensor/tensor_spectrum/tensor_restriction", familyCNF).WithAbbrev(Abbrev{
-	// The words on the sites J with labels L: a label of L(s) at every site s of J, the default label off J.
+	// The words on the sites J with labels L: a label of L(s) at every site s of J, the empty label off J.
 	{Name: "Words", Text: "λJ:set(B). λL:(B → set(num → num)). " +
 		"    indexed_functions(J, λs:B. λk:num. 0, L)"},
-	// The tag of a label of a direct sum, read at its even places, and its payload, read at its odd places.
+	// The two halves of a label pair, read at its even and at its odd places: of a label of a direct
+	// sum, its tag and its payload; of a label of a product, the labels of the two factors.
 	{Name: "tag", Text: "λw:(num → num). λk:num. w(2 * k)"},
 	{Name: "payload", Text: "λw:(num → num). λk:num. w(2 * k + 1)"},
-	// The payloads of a word of a direct sum, site by site, and its carrying the tag i at every site of J.
+	// The tags and the payloads of a word, site by site, and a word of a direct sum carrying the tag i
+	// at every site of J.
+	{Name: "tags", Text: "λx:(B → num → num). λt:B. «tag»(x(t))"},
 	{Name: "payloads", Text: "λx:(B → num → num). λt:B. «payload»(x(t))"},
 	{Name: "uniformTag", Text: "λJ:set(B). λx:(B → num → num). λi:num. ∀t:B. " +
 		"    t ∈ J ⇒ «tag»(x(t)) = number_label(i)"},

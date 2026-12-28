@@ -20,9 +20,10 @@ import (
 // restriction, and exchanging the factors, which is a restriction, carries the second restriction
 // across.
 var ProductPreservesBothRestrictions = productPreservesBothRestrictionsThm{family.Add(registry.ProofEntry{
-	Name:    "ProductPreservesBothRestrictions",
-	Key:     "prop_f9940c03ca303830",
-	Reading: "The product of two tensor restrictions is a restriction of their products.",
+	Name:       "ProductPreservesBothRestrictions",
+	Key:        "prop_f9940c03ca303830",
+	Structural: true,
+	Reading:    "The product of two tensor restrictions is a restriction of their products.",
 	Build: family.Sections(Statement{
 		Binders: "∀R:comm_ring_on(A). ∀J:set(B). ∀T U V K:site_tensor(A, B).",
 		Hypotheses: []string{
@@ -35,12 +36,8 @@ var ProductPreservesBothRestrictions = productPreservesBothRestrictionsThm{famil
 		// M between the even halves of two labels whose odd halves agree, nothing between two whose odd
 		// halves differ. A word updated at one site replaces its label there.
 		Abbrev: Abbrev{
-			{Name: "even", Text: "λw:(num → num). λk:num. w(2 * k)"},
-			{Name: "odd", Text: "λw:(num → num). λk:num. w(2 * k + 1)"},
-			{Name: "evens", Text: "λx:(B → num → num). λt:B. «even»(x(t))"},
-			{Name: "odds", Text: "λx:(B → num → num). λt:B. «odd»(x(t))"},
 			{Name: "kronecker", Text: "λR:ring_ops(A). λM:((num → num) → (num → num) → A). λa b:(num → num). " +
-				"    COND(«odd»(a) = «odd»(b), M(«even»(a), «even»(b)), R.zero)"},
+				"    COND(«payload»(a) = «payload»(b), M(«tag»(a), «tag»(b)), R.zero)"},
 			// The product with the first factor mapped at s, and the Kronecker matrix of that map acting
 			// on the product.
 			{Name: "mappedProduct", Text: "site_product(R, site_map(R, s, L, M, T), V)"},
@@ -63,7 +60,7 @@ var ProductPreservesBothRestrictions = productPreservesBothRestrictionsThm{famil
 				"site_tensor_on(R, J, V)",
 				"b ∈ V.labels(s)",
 				"∀w:(num → num). f(w) ∈ R.carrier",
-				"∀w:(num → num). «odd»(w) ≠ b ⇒ f(w) = R.zero",
+				"∀w:(num → num). «payload»(w) ≠ b ⇒ f(w) = R.zero",
 			},
 			Conclusion: "module_sum(R.add, R.zero, site_product(R, T, V).labels(s), f) = " +
 				"module_sum(R.add, R.zero, T.labels(s), λu:(num → num). f(label_pair(u, b)))",
@@ -80,8 +77,6 @@ var ProductPreservesBothRestrictions = productPreservesBothRestrictionsThm{famil
 			ops := a.TermAs[RingOps[A]]("R")
 			pairWith := a.TermAs[Fun[Fun[Nat, Nat], Fun[Nat, Nat]]]("λu:(num → num). label_pair(u, b)")
 			labelsT := a.TermAs[Set[Fun[Nat, Nat]]]("T.labels(s)")
-			fibre := a.TermAs[Set[Fun[Nat, Nat]]]("image(λu:(num → num). label_pair(u, b), T.labels(s))")
-			productLabels := a.TermAs[Set[Fun[Nat, Nat]]]("site_product(R, T, V).labels(s)")
 			fibreInProduct := a.Have(
 				"pairing a label of the first factor with b gives a label of the product",
 				"image(λu:(num → num). label_pair(u, b), T.labels(s)) ⊆ site_product(R, T, V).labels(s)",
@@ -101,8 +96,11 @@ var ProductPreservesBothRestrictions = productPreservesBothRestrictionsThm{famil
 					outside := c.Assume()
 					otherOdd := c.Have(
 						"a label of the product off the fibre has another odd half",
-						"«odd»(w) ≠ b",
-						By(outside, ProductLabelHalves.At(ops, T, V, s, w), set_basic.InImage.At(pairWith, labelsT, w)))
+						"«payload»(w) ≠ b",
+						By(
+							outside,
+							site_tensor.ProductLabelHalves.At(ops, T, V, s, w),
+							set_basic.InImage.At(pairWith, labelsT, w)))
 					c.Show(
 						"the summand vanishes there",
 						By(otherOdd, offFibreVanishes.At(w)))
@@ -122,25 +120,17 @@ var ProductPreservesBothRestrictions = productPreservesBothRestrictionsThm{famil
 			productOn := a.Have(
 				"the product lies on the sites",
 				"site_tensor_on(R, J, site_product(R, T, V))",
-				By(onT, onV, At(site_tensor.ProductOn.Read(R), J, T, V)))
-			toFibre := a.Have(
-				"the sum over the labels of the product is the sum over the fibre",
-				"module_sum(R.add, R.zero, site_product(R, T, V).labels(s), f) = "+
-					"module_sum(R.add, R.zero, image(λu:(num → num). label_pair(u, b), T.labels(s)), f)",
-				By(
-					At(site_tensor.OnLabelsFinite.Read(productOn), s),
-					fibreInProduct,
-					inCarrier,
-					offFibre,
-					At(finite_sum.ModuleSumSupport.Read(comm_ring.AddMonoidOn.Read(R)), productLabels, fibre, f)))
+				ByStructure(R, onT, onV))
 			a.Show(
-				"reindex the fibre by the labels of the first factor",
-				By(
-					toFibre,
+				"sum over the fibre by pairing each label of the first factor with b",
+				ByModuleSum(
+					comm_ring.AddMonoidOn.Read(R),
+					At(site_tensor.OnLabelsFinite.Read(productOn), s),
 					At(site_tensor.OnLabelsFinite.Read(onT), s),
+					fibreInProduct,
 					injective,
 					inCarrier,
-					At(finite_sum.ModuleSumImage.Read(comm_ring.AddMonoidOn.Read(R)), labelsT, pairWith, f)))
+					offFibre))
 		})
 
 		kroneckerEntriesIn := ctx.Lemma(Statement{
@@ -159,7 +149,7 @@ var ProductPreservesBothRestrictions = productPreservesBothRestrictionsThm{famil
 				"its entries are entries of M or zero",
 				By(
 					comm_ring.ZeroIn.Read(R),
-					entriesM.At(a.TermAs[Fun[Nat, Nat]]("«even»(u)"), a.TermAs[Fun[Nat, Nat]]("«even»(v)"))))
+					entriesM.At(a.TermAs[Fun[Nat, Nat]]("«tag»(u)"), a.TermAs[Fun[Nat, Nat]]("«tag»(v)"))))
 		})
 
 		kroneckerRowSum := ctx.Lemma(Statement{
@@ -173,16 +163,16 @@ var ProductPreservesBothRestrictions = productPreservesBothRestrictionsThm{famil
 				"site_tensor_on(R, J, T)",
 				"site_tensor_on(R, J, V)",
 				"∀u v:(num → num). M(u, v) ∈ R.carrier",
-				"∀t:B. t ≠ s ⇒ «even»(y(t)) ∈ T.labels(t)",
-				"∀t:B. «odd»(y(t)) ∈ V.labels(t)",
-				"(λt:B. label_pair(«even»(y(t)), «odd»(y(t)))) = y",
+				"∀t:B. t ≠ s ⇒ «tag»(y(t)) ∈ T.labels(t)",
+				"∀t:B. «payload»(y(t)) ∈ V.labels(t)",
+				"(λt:B. label_pair(«tag»(y(t)), «payload»(y(t)))) = y",
 			},
 			Conclusion: "module_sum(R.add, R.zero, site_product(R, T, V).labels(s), «row») = " +
 				"module_sum(R.add, " +
 				"    R.zero, " +
 				"    T.labels(s), " +
-				"    λu:(num → num). M(«even»(y(s)), u) * T.coeff(«updated»(«evens»(y), s, u))) * " +
-				"V.coeff(«odds»(y))",
+				"    λu:(num → num). M(«tag»(y(s)), u) * T.coeff(«updated»(«tags»(y), s, u))) * " +
+				"V.coeff(«payloads»(y))",
 			// The row of the Kronecker matrix at y(s), against the coefficients of the product at the
 			// words y updated at s.
 			Abbrev: Abbrev{
@@ -202,13 +192,13 @@ var ProductPreservesBothRestrictions = productPreservesBothRestrictionsThm{famil
 			ops := a.TermAs[RingOps[A]]("R")
 			product := a.TermAs[SiteTensor[A, B]]("site_product(R, T, V)")
 			labelsT := a.TermAs[Set[Fun[Nat, Nat]]]("T.labels(s)")
-			evenAtS := a.TermAs[Fun[Nat, Nat]]("«even»(y(s))")
-			oddAtS := a.TermAs[Fun[Nat, Nat]]("«odd»(y(s))")
-			odds := a.TermAs[Fun2[B, Nat, Nat]]("«odds»(y)")
+			evenAtS := a.TermAs[Fun[Nat, Nat]]("«tag»(y(s))")
+			oddAtS := a.TermAs[Fun[Nat, Nat]]("«payload»(y(s))")
+			odds := a.TermAs[Fun2[B, Nat, Nat]]("«payloads»(y)")
 			productOn := a.Have(
 				"the product lies on the sites",
 				"site_tensor_on(R, J, site_product(R, T, V))",
-				By(onT, onV, At(site_tensor.ProductOn.Read(R), J, T, V)))
+				ByStructure(R, onT, onV))
 			termsIn := a.Have(
 				"every term of the row lies in the ring",
 				"∀w:(num → num). «row»(w) ∈ R.carrier",
@@ -218,7 +208,7 @@ var ProductPreservesBothRestrictions = productPreservesBothRestrictionsThm{famil
 						"an entry of M or zero times a coefficient of the product",
 						By(
 							comm_ring.ZeroIn.Read(R),
-							entriesM.At(evenAtS, b.TermAs[Fun[Nat, Nat]]("«even»(w)")),
+							entriesM.At(evenAtS, b.TermAs[Fun[Nat, Nat]]("«tag»(w)")),
 							productOn,
 							At(site_tensor.OnCoeffIn.Read(R), J, product, b.TermAs[Fun2[B, Nat, Nat]]("«updated»(y, s, w)")),
 							At(
@@ -228,7 +218,7 @@ var ProductPreservesBothRestrictions = productPreservesBothRestrictionsThm{famil
 				}))
 			offFibre := a.Have(
 				"a term whose odd half differs from that of y(s) vanishes",
-				"∀w:(num → num). «odd»(w) ≠ «odd»(y(s)) ⇒ «row»(w) = R.zero",
+				"∀w:(num → num). «payload»(w) ≠ «payload»(y(s)) ⇒ «row»(w) = R.zero",
 				Derive(func(b *Argument) {
 					b.FixAs[Fun[Nat, Nat]]("w")
 					otherOdd := b.Assume()
@@ -250,16 +240,16 @@ var ProductPreservesBothRestrictions = productPreservesBothRestrictionsThm{famil
 				Statement{
 					Binders:    "∀u:(num → num).",
 					Hypotheses: []string{"u ∈ T.labels(s)"},
-					Conclusion: "«row»(label_pair(u, «odd»(y(s)))) = " +
-						"M(«even»(y(s)), u) * T.coeff(«updated»(«evens»(y), s, u)) * V.coeff(«odds»(y))",
+					Conclusion: "«row»(label_pair(u, «payload»(y(s)))) = " +
+						"M(«tag»(y(s)), u) * T.coeff(«updated»(«tags»(y), s, u)) * V.coeff(«payloads»(y))",
 				},
 				Derive(func(b *Argument) {
 					u := b.FixAs[Fun[Nat, Nat]]("u")
 					inT := b.Assume()
-					updatedEvens := b.TermAs[Fun2[B, Nat, Nat]]("«updated»(«evens»(y), s, u)")
+					updatedEvens := b.TermAs[Fun2[B, Nat, Nat]]("«updated»(«tags»(y), s, u)")
 					evenWord := b.Have(
 						"the even word updated at s by u reads labels of the first factor",
-						"∀t:B. «updated»(«evens»(y), s, u, t) ∈ T.labels(t)",
+						"∀t:B. «updated»(«tags»(y), s, u, t) ∈ T.labels(t)",
 						Derive(func(c *Argument) {
 							t := c.FixAs[B]("t")
 							c.Cases(c.TermAs[Bool]("t = s"))
@@ -280,8 +270,8 @@ var ProductPreservesBothRestrictions = productPreservesBothRestrictionsThm{famil
 						}))
 					pairedWord := b.Have(
 						"updating y at s by the pair of u and the odd half updates its even word",
-						"«updated»(y, s, label_pair(u, «odd»(y(s)))) = "+
-							"(λt:B. label_pair(«updated»(«evens»(y), s, u, t), «odds»(y, t)))",
+						"«updated»(y, s, label_pair(u, «payload»(y(s)))) = "+
+							"(λt:B. label_pair(«updated»(«tags»(y), s, u, t), «payloads»(y, t)))",
 						Funext(),
 						Derive(func(c *Argument) {
 							c.FixAs[B]("t")
@@ -303,8 +293,8 @@ var ProductPreservesBothRestrictions = productPreservesBothRestrictionsThm{famil
 						}))
 					coefficient := b.Have(
 						"the product's coefficient at the paired word is the product of the factors' coefficients",
-						"site_product(R, T, V).coeff(«updated»(y, s, label_pair(u, «odd»(y(s))))) = "+
-							"T.coeff(«updated»(«evens»(y), s, u)) * V.coeff(«odds»(y))",
+						"site_product(R, T, V).coeff(«updated»(y, s, label_pair(u, «payload»(y(s))))) = "+
+							"T.coeff(«updated»(«tags»(y), s, u)) * V.coeff(«payloads»(y))",
 						By(
 							evenWord,
 							oddLabels,
@@ -322,19 +312,19 @@ var ProductPreservesBothRestrictions = productPreservesBothRestrictionsThm{famil
 							At(site_tensor.OnCoeffIn.Read(R), J, V, odds),
 							At(
 								ring.MulAssocOn.Read(comm_ring.RingOn.Read(R)),
-								b.TermAs[A]("M(«even»(y(s)), u)"),
-								b.TermAs[A]("T.coeff(«updated»(«evens»(y), s, u))"),
-								b.TermAs[A]("V.coeff(«odds»(y))"))))
+								b.TermAs[A]("M(«tag»(y(s)), u)"),
+								b.TermAs[A]("T.coeff(«updated»(«tags»(y), s, u))"),
+								b.TermAs[A]("V.coeff(«payloads»(y))"))))
 				}))
-			onFibre := a.TermAs[Fun[Fun[Nat, Nat], A]]("λu:(num → num). «row»(label_pair(u, «odd»(y(s))))")
+			onFibre := a.TermAs[Fun[Fun[Nat, Nat], A]]("λu:(num → num). «row»(label_pair(u, «payload»(y(s))))")
 			factored := a.TermAs[Fun[Fun[Nat, Nat], A]](
-				"λu:(num → num). M(«even»(y(s)), u) * T.coeff(«updated»(«evens»(y), s, u)) * V.coeff(«odds»(y))")
+				"λu:(num → num). M(«tag»(y(s)), u) * T.coeff(«updated»(«tags»(y), s, u)) * V.coeff(«payloads»(y))")
 			a.Show(
 				"the row factors through the row of M",
 				CalcEq(
 					Leg(
 						a.TermAs[A](
-							"module_sum(R.add, R.zero, T.labels(s), λu:(num → num). «row»(label_pair(u, «odd»(y(s)))))"),
+							"module_sum(R.add, R.zero, T.labels(s), λu:(num → num). «row»(label_pair(u, «payload»(y(s)))))"),
 						"the row runs over the labels whose odd half is that of y(s)",
 						By(
 							R,
@@ -357,7 +347,7 @@ var ProductPreservesBothRestrictions = productPreservesBothRestrictionsThm{famil
 							"    R.zero, "+
 							"    T.labels(s), "+
 							"    λu:(num → num). "+
-							"        M(«even»(y(s)), u) * T.coeff(«updated»(«evens»(y), s, u)) * V.coeff(«odds»(y)))"),
+							"        M(«tag»(y(s)), u) * T.coeff(«updated»(«tags»(y), s, u)) * V.coeff(«payloads»(y)))"),
 						"on the fibre each term is the entry of M times the coefficients of the two factors",
 						By(
 							factors,
@@ -380,9 +370,9 @@ var ProductPreservesBothRestrictions = productPreservesBothRestrictionsThm{famil
 							At(
 								ring.RightDistribSumOn.Read(comm_ring.RingOn.Read(R)),
 								labelsT,
-								a.TermAs[A]("V.coeff(«odds»(y))"),
+								a.TermAs[A]("V.coeff(«payloads»(y))"),
 								a.TermAs[Fun[Fun[Nat, Nat], A]](
-									"λu:(num → num). M(«even»(y(s)), u) * T.coeff(«updated»(«evens»(y), s, u))"))))))
+									"λu:(num → num). M(«tag»(y(s)), u) * T.coeff(«updated»(«tags»(y), s, u))"))))))
 		})
 
 		liftedCoefficientAtWord := ctx.Lemma(Statement{
@@ -418,7 +408,7 @@ var ProductPreservesBothRestrictions = productPreservesBothRestrictionsThm{famil
 			mapped := a.TermAs[SiteTensor[A, B]]("site_map(R, s, L, M, T)")
 			mappedProduct := a.TermAs[SiteTensor[A, B]]("«mappedProduct»")
 			product := a.TermAs[SiteTensor[A, B]]("site_product(R, T, V)")
-			evens := a.TermAs[Fun2[B, Nat, Nat]]("«evens»(x)")
+			evens := a.TermAs[Fun2[B, Nat, Nat]]("«tags»(x)")
 			mappedOn := a.Have(
 				"the local map keeps the first factor on the sites",
 				"site_tensor_on(R, J, site_map(R, s, L, M, T))",
@@ -426,7 +416,7 @@ var ProductPreservesBothRestrictions = productPreservesBothRestrictionsThm{famil
 			mappedProductOn := a.Have(
 				"the product with the mapped factor lies on the sites",
 				"site_tensor_on(R, J, «mappedProduct»)",
-				By(mappedOn, onV, At(site_tensor.ProductOn.Read(R), J, mapped, V)))
+				ByStructure(R, mappedOn, onV))
 			labelled := a.Have(
 				"the word reads a label of the mapped product at every site",
 				"∀t:B. x(t) ∈ «mappedProduct».labels(t)",
@@ -434,21 +424,21 @@ var ProductPreservesBothRestrictions = productPreservesBothRestrictionsThm{famil
 					t := b.FixAs[B]("t")
 					b.Show(
 						"a word reads a label at every site",
-						By(mappedProductOn, isWord, WordLabelAtSite.At(ops, J, mappedProduct, x, t)))
+						By(mappedProductOn, isWord, site_tensor.WordLabelAtSite.At(ops, J, mappedProduct, x, t)))
 				}))
 			halves := a.Conjuncts(
-				GroupPremises(labelled, ProductWordComponents.At(ops, mapped, V, x)),
+				GroupPremises(labelled, site_tensor.ProductWordComponents.At(ops, mapped, V, x)),
 				"the even halves are labels of the mapped factor",
 				"the odd halves are labels of the second factor",
 				"the halves pair back to the word",
 				"the coefficient is the product of the factors' coefficients")
 			evenWord := a.Have(
 				"the even halves form a word of the mapped factor",
-				"«evens»(x) ∈ «Words»(J, site_map(R, s, L, M, T).labels)",
-				By(mappedOn, halves[0], LabelledWordOnSites.At(ops, J, mapped, evens)))
+				"«tags»(x) ∈ «Words»(J, site_map(R, s, L, M, T).labels)",
+				By(mappedOn, halves[0], site_tensor.LabelledWordOnSites.At(ops, J, mapped, evens)))
 			evensAway := a.Have(
 				"away from s the even halves are labels of the first factor",
-				"∀t:B. t ≠ s ⇒ «even»(x(t)) ∈ T.labels(t)",
+				"∀t:B. t ≠ s ⇒ «tag»(x(t)) ∈ T.labels(t)",
 				Derive(func(b *Argument) {
 					t := b.FixAs[B]("t")
 					elsewhere := b.Assume()
@@ -477,7 +467,7 @@ var ProductPreservesBothRestrictions = productPreservesBothRestrictionsThm{famil
 					At(site_tensor.ProductOn.Read(R), J, T, V),
 					active,
 					liftedWord,
-					SiteMapCoefficient.At(
+					site_tensor.SiteMapCoefficient.At(
 						ops,
 						J,
 						product,
@@ -487,12 +477,12 @@ var ProductPreservesBothRestrictions = productPreservesBothRestrictionsThm{famil
 						x)))
 			mappedCoefficient := a.Have(
 				"the mapped factor sums the row of M against the first factor",
-				"site_map(R, s, L, M, T).coeff(«evens»(x)) = "+
+				"site_map(R, s, L, M, T).coeff(«tags»(x)) = "+
 					"module_sum(R.add, "+
 					"    R.zero, "+
 					"    T.labels(s), "+
-					"    λu:(num → num). M(«even»(x(s)), u) * T.coeff(«updated»(«evens»(x), s, u)))",
-				By(onT, active, evenWord, SiteMapCoefficient.At(ops, J, T, s, L, M, evens)))
+					"    λu:(num → num). M(«tag»(x(s)), u) * T.coeff(«updated»(«tags»(x), s, u)))",
+				By(onT, active, evenWord, site_tensor.SiteMapCoefficient.At(ops, J, T, s, L, M, evens)))
 			rowSum := a.Have(
 				"the Kronecker row factors through the row of M",
 				"module_sum(R.add, "+
@@ -503,8 +493,8 @@ var ProductPreservesBothRestrictions = productPreservesBothRestrictionsThm{famil
 					"module_sum(R.add, "+
 					"    R.zero, "+
 					"    T.labels(s), "+
-					"    λu:(num → num). M(«even»(x(s)), u) * T.coeff(«updated»(«evens»(x), s, u))) * "+
-					"V.coeff(«odds»(x))",
+					"    λu:(num → num). M(«tag»(x(s)), u) * T.coeff(«updated»(«tags»(x), s, u))) * "+
+					"V.coeff(«payloads»(x))",
 				By(
 					R,
 					onT,
@@ -563,14 +553,11 @@ var ProductPreservesBothRestrictions = productPreservesBothRestrictionsThm{famil
 			productOn := a.Have(
 				"the product lies on the sites",
 				"site_tensor_on(R, J, site_product(R, T, V))",
-				By(onT, onV, At(site_tensor.ProductOn.Read(R), J, T, V)))
+				ByStructure(R, onT, onV))
 			mappedProductOn := a.Have(
 				"the product with the mapped factor lies on the sites",
 				"site_tensor_on(R, J, «mappedProduct»)",
-				By(
-					mappedOn,
-					onV,
-					At(site_tensor.ProductOn.Read(R), J, a.TermAs[SiteTensor[A, B]]("site_map(R, s, L, M, T)"), V)))
+				ByStructure(R, mappedOn, onV))
 			liftedOn := a.Have(
 				"the lifted map lies on the sites",
 				"site_tensor_on(R, J, «lifted»)",
@@ -704,14 +691,11 @@ var ProductPreservesBothRestrictions = productPreservesBothRestrictionsThm{famil
 			productOn := a.Have(
 				"the product lies on the sites",
 				"site_tensor_on(R, J, site_product(R, T, V))",
-				By(onT, onV, At(site_tensor.ProductOn.Read(R), J, T, V)))
+				ByStructure(R, onT, onV))
 			mappedProductOn := a.Have(
 				"the product with the mapped factor lies on the sites",
 				"site_tensor_on(R, J, site_product(R, site_map(R, s, L, M, T), V))",
-				By(
-					mappedOn,
-					onV,
-					At(site_tensor.ProductOn.Read(R), J, a.TermAs[SiteTensor[A, B]]("site_map(R, s, L, M, T)"), V)))
+				ByStructure(R, mappedOn, onV))
 			lifted := a.Have(
 				"the Kronecker matrix acting at s gives a restriction of the product",
 				"site_restriction(R, "+

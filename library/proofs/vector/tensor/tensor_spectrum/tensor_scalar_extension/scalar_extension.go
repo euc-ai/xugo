@@ -319,21 +319,13 @@ var ScalarExtension = scalarExtensionThm{family.Add(registry.ProofEntry{
 								"site_tensor_on(restrict_ring(field_ring(F), K), "+
 									"    J, "+
 									"    site_power(restrict_ring(field_ring(F), K), «Lift»(i, T), suc(N)))",
-								By(
-									imageComm,
-									overImageT,
-									site_tensor.PowerOn.At(imageRing, J, liftT, exponent),
-									tensor_restriction.SitePowerDef.At(imageRing, liftT, exponent)))
+								ByStructure(imageComm, overImageT))
 							powerU := b.Have(
 								"the power of the lift of U is a tensor over K",
 								"site_tensor_on(restrict_ring(field_ring(F), K), "+
 									"    J, "+
 									"    site_power(restrict_ring(field_ring(F), K), «Lift»(i, U), suc(N)))",
-								By(
-									imageComm,
-									overImageU,
-									site_tensor.PowerOn.At(imageRing, J, liftU, exponent),
-									tensor_restriction.SitePowerDef.At(imageRing, liftU, exponent)))
+								ByStructure(imageComm, overImageU))
 							valueT := b.Have(
 								"q at the power is the power of q at the lift of T",
 								"q(site_power(restrict_ring(field_ring(F), K), «Lift»(i, T), suc(N))) = q(«Lift»(i, T)) ^ suc(N)",
@@ -376,8 +368,8 @@ var ScalarExtension = scalarExtensionThm{family.Add(registry.ProofEntry{
 								ByArith(
 									Normalized,
 									threshold.At(exponent),
-									tensor_restriction.SitePowerRestrictRing.At(extensionRing, K, liftT, exponent),
-									tensor_restriction.SitePowerRestrictRing.At(extensionRing, K, liftU, exponent)))
+									site_tensor.SitePowerRestrictRing.At(extensionRing, K, liftT, exponent),
+									site_tensor.SitePowerRestrictRing.At(extensionRing, K, liftU, exponent)))
 							reflected := b.Have(
 								"a restriction over the closed field reflects to q over K",
 								"q(site_power(restrict_ring(field_ring(F), K), «Lift»(i, T), suc(N))) ≤ "+
@@ -503,21 +495,13 @@ func proveScalarReflection(ctx *Script) *GoalStackNode {
 						"site_tensor_on(restrict_ring(field_ring(L), K), "+
 							"    J, "+
 							"    site_power(restrict_ring(field_ring(L), K), T, n))",
-						By(
-							baseComm,
-							onT,
-							site_tensor.PowerOn.At(baseRing, J, T, n),
-							tensor_restriction.SitePowerDef.At(baseRing, T, n)))
+						ByStructure(baseComm, onT))
 					powerU := b.Have(
 						"Uⁿ is a tensor over K",
 						"site_tensor_on(restrict_ring(field_ring(L), K), "+
 							"    J, "+
 							"    site_power(restrict_ring(field_ring(L), K), U, n))",
-						By(
-							baseComm,
-							onU,
-							site_tensor.PowerOn.At(baseRing, J, U, n),
-							tensor_restriction.SitePowerDef.At(baseRing, U, n)))
+						ByStructure(baseComm, onU))
 					powersOverE := b.Have(
 						"over E, Tⁿ restricts to Uⁿ",
 						"site_restriction(restrict_ring(field_ring(L), E), "+
@@ -535,16 +519,16 @@ func proveScalarReflection(ctx *Script) *GoalStackNode {
 							"site_power(restrict_ring(field_ring(L), E), T, n)",
 						By(
 							Normalized,
-							tensor_restriction.SitePowerRestrictRing.At(ambientRing, K, T, n),
-							tensor_restriction.SitePowerRestrictRing.At(ambientRing, E, T, n)))
+							site_tensor.SitePowerRestrictRing.At(ambientRing, K, T, n),
+							site_tensor.SitePowerRestrictRing.At(ambientRing, E, T, n)))
 					sameU := b.Have(
 						"Uⁿ is the same over K and over E",
 						"site_power(restrict_ring(field_ring(L), K), U, n) = "+
 							"site_power(restrict_ring(field_ring(L), E), U, n)",
 						By(
 							Normalized,
-							tensor_restriction.SitePowerRestrictRing.At(ambientRing, K, U, n),
-							tensor_restriction.SitePowerRestrictRing.At(ambientRing, E, U, n)))
+							site_tensor.SitePowerRestrictRing.At(ambientRing, K, U, n),
+							site_tensor.SitePowerRestrictRing.At(ambientRing, E, U, n)))
 					powers := b.Have(
 						"so over E the powers formed over K restrict",
 						"site_restriction(restrict_ring(field_ring(L), E), "+

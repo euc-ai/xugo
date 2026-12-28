@@ -20,8 +20,9 @@ import (
 // keeps it a tensor on the same sites: the labels are untouched, the homomorphism
 // keeps every coefficient in the target ring, and it sends the padding zero to zero.
 var ScalarLiftOn = scalarLiftOnThm{family.Add(registry.ProofEntry{
-	Name: "ScalarLiftOn",
-	Key:  "prop_6846ddd82d5e4f69",
+	Name:       "ScalarLiftOn",
+	Key:        "prop_6846ddd82d5e4f69",
+	Structural: true,
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). ∀S:ring_ops(C). ∀J:set(B). ∀i:(A → C). ∀T:site_tensor(A, B).",
 		Hypotheses: []string{
@@ -345,7 +346,7 @@ var ScalarLiftRestriction = scalarLiftRestrictionThm{family.Add(registry.ProofEn
 				b.Show(
 					"use the identity restriction of the lifted source",
 					same.Rw(),
-					By(liftedSourceOn, RestrictionRefl.At(S, J, b.TermAs[SiteTensor[C, B]]("«Lift»(i, U)"))))
+					ByStructure(liftedSourceOn))
 			})
 		a.Otherwise(
 			"lift each map in a nonempty restriction chain",

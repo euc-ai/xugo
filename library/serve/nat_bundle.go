@@ -223,11 +223,19 @@ func InstallNatBundle() {
 		// RingProveFull. PowOne/PowTwo give cheaper direct shortcuts for c=1,2.
 		// OnePow/ZeroPow handle the symbolic-n / special-base cases (`1^n = 1`,
 		// `0^n = COND(n=0, 1, 0)` which then collapses through trivialCondRewrite).
-		NatPow:  fromEntryAsStated(nat_arith.NatPow),
-		PowOne:  fromEntry(nat_arith.PowOne),
-		PowTwo:  fromEntry(nat_arith.PowTwo),
-		OnePow:  fromEntry(nat_arith.OnePow),
-		ZeroPow: fromEntry(nat_arith.ZeroPow),
+		// PowAdd is what a power of two literals is squared by, along the bits
+		// of its exponent (omega's NormNatExp), and what two powers of one
+		// base multiply by in a monomial; PowPow and MulPowDistrib read a
+		// symbolic exponent over a power and over a product (omega's
+		// monomial.go).
+		NatPow:        fromEntryAsStated(nat_arith.NatPow),
+		PowOne:        fromEntry(nat_arith.PowOne),
+		PowTwo:        fromEntry(nat_arith.PowTwo),
+		OnePow:        fromEntry(nat_arith.OnePow),
+		ZeroPow:       fromEntry(nat_arith.ZeroPow),
+		PowAdd:        fromEntryAsStated(nat_arith.PowAdd),
+		PowPow:        fromEntryAsStated(nat_arith.PowPow),
+		MulPowDistrib: fromEntryAsStated(nat_arith.MulPowDistrib),
 		// factorial recursion — powers the literal-factorial simp leaf
 		// (omega's factSimp) that folds `factorial(c)` to its numeral value c!.
 		Factorial: fromEntryAsStated(nat_arith.Factorial),

@@ -71,6 +71,7 @@ On abelian groups the n-th power is a homomorphism, and the homomorphic image is
 |---|---|
 | `ImageAbelianGroupOn` | `abelian_group_on(H)` under the same hypotheses, when `G` is abelian |
 | `PowerHomomorphism` | `abelian_group_on(G) ⇒ group_homomorphism(G, G, λx:A. monoid_pow(G.mul, G.one, x, n))` |
+| `FiniteProductGroup` | `finite(J) ∧ (∀i ∈ J. abelian_group_on(B(i)) ∧ finite(B(i).carrier))` ⇒ a finite abelian group `X` on a set of naturals with maps `d(·, i)`, each a homomorphism `X → B(i)` for `i ∈ J`, jointly one-to-one on `X.carrier`, and every tuple with `v(i) ∈ B(i).carrier` on `J` is `d(x, ·)` for some `x ∈ X.carrier` |
 
 ## Identity, composition and isomorphisms
 

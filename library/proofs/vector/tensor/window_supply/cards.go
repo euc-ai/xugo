@@ -4,7 +4,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/analysis/bose_measure"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_multiplicity"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_translation"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/momentum_profile"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/power_query"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/probe_lattice"
@@ -113,8 +113,7 @@ var MomentumCellDecomposition = momentumCellDecompositionThm{family.Add(registry
 			"∀j e:num. " +
 				"    j < n ∧ e < q(j) ⇒ " +
 				"    B(j, e) ∈ vec_plane ∧ " +
-				"    (∀ξ:(num → real). " +
-				"        ξ ∈ E(j) ⇒ dot⟨2⟩(real_add, real_mul, ξ, B(j, e)) - s(j, e) < profile_energy(f, ξ))",
+				"    (∀ξ:(num → real). ξ ∈ E(j) ⇒ ⟪ξ, B(j, e)⟫_2 - s(j, e) < profile_energy(f, ξ))",
 		},
 		Conclusion: "∃c:(num → D → set(prod((num → num) → complex, (num → num) → complex))). " +
 			"∃k:(num → real). " +
@@ -1491,7 +1490,7 @@ var ResidueLabelCapacity = residueLabelCapacityThm{family.Add(registry.ProofEntr
 		momentum_profile.WindowRectangleMeet,
 		tensor_window.WindowReadingBound,
 		momentum_profile.WindowProbeOn,
-		cone_value.ConeFreshTapRaise,
+		cone_translation.ConeLabelSecondTap,
 		probe_lattice.ProbeCapacityFresh,
 		probe_lattice.ProbeListDeficit,
 		probe_lattice.ProbeDecoupling,

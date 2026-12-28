@@ -85,30 +85,6 @@ func (th characterThroughLevelReading) At(ρ ext.Typed[ext.Fun[Permutation[Compl
 	return th.fact.At(ρ)
 }
 
-type commonGaloisLevelThm struct{ entry *registry.ProofEntry }
-
-func (th commonGaloisLevelThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th commonGaloisLevelThm) DepName() string { return th.entry.Name }
-
-func (th commonGaloisLevelThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th commonGaloisLevelThm) At(E ext.Typed[FieldOps[Complex]], T ext.Typed[ext.Set[FieldOps[Complex]]]) Fact {
-	return At(th.entry, E, T)
-}
-
-type commonGaloisLevelReading struct{ fact Fact }
-
-func (th commonGaloisLevelReading) AsFact() Fact { return th.fact }
-
-func (th commonGaloisLevelThm) Read(instance any) commonGaloisLevelReading {
-	return commonGaloisLevelReading{fact: Read(th.entry, instance)}
-}
-
-func (th commonGaloisLevelReading) At(T ext.Typed[ext.Set[FieldOps[Complex]]]) Fact {
-	return th.fact.At(T)
-}
-
 type finiteGaloisLevelsThm struct{ entry *registry.ProofEntry }
 
 func (th finiteGaloisLevelsThm) Entry() *registry.ProofEntry { return th.entry }
@@ -131,58 +107,6 @@ func (th finiteGaloisLevelsThm) Read(instance any) finiteGaloisLevelsReading {
 
 func (th finiteGaloisLevelsReading) At(T ext.Typed[ext.Set[FieldOps[Complex]]]) Fact {
 	return th.fact.At(T)
-}
-
-type galoisLevelHostThm struct{ entry *registry.ProofEntry }
-
-func (th galoisLevelHostThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th galoisLevelHostThm) DepName() string { return th.entry.Name }
-
-func (th galoisLevelHostThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th galoisLevelHostThm) At(P ext.Typed[ext.Set[Complex]]) Fact {
-	return At(th.entry, P)
-}
-
-type hostAlgebraicThm struct{ entry *registry.ProofEntry }
-
-func (th hostAlgebraicThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th hostAlgebraicThm) DepName() string { return th.entry.Name }
-
-func (th hostAlgebraicThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th hostAlgebraicThm) At(K ext.Typed[FieldOps[Complex]]) Fact {
-	return At(th.entry, K)
-}
-
-type hostAlgebraicReading struct{ fact Fact }
-
-func (th hostAlgebraicReading) AsFact() Fact { return th.fact }
-
-func (th hostAlgebraicThm) Read(instance any) hostAlgebraicReading {
-	return hostAlgebraicReading{fact: Read(th.entry, instance)}
-}
-
-type hostGaloisClosureThm struct{ entry *registry.ProofEntry }
-
-func (th hostGaloisClosureThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th hostGaloisClosureThm) DepName() string { return th.entry.Name }
-
-func (th hostGaloisClosureThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th hostGaloisClosureThm) At(L ext.Typed[FieldOps[Complex]]) Fact {
-	return At(th.entry, L)
-}
-
-type hostGaloisClosureReading struct{ fact Fact }
-
-func (th hostGaloisClosureReading) AsFact() Fact { return th.fact }
-
-func (th hostGaloisClosureThm) Read(instance any) hostGaloisClosureReading {
-	return hostGaloisClosureReading{fact: Read(th.entry, instance)}
 }
 
 type matchBaseChangeThm struct{ entry *registry.ProofEntry }

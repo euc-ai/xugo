@@ -262,6 +262,34 @@ func (th injectivePacketRowFoldThm) At(m, h, A, D ext.Typed[Nat], p, q ext.Typed
 	return At(th.entry, m, h, A, D, p, q, C, U, V)
 }
 
+type intIndexedProductsSumThm struct{ entry *registry.ProofEntry }
+
+func (th intIndexedProductsSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th intIndexedProductsSumThm) DepName() string { return th.entry.Name }
+
+func (th intIndexedProductsSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th intIndexedProductsSumThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th intIndexedProductsSumThm) At[Type0, Type1 TypePhantom](K ext.Typed[ext.Set[Type0]], X ext.Typed[ext.Fun2[Type0, Type1, Bool]], z ext.Typed[ext.Fun[Type0, Type1]], q ext.Typed[ext.Fun2[Type0, Type1, Int]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(K, X, z, q)
+}
+
+type intIndexedProductsSumReading struct{ fact Fact }
+
+func (th intIndexedProductsSumReading) AsFact() Fact { return th.fact }
+
+func (th intIndexedProductsSumThm) Read(instance any) intIndexedProductsSumReading {
+	return intIndexedProductsSumReading{fact: Read(th.entry, instance)}
+}
+
+func (th intIndexedProductsSumReading) At[Type0, Type1 TypePhantom](X ext.Typed[ext.Fun2[Type0, Type1, Bool]], z ext.Typed[ext.Fun[Type0, Type1]], q ext.Typed[ext.Fun2[Type0, Type1, Int]]) Fact {
+	return th.fact.At(X, z, q)
+}
+
 type intProductAbsBoundThm struct{ entry *registry.ProofEntry }
 
 func (th intProductAbsBoundThm) Entry() *registry.ProofEntry { return th.entry }
@@ -810,6 +838,34 @@ func (th intervalRecurrenceBoundReading) At(N, A, M ext.Typed[Nat], Z ext.Typed[
 	return th.fact.At(N, A, M, Z, S, C, L, R, j)
 }
 
+type jointLabelsThm struct{ entry *registry.ProofEntry }
+
+func (th jointLabelsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th jointLabelsThm) DepName() string { return th.entry.Name }
+
+func (th jointLabelsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th jointLabelsThm) Inst(bindA, bindC, bindE TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindC, bindE)
+}
+
+func (th jointLabelsThm) At[Type0, Type1, Type2 TypePhantom](J ext.Typed[ext.Set[Type0]], P ext.Typed[ext.Fun2[Type0, Type1, Bool]], Λ ext.Typed[ext.Fun2[Type0, Type2, Bool]], ζ ext.Typed[ext.Fun[Type0, Type2]], g ext.Typed[ext.Fun[Type0, Nat]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindE[Type2]()).At(J, P, Λ, ζ, g)
+}
+
+type jointLabelsReading struct{ fact Fact }
+
+func (th jointLabelsReading) AsFact() Fact { return th.fact }
+
+func (th jointLabelsThm) Read(instance any) jointLabelsReading {
+	return jointLabelsReading{fact: Read(th.entry, instance)}
+}
+
+func (th jointLabelsReading) At[Type0, Type1, Type2 TypePhantom](P ext.Typed[ext.Fun2[Type0, Type1, Bool]], Λ ext.Typed[ext.Fun2[Type0, Type2, Bool]], ζ ext.Typed[ext.Fun[Type0, Type2]], g ext.Typed[ext.Fun[Type0, Nat]]) Fact {
+	return th.fact.At(P, Λ, ζ, g)
+}
+
 type openIntervalPivotThm struct{ entry *registry.ProofEntry }
 
 func (th openIntervalPivotThm) Entry() *registry.ProofEntry { return th.entry }
@@ -868,6 +924,34 @@ func (th packetKernelFoldThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th packetKernelFoldThm) At(m, h, A ext.Typed[Nat], p, q ext.Typed[ext.Fun[Nat, Nat]], C, U, V ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return At(th.entry, m, h, A, p, q, C, U, V)
+}
+
+type pairSumsThm struct{ entry *registry.ProofEntry }
+
+func (th pairSumsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th pairSumsThm) DepName() string { return th.entry.Name }
+
+func (th pairSumsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th pairSumsThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th pairSumsThm) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type0]], P ext.Typed[ext.Fun2[Type0, Type1, Bool]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(J, P)
+}
+
+type pairSumsReading struct{ fact Fact }
+
+func (th pairSumsReading) AsFact() Fact { return th.fact }
+
+func (th pairSumsThm) Read(instance any) pairSumsReading {
+	return pairSumsReading{fact: Read(th.entry, instance)}
+}
+
+func (th pairSumsReading) At[Type0, Type1 TypePhantom](P ext.Typed[ext.Fun2[Type0, Type1, Bool]]) Fact {
+	return th.fact.At(P)
 }
 
 type rowKernelApplyThm struct{ entry *registry.ProofEntry }

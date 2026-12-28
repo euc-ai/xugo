@@ -12,7 +12,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/real_rpow"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
-	"github.com/euc-ai/xugo/library/proofs/sets/indexed_functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
@@ -124,14 +123,10 @@ var SoftDirectSum = softDirectSumThm{family.Add(registry.ProofEntry{
 					wordsFinite := a.Have(
 						"T has finitely many words on S",
 						"finite(indexed_functions(S, λs:B. λk:num. 0, T.labels))",
-						By(
+						ByIndex(
 							onS,
 							site_tensor.OnFinite.At(R, S, T),
-							At(site_tensor.OnLabelsFinite.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[B]()), R, S, T),
-							indexed_functions.IndexedFunctionsFinite.At(
-								S,
-								a.TermAs[Fun2[B, Nat, Nat]]("λs:B. λk:num. 0"),
-								a.TermAs[Fun2[B, Fun[Nat, Nat], Bool]]("T.labels"))))
+							At(site_tensor.OnLabelsFinite.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[B]()), R, S, T)))
 					v, survives := a.ObtainAs[Fun2[B, Nat, Nat]](
 						"some coefficient of T is nonzero",
 						"∃v:(B → num → num). T.coeff(v) ≠ R.zero",
@@ -370,7 +365,7 @@ var SoftDirectSum = softDirectSumThm{family.Add(registry.ProofEntry{
 								SplitConjAll(
 									Case(
 										"it lies on S",
-										By(R, onS, nextOn, site_tensor.DirectSumOn.At(ring, S, C, next))),
+										ByStructure(R, onS, nextOn)),
 									Case(
 										"it is nonzero, since the nonzero C is a restriction of it",
 										Derive(func(a *Argument) {
@@ -442,54 +437,21 @@ var SoftDirectSum = softDirectSumThm{family.Add(registry.ProofEntry{
 					n, k *Expr[Nat],
 					onT, onU Fact,
 				) {
-					ring := a.TermAs[RingOps[A]]("R")
-					complement := a.TermAs[Nat]("n - k")
-					firstPower := a.TermAs[SiteTensor[A, B]]("site_power(R, T, k)")
-					secondPower := a.TermAs[SiteTensor[A, B]]("site_power(R, U, n - k)")
 					finiteS := a.Have(
 						"S is finite",
 						"finite(S)",
-						By(onT, site_tensor.OnFinite.At(ring, S, T)))
+						ByStructure(onT))
 					diagonalOn := a.Have(
 						"the diagonal of size binomial(n, k) lies on S",
 						"site_tensor_on(R, S, site_diagonal(R, S, number_labels(binomial(n, k))))",
-						By(
+						ByStructure(
 							R,
 							finiteS,
-							site_tensor.DiagonalOn.At(
-								ring, S, S, a.TermAs[Set[Fun[Nat, Nat]]]("number_labels(binomial(n, k))")),
 							site_tensor.NumberLabelsCard.At(a.TermAs[Nat]("binomial(n, k)")),
 							set_order.SubsetRefl.At(S)))
-					firstPowerOn := a.Have(
-						"so does Tᵏ",
-						"site_tensor_on(R, S, site_power(R, T, k))",
-						By(
-							Normalized,
-							R,
-							onT,
-							site_tensor.PowerOn.At(ring, S, T, k),
-							tensor_restriction.SitePowerDef.At(ring, T, k)))
-					secondPowerOn := a.Have(
-						"and Uⁿ⁻ᵏ",
-						"site_tensor_on(R, S, site_power(R, U, n - k))",
-						By(
-							R,
-							onU,
-							site_tensor.PowerOn.At(ring, S, U, complement),
-							tensor_restriction.SitePowerDef.At(ring, U, complement)))
 					a.Show(
-						"products of tensors on S lie on S",
-						By(
-							R,
-							diagonalOn,
-							firstPowerOn,
-							secondPowerOn,
-							site_tensor.ProductOn.At(ring, S, firstPower, secondPower),
-							site_tensor.ProductOn.At(
-								ring,
-								S,
-								a.TermAs[SiteTensor[A, B]]("site_diagonal(R, S, number_labels(binomial(n, k)))"),
-								a.TermAs[SiteTensor[A, B]]("site_product(R, site_power(R, T, k), site_power(R, U, n - k))"))))
+						"the product of the diagonal and the two powers lies on S",
+						ByStructure(R, diagonalOn, onT, onU))
 				})
 			// A spectral point on J prices a binomial block by the product of the prices of its diagonal
 			// and of its two powers.
@@ -529,12 +491,7 @@ var SoftDirectSum = softDirectSumThm{family.Add(registry.ProofEntry{
 					firstPowerOn := a.Have(
 						"so does Tᵏ",
 						"site_tensor_on(R, J, site_power(R, T, k))",
-						By(
-							Normalized,
-							R,
-							firstOnJ,
-							site_tensor.PowerOn.At(ring, J, T, k),
-							tensor_restriction.SitePowerDef.At(ring, T, k)))
+						ByStructure(R, firstOnJ))
 					firstPowerPrice := a.Have(
 						"F prices Tᵏ at F(T)ᵏ",
 						"F(site_power(R, T, k)) = F(T) ^ k",
@@ -546,11 +503,7 @@ var SoftDirectSum = softDirectSumThm{family.Add(registry.ProofEntry{
 					secondPowerOn := a.Have(
 						"so does Uⁿ⁻ᵏ",
 						"site_tensor_on(R, J, site_power(R, U, n - k))",
-						By(
-							R,
-							secondOnJ,
-							site_tensor.PowerOn.At(ring, J, U, complement),
-							tensor_restriction.SitePowerDef.At(ring, U, complement)))
+						ByStructure(R, secondOnJ))
 					secondPowerPrice := a.Have(
 						"F prices Uⁿ⁻ᵏ at F(U)ⁿ⁻ᵏ",
 						"F(site_power(R, U, n - k)) = F(U) ^ (n - k)",
@@ -558,17 +511,11 @@ var SoftDirectSum = softDirectSumThm{family.Add(registry.ProofEntry{
 					diagonalOn := a.Have(
 						"the diagonal lies on J",
 						"site_tensor_on(R, J, site_diagonal(R, S, number_labels(binomial(n, k))))",
-						By(
-							R,
-							finiteJ,
-							inside,
-							site_tensor.DiagonalOn.At(
-								ring, J, S, a.TermAs[Set[Fun[Nat, Nat]]]("number_labels(binomial(n, k))")),
-							site_tensor.NumberLabelsCard.At(a.TermAs[Nat]("binomial(n, k)"))))
+						ByStructure(R, finiteJ, inside, site_tensor.NumberLabelsCard.At(a.TermAs[Nat]("binomial(n, k)"))))
 					productOn := a.Have(
 						"so does the product of the two powers",
 						"site_tensor_on(R, J, site_product(R, site_power(R, T, k), site_power(R, U, n - k)))",
-						By(R, firstPowerOn, secondPowerOn, site_tensor.ProductOn.At(ring, J, firstPower, secondPower)))
+						ByStructure(R, firstPowerOn, secondPowerOn))
 					a.Show(
 						"a spectral point is multiplicative",
 						ByArith(
@@ -617,7 +564,7 @@ var SoftDirectSum = softDirectSumThm{family.Add(registry.ProofEntry{
 					finiteS := a.Have(
 						"S is finite",
 						"finite(S)",
-						By(onT, site_tensor.OnFinite.At(ring, S, T)))
+						ByStructure(onT))
 					blockValues := a.Have(
 						"G prices each block at its binomial term",
 						"∀k:num. G(«binomial block»(R, S, T, U, n, k)) = «binomial term»(G(T), G(U), n, k)",
@@ -653,7 +600,7 @@ var SoftDirectSum = softDirectSumThm{family.Add(registry.ProofEntry{
 					sumOn := a.Have(
 						"T ⊕ U lies on S",
 						"site_tensor_on(R, S, site_direct_sum(R, S, T, U))",
-						By(R, onT, onU, site_tensor.DirectSumOn.At(ring, S, T, U)))
+						ByStructure(R, onT, onU))
 					powerValue := a.Have(
 						"G prices (T ⊕ U)ⁿ at G(T ⊕ U)ⁿ",
 						"G(«powered sum»(R, S, T, U, n)) = G(site_direct_sum(R, S, T, U)) ^ n",
@@ -928,7 +875,7 @@ var SoftDirectSum = softDirectSumThm{family.Add(registry.ProofEntry{
 					sumOnS := a.Have(
 						"T ⊕ U lies on S",
 						"site_tensor_on(R, S, site_direct_sum(R, S, T, U))",
-						By(commutative, onT, onU, site_tensor.DirectSumOn.At(R, S, T, U)))
+						ByStructure(commutative, onT, onU))
 					sumOnJ := a.Have(
 						"and on J",
 						"site_tensor_on(R, J, site_direct_sum(R, S, T, U))",
@@ -990,11 +937,7 @@ var SoftDirectSum = softDirectSumThm{family.Add(registry.ProofEntry{
 					powerOnS := a.Have(
 						"(T ⊕ U)ⁿ lies on S",
 						"site_tensor_on(R, S, «powered sum»(R, S, T, U, n))",
-						By(
-							commutative,
-							sumOnS,
-							site_tensor.PowerOn.At(R, S, sum, n),
-							tensor_restriction.SitePowerDef.At(R, sum, n)))
+						ByStructure(commutative, sumOnS))
 					powerPrice := a.Have(
 						"F prices (T ⊕ U)ⁿ at F(T ⊕ U)ⁿ",
 						"F(«powered sum»(R, S, T, U, n)) = F(site_direct_sum(R, S, T, U)) ^ n",

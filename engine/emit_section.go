@@ -326,6 +326,10 @@ func (e *Engine) EmitSection(req *EmitSectionRequest) (*EmitSectionResult, error
 	if err != nil {
 		return nil, err
 	}
+	// Collect after section selection so discarded drafts contribute
+	// neither certificates nor implicit record-equation dependencies.
+	cnfProto, recordDeps, captureErr := emit.CollectReplayInputs(e.env, recorded)
+	opts.ExtraDepNames = append(opts.ExtraDepNames, recordDeps...)
 	// Only the member's own rendering is held to its family's reach.
 	clear(unreachable)
 	member, err := emit.EmitMember(recorded, e.env.ProofService.LoadConstMeta, opts)
@@ -347,9 +351,8 @@ func (e *Engine) EmitSection(req *EmitSectionRequest) (*EmitSectionResult, error
 	// The rendering reads none of the certificates, so a collection that
 	// fails returns the member beside its error: the Go is read while
 	// the MISS is diagnosed.
-	cnfProto, err := emit.CollectCNFCache(e.env, recorded)
-	if err != nil {
-		return result, fmt.Errorf("collect CNF cache: %w", err)
+	if captureErr != nil {
+		return result, fmt.Errorf("collect CNF cache: %w", captureErr)
 	}
 	if !cnfProto.IsEmpty() {
 		b, mErr := proto.Marshal(cnfProto)

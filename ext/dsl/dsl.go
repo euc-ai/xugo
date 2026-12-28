@@ -285,7 +285,9 @@ type ParseScope struct {
 	// working at an instance of the structure (`add ↦ real_add`,
 	// `zero ↦ &0`, read off the instance theorem). A name the text
 	// binds by a quantifier, or the scope declares as a variable, wins
-	// over an entry here.
+	// over an entry here, and so does the field of that name of a
+	// record in scope, unless the application's types contradict the
+	// record and fit the entry (implicit.go, shortReadings).
 	ImplicitBindings map[string]core.Term
 
 	// ImplicitCompleted, when set, is told of every implicit argument

@@ -1938,6 +1938,50 @@ var ModuleSumSupport = moduleSumSupportThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// ModuleSumSupportedImage — if F takes the value e outside the image
+// of an injection from s into t, fold F over t by folding F ∘ g over s.
+// Discard the identity terms, then count each image index once.
+var ModuleSumSupportedImage = moduleSumSupportedImageThm{family.Add(registry.ProofEntry{
+	Name: "ModuleSumSupportedImage",
+	Key:  "prop_f930d52c6969b5eb",
+	Build: comm_monoid.CommMonoidOn.Law(Statement{
+		Binders: "∀t:set(E). ∀s:set(D). ∀g:(D → E). ∀F:(E → A).",
+		Hypotheses: []string{
+			"finite(t)",
+			"finite(s)",
+			"image(g, s) ⊆ t",
+			"injective_on(s, g)",
+			"∀y:E. y ∈ t ⇒ F(y) ∈ c",
+			"∀y:E. y ∈ t ∧ y ∉ image(g, s) ⇒ F(y) = e",
+		},
+		Conclusion: "module_sum(op, e, t, F) = module_sum(op, e, s, λx:D. F(g(x)))",
+	},
+		func(
+			a *Argument,
+			monoid comm_monoid.CommMonoidFact[on.C],
+			t *Expr[Set[E]],
+			s *Expr[Set[D]],
+			g *Arrow[D, E],
+			F *Arrow[E, A],
+			finiteT, finiteS, imageSubset, injective, onT, offImage Fact,
+		) {
+			onImage := a.Have(
+				"g maps s into t, where F takes values in c",
+				"∀x:D. x ∈ s ⇒ F(g(x)) ∈ c",
+				a.ForEach(func(x *Expr[D]) Action { return BySets(imageSubset, onT.At(g.Apply(x))) }))
+			a.Show(
+				"fold F over t by running through s",
+				CalcEq(
+					Leg(
+						a.TermAs[A]("module_sum(op, e, image(g, s), F)"),
+						"discard the identity terms outside the image",
+						By(finiteT, imageSubset, onT, offImage, ModuleSumSupport.Read(monoid))),
+					FinalLeg(
+						"each image index has exactly one preimage in s",
+						By(finiteS, injective, onImage, ModuleSumImage.Read(monoid)))))
+		}),
+})}
+
 // ModuleSumSingle — a fold over a part t of {x} is F(x), when F(x) is e
 // should x lie off t: the fold over t is the fold over {x}, one term before
 // the empty fold.

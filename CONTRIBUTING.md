@@ -192,6 +192,10 @@ What a first contribution meets:
   The same run checks and saves the strict proof in the sibling
   `<family>.proof.pb`, even for a keyless member. Include both files'
   changes in the landing. Check for a new untracked proof file.
+  The row carries a digest of the member's source, and Integrity names
+  a member whose source changed after its recording: record after the
+  last edit. The run warns of a member whose build would not survive
+  the source check's deadline on CI's runner (`WARNING: SLOW BUILD`).
   [Family certificate commands](library/integrity/proof-linking.md#family-certificate-files)
   cover backfill and kernel replay.
 
@@ -440,6 +444,7 @@ except the sweep, which edits proof files:
 | Variable | Effect |
 |---|---|
 | `XUGO_DUMP_STEPS` | beside `XUGO_SOURCE_ONE`: prints the built member's proof tree, every node's step and goal |
+| `XUGO_STEP_TIMES` | `=1` beside `XUGO_RECORD_FAMILY`: for every member recorded, `TestRecordFamily` lists the steps of its strict replay that held the most wall time — the five heaviest and every step above a twentieth of the build, each with its time and share, the verb and kind it ran as, the source line it is written at and the labels of the blocks enclosing it. Unset, the list follows a `SLOW BUILD` warning alone |
 | `XUGO_RECURATE_PROBE` | `TestZZRecurateProbe` replays the one named member without recovering a panic, so a failing edit shows its full stack |
 | `XUGO_REPLAY_TRACE` | beside `XUGO_RECURATE_PROBE`: every `Apply` and `Do` on a section the replay runs is logged with its goal; a step a closer runs inside one is not |
 | `XUGO_WITNESS_PROBE_DEP` | `TestZZWitnessOrderProbe` prints the named member's statement, its installed form and a ground cite at distinguishable numerals: which stated slot fills which binder |
@@ -463,9 +468,8 @@ Set by the tests for the processes they start, and never by hand:
 
 | Variable | Effect |
 |---|---|
-| `XUGO_SOURCE_FAMILY`, `XUGO_SOURCE_ENTRIES`, `XUGO_SOURCE_RESULTS` | `TestSourceCheck` hands each family's child process its family, the entries to replay and the file to report into |
-| `XUGO_SOURCE_START` | the source scheduler stamps each family child with its launch time, in Unix nanoseconds; the child reports the time from launch to its first replay as its process startup |
-| `XUGO_SOURCE_EVIDENCE` | the differential source check sets it to `1` in its reference and incremental children; each then records per member what the replay read (certificates, library reads, unfolded definitions, scope), which the comparison holds equal |
+| `XUGO_SOURCE_FAMILY`, `XUGO_SOURCE_ENTRIES`, `XUGO_SOURCE_RESULTS` | `TestSourceCheck` hands each child process its family, the chunk of entries to replay and the file to report into |
+| `XUGO_SOURCE_START` | the source scheduler stamps each child with its launch time, in Unix nanoseconds; the child reports the time from launch to its first replay as its process startup |
 | `XUGO_TEST_READ_LATENCY_CHILD` | marks the fresh child process of the corpus gates' read-latency test |
 | `XUGO_TEST_ENGINE_INIT_CHILD` | marks the fresh child process of the command's production-startup test |
 | `XUGO_TEST_ENGINE_FREE_LINE` | the command line the child process of the `xugo` command's engine-free test runs `main` on |

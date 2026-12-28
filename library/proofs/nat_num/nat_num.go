@@ -38,6 +38,13 @@
 // bool, so the chapter's definitional layer is nat_arith's recursion
 // principle at a different result type; it stands above nat_div_mod
 // for the laws that read parity off a remainder.
+// - diagonal_scale — the common scale of the diagonal construction: the
+// budget 2^(i·T) of i units at scale T, the sizes read off it, and the
+// growth estimate that admits every large exponent at every large T.
+// - weak_compositions — the weak compositions of a number into parts, the
+// mean of a function at the first part of a uniform one, and the binomial
+// waiting-time sums that bound the mean of the smaller of two column sums
+// of a table of compositions.
 //
 // Divisibility is defined here, inside ℕ. `a ∣ b` is arithmetic, and a
 // divisibility DEFINED through the ℤ embedding would put ℤ underneath
@@ -58,6 +65,7 @@ package nat_num
 
 import (
 	_ "github.com/euc-ai/xugo/library/proofs/nat_num/binomial"
+	_ "github.com/euc-ai/xugo/library/proofs/nat_num/diagonal_scale"
 	_ "github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	_ "github.com/euc-ai/xugo/library/proofs/nat_num/nat_congruence"
 	_ "github.com/euc-ai/xugo/library/proofs/nat_num/nat_div_mod"
@@ -74,4 +82,5 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/nat_num/primes_in_progressions"
 	_ "github.com/euc-ai/xugo/library/proofs/nat_num/sum_of_squares"
 	_ "github.com/euc-ai/xugo/library/proofs/nat_num/totient"
+	_ "github.com/euc-ai/xugo/library/proofs/nat_num/weak_compositions"
 )

@@ -159,6 +159,24 @@ type ProverEnv struct {
 	// and the member text are untouched.
 	ByAuditReport func(finding string)
 
+	// ByWatch, when non-nil, is called as each By the env runs starts its
+	// ladder, with the By's label — its premise list, and the source line
+	// where it is written in Go — and returns what the By calls when the
+	// ladder has ended, closed or failed. A By written in Go runs under
+	// no deadline, and the hook is how a harness names one that does not
+	// end: the recorder wires it for the run that records and for the
+	// strict replay behind it. A session's `by` has its request's
+	// deadline for that. The hook is told and decides nothing: a By runs
+	// the same steps with it and without.
+	ByWatch func(label string) (ended func())
+
+	// StepTimes, when non-nil, collects the wall time of every step a
+	// Script on this env runs, named for the author (step_time.go): the
+	// recorder hands one to the strict replay and prints the heaviest
+	// steps of a slow build from it. Sessions and every other replay
+	// leave it nil, and a Script then times nothing.
+	StepTimes *StepTimes
+
 	CnfRefuterTimeout time.Duration
 	// CnfNormalizationCache is the legacy single-level cache used by
 	// refuter.CreateRefuter (full pipeline). Keyed on raw-hyp alpha key,
@@ -331,8 +349,9 @@ func (env *ProverEnv) InstallCNFStore(front *MemoryCNFStore) {
 //
 // The derived env shares what the closers read: the scope, the Forcer, the named
 // library and its resolver, the theorem registry (whose cache stays this
-// env's), the normalization caches, the audit hook and the refuter
-// timeout. The runtime library overlay is copied under its lock, since
+// env's), the normalization caches, the audit hook, the By watch, the
+// step-time collector and the refuter timeout. The runtime library
+// overlay is copied under its lock, since
 // each env guards its overlay with a lock of its own. The ThmCache
 // starts empty: the By, SetTac and refute executors read theorems
 // through the registry, never from the env's cache.
@@ -356,6 +375,8 @@ func (env *ProverEnv) CNFCaptureEnv(store CNFStore) *ProverEnv {
 		RequireCNFCacheHit:    true,
 		CNFCacheCaptureOnly:   true,
 		ByAuditReport:         env.ByAuditReport,
+		ByWatch:               env.ByWatch,
+		StepTimes:             env.StepTimes,
 		CnfRefuterTimeout:     env.CnfRefuterTimeout,
 		CnfNormalizationCache: env.CnfNormalizationCache,
 		CnfNormalizeCache:     env.cnfNormalizeCache(),

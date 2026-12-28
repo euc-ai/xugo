@@ -113,11 +113,7 @@ var PlacedWirePrice = placedWirePriceThm{family.Add(registry.ProofEntry{
 		wireOn := a.Have(
 			"the wire on its two indices is a tensor on {α, β}",
 			"site_tensor_on(R, {α, β}, site_diagonal(R, {α, β}, L))",
-			By(
-				finitePair,
-				finiteL,
-				Read(site_tensor.DiagonalOn, R).At(pair, pair, L),
-				set_order.SubsetRefl.At(pair)))
+			ByStructure(R, finitePair, finiteL, set_order.SubsetRefl.At(pair)))
 		placedNonzero := a.Have(
 			"with a nonzero coefficient, so the placed wire has one",
 			"site_nonzero(R, «placedWire»)",
@@ -473,8 +469,9 @@ var WiredProduct = wiredProductThm{family.Add(registry.ProofEntry{
 // tensor with the wire (WiredProduct), and a restriction on a set of sites is a
 // tensor on it.
 var WiredOn = wiredOnThm{family.Add(registry.ProofEntry{
-	Name: "WiredOn",
-	Key:  "prop_238ab4d47e0dcb15",
+	Name:       "WiredOn",
+	Key:        "prop_238ab4d47e0dcb15",
+	Structural: true,
 	Build: family.Theorem(Statement{
 		Binders: "∀R:comm_ring_on(A). ∀I:set(num). ∀V:site_tensor(A, num). ∀α β:num. ∀L:set(num → num).",
 		Hypotheses: []string{

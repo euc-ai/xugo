@@ -64,6 +64,16 @@ the product of the inverses in reverse order.
 | `InvMulOn` | `G.inv(x * y) = G.inv(y) * G.inv(x)` |
 | `InvOneOn` | `G.inv(G.one) = G.one` |
 
+## Bijections of the group ([bijections.go](bijections.go))
+
+Multiplying on the right by an element, and inverting, map the carrier
+one-to-one onto itself: each has a two-sided inverse on it.
+
+| member | statement for carrier points |
+|---|---|
+| `MulRightBijectiveOn` | `bijective_on(G.carrier, G.carrier, λx. x * a)` |
+| `InvBijectiveOn` | `bijective_on(G.carrier, G.carrier, G.inv)` |
+
 ## Subgroups and normal subgroups
 
 `subgroup(G, h)` says `h ⊆ G.carrier`, contains `G.one`, and is closed

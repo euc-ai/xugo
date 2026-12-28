@@ -63,18 +63,18 @@ var DirectSumLabels = directSumLabelsThm{family.Add(registry.ProofEntry{
 					LeftHolds(
 						"a label of the first block",
 						Given(func(c *Argument, first Fact) {
-							u, tagging := c.Unpack(first, "u")
+							_, tagging := c.Unpack(first, "u")
 							c.Show(
 								"the payload is the label tagged",
-								By(tagging, At(site_tensor.LabelPairEval, c.TermAs[Fun[Nat, Nat]]("number_label(0)"), u)))
+								By(tagging, site_tensor.LabelPairEval))
 						})),
 					RightHolds(
 						"a label of the second block",
 						Given(func(c *Argument, second Fact) {
-							v, tagging := c.Unpack(second, "v")
+							_, tagging := c.Unpack(second, "v")
 							c.Show(
 								"the payload is the label tagged",
-								By(tagging, At(site_tensor.LabelPairEval, c.TermAs[Fun[Nat, Nat]]("number_label(1)"), v)))
+								By(tagging, site_tensor.LabelPairEval))
 						}))))
 			})
 		a.Backward(
@@ -126,10 +126,10 @@ var DirectSumLabelTags = directSumLabelTagsThm{family.Add(registry.ProofEntry{
 						b.Forward(
 							"a label of the first block reads the first tag",
 							func(c *Argument, inFirst Fact) {
-								u, tagging := c.Unpack(inFirst, "u")
+								_, tagging := c.Unpack(inFirst, "u")
 								c.Show(
 									"the even places read the tag",
-									By(Normalized, tagging, At(site_tensor.LabelPairEval, first, u)))
+									By(Normalized, tagging, site_tensor.LabelPairEval))
 							})
 						b.Backward(
 							"the first tag puts the label in the first block",
@@ -159,10 +159,10 @@ var DirectSumLabelTags = directSumLabelTagsThm{family.Add(registry.ProofEntry{
 						b.Forward(
 							"a label of the second block reads the second tag",
 							func(c *Argument, inSecond Fact) {
-								u, tagging := c.Unpack(inSecond, "u")
+								_, tagging := c.Unpack(inSecond, "u")
 								c.Show(
 									"the even places read the tag",
-									By(Normalized, tagging, At(site_tensor.LabelPairEval, second, u)))
+									By(Normalized, tagging, site_tensor.LabelPairEval))
 							})
 						b.Backward(
 							"the second tag puts the label in the second block",
@@ -236,14 +236,14 @@ var DirectSumCoefficientByTags = directSumCoefficientByTagsThm{family.Add(regist
 		zero := a.TermAs[Fun2[B, Nat, Nat]]("λs:B. λk:num. 0")
 		sumLabels := a.TermAs[Fun2[B, Fun[Nat, Nat], Bool]]("site_direct_sum(R, J, T, V).labels")
 		inactive := a.Have(
-			"off the sites the word reads the zero label",
+			"off the sites the word reads the empty label",
 			"∀s:B. s ∉ J ⇒ y(s) = λk:num. 0",
 			Derive(func(b *Argument) {
-				s := b.FixAs[B]("s")
+				b.FixAs[B]("s")
 				outside := b.Assume()
 				b.Show(
 					"the word is a word of the sum",
-					By(outside, word, indexed_functions.IndexedFunctionsInactive.At(J, zero, sumLabels, s, y)))
+					ByIndex(outside, word))
 			}))
 		// At an active site the word's label lies in the sum, so it lies in a block exactly when it
 		// carries that block's tag.
@@ -315,7 +315,7 @@ var DirectSumCoefficientByTags = directSumCoefficientByTagsThm{family.Add(regist
 
 // FirstSummandPayloads — a word of a direct sum that carries the first tag at every active site reads,
 // in its payload at every site, a label of the first summand: at an active site its label is the first
-// tag over such a label, and off the sites both are the zero label.
+// tag over such a label, and off the sites both are the empty label.
 var FirstSummandPayloads = firstSummandPayloadsThm{family.Add(registry.ProofEntry{
 	Name: "FirstSummandPayloads",
 	Key:  "prop_a54a793e0779abe0",
@@ -345,8 +345,8 @@ var FirstSummandPayloads = firstSummandPayloadsThm{family.Add(registry.ProofEntr
 				labelled := b.Have(
 					"the word reads a label of the sum at the site",
 					"y(s) ∈ site_direct_sum(R, J, T, V).labels(s)",
-					By(active, word, indexed_functions.IndexedFunctionsCoordinate.At(J, zero, sumLabels, s, y)))
-				u, tagging := b.Obtain(
+					ByIndex(active, word))
+				_, tagging := b.Obtain(
 					"the label tags a label of the first summand",
 					"∃u:(num → num). u ∈ T.labels(s) ∧ y(s) = label_pair(number_label(0), u)",
 					By(
@@ -356,13 +356,13 @@ var FirstSummandPayloads = firstSummandPayloadsThm{family.Add(registry.ProofEntr
 						DirectSumLabelTags.At(R, J, T, V, s, b.TermAs[Fun[Nat, Nat]]("y(s)"))))
 				b.Show(
 					"its payload is that label",
-					By(tagging, At(site_tensor.LabelPairEval, b.TermAs[Fun[Nat, Nat]]("number_label(0)"), u)))
+					By(tagging, site_tensor.LabelPairEval))
 			})
 		a.Otherwise(
-			"off the sites the word and the summand read the zero label",
+			"off the sites the word and the summand read the empty label",
 			func(b *Argument, outside Fact) {
 				b.Show(
-					"the payload of the zero label is the zero label",
+					"the payload of the empty label is the empty label",
 					BySets(
 						outside,
 						word,
@@ -375,7 +375,7 @@ var FirstSummandPayloads = firstSummandPayloadsThm{family.Add(registry.ProofEntr
 
 // SecondSummandPayloads — a word of a direct sum that carries the second tag at every active site
 // reads, in its payload at every site, a label of the second summand: at an active site its label is
-// the second tag over such a label, and off the sites both are the zero label.
+// the second tag over such a label, and off the sites both are the empty label.
 var SecondSummandPayloads = secondSummandPayloadsThm{family.Add(registry.ProofEntry{
 	Name: "SecondSummandPayloads",
 	Key:  "prop_d631687940b559bd",
@@ -405,8 +405,8 @@ var SecondSummandPayloads = secondSummandPayloadsThm{family.Add(registry.ProofEn
 				labelled := b.Have(
 					"the word reads a label of the sum at the site",
 					"y(s) ∈ site_direct_sum(R, J, T, V).labels(s)",
-					By(active, word, indexed_functions.IndexedFunctionsCoordinate.At(J, zero, sumLabels, s, y)))
-				u, tagging := b.Obtain(
+					ByIndex(active, word))
+				_, tagging := b.Obtain(
 					"the label tags a label of the second summand",
 					"∃u:(num → num). u ∈ V.labels(s) ∧ y(s) = label_pair(number_label(1), u)",
 					By(
@@ -416,13 +416,13 @@ var SecondSummandPayloads = secondSummandPayloadsThm{family.Add(registry.ProofEn
 						DirectSumLabelTags.At(R, J, T, V, s, b.TermAs[Fun[Nat, Nat]]("y(s)"))))
 				b.Show(
 					"its payload is that label",
-					By(tagging, At(site_tensor.LabelPairEval, b.TermAs[Fun[Nat, Nat]]("number_label(1)"), u)))
+					By(tagging, site_tensor.LabelPairEval))
 			})
 		a.Otherwise(
-			"off the sites the word and the summand read the zero label",
+			"off the sites the word and the summand read the empty label",
 			func(b *Argument, outside Fact) {
 				b.Show(
-					"the payload of the zero label is the zero label",
+					"the payload of the empty label is the empty label",
 					BySets(
 						outside,
 						word,

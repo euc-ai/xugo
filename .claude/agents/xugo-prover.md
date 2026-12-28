@@ -259,6 +259,14 @@ rpc() { curl -s http://127.0.0.1:$PORT/rpc -d "$1"; }
 #   "by_hyps":[{"hyp_index":0,"terms":["t"]}],"with_lemmas":[{"key":"fam.Name","term_specialize":{"x":"t"}}],
 #   "by_shape":{"normalized":true},"arith":true}} — by_hyps is a list of OBJECTS, by_shape an OBJECT.
 #   The closers are siblings of by_shape: "arith":true is Go's ByArith, "settac":true its BySets.
+#   For one goal use one of "index":true (ByIndex),
+#   "module_sum":true (ByModuleSum) or "structure":true (ByStructure).
+#   They infer law instances from the target and listed facts. Keep arith, settac,
+#   chase and broadcast off. See the manual, "Indexed functions and projections"
+#   and "Comparisons in a preorder".
+#   Inside by, arith or settac use "law_groups":[{"kind":"index","premise_indices":[0,1]}].
+#   Count by_hyps first and with_lemmas second, from zero. Read and At each
+#   count once. Keep standalone macros, chase and broadcast off for groups.
 #   by_hyps `terms` follow the hyp's stated binders through an antecedent, as Go's fact.At does:
 #   ["y₀","ε₀"] on `∀c. c ∈ s ⇒ ∀ε. &0 < ε ⇒ …` is Go's near.At(y, eps).
 #   The denote a chapter writes is the EXPLICIT one, DenotedAs("d", term): validate it as
@@ -282,6 +290,10 @@ rpc() { curl -s http://127.0.0.1:$PORT/rpc -d "$1"; }
 #   "with_lemmas":[{"key":"comm_ring.MulLeftZero","read_at":{"hyp_index":0}}]               the chapter's structure hypothesis
 #   "with_lemmas":[{"key":"comm_ring.MulLeftZero","read_at":{"key":"field.Ring","read_at":{"hyp_index":0}}}]  at a projection's reading
 #   term_specialize then names the READING's binders (the component slots are gone); emit renders Law.Read(…).
+#   an instance with binders of its own is taken AT WITNESSES inside read_at — the Go `Law.Read(inst.At(w…))`:
+#   "read_at":{"key":"euclidean_topology.EuclideanTopology","term_specialize":{"n":"n₀"}}   an entry or a reading, a prefix of its binders
+#   "read_at":{"hyp_index":2,"terms":["n₀ + 1"]}                                          a ∀-hypothesis, in its binder order
+#   (a `by` premise or a `simp_with` rule; `lemma` cites no reading at a ground instance — make it the `by` premise)
 # the same reading CITED — the Go `Cite(Law.Read(h))`: it closes a goal the reading states, rewrites one its
 #   equation's left side occurs in, and on any other installs the reading as a hypothesis for the moves that follow;
 #   a letter a polymorphic instance entry leaves loose is pinned off the goal (bare) or the tuple (witnessed):
@@ -549,6 +561,21 @@ the whole `arith:real` root bundle as used, which the capability fixed
 point may then deny you. Close real content structurally; run arith on
 pure-num obligations with the real hyps cleared.
 
+**A long term the leaf spells more than once is named** with `let`
+(the envelope in §Connect; the manual, §"Parameter terms") before the
+first `assert` that spells it, so that every later hypothesis, claim
+text and premise list carries one variable and the emitted Go a name;
+the definition goes in `by_hyps` only at the leaf that needs the
+term's structure. The signs that it is overdue: `inspect` shows the
+same long term in several hypotheses, or a `by` fails `cut off inside
+the pre-CNF normalization of the sequent`. A `let` respells what is
+resident when it is applied and nothing cited after it, so it is not
+how an instance is made to meet a hypothesis — apply the member at
+the hypothesis's own spelling. A term that recurs across the
+statements of several members is a candidate name for the chapter —
+an abbreviation or a definition — which your verdict names for the
+orchestrator, as constraint 11 asks of a shared abbreviation.
+
 **When you are grinding** — five or more ministeps on a subgoal that
 should close, or three edit-run-debug rounds on one panic — stop and
 read the focused goal, or the failing panic's leaf, as if seeing it for
@@ -709,6 +736,77 @@ cost, not about how the proof divides: a lemma with its own induction
 is a section like any other until the session that holds it is too
 large to lose.
 
+For a word in `indexed_functions(J,z,X)`, try `ByIndex(choice,inJ)`
+or `ByIndex(choice,offJ)` to read its coordinate. Use
+`ByIndex(different,fIn,gIn)` for the existence of an active coordinate
+where two distinct words differ. The laws of a tensor's words and
+coded labels are cited in a plain `By`: `LabelPairEval` for a place of
+a `label_pair`, `WordLabelAtSite` for `y(s) ∈ T.labels(s)` at any site,
+with the format and the word, and `SiteGroupLabelPack` for
+[the pack at a grouped site](../../library/proofs/vector/tensor/cone_value/cone_value/backed_placement.go),
+with the choice on that site's fibre. A choice for another
+fibre does not suffice. For a chain of set inclusions
+or site restrictions try `ByStructure(xy,yz,zw)`. It can also lift
+restrictions through products, direct sums and powers. List the ring,
+nonempty sites for a direct sum, finiteness for powers and the format of
+an unchanged factor. Keep the mathematical change of sites or order of
+factors explicit. For
+[Strassen powers](../../library/proofs/vector/tensor/strassen_preorder/order_calculus.go)
+use `ByStructure(order,xIn,yIn,compared)` with both elements in the same
+carrier. Different exponents need a separate argument.
+
+For a nonzero power, name the domain R, its commutative ring law,
+the format and nonvanishing of the base as in
+[the price of a tensor power](../../library/proofs/vector/tensor/tensor_reveal/prices.go).
+
+```go
+powerFormat := b.Have(
+    "the preceding power is a nonzero tensor on J",
+    "site_tensor_on(R, J, site_power(R, U, n)) ∧ site_nonzero(R, site_power(R, U, n))",
+    ByStructure(R, commutative, tensorOnSites, nonzeroTensor))
+```
+
+`ByStructure` derives any judgment whose laws the library declares
+structural, so a constructor it does not visit lacks a declared law:
+state and declare it rather than working around it. The format of
+`monoid_pow(site_product(R),site_unit(R),U,n)` has its own law. For a
+restriction of powers write both sides as `site_power(R,U,n)`, keep the
+same exponent and give `finite(J)`. A format alone cannot prove nonvanishing.
+A restriction transfers nonvanishing only from its source to its
+target. Nonzero summands may cancel. If you need
+a particular nonzero coefficient use `PowerNonzero` with its word.
+
+Use [law groups](../../engine/xugo-engine.md#composing-law-groups) to
+keep the outer closer. With `choice` in `indexed_functions(J,z,X)`,
+`inJ` giving i ∈ J and `subset` giving X(i) ⊆ Y, write
+
+```go
+a.Show("the coordinate lies in Y", BySets(IndexLaws(choice, inJ), subset))
+```
+
+The value of a tensor expression and the class of one are read by
+the laws you cite: no selector picks them. For H(T ⊗ U) ≤ a + b cite the
+price law of the product at its factors and close with `ByArith`:
+
+```go
+a.Show(
+    "the sum of the budgets covers the product",
+    ByArith(
+        domain, prices, inside, twoInM, onT, onU, nzT, nzU, upperT, upperU,
+        spectral_prices.PriceProduct.At(R, M, H, J, T, U)))
+```
+
+See [three wire prices](../../library/proofs/vector/tensor/tensor_mean_width/triangle_wires.go)
+for a nested product, one law per bracket, and
+[scaling](../../library/proofs/vector/tensor/tensor_functional/integral_scaling.go)
+for an integral format witness. A spectral point multiplies on
+products. Only a price or additive functional gives the additive reading.
+For [commuting factors](../../library/proofs/vector/tensor/tensor_spectrum/spectral_comparison/tensor_classes.go)
+cite the format of each product, the restriction law in both
+directions and `TensorClassEquality` for equality of classes. A single
+restriction is insufficient for equality, and the representatives may
+use different labels.
+
 **Session traps seen in the field.** `assert` is a TACTIC under `apply`
 (`{"type":"assert","claim":{"text":…}}`) — `{"cmd":"assert"}` is refused
 as an unknown command; its `state.goals` is not `[claim, residual]` —
@@ -722,7 +820,13 @@ the ⇐ goal FIRST (`[0] B ⊢ A`, then `[1] A ⊢ B`).
 looks at any hypothesis, and otherwise Skolemizes the FIRST ∃-hypothesis,
 unchosen; `strip_quant {hyp_index: i}` opens THAT ∃-hypothesis alone and
 leaves the conclusion as it stands — the session twin of `a.Unpack`
-(there is no session move named `unpack`). `lemma {key: <entry>}` installs the entry (its own statement
+(there is no session move named `unpack`). The Go verbs open one to five
+witnesses at a time, so a fact of more is opened in groups, its
+statement left in one prefix: `strip_quant {hyp_index: i, count: 5}`
+opens the first five and leaves the rest bound in the hypothesis
+(`a.Unpack5`, then `a.Unpack2` on its fact for `∃a b c d e f g. …`);
+no conjunct is written between the groups to break the prefix.
+`lemma {key: <entry>}` installs the entry (its own statement
 closes on the cite) and leaves the goal's residual; to close a
 deduction leaf, `by {with_lemmas:[…]}` on the same leaf closes cleanly. A statement is closed, in the
 standard form — every binder in front, the premises one ∧-joined antecedent,
@@ -736,9 +840,14 @@ reads a statement at its numerals where it matches statements — a guard
 `0 < 2` asks for nothing, `X(2 + 1)` is `X(3)` — so a law cited at a
 numeral needs no `ByArith` and no `Have` for the numeral; what names a
 variable (`0 ≤ n`, `u ≤ u`, `n + 1 + 1`) it does not read.
-A power with a literal exponent is the monomial it denotes, so
-`real_pow(x, 2)` and `x * x` are ONE unknown and a fact spelled one way
-meets a goal spelled the other: no `PowTwo` before an arithmetic close.
+A power is its base under its exponent, one factor of the monomial it
+stands in, so `real_pow(x, 2)` and `x * x` are ONE unknown and a fact
+spelled one way meets a goal spelled the other; powers of one base
+multiply by adding their exponents, literal or symbolic
+(`P ^ 100 * P ^ 50`, `x * x ^ n`), and a power of a power by multiplying
+them: no `PowTwo`, `PowAdd`, `PowPow` or `MulPowDistrib` before an
+arithmetic close. An ORDER between two powers at exponents that differ
+still takes its monotonicity law.
 A positive factor cancels out of a hypothesis on its STRICT sign (`&0 <
 p ∧ p·a ≤ p·b ⊢ a ≤ b`), nothing cited, and out of an EQUATION on any
 evidence that it is not zero (`x ≠ &0 ∧ x·y = z·x ⊢ y = z`, over ℝ, ℂ
@@ -758,8 +867,18 @@ together — `t = &0` reaches `t * A`, `a = b + c` makes
 so does one that gives an application no ring reads as a term of the
 ring, a map's law at a point: `h(x + y) = h(x) + h(y)` makes
 `h(x) * u + h(y) * u = h(x + y) * u` an identity, with no `Rw` before
-the close. So a definition under a product takes no `Scaled`; the
-coefficient is for an equation that defines neither (`a + b = c·d`). A zero test is the
+the close. An equation that holds a product is read at every monomial
+the product divides, both sides times the cofactor: `c * c = &1` closes
+`c * y * -c = -y`, `a + b = c·d` closes `(a + b)·e = c·d·e`, over ℂ
+`i * i = -&1` reaches `(i * z) * (i * z)`. So a definition under a
+product and a product under a cofactor take no `Scaled`. Over ℝ and ℤ
+no equation does whose cofactor a monomial of the premises or the goal
+shows: `a + b = c + d` closes `(a + b)·e = (c + d)·e`, `a + b = c ∧
+c·e ≤ &1` closes `a·e + b·e ≤ &1`, two equations are read each at its
+own cofactor. The coefficient is for an equation that holds no product
+on ℕ, ℂ or a ring (`a + b = c + d ⊢ (a + b)·e = (c + d)·e` there), and
+on every carrier for one whose multiple meets the others only at
+monomials nothing spells — the middle of three equations in relay. A zero test is the
 closer's on both sides of the turnstile and with the zero on either
 side of its equation: a goal `v ≠ e`, on ℕ `0 < v`, is decided by the
 value read into the premises (`0 < g * u ⊢ 0 < u`, `g * u = &1 ⊢ u ≠
@@ -818,6 +937,28 @@ chapter's text: natural form, named theorems cited by name, no
 machine spellings. A session that closes with clause soup has done
 half the work.
 
+**Finite folds.** A fold over T supported on the image of an
+injection g from S can be summed over S directly. Given the monoid,
+finiteness of both sets, image containment, injectivity, membership
+of f on T and the identity off the image, write
+
+```go
+a.Have(
+    "sum over the image by its unique preimages",
+    "module_sum(op,e,T,f) = module_sum(op,e,S,λi:B. f(g(i)))",
+    ByModuleSum(monoid, finiteT, finiteS, imageSubset,
+        injective, termsIn, offImage))
+```
+
+Keep the proof of injectivity and the reason the other terms
+vanish, as in [the fibre of a product](../../library/proofs/vector/tensor/tensor_spectrum/tensor_restriction/product_restriction.go).
+A noninjective map may count a term twice. A product requires one
+off the image. For [a split with a common factor](../../library/proofs/vector/tensor/tensor_rational_modular/two_error_cut_rank.go),
+give the ring, membership and the expanded pointwise equality.
+The factor must be independent of the index and stay on its side.
+See [finite folds](../../engine/xugo-engine.md#module-sums-and-structural-laws)
+for rectangles, singletons and homomorphisms.
+
 ## Phase 2 — curate
 
 Everything below happens in the session you already hold, then in
@@ -854,7 +995,9 @@ form's philosophy is the constitution. This section says what to DO.
    structure law at a carrier's instance, or under the structure
    hypothesis of a chapter stated over the structure, with `read_at`
    (the premise the Go `Law.Read(inst)` is — never the law beside an
-   asserted copy of the instance); rewrite ladders as `simp_with`. A wide-∀ premise left resident
+   asserted copy of the instance), an instance with binders of its own
+   taken at its witnesses inside the `read_at` (`term_specialize` for
+   an entry or a reading, `terms` for a hypothesis); rewrite ladders as `simp_with`. A wide-∀ premise left resident
    poisons the refuter — the premise list, not a bigger budget, is
    the fix (Playbook Lesson 4). A close you expect that is cut off at
    the refuter's 5 s ceiling is applied again as it stands, a few
@@ -943,7 +1086,12 @@ form's philosophy is the constitution. This section says what to DO.
    hypothesis, which a `Fact` parameter after the points takes. A point
    the body shows in a carrier is paired
    with `a.MemberOf[on.M](x, fact)`; a sub-structure is the projection
-   read at the fact (`AddGroupOn.Read(module)`), not a Have; a closure
+   read at the fact (`AddGroupOn.Read(module)`), not a Have; a law at
+   one member of a family of structures — an entry `∀n. S(c(n))`, a
+   hypothesis `∀k. S(c(k))` — is read at the fact taken there
+   (`InterOpen.Read(EuclideanTopology.At(n)).At(U, W)`,
+   `SheafMapLinear.Read(maps.At(k))`), not the law at every component
+   beside the instance and not a Have of the instance; a closure
    law read at the fact and grounded at members is the member it
    concludes (`group.MulIn.Read(additive).At(fx, gx)`). A statement's
    bundle binder binds the same way, as the typed fact at the letter of
@@ -971,7 +1119,12 @@ form's philosophy is the constitution. This section says what to DO.
    pyramid where `Assuming`/`Unless`/`Suffices` linearize; a tower of
    `Trans` where a Calc belongs; an unaccounted shaping Action; a
    `By` over 4+ bare wide-∀ facts under a comment narrating a chain
-   (ground the links, or `Have` them); a bare `CnfRefute()` ending a
+   (ground the links, or `Have` them); a `By` handed the member's whole
+   hypothesis block and its local λ-equations beside a grounded cite
+   (instantiate the cite once as a fact, `a.Simplified(GroupPremises(<its
+   guards' facts>, At(…)))`, and hand the close what it reads — the
+   manual's §"A slow `By` is its premises, not the refuter", third
+   shape); a bare `CnfRefute()` ending a
    deduction. Each is a `Suspected curate-mismatch:` you fix, not a
    file you ship. The emitter's transcription of a step the session
    took as it stood (a hypothesis named by restating it, an asserted
@@ -1005,7 +1158,10 @@ form's philosophy is the constitution. This section says what to DO.
    and `a.Obtain`, `a.ObtainChosen` and `a.Hyp` alike — with no
    `Abbrev` of its own, since a claim reads the member's table; a
    claim that fits, or has no premise, is the one string
-   (`TestLintClaimPartsByWidth`). The text is a literal, or a
+   (`TestLintClaimPartsByWidth`). A parts claim's hypotheses stand as
+   ONE ∧-joined antecedent: one `a.Assume()` in its `Derive` takes them
+   all, split by `a.Conjuncts` (a second `Assume` fails with "ministep
+   StripImp failed"). The text is a literal, or a
    `Statement` literal: never Go assembled from constants or helpers.
 
    Write it bare (the typed wrapper is the orchestrator's `go
@@ -1066,8 +1222,9 @@ form's philosophy is the constitution. This section says what to DO.
    whose only content is equations is a `Simp`. The commands:
 
    ```bash
-   XUGO_RECORD_FAMILY=<family>.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/   # read "+M new", the per-row "new key … ← <leaf>" lines and the S7 audit lines; it ends by replaying the member ("replayed <Name> against the blob it leaves: green")
+   XUGO_RECORD_FAMILY=<family>.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/   # read "+M new", the per-row "new key … ← <leaf>" lines, the S7 audit lines and the slow-build warning (a build past a quarter of CI's 300 s entry deadline does not survive CI's runner: restate how the slow step is closed before you return); it ends by replaying the member ("replayed <Name> against the blob it leaves: green")
    XUGO_RECORD_DRY_RUN=1 XUGO_RECORD_FAMILY=<family>.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/   # the same run, nothing written: which keys WOULD this spelling add
+   XUGO_STEP_TIMES=1 XUGO_RECORD_DRY_RUN=1 XUGO_RECORD_FAMILY=<family>.<Name> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/   # and the heaviest steps of the build, by label chain and source line: the ones to reshape when the member is slow
    XUGO_RECORD_FAMILY=<family>.<A>,<family>.<B>,<other>.<C> go test -count=1 -v -run '^TestRecordFamily$' ./library/integrity/gates/   # several members, one process, in the order given: a lemma you promoted before the member that cites it
    XUGO_SOURCE_ONE=<family>.<Name> go test -count=1 -v -timeout=300s -run TestSourceCheck ./library/integrity/gates/   # a source check without writing the family files
    go run ./library/cmd/xugo_fmt -w library/proofs/<family dir>/<your file>.go   # name your file: the directory form also rewrites the files other agents edit in a shared tree. The layout: gofmt's, each argument of a Have, Show, Case, When, Leg, … on its own line; a By, BySets, Simp, …: one line within 100 columns, counted from the line's indentation as every width here is, else one argument to a line; a statement, claim or term text past 100 columns: a chain of literals joined by `+`, one line each; a label, note or reading past them: the same, broken at its blanks; any other line past them: its call's arguments on the line under it (one to a line where that line does not hold them), its literal's elements or its function's parameters one to a line
@@ -1134,8 +1291,13 @@ and `xugo cards` lists them. A card you were dispatched to PROVE
 keeps its entry: the brief names the card entry; replace its
 `family.Card(…)` with `family.Theorem(<the same statement>, body)` —
 a `Statement{…}` kept as written, abbreviations included — keep the
-name and the Key, touch no other entry — the members citing it
-replay unchanged. An entry in a proof file stays where it is; one in
+name and the Key, touch no other entry. The members citing it keep
+their source, but a theorem among them recorded its import of the
+card at the axiom door, which a proved card no longer answers: list
+the citers (`xugo query dependents <card>`) and re-record every
+theorem among them in the same `XUGO_RECORD_FAMILY` run (a card among
+them has no certificate and needs nothing), or the replay refuses the
+stale certificate as an `invalid import`. An entry in a proof file stays where it is; one in
 the family's `cards.go`, which holds cards only, moves whole, its
 comment with it, to the file the brief's `write into` names, and a
 `cards.go` left with no entry is deleted. If the proof needed the

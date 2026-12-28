@@ -27,8 +27,9 @@ can work with their bit tables directly.
 Bits of a residue or a quotient by a power of two read off the bits of
 the number: below w the bits of rem(x, 2^w) are those of x
 (`LowWordBit`), bit j of div(x, 2^w) is bit w + j of x (`HighWordBit`),
-and the low k + 1 bits of x are its low k bits plus bit k at weight 2^k
-(`LowBitsSplit`).
+the low k + 1 bits of x are its low k bits plus bit k at weight 2^k
+(`LowBitsSplit`), and for x below 2^m the bits of x + 2^m·z are the m bits
+of x followed by the bits of z (`ConcatenationBit`).
 
 The constants are minted in `words/machine_word`. The equational algebra
 lives in `words/bitwise_algebra`, the arithmetic interpretation in

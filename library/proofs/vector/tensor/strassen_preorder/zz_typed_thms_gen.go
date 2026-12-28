@@ -1184,6 +1184,68 @@ func (th normalizedStateReading[Car0]) At[Type0 TypePhantom](u *proof.Member[Typ
 	return WithMembers(th.fact.At(u, r, K), u)
 }
 
+type orderReflThm struct{ entry *registry.ProofEntry }
+
+func (th orderReflThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th orderReflThm) DepName() string { return th.entry.Name }
+
+func (th orderReflThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th orderReflThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th orderReflThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(S, x)
+}
+
+type orderReflReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th orderReflReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th orderReflThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) orderReflReading[Car0] {
+	return orderReflReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th orderReflReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x), x)
+}
+
+type orderTransThm struct{ entry *registry.ProofEntry }
+
+func (th orderTransThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th orderTransThm) DepName() string { return th.entry.Name }
+
+func (th orderTransThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th orderTransThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th orderTransThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x, y, t ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(S, x, y, t)
+}
+
+type orderTransReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th orderTransReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th orderTransThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) orderTransReading[Car0] {
+	return orderTransReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th orderTransReading[Car0]) At[Type0 TypePhantom](x, y, t *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, y, t), x, y, t)
+}
+
 type powerInThm struct{ entry *registry.ProofEntry }
 
 func (th powerInThm) Entry() *registry.ProofEntry { return th.entry }

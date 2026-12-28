@@ -207,17 +207,7 @@ var MoveAlongWire = moveAlongWireThm{family.Add(registry.ProofEntry{
 									BySets(passes, ends, αOut, βOut))
 								d.Show(
 									"two wired choices that agree on I and the ends are one",
-									By(
-										given[1],
-										pointwise,
-										spreadIn.At(t),
-										given[0],
-										indexed_functions.IndexedFunctionsExtensional.At(
-											sites,
-											noLabel,
-											wiredLabels,
-											u,
-											d.TermAs[Fun2[Nat, Nat, Nat]]("«spread»(t)"))))
+									ByIndex(given[1], pointwise, spreadIn.At(t), given[0]))
 							}))
 						g, failing := c.ObtainAs[Nat](
 							"u is not the spread of t, so the gate at α, at m or at an index of I fails",

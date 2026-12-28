@@ -7,11 +7,134 @@
 package nat_div_mod
 
 import (
+	"github.com/euc-ai/xugo/core"
 	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
+
+type digitDefThm struct{ entry *registry.ProofEntry }
+
+func (th digitDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th digitDefThm) DepName() string { return th.entry.Name }
+
+func (th digitDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th digitDefThm) DefinedConstant() core.ConstTermMeta { return registry.DefinedConstant(th.entry) }
+
+func (th digitDefThm) At(b, x, j ext.Typed[Nat]) Fact {
+	return At(th.entry, b, x, j)
+}
+
+type digitLessThm struct{ entry *registry.ProofEntry }
+
+func (th digitLessThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th digitLessThm) DepName() string { return th.entry.Name }
+
+func (th digitLessThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th digitLessThm) At(b, x, j ext.Typed[Nat]) Fact {
+	return At(th.entry, b, x, j)
+}
+
+type digitModThm struct{ entry *registry.ProofEntry }
+
+func (th digitModThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th digitModThm) DepName() string { return th.entry.Name }
+
+func (th digitModThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th digitModThm) At(b, k, x, j ext.Typed[Nat]) Fact {
+	return At(th.entry, b, k, x, j)
+}
+
+type digitModReading struct{ fact Fact }
+
+func (th digitModReading) AsFact() Fact { return th.fact }
+
+func (th digitModThm) Read(instance any) digitModReading {
+	return digitModReading{fact: Read(th.entry, instance)}
+}
+
+func (th digitModReading) At(b, x ext.Typed[Nat]) Fact {
+	return th.fact.At(b, x)
+}
+
+type digitOfDigitThm struct{ entry *registry.ProofEntry }
+
+func (th digitOfDigitThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th digitOfDigitThm) DepName() string { return th.entry.Name }
+
+func (th digitOfDigitThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th digitOfDigitThm) At(b, m, x, k, j ext.Typed[Nat]) Fact {
+	return At(th.entry, b, m, x, k, j)
+}
+
+type digitOfDigitReading struct{ fact Fact }
+
+func (th digitOfDigitReading) AsFact() Fact { return th.fact }
+
+func (th digitOfDigitThm) Read(instance any) digitOfDigitReading {
+	return digitOfDigitReading{fact: Read(th.entry, instance)}
+}
+
+func (th digitOfDigitReading) At(b, x, k ext.Typed[Nat]) Fact {
+	return th.fact.At(b, x, k)
+}
+
+type digitPowBaseThm struct{ entry *registry.ProofEntry }
+
+func (th digitPowBaseThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th digitPowBaseThm) DepName() string { return th.entry.Name }
+
+func (th digitPowBaseThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th digitPowBaseThm) At(b, w, x, j ext.Typed[Nat]) Fact {
+	return At(th.entry, b, w, x, j)
+}
+
+type digitShiftThm struct{ entry *registry.ProofEntry }
+
+func (th digitShiftThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th digitShiftThm) DepName() string { return th.entry.Name }
+
+func (th digitShiftThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th digitShiftThm) At(b, k, x, j ext.Typed[Nat]) Fact {
+	return At(th.entry, b, k, x, j)
+}
+
+type digitZeroThm struct{ entry *registry.ProofEntry }
+
+func (th digitZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th digitZeroThm) DepName() string { return th.entry.Name }
+
+func (th digitZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th digitZeroThm) At(b, x ext.Typed[Nat]) Fact {
+	return At(th.entry, b, x)
+}
+
+type digitsDetermineThm struct{ entry *registry.ProofEntry }
+
+func (th digitsDetermineThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th digitsDetermineThm) DepName() string { return th.entry.Name }
+
+func (th digitsDetermineThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th digitsDetermineThm) At(b, n, x, y ext.Typed[Nat]) Fact {
+	return At(th.entry, b, n, x, y)
+}
 
 type divDivThm struct{ entry *registry.ProofEntry }
 
@@ -71,6 +194,30 @@ func (th divModExistThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th divModExistThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
+}
+
+type divModMultAddThm struct{ entry *registry.ProofEntry }
+
+func (th divModMultAddThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th divModMultAddThm) DepName() string { return th.entry.Name }
+
+func (th divModMultAddThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th divModMultAddThm) At(N, j, u ext.Typed[Nat]) Fact {
+	return At(th.entry, N, j, u)
+}
+
+type divModMultAddReading struct{ fact Fact }
+
+func (th divModMultAddReading) AsFact() Fact { return th.fact }
+
+func (th divModMultAddThm) Read(instance any) divModMultAddReading {
+	return divModMultAddReading{fact: Read(th.entry, instance)}
+}
+
+func (th divModMultAddReading) At(u ext.Typed[Nat]) Fact {
+	return th.fact.At(u)
 }
 
 type divModUniqThm struct{ entry *registry.ProofEntry }
@@ -493,6 +640,18 @@ func (th modOneThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
+type modPowTwoLessThm struct{ entry *registry.ProofEntry }
+
+func (th modPowTwoLessThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th modPowTwoLessThm) DepName() string { return th.entry.Name }
+
+func (th modPowTwoLessThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th modPowTwoLessThm) At(k, y ext.Typed[Nat]) Fact {
+	return At(th.entry, k, y)
+}
+
 type modReflThm struct{ entry *registry.ProofEntry }
 
 func (th modReflThm) Entry() *registry.ProofEntry { return th.entry }
@@ -551,6 +710,30 @@ func (th modZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th modZeroThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
+}
+
+type powTwoOvertakesPolynomialThm struct{ entry *registry.ProofEntry }
+
+func (th powTwoOvertakesPolynomialThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th powTwoOvertakesPolynomialThm) DepName() string { return th.entry.Name }
+
+func (th powTwoOvertakesPolynomialThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th powTwoOvertakesPolynomialThm) At(a, d ext.Typed[Nat]) Fact {
+	return At(th.entry, a, d)
+}
+
+type zeroDigitThm struct{ entry *registry.ProofEntry }
+
+func (th zeroDigitThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th zeroDigitThm) DepName() string { return th.entry.Name }
+
+func (th zeroDigitThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th zeroDigitThm) At(b, j ext.Typed[Nat]) Fact {
+	return At(th.entry, b, j)
 }
 
 type zeroDivThm struct{ entry *registry.ProofEntry }

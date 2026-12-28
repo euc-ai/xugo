@@ -90,15 +90,15 @@ func TestProveLinDivMod_PhaseOne(t *testing.T) {
 	m, n := numVar("m"), numVar("n")
 
 	// nat_mod(m,n) ≤ m: pure linarith declines (nat_mod is opaque); enrichment closes it.
-	if _, ok := proveLinDivMod(nil, le(modT(m, n), m)); !ok {
+	if _, ok := proveLinDivMod(proveLinThenInt, nil, le(modT(m, n), m)); !ok {
 		t.Error("nat_mod(m,n) ≤ m not closed by phase-1 enrichment")
 	}
-	if _, ok := proveLinDivMod(nil, le(divT(m, n), m)); !ok {
+	if _, ok := proveLinDivMod(proveLinThenInt, nil, le(divT(m, n), m)); !ok {
 		t.Error("nat_div(m,n) ≤ m not closed by phase-1 enrichment")
 	}
 	// Compositional: m + nat_mod(a,b) ≤ m + a.
 	a, b := numVar("a"), numVar("b")
-	if _, ok := proveLinDivMod(nil, le(plus(m, modT(a, b)), plus(m, a))); !ok {
+	if _, ok := proveLinDivMod(proveLinThenInt, nil, le(plus(m, modT(a, b)), plus(m, a))); !ok {
 		t.Error("m + nat_mod(a,b) ≤ m + a not closed")
 	}
 }
@@ -111,18 +111,18 @@ func TestProveLinDivMod_Conditional(t *testing.T) {
 
 	// ModLessThan path: `m<n ⊢ nat_mod(m,n) = m`.
 	hyps := []core.Term{lt(m, n)}
-	if _, ok := proveLinDivMod(hyps, eqT(modT(m, n), m)); !ok {
+	if _, ok := proveLinDivMod(proveLinThenInt, hyps, eqT(modT(m, n), m)); !ok {
 		t.Error("ModLessThan-enriched goal not closed: m<n ⊢ nat_mod(m,n) = m")
 	}
 
 	// Division (literal nonzero divisor): `nat_mod(m, 5) < 5`.
-	if _, ok := proveLinDivMod(nil, lt(modT(m, Numeral(5)), Numeral(5))); !ok {
+	if _, ok := proveLinDivMod(proveLinThenInt, nil, lt(modT(m, Numeral(5)), Numeral(5))); !ok {
 		t.Error("Division-enriched: nat_mod(m,5) < 5 not closed")
 	}
 
 	// DivRefl (symbolic n with 0<n in hyps): nat_div(n,n) = 1.
 	hyps2 := []core.Term{lt(natZero, n)}
-	if _, ok := proveLinDivMod(hyps2, eqT(divT(n, n), Numeral(1))); !ok {
+	if _, ok := proveLinDivMod(proveLinThenInt, hyps2, eqT(divT(n, n), Numeral(1))); !ok {
 		t.Error("DivRefl-enriched: 0<n ⊢ nat_div(n,n) = 1 not closed")
 	}
 }
@@ -143,7 +143,7 @@ func TestDivEqZeroFact(t *testing.T) {
 		ext.ForAll(m, n)(or(eqT(lt(m, n), eqT(natZero, divT(m, n))), eqT(n, natZero)))))
 
 	hyps := []core.Term{lt(m, n), lt(natZero, n)} // m<n and 0<n
-	w := divEqZeroFact(m, n, hyps)
+	w := divEqZeroFact(proveLinThenInt, m, n, hyps)
 	if w == nil {
 		t.Fatal("divEqZeroFact returned nil with both side conditions in hyps")
 	}
@@ -153,7 +153,7 @@ func TestDivEqZeroFact(t *testing.T) {
 	// Missing m<n → declines (NB: over num, m<n alone WOULD suffice because
 	// nonnegativity gives 0<n for free, so the only way to lose discharge is to
 	// drop m<n entirely).
-	if got := divEqZeroFact(m, n, []core.Term{lt(natZero, n)}); got != nil {
+	if got := divEqZeroFact(proveLinThenInt, m, n, []core.Term{lt(natZero, n)}); got != nil {
 		t.Errorf("divEqZeroFact should decline without m<n, got %v", got.Conclusion())
 	}
 }
@@ -202,13 +202,13 @@ func TestProveNeqZeroHypRoute(t *testing.T) {
 	defer installDivModTestBundle(t)()
 	n := numVar("n")
 	// hyp ¬(n = 0): direct route.
-	if w := proveNeqZero(n, []Term{not(eqT(n, natZero))}); w == nil {
+	if w := proveNeqZero(proveLinThenInt, n, []Term{not(eqT(n, natZero))}); w == nil {
 		t.Error("proveNeqZero declined with ¬(n=0) hyp")
 	} else if want := not(eqT(n, natZero)); !w.Conclusion().AlphaEquals(want) {
 		t.Errorf("got %v, want %v", w.Conclusion(), want)
 	}
 	// hyp ¬(0 = n): symmetric route via CommuteEQ.
-	if w := proveNeqZero(n, []Term{not(eqT(natZero, n))}); w == nil {
+	if w := proveNeqZero(proveLinThenInt, n, []Term{not(eqT(natZero, n))}); w == nil {
 		t.Error("proveNeqZero declined with ¬(0=n) hyp")
 	} else if want := not(eqT(n, natZero)); !w.Conclusion().AlphaEquals(want) {
 		t.Errorf("got %v, want %v", w.Conclusion(), want)
@@ -287,6 +287,53 @@ func TestFirstUnsplitDivisor(t *testing.T) {
 	}
 }
 
+// TestShapePositiveDivisor_NoSplit: a divisor positive by its shape — a
+// power of 2, a product of powers of 2, a numeral times one — is
+// positive under no hypothesis (PowPositive, MulEqZero), and
+// firstUnsplitDivisor does not split on it; a power of a symbolic base, a
+// power of 0 and a product with a symbolic factor are still split on. The
+// split reads a shape-positive divisor as its one case.
+func TestShapePositiveDivisor_NoSplit(t *testing.T) {
+	defer installDivModTestBundle(t)()
+	prev := natLemmaBundle
+	b := *prev
+	m, n, e, x := numVar("m"), numVar("n"), numVar("e"), numVar("x")
+	pow := func(base, exponent Term) Term { return ext.Apply(natExp, base, exponent) }
+	b.PowPositive = prop.WrapProp(core.TestThm(ext.ForAll(m, n)(
+		eqT(lt(natZero, pow(m, n)), or(not(eqT(m, natZero)), eqT(n, natZero))))))
+	b.MulEqZero = prop.WrapProp(core.TestThm(ext.ForAll(m, n)(
+		eqT(eqT(star(m, n), natZero), or(eqT(m, natZero), eqT(n, natZero))))))
+	SetNatLemmaBundle(&b)
+	defer SetNatLemmaBundle(prev)
+
+	two := pow(Numeral(2), e)
+	for _, divisor := range []Term{two, star(two, star(two, two)), star(Numeral(3), two)} {
+		w := natShapePositive(divisor)
+		if w == nil || !w.Conclusion().AlphaEquals(lt(natZero, divisor)) || len(w.Hyps()) != 0 {
+			t.Errorf("natShapePositive(%v) = %v, want ⊢ 0 < %v with no hypothesis", divisor, w, divisor)
+		}
+		if got, ok := firstUnsplitDivisor(nil, modT(m, divisor), nil); ok {
+			t.Errorf("split on %v, which is positive by its shape", got)
+		}
+	}
+	for _, divisor := range []Term{pow(x, e), pow(natZero, e), star(two, x)} {
+		if got, ok := firstUnsplitDivisor(nil, modT(m, divisor), nil); !ok || !got.AlphaEquals(divisor) {
+			t.Errorf("no split on %v, which may be zero", divisor)
+		}
+	}
+	// The split reads the shape-positive divisors as their one case: the
+	// facts ⊢ 0 < n, each divisor once, the symbolic one left to split.
+	goal := lt(plus(modT(m, two), divT(n, two)), modT(m, x))
+	facts, divisors := shapePositiveDivisors(nil, goal, nil)
+	if len(facts) != 1 || len(divisors) != 1 || !divisors[0].AlphaEquals(two) ||
+		!facts[0].Conclusion().AlphaEquals(lt(natZero, two)) || len(facts[0].Hyps()) != 0 {
+		t.Errorf("shapePositiveDivisors = %v over %v, want ⊢ 0 < 2 ^ e alone", facts, divisors)
+	}
+	if facts, _ := shapePositiveDivisors([]Term{lt(natZero, two)}, goal, nil); len(facts) != 0 {
+		t.Errorf("shapePositiveDivisors restates a hypothesis 0 < 2 ^ e: %v", facts)
+	}
+}
+
 // TestProveDivModSplitOnZero_NEq0InHyps: with ¬(n=0) in hyps, the conditional
 // enricher fires directly (no split needed) — proveNeqZero's new hyp route +
 // hypsAlreadyDecideN skip make `n ≠ 0 ⊢ nat_mod(m, n) < n` close via Division's
@@ -298,7 +345,7 @@ func TestProveDivModSplitOnZero_NEq0InHyps(t *testing.T) {
 	goal := lt(modT(m, n), n)
 	// proveLinDivMod alone (no split) should close this now via proveNeqZero's
 	// direct hyp route.
-	if _, ok := proveLinDivMod(hyps, goal); !ok {
+	if _, ok := proveLinDivMod(proveLinThenInt, hyps, goal); !ok {
 		t.Error("proveLinDivMod declined `n ≠ 0 ⊢ nat_mod(m, n) < n` — proveNeqZero hyp route should fire")
 	}
 }
@@ -521,7 +568,7 @@ func TestDivMultAddFact(t *testing.T) {
 	want := eqT(divT(num, n), plus(x, divT(y, n)))
 
 	// (a) ¬(n=0) hyp — proveNeqZero's direct hyp route.
-	w := divMultAddFact(num, n, []Term{not(eqT(n, natZero))})
+	w := divMultAddFact(proveLinThenInt, num, n, []Term{not(eqT(n, natZero))})
 	if w == nil {
 		t.Fatal("divMultAddFact returned nil with ¬(n=0) hyp")
 	}
@@ -535,18 +582,18 @@ func TestDivMultAddFact(t *testing.T) {
 	}
 
 	// (b) 0<n hyp — proveNeqZero's symbolic linarith route.
-	if w2 := divMultAddFact(num, n, []Term{lt(natZero, n)}); w2 == nil {
+	if w2 := divMultAddFact(proveLinThenInt, num, n, []Term{lt(natZero, n)}); w2 == nil {
 		t.Error("divMultAddFact should discharge n≠0 from a 0<n hyp")
 	} else if !w2.Conclusion().AlphaEquals(want) {
 		t.Errorf("divMultAddFact (0<n route) concl:\n got  %v\n want %v", w2.Conclusion(), want)
 	}
 
 	// (c) No hyps ⇒ symbolic n≠0 cannot discharge ⇒ nil.
-	if got := divMultAddFact(num, n, nil); got != nil {
+	if got := divMultAddFact(proveLinThenInt, num, n, nil); got != nil {
 		t.Errorf("divMultAddFact with no hyps should be nil, got %v", got.Conclusion())
 	}
 	// (d) Dividend not an affine multiple of n ⇒ nil even with n≠0 available.
-	if got := divMultAddFact(plus(x, y), n, []Term{not(eqT(n, natZero))}); got != nil {
+	if got := divMultAddFact(proveLinThenInt, plus(x, y), n, []Term{not(eqT(n, natZero))}); got != nil {
 		t.Errorf("divMultAddFact(x+y, n) should be nil, got %v", got.Conclusion())
 	}
 }
@@ -710,10 +757,10 @@ func TestProveLinDivModEnrich(t *testing.T) {
 	installEnrichBundle(t)
 	k, n, p := numVar("k"), numVar("n"), numVar("p")
 
-	if _, ok := proveLinDivMod(nil, eqT(modT(star(k, n), n), natZero)); !ok {
+	if _, ok := proveLinDivMod(proveLinThenInt, nil, eqT(modT(star(k, n), n), natZero)); !ok {
 		t.Error("nat_mod(k*n, n) = 0 not closed by the multiple-is-zero enrichment")
 	}
-	if _, ok := proveLinDivMod(nil, eqT(modT(modT(p, n), n), modT(p, n))); !ok {
+	if _, ok := proveLinDivMod(proveLinThenInt, nil, eqT(modT(modT(p, n), n), modT(p, n))); !ok {
 		t.Error("nat_mod(nat_mod(p,n),n) = nat_mod(p,n) not closed by the idempotence enrichment")
 	}
 }

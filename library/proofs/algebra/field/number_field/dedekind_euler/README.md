@@ -1,0 +1,35 @@
+# dedekind_euler — the Euler product of the Dedekind zeta function read at prime powers: the prime-power counts of a number field, its von Mangoldt function, the logarithmic derivative, non-vanishing on the line Re s = 1 and the primes that split completely
+
+The chapter reads the Euler product of the Dedekind zeta function ζ of a number field K one prime power at a time. A prime of K above a rational prime p has norm p^f, with f its residue degree, and its Euler factor contributes f·log p to the coefficient of the Dirichlet series −ζ′/ζ at each of the powers p^f, p^(2·f), p^(3·f), … of p. The coefficient at p^j is therefore log p times `nf_power_count(K, p, j)`, the sum of the residue degrees of the primes above p whose degree divides j. The count is a natural number, at most the degree of K, and where p is unramified it is the number of embeddings of K fixed by the j-th power of a Frobenius element at p. Ramified primes are counted like the others: the residue degree enters and the ramification index does not.
+
+`nf_mangoldt(K, n)` is the coefficient as a function of n, the von Mangoldt function of K: the count at (p, j) times log p where n is the power p^j of a prime with j ≥ 1, and zero at every other n. Over ℚ the count is 1 at every prime power and the function is the von Mangoldt function of the integers. `nf_budget_weight(K, a)` is the weight 1 + a − a·`nf_power_count(K, p, j)` on the prime powers: times log p it is the coefficient at p^j of (1 + a) times the von Mangoldt series of the integers less a times that of K, the combination whose window sum the budget cards of `window_transform` bound from above.
+
+The members come in three groups. The first reads the counts. At a prime the count is at most the degree (`NfPowerCountBound`). In a Galois field the count at (p, 1) of an unramified prime is the degree or zero according as p splits completely or not (`SplitPowerCount`), and the Frobenius weight of the identity is the indicator of the completely split primes (`SplitFrobeniusWeight`). The von Mangoldt function of K is the count times log p at a prime power and zero elsewhere (`NfMangoldtPrimePower`), so it is nonnegative and at most the degree times the von Mangoldt function of the integers (`NfMangoldtBound`).
+
+The second group is analytic. On Re s > 1 the zeta function does not vanish and its derivative is minus the function times the Dirichlet series of the von Mangoldt function of K (`DedekindLogDerivative`): the unique factorization of ideals turns the ideal series into the Euler product, which is differentiated term by term. The zeta function has no zero on the line Re s = 1 (`DedekindNonzeroOnLine`), by the inequality 3 + 4·cos v + cos 2v ≥ 0 applied to that series, whose coefficients are not negative.
+
+The third group counts the primes that split completely in a Galois field K. Their logarithms up to x add up to x/[K:ℚ] + o(x) (`SplitPrimeAsymptotics`): the first-power terms of the series of K are [K:ℚ]·log p at the split primes and zero at the other unramified primes, and the prime Tauberian theorem of `complex/prime_tauberian` applies to them; the argument reads the zeta function of K alone. Summation by parts turns the asymptotics into the density 1/[K:ℚ] on bands, `prime_band_density` of that chapter (`SplitPrimeBands`), and a band of a fixed ratio ρ > 1 then holds a split prime from some point on (`SplitPrimeIntervals`).
+
+## Definitions
+
+| Member | Statement |
+|---|---|
+| `NfPowerCountDef` | `nf_power_count`: field_ops(complex) → num → num → num |
+| `NfMangoldtDef` | `nf_mangoldt`: field_ops(complex) → num → real |
+| `NfBudgetWeightDef` | `nf_budget_weight`: field_ops(complex) → real → num → num → real |
+| `SplitPrimeSupplyDef` | `split_prime_supply`: field_ops(complex) → bool |
+
+## Members
+
+| Member | Statement |
+|---|---|
+| `NfPowerCountBound` | At a prime p the prime-power count of a number field K at (p, j) is at most the degree of K, for every j, zero included. The primality of p is load-bearing: at a product of two primes the count runs over the primes above both and can exceed the degree. — card |
+| `SplitPowerCount` | At a prime p unramified in a Galois number field K the count at (p, 1), the number of primes above p of residue degree one, is the degree of K when p splits completely and zero otherwise. Unramified is load-bearing: nf_split is false at a ramified prime, where the primes above p can all have residue degree one and the count is then positive. — card |
+| `SplitFrobeniusWeight` | In a Galois number field K the Frobenius weight of the identity at p is 1 when p splits completely in K and 0 otherwise: the indicator of the completely split primes is the weight nf_frob_weight(K, permutation_identity). It holds at every natural number p, both sides being 0 where p is not a prime unramified in K. Galois is load-bearing: in a field that is not normal the weight of the identity at an unramified prime is the number of the primes above it of residue degree one over the degree, 1/3 at a prime of a cubic field with one such prime above it. — card |
+| `NfMangoldtPrimePower` | The von Mangoldt function of K at a power p^j, j ≥ 1, of a prime p is the prime-power count at (p, j) times log p, and it is zero at every number that is no such power, 0 and 1 among them. Nothing is asked of K. — card |
+| `NfMangoldtBound` | The von Mangoldt function of a number field K is nonnegative and at most the degree of K times the von Mangoldt function of the integers, at every n. The host hypothesis enters through the bound on the prime-power count. — card |
+| `DedekindLogDerivative` | For a number field K and Re s > 1 the Dedekind zeta function does not vanish at s, the Dirichlet series of the von Mangoldt function of K converges there, and the derivative of the zeta function at s is minus the zeta function times that series: the series is minus the logarithmic derivative, written without dividing. The ramified primes are included. — card |
+| `DedekindNonzeroOnLine` | The Dedekind zeta function of a number field has no zero on the line Re s = 1. The point s = 1 is excluded: dedekind_zeta has the value 0 there, in place of the pole, so the statement would be false without the exclusion. — card |
+| `SplitPrimeAsymptotics` | For a Galois number field K the sum of log p over the primes p ≤ x that split completely in K is x/[K:ℚ] + o(x). The weight is the indicator of nf_split, false at every ramified prime. For the rational field it is the prime number theorem. — card |
+| `SplitPrimeBands` | For a Galois number field K the primes that split completely in K have the density 1/[K:ℚ] on bands: for every δ > 0, past some point the sum of log(p)/p over the split primes p of a band (A, B] differs from log(B/A)/[K:ℚ] by at most δ·(2 + log(B/A)), uniformly in the band's length. The weight is the indicator of nf_split, false at every ramified prime. — card |
+| `SplitPrimeIntervals` | For a Galois number field E and a ratio ρ > 1, every interval (X, ρ·X] with X large holds a prime that splits completely in E. The threshold depends on E and on ρ, and nothing is said of how many such primes the interval holds. — card |

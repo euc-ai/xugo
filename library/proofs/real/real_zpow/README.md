@@ -6,6 +6,8 @@ that exponent names, at a negative one the inverse of that. So the constant
 carries no content of its own: every ℤ-indexed law is a ℕ-indexed law of
 `real_pow` read through the sign split. The chapter stands on `real/real_pow`
 for those laws and on ℤ for its exponents; `real_pow` itself needs no ℤ.
+The integers of ℝ (`real/real_int`) enter once, for the closure of the
+integers under the power.
 
 ## The definitional layer (definitions.go)
 
@@ -16,7 +18,7 @@ for those laws and on ℤ for its exponents; `real_pow` itself needs no ℤ.
 Nothing in the definition asks the base to be nonzero, so every law that
 needs that says so itself.
 
-## The movements (real_zpow.go)
+## The movements (real_zpow.go, order.go, integers.go)
 
 1. **The bridges and the evaluations.** `ZpowOfNum` is the reading's
    nonnegative half and the only place the definition is unfolded and its
@@ -57,8 +59,8 @@ needs that says so itself.
    exponent `&0`, then away from `&0` the definition's sign, where a
    nonnegative exponent computes and a negative one cannot rescue a zero
    base, the inverse of zero being zero by convention.
-4. **The exponent's law.** `ZpowAdd` and `ZpowSub` close the chapter, and
-   they are the only members that relate two exponents to one another
+4. **The exponent's law.** `ZpowAdd` and `ZpowSub` close the algebra, and
+   they are its only laws that relate two exponents to one another
    rather than pinning one or sharing one. That is exactly where the sign
    split stops paying: three exponents `m`, `n` and `m + n` carry three
    independent guards, and there is no arrangement of cases over them that
@@ -79,9 +81,21 @@ needs that says so itself.
    base against its own inverse, and every power of `&1` is `&1`. Note where
    the nonvanishing hypothesis is spent — on the BASE, before any power is
    formed, because the multiplicative-inverse laws are stated as
-   disjunctions. So the chapter never needs to know that a power is
-   nonzero, which is a fact it does not have. `ZpowSub` is then the
-   addition law read at a negated exponent, and carries nothing of its own.
+   disjunctions. So the addition law never needs to know that a power is
+   nonzero, a fact the chapter states only for a positive base, below.
+   `ZpowSub` is then the addition law read at a negated exponent, and
+   carries nothing of its own.
+5. **The order** (order.go). `ZpowPos` makes every integer power of a
+   positive real positive, by the definition's sign split once more: at
+   a nonnegative exponent the power is a natural power of the base, at a
+   negative one the inverse of one. `ZpowMonoExp` makes the power grow
+   with its exponent over a base at least 1: x^n over x^m is $x^{n-m}$,
+   a natural power of a base at least 1 and so at least 1, and x^m is
+   positive.
+6. **The integers** (integers.go). `IntegerClosedUnderZpow` keeps an
+   integer an integer under a nonnegative integer exponent: there the
+   power is the natural power, and a natural power of an integer is the
+   image of the same power of its integer part.
 
 Public member map:
 
@@ -101,10 +115,20 @@ Public member map:
 | `ZeroZpow` | &0 zpow n = COND(n = &0, &1, &0) |
 | `ZpowAdd` | x ≠ &0 ⇒ x zpow (m + n) = (x zpow m)·(x zpow n) |
 | `ZpowSub` | x ≠ &0 ⇒ x zpow (m − n) = (x zpow m)/(x zpow n) |
+| `ZpowPos` | &0 < x ⇒ &0 < x zpow n |
+| `ZpowMonoExp` | &1 ≤ x ∧ m ≤ n ⇒ x zpow m ≤ x zpow n |
+| `IntegerClosedUnderZpow` | integer(x) ∧ 0 ≤ n ⇒ integer(x zpow n) |
 
 Every statement is written zpow-first, as `real_pow` writes its own
 subject first: the left-hand side is the ℤ-indexed power and the
 right-hand side is what it turns out to be.
+
+## Products of integer powers ([products.go](products.go))
+
+| Member | Statement |
+|---|---|
+| `ProductOfIntegerPowers` | a finite product of integer powers of one nonzero real is its power at the sum of the exponents |
+| `DyadicProductBound` | A finite product of factors each at most 2^k in size is at most 2^(n·k) in size, n being the number of factors. |
 
 ## Naming
 

@@ -43,13 +43,9 @@ var ConvexPolygonPerimeter = convexPolygonPerimeterThm{family.Add(registry.Proof
 		Conclusion: "(∃n:num. ∃a:(num → real). ∃v:(num → num → real). polygon_fan(S, n, a, v)) ∧ " +
 			"((∀x:(num → real). x ∈ S ⇒ (λi:num. -x(i)) ∈ S) ⇒ " +
 			"    ∃m:num. ∃w:(num → num → real). " +
-			"        (∀i:num. i < m ⇒ vec⟨2⟩(real_of_num(0), w(i))) ∧ " +
-			"        (∀u:(num → real). " +
-			"            vec⟨2⟩(real_of_num(0), u) ⇒ " +
-			"            plane_support(S, u) = Σ_{i<m} |dot⟨2⟩(real_add, real_mul, w(i), u)|))",
+			"        (∀i:num. i < m ⇒ vec⟨2⟩(w(i))) ∧ " +
+			"        (∀u:vec⟨2⟩(real). plane_support(S, u) = Σ_{i<m} |⟪w(i), u⟫_2|))",
 		Abbrev: Abbrev{
-			{Name: "projection", Text: "λu:(num → real). λt:real. u(0) * cos(t) + u(1) * sin(t)"},
-			{Name: "angularSupport", Text: "λS:set(num → real). λt:real. plane_support(S, polar_direction(t))"},
 			{Name: "tieFiber", Text: "λz:prod(real, real). " +
 				"    {t:real | " +
 				"        &0 < t ∧ " +
@@ -370,7 +366,7 @@ var ConvexPolygonPerimeter = convexPolygonPerimeterThm{family.Add(registry.Proof
 			// The arcs: on an arc with no tie inside, the vertex that attains the support at the
 			// midpoint attains it on the whole closed arc, so the arcs carry a cyclic fan.
 			polarProjection := ctx.Lemma(
-				"∀u:(num → real). ∀t:real. dot⟨2⟩(real_add, real_mul, u, polar_direction(t)) = «projection»(u, t)",
+				"∀u:(num → real). ∀t:real. ⟪u, polar_direction(t)⟫_2 = «projection»(u, t)",
 				func(a *Argument, u *Arrow[Nat, Real], t *Expr[Real]) {
 					a.Show(
 						"read the two coordinates of the polar direction",
@@ -389,8 +385,7 @@ var ConvexPolygonPerimeter = convexPolygonPerimeterThm{family.Add(registry.Proof
 				direction := a.TermAs[Fun[Nat, Real]]("polar_direction(t)")
 				attained := a.Have(
 					"some vertex attains the support in the direction of t",
-					"∃x:(num → real). "+
-						"    x ∈ S ∧ «angularSupport»(S, t) = dot⟨2⟩(real_add, real_mul, x, polar_direction(t))",
+					"∃x:(num → real). x ∈ S ∧ «angularSupport»(S, t) = ⟪x, polar_direction(t)⟫_2",
 					By(finite, nonempty, finite_polyhedra.SupportAttained.At(S, direction)))
 				attainedInCoordinates := a.Simplified(attained, Fwd(polarProjection))
 				a.Show(
@@ -1599,7 +1594,7 @@ var ConvexPolygonPerimeter = convexPolygonPerimeterThm{family.Add(registry.Proof
 			scaledProjection := ctx.Lemma(Statement{
 				Binders:    "∀x u:(num → real). ∀r t:real.",
 				Hypotheses: []string{"u(0) = r * cos(t)", "u(1) = r * sin(t)"},
-				Conclusion: "dot⟨2⟩(real_add, real_mul, x, u) = r * «projection»(x, t)",
+				Conclusion: "⟪x, u⟫_2 = r * «projection»(x, t)",
 			}, func(a *Argument, x, u *Arrow[Nat, Real], r, t *Expr[Real], first, second Fact) {
 				a.Show(
 					"a direction of signed radius r scales the projection by r",
@@ -1644,7 +1639,7 @@ var ConvexPolygonPerimeter = convexPolygonPerimeterThm{family.Add(registry.Proof
 					"x attains the support in the direction u")
 				scales := a.Have(
 					"every projection onto u is r times the projection at t",
-					"∀x:(num → real). dot⟨2⟩(real_add, real_mul, x, u) = r * «projection»(x, t)",
+					"∀x:(num → real). ⟪x, u⟫_2 = r * «projection»(x, t)",
 					Derive(func(b *Argument) {
 						y := b.FixAs[Fun[Nat, Real]]("y")
 						b.Show(
@@ -1723,7 +1718,7 @@ var ConvexPolygonPerimeter = convexPolygonPerimeterThm{family.Add(registry.Proof
 			})
 			paddedCoordinates := ctx.Lemma(
 				"∀p q:real. "+
-					"    vec⟨2⟩(&0, λi:num. «planeCoordinates»(p, q, i)) ∧ "+
+					"    vec⟨2⟩(λi:num. «planeCoordinates»(p, q, i)) ∧ "+
 					"    «planeCoordinates»(p, q, 0) = p ∧ "+
 					"    «planeCoordinates»(p, q, 1) = q",
 				func(a *Argument, p, q *Expr[Real]) {
@@ -1745,7 +1740,7 @@ var ConvexPolygonPerimeter = convexPolygonPerimeterThm{family.Add(registry.Proof
 			absoluteSeamDot := ctx.Lemma(Statement{
 				Binders:    "∀v:(num → num → real). ∀i:num. ∀u:(num → real). ∀r t:real.",
 				Hypotheses: []string{"u(0) = r * cos(t)", "u(1) = r * sin(t)"},
-				Conclusion: "|dot⟨2⟩(real_add, real_mul, λj:num. «seamWeight»(v, i, j), u)| = " +
+				Conclusion: "|⟪λj:num. «seamWeight»(v, i, j), u⟫_2| = " +
 					"|r| / &4 * |«projection»(v(i + 1), t) - «projection»(v(i), t)|",
 			}, func(
 				a *Argument,
@@ -1769,7 +1764,7 @@ var ConvexPolygonPerimeter = convexPolygonPerimeterThm{family.Add(registry.Proof
 					"the second coordinate of the quarter-edge")
 				exact := a.Have(
 					"the quarter-edge projects onto u as r times a quarter of the projected edge",
-					"dot⟨2⟩(real_add, real_mul, λj:num. «seamWeight»(v, i, j), u) = "+
+					"⟪λj:num. «seamWeight»(v, i, j), u⟫_2 = "+
 						"r / &4 * («projection»(v(i + 1), t) - «projection»(v(i), t))",
 					Simp(Fwd(finite_polyhedra.PlaneDotCoordinates)),
 					first.Rw(),
@@ -1790,8 +1785,7 @@ var ConvexPolygonPerimeter = convexPolygonPerimeterThm{family.Add(registry.Proof
 					"«originSymmetric»(S)",
 					"«fanData»(S, n, a, v)",
 				},
-				Conclusion: "plane_support(S, u) = " +
-					"Σ_{i<n} |dot⟨2⟩(real_add, real_mul, λj:num. «seamWeight»(v, i, j), u)|",
+				Conclusion: "plane_support(S, u) = Σ_{i<n} |⟪λj:num. «seamWeight»(v, i, j), u⟫_2|",
 			}, func(
 				arg *Argument,
 				S *Expr[Set[Fun[Nat, Real]]],
@@ -1830,7 +1824,7 @@ var ConvexPolygonPerimeter = convexPolygonPerimeterThm{family.Add(registry.Proof
 					Statement{
 						Binders:    "∀i:num.",
 						Hypotheses: []string{"i ∈ {j:num | j < n}"},
-						Conclusion: "|dot⟨2⟩(real_add, real_mul, λj:num. «seamWeight»(v, i, j), u)| = " +
+						Conclusion: "|⟪λj:num. «seamWeight»(v, i, j), u⟫_2| = " +
 							"|r| / &4 * |«projection»(v(i + 1), t) - «projection»(v(i), t)|",
 					},
 					Derive(func(b *Argument) {
@@ -1842,14 +1836,14 @@ var ConvexPolygonPerimeter = convexPolygonPerimeterThm{family.Add(registry.Proof
 					}))
 				summed := arg.Have(
 					"sum the pointwise identities over the fan",
-					"Σ_{i<n} |dot⟨2⟩(real_add, real_mul, λj:num. «seamWeight»(v, i, j), u)| = "+
+					"Σ_{i<n} |⟪λj:num. «seamWeight»(v, i, j), u⟫_2| = "+
 						"Σ_{i<n} |r| / &4 * |«projection»(v(i + 1), t) - «projection»(v(i), t)|",
 					By(
 						pointwise,
 						real_sum.Congruence.At(
 							indices,
 							arg.TermAs[Fun[Nat, Real]](
-								"λi:num. |dot⟨2⟩(real_add, real_mul, λj:num. «seamWeight»(v, i, j), u)|"),
+								"λi:num. |⟪λj:num. «seamWeight»(v, i, j), u⟫_2|"),
 							arg.TermAs[Fun[Nat, Real]](
 								"λi:num. |r| / &4 * |«projection»(v(i + 1), t) - «projection»(v(i), t)|"))))
 				factored := arg.Have(

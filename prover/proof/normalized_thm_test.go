@@ -89,3 +89,22 @@ func TestNormalizedFormKeepsTheStatementsSharing(t *testing.T) {
 	renorm, _ := Normalize(install)
 	assert.Equal(t, norm.AlphaKey(), renorm.AlphaKey(), "the install form is the same theorem")
 }
+
+// TestNormalizedThm_OneInstallFormPerCertificate: a script that is asked
+// for a certificate's install form again serves the form it computed the
+// first time. Every verb that reads a dependency asks, and the install
+// form of a large statement is seconds of normalization.
+func TestNormalizedThm_OneInstallFormPerCertificate(t *testing.T) {
+	ctx, g, e0, one := citeGateEnv(t)
+	raw, _, _ := citeGateProps(g, e0, one)
+
+	first := ctx.NormalizedThm(raw)
+	again := ctx.NormalizedThm(raw)
+	assert.True(t, first == again, "the second ask is answered with the first's install form")
+	assert.True(t, first.Conclusion().Equals(NormalizedForm(raw).Conclusion()),
+		"which states what NormalizedForm states")
+
+	// Another certificate of the same statement is another question.
+	other := core.TestThm(ext.WrapTerm(raw.Conclusion()))
+	assert.False(t, ctx.NormalizedThm(other) == first)
+}

@@ -2,8 +2,12 @@ package power_query
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/probe_lattice"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_probe"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_product"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_restriction"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_tap"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_value"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_family"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -16,7 +20,7 @@ var PowerSendExtension = powerSendExtensionThm{family.Add(registry.ProofEntry{
 		"so does sending the first k ≥ 1 powers. Truncated at a level n ≥ 1 the context with " +
 		"all the powers is, term by term, the truncated context with its first n powers.",
 	Deps: []registry.EntryLike{
-		cone_value.SiteTruncateJuxtapose,
+		tensor_family.SiteTruncateJuxtapose,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(A). " +
@@ -244,10 +248,10 @@ var PowerSendSupplied = powerSendSuppliedThm{family.Add(registry.ProofEntry{
 		PowerSendIncrease,
 		PowerSendTruncation,
 		PowerSendBoundVanishes,
-		probe_lattice.ProbeTapOn,
-		probe_lattice.ProbeAttachExtension,
+		cone_probe.ProbeTapOn,
+		cone_probe.ProbeAttachExtension,
 		cone_value.ConeValueLimit,
-		cone_value.ConeValueRestriction,
+		cone_restriction.ConeValueRestriction,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(A). " +
@@ -307,7 +311,7 @@ var PowerSendRecovery = powerSendRecoveryThm{family.Add(registry.ProofEntry{
 		"most (q − 1)·s more than the first k + q − 1 powers alone. No tap at another site is used.",
 	Deps: []registry.EntryLike{
 		PowerSendExtension,
-		cone_value.ConeTapContext,
+		cone_tap.ConeTapContext,
 		cone_value.ConeTruncationLevels,
 	},
 	Build: family.Card(Statement{
@@ -366,7 +370,7 @@ var PowerQueryProbe = powerQueryProbeThm{family.Add(registry.ProofEntry{
 		"decaying at the rates of the score and of the precision, and the shift by a fixed " +
 		"letter, the sign and the shear are integral restrictions through truncations.",
 	Deps: []registry.EntryLike{
-		probe_lattice.ProbeTapOn,
+		cone_probe.ProbeTapOn,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(A). " +
@@ -415,8 +419,8 @@ var PowerQueryLiftChange = powerQueryLiftChangeThm{family.Add(registry.ProofEntr
 		"either attached to a context the values at every radius are equal.",
 	Deps: []registry.EntryLike{
 		PowerQueryProbe,
-		cone_value.ConeValueRestriction,
-		probe_lattice.ProbeAttachExtension,
+		cone_restriction.ConeValueRestriction,
+		cone_probe.ProbeAttachExtension,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(A). " +
@@ -539,8 +543,8 @@ var PowerQueryCorrectionCost = powerQueryCorrectionCostThm{family.Add(registry.P
 	Deps: []registry.EntryLike{
 		PowerSendExtension,
 		PowerQueryProbe,
-		probe_lattice.ProbeTapOn,
-		probe_lattice.ProbeAttachExtension,
+		cone_probe.ProbeTapOn,
+		cone_probe.ProbeAttachExtension,
 		cone_value.ConeTruncationLevels,
 	},
 	Build: family.Card(Statement{
@@ -602,7 +606,7 @@ var PowerQueryTruncation = powerQueryTruncationThm{family.Add(registry.ProofEntr
 	Deps: []registry.EntryLike{
 		PowerSendBoundVanishes,
 		PowerQueryProbe,
-		probe_lattice.ProbeAttachExtension,
+		cone_probe.ProbeAttachExtension,
 		cone_value.ConeValueLimit,
 		cone_value.ConeTruncationLevels,
 	},
@@ -669,7 +673,7 @@ var PowerQueryLinearChange = powerQueryLinearChangeThm{family.Add(registry.Proof
 		"shear are the cases of one and two ports, and a port may be a new independent variable.",
 	Deps: []registry.EntryLike{
 		PowerQueryProbe,
-		cone_value.ConeValueProduct,
+		cone_product.ConeValueProduct,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(A). " +

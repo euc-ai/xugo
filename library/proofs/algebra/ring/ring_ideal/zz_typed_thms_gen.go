@@ -163,6 +163,99 @@ func (th colonIdealReading[Car0]) At[Type0 TypePhantom](I ext.Typed[ext.Set[Type
 	return WithMembers(th.fact.At(I, z), z)
 }
 
+type convolutionCommonPowerThm struct{ entry *registry.ProofEntry }
+
+func (th convolutionCommonPowerThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th convolutionCommonPowerThm) DepName() string { return th.entry.Name }
+
+func (th convolutionCommonPowerThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th convolutionCommonPowerThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th convolutionCommonPowerThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[Type0]], x, y ext.Typed[ext.Fun[Nat, Type0]], k ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(R, I, x, y, k)
+}
+
+type convolutionCommonPowerReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th convolutionCommonPowerReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th convolutionCommonPowerThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) convolutionCommonPowerReading[Car0] {
+	return convolutionCommonPowerReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th convolutionCommonPowerReading[Car0]) At[Type0 TypePhantom](I ext.Typed[ext.Set[Type0]], x, y ext.Typed[ext.Fun[Nat, Type0]], k ext.Typed[Nat]) Fact {
+	return th.fact.At(I, x, y, k)
+}
+
+type convolutionMonomialInIdealThm struct{ entry *registry.ProofEntry }
+
+func (th convolutionMonomialInIdealThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th convolutionMonomialInIdealThm) DepName() string { return th.entry.Name }
+
+func (th convolutionMonomialInIdealThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th convolutionMonomialInIdealThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th convolutionMonomialInIdealThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[Type0]], x, y ext.Typed[ext.Fun[Nat, Type0]], k ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(R, I, x, y, k)
+}
+
+type convolutionMonomialInIdealReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th convolutionMonomialInIdealReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th convolutionMonomialInIdealThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) convolutionMonomialInIdealReading[Car0] {
+	return convolutionMonomialInIdealReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th convolutionMonomialInIdealReading[Car0]) At[Type0 TypePhantom](I ext.Typed[ext.Set[Type0]], x, y ext.Typed[ext.Fun[Nat, Type0]], k ext.Typed[Nat]) Fact {
+	return th.fact.At(I, x, y, k)
+}
+
+type convolutionProductPowerThm struct{ entry *registry.ProofEntry }
+
+func (th convolutionProductPowerThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th convolutionProductPowerThm) DepName() string { return th.entry.Name }
+
+func (th convolutionProductPowerThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th convolutionProductPowerThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th convolutionProductPowerThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[Type0]], x, y ext.Typed[ext.Fun[Nat, Type0]], k, i, j ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(R, I, x, y, k, i, j)
+}
+
+type convolutionProductPowerReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th convolutionProductPowerReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th convolutionProductPowerThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) convolutionProductPowerReading[Car0] {
+	return convolutionProductPowerReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th convolutionProductPowerReading[Car0]) At[Type0 TypePhantom](I ext.Typed[ext.Set[Type0]], x, y ext.Typed[ext.Fun[Nat, Type0]], k, i, j ext.Typed[Nat]) Fact {
+	return th.fact.At(I, x, y, k, i, j)
+}
+
 type existsMaximalAboveThm struct{ entry *registry.ProofEntry }
 
 func (th existsMaximalAboveThm) Entry() *registry.ProofEntry { return th.entry }
@@ -788,6 +881,37 @@ func (th idealPowIdealThm) Read[S interface {
 }
 
 func (th idealPowIdealReading[Car0]) At[Type0 TypePhantom](I ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
+	return th.fact.At(I, n)
+}
+
+type idealPowSubsetThm struct{ entry *registry.ProofEntry }
+
+func (th idealPowSubsetThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th idealPowSubsetThm) DepName() string { return th.entry.Name }
+
+func (th idealPowSubsetThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th idealPowSubsetThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th idealPowSubsetThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(R, I, n)
+}
+
+type idealPowSubsetReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th idealPowSubsetReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th idealPowSubsetThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) idealPowSubsetReading[Car0] {
+	return idealPowSubsetReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th idealPowSubsetReading[Car0]) At[Type0 TypePhantom](I ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(I, n)
 }
 

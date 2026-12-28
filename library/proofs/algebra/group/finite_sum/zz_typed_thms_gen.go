@@ -732,6 +732,37 @@ func (th moduleSumIteratedOpReading) At[Type0, Type1 TypePhantom](s ext.Typed[ex
 	return th.fact.At(s, F)
 }
 
+type moduleSumMapRowsThm struct{ entry *registry.ProofEntry }
+
+func (th moduleSumMapRowsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th moduleSumMapRowsThm) DepName() string { return th.entry.Name }
+
+func (th moduleSumMapRowsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th moduleSumMapRowsThm) Inst(bindA, bindB, bindD, bindE TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindD, bindE)
+}
+
+func (th moduleSumMapRowsThm) At[Type0, Type1, Type2, Type3 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], op_2 ext.Typed[ext.Op[Type1]], e_2 ext.Typed[Type1], h ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[Type2]], t ext.Typed[ext.Set[Type3]], F ext.Typed[ext.Fun2[Type2, Type3, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindE[Type3]()).At(c, op, e, op_2, e_2, h, s, t, F)
+}
+
+type moduleSumMapRowsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th moduleSumMapRowsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th moduleSumMapRowsThm) Read[S interface {
+	proof.StructurePhantom
+	comm_monoid.CommMonoidStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) moduleSumMapRowsReading[Car0] {
+	return moduleSumMapRowsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th moduleSumMapRowsReading[Car0]) At[Type0, Type1, Type2, Type3 TypePhantom](op_2 ext.Typed[ext.Op[Type1]], e_2 ext.Typed[Type1], h ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[Type2]], t ext.Typed[ext.Set[Type3]], F ext.Typed[ext.Fun2[Type2, Type3, Type0]]) Fact {
+	return th.fact.At(op_2, e_2, h, s, t, F)
+}
+
 type moduleSumMonoidHomomorphismThm struct{ entry *registry.ProofEntry }
 
 func (th moduleSumMonoidHomomorphismThm) Entry() *registry.ProofEntry { return th.entry }
@@ -980,6 +1011,37 @@ func (th moduleSumSupportReading[Car0]) At[Type0, Type1 TypePhantom](s, t ext.Ty
 	return th.fact.At(s, t, F)
 }
 
+type moduleSumSupportedImageThm struct{ entry *registry.ProofEntry }
+
+func (th moduleSumSupportedImageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th moduleSumSupportedImageThm) DepName() string { return th.entry.Name }
+
+func (th moduleSumSupportedImageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th moduleSumSupportedImageThm) Inst(bindA, bindE, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindE, bindD)
+}
+
+func (th moduleSumSupportedImageThm) At[Type0, Type1, Type2 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], t ext.Typed[ext.Set[Type1]], s ext.Typed[ext.Set[Type2]], g ext.Typed[ext.Fun[Type2, Type1]], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindE[Type1](), TypeBinder.BindD[Type2]()).At(c, op, e, t, s, g, F)
+}
+
+type moduleSumSupportedImageReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th moduleSumSupportedImageReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th moduleSumSupportedImageThm) Read[S interface {
+	proof.StructurePhantom
+	comm_monoid.CommMonoidStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) moduleSumSupportedImageReading[Car0] {
+	return moduleSumSupportedImageReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th moduleSumSupportedImageReading[Car0]) At[Type0, Type1, Type2 TypePhantom](t ext.Typed[ext.Set[Type1]], s ext.Typed[ext.Set[Type2]], g ext.Typed[ext.Fun[Type2, Type1]], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
+	return th.fact.At(t, s, g, F)
+}
+
 type moduleSumSwapThm struct{ entry *registry.ProofEntry }
 
 func (th moduleSumSwapThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1071,6 +1133,37 @@ func (th powNatSumThm) Read[S interface {
 
 func (th powNatSumReading[Car0]) At[Type0, Type1 TypePhantom](x *proof.Member[Type0, Car0], s ext.Typed[ext.Set[Type1]], m ext.Typed[ext.Fun[Type1, Nat]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, s, m), x)
+}
+
+type rectangularProductThm struct{ entry *registry.ProofEntry }
+
+func (th rectangularProductThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rectangularProductThm) DepName() string { return th.entry.Name }
+
+func (th rectangularProductThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rectangularProductThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th rectangularProductThm) At[Type0 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], F ext.Typed[ext.Fun[Nat, Type0]], m, n ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(c, op, e, F, m, n)
+}
+
+type rectangularProductReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th rectangularProductReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th rectangularProductThm) Read[S interface {
+	proof.StructurePhantom
+	comm_monoid.CommMonoidStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) rectangularProductReading[Car0] {
+	return rectangularProductReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th rectangularProductReading[Car0]) At[Type0 TypePhantom](F ext.Typed[ext.Fun[Nat, Type0]], m, n ext.Typed[Nat]) Fact {
+	return th.fact.At(F, m, n)
 }
 
 type supportSumAdditiveThm struct{ entry *registry.ProofEntry }

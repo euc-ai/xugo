@@ -49,6 +49,19 @@ induction free of a case split.
 | `vec_plane` | `{x \| vec⟨2⟩(x)}` — the plane ℝ²; a membership in it reads, in every closer, as the vector's dimension (`MembershipRead`) |
 | `vec_op_norm⟨n, m⟩(L)` | `sup({‖L(u)‖_m \| u \| vec⟨n⟩(u) ∧ ‖u‖_n ≤ &1})` — the operator norm; for a linear L the set holds ‖L(vec_zero)‖ and is bounded (`LinearBasisEstimate`), so the value is the least nonnegative factor by which L stretches the n-vectors (`OpNormLessEqIff`) |
 
+The plane holds the origin, a second point apart from it, which is what
+a law asking for two distinct points of the plane reads, and the multiples,
+the sums and the mixes of its points; a point of it is determined by its two coordinates.
+
+| member | statement |
+|---|---|
+| `OriginInPlane` | `(λk. &0) ∈ vec_plane` — the origin vanishes from the index two on |
+| `PlaneTwoPoints` | `∃a b. a ∈ vec_plane ∧ b ∈ vec_plane ∧ a ≠ b` — the origin and the first axis point `λk. COND(k = 0, &1, &0)`, which differ at the index zero |
+| `PlaneExtensionality` | `u ∈ vec_plane ∧ v ∈ vec_plane ∧ u(0) = v(0) ∧ u(1) = v(1) ⇒ u = v` — two points of the plane with the same two coordinates are equal, both vanishing from the index two on |
+| `PlaneScale` | `v ∈ vec_plane ⇒ (λk. t * v(k)) ∈ vec_plane` — a multiple of a point of the plane vanishes with it from the index two on |
+| `PlaneAdd` | `u ∈ vec_plane ∧ v ∈ vec_plane ⇒ (λk. u(k) + v(k)) ∈ vec_plane` — the sum of two points of the plane vanishes with them from the index two on |
+| `PlaneMix` | `u ∈ vec_plane ∧ v ∈ vec_plane ⇒ (λk. (&1 - a) * u(k) + a * v(k)) ∈ vec_plane` — the mix (1 − a)·u + a·v of two points of the plane vanishes with them from the index two on |
+
 ## The form at ℝ (dot.go)
 
 | member | statement |
@@ -58,7 +71,7 @@ induction free of a case split.
 | `NullVectorOrthogonal` | `⟪u, u⟫_n = &0 ⇒ ⟪u, v⟫_n = &0` — a vanishing sum of squares has every entry zero on the range |
 | `DotEqZero` | `vec⟨n⟩(u) ⇒ (⟪u, u⟫_n = &0 ⇔ u = vec_zero)` — on a dimension the form is definite: `dot.Definite` read at ℝ, whose one hypothesis — a null vector is orthogonal to everything — is `NullVectorOrthogonal` |
 
-## The norm (norm.go)
+## The norm (norm.go, cauchy_schwarz_squared.go)
 
 Read at b = r/(n + 1), the coordinate bound is a bound on the distance:
 two vectors whose coordinates below n differ by less than r/(n + 1) lie
@@ -77,6 +90,7 @@ topology of ℝⁿ reads it.
 | `CoordinateNormBound` | `(∀i. i < n ⇒ real_abs(u(i)) ≤ b) ⇒ ‖u‖_n ≤ &n * b` — a vector whose coordinates below n are at most b in size has norm at most n·b: the squared norm is the sum of the n squares (`DotIsSum`), each at most b² (`real_sum.Bound`), and n·b² is at most (n·b)² |
 | `CoordinateDistBound` | `&0 < r ∧ (∀i. i < n ⇒ real_abs(y(i) - x(i)) < r / (&n + &1)) ⇒ dist⟨n⟩(x, y) < r` — two vectors whose coordinates below n differ by less than r/(n + 1) lie within r: each coordinate of x − y is at most r/(n + 1) in size, so its norm, the distance, is at most n·r/(n + 1) < r (`CoordinateNormBound`) |
 | `CauchySchwarz` | `⟪u, v⟫_n ≤ ‖u‖_n * ‖v‖_n` — the form is nonnegative at `‖v‖_n • u - ‖u‖_n • v`, which bilinearity expands to `2(‖u‖‖v‖)² − 2‖u‖‖v‖⟪u, v⟫`; through `NormPow2`, `NormNonneg` and `NullVectorOrthogonal` |
+| `CauchySchwarzSquared` | `⟪u, v⟫_n ^ 2 ≤ ⟪u, u⟫_n * ⟪v, v⟫_n` — the square of the form is at most the product of the forms at (u, u) and (v, v): `CauchySchwarz` at u and at −u bounds ⟪u, v⟫ by ‖u‖‖v‖ on either side (`NormSmul`), and the squared norms are the forms back (`NormPow2`) |
 
 ## The triangle inequality, along a fold, and the convex ball (triangle.go)
 
@@ -204,4 +218,3 @@ and the basis total is one such factor.
 | `LinearBasisBound` | `vec_linear(f) ⇒ vec_op_norm⟨m, n⟩(f) ≤ Σ_{i<m} ‖f(basis_vector(i))‖_n` — the basis total bounds every stretch (`LinearBasisEstimate`), and the operator norm is the least such factor |
 | `OpNormTriangle` | `vec_linear(L) ∧ vec_linear(K) ⇒ vec_op_norm⟨n, m⟩(λv. L(v) + K(v)) ≤ vec_op_norm⟨n, m⟩(L) + vec_op_norm⟨n, m⟩(K)` — `NormTriangle` and `OpNormBound` at each vector |
 | `OpNormSmul` | `vec_linear(L) ⇒ vec_op_norm⟨n, m⟩(λv. c • L(v)) = \|c\| * vec_op_norm⟨n, m⟩(L)` — `NormSmul` each way, through 1/\|c\| for c ≠ 0 |
-| `CauchySchwarzSquared` | ⟨u, v⟩² ≤ ⟨u, u⟩⟨v, v⟩ |

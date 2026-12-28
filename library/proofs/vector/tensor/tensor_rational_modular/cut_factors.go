@@ -10,7 +10,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
-	"github.com/euc-ai/xugo/library/proofs/sets/indexed_functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_product"
@@ -287,21 +286,7 @@ var ModularTermCutFactors = modularTermCutFactorsThm{family.Add(registry.ProofEn
 							"            &0, "+
 							"            K, "+
 							"            λk:D. a(k, fst(p)) * b(k, snd(p)) * (l(fst(p)) * r(snd(p)))))",
-						By(
-							weightDistributes,
-							finite_sum.ModuleSumCongruence.Inst(TypeBinder.BindB[Complex](), TypeBinder.BindD[Prod[A, B]]()).At(
-								arg.TermAs[Op[Complex]]("complex_add"),
-								arg.TermAs[Complex]("complex_of_real(&0)"),
-								arg.TermAs[Set[Prod[A, B]]]("set_cross(I, J)"),
-								arg.TermAs[Fun[Prod[A, B], Complex]](
-									"λp:prod(A, B). "+
-										"    module_sum(complex_add, &0, K, λk:D. a(k, fst(p)) * b(k, snd(p))) * (l(fst(p)) * r(snd(p)))"),
-								arg.TermAs[Fun[Prod[A, B], Complex]](
-									"λp:prod(A, B). "+
-										"    module_sum(complex_add, "+
-										"        &0, "+
-										"        K, "+
-										"        λk:D. a(k, fst(p)) * b(k, snd(p)) * (l(fst(p)) * r(snd(p))))"))),
+						ByModuleSum(weightDistributes),
 					)
 					finitePairs := arg.Have(
 						"the pairs form a finite set",
@@ -380,16 +365,7 @@ var ModularTermCutFactors = modularTermCutFactorsThm{family.Add(registry.ProofEn
 									"    &0, "+
 									"    set_cross(I, J), "+
 									"    λp:prod(A, B). a(k, fst(p)) * l(fst(p)) * (b(k, snd(p)) * r(snd(p))))",
-								By(
-									regroup,
-									finite_sum.ModuleSumCongruence.Inst(TypeBinder.BindB[Complex](), TypeBinder.BindD[Prod[A, B]]()).At(
-										c.TermAs[Op[Complex]]("complex_add"),
-										c.TermAs[Complex]("complex_of_real(&0)"),
-										c.TermAs[Set[Prod[A, B]]]("set_cross(I, J)"),
-										c.TermAs[Fun[Prod[A, B], Complex]](
-											"λp:prod(A, B). a(k, fst(p)) * b(k, snd(p)) * (l(fst(p)) * r(snd(p)))"),
-										c.TermAs[Fun[Prod[A, B], Complex]](
-											"λp:prod(A, B). a(k, fst(p)) * l(fst(p)) * (b(k, snd(p)) * r(snd(p)))"))),
+								ByModuleSum(regroup),
 							)
 							product := c.Have(
 								"the product of the two side sums is the sum over pairs",
@@ -430,22 +406,7 @@ var ModularTermCutFactors = modularTermCutFactorsThm{family.Add(registry.ProofEn
 							"    λk:D. "+
 							"        module_sum(complex_add, &0, I, λi:A. a(k, i) * l(i)) * "+
 							"        module_sum(complex_add, &0, J, λj:B. b(k, j) * r(j)))",
-						By(
-							factorsPerTerm,
-							finite_sum.ModuleSumCongruence.Inst(TypeBinder.BindB[Complex](), TypeBinder.BindD[D]()).At(
-								arg.TermAs[Op[Complex]]("complex_add"),
-								arg.TermAs[Complex]("complex_of_real(&0)"),
-								K,
-								arg.TermAs[Fun[D, Complex]](
-									"λk:D. "+
-										"    module_sum(complex_add, "+
-										"        &0, "+
-										"        set_cross(I, J), "+
-										"        λp:prod(A, B). a(k, fst(p)) * b(k, snd(p)) * (l(fst(p)) * r(snd(p))))"),
-								arg.TermAs[Fun[D, Complex]](
-									"λk:D. "+
-										"    module_sum(complex_add, &0, I, λi:A. a(k, i) * l(i)) * "+
-										"    module_sum(complex_add, &0, J, λj:B. b(k, j) * r(j))"))),
+						ByModuleSum(factorsPerTerm),
 					)
 					arg.Show(
 						"chain the distribution, the exchange and the factorization",
@@ -497,28 +458,12 @@ var ModularTermCutFactors = modularTermCutFactorsThm{family.Add(registry.ProofEn
 					finiteI := a.Have(
 						"there are finitely many words on U",
 						"finite(I)",
-						By(
-							Normalized,
-							IDef,
-							sidesFinite,
-							labelsFinite,
-							indexed_functions.IndexedFunctionsFinite.At(
-								U,
-								a.TermAs[Fun2[B, Nat, Nat]]("λs:B. λk:num. 0"),
-								a.TermAs[Fun2[B, Fun[Nat, Nat], Bool]]("T.labels"))),
+						ByIndex(Normalized, IDef, sidesFinite, labelsFinite),
 					)
 					finiteJ := a.Have(
 						"and finitely many words on S ∖ U",
 						"finite(J)",
-						By(
-							Normalized,
-							JDef,
-							sidesFinite,
-							labelsFinite,
-							indexed_functions.IndexedFunctionsFinite.At(
-								a.TermAs[Set[B]]("S ∖ U"),
-								a.TermAs[Fun2[B, Nat, Nat]]("λs:B. λk:num. 0"),
-								a.TermAs[Fun2[B, Fun[Nat, Nat], Bool]]("T.labels"))),
+						ByIndex(Normalized, JDef, sidesFinite, labelsFinite),
 					)
 					finitePairs := a.Have(
 						"so finitely many pairs of side words",
@@ -742,27 +687,7 @@ var ModularTermCutFactors = modularTermCutFactorsThm{family.Add(registry.ProofEn
 							"                &1, "+
 							"                S ∖ U, "+
 							"                λi:B. L(i, normalize_on(S ∖ U, λk:num. 0, x, i), snd(p, i)))))",
-						By(
-							summandsSplit,
-							finite_sum.ModuleSumCongruence.Inst(
-								TypeBinder.BindB[Complex](), TypeBinder.BindD[Prod[Fun2[B, Nat, Nat], Fun2[B, Nat, Nat]]]()).At(
-								a.TermAs[Op[Complex]]("complex_add"),
-								a.TermAs[Complex]("complex_of_real(&0)"),
-								a.TermAs[Set[Prod[Fun2[B, Nat, Nat], Fun2[B, Nat, Nat]]]]("set_cross(I, J)"),
-								a.TermAs[Fun[Prod[Fun2[B, Nat, Nat], Fun2[B, Nat, Nat]], Complex]](
-									"λp:prod(B → num → num, B → num → num). "+
-										"    T.coeff(j(p)) * module_sum(complex_mul, &1, S, λi:B. L(i, x(i), j(p, i)))"),
-								a.TermAs[Fun[Prod[Fun2[B, Nat, Nat], Fun2[B, Nat, Nat]], Complex]](
-									"λp:prod(B → num → num, B → num → num). "+
-										"    module_sum(complex_add, "+
-										"        &0, "+
-										"        {i:num | i < r}, "+
-										"        λi:num. tensorLeftFactor(i, fst(p)) * tensorRightFactor(i, snd(p))) * "+
-										"    (module_sum(complex_mul, &1, U, λi:B. L(i, normalize_on(U, λk:num. 0, x, i), fst(p, i))) * "+
-										"        module_sum(complex_mul, "+
-										"            &1, "+
-										"            S ∖ U, "+
-										"            λi:B. L(i, normalize_on(S ∖ U, λk:num. 0, x, i), snd(p, i))))"))),
+						ByModuleSum(summandsSplit),
 					)
 					finiteTerms := a.Have(
 						"the term indices are finitely many",
@@ -1035,22 +960,7 @@ var MixtureCutFactors = mixtureCutFactorsThm{family.Add(registry.ProofEntry{
 							"        a(i) * "+
 							"        fst(p(i), k, normalize_on(U, λk:num. 0, x)) * "+
 							"        snd(p(i), k, normalize_on(S ∖ U, λk:num. 0, x)))",
-						By(
-							leftWeighted,
-							finite_sum.ModuleSumCongruence.Inst(TypeBinder.BindB[Complex](), TypeBinder.BindD[Nat]()).At(
-								b.TermAs[Op[Complex]]("complex_add"),
-								b.TermAs[Complex]("complex_of_real(&0)"),
-								b.TermAs[Set[Nat]]("{i:num | i < r}"),
-								b.TermAs[Fun[Nat, Complex]](
-									"λk:num. "+
-										"    a(i) * "+
-										"    (fst(p(i), k, normalize_on(U, λk:num. 0, x)) * "+
-										"        snd(p(i), k, normalize_on(S ∖ U, λk:num. 0, x)))"),
-								b.TermAs[Fun[Nat, Complex]](
-									"λk:num. "+
-										"    a(i) * "+
-										"    fst(p(i), k, normalize_on(U, λk:num. 0, x)) * "+
-										"    snd(p(i), k, normalize_on(S ∖ U, λk:num. 0, x))"))),
+						ByModuleSum(leftWeighted),
 					)
 					b.Show(
 						"chain the expansion, the distribution and the regrouping",
@@ -1072,22 +982,7 @@ var MixtureCutFactors = mixtureCutFactorsThm{family.Add(registry.ProofEntry{
 					"                a(i) * "+
 					"                fst(p(i), k, normalize_on(U, λk:num. 0, x)) * "+
 					"                snd(p(i), k, normalize_on(S ∖ U, λk:num. 0, x))))",
-				By(
-					weightedCopy,
-					finite_sum.ModuleSumCongruence.Inst(TypeBinder.BindB[Complex](), TypeBinder.BindD[Nat]()).At(
-						arg.TermAs[Op[Complex]]("complex_add"),
-						arg.TermAs[Complex]("complex_of_real(&0)"),
-						arg.TermAs[Set[Nat]]("{i:num | i < m}"),
-						arg.TermAs[Fun[Nat, Complex]]("λi:num. a(i) * modular_term(S, T, L(i), x)"),
-						arg.TermAs[Fun[Nat, Complex]](
-							"λi:num. "+
-								"    module_sum(complex_add, "+
-								"        &0, "+
-								"        {i:num | i < r}, "+
-								"        λk:num. "+
-								"            a(i) * "+
-								"            fst(p(i), k, normalize_on(U, λk:num. 0, x)) * "+
-								"            snd(p(i), k, normalize_on(S ∖ U, λk:num. 0, x)))"))),
+				ByModuleSum(weightedCopy),
 			)
 			arg.Show(
 				"the double sum is the sum over the pairs of a copy and a term",

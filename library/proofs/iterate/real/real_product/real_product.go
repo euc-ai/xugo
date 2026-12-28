@@ -7,8 +7,9 @@
 // multiplication and the identities they give: congruence, products of
 // ones, enlarging and restricting the index set, singletons, deleting an
 // index, disjoint unions, exchanging two products, the pointwise and the
-// subset splits, halves, constants, squares of signs, nonnegative factors,
-// the sum of the products over the subsets of a set, and the telescoping sum
+// subset splits, halves, constants, squares of signs, nonnegative factors
+// and the order between two products of them, the sum of the products over
+// the subsets of a set, and the telescoping sum
 // of a(i)·Π_{j<i}(1 − a(j)).
 
 package real_product
@@ -404,6 +405,47 @@ var Nonneg = nonnegThm{family.Add(registry.ProofEntry{
 				real_order_ring.ZeroLessEqOne,
 				real_construction.LessEqMul,
 				monoidal.Closed.Read(real_ring.MonoidalMul).At(a.TermAs[Set[Real]]("λy:real. &0 ≤ y"), s, f)))
+	}),
+})}
+
+// RealProductMonotone — a finite product of nonnegative reals grows with its factors: the
+// order between nonnegative numbers survives multiplication and holds at the empty product, so
+// it passes through the fold.
+var RealProductMonotone = realProductMonotoneThm{family.Add(registry.ProofEntry{
+	Name: "RealProductMonotone",
+	Key:  "prop_a500daf61d910cfe",
+	Build: family.Theorem(Statement{
+		Binders: "∀s:set(A). ∀f g:(A → real).",
+		Hypotheses: []string{
+			"finite(s)",
+			"∀x:A. x ∈ s ⇒ &0 ≤ f(x) ∧ f(x) ≤ g(x)",
+		},
+		Conclusion: "Π_{x∈s} f(x) ≤ Π_{x∈s} g(x)",
+	}, func(a *Argument, s *Expr[Set[A]], f, g *Arrow[A, Real], finite, between Fact) {
+		respects := a.Have(
+			"multiplying nonnegative numbers keeps their order",
+			"∀x₁ y₁ x₂ y₂:real. (&0 ≤ x₁ ∧ x₁ ≤ x₂) ∧ &0 ≤ y₁ ∧ y₁ ≤ y₂ ⇒ &0 ≤ x₁ * y₁ ∧ x₁ * y₁ ≤ x₂ * y₂",
+			ByArith(real_order_ring.LessEqMul2))
+		neutral := a.Have(
+			"and the order holds at the empty product, one",
+			"&0 ≤ neutral_elem(real_mul) ∧ neutral_elem(real_mul) ≤ neutral_elem(real_mul)",
+			ByArith(real_ring.NeutralMul))
+		a.Show(
+			"so it passes through the two products",
+			Simp(Fwd(RealProductDef)),
+			By(
+				finite,
+				between,
+				respects,
+				neutral,
+				real_ring.MonoidalMul,
+				At(
+					monoidal.Related,
+					a.TermAs[Fun2[Real, Real, Real]]("real_mul"),
+					a.TermAs[Fun2[Real, Real, Bool]]("λx y:real. &0 ≤ x ∧ x ≤ y"),
+					s,
+					f,
+					g)))
 	}),
 })}
 

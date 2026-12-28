@@ -396,6 +396,55 @@ func TestFactInHand_GroupListedInAGroup(t *testing.T) {
 	})
 }
 
+// An instance listed among the facts of a group — a ∀-fact at its
+// witnesses, a law read at a fact at a point — has its guards
+// discharged from the facts the group lists before it, as a By
+// discharges a premise's guard from the premises of its list. A fact it
+// needs travels with it and is never reported, whether or not the
+// group's own instance needs it; a fact listed after it does not reach
+// it, and a fact no instance of the group needs is still refused.
+func TestFactInHand_InstanceListedAmongTheFacts(t *testing.T) {
+	ctx := NewScript(makeStepTestEnv())
+	const statement = "∀s:(num → bool). ∀P Q R T:num → bool. ∀u:num. " +
+		"(∀x. x ∈ s ⇒ Q(x)) ⇒ (∀x. T(x) ⇒ Q(x) ⇒ P(x) ∧ R(x)) ⇒ u ∈ s ⇒ T(u) ⇒ R(u) ∧ P(u)"
+	type body func(a *Argument, u *ext.Expr[ext.Nat], toQ, both, inS, atT Fact)
+	theorem := func(run body) *GoalStackNode {
+		return ctx.Theorem(statement,
+			func(a *Argument, s *ext.Expr[natSet], P, Q, R, T *ext.Expr[natSet], u *ext.Expr[ext.Nat], toQ, both, inS, atT Fact) {
+				run(a, u, toQ, both, inS, atT)
+			})
+	}
+	sec := provesInHand(t, func() *GoalStackNode {
+		return theorem(func(a *Argument, u *ext.Expr[ext.Nat], toQ, both, inS, atT Fact) {
+			parts := a.Conjuncts(GroupPremises(atT, inS, toQ.At(u), both.At(u)), "P at u", "R at u")
+			a.Show("both parts", By(parts[1], parts[0]))
+		})
+	})
+	require.True(t, sec != nil && sec.Proved(), "the membership listed before the instance it guards")
+	flat := treeWithGoals(sec)
+	sec = provesInHand(t, func() *GoalStackNode {
+		return theorem(func(a *Argument, u *ext.Expr[ext.Nat], toQ, both, inS, atT Fact) {
+			parts := a.Conjuncts(GroupPremises(atT, GroupPremises(inS, toQ.At(u)), both.At(u)), "P at u", "R at u")
+			a.Show("both parts", By(parts[1], parts[0]))
+		})
+	})
+	require.True(t, sec != nil && sec.Proved(), "the same instance in a group of its own")
+	require.Equal(t, treeWithGoals(sec), flat, "the two spellings record one proof")
+	requirePanicContains(t, "Fact.Conjuncts: the instance of hyp \"assumption\" at (u₀) is guarded by u₀ ∈ s₀, which the context "+
+		"supplies and the fact in hand does not list", func() {
+		theorem(func(a *Argument, u *ext.Expr[ext.Nat], toQ, both, inS, atT Fact) {
+			a.Conjuncts(GroupPremises(atT, toQ.At(u), inS, both.At(u)), "P at u", "R at u")
+		})
+	})
+	requirePanicContains(t, "is listed with facts it does not need", func() {
+		ctx.Theorem("∀s:(num → bool). ∀P Q R T:num → bool. ∀u:num. "+
+			"(∀x. x ∈ s ⇒ Q(x)) ⇒ (∀x. Q(x) ⇒ P(x) ∧ R(x)) ⇒ u ∈ s ⇒ T(u) ⇒ R(u) ∧ P(u)",
+			func(a *Argument, s *ext.Expr[natSet], P, Q, R, T *ext.Expr[natSet], u *ext.Expr[ext.Nat], toQ, both, inS, atT Fact) {
+				a.Conjuncts(GroupPremises(atT, inS, toQ.At(u), both.At(u)), "P at u", "R at u")
+			})
+	})
+}
+
 // A guard the context does not hold stays on the instance, and the verb
 // that needs the instance's own shape names it: nothing is assumed.
 func TestFactInHand_UnsuppliedGuardIsNamed(t *testing.T) {

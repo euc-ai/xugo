@@ -214,16 +214,11 @@ var DirectSumRestrictsFromMoreSites = directSumRestrictsFromMoreSitesThm{family.
 				func(arg *Argument, s *Expr[B], y *Arrow[B, Fun[Nat, Nat]], a *Expr[Nat], defaultWord Fact) {
 					arg.Do(Funext())
 					arg.FixAs[B]()
-					k := arg.FixAs[Nat]()
+					arg.FixAs[Nat]()
 					arg.Show(
 						"off s the word is unchanged, and at s the payload of the tagged zero label is zero",
 						CondRewrite(),
-						By(
-							defaultWord,
-							site_tensor.LabelPairEval.At(
-								arg.TermAs[Fun[Nat, Nat]]("number_label(a)"),
-								arg.TermAs[Fun[Nat, Nat]]("«zero label»"),
-								k)))
+						By(defaultWord, site_tensor.LabelPairEval))
 				})
 			// At an inactive site s the coefficients of the two tagged extensions of a word add up to
 			// the coefficient of the word in the direct sum over S.
@@ -253,7 +248,6 @@ var DirectSumRestrictsFromMoreSites = directSumRestrictsFromMoreSitesThm{family.
 					firstLabels := arg.TermAs[Fun2[B, Fun[Nat, Nat], Bool]]("T.labels")
 					secondLabels := arg.TermAs[Fun2[B, Fun[Nat, Nat], Bool]]("U.labels")
 					first, second := arg.TermAs[Nat]("0"), arg.TermAs[Nat]("1")
-					payloads := arg.TermAs[Fun2[B, Nat, Nat]]("λt:B. λk:num. «payload word»(y, t, k)")
 					firstDefault := arg.Have(
 						"T has only the zero label at the inactive site",
 						"T.labels(s) = {«zero label»}",
@@ -307,11 +301,11 @@ var DirectSumRestrictsFromMoreSites = directSumRestrictsFromMoreSitesThm{family.
 					firstCoefficientIn := arg.Have(
 						"T's coefficient at the payloads is a ring element",
 						"T.coeff(λt:B. λk:num. «payload word»(y, t, k)) ∈ R.carrier",
-						By(R, onT, site_tensor.OnCoeffIn.At(ring, S, T, payloads)))
+						ByStructure(R, onT))
 					secondCoefficientIn := arg.Have(
 						"so is U's",
 						"U.coeff(λt:B. λk:num. «payload word»(y, t, k)) ∈ R.carrier",
-						By(R, onU, site_tensor.OnCoeffIn.At(ring, S, U, payloads)))
+						ByStructure(R, onU))
 					exclusive := arg.Have(
 						"over a nonempty S a word carries at most one of the two tags",
 						"«uniform tag»(S, T.labels, y, 0) ⇒ ¬«uniform tag»(S, U.labels, y, 1)",
@@ -438,7 +432,7 @@ var DirectSumRestrictsFromMoreSites = directSumRestrictsFromMoreSitesThm{family.
 					finiteS := arg.Have(
 						"S is finite",
 						"finite(S)",
-						By(onT, site_tensor.OnFinite.At(ring, S, T)))
+						ByStructure(onT))
 					finiteEnlarged := arg.Have(
 						"so is insert(s, S)",
 						"finite(insert(s, S))",
@@ -450,7 +444,7 @@ var DirectSumRestrictsFromMoreSites = directSumRestrictsFromMoreSitesThm{family.
 					smallSumOn := arg.Have(
 						"the smaller direct sum lies on S",
 						"site_tensor_on(R, S, site_direct_sum(R, S, T, U))",
-						By(R, onT, onU, site_tensor.DirectSumOn.At(ring, S, T, U)))
+						ByStructure(R, onT, onU))
 					firstOnEnlarged := arg.Have(
 						"T lies on insert(s, S)",
 						"site_tensor_on(R, insert(s, S), T)",
@@ -462,7 +456,7 @@ var DirectSumRestrictsFromMoreSites = directSumRestrictsFromMoreSitesThm{family.
 					largeSumOn := arg.Have(
 						"the larger direct sum lies on insert(s, S)",
 						"site_tensor_on(R, insert(s, S), site_direct_sum(R, insert(s, S), T, U))",
-						By(R, firstOnEnlarged, secondOnEnlarged, site_tensor.DirectSumOn.At(ring, enlarged, T, U)))
+						ByStructure(R, firstOnEnlarged, secondOnEnlarged))
 					firstDefault := arg.Have(
 						"T has only the zero label at s",
 						"T.labels(s) = {«zero label»}",
@@ -587,19 +581,7 @@ var DirectSumRestrictsFromMoreSites = directSumRestrictsFromMoreSitesThm{family.
 										"every substituted coefficient is a ring element",
 										"∀u:(num → num). "+
 											"    site_direct_sum(R, insert(s, S), T, U).coeff(λt:B. COND(t = s, u, y(t))) ∈ R.carrier",
-										Derive(func(arg *Argument) {
-											arg.FixAs[Fun[Nat, Nat]]("label")
-											arg.Show(
-												"coefficients of a tensor on insert(s, S) lie in R",
-												By(
-													R,
-													largeSumOn,
-													site_tensor.OnCoeffIn.At(
-														ring,
-														enlarged,
-														largeSum,
-														arg.TermAs[Fun2[B, Nat, Nat]]("λt:B. COND(t = s, label, y(t))"))))
-										}))
+										ByStructure(R, largeSumOn))
 									firstTag := arg.TermAs[Fun[Nat, Nat]]("label_pair(number_label(0), «zero label»)")
 									secondTag := arg.TermAs[Fun[Nat, Nat]]("label_pair(number_label(1), «zero label»)")
 									substituted := arg.TermAs[Fun[Fun[Nat, Nat], A]](
@@ -710,16 +692,16 @@ var DirectSumRestrictsFromMoreSites = directSumRestrictsFromMoreSitesThm{family.
 				finiteS := arg.Have(
 					"S is finite",
 					"finite(S)",
-					By(onT, site_tensor.OnFinite.At(ring, S, T)))
+					ByStructure(onT))
 				smallSumOn := arg.Have(
 					"the direct sum over S lies on S",
 					"site_tensor_on(R, S, site_direct_sum(R, S, T, U))",
-					By(R, onT, onU, site_tensor.DirectSumOn.At(ring, S, T, U)))
+					ByStructure(R, onT, onU))
 				base := arg.Have(
 					"with no extra site the restriction is reflexive",
 					"site_restriction(R, S ∪ ∅, site_direct_sum(R, S, T, U), site_direct_sum(R, S ∪ ∅, T, U))",
 					Simp(Fwd(set_algebra.UnionEmpty)),
-					By(smallSumOn, site_tensor.RestrictionRefl.At(ring, S, smallSum)))
+					ByStructure(smallSumOn))
 				step := arg.Have(
 					"adding one more site outside S keeps the restriction",
 					Statement{
@@ -790,14 +772,14 @@ var DirectSumRestrictsFromMoreSites = directSumRestrictsFromMoreSitesThm{family.
 						nextSumOn := arg.Have(
 							"the sum over insert(x, S ∪ P) lies on that set",
 							"site_tensor_on(R, insert(x, S ∪ P), site_direct_sum(R, insert(x, S ∪ P), T, U))",
-							By(R, firstOnNext, secondOnNext, site_tensor.DirectSumOn.At(ring, next, T, U)))
+							ByStructure(R, firstOnNext, secondOnNext))
 						nextReflexive := arg.Have(
 							"the sum over insert(x, S ∪ P) is a restriction of itself",
 							"site_restriction(R, "+
 								"    insert(x, S ∪ P), "+
 								"    site_direct_sum(R, insert(x, S ∪ P), T, U), "+
 								"    site_direct_sum(R, insert(x, S ∪ P), T, U))",
-							By(nextSumOn, site_tensor.RestrictionRefl.At(ring, next, nextSum)))
+							ByStructure(nextSumOn))
 						unitEntriesIn := arg.Have(
 							"every entry of the unit map is the ring's one",
 							"∀v u:(num → num). (λv:(num → num). λu:(num → num). R.one)(v, u) ∈ R.carrier",
@@ -838,13 +820,8 @@ var DirectSumRestrictsFromMoreSites = directSumRestrictsFromMoreSitesThm{family.
 								site_tensor.RestrictionMono.At(ring, current, next, smallSum, currentSum)))
 						arg.Show(
 							"chain the two restrictions",
-							By(
-								Normalized,
-								reorder,
-								erased,
-								priorLifted,
-								mapRestricts,
-								site_tensor.RestrictionTrans.At(ring, next, smallSum, currentSum, nextSum)))
+							Simp(Fwd(reorder)),
+							ByStructure(priorLifted, arg.Simplified(mapRestricts, Fwd(erased))))
 					}))
 				arg.Show(
 					"add the sites of K one at a time",

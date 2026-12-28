@@ -25,7 +25,7 @@
     --faint: #94a3b8;
     --band: #f1f5f9;
     --stem: #334155;
-    --h1: #2f6fdb; --h2: #0f8a6d; --h3: #d2691e; --h4: #7c55d4; --h5: #cf4777; --h6: #1290a3; --h7: #a3830f;
+    --h1: #2f6fdb; --h2: #0f8a6d; --h3: #d2691e; --h4: #7c55d4; --h5: #cf4777; --h6: #1290a3; --h7: #a3830f; --h8: #ad4033; --h9: #537529;
     --notice: #b4473a;
     color-scheme: light;
   }
@@ -45,7 +45,7 @@
       --faint: #64748b;
       --band: #1c2940;
       --stem: #cbd5e1;
-      --h1: #7aa7f5; --h2: #4cc9a4; --h3: #f0a35e; --h4: #b79cf5; --h5: #ee8db1; --h6: #5ccbdc; --h7: #d8be55;
+      --h1: #7aa7f5; --h2: #4cc9a4; --h3: #f0a35e; --h4: #b79cf5; --h5: #ee8db1; --h6: #5ccbdc; --h7: #d8be55; --h8: #ff9484; --h9: #b5d978;
       --notice: #f0907e;
       color-scheme: dark;
     }
@@ -65,7 +65,7 @@
     --faint: #64748b;
     --band: #1c2940;
     --stem: #cbd5e1;
-    --h1: #7aa7f5; --h2: #4cc9a4; --h3: #f0a35e; --h4: #b79cf5; --h5: #ee8db1; --h6: #5ccbdc; --h7: #d8be55;
+    --h1: #7aa7f5; --h2: #4cc9a4; --h3: #f0a35e; --h4: #b79cf5; --h5: #ee8db1; --h6: #5ccbdc; --h7: #d8be55; --h8: #ff9484; --h9: #b5d978;
     --notice: #f0907e;
     color-scheme: dark;
   }
@@ -332,7 +332,7 @@
   // the root, which nothing cites, lies in the stream listed first,
   // whether or not that stream has an edge. A second citation of a
   // member is a canal, a dashed grey line, when both ends lie in one
-  // piece of a stream, and otherwise a ghost: the member named once more
+  // column, and otherwise a ghost: the member named once more
   // beside the one that cites it, with a line in the colour of the
   // stream it lies in.
   function model(W) {
@@ -352,20 +352,39 @@
       rank[s] = done.size; done.add(s);
     }
     const first = set => [...set].sort((a, b) => rank[a] - rank[b])[0];
-    const home = {}, out = {}, ins = {}, main = {}, canals = {};
-    K.forEach(k => { home[k] = (from[k].size ? first(from[k]) : first(into[k])) ?? 0; ins[k] = []; });
+    const home = {}, out = {}, ins = {}, tribs = {}, main = {}, canals = {};
+    K.forEach(k => {
+      home[k] = (from[k].size ? first(from[k]) : first(into[k])) ?? 0;
+      ins[k] = [];
+      tribs[k] = new Map();
+    });
     if (W.root in home && !from[W.root].size) home[W.root] = 0;
     K.forEach(k => { out[k] = E.find(e => e.a === k && e.s === home[k]); });
-    // The piece of a stream a member lies in, named by the member
-    // where the piece leaves the stream.
-    const piece = k => { let n = k; for (let i = 0; i < K.length && out[n] && home[out[n].b] === home[n]; i++) n = out[n].b; return n; };
-    const seen = new Set(E.filter(e => out[e.a] === e).map(e => e.a + ">" + e.b));
-    [...E].sort((x, y) => rank[x.s] - rank[y.s] || x.i - y.i).forEach(e => {
+    // A stream can send several branches directly to the same user.
+    // They share one column, named by the first branch's last member.
+    // Only the first citation of each member determines its column.
+    const ordered = [...E].sort((x, y) => rank[x.s] - rank[y.s] || x.i - y.i);
+    const seen = new Set();
+    ordered.forEach(e => {
+      if (out[e.a] !== e) return;
+      seen.add(e.a + ">" + e.b);
+      if (home[e.a] === home[e.b]) return;
+      const groups = tribs[e.b];
+      if (!groups.has(e.s)) groups.set(e.s, []);
+      groups.get(e.s).push(e.a);
+    });
+    const column = k => {
+      let n = k;
+      for (let i = 0; i < K.length && out[n] && home[out[n].b] === home[n]; i++) n = out[n].b;
+      return out[n] ? tribs[out[n].b].get(home[n])[0] : n;
+    };
+    ordered.forEach(e => {
       const id = e.a + ">" + e.b;
       if (out[e.a] === e) ins[e.b].push({k: e.a, e});
       else if (!seen.has(id)) {
         seen.add(id);
-        if (piece(e.a) === piece(e.b)) (canals[piece(e.b)] ||= []).push(e);
+        const c = column(e.b);
+        if (column(e.a) === c) (canals[c] ||= []).push(e);
         else ins[e.b].push({k: e.a, e, ghost: true});
       }
     });
@@ -382,20 +401,20 @@
     K.forEach(count);
     const rootStream = home[W.root] ?? 0, hue = {};
     let h = 0;
-    W.streams.forEach((_, s) => { hue[s] = s === rootStream ? "var(--stem)" : `var(--h${1 + h++ % 7})`; });
+    W.streams.forEach((_, s) => { hue[s] = s === rootStream ? "var(--stem)" : `var(--h${1 + h++ % 9})`; });
     const tops = K.filter(k => !out[k]).sort((a, b) => (a === W.root) - (b === W.root));
-    return {K, home, out, ins, main, flow, canals, hue, tops};
+    return {K, home, ins, tribs, main, flow, canals, hue, tops};
   }
   const M = model(W);
 
-  // A piece of a stream is a column, one member a row: the member that
-  // continues the stream in the lane of its user, every other inflow
+  // Each column holds one row per member. The member that
+  // continues the stream lies in the lane of its user, every other inflow
   // from the same stream one lane to the right. The streams that flow
   // into a member of the column from outside stand side by side above
   // that member, each a column of its own. A stream's title and
   // description head its column, above its first row.
   function draw() {
-    const {home, out, ins, main, flow, canals, hue, tops} = M;
+    const {home, ins, tribs, main, flow, canals, hue, tops} = M;
     const ctx = document.createElement("canvas").getContext("2d"), family = getComputedStyle(document.body).fontFamily;
     const wide = (t, weight, px) => { ctx.font = `${weight} ${px}px ${family}`; return ctx.measureText(t).width; };
     const titled = new Set(), boxes = [], pos = {};
@@ -407,30 +426,32 @@
       return {html: gauge.innerHTML, w: width, h: Math.ceil(gauge.getBoundingClientRect().height)};
     };
 
-    const layout = O => {
+    const layout = ends => {
+      const first = ends[0];
       const rows = [], done = new Set();
       const walk = (k, lane) => {
         if (done.has(k)) return null;
         done.add(k);
-        const r = {k, lane, sides: [], tribs: []};
+        const r = {k, lane, sides: [], tribs: [...tribs[k].values()]};
         if (main[k]) r.main = walk(main[k], lane);
         r.first = rows.length;
         ins[k].forEach(it => {
           if (it.ghost) { const g = {k: it.k, lane: lane + 1, ghost: true}; rows.push(g); r.sides.push(g); }
           else if (it.k === main[k]) return;
           else if (home[it.k] === home[k]) { const c = walk(it.k, lane + 1); if (c) r.sides.push(c); }
-          else r.tribs.push(it.k);
         });
         rows.push(r);
         return r;
       };
-      walk(O, 0);
+      // The first branch continues straight down. Each other branch
+      // joins it one lane to the right, below its own last row.
+      ends.forEach((k, i) => walk(k, i ? 1 : 0));
       const rowOf = {};
       rows.forEach((r, i) => { if (!r.ghost) rowOf[r.k] = i; });
       const maxLane = Math.max(...rows.map(r => r.lane)), taken = [];
       // A canal runs down a lane of its own between the tree and
       // the names; the shorter ones take the inner lanes.
-      const own = (canals[O] || []).map(e => ({e, lo: Math.min(rowOf[e.a], rowOf[e.b]), hi: Math.max(rowOf[e.a], rowOf[e.b])}));
+      const own = (canals[first] || []).map(e => ({e, lo: Math.min(rowOf[e.a], rowOf[e.b]), hi: Math.max(rowOf[e.a], rowOf[e.b])}));
       [...own].sort((p, q) => (p.hi - p.lo) - (q.hi - q.lo)).forEach(c => {
         let n = 0;
         while ((taken[n] ||= []).some(([lo, hi]) => lo <= c.hi && c.lo <= hi)) n++;
@@ -438,7 +459,7 @@
       });
       const X = lane => 10 + lane * LANE, canalX = n => X(maxLane) + 13 + n * 7;
       const labelX = (taken.length ? canalX(taken.length - 1) : X(maxLane)) + 12;
-      const s = home[O], stream = titled.has(s) ? null : W.streams[s];
+      const s = home[first], stream = titled.has(s) ? null : W.streams[s];
       titled.add(s);
       // The streams that join a member stand above its side
       // inflows; where two members open at one row, the outer
@@ -488,14 +509,16 @@
         if (!i && head) { headY = y; y += head.h + 12; }
         row.y = y + ROW / 2; y += ROW;
       });
-      return {O, s, rows, own, kids, w, h: y, colX, cw, X, canalX, labelX, head, headX, headY};
+      // Leave room for the last side branch to meet the shared line.
+      if (ends.length > 1) y += ROW / 2;
+      return {s, rows, own, kids, w, h: y, colX, cw, X, canalX, labelX, head, headX, headY};
     };
     const place = (b, ax, ay) => {
       b.ax = ax; b.ay = ay; boxes.push(b);
       b.rows.forEach(r => { r.ax = ax + b.colX + b.X(r.lane); r.ay = ay + r.y; if (!r.ghost) pos[r.k] = r; });
       b.kids.forEach(c => place(c.b, ax + c.x, ay));
     };
-    const whole = tops.map(layout), height = Math.max(...whole.map(b => b.h));
+    const whole = tops.map(k => layout([k])), height = Math.max(...whole.map(b => b.h));
     const width = whole.reduce((w, b) => w + b.w, 0) + GAPX * (whole.length - 1);
     let left = 0;
     whole.forEach(b => { place(b, left, height - b.h); left += b.w + GAPX; });
@@ -503,6 +526,10 @@
     const thick = f => 1.6 + 1.15 * (Math.sqrt(f) - 1);
     const line = (c, wd, d) => `<path class="line" style="--c:${c}" stroke-width="${wd.toFixed(2)}" d="${d}"/>`;
     const edge = (c, a, b, d) => `<path class="edge" style="--c:${c}" data-a="${escHtml(a)}" data-b="${escHtml(b)}" d="${d}"/>`;
+    const sideJoin = (p, x) => {
+      const join = p.ay + ROW * 0.8, bend = ROW * 0.42;
+      return {join, d: `M${p.ax} ${p.ay}C${p.ax} ${p.ay + bend} ${x} ${join - bend} ${x} ${join}`};
+    };
     let lines = "", edges = "", canalsSvg = "", bands = "", nodes = "", hits = "", heads = "";
     boxes.forEach(b => {
       const left = b.ax + b.colX;
@@ -524,23 +551,33 @@
         const reach = to => { if (at !== null) lines += line(c0, thick(acc), `M${x} ${at}V${to}`); };
         if (r.main) {
           at = r.main.ay; acc = flow[r.main.k];
-          edges += edge(hue[out[r.main.k].s], r.main.k, n, `M${x} ${at}V${r.ay}`);
+          edges += edge(hue[home[r.main.k]], r.main.k, n, `M${x} ${at}V${r.ay}`);
         }
         if (r.tribs.length) {
           const join = b.ay + r.join, foot = b.ay + r.foot, bend = GAPY * 0.55;
           reach(join);
-          r.tribs.forEach(c => {
-            const p = pos[c], cc = hue[out[c].s];
-            const d = `M${p.ax} ${p.ay}V${foot}C${p.ax} ${foot + bend} ${x} ${join - bend} ${x} ${join}`;
-            lines += line(cc, thick(flow[c]), d);
-            edges += edge(cc, c, n, `${d}V${r.ay}`);
-            acc += flow[c];
+          r.tribs.forEach(ends => {
+            // Draw the shared line once, but give each citation its
+            // entire path to the user for highlighting.
+            const p = pos[ends[0]], cc = hue[home[p.k]];
+            const tail = `V${foot}C${p.ax} ${foot + bend} ${x} ${join - bend} ${x} ${join}`;
+            let y = p.ay, weight = flow[p.k];
+            edges += edge(cc, p.k, n, `M${p.ax} ${y}${tail}V${r.ay}`);
+            ends.slice(1).forEach(k => {
+              const side = sideJoin(pos[k], p.ax);
+              lines += line(cc, thick(weight), `M${p.ax} ${y}V${side.join}`);
+              lines += line(cc, thick(flow[k]), side.d);
+              edges += edge(cc, k, n, `${side.d}${tail}V${r.ay}`);
+              y = side.join;
+              weight += flow[k];
+            });
+            lines += line(cc, thick(weight), `M${p.ax} ${y}${tail}`);
+            acc += weight;
           });
           at = join;
         }
         r.sides.forEach(sd => {
-          const join = sd.ay + ROW * 0.8, bend = ROW * 0.42;
-          const d = `M${sd.ax} ${sd.ay}C${sd.ax} ${sd.ay + bend} ${x} ${join - bend} ${x} ${join}`;
+          const {join, d} = sideJoin(sd, x);
           if (sd.ghost) {
             // A member of another stream used here: a line in
             // that stream's colour, as far as this stream's
@@ -550,7 +587,7 @@
             edges += edge(cg, sd.k, n, `${d}V${r.ay}`);
             return;
           }
-          const cc = hue[out[sd.k].s];
+          const cc = hue[home[sd.k]];
           reach(join);
           lines += line(cc, thick(flow[sd.k]), d);
           edges += edge(cc, sd.k, n, `${d}V${r.ay}`);

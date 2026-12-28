@@ -300,17 +300,9 @@ var relabelledTensorData = relabelledTensorDataThm{family.Add(registry.ProofEntr
 												"the active site belongs to Y",
 												"s ∈ Y",
 												BySets(subset, inS))
-											us := c.TermAs[B]("u(s)")
 											c.Show(
 												"the selected label is an original label",
-												By(
-													Normalized,
-													inS,
-													inY,
-													word,
-													sourceMembership.At(s),
-													labelMatch.At(s),
-													indexed_functions.IndexedFunctionsCoordinate.At(IS, zeroB, M, us, z)))
+												ByIndex(Normalized, inS, inY, word, sourceMembership.At(s), labelMatch.At(s)))
 										})),
 									Case(
 										"off S the source word is zero",
@@ -321,15 +313,9 @@ var relabelledTensorData = relabelledTensorDataThm{family.Add(registry.ProofEntr
 											c.When(
 												"inside Y the image site is inactive",
 												func(d *Argument, inY Fact) {
-													us := d.TermAs[B]("u(s)")
 													d.Show(
 														"read the zero at its selected site",
-														By(
-															out,
-															inY,
-															word,
-															sourceMembership.At(s),
-															indexed_functions.IndexedFunctionsInactive.At(IS, zeroB, M, us, z)))
+														ByIndex(out, inY, word, sourceMembership.At(s)))
 												})
 											c.Otherwise(
 												"outside Y the source word is padded",
@@ -994,19 +980,11 @@ var groupRelabelling = groupRelabellingThm{family.Add(registry.ProofEntry{
 					"the unpacked word carries the zero label off I",
 					"∀i:num. i ∉ I ⇒ t(i) = λk:num. 0",
 					Derive(func(c *Argument) {
-						i := c.FixAs[Nat]("i")
+						c.FixAs[Nat]("i")
 						outI := c.Assume()
 						c.Show(
 							"read the inactive coordinate of the unpacked word",
-							By(
-								outI,
-								tWord,
-								indexed_functions.IndexedFunctionsInactive.At(
-									I,
-									c.TermAs[Fun2[Nat, Nat, Nat]]("λi:num. λk:num. 0"),
-									c.TermAs[Fun2[Nat, Fun[Nat, Nat], Bool]]("T.labels"),
-									i,
-									t)))
+							ByIndex(outI, tWord))
 					}))
 				// The fibres determine which entries are packed. Pulling back the
 				// packed word then identifies the two coefficients.
@@ -1089,19 +1067,11 @@ var groupRelabelling = groupRelabellingThm{family.Add(registry.ProofEntry{
 					"an admissible selected word is zero off the image",
 					"∀x:B. x ∉ image(u, Y) ⇒ z(x) = λk:num. 0",
 					Derive(func(c *Argument) {
-						x := c.FixAs[B]("x")
+						c.FixAs[B]("x")
 						out := c.Assume()
 						c.Show(
 							"read the inactive coordinate of the selected word",
-							By(
-								word,
-								out,
-								indexed_functions.IndexedFunctionsInactive.At(
-									Yimage,
-									c.TermAs[Fun2[B, Nat, Nat]]("λx:B. λk:num. 0"),
-									c.TermAs[Fun2[B, Fun[Nat, Nat], Bool]]("W.labels"),
-									x,
-									z)))
+							ByIndex(word, out))
 					}))
 				wCoeff := b.Have(
 					"the padded coefficient is read at the pulled back word",
@@ -1269,7 +1239,7 @@ var relabelledSpectrum = relabelledSpectrumThm{family.Add(registry.ProofEntry{
 			onX := a.Have(
 				"the source product is on S",
 				"site_tensor_on(R, S, site_product(R, T, U))",
-				By(R, onT, onU, site_tensor.ProductOn.At(r, S, T, U)))
+				ByStructure(R, onT, onU))
 			onBoth := a.Have(
 				"both ways of making the selected product have the same support",
 				"site_tensor_on(R, image(u, S), P) ∧ site_tensor_on(R, image(u, S), Q)",
@@ -1391,7 +1361,7 @@ var relabelledSpectrum = relabelledSpectrumThm{family.Add(registry.ProofEntry{
 							parts,
 							onX,
 							site_tensor.WordsOfFormat.At(r, S, X),
-							tensor_restriction.ProductWordComponents.At(r, T, U, y)))
+							site_tensor.ProductWordComponents.At(r, T, U, y)))
 					selectedValue := b.Have(
 						"the selected product multiplies the two selected coefficient values",
 						"Q.coeff(z) = PT.coeff(λb:B. λk:num. z(b, 2 * k)) * PU.coeff(λb:B. λk:num. z(b, 2 * k + 1))",
@@ -1402,7 +1372,7 @@ var relabelledSpectrum = relabelledSpectrumThm{family.Add(registry.ProofEntry{
 							selectedWord,
 							site_tensor.ProductOn.At(r, J, PT, PU),
 							site_tensor.WordsOfFormat.At(r, J, b.TermAs[SiteTensor[A, B]]("site_product(R, PT, PU)")),
-							tensor_restriction.ProductWordComponents.At(r, PT, PU, z)))
+							site_tensor.ProductWordComponents.At(r, PT, PU, z)))
 					b.Show(
 						"multiply the equal coefficients",
 						By(left, right, originalValue, selectedValue))
@@ -1485,7 +1455,7 @@ var relabelledSpectrum = relabelledSpectrumThm{family.Add(registry.ProofEntry{
 			onX := a.Have(
 				"the source direct sum is on S",
 				"site_tensor_on(R, S, site_direct_sum(R, S, T, U))",
-				By(R, onT, onU, site_tensor.DirectSumOn.At(r, S, T, U)))
+				ByStructure(R, onT, onU))
 			onBoth := a.Have(
 				"both selected sums are on the image of S",
 				"site_tensor_on(R, image(u, S), P) ∧ site_tensor_on(R, image(u, S), Q)",
@@ -1847,7 +1817,7 @@ var relabelledSpectrum = relabelledSpectrumThm{family.Add(registry.ProofEntry{
 							"    R.zero, "+
 							"    T.labels(s), "+
 							"    λv:(num → num). M(y(s), v) * T.coeff(λc:C. COND(c = s, v, y(c))))",
-						By(onT, sIn, parts, tensor_restriction.SiteMapCoefficient.At(r, S, T, s, L, M, y)))
+						By(onT, sIn, parts, site_tensor.SiteMapCoefficient.At(r, S, T, s, L, M, y)))
 					selectedSum := b.Have(
 						"the selected map's coefficient is the sum in selected coordinates",
 						"Q.coeff(z) = "+
@@ -1856,7 +1826,7 @@ var relabelledSpectrum = relabelledSpectrumThm{family.Add(registry.ProofEntry{
 							"    PT.labels(u(s)), "+
 							"    λv:(num → num). M(z(u(s)), v) * PT.coeff(λb:B. COND(b = u(s), v, z(b))))",
 						qDef.Rw(),
-						By(active, selectedWord, onPT, tensor_restriction.SiteMapCoefficient.At(r, J, PT, us, L, M, z)))
+						By(active, selectedWord, onPT, site_tensor.SiteMapCoefficient.At(r, J, PT, us, L, M, z)))
 					b.Show(
 						"both sums have the same alphabet and summands",
 						sourceSum.Rw(),
@@ -2048,7 +2018,7 @@ var relabelledSpectrum = relabelledSpectrumThm{family.Add(registry.ProofEntry{
 						"outside Y the original word is already zero",
 						"∀c:C. c ∉ Y ⇒ y(c) = λk:num. 0",
 						Derive(func(c *Argument) {
-							x := c.FixAs[C]("c")
+							c.FixAs[C]("c")
 							out := c.Assume()
 							outS := c.Have(
 								"a site outside Y is outside S",
@@ -2056,11 +2026,7 @@ var relabelledSpectrum = relabelledSpectrumThm{family.Add(registry.ProofEntry{
 								BySets(subset, out))
 							c.Show(
 								"the word's inactive coordinate is zero",
-								By(
-									chosen,
-									outS,
-									indexed_functions.IndexedFunctionsInactive.At(S, c.TermAs[Fun2[C, Nat, Nat]]("λc:C. λk:num. 0"),
-										c.TermAs[Fun2[C, Fun[Nat, Nat], Bool]]("T.labels"), x, y)))
+								ByIndex(chosen, outS))
 						}))
 					z := b.TermAs[Fun2[B, Nat, Nat]]("«selected word»(y)")
 					roundTrip := b.Have(

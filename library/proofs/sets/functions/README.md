@@ -121,12 +121,14 @@ is a subset of `s` by construction, and it cannot be `f(x)` for any
 
 ## Choosing a value at every point of a set
 
-`ChooseOn` trades a relation that holds for some value at each point of a set, `∀s ∈ S. ∃x. P(s, x)`, for one function meeting it, `∃f. ∀s ∈ S. P(s, f(s))`; `ChooseThreeOn` makes three such choices at once. It is the trade `SurjectiveOnRightInverse` makes, for any relation. The refuter closes it at a relation it cannot see into, so a proof making the trade at a λ of its own cites the law there.
+`ChooseOn` trades a relation that holds for some value at each point of a set, `∀s ∈ S. ∃x. P(s, x)`, for one function meeting it, `∃f. ∀s ∈ S. P(s, f(s))`; `ChooseThreeOn`, `ChooseFourOn` and `ChooseFiveOn` make three, four and five such choices at once. It is the trade `SurjectiveOnRightInverse` makes, for any relation. The refuter closes it at a relation it cannot see into, so a proof making the trade at a λ of its own cites the law there.
 
 | Member | Statement |
 |---|---|
 | `ChooseOn` | a relation met by some value at each point of a set is met by one function |
 | `ChooseThreeOn` | three such choices at once |
+| `ChooseFourOn` | a relation met by some four values at each point of a set is met by four functions |
+| `ChooseFiveOn` | a relation met by some five values at each point of a set is met by five functions |
 
 ## Bijectivity
 
@@ -153,6 +155,19 @@ injective on `s` and onto `t` makes `s` a singleton exactly when it makes
 `BijectiveOnCompose` composes bijections between sets: a map that agrees
 on `s` with `g ∘ f`, for `f` a bijection of `s` onto `t` and `g` one of
 `t` onto `v`, is a bijection of `s` onto `v`.
+
+The pair is named: `bijective_on(X, Y, f)` says that `f` maps `X`
+one-to-one onto `Y`, `injective_on(X, f) ∧ image(f, X) = Y`
+(`BijectiveOnDef`), and says nothing of `f` off `X`. A composite of two
+bijections is a bijection, and the inverse on `X` of a bijection of `X`
+onto `Y` is a bijection of `Y` onto `X`: it separates the points of the
+image, which is `Y`, and carries the image back onto `X`.
+
+| Member | Statement |
+|---|---|
+| `BijectiveOnDef` | `bijective_on(X, Y, f) ⇔ injective_on(X, f) ∧ image(f, X) = Y` |
+| `BijectiveOnComposite` | `bijective_on(X, Y, f) ∧ bijective_on(Y, Z, g) ⇒ bijective_on(X, Z, g ∘ f)` |
+| `BijectiveOnInverse` | `bijective_on(X, Y, f) ⇒ bijective_on(Y, X, inverse_on(X, f))` |
 
 ## A named inverse on a carrier
 

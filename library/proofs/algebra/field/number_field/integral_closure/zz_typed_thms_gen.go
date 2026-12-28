@@ -295,6 +295,33 @@ func (th integralTransitiveOverIntegersReading[Car0]) At[Type0 TypePhantom](B ex
 	return WithMembers(th.fact.At(B, x), x)
 }
 
+type rationalAlgebraicIntegersThm struct{ entry *registry.ProofEntry }
+
+func (th rationalAlgebraicIntegersThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rationalAlgebraicIntegersThm) DepName() string { return th.entry.Name }
+
+func (th rationalAlgebraicIntegersThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rationalAlgebraicIntegersThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th rationalAlgebraicIntegersThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(L)
+}
+
+type rationalAlgebraicIntegersReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th rationalAlgebraicIntegersReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th rationalAlgebraicIntegersThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) rationalAlgebraicIntegersReading[Car0] {
+	return rationalAlgebraicIntegersReading[Car0]{fact: Read(th.entry, instance)}
+}
+
 type ringOfIntegersDefThm struct{ entry *registry.ProofEntry }
 
 func (th ringOfIntegersDefThm) Entry() *registry.ProofEntry { return th.entry }

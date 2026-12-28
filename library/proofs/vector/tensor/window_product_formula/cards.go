@@ -4,7 +4,18 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/relative_primes"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/sublinear_function"
+	"github.com/euc-ai/xugo/library/proofs/measure/measurable_function"
+	"github.com/euc-ai/xugo/library/proofs/topology/borel_space"
+	"github.com/euc-ai/xugo/library/proofs/vector/euclidean"
+	"github.com/euc-ai/xugo/library/proofs/vector/euclidean_topology"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_probe"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_product"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_reindex"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_restriction"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_tap_bound"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_translation"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/gauss_extension"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/momentum_profile"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/price_average"
@@ -266,7 +277,7 @@ var WindowMarkerPenaltyRemoval = windowMarkerPenaltyRemovalThm{family.Add(regist
 		gauss_extension.GaussConeDomination,
 		price_average.TensorPriceLaw,
 		probe_lattice.ProbeLowTapSupplied,
-		cone_value.ConeValueReindex,
+		cone_reindex.ConeValueReindex,
 		tensor_window.RescaledSystemOn,
 	},
 	Build: family.Card(Statement{
@@ -526,7 +537,7 @@ var WindowTestArchimedeanCost = windowTestArchimedeanCostThm{family.Add(registry
 		WindowLidReadsDef,
 		WindowTestScaleOn,
 		window_penalty.PenaltyMeanSecondMoment,
-		cone_value.ConeValueReindex,
+		cone_reindex.ConeValueReindex,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀H:(site_tensor(complex, num → real) → real). " +
@@ -711,7 +722,7 @@ var WindowProductFormula = windowProductFormulaThm{family.Add(registry.ProofEntr
 		gauss_extension.GaussConeDomination,
 		gauss_extension.GaussConeIntegrable,
 		gauss_extension.GaussConeHeightInequality,
-		cone_value.ConeValueConvex,
+		cone_translation.ConeValueConvex,
 		probe_limit.ProbeLimitAcrossExists,
 		probe_limit.UltraClassBounded,
 		term_circuit.ProbeListDecoupling,
@@ -890,70 +901,21 @@ var WindowTapEquality = windowTapEqualityThm{family.Add(registry.ProofEntry{
 			"so the mean is at least zero at both, and it is one at the constant one."),
 })}
 
-var WindowRecessionDecay = windowRecessionDecayThm{family.Add(registry.ProofEntry{
-	Name: "WindowRecessionDecay",
-	Key:  "prop_dd17287c4c874d71",
-	Reading: "In a comparison system the loss of a test, its zero-scale cost less its value, " +
-		"does not increase when the test is dilated by a factor s between zero and one: the loss " +
-		"at the fraction s of the positions and tops is at most the loss of the test, in every " +
-		"system of the population of a prime and for the mean values. Denominators are allowed.",
-	Deps: []registry.EntryLike{
-		WindowZeroCostDef,
-		WindowComparisonDef,
-		WindowTestScaleDef,
-		WindowTestMoveDef,
-		WindowTestOnDef,
-		BoundedMeanDef,
-		WindowTestData.Ext,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀H:(site_tensor(complex, num → real) → real). " +
-			"∀K:field_ops(complex). " +
-			"∀Θ:set(real). " +
-			"∀V:set(set(num)). " +
-			"∀C:(window_test → real). " +
-			"∀κ:real. " +
-			"∀Ω:(set(complex) → set(num → window_system(num))). " +
-			"∀E:(set(complex) → ((num → window_system(num)) → real) → real). " +
-			"∀p:num. " +
-			"∀P:set(complex). " +
-			"∀T:window_test. " +
-			"∀s:real.",
-		Hypotheses: []string{
-			"window_zero_cost(H, K, Θ, V, C)",
-			"window_comparison(H, K, Θ, V, C, κ, Ω, E)",
-			"nat_prime(p)",
-			"P ∈ nf_above(K, p)",
-			"window_test_on(K, Θ, T)",
-			"&0 < s",
-			"s < &1",
-		},
-		Conclusion: "(∀Z:(num → window_system(num)). " +
-			"    Z ∈ Ω(P) ⇒ " +
-			"    C(window_test_scale(s, T)) - window_test_value(V, Z, window_test_scale(s, T)) ≤ " +
-			"    C(T) - window_test_value(V, Z, T)) ∧ " +
-			"C(window_test_scale(s, T)) - " +
-			"E(P, λZ:(num → window_system(num)). window_test_value(V, Z, window_test_scale(s, T))) ≤ " +
-			"C(T) - E(P, λZ:(num → window_system(num)). window_test_value(V, Z, T))",
-	},
-		"The dilations of an admissible test by s and by 1 − s are admissible, and the test is "+
-			"the first moved by the positions and tops of the second. The recession clause bounds the "+
-			"value of the test by the value of the first plus the cost of the second, which is 1 − s "+
-			"times the cost of the test by homogeneity, as the cost of the first is s times it. The "+
-			"values are bounded on the population, and the mean is linear and keeps the inequality."),
-})}
-
 var WindowMarkerCost = windowMarkerCostThm{family.Add(registry.ProofEntry{
 	Name: "WindowMarkerCost",
-	Key:  "prop_8aea1a468c0887df",
-	Reading: "The archimedean cost of windows read as markers. For an integral test with " +
-		"constant window tops whose windows are read across the whole sectors of their types, and " +
-		"any finite set of primes of the field, the weighted sum over the primes of the zero-scale " +
-		"cost less the mean value is at most the scale times the average over the embeddings of " +
-		"the sum of the marker fees of the windows. The tops do not enter the bound, and the " +
-		"logarithm of the root mean square of an input has the coefficient of its fee exactly.",
+	Key:  "prop_6a8a78a4cb6d9188",
+	Reading: "The archimedean cost of windows read as markers. For a marker test, an integral " +
+		"test with constant window tops whose windows are read across the whole sectors of their " +
+		"types, and any finite set of primes of the field, the weighted sum over the primes of " +
+		"the zero-scale cost less the mean value is at most the scale times the average over the " +
+		"embeddings of the sum of the marker fees of the windows. The tops do not enter the " +
+		"bound, and the logarithm of the root mean square of an input has the coefficient of its " +
+		"fee exactly. The set of primes may be empty, and the claim is then that the scale times " +
+		"the mean fee is not negative. The hypothesis nf_host(K) is what puts an integer of the " +
+		"field in the valuation ring of every prime, so that no prime has to belong to the set.",
 	Deps: []registry.EntryLike{
 		WindowComparisonDef,
+		WindowMarkerTestOnDef,
 		WindowArchimedeanFeeDef,
 		WindowModesOnDef,
 		WindowTestIntegralDef,
@@ -977,12 +939,7 @@ var WindowMarkerCost = windowMarkerCostThm{family.Add(registry.ProofEntry{
 		Hypotheses: []string{
 			"nf_host(K)",
 			"window_comparison(H, K, Θ, V, C, κ, Ω, E)",
-			"window_test_on(K, Θ, T)",
-			"window_test_integral(K, T)",
-			"∀j:num. " +
-				"    j < T.windows ⇒ " +
-				"    T.window_across(j) = T.window_type(j) ∧ " +
-				"    (∃c:real. ∀ξ:(num → real). ξ ∈ window_test_rectangle(T, j) ⇒ T.top(j, ξ) = c)",
+			"window_marker_test_on(K, Θ, T)",
 			"finite(Q)",
 			"∀P:set(complex). P ∈ Q ⇒ nf_prime(K, P)",
 		},
@@ -995,79 +952,15 @@ var WindowMarkerCost = windowMarkerCostThm{family.Add(registry.ProofEntry{
 			"    λu:(complex → complex). Σ_{j<T.windows} window_marker_fee(K, T, j, u)) / " +
 			"&nf_degree(K)",
 	},
-		"Take every window for a marker in the comparison clause, with all bounds zero. An integer "+
-			"of the field lies in the valuation ring of every prime, so no prime need belong to the "+
-			"set; no top is raised, so the test with raised tops is the test and the two costs cancel; "+
-			"and the fee at an embedding is the sum of the marker fees. The fee is what the two shifts "+
-			"at an embedding leave: with m the angular mass over the lower end l, u the upper end and "+
-			"Y² one plus the mean square, the log radius log Y for the multiplier of the noise and the "+
-			"norm √2·Y give m(log(√2·Y) − 1/2) − (ω/u)·log Y from the sensor weights, m/2 from the mean "+
-			"of the squared entry, and at most m·(1 + 1/S)², tending to m, from cancelling the penalty."),
-})}
-
-var WindowRecalibrationCost = windowRecalibrationCostThm{family.Add(registry.ProofEntry{
-	Name: "WindowRecalibrationCost",
-	Key:  "prop_704afc9ba1061fde",
-	Reading: "The archimedean cost of recalibrated windows. For a test with constant window " +
-		"tops, bounds for the absolute values of its inputs at every embedding, and a finite set " +
-		"of primes of the field that contains every prime at which an input is not integral, the " +
-		"weighted sum over the primes of the zero-scale cost less the mean value is at most the " +
-		"average over the embeddings of the change of the cost when each top is raised by the " +
-		"scale times the logarithmic bound over the radius, plus the scale times the " +
-		"recalibration fees. A negative bound lowers the top, and the denominators leave no term.",
-	Deps: []registry.EntryLike{
-		WindowComparisonDef,
-		WindowArchimedeanFeeDef,
-		WindowModesOnDef,
-		number_field_places.EmbeddingCount,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀H:(site_tensor(complex, num → real) → real). " +
-			"∀K:field_ops(complex). " +
-			"∀Θ:set(real). " +
-			"∀V:set(set(num)). " +
-			"∀C:(window_test → real). " +
-			"∀κ:real. " +
-			"∀Ω:(set(complex) → set(num → window_system(num))). " +
-			"∀E:(set(complex) → ((num → window_system(num)) → real) → real). " +
-			"∀T:window_test. " +
-			"∀W:((complex → complex) → num → real). " +
-			"∀Q:set(set(complex)).",
-		Hypotheses: []string{
-			"nf_host(K)",
-			"window_comparison(H, K, Θ, V, C, κ, Ω, E)",
-			"window_test_on(K, Θ, T)",
-			"∀j:num. " +
-				"    j < T.windows ⇒ ∃c:real. ∀ξ:(num → real). ξ ∈ window_test_rectangle(T, j) ⇒ T.top(j, ξ) = c",
-			"∀j:num. ∀u:(complex → complex). ∀y:(num → num). " +
-				"    j < T.windows ∧ u ∈ nf_embeddings(K) ∧ y ∈ cone_assignments(window_test_body(K, T)) ⇒ " +
-				"    |u(window_test_input(T, j, y))| ≤ exp(W(u, j))",
-			"finite(Q)",
-			"∀P:set(complex). P ∈ Q ⇒ nf_prime(K, P)",
-			"∀P:set(complex). ∀j:num. ∀y:(num → num). " +
-				"    nf_prime(K, P) ∧ " +
-				"    j < T.windows ∧ " +
-				"    y ∈ cone_assignments(window_test_body(K, T)) ∧ " +
-				"    window_test_input(T, j, y) ∉ tensor_valuation_ring(K, P).carrier ⇒ " +
-				"    P ∈ Q",
-		},
-		Conclusion: "real_sum(Q, " +
-			"    λP:set(complex). " +
-			"        nf_weight(K, P) * " +
-			"        (C(T) - E(P, λZ:(num → window_system(num)). window_test_value(V, Z, T)))) ≤ " +
-			"real_sum(nf_embeddings(K), " +
-			"    λu:(complex → complex). C(window_test_raise(T, λj:num. κ * W(u, j))) - C(T)) / " +
-			"&nf_degree(K) + " +
-			"κ * (Σ_{j<T.windows} window_recalibration_fee(T, j))",
-	},
-		"Take no window for a marker in the comparison clause. The fee at an embedding is then "+
-			"the sum of the recalibration fees, the same at each of the embeddings, whose number "+
-			"is the degree. The fee is what the shift of the sensor weights leaves: with the log "+
-			"radii w, the bound of the input, for the recalibrating variable, w + log|D| for the "+
-			"multiplier of the noise and the negative of that less log 5 for the multiplier of the "+
-			"powers, every power entry has modulus at most one at the embedding, the top moves by "+
-			"the scale times w over the radius, and the terms in the denominator D at the primes "+
-			"of the set and at the embeddings sum to zero by the product formula."),
+		"Unfold the marker test and take every window for a marker in the comparison clause, with all "+
+			"bounds zero: the modes are admissible, the windows being whole-sector and integral. An "+
+			"integer of the field lies in the valuation ring of every prime, so no prime need belong to "+
+			"the set; no top is raised, so the test with raised tops is the test and the two costs cancel; "+
+			"and the fee at an embedding is the sum of the marker fees. The fee is what the two shifts at "+
+			"an embedding leave: with m the angular mass over the lower end l, u the upper end and Y² one "+
+			"plus the mean square, the log radius log Y for the multiplier of the noise and the norm √2·Y "+
+			"give m(log(√2·Y) − 1/2) − (ω/u)·log Y from the sensor weights, m/2 from the mean of the "+
+			"squared entry, and at most m·(1 + 1/S)², tending to m, from cancelling the penalty."),
 })}
 
 var SensorBoundAttained = sensorBoundAttainedThm{family.Add(registry.ProofEntry{
@@ -1136,8 +1029,6 @@ var SensorBoundAttained = sensorBoundAttainedThm{family.Add(registry.ProofEntry{
 			"        cone_value(«field»(z), «price»(z), «labels»(z)), " +
 			"    λz:prod(num, D). sensor_bound(I, T, A, B, a, fst(z), card(Q(fst(z)))))",
 		Abbrev: Abbrev{
-			{Name: "field", Text: "window_field(rescaled_system(V, Z))"},
-			{Name: "price", Text: "window_price(rescaled_system(V, Z))"},
 			{Name: "labels", Text: "λz:prod(num, D). " +
 				"    cone_label(window_field(rescaled_system(V, Z), z), " +
 				"        window_letters(rescaled_system(V, Z), z, L(fst(z))), " +
@@ -1171,7 +1062,7 @@ var WindowLinearCapacityAttained = windowLinearCapacityAttainedThm{family.Add(re
 		momentum_profile.WindowProbeOn,
 		probe_lattice.ProbeCapacityFresh,
 		probe_lattice.ProbeDecoupling,
-		cone_value.ConeValueProduct,
+		cone_product.ConeValueProduct,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀H:(site_tensor(complex, num → real) → real). " +
@@ -1240,8 +1131,6 @@ var WindowLinearCapacityAttained = windowLinearCapacityAttainedThm{family.Add(re
 			"                    determinant_maximum(n, «heights», κ, F, ξ) - (Σ_{j<n} h(j)), " +
 			"                    &0)))",
 		Abbrev: Abbrev{
-			{Name: "field", Text: "window_field(rescaled_system(V, Z))"},
-			{Name: "price", Text: "window_price(rescaled_system(V, Z))"},
 			{Name: "det", Text: "λσ:(num → num). λz:prod(num, D). " +
 				"    determinant(field_ring(window_field(rescaled_system(V, Z), z)), " +
 				"        n, " +
@@ -1268,4 +1157,464 @@ var WindowLinearCapacityAttained = windowLinearCapacityAttainedThm{family.Add(re
 			"are then supplied by the pull by scalars and addition, the coefficients being integral. "+
 			"Raised last, one row at a time after the forms, they cost at most the integral of n · M "+
 			"less the determinant maximum; comparing the two totals gives the bound from below."),
+})}
+
+var WindowTestMoveOn = windowTestMoveOnThm{family.Add(registry.ProofEntry{
+	Name: "WindowTestMoveOn",
+	Key:  "prop_e748e42354e14c1e",
+	Reading: "The positions and tops at which one table of variables, legs, masks and windows is a " +
+		"test over a number field form a real vector space: if the table moved to two vectors is a test, " +
+		"it is a test at every real combination of them, formed coordinate by coordinate. The clauses on " +
+		"the alphabets, sectors, groups, types, bands and numerators do not read the positions or the " +
+		"tops, and the others are linear in them. A factor may be zero or negative, so a table that is a " +
+		"test at one vector is one at the zero vector. The vectors at which the table is a marker test " +
+		"form a real vector space too: integrality and the whole sectors do not read the vector, and a " +
+		"combination of tops constant on a rectangle is constant on it. The assignments of the body, the " +
+		"types of the tapped values and the arguments of the readings read the arity, the alphabets and " +
+		"the sectors alone, so a move changes none of them. The table itself is asked nothing at its own " +
+		"positions and tops, which a move replaces, and the second half asks the marker property at both " +
+		"vectors, a combination of tops being constant on a rectangle when both are. No clause asks a " +
+		"top to stand at or above the floor of its reading, and none reads the top of a mask.",
+	Deps: []registry.EntryLike{
+		WindowTestOnDef,
+		WindowMarkerTestOnDef,
+		WindowTestIntegralDef,
+		WindowTestInputDef,
+		WindowTestMoveDef,
+		WindowTestBodyDef,
+		WindowTestRectangleDef,
+		measurable_function.RealMeasurableAdd,
+		measurable_function.RealMeasurableScale,
+		borel_space.BorelSigmaAlgebra,
+		euclidean_topology.EuclideanSpace,
+		euclidean.VecPlaneDef,
+	},
+	Build: family.Card(Statement{
+		Binders: "∀K:field_ops(complex). " +
+			"∀Θ:set(real). " +
+			"∀T:window_test. " +
+			"∀z₁ z₂:(num → num → real). " +
+			"∀g₁ g₂:(num → real). " +
+			"∀h₁ h₂:(num → (num → real) → real). " +
+			"∀r₁ r₂:real.",
+		Hypotheses: []string{
+			"window_test_on(K, Θ, window_test_move(T, z₁, g₁, h₁))",
+			"window_test_on(K, Θ, window_test_move(T, z₂, g₂, h₂))",
+		},
+		Conclusion: "window_test_on(K, Θ, «combination») ∧ " +
+			"(window_marker_test_on(K, Θ, window_test_move(T, z₁, g₁, h₁)) ∧ " +
+			"    window_marker_test_on(K, Θ, window_test_move(T, z₂, g₂, h₂)) ⇒ " +
+			"    window_marker_test_on(K, Θ, «combination»))",
+		Abbrev: Abbrev{
+			{Name: "combination", Text: "window_test_move(T, " +
+				"    λj:num. λk:num. r₁ * z₁(j, k) + r₂ * z₂(j, k), " +
+				"    λj:num. r₁ * g₁(j) + r₂ * g₂(j), " +
+				"    λj:num. λξ:(num → real). r₁ * h₁(j, ξ) + r₂ * h₂(j, ξ))"},
+		},
+	},
+		"A moved table keeps the variables, their alphabets and sectors, the tapped values and the "+
+			"readings with their sectors and bands, so the assignments of its body, the types of the values "+
+			"and the rectangles of the windows are those of the table: the clauses that read only these hold "+
+			"at the combination as they hold at the first vector. A combination of points of the plane is in "+
+			"the plane and a combination of zeros is zero, which keeps the legs in the plane and the floors "+
+			"of the readings on the axis. The function that is a top on its rectangle and zero elsewhere is, "+
+			"for the combined top, the combination of the two such functions, so it is measurable, the Borel "+
+			"sets of the plane being a sigma-algebra on its points, and the combined top is bounded on the "+
+			"rectangle. For the marker tests: the inputs of the windows read the tapped values, the "+
+			"numerators and the denominators, and the sectors of the windows are those of the table, so "+
+			"integrality and the whole sectors pass from the first vector to the combination; and where the "+
+			"two tops are the constants c₁ and c₂ on a rectangle the combined top is r₁ · c₁ + r₂ · c₂ there."),
+})}
+
+var WindowMoveSubadditive = windowMoveSubadditiveThm{family.Add(registry.ProofEntry{
+	Name: "WindowMoveSubadditive",
+	Key:  "prop_4a8038de06a9f18e",
+	Reading: "Along the positions and tops of one table the zero-scale cost is subadditive: at " +
+		"the coordinatewise sum of two vectors it is at most the sum of its values at the two. At " +
+		"each of the two vectors the table is a marker test: integral, with every window read across " +
+		"the whole sector of its type at a top constant on its rectangle; at the sum it is then such " +
+		"a test too. The comparison system, at any scale, only supplies a bounded loss at one prime. " +
+		"With the homogeneity a zero-scale cost has by definition, the cost is a sublinear function " +
+		"of the vector. The table itself, at its own positions and tops, is asked nothing. The " +
+		"bounded loss is the scale times the mean fee over the weight of the prime, from the marker " +
+		"cost at that one prime with every window read as a marker: it is there that integrality, " +
+		"the whole sectors and the constant tops are read, and the bound does not depend on the " +
+		"vector. Integrality and the whole sectors are properties of the table, which every move " +
+		"keeps: what the two hypotheses ask of the vectors is admissibility and tops constant on the " +
+		"rectangles. The loss is bounded on both sides, as the abstract subadditivity asks: it is at " +
+		"least zero, a marker test being integral and an integral test having values at most its cost.",
+	Deps: []registry.EntryLike{
+		sublinear_function.MoveBoundSubadditive,
+		WindowTestMoveOn,
+		WindowTestScaleOn,
+		WindowTestDomination,
+		WindowMarkerCost,
+		WindowZeroCostDef,
+		WindowComparisonDef,
+		WindowMarkerTestOnDef,
+		WindowTestScaleDef,
+		WindowTestMoveDef,
+		WindowTestIntegralDef,
+		WindowMarkerFeeDef,
+		BoundedMeanDef,
+		WindowTestData.Ext,
+		number_field_places.PrimesAboveNonempty,
+		number_field_places.FinitePlaceData,
+		number_field_places.DegreePositive,
+	},
+	Build: family.Card(Statement{
+		Binders: "∀H:(site_tensor(complex, num → real) → real). " +
+			"∀K:field_ops(complex). " +
+			"∀Θ:set(real). " +
+			"∀V:set(set(num)). " +
+			"∀C:(window_test → real). " +
+			"∀κ:real. " +
+			"∀Ω:(set(complex) → set(num → window_system(num))). " +
+			"∀E:(set(complex) → ((num → window_system(num)) → real) → real). " +
+			"∀T:window_test. " +
+			"∀z₁ z₂:(num → num → real). " +
+			"∀g₁ g₂:(num → real). " +
+			"∀h₁ h₂:(num → (num → real) → real).",
+		Hypotheses: []string{
+			"window_zero_cost(H, K, Θ, V, C)",
+			"window_comparison(H, K, Θ, V, C, κ, Ω, E)",
+			"window_marker_test_on(K, Θ, window_test_move(T, z₁, g₁, h₁))",
+			"window_marker_test_on(K, Θ, window_test_move(T, z₂, g₂, h₂))",
+		},
+		Conclusion: "C(window_test_move(T, " +
+			"        λj:num. λk:num. z₁(j, k) + z₂(j, k), " +
+			"        λj:num. g₁(j) + g₂(j), " +
+			"        λj:num. λξ:(num → real). h₁(j, ξ) + h₂(j, ξ))) ≤ " +
+			"C(window_test_move(T, z₁, g₁, h₁)) + C(window_test_move(T, z₂, g₂, h₂))",
+	},
+		"The vectors at which the table is a marker test are closed under sums and real multiples "+
+			"(WindowTestMoveOn). Take a prime P of the field above 2 and let V(a) be the mean at P of the "+
+			"values of the table at the vector a. Domination gives V(a) ≤ C at a; the recession clause in "+
+			"each system of the population, averaged by the mean, gives V(a + b) ≤ V(a) + C at b; and the "+
+			"marker cost at the set {P} bounds C at a less V(a) by the scale times the mean fee over the "+
+			"weight of P, which is positive: a number that reads the sectors, bands and inputs of the "+
+			"table and neither positions nor tops. The dilation by t > 0 of the table at a is the table "+
+			"at t · a, so the homogeneity clause of the zero-scale cost makes C positively homogeneous "+
+			"along the vectors, and MoveBoundSubadditive on this vector space gives the claim."),
+})}
+
+var WindowPlaceHeights = windowPlaceHeightsThm{family.Add(registry.ProofEntry{
+	Name: "WindowPlaceHeights",
+	Key:  "prop_51e5cd52b7a810db",
+	Reading: "In a comparison system each prime of a finite set may be read at positions and tops " +
+		"of its own on one table: the zero-scale cost at the sum of the vectors weighted by the local " +
+		"weights of the primes, less the weighted sum of the mean values, each at its own prime and " +
+		"vector, is at most the scale times the mean over the embeddings of the marker fees of the " +
+		"table. The fee is paid once, and the same bound holds for the increment of the cost from any " +
+		"further vector to that vector plus the weighted sum. The table is a marker test at its own " +
+		"positions and tops and at every vector named: integral, with whole-sector windows and window " +
+		"tops constant on their rectangles. The sums are formed coordinate by coordinate, the weights " +
+		"need not total one, and with no prime the first part says that the cost at the zero vector, " +
+		"which is zero, is at most the fee. A prime of the set has a population and a mean because it " +
+		"lies above a rational prime, which nf_prime gives in the host field of the zero-scale cost. " +
+		"The hypothesis on the table at its own positions and tops serves to put the zero vector in the " +
+		"space, which is needed when the set is empty. With a prime in the set it is redundant, the " +
+		"zero vector being zero times the vector of that prime: a table whose own tops are not constant " +
+		"is read through its move to the zero vector, which has the same moves and the same fees.",
+	Deps: []registry.EntryLike{
+		sublinear_function.SublinearPlaceInequality,
+		WindowMoveSubadditive,
+		WindowTestMoveOn,
+		WindowTestScaleOn,
+		WindowMarkerCost,
+		WindowZeroCostDef,
+		WindowComparisonDef,
+		WindowMarkerTestOnDef,
+		BoundedMeanDef,
+		WindowTestMoveDef,
+		WindowTestScaleDef,
+		WindowTestIntegralDef,
+		WindowMarkerFeeDef,
+		WindowTestData.Ext,
+		function_module.ModuleSumApply,
+		number_field_places.FinitePlaceData,
+		number_field_places.DegreePositive,
+	},
+	Build: family.Card(Statement{
+		Binders: "∀H:(site_tensor(complex, num → real) → real). " +
+			"∀K:field_ops(complex). " +
+			"∀Θ:set(real). " +
+			"∀V:set(set(num)). " +
+			"∀C:(window_test → real). " +
+			"∀κ:real. " +
+			"∀Ω:(set(complex) → set(num → window_system(num))). " +
+			"∀E:(set(complex) → ((num → window_system(num)) → real) → real). " +
+			"∀T:window_test. " +
+			"∀Q:set(set(complex)). " +
+			"∀z:(set(complex) → num → num → real). " +
+			"∀g:(set(complex) → num → real). " +
+			"∀h:(set(complex) → num → (num → real) → real).",
+		Hypotheses: []string{
+			"window_zero_cost(H, K, Θ, V, C)",
+			"window_comparison(H, K, Θ, V, C, κ, Ω, E)",
+			"window_marker_test_on(K, Θ, T)",
+			"finite(Q)",
+			"∀P:set(complex). P ∈ Q ⇒ nf_prime(K, P)",
+			"∀P:set(complex). P ∈ Q ⇒ window_marker_test_on(K, Θ, window_test_move(T, z(P), g(P), h(P)))",
+		},
+		Conclusion: "C(window_test_move(T, «positions», «mask tops», «window tops»)) - «values» ≤ " +
+			"«fee» ∧ " +
+			"(∀z₀:(num → num → real). ∀g₀:(num → real). ∀h₀:(num → (num → real) → real). " +
+			"    window_marker_test_on(K, Θ, window_test_move(T, z₀, g₀, h₀)) ⇒ " +
+			"    C(window_test_move(T, " +
+			"            λj:num. λk:num. z₀(j, k) + «positions»(j, k), " +
+			"            λj:num. g₀(j) + «mask tops»(j), " +
+			"            λj:num. λξ:(num → real). h₀(j, ξ) + «window tops»(j, ξ))) - " +
+			"    C(window_test_move(T, z₀, g₀, h₀)) - " +
+			"    «values» ≤ " +
+			"    «fee»)",
+		Abbrev: Abbrev{
+			{Name: "positions", Text: "λj:num. λk:num. " +
+				"    real_sum(Q, λP:set(complex). nf_weight(K, P) * z(P, j, k))"},
+			{Name: "mask tops", Text: "λj:num. real_sum(Q, λP:set(complex). nf_weight(K, P) * g(P, j))"},
+			{Name: "window tops", Text: "λj:num. λξ:(num → real). " +
+				"    real_sum(Q, λP:set(complex). nf_weight(K, P) * h(P, j, ξ))"},
+			{Name: "values", Text: "real_sum(Q, " +
+				"    λP:set(complex). " +
+				"        nf_weight(K, P) * " +
+				"        E(P, " +
+				"            λZ:(num → window_system(num)). " +
+				"                window_test_value(V, Z, window_test_move(T, z(P), g(P), h(P)))))"},
+			{Name: "fee", Text: "κ * " +
+				"real_sum(nf_embeddings(K), " +
+				"    λu:(complex → complex). Σ_{j<T.windows} window_marker_fee(K, T, j, u)) / " +
+				"&nf_degree(K)"},
+		},
+	},
+		"The vectors at which the table is a marker test form a real vector space under the "+
+			"coordinatewise operations (WindowTestMoveOn), which holds the zero vector because the table is "+
+			"a marker test at its own. On it the cost along the moves is subadditive (WindowMoveSubadditive) "+
+			"and positively homogeneous, the dilation of a moved table being the table at the multiple. For "+
+			"a prime P of the set, the mean at P of the values is a function of the vector whose increment "+
+			"by a vector b is at most the cost at b: the recession clause in each system of the population, "+
+			"averaged by the mean, the values being bounded there. At one common vector the marker cost "+
+			"bounds the weighted sum over the set of the cost less these means by the scale times the mean "+
+			"fee, and the fee reads the sectors, the bands and the inputs of the table, not the positions or "+
+			"the tops. SublinearPlaceInequality on this space, with the local weights, which are positive, "+
+			"gives both parts; a finite sum in the space is formed coordinate by coordinate."),
+})}
+
+var WindowTestEmptyWindows = windowTestEmptyWindowsThm{family.Add(registry.ProofEntry{
+	Name: "WindowTestEmptyWindows",
+	Key:  "prop_b448ec4ad5bd9e04",
+	Reading: "Windows whose tops do not exceed their floors can be deleted: if the windows of a " +
+		"test from the index n on have denominator one and tops at most the heights of the legs they " +
+		"name, the test with only its first n windows has the same zero-scale cost and, in a comparison " +
+		"system, the same value in every system of every population and the same mean values. The floor " +
+		"of a window is the height of the leg it names, and a top is compared with it on the rectangle " +
+		"of the window only. The denominator is asked to be one because at a positive scale a " +
+		"denominator divisible by the prime raises the profile of its window above the top. With the " +
+		"denominator one the rescaled valuation is zero at every scale, so the profile of a deleted " +
+		"window is the constant at its floor and its probe lies below the tap at the floor. Integrality " +
+		"is not asked, and at n = T.windows nothing is deleted, the shorter record being the test itself.",
+	Deps: []registry.EntryLike{
+		WindowTestOnDef,
+		WindowTestValuesDef,
+		WindowTestValueDef,
+		WindowTestProbeDef,
+		WindowTestProfileDef,
+		RescaledValuationDef,
+		WindowZeroCostDef,
+		WindowComparisonDef,
+		BoundedMeanDef,
+		momentum_profile.RescaledConstantValuation,
+		momentum_profile.WindowProbeOn,
+		momentum_profile.WindowFloorRule,
+		cone_tap_bound.ConeReadTapFree,
+		probe_lattice.ProbeExplicitTapSupplied,
+		cone_probe.ProbeAttachTapSwap,
+		cone_probe.ProbeAttachExtension,
+		probe_limit.ProbeTapFunctionFree,
+		probe_limit.ProbeLimitPointwiseSupplied,
+		probe_limit.ProbeLimitOrderSupply,
+		probe_limit.ProbeLimitSupplyExtension,
+		probe_limit.ProbeLimitAcrossExists,
+		WindowTestMaskDef,
+		number_field_places.PrimesAboveNonempty,
+	},
+	Build: family.Card(Statement{
+		Binders: "∀H:(site_tensor(complex, num → real) → real). " +
+			"∀K:field_ops(complex). " +
+			"∀Θ:set(real). " +
+			"∀V:set(set(num)). " +
+			"∀C:(window_test → real). " +
+			"∀κ:real. " +
+			"∀Ω:(set(complex) → set(num → window_system(num))). " +
+			"∀E:(set(complex) → ((num → window_system(num)) → real) → real). " +
+			"∀T:window_test. " +
+			"∀n:num.",
+		Hypotheses: []string{
+			"window_zero_cost(H, K, Θ, V, C)",
+			"window_comparison(H, K, Θ, V, C, κ, Ω, E)",
+			"window_test_on(K, Θ, T)",
+			"n ≤ T.windows",
+			"∀j:num. n ≤ j ∧ j < T.windows ⇒ T.denominator(j) = complex_of_real(&1)",
+			"∀j:num. ∀ξ:(num → real). " +
+				"    n ≤ j ∧ j < T.windows ∧ ξ ∈ window_test_rectangle(T, j) ⇒ " +
+				"    T.top(j, ξ) ≤ T.site(T.window_leg(j), 1)",
+		},
+		Conclusion: "C(T) = C(«shorter») ∧ " +
+			"(∀p:num. ∀P:set(complex). " +
+			"    nat_prime(p) ∧ P ∈ nf_above(K, p) ⇒ " +
+			"    (∀Z:(num → window_system(num)). " +
+			"        Z ∈ Ω(P) ⇒ window_test_value(V, Z, T) = window_test_value(V, Z, «shorter»)) ∧ " +
+			"    E(P, λZ:(num → window_system(num)). window_test_value(V, Z, T)) = " +
+			"    E(P, λZ:(num → window_system(num)). window_test_value(V, Z, «shorter»)))",
+		Abbrev: Abbrev{
+			{Name: "shorter", Text: "window_test_of(T.arity, " +
+				"    T.alphabet, " +
+				"    T.sector, " +
+				"    T.legs, " +
+				"    T.tapped, " +
+				"    T.site, " +
+				"    T.masks, " +
+				"    T.mask_leg, " +
+				"    T.mask_group, " +
+				"    T.mask_type, " +
+				"    T.mask_across, " +
+				"    T.mask_top, " +
+				"    n, " +
+				"    T.window_leg, " +
+				"    T.number, " +
+				"    T.denominator, " +
+				"    T.window_type, " +
+				"    T.window_across, " +
+				"    T.band, " +
+				"    T.top)"},
+		},
+	},
+		"The shorter test has the body, the masks and the first n windows of the test and is "+
+			"admissible with it. At every index of a system its value is the cone value with the first "+
+			"T.masks + n readings attached less their seed values, and the value of the test adds the "+
+			"increments of the remaining windows, each attached after the earlier readings. The earlier "+
+			"readings are probes of the limit, a mask by its definition as a probe read across the "+
+			"sector of the mask, which exists (ProbeLimitAcrossExists), and a window by WindowProbeOn, "+
+			"so the body with them attached is an extension of the body. For a remaining window the "+
+			"rescaled valuation of the denominator is zero and the profile is the constant at the floor, "+
+			"so its probe is equal, in the order of the limit, to the tap at the floor across the sector "+
+			"of its type (WindowProbeOn, WindowFloorRule). What it reads is a function of the value the "+
+			"body taps on the named leg at that height, a value of that type, and a function of tapped "+
+			"values is read at no cost in every extension of the body (ProbeTapFunctionFree, which packs "+
+			"ConeReadTapFree and ProbeExplicitTapSupplied): the tap is supplied in the limit, the window "+
+			"probe with it (ProbeLimitOrderSupply), and the supply persists once the earlier readings "+
+			"are attached (ProbeLimitSupplyExtension). So the increments tend to zero along the "+
+			"ultrafilter of the system. The system of scale zero at a prime then gives the two costs as "+
+			"limits of sequences of one class, in a system of a population the two values are such "+
+			"limits, and a mean reads a bounded function through its values on the population."),
+})}
+
+var WindowTestRenumbering = windowTestRenumberingThm{family.Add(registry.ProofEntry{
+	Name: "WindowTestRenumbering",
+	Key:  "prop_6efc8d09889f8e28",
+	Reading: "The zero-scale cost does not read the order in which a test lists its variables, its " +
+		"legs, its masks and its windows. Let T be a test over a number field and U a table with as many " +
+		"of each, and let four renumberings, each one-to-one from the indices of its kind onto " +
+		"themselves, carry the variables of T to those of U with their alphabets and sectors, the legs " +
+		"with their sites and with the values they tap, read at the corresponding assignments, the masks " +
+		"with their legs, groups, types, sectors and tops, and the windows with their legs, numerators, " +
+		"denominators, types, sectors and bands, and with their tops on the rectangles. Then U is a test " +
+		"with the cost of T. What U holds beyond its last variable, leg, mask and window is not read. " +
+		"The assignment of T that corresponds to an assignment y of U gives the variable i the letter y " +
+		"gives its image; a renumbering is asked nothing outside its indices. The invariance is not " +
+		"built into the cost: the body of a test is a word on its legs in the order of their indices, " +
+		"and its readings are attached in sequence, the masks and then the windows. Of the two tables T " +
+		"alone is asked to be a test; that U is one is the first half of the conclusion.",
+	Deps: []registry.EntryLike{
+		WindowZeroCostDef,
+		WindowTestOnDef,
+		WindowTestBodyDef,
+		WindowTestRectangleDef,
+		WindowTestValuesDef,
+		WindowTestProbeDef,
+		WindowTestMaskDef,
+		WindowTestProfileDef,
+		WindowTestArgumentDef,
+		cone_reindex.ConeValueReindex,
+		cone_restriction.ConeSwapValue,
+		cone_restriction.ConeSwapAfterValue,
+		probe_lattice.ProbeListCostOrder,
+		tensor_window.RescaledSystemOn,
+		tensor_window.WindowSystemLimit,
+		momentum_profile.WindowProbeOn,
+		probe_limit.ProbeLimitAcrossExists,
+		number_field_places.PrimesAboveNonempty,
+	},
+	Build: family.Card(Statement{
+		Binders: "∀H:(site_tensor(complex, num → real) → real). " +
+			"∀K:field_ops(complex). " +
+			"∀Θ:set(real). " +
+			"∀V:set(set(num)). " +
+			"∀C:(window_test → real). " +
+			"∀T U:window_test. " +
+			"∀σ τ ρ ω:(num → num).",
+		Hypotheses: []string{
+			"window_zero_cost(H, K, Θ, V, C)",
+			"window_test_on(K, Θ, T)",
+			"U.arity = T.arity",
+			"U.legs = T.legs",
+			"U.masks = T.masks",
+			"U.windows = T.windows",
+			"injective_on({i:num | i < T.arity}, σ)",
+			"image(σ, {i:num | i < T.arity}) = {i:num | i < T.arity}",
+			"injective_on({j:num | j < T.legs}, τ)",
+			"image(τ, {j:num | j < T.legs}) = {j:num | j < T.legs}",
+			"injective_on({j:num | j < T.masks}, ρ)",
+			"image(ρ, {j:num | j < T.masks}) = {j:num | j < T.masks}",
+			"injective_on({j:num | j < T.windows}, ω)",
+			"image(ω, {j:num | j < T.windows}) = {j:num | j < T.windows}",
+			"∀i:num. i < T.arity ⇒ U.alphabet(σ(i)) = T.alphabet(i) ∧ U.sector(σ(i)) = T.sector(i)",
+			"∀j:num. j < T.legs ⇒ U.site(τ(j)) = T.site(j)",
+			"∀j:num. ∀y:(num → num). " +
+				"    j < T.legs ∧ y ∈ cone_assignments(window_test_body(K, U)) ⇒ " +
+				"    U.tapped(τ(j), y) = T.tapped(j, λi:num. COND(i < T.arity, y(σ(i)), 0))",
+			"∀j:num. " +
+				"    j < T.masks ⇒ " +
+				"    U.mask_leg(ρ(j)) = τ(T.mask_leg(j)) ∧ " +
+				"    U.mask_group(ρ(j)) = T.mask_group(j) ∧ " +
+				"    U.mask_type(ρ(j)) = T.mask_type(j) ∧ " +
+				"    U.mask_across(ρ(j)) = T.mask_across(j) ∧ " +
+				"    U.mask_top(ρ(j)) = T.mask_top(j)",
+			"∀j:num. " +
+				"    j < T.windows ⇒ " +
+				"    U.window_leg(ω(j)) = τ(T.window_leg(j)) ∧ " +
+				"    U.number(ω(j)) = T.number(j) ∧ " +
+				"    U.denominator(ω(j)) = T.denominator(j) ∧ " +
+				"    U.window_type(ω(j)) = T.window_type(j) ∧ " +
+				"    U.window_across(ω(j)) = T.window_across(j) ∧ " +
+				"    U.band(ω(j)) = T.band(j)",
+			"∀j:num. ∀ξ:(num → real). " +
+				"    j < T.windows ∧ ξ ∈ window_test_rectangle(T, j) ⇒ U.top(ω(j), ξ) = T.top(j, ξ)",
+		},
+		Conclusion: "window_test_on(K, Θ, U) ∧ C(U) = C(T)",
+	},
+		"Every clause of an admissible test is stated index by index or on the assignments, and the "+
+			"assignments of U are those of T read along the renumbering of the variables; the top of a "+
+			"window enters through its values on the rectangle, which is that of the window of T. So U is a "+
+			"test. Take the system of scale zero at a prime that gives every admissible test its cost. It "+
+			"is a window system (RescaledSystemOn), so on a large set of its indices the price is a tensor "+
+			"functional of the field of scalars for its valuation (WindowSystemLimit), the two bodies are "+
+			"contexts over that field and the probes of the readings are probes, that of a window by "+
+			"WindowProbeOn and that of a mask as a probe read across the sector of the mask, which exists "+
+			"(ProbeLimitAcrossExists). They are well formed on that large set, not at every index. At an "+
+			"index of the set the value of a test is the cone value of its body with all its readings "+
+			"attached, less the seed values of their probes. The probe of a reading is formed from its "+
+			"group or its numerators and denominator, its sectors, its band, its floor, which is the height "+
+			"of the leg it names, and its top on the rectangle, all of which correspond; so the readings of "+
+			"U are those of T in another order, on the corresponding values, with the same seed values. The "+
+			"joint cost of a list does not depend on its order over one fixed context (ProbeListCostOrder): "+
+			"over the body of U, attach its readings in the order of T. The context so obtained is the body "+
+			"of T with its readings attached, read along a change of variables that keeps every sector and "+
+			"is the identity on the seeds of the readings, with the legs of the body in another order, each "+
+			"at its site, before the legs of the readings, which stand in one order in both. A cone value "+
+			"reads neither the numbering of the variables (ConeValueReindex) nor an exchange of two blocks "+
+			"of legs, whole (ConeSwapValue) or after a block left in place (ConeSwapAfterValue), and these "+
+			"exchanges give every order of the legs. The passage from U to T is made on the contexts with "+
+			"all the readings attached, not on the bodies alone, the order of a list being free over one "+
+			"context only. So the two tests have one value on a large set of indices, which is enough: the "+
+			"filter is proper, and the two costs are the limits of the values along it."),
 })}

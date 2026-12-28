@@ -240,7 +240,7 @@ func (a *Argument) Iff() {
 // its children as the pending slots `names` claims, in the tactic's own
 // child order.
 func (a *Argument) openSplit(opener string, step Step, names ...string) {
-	a.guard(opener)
+	defer a.guard(opener)()
 	a.s.Do(a.cur, step)
 	kids := a.cur.children
 	if opener == "Induct" && len(kids) == 1 {
@@ -406,6 +406,7 @@ func (a *Argument) Backward(label string, body ...any) { a.claimBranch("Backward
 // and the block is done; exactly one means the deduction continues
 // there, as it always did.
 func (a *Argument) claimBranch(verb, label string, body []any) {
+	defer a.s.beginVerb()()
 	if a.closed {
 		panic(fmt.Sprintf("Argument.%s: the block already closed its goal — a verb after the step that closed it", verb) + closedLeafNote(a.cur))
 	}
@@ -458,6 +459,8 @@ func runBranchBody(s *Script, verb, label string, child *GoalStackNode, body []a
 		panic(fmt.Sprintf("Argument.%s(%q): no body — a branch has to prove its goal\n  goal: %s",
 			verb, label, prop.PrintProp(child.Goal)))
 	}
+	// The body's steps are timed under the branch's label (step_time.go).
+	defer s.pushLabel(label)()
 	if len(body) == 1 {
 		switch fn := body[0].(type) {
 		case func(*Argument, Fact):

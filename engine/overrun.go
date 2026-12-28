@@ -15,6 +15,7 @@
 package engine
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
@@ -67,6 +68,70 @@ type FaultOverrun struct {
 	// CutOff says the work was ended by a cut; false for work that
 	// returned an answer late.
 	CutOff bool `json:"cut_off,omitempty"`
+	// LeftRunning says the request did not wait for the work: it
+	// answered at the deadline, and the work ended LateMs after it on
+	// its own (a probe of inspect).
+	LeftRunning bool `json:"left_running,omitempty"`
+}
+
+// applyDefaultDeadline is how long the tactic run of an apply that
+// names no budget has before its context ends it, and the tactics of
+// a batch-apply between them: inside the time a caller waits for one
+// command (a prover's client hangs up on a risky apply at 45 s, an
+// agent's shell sets a command aside at two minutes), so that the
+// run's own answer is the one its caller reads. A variable so that a
+// test can lower it.
+var applyDefaultDeadline = 30 * time.Second
+
+// underApplyDefaultDeadline is ctx ended at applyDefaultDeadline, for a
+// request that names no budget: the deadline alone, each CNF refute
+// keeping the session's own search budget. A session replaying its
+// lineage runs under ctx as it is, and set is false: a replay a
+// deadline ended would be a divergence. The caller defers cancel.
+func (s *Session) underApplyDefaultDeadline(ctx context.Context) (under context.Context, cancel context.CancelFunc, set bool) {
+	if s.replaying {
+		return ctx, func() {}, false
+	}
+	under, cancel = context.WithTimeout(ctx, applyDefaultDeadline)
+	return under, cancel, true
+}
+
+// applyDefaultDeadlineNote is what the diagnostic of a failed run adds
+// when the default deadline ended it: which deadline that was, and how
+// to set another. "" for a run its context did not end.
+func applyDefaultDeadlineNote(ctx context.Context) string {
+	if !errors.Is(ctx.Err(), context.DeadlineExceeded) {
+		return ""
+	}
+	return fmt.Sprintf("\nThe request sent no budget_ms, so the run had the default deadline of %v: "+
+		"send budget_ms to give it another.", applyDefaultDeadline)
+}
+
+// batchDefaultDeadlineNote is applyDefaultDeadlineNote for a tactic of
+// a batch-apply, which names no budget: the deadline is the batch's,
+// and a longer run is an apply of the tactic by itself.
+func batchDefaultDeadlineNote(ctx context.Context) string {
+	if !errors.Is(ctx.Err(), context.DeadlineExceeded) {
+		return ""
+	}
+	return fmt.Sprintf("\nA batch names no budget, so its tactics had the default deadline of %v between them: "+
+		"apply the tactic by itself, with budget_ms, to give it a longer run.", applyDefaultDeadline)
+}
+
+// batchNotRun is the result of a tactic of a batch-apply that the
+// batch's context, done before the tactic's turn, left unrun: at
+// which tactic the context ended, and why.
+func batchNotRun(ctx context.Context, goalID string, at int) StepResult {
+	why := "the request's caller went away"
+	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+		why = fmt.Sprintf("the default deadline of %v, which the tactics of a batch have between them, passed", applyDefaultDeadline)
+	}
+	return StepResult{Diagnostics: []Diagnostic{{
+		Type: DiagTacticFailure,
+		Message: fmt.Sprintf("not run: %s in tactic %d of the batch. Nothing was decided about this tactic: "+
+			"apply it by itself, with budget_ms for a longer run.", why, at),
+		GoalID: goalID,
+	}}}
 }
 
 // overrunObserver, when set, is handed every overrun record: a test
@@ -76,9 +141,17 @@ var overrunObserver func(*FaultRecord)
 // noteOverrun records that the work of the scope's request named what
 // ended past deadline, if it ended overrunRecordAfter past it. stack is
 // the stack of the cut that ended the work, "" for work that returned.
-// The session is not locked. The session lock is held by the caller.
+// A zero deadline is a run under none, a session replaying its lineage,
+// and nothing is recorded for it. The session is not locked. The
+// session lock is held by the caller.
 func (e *Engine) noteOverrun(scope *_FaultScope, what string, deadline time.Time, stack string) {
-	late := time.Since(deadline)
+	e.noteOverrunAt(scope, what, deadline, time.Now(), stack, false)
+}
+
+// noteOverrunAt is noteOverrun for work that ended at end; left says
+// the request had answered at the deadline and the work went on alone.
+func (e *Engine) noteOverrunAt(scope *_FaultScope, what string, deadline, end time.Time, stack string, left bool) {
+	late := end.Sub(deadline)
 	if deadline.IsZero() || late <= overrunRecordAfter {
 		return
 	}
@@ -87,13 +160,17 @@ func (e *Engine) noteOverrun(scope *_FaultScope, what string, deadline time.Time
 	record.ID = now.Format("20060102T150405Z") + "-" + uuid.New().String()[:8]
 	record.At = now
 	record.Goroutine = "request"
+	if left {
+		record.Goroutine = "worker"
+	}
 	record.Site = ""
 	record.Stack = stack
 	record.Overrun = &FaultOverrun{
-		What:     what,
-		BudgetMs: scope.budgetMs,
-		LateMs:   int(late.Milliseconds()),
-		CutOff:   stack != "",
+		What:        what,
+		BudgetMs:    scope.budgetMs,
+		LateMs:      int(late.Milliseconds()),
+		CutOff:      stack != "",
+		LeftRunning: left,
 	}
 	record.Panic = fmt.Sprintf("overrun: %s ended %d ms past its deadline: a unit of its work read no clock for that long",
 		what, late.Milliseconds())

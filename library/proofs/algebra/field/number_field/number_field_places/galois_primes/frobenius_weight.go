@@ -86,6 +86,99 @@ var PrimeWeightSum = primeWeightSumThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
+// ConjugateCongruence — a permutation k that is, with its inverse, a ring
+// homomorphism of a commutative ring R carries a congruence h(y) ≡ yⁿ modulo W
+// on R to the congruence of k h k⁻¹ modulo k(W): apply k to the congruence at
+// k⁻¹(x).
+var ConjugateCongruence = conjugateCongruenceThm{family.Add(registry.ProofEntry{
+	Name: "ConjugateCongruence",
+	Key:  "prop_cc57c5693311d82d",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(complex). ∀k h:permutation(complex). ∀n:num. ∀W:set(complex). ∀x:complex.",
+		Hypotheses: []string{
+			"comm_ring_on(R)",
+			"ring_homomorphism(R, R, permutation_map(k))",
+			"ring_homomorphism(R, R, permutation_map(permutation_inverse(k)))",
+			"ring_homomorphism(R, R, permutation_map(h))",
+			"∀y:complex. y ∈ R.carrier ⇒ R.sub(permutation_map(h, y), monoid_pow(R.mul, R.one, y, n)) ∈ W",
+			"x ∈ R.carrier",
+		},
+		Conclusion: "R.sub(permutation_map(k * h * permutation_inverse(k), x), " +
+			"    monoid_pow(R.mul, R.one, x, n)) ∈ " +
+			"image(permutation_map(k), W)",
+	},
+		func(
+			a *Argument,
+			R *Expr[RingOps[Complex]],
+			k, h *Expr[Permutation[Complex]],
+			n *Expr[Nat],
+			W *Expr[Set[Complex]],
+			x *Expr[Complex],
+			ring, homK, homInverse, homH, congruence, inR Fact,
+		) {
+			back := a.TermAs[Complex]("permutation_map(permutation_inverse(k), x)")
+			lifted := a.TermAs[Complex]("permutation_map(h, permutation_map(permutation_inverse(k), x))")
+			power := a.TermAs[Complex](
+				"monoid_pow(R.mul, R.one, permutation_map(permutation_inverse(k), x), n)")
+			backInR := a.Have(
+				"k⁻¹(x) lies in R",
+				"permutation_map(permutation_inverse(k), x) ∈ R.carrier",
+				By(inR, homInverse, ring_homomorphism.MapIn))
+			liftedInR := a.Have(
+				"and so does h(k⁻¹(x))",
+				"permutation_map(h, permutation_map(permutation_inverse(k), x)) ∈ R.carrier",
+				By(backInR, homH, ring_homomorphism.MapIn))
+			powerInR := a.Have(
+				"and k⁻¹(x)ⁿ",
+				"monoid_pow(R.mul, R.one, permutation_map(permutation_inverse(k), x), n) ∈ R.carrier",
+				By(ring, backInR, comm_ring.MulMonoidOn, comm_monoid.PowIn))
+			moved := a.Have(
+				"the congruence holds at k⁻¹(x), so k carries the difference into k(W)",
+				"permutation_map(k, "+
+					"    R.sub(permutation_map(h, permutation_map(permutation_inverse(k), x)), "+
+					"        monoid_pow(R.mul, R.one, permutation_map(permutation_inverse(k), x), n))) ∈ "+
+					"image(permutation_map(k), W)",
+				By(
+					backInR,
+					congruence,
+					set_image.FunInImage.At(
+						a.TermAs[Fun[Complex, Complex]]("permutation_map(k)"),
+						W,
+						a.TermAs[Complex](
+							"R.sub(permutation_map(h, permutation_map(permutation_inverse(k), x)), "+
+								"    monoid_pow(R.mul, R.one, permutation_map(permutation_inverse(k), x), n))"))))
+			keepsDifference := a.Have(
+				"k keeps differences",
+				"permutation_map(k, "+
+					"    R.sub(permutation_map(h, permutation_map(permutation_inverse(k), x)), "+
+					"        monoid_pow(R.mul, R.one, permutation_map(permutation_inverse(k), x), n))) = "+
+					"R.sub(permutation_map(k, permutation_map(h, permutation_map(permutation_inverse(k), x))), "+
+					"    permutation_map(k, monoid_pow(R.mul, R.one, permutation_map(permutation_inverse(k), x), n)))",
+				By(liftedInR, powerInR, At(ring_homomorphism.MapSub.Read(homK), lifted, power)))
+			keepsPower := a.Have(
+				"and powers, so it takes k⁻¹(x)ⁿ to xⁿ, k undoing k⁻¹",
+				"permutation_map(k, monoid_pow(R.mul, R.one, permutation_map(permutation_inverse(k), x), n)) = "+
+					"monoid_pow(R.mul, R.one, x, n)",
+				By(
+					backInR,
+					symmetric_group.MapInverseRight.At(k, x),
+					At(ring_homomorphism.RingMapPower.Read(homK), n, back)))
+			composed := a.Have(
+				"k h k⁻¹ at x is k after h after k⁻¹",
+				"permutation_map(k * h * permutation_inverse(k), x) = "+
+					"permutation_map(k, permutation_map(h, permutation_map(permutation_inverse(k), x)))",
+				By(
+					symmetric_group.MapCompose.At(
+						a.TermAs[Permutation[Complex]]("k * h"),
+						a.TermAs[Permutation[Complex]]("permutation_inverse(k)"),
+						x),
+					symmetric_group.MapCompose.At(k, h, back)))
+			a.Show(
+				"so k h k⁻¹ satisfies the congruence modulo k(W)",
+				By(Normalized, keepsDifference, keepsPower, composed, moved))
+		}),
+})}
+
 // FrobeniusWeight — at a prime p unramified in a Galois host K, the
 // Frobenius weight of g, the total weight of the primes above p at which g
 // satisfies the Frobenius congruence, is one over the size of the conjugacy
@@ -266,12 +359,12 @@ var FrobeniusWeight = frobeniusWeightThm{family.Add(registry.ProofEntry{
 					"0 < p",
 					ByArith(unramified, number_field_places.NfUnramifiedDef.At(K, p), nat_prime.PrimeAtLeastTwo.At(p)))
 				integers := a.TermAs[RingOps[Complex]]("nf_integers(K)")
-				s := readGaloisSetting(a, setting)
+				s := ReadGaloisSetting(a, setting)
 				moved := a.Have(
 					"h moves W to a prime over Q",
 					"image(permutation_map(h), W) ∈ nf_fibre(F, K, Q)",
 					By(
-						s.fibreAction,
+						s.FibreAction,
 						inGroup,
 						over,
 						group_action.ActIn.At(
@@ -283,7 +376,7 @@ var FrobeniusWeight = frobeniusWeightThm{family.Add(registry.ProofEntry{
 				bothMaximal := a.Have(
 					"W and h(W) are maximal ideals",
 					"maximal_ideal(nf_integers(K), W) ∧ maximal_ideal(nf_integers(K), image(permutation_map(h), W))",
-					By(s.fibrePrimes, over, moved))
+					By(s.FibrePrimes, over, moved))
 				a.Iff()
 				a.Forward(
 					"a Frobenius element satisfies the congruence, Q having norm p",
@@ -304,14 +397,14 @@ var FrobeniusWeight = frobeniusWeightThm{family.Add(registry.ProofEntry{
 									"    monoid_pow(nf_integers(K).mul, nf_integers(K).one, x, p)) ∈ " +
 									"W",
 							},
-							By(Normalized, s.mul, s.one, s.sub, congruent))
+							By(Normalized, s.Mul, s.One, s.Sub, congruent))
 						homomorphism := b.Have(
 							"h is a ring homomorphism of the integers, a commutative ring",
 							"comm_ring_on(nf_integers(K)) ∧ "+
 								"ring_homomorphism(nf_integers(K), nf_integers(K), permutation_map(h))",
 							By(
-								s.domain,
-								s.automorphisms,
+								s.Domain,
+								s.Automorphisms,
 								inGroup,
 								integral_domain.Ring.At(integers),
 								ring_homomorphism.RingIsomorphismDef.At(
@@ -435,93 +528,6 @@ var FrobeniusWeight = frobeniusWeightThm{family.Add(registry.ProofEntry{
 					"choose it at every prime over Q",
 					By(unique))
 			})
-		// A permutation k that is, with its inverse, a ring homomorphism of R
-		// carries the congruence of h modulo W to that of k h k⁻¹ modulo
-		// k(W): apply k to the congruence at k⁻¹(x).
-		transport := ctx.Lemma(Statement{
-			Binders: "∀R:ring_ops(complex). ∀k h:permutation(complex). ∀n:num. ∀W:set(complex). ∀x:complex.",
-			Hypotheses: []string{
-				"comm_ring_on(R)",
-				"ring_homomorphism(R, R, permutation_map(k))",
-				"ring_homomorphism(R, R, permutation_map(permutation_inverse(k)))",
-				"ring_homomorphism(R, R, permutation_map(h))",
-				"∀y:complex. y ∈ R.carrier ⇒ R.sub(permutation_map(h, y), monoid_pow(R.mul, R.one, y, n)) ∈ W",
-				"x ∈ R.carrier",
-			},
-			Conclusion: "R.sub(permutation_map(k * h * permutation_inverse(k), x), " +
-				"    monoid_pow(R.mul, R.one, x, n)) ∈ " +
-				"image(permutation_map(k), W)",
-		},
-			func(
-				a *Argument,
-				R *Expr[RingOps[Complex]],
-				k, h *Expr[Permutation[Complex]],
-				n *Expr[Nat],
-				W *Expr[Set[Complex]],
-				x *Expr[Complex],
-				ring, homK, homInverse, homH, congruence, inR Fact,
-			) {
-				back := a.TermAs[Complex]("permutation_map(permutation_inverse(k), x)")
-				lifted := a.TermAs[Complex]("permutation_map(h, permutation_map(permutation_inverse(k), x))")
-				power := a.TermAs[Complex](
-					"monoid_pow(R.mul, R.one, permutation_map(permutation_inverse(k), x), n)")
-				backInR := a.Have(
-					"k⁻¹(x) lies in R",
-					"permutation_map(permutation_inverse(k), x) ∈ R.carrier",
-					By(inR, homInverse, ring_homomorphism.MapIn))
-				liftedInR := a.Have(
-					"and so does h(k⁻¹(x))",
-					"permutation_map(h, permutation_map(permutation_inverse(k), x)) ∈ R.carrier",
-					By(backInR, homH, ring_homomorphism.MapIn))
-				powerInR := a.Have(
-					"and k⁻¹(x)ⁿ",
-					"monoid_pow(R.mul, R.one, permutation_map(permutation_inverse(k), x), n) ∈ R.carrier",
-					By(ring, backInR, comm_ring.MulMonoidOn, comm_monoid.PowIn))
-				moved := a.Have(
-					"the congruence holds at k⁻¹(x), so k carries the difference into k(W)",
-					"permutation_map(k, "+
-						"    R.sub(permutation_map(h, permutation_map(permutation_inverse(k), x)), "+
-						"        monoid_pow(R.mul, R.one, permutation_map(permutation_inverse(k), x), n))) ∈ "+
-						"image(permutation_map(k), W)",
-					By(
-						backInR,
-						congruence,
-						set_image.FunInImage.At(
-							a.TermAs[Fun[Complex, Complex]]("permutation_map(k)"),
-							W,
-							a.TermAs[Complex](
-								"R.sub(permutation_map(h, permutation_map(permutation_inverse(k), x)), "+
-									"    monoid_pow(R.mul, R.one, permutation_map(permutation_inverse(k), x), n))"))))
-				keepsDifference := a.Have(
-					"k keeps differences",
-					"permutation_map(k, "+
-						"    R.sub(permutation_map(h, permutation_map(permutation_inverse(k), x)), "+
-						"        monoid_pow(R.mul, R.one, permutation_map(permutation_inverse(k), x), n))) = "+
-						"R.sub(permutation_map(k, permutation_map(h, permutation_map(permutation_inverse(k), x))), "+
-						"    permutation_map(k, monoid_pow(R.mul, R.one, permutation_map(permutation_inverse(k), x), n)))",
-					By(liftedInR, powerInR, At(ring_homomorphism.MapSub.Read(homK), lifted, power)))
-				keepsPower := a.Have(
-					"and powers, so it takes k⁻¹(x)ⁿ to xⁿ, k undoing k⁻¹",
-					"permutation_map(k, monoid_pow(R.mul, R.one, permutation_map(permutation_inverse(k), x), n)) = "+
-						"monoid_pow(R.mul, R.one, x, n)",
-					By(
-						backInR,
-						symmetric_group.MapInverseRight.At(k, x),
-						At(ring_homomorphism.RingMapPower.Read(homK), n, back)))
-				composed := a.Have(
-					"k h k⁻¹ at x is k after h after k⁻¹",
-					"permutation_map(k * h * permutation_inverse(k), x) = "+
-						"permutation_map(k, permutation_map(h, permutation_map(permutation_inverse(k), x)))",
-					By(
-						symmetric_group.MapCompose.At(
-							a.TermAs[Permutation[Complex]]("k * h"),
-							a.TermAs[Permutation[Complex]]("permutation_inverse(k)"),
-							x),
-						symmetric_group.MapCompose.At(k, h, back)))
-				a.Show(
-					"so k h k⁻¹ satisfies the congruence modulo k(W)",
-					By(Normalized, keepsDifference, keepsPower, composed, moved))
-			})
 		// Moving a prime W over Q by h conjugates its Frobenius element by h:
 		// h f(W) h⁻¹ satisfies the congruence at h(W), by the transport, and
 		// f(h(W)) is the one element of G that does.
@@ -562,12 +568,12 @@ var FrobeniusWeight = frobeniusWeightThm{family.Add(registry.ProofEntry{
 				G := a.TermAs[GroupOps[Permutation[Complex]]]("nf_relative_group(F, K)")
 				integers := a.TermAs[RingOps[Complex]]("nf_integers(K)")
 				liftW := a.TermAs[Permutation[Complex]]("f(W)")
-				s := readGaloisSetting(a, setting)
+				s := ReadGaloisSetting(a, setting)
 				moved := a.Have(
 					"h moves W to a prime over Q",
 					"image(permutation_map(h), W) ∈ nf_fibre(F, K, Q)",
 					By(
-						s.fibreAction,
+						s.FibreAction,
 						inGroup,
 						over,
 						group_action.ActIn.At(
@@ -586,7 +592,7 @@ var FrobeniusWeight = frobeniusWeightThm{family.Add(registry.ProofEntry{
 						"    nf_relative_group(F, K).inv(h)) ∈ "+
 						"nf_relative_group(F, K).carrier",
 					By(
-						s.group,
+						s.Group,
 						inGroup,
 						liftInG,
 						group.InvIn.At(G, h),
@@ -598,7 +604,7 @@ var FrobeniusWeight = frobeniusWeightThm{family.Add(registry.ProofEntry{
 				inverseInG := a.Have(
 					"and h⁻¹",
 					"permutation_inverse(h) ∈ nf_relative_group(F, K).carrier",
-					By(s.group, s.inverse, inGroup, group.InvIn.At(G, h)))
+					By(s.Group, s.Inverse, inGroup, group.InvIn.At(G, h)))
 				atW := a.Have(
 					"f(W) satisfies the congruence at W",
 					Statement{
@@ -616,13 +622,13 @@ var FrobeniusWeight = frobeniusWeightThm{family.Add(registry.ProofEntry{
 							"    monoid_pow(nf_integers(K).mul, nf_integers(K).one, x, p)) ∈ " +
 							"W",
 					},
-					By(Normalized, s.mul, s.one, s.sub, atW))
+					By(Normalized, s.Mul, s.One, s.Sub, atW))
 				homs := a.Have(
 					"h, h⁻¹ and f(W) are ring homomorphisms of the integers",
 					"ring_homomorphism(nf_integers(K), nf_integers(K), permutation_map(h)) ∧ "+
 						"ring_homomorphism(nf_integers(K), nf_integers(K), permutation_map(permutation_inverse(h))) ∧ "+
 						"ring_homomorphism(nf_integers(K), nf_integers(K), permutation_map(f(W)))",
-					By(s.automorphisms, inGroup, liftInG, inverseInG, ring_homomorphism.RingIsomorphismDef))
+					By(s.Automorphisms, inGroup, liftInG, inverseInG, ring_homomorphism.RingIsomorphismDef))
 				transported := a.Have(
 					"so h f(W) h⁻¹ satisfies the congruence at h(W)",
 					Statement{
@@ -633,11 +639,11 @@ var FrobeniusWeight = frobeniusWeightThm{family.Add(registry.ProofEntry{
 							"image(permutation_map(h), W)",
 					},
 					By(
-						s.domain,
+						s.Domain,
 						nativeAtW,
 						homs,
 						integral_domain.Ring.At(integers),
-						At(transport, integers, h, liftW, p, W)))
+						At(ConjugateCongruence, integers, h, liftW, p, W)))
 				atImage := a.Have(
 					"read back in ℂ, with the conjugate taken in G",
 					Statement{
@@ -649,7 +655,7 @@ var FrobeniusWeight = frobeniusWeightThm{family.Add(registry.ProofEntry{
 							"monoid_pow(complex_mul, &1, x, p) ∈ " +
 							"image(permutation_map(h), W)",
 					},
-					By(Normalized, s.unit, s.inverse, s.composition, s.mul, s.one, s.sub, transported))
+					By(Normalized, s.Unit, s.Inverse, s.Composition, s.Mul, s.One, s.Sub, transported))
 				a.Show(
 					"so the conjugate is the one element of G satisfying the congruence at h(W)",
 					By(lifting, moved, conjugateInG, atImage))
@@ -697,7 +703,7 @@ var FrobeniusWeight = frobeniusWeightThm{family.Add(registry.ProofEntry{
 				"galois_over(K, F.carrier, K.carrier)",
 				By(Normalized, galois, rationalCarrier, number_field_places.NfGaloisDef.At(K)))
 			setting := GroupPremises(extension, primeQ, galoisOverF, GaloisPrimeSetting.At(F, K, Q))
-			s := readGaloisSetting(a, setting)
+			s := ReadGaloisSetting(a, setting)
 			transitive := a.Have(
 				"the Galois group permutes the primes over Q transitively: the orbit of P is all of them",
 				"group_orbit(nf_relative_group(F, K), «primeAction», P) = nf_fibre(F, K, Q)",
@@ -739,7 +745,7 @@ var FrobeniusWeight = frobeniusWeightThm{family.Add(registry.ProofEntry{
 					moved := b.Have(
 						"h moves W to a prime over Q",
 						"image(permutation_map(h), W) ∈ nf_fibre(F, K, Q)",
-						By(s.fibreAction, given, group_action.ActIn.At(G, fibre, act, h, W)))
+						By(s.FibreAction, given, group_action.ActIn.At(G, fibre, act, h, W)))
 					b.Show(
 						"the conjugate primes W and h(W) share e and f over Q, "+
 							"which multiply up the tower to the weight e·f / [K : ℚ]",
@@ -785,8 +791,8 @@ var FrobeniusWeight = frobeniusWeightThm{family.Add(registry.ProofEntry{
 					"COND(f(P) ∈ nf_conjugates(K, g), &1 / &card(nf_conjugates(K, g)), &0)",
 				By(
 					class,
-					s.fibreAction,
-					s.finiteFibre,
+					s.FibreAction,
+					s.FiniteFibre,
 					overP,
 					inG,
 					transitive,
@@ -844,7 +850,7 @@ var FrobeniusWeight = frobeniusWeightThm{family.Add(registry.ProofEntry{
 				"nf_conjugates(K, g) ⊆ nf_relative_group(F, K).carrier",
 				BySets(
 					class,
-					s.group,
+					s.Group,
 					group_action.ElementConjugationAction.At(G),
 					inG,
 					group_action.OrbitSubset.At(G, carrier, conjugation, g)))

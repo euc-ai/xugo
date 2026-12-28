@@ -248,12 +248,7 @@ var WittProfileFamilyDef = wittProfileFamilyDefThm{family.Define(registry.DefEnt
 			"        (∀k:num. k < L ⇒ window_multiplier(S, u(k), &p ^ k * s / &p ^ m)) ∧ " +
 			"        window_context(S, C) ∧ " +
 			"        probe_limit_argument(S.filter, C, «group», λi:D. I, y) ⇒ " +
-			"        (window_supplied(S, " +
-			"                C, " +
-			"                W(I, " +
-			"                    a, " +
-			"                    λξ:(num → real). max(a, (dot⟨2⟩(real_add, real_mul, ξ, B) - s) / ξ(1))), " +
-			"                y) ⇔ " +
+			"        (window_supplied(S, C, W(I, a, λξ:(num → real). max(a, (⟪ξ, B⟫_2 - s) / ξ(1))), y) ⇔ " +
 			"            (∀k:num. " +
 			"                k < L ⇒ " +
 			"                window_supplied(S, " +

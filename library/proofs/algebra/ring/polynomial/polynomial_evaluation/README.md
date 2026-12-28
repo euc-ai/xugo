@@ -77,6 +77,7 @@ polynomial chapter: under a law over a ring `R` the text writes
 | `LiftCoefficientLinear` | The coefficient of a polynomial lift is a linear functional when the lift sends each scalar to its constant polynomial. |
 | `InverseLineLift` | Inverse to an isomorphic polynomial evaluation is a ring homomorphism sending every base scalar to its constant polynomial. |
 | `PolynomialLiftAlongHom` | a polynomial over the image of a ring map lifts to one over the source |
+| `MonicLiftAlongHom` | a monic polynomial over the image of a ring map into a nonzero ring lifts to a monic one of the same degree over the source |
 | `CoefficientMapOverImage` | mapping the coefficients along a ring map gives a polynomial over the image |
 | `ProductDerivativeAtRoot` | at a root x of q, the derivative of q·r at x is q′(x)·r(x) |
 | `EvalInIdeal` | a polynomial with coefficients in an ideal takes its values in that ideal |

@@ -8,6 +8,7 @@ import (
 	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/dsl"
 	"github.com/euc-ai/xugo/ext/prop"
+	"github.com/euc-ai/xugo/utils"
 )
 
 // Integer (ℤ) identity-fold simp + comparison-decision leaf — the twin of the
@@ -147,7 +148,15 @@ func matchIntEq(P Term) (Term, Term, bool) {
 // `>`/`≥` via the definitional bridge), the various enrichment + structural
 // handlers, and finally the sign-split (Image) and bounded-enum fallbacks.
 func intProveDecAtom(hyps iter.Seq[Term], goal Term) (*prop.PropWrapper, bool) {
-	return intProveDecAtomGated(context.Background(), hyps, goal, true, true)
+	return intProver(context.Background())(hyps, goal)
+}
+
+// intProver is intProveDecAtom under ctx, the context of the decision it
+// is part of (intProveDecAtomGated polls it).
+func intProver(ctx context.Context) proveFn {
+	return func(hyps iter.Seq[Term], goal Term) (*prop.PropWrapper, bool) {
+		return intProveDecAtomGated(ctx, hyps, goal, true, true)
+	}
 }
 
 // intProveDecAtomNoSignSplit is intProveDecAtom WITHOUT the sign-split-style
@@ -169,7 +178,7 @@ func intProverNoSignSplit(ctx context.Context) proveFn {
 	}
 }
 
-// intProveDecAtomBranch is the BRANCH prover: no sign-split fallbacks AND no
+// intProverBranch is the BRANCH prover: no sign-split fallbacks AND no
 // Gaussian elimination. Used (via intArithDecideWithHypsRawBranch) as the
 // sub-prover INSIDE case-split-style handlers (imageBranchImp, intElimEqHyps),
 // so a branch can't recursively re-enter the machinery that spawned it and
@@ -179,23 +188,41 @@ func intProverNoSignSplit(ctx context.Context) proveFn {
 // un-gated it self-recurses with monotonically growing hyps and never
 // terminates. One structural boundary stands in place of per-call-site
 // reentry guards: a branch gets linear core, ring, enrichments, and
-// structural splits — never a case-split handler.
-func intProveDecAtomBranch(hyps iter.Seq[Term], goal Term) (*prop.PropWrapper, bool) {
-	return intProveDecAtomGated(context.Background(), hyps, goal, false, false)
+// structural splits — never a case-split handler. ctx is the context of the
+// decision the branch is part of.
+func intProverBranch(ctx context.Context) proveFn {
+	return func(hyps iter.Seq[Term], goal Term) (*prop.PropWrapper, bool) {
+		return intProveDecAtomGated(ctx, hyps, goal, false, false)
+	}
 }
 
 // intProveDecAtomGated is the shared implementation of intProveDecAtom /
-// intProveDecAtomNoSignSplit / intProveDecAtomBranch. The `allowSignSplit`
+// intProveDecAtomNoSignSplit / intProverBranch. The `allowSignSplit`
 // flag gates the last two handlers (intImageSplit + intProveBoundedEnum); the
 // `allowElimEq` flag gates the Gaussian cross-hyp elimination (intElimEqHyps)
 // — every other handler is always run.
+//
+// ctx is the context of the decision this atom is decided for. It is polled
+// before each handler: one handler's own work, a linear run over the
+// hypotheses and what the handler adds to them, is the unit a cut waits
+// for. The handlers that decide a branch or an enriched context through a
+// decision of their own hand ctx to it, so that decision polls as this one
+// does.
 func intProveDecAtomGated(ctx context.Context, hyps iter.Seq[Term], goal Term, allowSignSplit, allowElimEq bool) (*prop.PropWrapper, bool) {
+	stop := utils.Stopper(ctx)
+	next := func() {
+		if stop != nil {
+			stop("inside an integer decision, before one of its handlers")
+		}
+	}
 	hs := slices.Collect(hyps)
+	next()
 	if l, r, ok := ext.MatchesEQ(goal); ok && isIntTerm(l) {
 		if w, ok := IntRingProveFull(l, r); ok {
 			return w, true
 		}
 	}
+	next()
 	if w, ok := IntLinProve(slices.Values(hs), goal); ok {
 		return w, true
 	}
@@ -203,52 +230,61 @@ func intProveDecAtomGated(ctx context.Context, hyps iter.Seq[Term], goal Term, a
 	// DivisionIdentity identity + the `&0 ≤ int_rem(m,n) < n` bounds for every int_div/int_rem
 	// atom, then re-run linarith — for a literal/positive divisor this pins the
 	// values via ℤ-discreteness (`int_div(&7,&2) = &3`, `int_rem(m,&3) < &3`, …).
+	next()
 	if w, ok := intProveDivRem(ctx, hs, goal); ok {
 		return w, true
 	}
 	// int_divides ↔ div size bound (DivisorBoundedByDividend): a divides hyp
 	// paired with `e ≠ &0` injects `|d| ≤ |e|`, refuting `int_divides(&5,&3)`
 	// and producing `|d| ≤ |e|` facts for linarith elsewhere.
+	next()
 	if w, ok := intProveDivisorBound(ctx, hs, goal); ok {
 		return w, true
 	}
 	// Exact-division identity (QuotientExactOfDivides): a divides hyp `q ∣ m`
 	// injects `int_div(m,q)·q = m`, so linarith can substitute `int_div(m,q)` away
 	// under the divisibility assumption.
+	next()
 	if w, ok := intProveQuotientExact(ctx, hs, goal); ok {
 		return w, true
 	}
 	// Monotone scaling / sign-of-product: a nonlinear `c·a ⋈ c·b`
 	// or `&0 ≤ x·y` whose sign/order side conditions discharge from the hyps —
 	// `a≤b ∧ &0≤c ⊢ c·a≤c·b`, `&0≤x ∧ &0≤y ⊢ &0≤x·y`.
+	next()
 	if w, ok := intProveMonotone(hs, goal); ok {
 		return w, true
 	}
 	// int_pow sign: `&0 ≤ int_pow x n` from `&0 ≤ x` (PowNonneg), the
 	// no-hyp `&0 ≤ int_pow x 2` (PowTwoNonneg), `&0 < int_pow x n` from `&0 < x`
 	// (PowPos). Sign-known nonlinear (NOT full RCF).
+	next()
 	if w, ok := intProvePowSign(hs, goal); ok {
 		return w, true
 	}
 	// abs triangle inequality: `|t1 + (... + tn)| ≤ rhs` via iterated
 	// AbsTriangle + linarith on the abs-sum bound. n-ary closed when each
 	// |tᵢ| has a derivable bound and linarith can sum them.
+	next()
 	if w, ok := intProveAbsTriangle(hs, goal); ok {
 		return w, true
 	}
 	// No-hyp square nonnegativity: `&0 ≤ x·x` (SquareNonneg) — the
 	// single-lemma alternative to Image's sign split (placed BEFORE
 	// intImageSplit below so it preempts the case-split cost).
+	next()
 	if w, ok := intProveSquareNonneg(goal); ok {
 		return w, true
 	}
 	// Strict square positivity (int.go): `x ≠ &0 ⊢ &0 < x·x` — combine `&0 ≤ x·x`
 	// (the SquareNonneg image split) with `x·x ≠ &0` (MulEqZero square-collapse
 	// contrapositive of the hyp), eliminating the `=` disjunct of LessEqSplit.
+	next()
 	if w, ok := intProveStrictSquare(hs, goal); ok {
 		return w, true
 	}
 	// Divisibility goal: `int_divides(d, e)` via an ∃-witness.
+	next()
 	if w, ok := intDividesGoal(goal); ok {
 		return w, true
 	}
@@ -256,12 +292,14 @@ func intProveDecAtomGated(ctx context.Context, hyps iter.Seq[Term], goal Term, a
 	// `&`-coerced num images — `&n·&n = &(n·n)`, `&0 ≤ &n·&n` — that linarith and
 	// the ring miss (`&n` is opaque, int atoms have no default ≥0). Hyp-free;
 	// the num facts reach the rows through the cast (domain.go liftHyp).
+	next()
 	if w, ok := intProveOfNum(goal); ok {
 		return w, true
 	}
 	// Integral-domain square (int.go): a hyp `x·x = &0` forces `x = &0` (MulEqZero
 	// collapses `x=&0 ∨ x=&0` via (p∨p)⇔p — no case split, its guards coincide). The
 	// distinct-factor `x·y=&0` form is the splittable hyp below.
+	next()
 	if w, ok := intProveMulEqZeroSquare(hs, goal); ok {
 		return w, true
 	}
@@ -273,12 +311,14 @@ func intProveDecAtomGated(ctx context.Context, hyps iter.Seq[Term], goal Term, a
 	// structural scan when no hyp compares two products; placed last before the
 	// split so nothing an earlier handler closes changes route, and so the cheap
 	// cancellation is tried before the exponential case split.
+	next()
 	if w, ok := intProveCancelMul(hs, goal); ok {
 		return w, true
 	}
 	// The pairwise products of the context's differences (int_products.go) —
 	// the nlinarith step, real_products.go's twin; last before the split, and
 	// only where a constraint carries a product.
+	next()
 	if w, ok := intProveProducts(hs, goal); ok {
 		return w, true
 	}
@@ -288,32 +328,36 @@ func intProveDecAtomGated(ctx context.Context, hyps iter.Seq[Term], goal Term, a
 	// branch. Internal to the prover — a single {hyps} ⊢ goal. The branches use the
 	// linear forward prover, and intProveLeaf where nothing is left to split;
 	// the −x branches flow through the signed normalizer.
+	next()
 	if w, ok := intProveSplit(ctx, IntLinProve, intProveLeaf, hs, goal, nil); ok {
 		return w, true
 	}
 	// Image sign split: a bare int variable in a nonlinear
 	// position is split on its sign (x = ±&n), each branch flowing through the
 	// of_num collapse — closes `&0 ≤ x·x` (SquareNonneg). Sign-split style: its
-	// branch sub-prover is the branch decider (intProveDecAtomBranch),
+	// branch sub-prover is the branch decider (intProverBranch),
 	// so a branch can't recursively re-enter this. Gated by allowSignSplit.
 	if allowSignSplit {
-		if w, ok := intImageSplit(hs, goal); ok {
+		next()
+		if w, ok := intImageSplit(ctx, hs, goal); ok {
 			return w, true
 		}
 	}
 	// Divisibility hypothesis skolemize: a `int_divides(d, e)` hyp
 	// becomes a fresh linear equation `e = d·z₀` (∃-elimination), feeding the gcd test —
 	// `int_divides(&2, &1)` is contradictory.
-	if w, ok := intDividesSkolem(hs, goal); ok {
+	next()
+	if w, ok := intDividesSkolem(ctx, hs, goal); ok {
 		return w, true
 	}
 	// Cross-hyp equality elimination: combine equality hyps sharing
 	// a variable (`x=2z₀, x+1=2w₀` → `2z₀+1=2w₀`) so the gcd test sees the
 	// eliminated form — the Gaussian step closing `2∣x ∧ 2∣(x+1) ⊢ ⊥`. Gated by
 	// allowElimEq: a case-split handler's branch sub-prover must not re-enter it
-	// (see intProveDecAtomBranch — un-gated this self-recurses unboundedly).
+	// (see intProverBranch — un-gated this self-recurses unboundedly).
 	if allowElimEq {
-		if w, ok := intElimEqHyps(hs, goal); ok {
+		next()
+		if w, ok := intElimEqHyps(ctx, hs, goal); ok {
 			return w, true
 		}
 	}
@@ -323,7 +367,8 @@ func intProveDecAtomGated(ctx context.Context, hyps iter.Seq[Term], goal Term, a
 	// re-enter the full decider, so it is also gated by allowSignSplit to keep
 	// the restricted sub-decider bounded.
 	if allowSignSplit {
-		return intProveBoundedEnum(hs, goal)
+		next()
+		return intProveBoundedEnum(ctx, hs, goal)
 	}
 	return nil, false
 }
@@ -387,9 +432,9 @@ func intDecideCmp(prove proveFn, hyps iter.Seq[Term], P Term) (*prop.PropWrapper
 
 // intArithDecideLeaf is the shallow atom-decision leaf under `hyps`: returns
 // `⊢ atom ⇔ V` for a decidable int comparison/equality, nil otherwise. Uses
-// the full decider (intProveDecAtom).
-func intArithDecideLeaf(hyps []Term) prop.Rewrite {
-	return intArithDecideLeafWith(hyps, intProveDecAtom)
+// the full decider (intProveDecAtom) under ctx.
+func intArithDecideLeaf(ctx context.Context, hyps []Term) prop.Rewrite {
+	return intArithDecideLeafWith(hyps, intProver(ctx))
 }
 
 // intArithDecideLeafNoSignSplit is the restricted-decider variant of
@@ -401,11 +446,11 @@ func intArithDecideLeafNoSignSplit(ctx context.Context, hyps []Term) prop.Rewrit
 }
 
 // intArithDecideLeafBranch is the branch-prover variant of intArithDecideLeaf:
-// uses intProveDecAtomBranch, so the leaf enters neither the sign-split
+// uses intProverBranch, so the leaf enters neither the sign-split
 // fallbacks nor the Gaussian elimination. Wired into the branch raw decider
 // (intArithDecideWithHypsRawBranch) used INSIDE case-split-style handlers.
-func intArithDecideLeafBranch(hyps []Term) prop.Rewrite {
-	return intArithDecideLeafWith(hyps, intProveDecAtomBranch)
+func intArithDecideLeafBranch(ctx context.Context, hyps []Term) prop.Rewrite {
+	return intArithDecideLeafWith(hyps, intProverBranch(ctx))
 }
 
 // intArithDecideLeafWith builds a decide leaf parameterized by which prover
@@ -448,7 +493,7 @@ func intMoveAcrossLeaf(t Term) *prop.PropWrapper { return intSubneg.moveAcrossCm
 func IntArithDecideWithHyps(hyps []Term) prop.Rewrite {
 	hypFreeSimp := prop.BasicRewritesWith(intArithSimpStep)
 	simplifiedHyps, bridges := preSimpHyps(hyps, hypFreeSimp)
-	raw := withCompoundEqSubst(hyps, intComposeArithLeaves(simplifiedHyps, intArithBoolLeaf))
+	raw := withCompoundEqSubst(hyps, intComposeArithLeaves(context.Background(), simplifiedHyps, intArithBoolLeaf))
 	return func(t Term) *prop.PropWrapper {
 		w := raw(t)
 		if w == nil {
@@ -482,8 +527,8 @@ func IntArithDecideWithHypsWithPolicy(hyps []Term, policy ArithPolicy) prop.Rewr
 // the guard, looping forever. Public entries (IntArithDecideWithHyps and the
 // engine `arith` move via the unified path) still pre-simp — that's where the
 // abs/sgn / pow / numeral folds on caller hyps are wanted.
-func intArithDecideWithHypsRaw(hyps []Term) prop.Rewrite {
-	return intComposeArithLeaves(hyps, intArithBoolLeaf)
+func intArithDecideWithHypsRaw(ctx context.Context, hyps []Term) prop.Rewrite {
+	return intComposeArithLeaves(ctx, hyps, func(h []Term) prop.Rewrite { return intArithBoolLeafWithin(ctx, h) })
 }
 
 // intArithDecideWithHypsRawBranch is the BRANCH raw entry (no pre-simp + no
@@ -507,7 +552,7 @@ func intArithDecideWithHypsRaw(hyps []Term) prop.Rewrite {
 //     decider on both its legs, the branch discipline this function
 //     documents, so the image split's own branch prover is reached only from
 //     the decider a bool split sits OUTSIDE of.)
-//   - intElimEqHyps (via intProveDecAtomBranch): its recursion guard is
+//   - intElimEqHyps (via intProverBranch): its recursion guard is
 //     identity-keyed on the current hyp slice, which a nested self-reentry
 //     extends every level, so un-gated it self-recurses with monotonically
 //     growing hyps. (A single "non-reentrant" elim-eq level in image branches
@@ -517,8 +562,8 @@ func intArithDecideWithHypsRaw(hyps []Term) prop.Rewrite {
 //
 // A branch that still needs boolean case analysis or a Gaussian cut gets it
 // from the CALLER's machinery, never from its own sub-decider.
-func intArithDecideWithHypsRawBranch(hyps []Term) prop.Rewrite {
-	return intComposeArithLeavesBranch(hyps)
+func intArithDecideWithHypsRawBranch(ctx context.Context, hyps []Term) prop.Rewrite {
+	return intComposeArithLeavesBranch(ctx, hyps)
 }
 
 // intArithCollapseRewrite is IntArithDecideWithHyps MINUS intArithBoolLeaf: the
@@ -528,14 +573,16 @@ func intArithDecideWithHypsRawBranch(hyps []Term) prop.Rewrite {
 // split recursion from re-entering itself with a fresh (empty) `done`, which
 // would defeat termination. Also raw (no pre-simp), for the same termination
 // reason as intArithDecideWithHypsRaw. The int twin of arithCollapseRewrite.
-func intArithCollapseRewrite(hyps []Term) prop.Rewrite { return intComposeArithLeaves(hyps) }
+func intArithCollapseRewrite(hyps []Term) prop.Rewrite {
+	return intComposeArithLeaves(context.Background(), hyps)
+}
 
 // intArithCollapseRewriteNoSignSplit is intArithCollapseRewrite over the
 // NoSignSplit decide leaf — the collapse a bool-split BRANCH runs
 // (intProveBoolBranch), which must not re-enter the case-split handlers from
 // inside a case split.
 func intArithCollapseRewriteNoSignSplit(ctx context.Context, hyps []Term) prop.Rewrite {
-	return intComposeArithLeavesWith(hyps, func(hyps []Term) prop.Rewrite {
+	return intComposeArithLeavesWith(ctx, hyps, func(hyps []Term) prop.Rewrite {
 		return intArithDecideLeafNoSignSplit(ctx, hyps)
 	})
 }
@@ -554,28 +601,31 @@ func intArithCollapseRewriteNoSignSplit(ctx context.Context, hyps []Term) prop.R
 // leaves, so an extra leaf binds the SAME hyps the inner stack sees —
 // otherwise the bool-split's hyps and the decide-leaf's hyps could disagree
 // after a wrapping pre-simp layer, breaking the IsStronger contract.
-func intComposeArithLeaves(hyps []Term, extraCtors ...func([]Term) prop.Rewrite) prop.Rewrite {
-	return intComposeArithLeavesWith(hyps, intArithDecideLeaf, extraCtors...)
+func intComposeArithLeaves(ctx context.Context, hyps []Term, extraCtors ...func([]Term) prop.Rewrite) prop.Rewrite {
+	return intComposeArithLeavesWith(ctx, hyps,
+		func(h []Term) prop.Rewrite { return intArithDecideLeaf(ctx, h) }, extraCtors...)
 }
 
 // intComposeArithLeavesBranch is the branch-prover compose: uses
 // intArithDecideLeafBranch instead of intArithDecideLeaf, so the leaf's atom
 // decider recurses into neither intImageSplit / intProveBoundedEnum nor
 // intElimEqHyps.
-func intComposeArithLeavesBranch(hyps []Term, extraCtors ...func([]Term) prop.Rewrite) prop.Rewrite {
-	return intComposeArithLeavesWith(hyps, intArithDecideLeafBranch, extraCtors...)
+func intComposeArithLeavesBranch(ctx context.Context, hyps []Term, extraCtors ...func([]Term) prop.Rewrite) prop.Rewrite {
+	return intComposeArithLeavesWith(ctx, hyps,
+		func(h []Term) prop.Rewrite { return intArithDecideLeafBranch(ctx, h) }, extraCtors...)
 }
 
 // intComposeArithLeavesWith builds the int deep+fixpoint rewrite with the
 // given atom-decide-leaf constructor. Shared body of intComposeArithLeaves /
-// intComposeArithLeavesBranch.
-func intComposeArithLeavesWith(hyps []Term, decideLeaf func([]Term) prop.Rewrite,
+// intComposeArithLeavesBranch. ctx is the context of the decision the
+// rewrite is built for.
+func intComposeArithLeavesWith(ctx context.Context, hyps []Term, decideLeaf func([]Term) prop.Rewrite,
 	extraCtors ...func([]Term) prop.Rewrite) prop.Rewrite {
 	anyHyp := func(pred func(prop.Term) bool) bool { return slices.ContainsFunc(hyps, pred) }
 	// The COND leaf is the unified stack's (composeArithLeaves): a guard
 	// that is a hyp, or whose negation is, selects its arm.
 	leaves := []prop.Rewrite{
-		eqHypSubst(hyps, isIntTerm, ArithPolicy{Int: true, Stop: context.Background()}), intCoeffEqSubst(hyps), prop.CondDecideByHyps(anyHyp),
+		eqHypSubst(hyps, isIntTerm, ArithPolicy{Int: true, Stop: ctx}), intCoeffEqSubst(hyps), prop.CondDecideByHyps(anyHyp),
 		intArithSimpStep, intMoveAcrossLeaf, decideLeaf(hyps),
 	}
 	for _, ctor := range extraCtors {
@@ -629,7 +679,7 @@ func IsIntArithContent(s Term) bool {
 
 // intProveBoundedEnum tries `{hyps} ⊢ goal` for a goal nonlinear in a variable x
 // that the hyps bound by a two-sided literal range, by enumerating x's values.
-func intProveBoundedEnum(hyps []Term, goal Term) (*prop.PropWrapper, bool) {
+func intProveBoundedEnum(ctx context.Context, hyps []Term, goal Term) (*prop.PropWrapper, bool) {
 	x, a, b, ok := firstIntEnumBound(hyps, goal)
 	if !ok {
 		return nil, false
@@ -642,14 +692,14 @@ func intProveBoundedEnum(hyps []Term, goal Term) (*prop.PropWrapper, bool) {
 	// by the int bool-split (it is QF-linear-valid: a≤x≤b pins x to one of the
 	// b−a+1 integers). Left-nested to match ByCasesRecursive's expected shape.
 	disjGoal := leftNestedOr(eqs)
-	disj, ok := intProveBoolGoal(context.Background(), hyps, disjGoal, nil) // {hyps'} ⊢ (x=&a) ∨ … ∨ (x=&b)
+	disj, ok := intProveBoolGoal(ctx, hyps, disjGoal, nil) // {hyps'} ⊢ (x=&a) ∨ … ∨ (x=&b)
 	if !ok {
 		return nil, false
 	}
 
 	imps := make([]*prop.PropWrapper, 0, len(eqs))
 	for _, eqv := range eqs {
-		gv, ok := proveAtIntValue(hyps, goal, eqv)
+		gv, ok := proveAtIntValue(ctx, hyps, goal, eqv)
 		if !ok {
 			return nil, false // this value doesn't close — enumeration fails.
 		}
@@ -667,12 +717,12 @@ func intProveBoundedEnum(hyps []Term, goal Term) (*prop.PropWrapper, bool) {
 // substitutes x→v, the literal simps evaluate the now-ground opaque atom, and the
 // comparison decides. The int twin of proveAtValue (PromoteHyp'd to the
 // implication form ByCasesRecursive wants).
-func proveAtIntValue(hyps []Term, goal, eqv Term) (*prop.PropWrapper, bool) {
+func proveAtIntValue(ctx context.Context, hyps []Term, goal, eqv Term) (*prop.PropWrapper, bool) {
 	// Raw (no pre-simp): the augmented pin `eqv = (x=v)` must roundtrip
 	// shape-intact; pre-simp could fold it (e.g. `x=&0` rewrites `x·x=&0` in
 	// other hyps to ⊤ and breaks downstream termination — see
 	// intArithDecideWithHypsRaw).
-	w := intArithDecideWithHypsRaw(append(slices.Clone(hyps), eqv))(goal)
+	w := intArithDecideWithHypsRaw(ctx, append(slices.Clone(hyps), eqv))(goal)
 	if w == nil || !prop.Rhs(w).AlphaEquals(prop.T) {
 		return nil, false
 	}
@@ -863,7 +913,7 @@ func matchIntCoeffLiteral(litSide, monoSide Term) (x Term, c, k _Integer, ok boo
 // variable occurring nonlinearly in the goal. ok=false when no such variable
 // exists, it is already pinned by an equality hyp (the recursion guard), or a
 // branch does not close.
-func intImageSplit(hyps []Term, goal Term) (*prop.PropWrapper, bool) {
+func intImageSplit(ctx context.Context, hyps []Term, goal Term) (*prop.PropWrapper, bool) {
 	x, ok := pickIntSquareVar(goal)
 	if !ok || pinnedByHyp(x, hyps) {
 		return nil, false
@@ -879,8 +929,8 @@ func intImageSplit(hyps []Term, goal Term) (*prop.PropWrapper, bool) {
 	th1 := intImplyLeaf(intImageThm(), []Term{x}, existsStmt)
 
 	// Branch implications {hyps} ⊢ (x=±&n0) ⇒ goal, via the full decider.
-	imp0, ok0 := imageBranchImp(hyps, gNeg, goal)
-	imp1, ok1 := imageBranchImp(hyps, gPos, goal)
+	imp0, ok0 := imageBranchImp(ctx, hyps, gNeg, goal)
+	imp1, ok1 := imageBranchImp(ctx, hyps, gPos, goal)
 	if !ok0 || !ok1 {
 		return nil, false
 	}
@@ -902,12 +952,12 @@ func intImageSplit(hyps []Term, goal Term) (*prop.PropWrapper, bool) {
 // intElimEqHyps / intArithBoolLeaf, so the recursion is bounded structurally
 // rather than by per-call-site ad-hoc guards. ok=false if the branch does not
 // collapse to ⊤.
-func imageBranchImp(hyps []Term, eqFact, goal Term) (*prop.PropWrapper, bool) {
+func imageBranchImp(ctx context.Context, hyps []Term, eqFact, goal Term) (*prop.PropWrapper, bool) {
 	bh := append(slices.Clone(hyps), eqFact)
 	// Raw (no pre-simp): pinnedByHyp matches the literal `x=±&n0` shape — see
 	// intArithDecideWithHypsRaw. Branch: keeps the branch from re-entering
 	// the case-split machinery, where it would not terminate.
-	w := intArithDecideWithHypsRawBranch(bh)(goal)
+	w := intArithDecideWithHypsRawBranch(ctx, bh)(goal)
 	if w == nil || !prop.Rhs(w).AlphaEquals(prop.T) {
 		return nil, false
 	}
@@ -1165,7 +1215,7 @@ func intDropCmp(l, r, relConst Term, numRel func(a, b Term) Term, bridgeThm *pro
 // Sound (every added fact is derived from real hyps) and terminating: each fire
 // strictly removes the variable x from one hyp, and an already-present substituted
 // copy is skipped, so the augmented system cannot grow unboundedly.
-func intElimEqHyps(hyps []Term, goal Term) (*prop.PropWrapper, bool) {
+func intElimEqHyps(ctx context.Context, hyps []Term, goal Term) (*prop.PropWrapper, bool) {
 	for _, eqHyp := range hyps {
 		x, ok := intEqElimVar(eqHyp)
 		if !ok {
@@ -1216,7 +1266,7 @@ func intElimEqHyps(hyps []Term, goal Term) (*prop.PropWrapper, bool) {
 			// slice, which a nested self-reentry extends every level (fresh
 			// substituted copies), so an un-gated reentry self-recurses with
 			// monotonically growing hyps and never converges.
-			w := intArithDecideWithHypsRawBranch(append(slices.Clone(hyps), hSub))(goal)
+			w := intArithDecideWithHypsRawBranch(ctx, append(slices.Clone(hyps), hSub))(goal)
 			if w == nil || !prop.Rhs(w).AlphaEquals(prop.T) {
 				continue
 			}
@@ -1320,7 +1370,7 @@ func intLitVal(t Term) (_Integer, bool) {
 // refutes a gcd-impossible one — `int_divides(&2,&1)` ⊢ anything), and discharge
 // the existential (∃-elimination). Pin-guarded so the added equation does not re-trigger
 // it. ok=false when no fresh divisibility hyp drives the goal.
-func intDividesSkolem(hyps []Term, goal Term) (*prop.PropWrapper, bool) {
+func intDividesSkolem(ctx context.Context, hyps []Term, goal Term) (*prop.PropWrapper, bool) {
 	// Collect every not-yet-skolemized divisibility hyp and skolemize them ALL in
 	// one pass (fresh vars), so the discharge below is a flat fold of independent
 	// CHOOSEs — NOT nested. (Nesting renames the inner ε-witness and breaks the
@@ -1351,7 +1401,7 @@ func intDividesSkolem(hyps []Term, goal Term) (*prop.PropWrapper, bool) {
 	// Prove the goal once with every skolemized equation added. Raw (no pre-
 	// simp): the skolemized `e = d·z` pins must roundtrip shape-intact — see
 	// intArithDecideWithHypsRaw.
-	w := intArithDecideWithHypsRaw(aug)(goal)
+	w := intArithDecideWithHypsRaw(ctx, aug)(goal)
 	if w == nil || !prop.Rhs(w).AlphaEquals(prop.T) {
 		return nil, false
 	}

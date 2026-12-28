@@ -13,7 +13,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/ring_of_integers"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/valuation_order"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/int_lattice"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -172,11 +171,12 @@ var LocalizationUnits = localizationUnitsThm{family.Add(registry.ProofEntry{
 					"ord(x⁻¹) = -ord(x), the order at P being a valuation of K",
 					"nf_order(K, P, K.inv(x)) = -nf_order(K, P, x)",
 					By(
-						hostField,
-						number_field_places.FinitePlaceValuation.At(K, P),
+						Normalized,
+						host,
 						inK,
 						nonzero,
-						valuation_order.InverseOrder.At(K, b.TermAs[Fun[Complex, Int]]("nf_order(K, P)"))))
+						number_field_places.HostRestriction.At(K),
+						number_field_places.OrderInverse.At(K, P, x)))
 				order := b.Have(
 					"x lies in the localization, so ord(x) ≥ 0",
 					"0 ≤ nf_order(K, P, x)",
@@ -533,11 +533,10 @@ var LocalizationPrincipalIdealDomain = localizationPrincipalIdealDomainThm{famil
 							dLocal,
 							xInK,
 							xNonzero,
-							number_field_places.FinitePlaceValuation.At(K, P),
-							hostField,
 							number_field_places.OrderProduct.At(K, P, inverse, x),
 							number_field_places.HostOperations.At(K),
-							valuation_order.InverseOrder.At(K, b.TermAs[Fun[Complex, Int]]("nf_order(K, P)"))))
+							number_field_places.HostRestriction.At(K),
+							number_field_places.OrderInverse.At(K, P, d)))
 					orders := b.Have(
 						"d has least order, so ord(d) ≤ ord(x)",
 						"nf_order(K, P, d) ≤ nf_order(K, P, x)",

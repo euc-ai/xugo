@@ -74,7 +74,7 @@ var taggedChoice = taggedChoiceThm{family.Add(registry.ProofEntry{
 			SplitConj(
 				Case(
 					"at each site s of J the tagged choice is w(s), a label of X there, paired after t",
-					By(choice, indexed_functions.IndexedFunctionsCoordinate)),
+					ByIndex(choice)),
 				Case(
 					"its odd halves read w back: w's label at a site of J, and λk. 0 off J, where w is λk. 0 too",
 					Funext(),
@@ -397,7 +397,7 @@ var SumBelowDirectSum = sumBelowDirectSumThm{family.Add(registry.ProofEntry{
 			finiteChoices := arg.Have(
 				"so it has finitely many choices of labels on J",
 				"finite(«choices»)",
-				By(finiteJ, finiteLabels, indexed_functions.IndexedFunctionsFinite))
+				ByIndex(finiteJ, finiteLabels))
 			coefficients := arg.Have(
 				"so every coefficient of the direct sum lies in the carrier",
 				"∀w:(B → num → num). site_direct_sum(R, J, T, U).coeff(w) ∈ R.carrier",
@@ -445,8 +445,6 @@ var SumBelowDirectSum = sumBelowDirectSumThm{family.Add(registry.ProofEntry{
 					comm_ring.ZeroIn.Read(R),
 					comm_ring.MulIn.Read(R),
 					finite_sum.ModuleSumIn.Read(products)))
-			labels := arg.TermAs[Fun2[B, Fun[Nat, Nat], Bool]]("site_direct_sum(R, J, T, U).labels")
-			zeroLabel := arg.TermAs[Fun[B, Fun[Nat, Nat]]]("λs:B. λk:num. 0")
 			vanish := arg.Have(
 				"off the two taggings of y every term vanishes",
 				"∀z:(B → num → num). z ∈ «choices» ∧ z ≠ «first» ∧ z ≠ «second» ⇒ «term»(z) = R.zero",
@@ -465,29 +463,11 @@ var SumBelowDirectSum = sumBelowDirectSumThm{family.Add(registry.ProofEntry{
 							siteB, notFirst := e.ObtainAs[B](
 								"z is not y tagged 0, so at some site b of J it does not carry y's label tagged 0",
 								"∃b:B. b ∈ J ∧ z(b) ≠ label_pair(number_label(0), y(b))",
-								By(
-									given[1],
-									given[0],
-									first[0],
-									indexed_functions.IndexedFunctionsExtensional.At(
-										J,
-										zeroLabel,
-										labels,
-										z,
-										e.TermAs[Fun[B, Fun[Nat, Nat]]]("«first»"))))
+								ByIndex(given[1], given[0], first[0]))
 							siteC, notSecond := e.ObtainAs[B](
 								"nor is it y tagged 1, so at some site c of J it does not carry y's label tagged 1",
 								"∃c:B. c ∈ J ∧ z(c) ≠ label_pair(number_label(1), y(c))",
-								By(
-									given[2],
-									given[0],
-									second[0],
-									indexed_functions.IndexedFunctionsExtensional.At(
-										J,
-										zeroLabel,
-										labels,
-										z,
-										e.TermAs[Fun[B, Fun[Nat, Nat]]]("«second»"))))
+								ByIndex(given[2], given[0], second[0]))
 							mixed := e.Have(
 								"so z carries y's label tagged 1 at b and tagged 0 "+
 									"at c, a mixed choice, where the coefficient is zero",

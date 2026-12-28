@@ -122,6 +122,42 @@ func (th doublyExponentialOvertakesThm) At(l, c, r ext.Typed[Nat]) Fact {
 	return At(th.entry, l, c, r)
 }
 
+type doublyExponentialPowerThm struct{ entry *registry.ProofEntry }
+
+func (th doublyExponentialPowerThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th doublyExponentialPowerThm) DepName() string { return th.entry.Name }
+
+func (th doublyExponentialPowerThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th doublyExponentialPowerThm) At(T, d, e, x, k ext.Typed[Nat]) Fact {
+	return At(th.entry, T, d, e, x, k)
+}
+
+type doublyExponentialProductThm struct{ entry *registry.ProofEntry }
+
+func (th doublyExponentialProductThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th doublyExponentialProductThm) DepName() string { return th.entry.Name }
+
+func (th doublyExponentialProductThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th doublyExponentialProductThm) At(T, d, e, x, y ext.Typed[Nat]) Fact {
+	return At(th.entry, T, d, e, x, y)
+}
+
+type doublyExponentialSumThm struct{ entry *registry.ProofEntry }
+
+func (th doublyExponentialSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th doublyExponentialSumThm) DepName() string { return th.entry.Name }
+
+func (th doublyExponentialSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th doublyExponentialSumThm) At(T, d, e, x, y ext.Typed[Nat]) Fact {
+	return At(th.entry, T, d, e, x, y)
+}
+
 type downwardInductionThm struct{ entry *registry.ProofEntry }
 
 func (th downwardInductionThm) Entry() *registry.ProofEntry { return th.entry }

@@ -12,7 +12,7 @@ var PlaneSupportDef = planeSupportDefThm{family.Define(registry.DefEntry{
 	Type:  "set(num → real) → (num → real) → real",
 	Equations: []string{
 		"∀S:set(num → real). ∀x:(num → real). " +
-			"    plane_support(S, x) = sup({dot⟨2⟩(real_add, real_mul, v, x):real | v:num → real | v ∈ S})",
+			"    plane_support(S, x) = sup({⟪v, x⟫_2:real | v:num → real | v ∈ S})",
 	},
 })}
 
@@ -29,8 +29,7 @@ var PlaneHullDef = planeHullDefThm{family.Define(registry.DefEntry{
 			"    plane_hull(S) = " +
 			"    {x:num → real | " +
 			"        vec⟨2⟩(real_of_num(0), x) ∧ " +
-			"        (∀u:(num → real). " +
-			"            vec⟨2⟩(real_of_num(0), u) ⇒ dot⟨2⟩(real_add, real_mul, x, u) ≤ plane_support(S, u))}",
+			"        (∀u:(num → real). vec⟨2⟩(real_of_num(0), u) ⇒ ⟪x, u⟫_2 ≤ plane_support(S, u))}",
 	},
 })}
 
@@ -44,7 +43,7 @@ var PlaneTapDef = planeTapDefThm{family.Define(registry.DefEntry{
 	Const: "plane_tap",
 	Type:  "(num → real) → (num → real) → real",
 	Equations: []string{
-		"∀u x:(num → real). plane_tap(u, x) = dot⟨2⟩(real_add, real_mul, u, x) + u(2)",
+		"∀u x:(num → real). plane_tap(u, x) = ⟪u, x⟫_2 + u(2)",
 	},
 })}
 

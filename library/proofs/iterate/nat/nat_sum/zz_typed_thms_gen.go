@@ -111,6 +111,34 @@ func (th cardFibresBoundReading) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Se
 	return th.fact.At(s, f, n)
 }
 
+type cardLeSumOfPositiveThm struct{ entry *registry.ProofEntry }
+
+func (th cardLeSumOfPositiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cardLeSumOfPositiveThm) DepName() string { return th.entry.Name }
+
+func (th cardLeSumOfPositiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cardLeSumOfPositiveThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th cardLeSumOfPositiveThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Nat]]) Fact {
+	return th.Inst[Type0]().At(s, f)
+}
+
+type cardLeSumOfPositiveReading struct{ fact Fact }
+
+func (th cardLeSumOfPositiveReading) AsFact() Fact { return th.fact }
+
+func (th cardLeSumOfPositiveThm) Read(instance any) cardLeSumOfPositiveReading {
+	return cardLeSumOfPositiveReading{fact: Read(th.entry, instance)}
+}
+
+func (th cardLeSumOfPositiveReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Nat]]) Fact {
+	return th.fact.At(f)
+}
+
 type cardOfDisjointFamilyThm struct{ entry *registry.ProofEntry }
 
 func (th cardOfDisjointFamilyThm) Entry() *registry.ProofEntry { return th.entry }
@@ -137,6 +165,34 @@ func (th cardOfDisjointFamilyThm) Read(instance any) cardOfDisjointFamilyReading
 
 func (th cardOfDisjointFamilyReading) At[Type0, Type1 TypePhantom](S ext.Typed[ext.Fun2[Type0, Type1, Bool]]) Fact {
 	return th.fact.At(S)
+}
+
+type cardProductDependentThm struct{ entry *registry.ProofEntry }
+
+func (th cardProductDependentThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cardProductDependentThm) DepName() string { return th.entry.Name }
+
+func (th cardProductDependentThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cardProductDependentThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th cardProductDependentThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Fun2[Type0, Type1, Bool]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, t)
+}
+
+type cardProductDependentReading struct{ fact Fact }
+
+func (th cardProductDependentReading) AsFact() Fact { return th.fact }
+
+func (th cardProductDependentThm) Read(instance any) cardProductDependentReading {
+	return cardProductDependentReading{fact: Read(th.entry, instance)}
+}
+
+func (th cardProductDependentReading) At[Type0, Type1 TypePhantom](t ext.Typed[ext.Fun2[Type0, Type1, Bool]]) Fact {
+	return th.fact.At(t)
 }
 
 type clausesThm struct{ entry *registry.ProofEntry }
@@ -467,6 +523,34 @@ func (th intervalPointThm) At(n ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Nat]]) 
 	return At(th.entry, n, f)
 }
 
+type largeFibresCountThm struct{ entry *registry.ProofEntry }
+
+func (th largeFibresCountThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th largeFibresCountThm) DepName() string { return th.entry.Name }
+
+func (th largeFibresCountThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th largeFibresCountThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th largeFibresCountThm) At[Type0, Type1 TypePhantom](s, T ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun[Type0, Type1]], m ext.Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, T, F, m)
+}
+
+type largeFibresCountReading struct{ fact Fact }
+
+func (th largeFibresCountReading) AsFact() Fact { return th.fact }
+
+func (th largeFibresCountThm) Read(instance any) largeFibresCountReading {
+	return largeFibresCountReading{fact: Read(th.entry, instance)}
+}
+
+func (th largeFibresCountReading) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun[Type0, Type1]], m ext.Typed[Nat]) Fact {
+	return th.fact.At(T, F, m)
+}
+
 type monoidalNatAddThm struct{ entry *registry.ProofEntry }
 
 func (th monoidalNatAddThm) Entry() *registry.ProofEntry { return th.entry }
@@ -478,6 +562,34 @@ func (th monoidalNatAddThm) AsFact() Fact { return proof.NamedFact(th) }
 func (th monoidalNatAddThm) InstanceOf(proof.AnyStructure, on.Any) {}
 
 func (th monoidalNatAddThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
+
+type monotoneThm struct{ entry *registry.ProofEntry }
+
+func (th monotoneThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th monotoneThm) DepName() string { return th.entry.Name }
+
+func (th monotoneThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th monotoneThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th monotoneThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], f, g ext.Typed[ext.Fun[Type0, Nat]]) Fact {
+	return th.Inst[Type0]().At(s, f, g)
+}
+
+type monotoneReading struct{ fact Fact }
+
+func (th monotoneReading) AsFact() Fact { return th.fact }
+
+func (th monotoneThm) Read(instance any) monotoneReading {
+	return monotoneReading{fact: Read(th.entry, instance)}
+}
+
+func (th monotoneReading) At[Type0 TypePhantom](f, g ext.Typed[ext.Fun[Type0, Nat]]) Fact {
+	return th.fact.At(f, g)
+}
 
 type natSumDefThm struct{ entry *registry.ProofEntry }
 
@@ -635,6 +747,74 @@ func (th shiftThm) At(m, n, p ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Nat]]) Fa
 	return At(th.entry, m, n, p, f)
 }
 
+type subsetTupleCountThm struct{ entry *registry.ProofEntry }
+
+func (th subsetTupleCountThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th subsetTupleCountThm) DepName() string { return th.entry.Name }
+
+func (th subsetTupleCountThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th subsetTupleCountThm) Inst(bindB, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA)
+}
+
+func (th subsetTupleCountThm) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type0]], R ext.Typed[ext.Fun2[Type0, Type1, Bool]], m, N ext.Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1]()).At(J, R, m, N)
+}
+
+type subsetTupleCountReading struct{ fact Fact }
+
+func (th subsetTupleCountReading) AsFact() Fact { return th.fact }
+
+func (th subsetTupleCountThm) Read(instance any) subsetTupleCountReading {
+	return subsetTupleCountReading{fact: Read(th.entry, instance)}
+}
+
+func (th subsetTupleCountReading) At[Type0, Type1 TypePhantom](R ext.Typed[ext.Fun2[Type0, Type1, Bool]], m, N ext.Typed[Nat]) Fact {
+	return th.fact.At(R, m, N)
+}
+
+type subsetTupleCountPowerOfTwoThm struct{ entry *registry.ProofEntry }
+
+func (th subsetTupleCountPowerOfTwoThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th subsetTupleCountPowerOfTwoThm) DepName() string { return th.entry.Name }
+
+func (th subsetTupleCountPowerOfTwoThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th subsetTupleCountPowerOfTwoThm) Inst(bindB, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA)
+}
+
+func (th subsetTupleCountPowerOfTwoThm) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type0]], R ext.Typed[ext.Fun2[Type0, Type1, Bool]], w, N ext.Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1]()).At(J, R, w, N)
+}
+
+type subsetTupleCountPowerOfTwoReading struct{ fact Fact }
+
+func (th subsetTupleCountPowerOfTwoReading) AsFact() Fact { return th.fact }
+
+func (th subsetTupleCountPowerOfTwoThm) Read(instance any) subsetTupleCountPowerOfTwoReading {
+	return subsetTupleCountPowerOfTwoReading{fact: Read(th.entry, instance)}
+}
+
+func (th subsetTupleCountPowerOfTwoReading) At[Type0, Type1 TypePhantom](R ext.Typed[ext.Fun2[Type0, Type1, Bool]], w, N ext.Typed[Nat]) Fact {
+	return th.fact.At(R, w, N)
+}
+
+type sumBelowBoundThm struct{ entry *registry.ProofEntry }
+
+func (th sumBelowBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sumBelowBoundThm) DepName() string { return th.entry.Name }
+
+func (th sumBelowBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sumBelowBoundThm) At(B ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Nat]], K ext.Typed[Nat]) Fact {
+	return At(th.entry, B, f, K)
+}
+
 type sumBelowPeelFirstThm struct{ entry *registry.ProofEntry }
 
 func (th sumBelowPeelFirstThm) Entry() *registry.ProofEntry { return th.entry }
@@ -645,6 +825,18 @@ func (th sumBelowPeelFirstThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th sumBelowPeelFirstThm) At(k ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, k, f)
+}
+
+type sumBelowWindowThm struct{ entry *registry.ProofEntry }
+
+func (th sumBelowWindowThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sumBelowWindowThm) DepName() string { return th.entry.Name }
+
+func (th sumBelowWindowThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sumBelowWindowThm) At(f ext.Typed[ext.Fun[Nat, Nat]], k, x ext.Typed[Nat]) Fact {
+	return At(th.entry, f, k, x)
 }
 
 type sumConstThm struct{ entry *registry.ProofEntry }

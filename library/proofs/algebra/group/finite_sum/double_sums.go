@@ -1,6 +1,7 @@
 // double_sums.go — double finite sums under a commutative monoid on a
-// set: two sums interchange, and a sum over a triangle of the naturals
-// is regrouped from its rows to its columns.
+// set. Two sums interchange, a homomorphism preserves a double sum,
+// and a sum over a triangle of the naturals is regrouped from its
+// rows to its columns.
 
 package finite_sum
 
@@ -121,6 +122,75 @@ var ModuleSumSwap = moduleSumSwapThm{family.Add(registry.ProofEntry{
 					FinalLeg(
 						"the sum over t × s is the double sum over t and s of F, its arguments transposed",
 						By(finT, finS, onST, ModuleSumCross.Read(monoid).At(t, s, transposed))),
+				))
+		}),
+})}
+
+// ModuleSumMapRows — a homomorphism carries a double sum to the
+// double sum of the images. Each row sum belongs to the source
+// monoid, so h preserves the sum of the rows. It also preserves each
+// row sum, which lets us replace its image inside the outer sum.
+var ModuleSumMapRows = moduleSumMapRowsThm{family.Add(registry.ProofEntry{
+	Name: "ModuleSumMapRows",
+	Key:  "prop_5adacd162ad7c890",
+	Build: comm_monoid.CommMonoidOn.Law(Statement{
+		Binders: "∀op₂:(B → B → B). ∀e₂:B. ∀h:(A → B). ∀s:set(D). ∀t:set(E). ∀F:(D → E → A).",
+		Hypotheses: []string{
+			"h(e) = e₂",
+			"∀u v:A. u ∈ c ∧ v ∈ c ⇒ h(op(u, v)) = op₂(h(u), h(v))",
+			"finite(s)",
+			"finite(t)",
+			"∀x:D. ∀y:E. x ∈ s ∧ y ∈ t ⇒ F(x, y) ∈ c",
+		},
+		Conclusion: "h(module_sum(op, e, s, «rows»)) = module_sum(op₂, e₂, s, «imageRows»)",
+		Abbrev: Abbrev{
+			{Name: "rows", Text: "λx:D. module_sum(op, e, t, λy:E. F(x, y))"},
+			{Name: "imageRows", Text: "λx:D. module_sum(op₂, e₂, t, λy:E. h(F(x, y)))"},
+		},
+	},
+		func(
+			a *Argument,
+			monoid comm_monoid.CommMonoidFact[on.C],
+			op2 *Arrow2[B, B, B],
+			e2 *Expr[B],
+			h *Arrow[A, B],
+			s *Expr[Set[D]],
+			t *Expr[Set[E]],
+			F *Arrow2[D, E, A],
+			hypotheses Fact,
+		) {
+			parts := a.Conjuncts(
+				hypotheses,
+				"h keeps the identity",
+				"h carries op to op₂ on c",
+				"s is finite",
+				"t is finite",
+				"F lies in c on s × t")
+			keepsE, keepsOp := parts[0], parts[1]
+			finS, finT, onST := parts[2], parts[3], parts[4]
+			mapSum := ModuleSumMonoidHomomorphism.Read(monoid)
+			rowsIn := a.Have(
+				"each row sums to an element of c",
+				"∀x:D. x ∈ s ⇒ «rows»(x) ∈ c",
+				By(finT, onST, ModuleSumIn.Read(monoid)))
+			a.Show(
+				"h carries the double sum to the double sum of the images",
+				CalcEq(
+					Leg(
+						a.TermAs[B]("module_sum(op₂, e₂, s, λx:D. h(«rows»(x)))"),
+						"h preserves the sum of the rows",
+						By(keepsE, keepsOp, finS, rowsIn, mapSum)),
+					FinalLeg(
+						"replace each image of a row sum by the sum of the images",
+						Derive(func(b *Argument) {
+							eachRow := b.Have(
+								"h preserves the sum within each row",
+								"∀x:D. x ∈ s ⇒ h(«rows»(x)) = «imageRows»(x)",
+								By(keepsE, keepsOp, finT, onST, mapSum))
+							b.Show(
+								"the outer summands agree on s",
+								By(eachRow, ModuleSumCongruence))
+						})),
 				))
 		}),
 })}

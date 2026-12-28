@@ -16,6 +16,10 @@ the two operators, and a term whose entry acts at one end of the wire, or
 factors through middle values, is a restriction of V with one wire, or
 two, adjoined.
 
+In the two-wire restriction, the pairs of a label and a middle value
+index distinct wired choices. The other wired choices contribute zero,
+so the network sum reduces to a double sum over those pairs.
+
 Statements and their proofs follow the constitution
 (`library/chapter_constitution.md`).
 

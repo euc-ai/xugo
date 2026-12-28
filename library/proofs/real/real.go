@@ -117,6 +117,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_continuous"
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_convex"
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_derivative"
+	_ "github.com/euc-ai/xugo/library/proofs/real/real_dyadic"
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_exp_log"
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_field"
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_function_limits"

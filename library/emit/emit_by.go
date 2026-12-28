@@ -41,7 +41,8 @@ import (
 // - a reading → `law.Read(instance)` (readingExpr), under At when
 // grounded. The hypothesis a reading is under is kept beside it by
 // the By itself, so the resident premise the record carries for it
-// is not printed a second time (byPremisesPrinted);
+// is not printed a second time (byPremisesPrinted), and neither are
+// the premises a reading at a ground instance brought with it;
 // - derived, with no reading → unreachable from session records
 // (kit premises are hand-written); rendered as a marked TODO so a
 // surprise is loud in review rather than silent at replay.
@@ -56,10 +57,36 @@ func (e *_Emitter) renderByExpr(by *proof.ByProto) string {
 	if by.GetBroadcast() {
 		args = append(args, "Broadcast")
 	}
-	for _, p := range e.byPremisesPrinted(by) {
-		args = append(args, e.byPremiseExpr(p))
+	if len(by.Arguments) > 0 {
+		for _, arg := range by.Arguments {
+			var values []string
+			for _, i := range arg.Inputs {
+				values = append(values, e.byPremiseExpr(by.Premises[i]))
+			}
+			if arg.Constructor != "" {
+				values = []string{arg.Constructor + "(" + strings.Join(values, ", ") + ")"}
+			}
+			args = append(args, values...)
+		}
+	} else {
+		for _, p := range e.byPremisesPrinted(by) {
+			args = append(args, e.byPremiseExpr(p))
+		}
 	}
 	name := "By"
+	for _, p := range by.GetPremises() {
+		if proof.IsByInference(p.GetInferredBy()) {
+			if len(by.Arguments) == 0 {
+				name = p.GetInferredBy()
+			}
+			// The macro reads the law even though its name disappears
+			// from the source. Keep the dependency in the family record.
+			install, _ := e.reader.Prop(p.GetInstall())
+			if leaf, ok := e.resolveExternalLeafProp(install); ok && leaf.Kind == LeafLibraryThm {
+				e.opts.ExtraDepNames = append(e.opts.ExtraDepNames, leaf.ThmName)
+			}
+		}
+	}
 	switch {
 	case by.GetArith():
 		name = "ByArith"
@@ -77,8 +104,10 @@ func (e *_Emitter) renderByExpr(by *proof.ByProto) string {
 // rendering prints, in list order: the authored premises
 // (authoredByPremises) but the companions of a loose cite — the bare
 // resident premise for the hypothesis it is read under, the derived
-// reading it is read at — which the Go macro of the printed
-// `Law.Read(fact)` adds itself (proof.expandLooseReadings).
+// reading it is read at — and the premises a reading at a ground
+// instance brought with it (broughtByGroundReading), all of which the
+// Go macro of the printed `Law.Read(fact)` adds itself
+// (proof.expandCitedReadings).
 func (e *_Emitter) byPremisesPrinted(by *proof.ByProto) []*proof.ByPremiseProto {
 	under := map[core.TermKey]bool{}
 	var inner []*proof.ReadingProto
@@ -93,8 +122,20 @@ func (e *_Emitter) byPremisesPrinted(by *proof.ByProto) []*proof.ByPremiseProto 
 			inner = append(inner, p.GetReading().GetInner())
 		}
 	}
+	authored := authoredByPremises(e.reader, by)
+	brought := map[*proof.ByPremiseProto]bool{}
+	for k, p := range authored {
+		if readingCitedAsLaw(e.reader, p) && readingGroundRooted(p.GetReading()) {
+			for _, q := range authored[k-e.broughtByGroundReading(authored, k, p.GetReading()) : k] {
+				brought[q] = true
+			}
+		}
+	}
 	var printed []*proof.ByPremiseProto
-	for _, p := range authoredByPremises(e.reader, by) {
+	for _, p := range authored {
+		if proof.IsByInference(p.GetInferredBy()) || brought[p] {
+			continue
+		}
 		if namesResidentHypothesis(p) && len(p.GetWitnesses()) == 0 && !p.GetScaled() {
 			if install, _ := e.reader.Prop(p.GetInstall()); install != nil && under[install.Conclusion().AlphaKey()] {
 				continue
@@ -117,7 +158,7 @@ func (e *_Emitter) byPremisesPrinted(by *proof.ByProto) []*proof.ByPremiseProto 
 func authoredByPremises(reader *ext.PoolReader, by *proof.ByProto) []*proof.ByPremiseProto {
 	readUnder := map[core.TermKey]bool{}
 	for _, p := range by.GetPremises() {
-		if readingCitedLoose(reader, p) {
+		if readingCitedAsLaw(reader, p) {
 			continue
 		}
 		if under := recordedReadingHypothesis(reader, p.GetReading()); under != nil {
@@ -141,10 +182,22 @@ func authoredByPremises(reader *ext.PoolReader, by *proof.ByProto) []*proof.ByPr
 // the session's `by` and the Go macro make of a reading whose law
 // carries a type letter its instance does not fix
 // (proof.ReadingIsLoose): the install is the law's own
-// statement, and the reading says what it was read at.
+// statement, and the reading says what it was read at. A reading rooted
+// at a ground instance is cited as its law too, beside that instance
+// and not beside the hypothesis: it is not this.
 func readingCitedLoose(reader *ext.PoolReader, p *proof.ByPremiseProto) bool {
 	r := p.GetReading()
-	if r.GetLaw() == nil || recordedReadingHypothesis(reader, r) == nil {
+	return recordedReadingHypothesis(reader, r) != nil && !readingGroundRooted(r) && readingCitedAsLaw(reader, p)
+}
+
+// readingCitedAsLaw reports whether p is a reading the `by` cites as
+// its law: the install is the law's own statement, grounded at a tuple
+// that holds the instance's components, and the reading says what it
+// was read at — a loose cite (readingCitedLoose), or a law read at a
+// ground instance.
+func readingCitedAsLaw(reader *ext.PoolReader, p *proof.ByPremiseProto) bool {
+	r := p.GetReading()
+	if r.GetLaw() == nil {
 		return false
 	}
 	law, _ := reader.Prop(r.GetLaw())
@@ -152,16 +205,103 @@ func readingCitedLoose(reader *ext.PoolReader, p *proof.ByPremiseProto) bool {
 	return law != nil && install != nil && install.AlphaEquals(law)
 }
 
+// readingGroundRooted reports a recorded reading whose instance is a
+// fact taken at witnesses, or a reading that is so rooted.
+func readingGroundRooted(r *proof.ReadingProto) bool {
+	return r.GetLaw() != nil && (len(r.GetGround()) > 0 || readingGroundRooted(r.GetInner()))
+}
+
+// sameRecordedTerms reports two recorded tuples equal up to bound names.
+func sameRecordedTerms(reader *ext.PoolReader, a, b []uint32) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if !reader.Term(a[i]).AlphaEquals(reader.Term(b[i])) {
+			return false
+		}
+	}
+	return true
+}
+
+// broughtByGroundReading counts the premises standing immediately before
+// premises[k] that the reading r, cited there as its law, brought with
+// it — the premises the Go macro adds for `law.Read(inst.At(w…))`
+// (proof, expandCitedReadings), in its order: the ground instance,
+// then each law of the chain below r. A premise of that run the list
+// holds elsewhere is not in it (the session and the macro both keep the
+// one listed), and the count stops where the run does.
+func (e *_Emitter) broughtByGroundReading(premises []*proof.ByPremiseProto, k int, r *proof.ReadingProto) int {
+	if k == 0 {
+		return 0
+	}
+	q := premises[k-1]
+	plain := q.GetReading().GetLaw() == nil && !q.GetDerived() && !q.GetScaled() && len(q.GetNamed()) == 0
+	install, _ := e.reader.Prop(q.GetInstall())
+	switch {
+	case r.GetInner().GetLaw() != nil:
+		inner := r.GetInner()
+		// The inner reading as a premise of its own, at r's witnesses: as
+		// it stands, or cited as its law at r's witnesses beyond the
+		// components — beside its hypothesis where it is a loose cite,
+		// behind the premises it brought in turn where it is rooted at a
+		// ground instance itself.
+		its := func(p *proof.ByPremiseProto) bool {
+			return !p.GetScaled() && len(p.GetNamed()) == 0 && readingProtoEquals(e.reader, p.GetReading(), inner)
+		}
+		asLaw := func(p *proof.ByPremiseProto) bool {
+			return its(p) && readingCitedAsLaw(e.reader, p) && sameRecordedTerms(e.reader, e.citedLawWitnesses(p), r.GetGround())
+		}
+		if readingGroundRooted(inner) {
+			if !asLaw(q) {
+				return 0
+			}
+			return 1 + e.broughtByGroundReading(premises, k-1, inner)
+		}
+		if its(q) && !readingCitedAsLaw(e.reader, q) && sameRecordedTerms(e.reader, q.GetWitnesses(), r.GetGround()) {
+			return 1
+		}
+		if asLaw(q) {
+			return 1
+		}
+		under := recordedReadingHypothesis(e.reader, inner)
+		if k >= 2 && under != nil && install != nil && namesResidentHypothesis(q) && len(q.GetWitnesses()) == 0 && !q.GetScaled() &&
+			install.AlphaEquals(under) && asLaw(premises[k-2]) {
+			return 2
+		}
+		return 0
+	case len(r.GetGround()) == 0 || !plain || install == nil || !sameRecordedTerms(e.reader, q.GetWitnesses(), r.GetGround()):
+		return 0
+	case r.GetUnder() != nil:
+		under, _ := e.reader.Prop(r.GetUnder())
+		if q.GetResident() && under != nil && install.AlphaEquals(under) {
+			return 1
+		}
+	case r.GetInstance() != nil:
+		entry, _ := e.reader.Prop(r.GetInstance())
+		if q.GetResident() || entry == nil {
+			return 0
+		}
+		if install.AlphaEquals(entry) {
+			return 1
+		}
+		if _, _, instance := e.atTypesInstance(entry, install); instance {
+			return 1
+		}
+	}
+	return 0
+}
+
 // readingProtoEquals reports whether two recorded readings read one law
 // at one instance: the same law, and the same entry, hypothesis or
-// inner reading, up to α.
+// inner reading, at the same witnesses, up to α.
 func readingProtoEquals(reader *ext.PoolReader, a, b *proof.ReadingProto) bool {
 	if a.GetLaw() == nil || b.GetLaw() == nil {
 		return false
 	}
 	lawA, _ := reader.Prop(a.GetLaw())
 	lawB, _ := reader.Prop(b.GetLaw())
-	if lawA == nil || lawB == nil || !lawA.AlphaEquals(lawB) {
+	if lawA == nil || lawB == nil || !lawA.AlphaEquals(lawB) || !sameRecordedTerms(reader, a.GetGround(), b.GetGround()) {
 		return false
 	}
 	switch {
@@ -282,8 +422,8 @@ func (e *_Emitter) byPremiseExpr(p *proof.ByPremiseProto) string {
 	switch {
 	case p.GetReading().GetLaw() != nil:
 		base = e.readingExpr(p.GetReading(), e.hypHandleByUse[_HypUse{premise: p}])
-		if readingCitedLoose(e.reader, p) {
-			witnesses = e.looseCiteWitnesses(p)
+		if readingCitedAsLaw(e.reader, p) {
+			witnesses = e.citedLawWitnesses(p)
 		}
 	case p.GetDerived():
 		base = fmt.Sprintf("/* TODO: kit self-proving premise — restore the kit value (ac.New(…).Eq(…)) */ ResidentHyp(%s)",
@@ -448,9 +588,10 @@ func (e *_Emitter) bySectionInstanceExpr(install core.Prop) (string, core.Prop, 
 // variable, the instance by an entry variable, by the Go name of the
 // hypothesis the reading is under — handle, the Have's that states it,
 // else the Law door's — or by `ResidentHyp(<statement>)` for that
-// hypothesis, or by the reading it is read at. A hypothesis printed
-// inline has its identifiers marked used here, as a resident premise's
-// are.
+// hypothesis, or by the reading it is read at; a fact taken at
+// witnesses as `At(<fact>, w…)`, the ground instance. A hypothesis
+// printed inline has its identifiers marked used here, as a resident
+// premise's are.
 func (e *_Emitter) readingExpr(r *proof.ReadingProto, handle string) string {
 	law, _ := e.reader.Prop(r.GetLaw())
 	var instance string
@@ -470,6 +611,13 @@ func (e *_Emitter) readingExpr(r *proof.ReadingProto, handle string) string {
 	default:
 		entry, _ := e.reader.Prop(r.GetInstance())
 		instance = e.readingEntryExpr(entry)
+	}
+	if ground := r.GetGround(); len(ground) > 0 {
+		at := []string{instance}
+		for _, w := range ground {
+			at = append(at, e.witnessExpr(e.reader.Term(w)))
+		}
+		instance = fmt.Sprintf("At(%s)", strings.Join(at, ", "))
 	}
 	if section := e.priorSectionStating(law); section != "" {
 		// A law that is an earlier section of the member is read by the
@@ -491,32 +639,51 @@ func (e *_Emitter) priorSectionStating(stated core.Prop) string {
 	return ""
 }
 
-// looseCiteWitnesses are the witnesses a loose cite's `At(Law.Read(fact),
-// w…)` spells: the recorded tuple is the law's, the components of the
-// hypothesis placed at the binders the law states them at among what
-// the author gave (by_tactic.go, proof.LooseCiteTuple), and the Go macro
-// places them again, so the rendering takes them out. A tuple that does
-// not hold the components there is no record of that expansion.
-func (e *_Emitter) looseCiteWitnesses(p *proof.ByPremiseProto) []uint32 {
+// citedLawWitnesses are the witnesses the reading of a premise cited as
+// its law spells, `At(Law.Read(fact), w…)`: the recorded tuple is the
+// law's, the components of the instance placed at the binders the law
+// states them at among what the author gave (by_tactic.go,
+// proof.LooseCiteTuple), and the Go macro places them again, so the
+// rendering takes them out. The instance is the one the record says
+// the law was read at — the hypothesis, or the fact at its witnesses
+// (proof.ReadingRecord.InstanceStatement). A tuple that does not hold
+// the components there is no record of that expansion.
+func (e *_Emitter) citedLawWitnesses(p *proof.ByPremiseProto) []uint32 {
 	recorded := p.GetWitnesses()
 	if len(recorded) == 0 {
 		return nil
 	}
-	law, _ := e.reader.Prop(p.GetReading().GetLaw())
-	under := e.readingHypothesis(p.GetReading())
+	record := proof.ReadingRecordFromProto(e.reader, p.GetReading())
+	instance, err := record.InstanceStatement()
+	if err != nil {
+		panic(fmt.Sprintf("emit: the recorded reading states no instance: %v", err))
+	}
 	tuple := make([]core.Term, len(recorded))
 	for i, ref := range recorded {
 		tuple[i] = e.reader.Term(ref)
 	}
-	given, err := proof.LooseCiteWitnesses(law, under.Conclusion(), tuple)
+	given, err := proof.LooseCiteWitnesses(record.Law, instance, tuple)
 	if err != nil {
-		panic(fmt.Sprintf("emit: a loose cite's tuple does not ground its law at the hypothesis's components: %v", err))
+		panic(fmt.Sprintf("emit: the tuple of a reading cited as its law does not ground the law at the instance's components: %v", err))
 	}
 	witnesses := make([]uint32, len(given))
 	for i, at := range given {
 		witnesses[i] = recorded[at]
 	}
 	return witnesses
+}
+
+// walkReadingGround walks the witnesses a recorded reading's instance
+// is taken at, its own and its inner reading's: the rendering prints
+// them (readingExpr).
+func (e *_Emitter) walkReadingGround(r *proof.ReadingProto) {
+	if r.GetLaw() == nil {
+		return
+	}
+	for _, w := range r.GetGround() {
+		e.walkTerm(e.reader.Term(w))
+	}
+	e.walkReadingGround(r.GetInner())
 }
 
 // readingEntryExpr is the entry variable a reading names its law, or

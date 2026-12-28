@@ -426,6 +426,11 @@ func contextAbsEqOpt(t Term, noSwap bool) *PropWrapper {
 		absEq = absEq.HypForAllInst(v, absEq.Hyp(0)).Abs(v)
 	}
 
+	// Decomposing a shadowed binder freshens it. Transport the rebuilt
+	// premise back to the exact formula supplied by the caller.
+	if !absEq.Hyp(0).Equals(t) {
+		absEq = absEq.DeriveHypFrom(Assume(t))
+	}
 	Assert(absEq.Hyp(0).Equals(t))
 	return absEq
 }
@@ -593,9 +598,11 @@ func unifyEqRewrite(eq Prop) Rewrite {
 	return unifyEqRewriteImpl(context.Background(), eq, "", orderedOff, false)
 }
 
-// unifyEqRewriteAbsPermuted is unifyEqRewrite with the multi-var wrap
-// attempted in EVERY type-compatible variable order, not only the
-// binder (outside-in) order. The single-order wrap is incomplete
+// unifyEqRewriteAbsPermuted is the rewrite of a denoted λ: unifyEqRewrite
+// with the multi-var wrap attempted in EVERY type-compatible variable
+// order, not only the binder (outside-in) order, and with a site that
+// leaves a binder of the λ undetermined passed over
+// (carriesUndeterminedBinder). The single-order wrap is incomplete
 // exactly when a rigid-bodied multi-binder pattern sits under
 // enclosing binders whose order differs from the λ's own — the wrap
 // abstracts λy.λx where the pattern is λx.λy, the bodies fail α, and
@@ -609,6 +616,24 @@ func unifyEqRewrite(eq Prop) Rewrite {
 // there): the caller reads ctx before it reads the result.
 func unifyEqRewriteAbsPermuted(ctx context.Context, eq Prop) Rewrite {
 	return unifyEqRewriteImpl(ctx, eq, "", orderedOff, true)
+}
+
+// carriesUndeterminedBinder reports whether e, an instance of the rule eq
+// at the site t, carries on its right side, read up to β, a free
+// variable that neither t nor eq has. Such a variable is a binder of the
+// rule's λ the site gives no value: ⊢ λi.c = z read at c gives
+// ⊢ c = z(i), true of every i, with i under the name the rule happens to
+// spell it. An instance whose right side loses the binder under β
+// (⊢ λx.λy.A(x) = λx.λy.⊥ at A(a)) carries none.
+func carriesUndeterminedBinder(eq, e Prop, t Term) bool {
+	rhs := Rhs(e)
+	if u := DeepBeta(rhs); u != nil {
+		rhs = Rhs(u)
+	}
+	return slices.ContainsFunc(rhs.Frees(nil), func(v VarTerm) bool {
+		return !t.HasFree(v) && !eq.Conclusion().HasFree(v) &&
+			!eq.AnyHyp(func(h Term) bool { return h.HasFree(v) })
+	})
 }
 
 // wrapVarPermutations returns the non-binder-order orderings of a
@@ -688,11 +713,14 @@ func wrapVarPermutations(vars []VarTerm, permute bool) [][]VarTerm {
 // report of where the rule fires, and no normal form of anything. The
 // caller reads ctx before it reads the result. A context that is never
 // done leaves every result as it is.
+//
+// denote is the mode of a denoted λ's rewrite
+// (unifyEqRewriteAbsPermuted).
 func unifyEqRewriteImpl(
 	ctx context.Context,
 	eq Prop, pruneConstName TermName, orderMode orderedMode,
-	permuteWrapVars bool) Rewrite {
-	rewrite, selfEmbedding := unifyEqRewriteGuarded(ctx, eq, pruneConstName, orderMode, permuteWrapVars)
+	denote bool) Rewrite {
+	rewrite, selfEmbedding := unifyEqRewriteGuarded(ctx, eq, pruneConstName, orderMode, denote)
 	if selfEmbedding {
 		return NilRewrite
 	}
@@ -707,7 +735,7 @@ func unifyEqRewriteImpl(
 func unifyEqRewriteGuarded(
 	ctx context.Context,
 	eq Prop, pruneConstName TermName, orderMode orderedMode,
-	permuteWrapVars bool) (Rewrite, bool) {
+	denote bool) (Rewrite, bool) {
 	l, r, ok := MatchesEQ(eq.Conclusion())
 	Assert(ok)
 	selfEmbedding := ext.IsSub(l, r)
@@ -822,7 +850,7 @@ func unifyEqRewriteGuarded(
 
 			// Wrap t with its free env vars to form an abstraction, then
 			// try unification against the equality. The binder-order
-			// wrap runs first; permute mode then retries every other
+			// wrap runs first; the denote mode then retries every other
 			// type-compatible order (see unifyEqRewriteAbsPermuted) —
 			// all candidates share one smallest-RHS pick, so the result
 			// stays deterministic.
@@ -831,6 +859,11 @@ func unifyEqRewriteGuarded(
 				tAbs := ext.ReverseAbsVars(t, order...)
 				for e := range unifyEq(ctx, eq, tAbs) {
 					Assert(Lhs(e).AlphaEquals(tAbs))
+					// A denoted λ is folded at its instances: a site
+					// that gives one of its binders no value is none.
+					if denote && carriesUndeterminedBinder(eq, e, tAbs) {
+						continue
+					}
 					// Peel the abstraction layers back off by applying each var
 					// and β-reducing, recovering an equality at t's level.
 					eq := WrapProp(e)
@@ -856,7 +889,7 @@ func unifyEqRewriteGuarded(
 				}
 			}
 			attempt(vars)
-			for _, order := range wrapVarPermutations(vars, permuteWrapVars) {
+			for _, order := range wrapVarPermutations(vars, denote) {
 				attempt(order)
 			}
 			return p

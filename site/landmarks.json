@@ -41,7 +41,7 @@
           "what": "Hall's marriage theorem: a finite family has distinct representatives exactly when every subfamily has at least as many neighbours as members"
         },
         {
-          "member": "relations/graph/hypercube.Huang",
+          "member": "graph/hypercube.Huang",
           "what": "Huang's theorem: every set of more than half the vertices of the n-cube holds a vertex with at least √n neighbours in the set"
         },
         {

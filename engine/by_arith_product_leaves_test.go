@@ -14,7 +14,7 @@ import (
 
 // byArithEngine is the engine the product-leaf pins run on: the registry's
 // constants and the corpus, with all three arithmetic bundles installed.
-func byArithEngine(t *testing.T) *Engine {
+func byArithEngine(t *testing.T, opts ...EngineOption) *Engine {
 	t.Helper()
 	env := testEnv()
 	env.ProofService = &proof.ProofService{
@@ -29,7 +29,7 @@ func byArithEngine(t *testing.T) *Engine {
 	installTestRealBundle()
 	serve.InstallIntBundle()
 	serve.InstallStructureRingBundle()
-	return newEngine(env)
+	return newEngine(env, opts...)
 }
 
 type byArithRow struct {

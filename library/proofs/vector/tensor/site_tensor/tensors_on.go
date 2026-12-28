@@ -1,7 +1,11 @@
-// tensors_on.go — the tensors on a set of sites: their finitely many words,
-// which constructions are tensors on J — the unit, the diagonals, the
-// one-site maps, the products and the direct sums — and how the set of
-// sites may grow.
+// tensors_on.go — the tensors on a set of sites: their finitely many words, which constructions are
+// tensors on J — the unit, the diagonals, the one-site maps, the products and the direct sums — and
+// how the set of sites may grow.
+//
+// A tensor on a set of indices keeps the format with wider labels.
+//
+// A tensor on J keeps its coefficients on finitely many wider labels; the support of a nonzero
+// tensor on S is finite and not empty.
 
 package site_tensor
 
@@ -21,16 +25,18 @@ import (
 
 // OnFinite — the sites of a tensor on J are finitely many.
 var OnFinite = onFiniteThm{family.Add(registry.ProofEntry{
-	Name:  "OnFinite",
-	Key:   "prop_f57ce71aff7370df",
-	Build: SiteTensorOnDef.Entry().Conjunct("finite(J)"),
+	Name:       "OnFinite",
+	Key:        "prop_f57ce71aff7370df",
+	Structural: true,
+	Build:      SiteTensorOnDef.Entry().Conjunct("finite(J)"),
 })}
 
 // OnLabelsFinite — a tensor on J has finitely many labels at each site.
 var OnLabelsFinite = onLabelsFiniteThm{family.Add(registry.ProofEntry{
-	Name:  "OnLabelsFinite",
-	Key:   "prop_32ec03f53da3cece",
-	Build: SiteTensorOnDef.Entry().Conjunct("∀s:B. finite(T.labels(s))"),
+	Name:       "OnLabelsFinite",
+	Key:        "prop_32ec03f53da3cece",
+	Structural: true,
+	Build:      SiteTensorOnDef.Entry().Conjunct("∀s:B. finite(T.labels(s))"),
 })}
 
 // OnOutside — a site outside J carries the one label λk. 0.
@@ -71,8 +77,9 @@ var OnOffChoiceZero = onOffChoiceZeroThm{family.Add(registry.ProofEntry{
 // in the carrier: at a choice of its labels by OnChoiceCoeff, and elsewhere it
 // is zero.
 var OnCoeffIn = onCoeffInThm{family.Add(registry.ProofEntry{
-	Name: "OnCoeffIn",
-	Key:  "prop_85833725c4954eec",
+	Name:       "OnCoeffIn",
+	Key:        "prop_85833725c4954eec",
+	Structural: true,
 	Build: family.Theorem(Statement{
 		Binders:    "∀R:comm_ring_on(A). ∀J:set(B). ∀T:site_tensor(A, B). ∀y:(B → num → num).",
 		Hypotheses: []string{"site_tensor_on(R, J, T)"},
@@ -112,16 +119,10 @@ var WordsOfFormat = wordsOfFormatThm{family.Add(registry.ProofEntry{
 			SplitConj(
 				Case(
 					"finitely many sites with finitely many labels give finitely many words",
-					By(
+					ByIndex(
 						onT,
 						OnFinite.At(R, J, T),
-						At(OnLabelsFinite.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[B]()), R, J, T),
-						At(
-							indexed_functions.IndexedFunctionsFinite.Inst(
-								TypeBinder.BindA[Fun[Nat, Nat]](), TypeBinder.BindI[B]()),
-							J,
-							a.TermAs[Fun2[B, Nat, Nat]]("λs:B. λk:num. 0"),
-							a.TermAs[Fun2[B, Fun[Nat, Nat], Bool]]("T.labels")))),
+						At(OnLabelsFinite.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[B]()), R, J, T))),
 				Case(
 					"a word picks a label at every site and is the padding word off J",
 					Derive(func(b *Argument) {
@@ -150,10 +151,10 @@ var WordsOfFormat = wordsOfFormatThm{family.Add(registry.ProofEntry{
 })}
 
 // OnMono — a tensor on J is a tensor on every finite set of sites
-// containing J. A site of K outside J carries the one label λk. 0, which
-// is also the default label, so the label choices over J are those over
-// K and the coefficient conditions carry over; a site outside K is
-// outside J.
+// containing J. A site of K outside J carries only the empty label, the
+// label every choice over J takes there, so the label choices over J are
+// those over K and the coefficient conditions carry over; a site outside
+// K is outside J.
 var OnMono = onMonoThm{family.Add(registry.ProofEntry{
 	Name: "OnMono",
 	Key:  "prop_1790ae46cac26437",
@@ -174,8 +175,8 @@ var OnMono = onMonoThm{family.Add(registry.ProofEntry{
 	) {
 		tensor := a.Unfolded(onJ, SiteTensorOnDef)
 		sameChoices := a.Have(
-			"a site of K outside J has the one label λk. 0, "+
-				"the default, so the choices over J are those over K",
+			"a site of K outside J has only the empty label, the label every "+
+				"choice over J takes there, so the choices over J are those over K",
 			"indexed_functions(J, λs:B. λk:num. 0, T.labels) = indexed_functions(K, λs:B. λk:num. 0, T.labels)",
 			By(inK, tensor, indexed_functions.IndexedFunctionsSingletonFactors))
 		a.Show(
@@ -187,10 +188,10 @@ var OnMono = onMonoThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
-// DefaultSiteRemovable — a site whose only label is the default one carries no choice, so a tensor
+// EmptySiteRemovable — a site whose only label is the empty label carries no choice, so a tensor
 // on a set of sites is a tensor on that set with the site removed.
-var DefaultSiteRemovable = defaultSiteRemovableThm{family.Add(registry.ProofEntry{
-	Name: "DefaultSiteRemovable",
+var EmptySiteRemovable = emptySiteRemovableThm{family.Add(registry.ProofEntry{
+	Name: "EmptySiteRemovable",
 	Key:  "prop_5699a7fb72e81e20",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). ∀J:set(B). ∀T:site_tensor(A, B). ∀s:B.",
@@ -209,7 +210,7 @@ var DefaultSiteRemovable = defaultSiteRemovableThm{family.Add(registry.ProofEntr
 		J *Expr[Set[B]],
 		T *Expr[SiteTensor[A, B]],
 		s *Expr[B],
-		onT, defaultOnly Fact,
+		onT, emptyOnly Fact,
 	) {
 		remaining := a.TermAs[Set[B]]("J ∖ {s}")
 		smaller := a.Have(
@@ -217,9 +218,9 @@ var DefaultSiteRemovable = defaultSiteRemovableThm{family.Add(registry.ProofEntr
 			"J ∖ {s} ⊆ J",
 			BySets())
 		removedSites := a.Have(
-			"the one removed site has the default label alone",
+			"the one removed site has the empty label alone",
 			"∀t:B. t ∈ J ∧ t ∉ J ∖ {s} ⇒ T.labels(t) = {λk:num. 0}",
-			BySets(defaultOnly))
+			BySets(emptyOnly))
 		sameWords := a.Have(
 			"so the words on J ∖ {s} are the words on J",
 			"«words»(J ∖ {s}, T.labels) = «words»(J, T.labels)",
@@ -235,7 +236,7 @@ var DefaultSiteRemovable = defaultSiteRemovableThm{family.Add(registry.ProofEntr
 			a.Unfolded(onT, SiteTensorOnDef),
 			"J is finite",
 			"every label set is finite",
-			"off J only the default label",
+			"off J only the empty label",
 			"coefficients on the words of J lie in the carrier",
 			"coefficients off the words of J vanish")
 		finiteJ, finiteLabels, outsideJ, wordCoefficients, otherCoefficients :=
@@ -252,8 +253,8 @@ var DefaultSiteRemovable = defaultSiteRemovableThm{family.Add(registry.ProofEntr
 					"every label set is finite",
 					By(finiteLabels)),
 				Case(
-					"off J ∖ {s} only the default label",
-					BySets(outsideJ, defaultOnly)),
+					"off J ∖ {s} only the empty label",
+					BySets(outsideJ, emptyOnly)),
 				Case(
 					"the coefficients on the words lie in the carrier",
 					By(wordCoefficients)),
@@ -272,8 +273,9 @@ var DefaultSiteRemovable = defaultSiteRemovableThm{family.Add(registry.ProofEntr
 // T's labels — so it lies in the carrier. Such a y is a choice of labels of the
 // mapped tensor, so at every other choice the coefficient is zero.
 var MapOn = mapOnThm{family.Add(registry.ProofEntry{
-	Name: "MapOn",
-	Key:  "prop_d9de2dbec02756f5",
+	Name:       "MapOn",
+	Key:        "prop_d9de2dbec02756f5",
+	Structural: true,
 	Build: family.Theorem(Statement{
 		Binders: "∀R:comm_ring_on(A). " +
 			"∀J:set(B). " +
@@ -389,8 +391,9 @@ var MapOn = mapOnThm{family.Add(registry.ProofEntry{
 // carrier. That choice is a choice of labels over J, so a choice that is
 // not one differs from it, and its coefficient is zero.
 var UnitOn = unitOnThm{family.Add(registry.ProofEntry{
-	Name: "UnitOn",
-	Key:  "prop_bceaec6e9649bc48",
+	Name:       "UnitOn",
+	Key:        "prop_bceaec6e9649bc48",
+	Structural: true,
 	Build: family.Theorem(Statement{
 		Binders:    "∀R:comm_ring_on(A). ∀J:set(B).",
 		Hypotheses: []string{"finite(J)"},
@@ -431,8 +434,9 @@ var UnitOn = unitOnThm{family.Add(registry.ProofEntry{
 // puts one label of L at every site of S and λk. 0 at the others, and such a
 // choice is a choice of labels over J, so off those the coefficient is zero.
 var DiagonalOn = diagonalOnThm{family.Add(registry.ProofEntry{
-	Name: "DiagonalOn",
-	Key:  "prop_8c2e1887685cd0fa",
+	Name:       "DiagonalOn",
+	Key:        "prop_8c2e1887685cd0fa",
+	Structural: true,
 	Build: family.Theorem(Statement{
 		Binders: "∀R:comm_ring_on(A). ∀J S:set(B). ∀L:set(num → num).",
 		Hypotheses: []string{
@@ -512,8 +516,9 @@ var NumberedDiagonalOn = numberedDiagonalOnThm{family.Add(registry.ProofEntry{
 // a z is also a choice of the product's labels over J, so at every other
 // choice the test fails and the coefficient is zero.
 var ProductOn = productOnThm{family.Add(registry.ProofEntry{
-	Name: "ProductOn",
-	Key:  "prop_d6573c2f8dfb7251",
+	Name:       "ProductOn",
+	Key:        "prop_d6573c2f8dfb7251",
+	Structural: true,
 	Build: family.Theorem(Statement{
 		Binders: "∀R:comm_ring_on(A). ∀J:set(B). ∀T U:site_tensor(A, B).",
 		Hypotheses: []string{
@@ -638,8 +643,9 @@ var ProductOn = productOnThm{family.Add(registry.ProofEntry{
 // direct sum's labels over J, so at every other choice both tests fail and
 // the coefficient is zero.
 var DirectSumOn = directSumOnThm{family.Add(registry.ProofEntry{
-	Name: "DirectSumOn",
-	Key:  "prop_c14fc481c469fd81",
+	Name:       "DirectSumOn",
+	Key:        "prop_c14fc481c469fd81",
+	Structural: true,
 	Build: family.Theorem(Statement{
 		Binders: "∀R:comm_ring_on(A). ∀J:set(B). ∀T U:site_tensor(A, B).",
 		Hypotheses: []string{
@@ -816,5 +822,98 @@ var NonzeroLabelled = nonzeroLabelledThm{family.Add(registry.ProofEntry{
 				OnLabelsFinite.Read(onT).At(s),
 				cardinality.CardEqZero.At(labels),
 				set_basic.MemberNotEmpty.At(labels)))
+	}),
+})}
+
+// LabelsWidenedOn — over a commutative ring, a tensor T on the indices J, its labels widened to
+// finitely many labels W(j) holding T's at each index and only the empty label off J, its coefficients
+// kept, is a tensor on J: its coefficients lie in the ring, and a choice off the wider labels is off
+// T's, where T vanishes.
+var LabelsWidenedOn = labelsWidenedOnThm{family.Add(registry.ProofEntry{
+	Name: "LabelsWidenedOn",
+	Key:  "prop_ac3bca9052943d39",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀J:set(num). ∀T:site_tensor(A, num). ∀W:(num → set(num → num)).",
+		Hypotheses: []string{
+			"site_tensor_on(R, J, T)",
+			"∀j:num. T.labels(j) ⊆ W(j)",
+			"∀j:num. finite(W(j))",
+			"∀j:num. j ∉ J ⇒ W(j) = {λk:num. 0}",
+		},
+		Conclusion: "site_tensor_on(R, J, site_tensor_of(W, T.coeff))",
+	}, func(
+		a *Argument,
+		R comm_ring.CommRingFact[on.R],
+		J *Expr[Set[Nat]],
+		T *Expr[SiteTensor[A, Nat]],
+		W *Arrow[Nat, Set[Fun[Nat, Nat]]],
+		onT, wider, finiteW, outside Fact,
+	) {
+		inCarrier := a.Have(
+			"the coefficients of T lie in the ring",
+			"∀y:(num → num → num). T.coeff(y) ∈ R.carrier",
+			By(onT, OnCoeffIn.Read(R)))
+		moreChoices := a.Have(
+			"a choice of T's labels is a choice of the wider labels",
+			Statement{
+				Binders: "∀y:(num → num → num).",
+				Hypotheses: []string{
+					"y ∈ indexed_functions(J, λj:num. λk:num. 0, T.labels)",
+				},
+				Conclusion: "y ∈ indexed_functions(J, λj:num. λk:num. 0, W)",
+			},
+			Derive(func(b *Argument) {
+				b.FixAs[Fun2[Nat, Nat, Nat]]("y")
+				ofT := b.Assume()
+				b.Show(
+					"index by index",
+					Simp(Fwd(indexed_functions.IndexedFunctionsDef)),
+					BySets(wider, b.Simplified(ofT, Fwd(indexed_functions.IndexedFunctionsDef))))
+			}))
+		offChoices := a.Have(
+			"so a choice off the wider labels is off T's, where T vanishes",
+			"∀y:(num → num → num). y ∉ indexed_functions(J, λj:num. λk:num. 0, W) ⇒ T.coeff(y) = R.zero",
+			Derive(func(b *Argument) {
+				y := b.FixAs[Fun2[Nat, Nat, Nat]]("y")
+				off := b.Assume()
+				b.Show(
+					"where T vanishes",
+					By(onT, off, moreChoices, At(OnOffChoiceZero, a.TermAs[RingOps[A]]("R"), J, T, y)))
+			}))
+		a.Show(
+			"finitely many indices, finitely many labels, the empty "+
+				"label off J, coefficients in R vanishing off the choices",
+			Simp(Fwd(SiteTensorOnDef), Fwd(SiteLabelsDef), Fwd(SiteCoeffDef)),
+			By(Normalized, onT, finiteW, outside, inCarrier, offChoices, OnFinite))
+	}),
+})}
+
+// SiteSupportFinite — a nonzero tensor on a set of sites has finitely many nonzero coefficients,
+// and at least one: they sit at its choices of labels, which are finitely many.
+var SiteSupportFinite = siteSupportFiniteThm{family.Add(registry.ProofEntry{
+	Name: "SiteSupportFinite",
+	Key:  "prop_5cc8afd52983c9cb",
+	Build: family.Theorem(Statement{
+		Binders:    "∀R:ring_ops(A). ∀S:set(B). ∀T:site_tensor(A, B).",
+		Hypotheses: []string{"site_tensor_on(R, S, T)", "site_nonzero(R, T)"},
+		Conclusion: "finite(«support») ∧ «support» ≠ ∅",
+		Abbrev: Abbrev{
+			{Name: "support", Text: "{y:(B → num → num) | T.coeff(y) ≠ R.zero}"},
+		},
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[A]],
+		S *Expr[Set[B]],
+		T *Expr[SiteTensor[A, B]],
+		on, nonzero Fact,
+	) {
+		words := a.Have(
+			"T's choices of labels are finitely many, and T vanishes off them",
+			"finite(indexed_functions(S, λs:B. λk:num. 0, T.labels)) ∧ "+
+				"«support» ⊆ indexed_functions(S, λs:B. λk:num. 0, T.labels)",
+			BySets(on, At(WordsOfFormat, R, S, T), At(OnOffChoiceZero, R, S, T)))
+		a.Show(
+			"so T has finitely many nonzero coefficients, and at least one, T being nonzero",
+			BySets(words, nonzero, finite_set.FiniteSubset, SiteNonzeroDef))
 	}),
 })}

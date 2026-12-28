@@ -43,10 +43,7 @@ var RadonOuterDef = radonOuterDefThm{family.Define(registry.DefEntry{
 	Equations: []string{
 		"∀T:set(set(A)). ∀L:((A → real) → real). ∀B:set(A). " +
 			"    radon_outer(T, L, B) = " +
-			"    extended_inf( " +
-			"        {extended_sup({extended_of_real(L(f)):extended_nonneg_real | f:A → real | f ∈ radon_tests(T) ∧ closure(T, {x:A | f(x) ≠ &0}) ⊆ U ∧ (∀x:A. &0 ≤ f(x) ∧ f(x) ≤ &1)}):extended_nonneg_real | " +
-			"            U:set(A) | " +
-			"            U ∈ T ∧ B ⊆ U})",
+			"    extended_inf({«mass»(U):extended_nonneg_real | U:set(A) | U ∈ T ∧ B ⊆ U})",
 	},
 })}
 
@@ -65,5 +62,25 @@ var PositiveRadonDef = positiveRadonDefThm{family.Define(registry.DefEntry{
 			"        B ∈ borel_sets(T) ⇒ " +
 			"        m(B) = extended_inf({m(U):extended_nonneg_real | U:set(A) | U ∈ T ∧ B ⊆ U}) ∧ " +
 			"        m(B) = extended_sup({m(K):extended_nonneg_real | K:set(A) | compact_in(T, K) ∧ K ⊆ B}))",
+	},
+})}
+
+// PositiveFunctionalDef — `positive_functional(T, L)`: L is a positive
+// linear functional on the test functions of T, linear on them and
+// nonnegative at every nonnegative test.
+var PositiveFunctionalDef = positiveFunctionalDefThm{family.Define(registry.DefEntry{
+	Name: "PositiveFunctionalDef",
+	Key:  "prop_fd3a8653a29519fb",
+	Deps: []registry.EntryLike{
+		TestLinearDef,
+		RadonTestsDef,
+	},
+	Const: "positive_functional",
+	Type:  "set(set(A)) → ((A → real) → real) → bool",
+	Equations: []string{
+		"∀T:set(set(A)). ∀L:((A → real) → real). " +
+			"    positive_functional(T, L) ⇔ " +
+			"    test_linear(radon_tests(T), L) ∧ " +
+			"    (∀f:(A → real). f ∈ radon_tests(T) ∧ (∀x:A. &0 ≤ f(x)) ⇒ &0 ≤ L(f))",
 	},
 })}

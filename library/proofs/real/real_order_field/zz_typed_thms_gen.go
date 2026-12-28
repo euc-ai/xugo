@@ -13,6 +13,30 @@ import (
 	"github.com/euc-ai/xugo/prover/proof"
 )
 
+type affineFanActiveLineThm struct{ entry *registry.ProofEntry }
+
+func (th affineFanActiveLineThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th affineFanActiveLineThm) DepName() string { return th.entry.Name }
+
+func (th affineFanActiveLineThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th affineFanActiveLineThm) At(m, s, j ext.Typed[Nat], g, ρ, x ext.Typed[Real]) Fact {
+	return At(th.entry, m, s, j, g, ρ, x)
+}
+
+type affineFanActiveLineReading struct{ fact Fact }
+
+func (th affineFanActiveLineReading) AsFact() Fact { return th.fact }
+
+func (th affineFanActiveLineThm) Read(instance any) affineFanActiveLineReading {
+	return affineFanActiveLineReading{fact: Read(th.entry, instance)}
+}
+
+func (th affineFanActiveLineReading) At(m ext.Typed[Nat], g, ρ, x ext.Typed[Real]) Fact {
+	return th.fact.At(m, g, ρ, x)
+}
+
 type divPosThm struct{ entry *registry.ProofEntry }
 
 func (th divPosThm) Entry() *registry.ProofEntry { return th.entry }

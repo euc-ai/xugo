@@ -11,8 +11,8 @@ import (
 
 	. "github.com/euc-ai/xugo/library/authoring"
 	_ "github.com/euc-ai/xugo/library/proofs/causal/intervention"
+	_ "github.com/euc-ai/xugo/library/proofs/graph/d_separation"
 	_ "github.com/euc-ai/xugo/library/proofs/probability/conditional_independence"
-	_ "github.com/euc-ai/xugo/library/proofs/relations/graph/d_separation"
 	"github.com/euc-ai/xugo/library/registry"
 )
 

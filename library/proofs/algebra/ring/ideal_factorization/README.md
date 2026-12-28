@@ -78,6 +78,7 @@ Localization is handled by denominator saturation. An element outside a maximal 
 | `FractionalIdealsFreeAbelian` | Over a Dedekind subring, taking exponents is an isomorphism from the invertible fractional ideals onto the integer exponent vectors on the nonzero maximal ideals: a free abelian group. |
 | `ComaximalDecomposition` | Comaximal ideals write one as a member of each |
 | `ComaximalIntersectionIsProduct` | Comaximal ideals meet in their product: `I ∩ J = ideal_mul(c, I, J)` |
+| `ChineseRemainder` | The Chinese remainder theorem: finitely many pairwise comaximal ideals of a commutative ring take any residues at once |
 | `MaximalPowerLocalization` | Inverting an element outside a maximal ideal leaves every power unchanged after contraction |
 | `DivisionShrinksColength` | Dividing an invertible ideal by an invertible ideal above it does not raise the colength, and lowers it unless the divisor is the ring |
 | `InvertibleIdealsIntegrallyClosedInFractions` | a ring whose nonzero ideals are all invertible is integrally closed in its fraction field |

@@ -13,7 +13,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/indexed_functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/tensor_restriction"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -38,15 +37,15 @@ var PowerLabelsAgree = powerLabelsAgreeThm{family.Add(registry.ProofEntry{
 			"both zeroth powers are the unit",
 			By(
 				Normalized,
-				tensor_restriction.SitePowerClauses.At(R, X, a.TermAs[Nat]("0")),
-				tensor_restriction.SitePowerClauses.At(R, T, a.TermAs[Nat]("0"))))
+				site_tensor.SitePowerClauses.At(R, X, a.TermAs[Nat]("0")),
+				site_tensor.SitePowerClauses.At(R, T, a.TermAs[Nat]("0"))))
 		a.Step(
 			"the labels of a product are paired from the labels of its factors",
 			func(b *Argument, previous Fact) {
 				b.Show(
 					"X and T, and their n-th powers, have the same labels",
 					Simp(
-						Fwd(tensor_restriction.SitePowerClauses),
+						Fwd(site_tensor.SitePowerClauses),
 						Fwd(site_tensor.SiteProductDef),
 						Fwd(site_tensor.SiteLabelsDef)),
 					BySets(sameLabels, previous))
@@ -94,7 +93,7 @@ var PowerCoefficientsAreMonomials = powerCoefficientsAreMonomialsThm{family.Add(
 			below := a.Have(
 				"m stays below N on W",
 				"∀x:C. x ∈ W ⇒ m(x) < N",
-				BySets(Normalized, counted, indexed_functions.IndexedFunctionsCoordinate))
+				ByIndex(counted))
 			once := a.Have(
 				"the variable w occurs at most once",
 				"∀x:C. monomial_var(w, x) ≤ 1",
@@ -123,7 +122,7 @@ var PowerCoefficientsAreMonomials = powerCoefficientsAreMonomialsThm{family.Add(
 					vanishes := b.Have(
 						"m vanishes off W",
 						"m(x) = 0",
-						By(counted, outside, indexed_functions.IndexedFunctionsInactive))
+						ByIndex(counted, outside))
 					absent := b.Have(
 						"w does not occur at x",
 						"monomial_var(w, x) = 0",
@@ -155,7 +154,7 @@ var PowerCoefficientsAreMonomials = powerCoefficientsAreMonomialsThm{family.Add(
 					b.FixAs[Fun2[B, Nat, Nat]]("z")
 					word := b.Simplified(
 						b.Assume(),
-						Fwd(tensor_restriction.SitePowerDef),
+						Fwd(site_tensor.SitePowerDef),
 						Fwd(comm_monoid.MonoidPowDef),
 						Fwd(site_tensor.SiteUnitDef),
 						Fwd(site_tensor.SiteLabelsDef))
@@ -183,7 +182,7 @@ var PowerCoefficientsAreMonomials = powerCoefficientsAreMonomialsThm{family.Add(
 									c.Show(
 										"the product over the empty support is one",
 										Simp(
-											Fwd(tensor_restriction.SitePowerDef),
+											Fwd(site_tensor.SitePowerDef),
 											Fwd(comm_monoid.MonoidPowDef),
 											Fwd(site_tensor.SiteUnitDef),
 											Fwd(site_tensor.SiteCoeffDef),
@@ -201,11 +200,11 @@ var PowerCoefficientsAreMonomials = powerCoefficientsAreMonomialsThm{family.Add(
 					productWord := b.Have(
 						"z is a word of T times its n-th power",
 						"∀s:B. z(s) ∈ site_product(R, T, site_power(R, T, n)).labels(s)",
-						By(Normalized, word, tensor_restriction.SitePowerClauses.At(ring, T, n)))
+						By(Normalized, word, site_tensor.SitePowerClauses.At(ring, T, n)))
 					halves := b.Conjuncts(
 						GroupPremises(
 							productWord,
-							tensor_restriction.ProductWordComponents.At(
+							site_tensor.ProductWordComponents.At(
 								ring, T, b.TermAs[SiteTensor[A, B]]("site_power(R, T, n)"), z)),
 						"the even half of z is a word of T",
 						"the odd half of z is a word of the n-th power",
@@ -214,7 +213,7 @@ var PowerCoefficientsAreMonomials = powerCoefficientsAreMonomialsThm{family.Add(
 					firstWord := b.Have(
 						"the even half is a word of the format of T",
 						"(λs:B. λk:num. z(s, 2 * k)) ∈ «Words»(J, T.labels)",
-						By(onT, halves[0], tensor_restriction.LabelledWordOnSites.At(ring, J, T, first)))
+						By(onT, halves[0], site_tensor.LabelledWordOnSites.At(ring, J, T, first)))
 					_, earlier := b.UnpackAs[Fun[Fun2[B, Nat, Nat], Nat]](
 						GroupPremises(halves[1], previous.At(second)), "m")
 					counted := b.Conjuncts(
@@ -260,7 +259,7 @@ var PowerCoefficientsAreMonomials = powerCoefficientsAreMonomialsThm{family.Add(
 										"the coefficient of z in the next power of X is the product of its halves' coefficients",
 										"site_power(R, X, suc(n)).coeff(z) = "+
 											"X.coeff(λs:B. λk:num. z(s, 2 * k)) * site_power(R, X, n).coeff(λs:B. λk:num. z(s, 2 * k + 1))",
-										By(Normalized, tensor_restriction.SitePowerClauses.At(ring, X, n), halves[2], paired))
+										By(Normalized, site_tensor.SitePowerClauses.At(ring, X, n), halves[2], paired))
 									monomial := c.Have(
 										"T has finitely many words, so m is a monomial over them",
 										"m ∈ monomials(«Words»(J, T.labels))",

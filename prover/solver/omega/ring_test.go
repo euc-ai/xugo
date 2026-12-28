@@ -32,6 +32,15 @@ func evalExpr(t Term, env func(Term) uint64) (uint64, bool) {
 		b, o2 := evalExpr(r, env)
 		return a * b, o1 && o2
 	}
+	if m, n, ok := MatchesExp(t); ok {
+		a, o1 := evalExpr(m, env)
+		c, o2 := evalExpr(n, env)
+		p := uint64(1)
+		for i := uint64(0); i < c; i++ {
+			p *= a
+		}
+		return p, o1 && o2
+	}
 	return env(t), true
 }
 

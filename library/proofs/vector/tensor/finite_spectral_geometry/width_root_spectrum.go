@@ -108,7 +108,6 @@ var WidthRootSpectrum = widthRootSpectrumThm{family.Add(registry.ProofEntry{
 			emptyLabels := a.TermAs[Set[Fun[Nat, Nat]]]("∅")
 			empty, emptyDef := a.LetAs[SiteTensor[A, B]]("Z", "site_diagonal(R, S, ∅)")
 			sum := a.TermAs[SiteTensor[A, B]]("«sum on S»(T, U)")
-			sumWithEmpty := a.TermAs[SiteTensor[A, B]]("«sum on S»(T, Z)")
 			swapped := a.TermAs[SiteTensor[A, B]]("«sum on S»(U, T)")
 			zeroU := a.Have(
 				"every coefficient of the zero summand vanishes",
@@ -140,23 +139,15 @@ var WidthRootSpectrum = widthRootSpectrumThm{family.Add(registry.ProofEntry{
 			replaceInSum := a.Have(
 				"the replacement lifts to the tagged sum",
 				"site_restriction(R, S, «sum on S»(T, U), «sum on S»(T, Z))",
-				By(
-					R,
-					nonempty,
-					onT,
-					replaceZero,
-					site_tensor.RestrictionRefl.At(ring, S, T),
-					tensor_restriction.DirectSumPreservesBothRestrictions.At(ring, S, T, T, U, empty)))
+				ByStructure(R, nonempty, onT, replaceZero))
 			sumRestricts := a.Have(
 				"the empty diagonal leaves just the first summand",
 				"site_restriction(R, S, «sum on S»(T, U), T)",
-				By(
+				ByStructure(
 					R,
-					emptyDef,
 					onT,
-					replaceInSum,
-					tensor_restriction.DirectSumWithEmptyDiagonal.At(ring, S, T),
-					site_tensor.RestrictionTrans.At(ring, S, sum, sumWithEmpty, T)))
+					a.Simplified(replaceInSum, Fwd(emptyDef)),
+					tensor_restriction.DirectSumWithEmptyDiagonal.At(ring, S, T)))
 			leftRestricts := a.Have(
 				"the first summand embeds in its tagged sum",
 				"site_restriction(R, S, T, «sum on S»(T, U))",

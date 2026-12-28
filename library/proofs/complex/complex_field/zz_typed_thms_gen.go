@@ -481,6 +481,18 @@ func (th complexSubDefThm) At(z, w ext.Typed[Complex]) Fact {
 	return At(th.entry, z, w)
 }
 
+type complexSubringNaturalsThm struct{ entry *registry.ProofEntry }
+
+func (th complexSubringNaturalsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th complexSubringNaturalsThm) DepName() string { return th.entry.Name }
+
+func (th complexSubringNaturalsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th complexSubringNaturalsThm) At(S ext.Typed[ext.Set[Complex]], n ext.Typed[Nat]) Fact {
+	return At(th.entry, S, n)
+}
+
 type complexSumScalarThm struct{ entry *registry.ProofEntry }
 
 func (th complexSumScalarThm) Entry() *registry.ProofEntry { return th.entry }

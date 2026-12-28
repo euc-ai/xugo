@@ -1,14 +1,17 @@
 // counting.go — counting with sums over ℕ: summing 1 counts a finite set,
 // a term is at most its sum, a set is counted through its fibres, a
 // disjoint family through its sets, a constant summed over a finite set,
-// the points where a predicate holds,
+// the points where a predicate holds, the pairs over a set with a finite
+// set over each point,
 // a relation counted by its rows or by its columns, and the parity of
-// finite sums and of incidences counted both ways.
+// finite sums and of incidences counted both ways; a sum grows with its
+// summand, so a sum of positive terms is at least the number of its terms.
 
 package nat_sum
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/iterate/monoidal"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_divides"
@@ -16,6 +19,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_parity"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
+	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -537,4 +542,150 @@ var DoorsAndRoomsParity = doorsAndRoomsParityThm{family.Add(registry.ProofEntry{
 				"the two counts are one number, so the full simplices are odd in number as the boundary doors are",
 				By(oddBoundary, byDoors, bySimplices, pairs))
 		}),
+})}
+
+// Monotone — a finite sum of natural numbers grows with its summand: the
+// larger sum adds the pointwise differences to the smaller one.
+var Monotone = monotoneThm{family.Add(registry.ProofEntry{
+	Name: "Monotone",
+	Key:  "prop_29acbc65b6fd78cd",
+	Build: family.Theorem(Statement{
+		Binders:    "∀s:set(A). ∀f g:(A → num).",
+		Hypotheses: []string{"finite(s)", "∀x:A. x ∈ s ⇒ f(x) ≤ g(x)"},
+		Conclusion: "Σ_{x∈s} f(x) ≤ Σ_{x∈s} g(x)",
+	}, func(a *Argument, s *Expr[Set[A]], f, g *Arrow[A, Nat], finite, order Fact) {
+		difference := a.TermAs[Fun[A, Nat]]("λx:A. g(x) - f(x)")
+		addDifference := a.TermAs[Fun[A, Nat]]("λx:A. f(x) + (g(x) - f(x))")
+		pointwise := a.Have(
+			"adding the pointwise difference gives the larger summand",
+			"∀x:A. x ∈ s ⇒ f(x) + (g(x) - f(x)) = g(x)",
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]()
+				inS := b.Assume()
+				b.Show(
+					"the difference is taken from the larger value",
+					ByArith(inS, order.At(x)))
+			}))
+		larger := a.Have(
+			"sum the increased summands",
+			"Σ_{x∈s} (f(x) + (g(x) - f(x))) = Σ_{x∈s} g(x)",
+			By(pointwise, Congruence.At(s, addDifference, g)))
+		a.Show(
+			"the sum of the differences is nonnegative",
+			ByArith(finite, larger, Add.At(f, difference, s)))
+	}),
+})}
+
+// SumBelowBound — a sum of K terms, each at most B, is at most K·B: it is at most the sum of
+// K copies of B.
+var SumBelowBound = sumBelowBoundThm{family.Add(registry.ProofEntry{
+	Name: "SumBelowBound",
+	Key:  "prop_956ec6a4c206ae71",
+	Build: family.Theorem(Statement{
+		Binders:    "∀B:num. ∀f:(num → num). ∀K:num.",
+		Hypotheses: []string{"∀s:num. s < K ⇒ f(s) ≤ B"},
+		Conclusion: "Σ_{s<K} f(s) ≤ K * B",
+	}, func(a *Argument, B *Expr[Nat], f *Arrow[Nat, Nat], K *Expr[Nat], bounded Fact) {
+		below := a.TermAs[Set[Nat]]("{s:num | s < K}")
+		a.Show(
+			"the sum of K copies of B is K·B",
+			By(
+				bounded,
+				num_segment.FiniteBelowStrict.At(K),
+				num_segment.CardBelowStrict.At(K),
+				Monotone.At(below, f, a.TermAs[Fun[Nat, Nat]]("λs:num. B")),
+				SumConst.At(below, B)))
+	}),
+})}
+
+// CardLeSumOfPositive — a finite set has at most as many points as a sum of positive naturals over
+// it: every term is at least the 1 that counts its point, and summing 1 counts the set.
+var CardLeSumOfPositive = cardLeSumOfPositiveThm{family.Add(registry.ProofEntry{
+	Name: "CardLeSumOfPositive",
+	Key:  "prop_8ecf48fe9510c0ce",
+	Build: family.Theorem(Statement{
+		Binders:    "∀s:set(A). ∀f:(A → num).",
+		Hypotheses: []string{"finite(s)", "∀x:A. x ∈ s ⇒ 0 < f(x)"},
+		Conclusion: "card(s) ≤ Σ_{x∈s} f(x)",
+	}, func(a *Argument, s *Expr[Set[A]], f *Arrow[A, Nat], finite, positive Fact) {
+		ones := a.Have(
+			"every term is at least 1",
+			"∀x:A. x ∈ s ⇒ 1 ≤ f(x)",
+			ByArith(positive))
+		a.Show(
+			"so the sum is at least the sum of ones, which counts the set",
+			ByArith(finite, ones, SumOfOnes.At(s), Monotone.At(s, a.TermAs[Fun[A, Nat]]("λx:A. 1"), f)))
+	}),
+})}
+
+// CardProductDependent — the pairs (x, y) with x in a finite set s and y in a
+// finite set t(x) number Σ_{x∈s} card(t(x)): the pairs over x are t(x) paired
+// with x, and the first coordinate sorts every pair into exactly one of them.
+var CardProductDependent = cardProductDependentThm{family.Add(registry.ProofEntry{
+	Name: "CardProductDependent",
+	Key:  "prop_1456c011838581ea",
+	Build: family.Theorem(Statement{
+		Binders:    "∀s:set(A). ∀t:(A → set(B)).",
+		Hypotheses: []string{"finite(s)", "∀x:A. x ∈ s ⇒ finite(t(x))"},
+		Conclusion: "card({(x, y) | x:A, y:B | x ∈ s ∧ y ∈ t(x)}) = Σ_{x∈s} card(t(x))",
+	}, func(a *Argument, s *Expr[Set[A]], t *Arrow[A, Set[B]], finiteS, finiteT Fact) {
+		D, pairsDef := a.LetAs[Set[Prod[A, B]]]("D", "{(x, y) | x:A, y:B | x ∈ s ∧ y ∈ t(x)}")
+		finite := a.Have(
+			"the dependent product of finite rows is finite",
+			"finite(D)",
+			pairsDef.Rw(),
+			By(
+				finiteS,
+				finiteT,
+				finite_set.FiniteProductDependent.At(
+					a.TermAs[Fun2[A, B, Prod[A, B]]]("λ(x:A) (y:B). (x, y)"), s, t)))
+		first := a.Have(
+			"each pair lies over exactly one point of s",
+			"∀e:prod(A, B). e ∈ D ⇒ ∃!x:A. x ∈ s ∧ fst(e) = x",
+			Derive(func(b *Argument) {
+				b.FixAs[Prod[A, B]]("e")
+				inD := b.Assume()
+				b.Show(
+					"its first coordinate is that point",
+					BySets(b.Simplified(inD, Fwd(pairsDef)), pairs.Fst))
+			}))
+		fibres := a.Have(
+			"the pairs over x are t(x) paired with x",
+			"∀x:A. x ∈ s ⇒ has_size({e:prod(A, B) | e ∈ D ∧ fst(e) = x}, card(t(x)))",
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				inS := b.Assume()
+				pairing := b.TermAs[Fun[B, Prod[A, B]]]("λy:B. (x, y)")
+				row := b.TermAs[Set[B]]("t(x)")
+				over := b.Have(
+					"the second coordinate parametrizes the pairs over x",
+					"{e:prod(A, B) | e ∈ D ∧ fst(e) = x} = image(λy:B. (x, y), t(x))",
+					pairsDef.Rw(),
+					Simp(Fwd(set_basic.Extension)),
+					b.ForEach(func(e *Expr[Prod[A, B]]) Action {
+						return BySets(inS, set_basic.InImage.At(pairing, row, e), pairs.PairEta.At(e), pairs.Fst, pairs.Snd)
+					}))
+				b.Show(
+					"pairing with x is one-to-one on the row",
+					over.Rw(),
+					By(
+						inS,
+						finiteT.At(x),
+						cardinality.FiniteHasSize.At(row),
+						pairs.PairInjectiveRight.At(x, row),
+						cardinality.HasSizeImageInj.At(pairing, row, b.TermAs[Nat]("card(t(x))"))))
+			}))
+		a.Show(
+			"add the sizes of the fibres",
+			By(
+				pairsDef,
+				finite,
+				first,
+				fibres,
+				CardByFibres.At(
+					D,
+					s,
+					a.TermAs[Fun2[Prod[A, B], A, Bool]]("λe:prod(A, B). λx:A. fst(e) = x"),
+					a.TermAs[Fun[A, Nat]]("λx:A. card(t(x))"))))
+	}),
 })}

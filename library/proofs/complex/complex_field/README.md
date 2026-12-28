@@ -123,6 +123,7 @@ line of proof written for ℂ.
 | `OfRealProduct` | `finite(s) ⇒ complex_of_real(Π_{i∈s} f(i)) = Π_{i∈s} complex_of_real(f(i))` |
 | `OfRealCond` | `complex_of_real(COND(c, x, y)) = COND(c, complex_of_real(x), complex_of_real(y))` |
 | `AddPowOne` | `monoid_pow(complex_add, complex_of_real(&0), complex_of_real(&1), n) = complex_of_real(&n)` |
+| `ComplexSubringNaturals` | `comm_ring_on(restrict_ring(complex_ring, S)) ⇒ complex_of_real(&n) ∈ S`: a subring of ℂ holds every natural number |
 
 The embedding of ℝ preserves the operations, so ℝ sits inside ℂ as a
 subfield; it also passes through finite sums and through a conditional.
@@ -138,7 +139,9 @@ because a chapter cannot bind the monoid instance it registers itself.
 `AddPowOne` is the embedding of ℕ: n copies of one summed is the real
 numeral n seen in ℂ — the bridge by which the arithmetic closer's
 structure ring reads ℂ's literals (`complex_of_real(&2)`) as the ring's
-numerals, so a ring identity over ℂ closes by a bare `ByArith()`.
+numerals, so a ring identity over ℂ closes by a bare `ByArith()`. A
+subring of ℂ holds the sums of its one, so every natural number
+(`ComplexSubringNaturals`).
 
 ## Conjugation
 

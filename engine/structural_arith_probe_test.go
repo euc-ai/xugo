@@ -11,10 +11,12 @@ import (
 	"github.com/euc-ai/xugo/ext/dsl"
 	"github.com/euc-ai/xugo/ext/prop"
 	"github.com/euc-ai/xugo/prover/proof"
+	"github.com/euc-ai/xugo/utils"
 	"github.com/stretchr/testify/require"
 )
 
-// wideRealState is the state TestInspect_ArithProbeOnWideRealContext times.
+// wideRealState is the state TestInspect_ArithProbeOnWideRealContext is
+// about, as the session left it.
 const wideRealState = "f_0:(real → real), x_0:real, g_0:(real → real), l_0:real, m_0:real, ε_0:real, c_0:real, δ_0:real, " +
 	"∀a:real.∀b:real.∀l:real.∀m:real.∀η:real.(((((&0 < η) ∧ (η ≤ &1)) ∧ (real_abs(a - l) < η)) ∧ (real_abs(b - m) < η)) ⇒ (real_abs((a * b) - (l * m)) < (η * ((real_abs(l) + real_abs(m)) + &1)))), " +
 	"∀ε:real.((&0 < ε) ⇒ (∃δ:real.((&0 < δ) ∧ (∀x:real.(((&0 < real_abs(x - c₀)) ∧ (real_abs(x - c₀) < δ)) ⇒ (real_abs(f₀(x) - l₀) < ε)))))), " +
@@ -30,6 +32,14 @@ const wideRealState = "f_0:(real → real), x_0:real, g_0:(real → real), l_0:r
 	"(&0 < δ₀) ∧ (∀x:real.(((&0 < real_abs(x - c₀)) ∧ (real_abs(x - c₀) < δ₀)) ⇒ ((real_abs(f₀(x) - l₀) < (ε₀ / (((ε₀ + real_abs(l₀)) + real_abs(m₀)) + &1))) ∧ (real_abs(g₀(x) - m₀) < (ε₀ / (((ε₀ + real_abs(l₀)) + real_abs(m₀)) + &1)))))), " +
 	"(&0 < real_abs(x₀ - c₀)) ∧ (real_abs(x₀ - c₀) < δ₀) " +
 	"⊢ real_abs((f₀(x₀) * g₀(x₀)) - (l₀ * m₀)) < ε₀"
+
+// openRealState is wideRealState with a bound its hypotheses do not give:
+// the conclusion asks for δ₀, of which the context states the sign and
+// nothing else. No decision closes it and no rewrite reads it, so every
+// atom of the state is decided and declines.
+var openRealState = strings.Replace(wideRealState,
+	"⊢ real_abs((f₀(x₀) * g₀(x₀)) - (l₀ * m₀)) < ε₀",
+	"⊢ real_abs((f₀(x₀) * g₀(x₀)) - (l₀ * m₀)) < δ₀", 1)
 
 // TestInspect_ArithProbeOnWideRealContext bounds `inspect` on a wide real
 // ε-δ context: the state of real/real_function_limits' LimitAtMul once its
@@ -80,13 +90,20 @@ const wideRealState = "f_0:(real → real), x_0:real, g_0:(real → real), l_0:r
 // continuous-integration runner several times slower than the machine a
 // change is written on must still pass under it.
 //
+// The state as the session left it is decided at its conclusion: the
+// products pass multiplies every comparison of the context and reads
+// every equation at the cofactors in sight (omega real_products.go), and
+// the arith step closes the goal. So the time is taken on openRealState,
+// the same context under a bound it does not give, where every decision
+// runs and declines.
+//
 // The parse MUST resolve real_abs to the chapter constant (a bare
 // dsl.ParsePropText reads it as a free function variable, and on that goal
 // the same probe is over at once — the decider never sees an |·|), so the test
-// asserts the constant before timing anything. What the move buys on this
-// state is pinned too — the decider's success set on the shape is the
-// observation the three mechanisms must not move: the bound hypothesis
-// `ε₀ / (ε₀ + |l₀| + |m₀| + &1) ≤ &1` is redundant under the sign facts and
+// asserts the constant before timing anything. What the move buys on the
+// open state is pinned too — the decider's success set on the shape is the
+// observation the three mechanisms must not move: the five-binder estimate
+// is a theorem the closer proves from nothing, so it is redundant and
 // drops, and TrivialSimplify splits the three ∧-hypotheses; the conclusion
 // stays.
 func TestInspect_ArithProbeOnWideRealContext(t *testing.T) {
@@ -98,8 +115,9 @@ func TestInspect_ArithProbeOnWideRealContext(t *testing.T) {
 	})
 
 	// The LimitAtMul state after `cite-node s0_cprop_1124948bd9f`, as the
-	// engine printed it (statement_typed); hypothesis order is the goal's.
-	const state = wideRealState
+	// engine printed it (statement_typed), under the bound it does not
+	// give; hypothesis order is the goal's.
+	state := openRealState
 
 	// The chapter constants resolve through the process const-meta
 	// manager, exactly as the session's claim door parses them
@@ -156,10 +174,12 @@ func TestInspect_ArithProbeOnWideRealContext(t *testing.T) {
 		}
 	}
 	// The pass fires ONE hypothesis rewrite (arithRewriteTactic returns at
-	// its first firing): the drop of `ε₀/(ε₀+|l₀|+|m₀|+&1) ≤ &1` (hyp 5).
-	// The sign fact `&0 < ε₀/(…)` (hyp 8) stays.
-	require.False(t, hasHyp(goal.Hyps()[5]), "the redundant bound hypothesis must drop")
-	require.True(t, hasHyp(goal.Hyps()[8]), "one firing per pass: the sign fact stays")
+	// its first firing): the drop of the estimate `∀a b l m η. … ⇒ |a·b −
+	// l·m| < η·(|l| + |m| + &1)` (hyp 0), which holds with no hypothesis.
+	// The bound `ε₀/(ε₀+|l₀|+|m₀|+&1) ≤ &1` (hyp 5), redundant under the
+	// sign facts, stays for the next pass.
+	require.False(t, hasHyp(goal.Hyps()[0]), "the estimate, a theorem the closer proves, must drop")
+	require.True(t, hasHyp(goal.Hyps()[5]), "one firing per pass: the redundant bound stays")
 	for _, i := range []int{10, 11, 12} { // the three ∧-hypotheses
 		l, r, ok := prop.MatchesAND(goal.Hyps()[i])
 		require.True(t, ok)
@@ -169,6 +189,16 @@ func TestInspect_ArithProbeOnWideRealContext(t *testing.T) {
 	// 13 − the drop − 3 conjunctions + their 6 conjuncts, one of which (the
 	// ∀x ball statement inside hyp 11) is already hyp 4.
 	require.Equal(t, 14, child.NumHyps())
+
+	// The state as the session left it: the step closes it.
+	closed := dsl.ParsePropTextInScope(wideRealState, &dsl.ParseScope{
+		Syntax:        constSyntax(),
+		ConstResolver: registryConstResolver,
+	})
+	require.Empty(t, closed.Errors, "parse: %v", closed.Errors)
+	whole := proof.CreateGoalStack(closed.Prop)
+	require.True(t, proof.ApplyArithSimplify(t.Context(), whole), "arith must make progress on the state")
+	require.Empty(t, whole.UnsolvedLeaves(), "the step closes the state as the session left it")
 }
 
 // wideComplexState is the state TestInspect_ArithProbeOnWideRealContext
@@ -211,8 +241,9 @@ func scaledComplexState() string {
 // modulus installed (omega modulus.go), on three wide ε-δ states: one
 // where the arith step reads the sign of every modulus in sight
 // (wideComplexState), one where it also rewrites the moduli of products
-// (scaledComplexState), and the ℝ twin's own state, which spells no
-// complex modulus and must pay nothing for the reading. A complex
+// (scaledComplexState), and the ℝ twin's own state under the bound it
+// does not give (openRealState), which spells no complex modulus and must
+// pay nothing for the reading. A complex
 // modulus is never case-split, so the two ℂ states walk no `|·|` split;
 // what the reading adds to a decision is one sign fact per modulus
 // beside its hypotheses, and on the scaled state the products the
@@ -238,7 +269,7 @@ func TestInspect_ArithProbeOnWideComplexContext(t *testing.T) {
 	}{
 		{"the sign of every modulus", wideComplexState},
 		{"moduli of products", scaledComplexState()},
-		{"no modulus in sight", wideRealState},
+		{"no modulus in sight", openRealState},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			res := dsl.ParsePropTextInScope(row.state, &dsl.ParseScope{
@@ -250,7 +281,7 @@ func TestInspect_ArithProbeOnWideComplexContext(t *testing.T) {
 			require.Equal(t, 13, goal.NumHyps())
 			consts := make(map[core.TermKey]ext.ConstTerm)
 			ext.CollectConstTerms(goal.Conclusion(), consts)
-			found := row.state == wideRealState
+			found := row.state == openRealState
 			for _, c := range consts {
 				found = found || c.Name() == "complex_abs"
 			}
@@ -371,15 +402,33 @@ func TestInspect_ArithProbeOnNestedNatCases(t *testing.T) {
 	})
 	require.Empty(t, parsed.Errors)
 
+	type endedRun struct {
+		what string
+		late time.Duration
+	}
+	ended := make(chan endedRun, len(structuralTacticSpecs))
 	budget := _ProbeBudget{
 		ctx:    t.Context(),
 		budget: time.Second,
-		overran: func(what string, deadline time.Time, _ string) {
-			t.Errorf("%s exceeded its deadline by %v", what, time.Since(deadline))
+		ended: func(what string, deadline, end time.Time, _ string, _ *utils.Fault) {
+			ended <- endedRun{what, end.Sub(deadline)}
 		},
 	}
 	moves := collectStructuralMovesUnder(budget, parsed.Prop)
 	require.True(t, slices.ContainsFunc(moves, func(move StructuralMove) bool {
 		return move.Tactic == "arith"
 	}), "the arithmetic probe must report a verified move or a cutoff")
+	// A run the budget left ends at its next poll: one that reads no
+	// clock for overrunRecordAfter past its deadline fails here.
+	for _, move := range moves {
+		if !strings.Contains(move.Unverified, "with its run in flight") {
+			continue
+		}
+		select {
+		case run := <-ended:
+			require.LessOrEqual(t, run.late, overrunRecordAfter, "%s ended that long past its deadline", run.what)
+		case <-time.After(overrunRecordAfter + 30*time.Second):
+			t.Fatalf("a run left at its deadline has not ended %v after it", overrunRecordAfter+30*time.Second)
+		}
+	}
 }

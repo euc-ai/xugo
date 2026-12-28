@@ -484,6 +484,14 @@ func (th opNormUnitBallThm) At[DimN, DimM DimPhantom](L *dimtypes.VecFun[Real, D
 	return GroupPremises(u, At(th.entry, proof.SameDimension(L.Source(), u.Dim()), proof.SameDimension(L.Target()), L, u))
 }
 
+type originInPlaneThm struct{ entry *registry.ProofEntry }
+
+func (th originInPlaneThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th originInPlaneThm) DepName() string { return th.entry.Name }
+
+func (th originInPlaneThm) AsFact() Fact { return proof.NamedFact(th) }
+
 type orthogonalDecompositionThm struct{ entry *registry.ProofEntry }
 
 func (th orthogonalDecompositionThm) Entry() *registry.ProofEntry { return th.entry }
@@ -495,6 +503,62 @@ func (th orthogonalDecompositionThm) AsFact() Fact { return proof.NamedFact(th) 
 func (th orthogonalDecompositionThm) At(n, k ext.Typed[Nat], e ext.Typed[ext.Fun2[Nat, Nat, Real]], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, k, e, x)
 }
+
+type planeAddThm struct{ entry *registry.ProofEntry }
+
+func (th planeAddThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planeAddThm) DepName() string { return th.entry.Name }
+
+func (th planeAddThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th planeAddThm) At(u, v ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, u, v)
+}
+
+type planeExtensionalityThm struct{ entry *registry.ProofEntry }
+
+func (th planeExtensionalityThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planeExtensionalityThm) DepName() string { return th.entry.Name }
+
+func (th planeExtensionalityThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th planeExtensionalityThm) At(u, v ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, u, v)
+}
+
+type planeMixThm struct{ entry *registry.ProofEntry }
+
+func (th planeMixThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planeMixThm) DepName() string { return th.entry.Name }
+
+func (th planeMixThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th planeMixThm) At(a ext.Typed[Real], u, v ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, a, u, v)
+}
+
+type planeScaleThm struct{ entry *registry.ProofEntry }
+
+func (th planeScaleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planeScaleThm) DepName() string { return th.entry.Name }
+
+func (th planeScaleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th planeScaleThm) At(t ext.Typed[Real], v ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, t, v)
+}
+
+type planeTwoPointsThm struct{ entry *registry.ProofEntry }
+
+func (th planeTwoPointsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planeTwoPointsThm) DepName() string { return th.entry.Name }
+
+func (th planeTwoPointsThm) AsFact() Fact { return proof.NamedFact(th) }
 
 type projectionExistsThm struct{ entry *registry.ProofEntry }
 

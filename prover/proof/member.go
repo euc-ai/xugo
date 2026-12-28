@@ -109,7 +109,7 @@ func (a *Argument) membershipInHand(membership any) (Fact, core.Term) {
 			return f, content
 		}
 	}
-	a.guard("MemberOf")
+	defer a.guard("MemberOf")()
 	f := a.inHand("MemberOf", membership)
 	return f, f.handle.term
 }
@@ -255,17 +255,27 @@ func ReadMember[Elem ext.TypePhantom, Car on.Carrier](stated core.Prop, reading 
 	if err != nil {
 		panic("proof.ReadMember: " + err.Error())
 	}
+	// The reading's binders are read through its guards: the memberships
+	// of the points, and the guards of a ground instance the law was read
+	// at, which stand before the first binder.
+	behindGuards := func(t core.Term) core.Term {
+		for {
+			_, consequent, guarded := ext.MatchesIMPLY(t)
+			if !guarded {
+				return t
+			}
+			t = consequent
+		}
+	}
 	body := read.Conclusion()
 	for _, t := range terms {
-		abs := ext.MatchesFORALL(body)
+		abs := ext.MatchesFORALL(behindGuards(body))
 		if abs.IsZero() {
 			panic(fmt.Sprintf("proof.ReadMember: %d point(s) for a law binding fewer", len(points)))
 		}
 		body = abs.Body().Substitute(core.MakeTermSubst(abs.Var(), t))
 	}
-	if _, concl, isImp := ext.MatchesIMPLY(body); isImp {
-		body = concl
-	}
+	body = behindGuards(body)
 	body = tactic.InstanceNormalTerm(body)
 	member, _, isMembership := membershipSet(body)
 	if !isMembership {
@@ -278,6 +288,20 @@ func ReadMember[Elem ext.TypePhantom, Car on.Carrier](stated core.Prop, reading 
 	var evidence []any
 	var carried []_EvidenceCarrier
 	seen := map[*HypHandle]bool{}
+	// The facts the reading travels with — the evidence of the members
+	// its instance was grounded at — are part of what establishes the
+	// membership: they stand in the evidence, ahead of the cite.
+	for _, listed := range cite.listed {
+		if c, isCarried := listed.(_Carried); isCarried {
+			listed = c.premise
+		}
+		if c, carries := listed.(_EvidenceCarrier); carries {
+			evidence = appendEvidence(evidence, c.evidencePremises(), seen)
+			continue
+		}
+		evidence = appendEvidence(evidence, []any{listed}, seen)
+	}
+	cite.listed = nil
 	for _, p := range points {
 		if c, ok := p.(_EvidenceCarrier); ok {
 			evidence = appendEvidence(evidence, c.evidencePremises(), seen)

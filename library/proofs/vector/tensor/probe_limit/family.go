@@ -21,7 +21,6 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	_ "github.com/euc-ai/xugo/library/proofs/topology/ultrafilter"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/euclidean"
-	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/probe_lattice"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
 	"github.com/euc-ai/xugo/library/registry"

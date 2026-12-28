@@ -1,7 +1,8 @@
 // standard_form.go — the reals inside ℂ, and i: every complex number is
 // x + i·y. Beside the embedding's law for finite sums stand two laws of
 // finite complex sums: a constant factor comes out of a sum, and a sum
-// regroups by the fibres of a map.
+// regroups by the fibres of a map. The naturals are the sums of one, so a
+// subring of ℂ holds them.
 
 package complex_field
 
@@ -403,4 +404,26 @@ var AddPowOne = addPowOneThm{family.Add(registry.ProofEntry{
 						Simp(Parts, Fwd(ComplexAddDef), Fwd(ComplexOfRealDef)), ByArith())
 				})
 		}),
+})}
+
+// ComplexSubringNaturals — a set of complex numbers that is a commutative
+// ring under the operations of ℂ holds every natural number: n is the n-fold
+// sum of 1 (AddPowOne), and a ring holds the sums of its one.
+var ComplexSubringNaturals = complexSubringNaturalsThm{family.Add(registry.ProofEntry{
+	Name: "ComplexSubringNaturals",
+	Key:  "prop_b808b80f59ae53bb",
+	Build: family.Theorem(Statement{
+		Binders: "∀S:set(complex). ∀n:num.",
+		Hypotheses: []string{
+			"comm_ring_on(restrict_ring(complex_ring, S))",
+		},
+		Conclusion: "complex_of_real(&n) ∈ S",
+	}, func(a *Argument, S *Expr[Set[Complex]], n *Expr[Nat], ring Fact) {
+		a.Show(
+			"n is the n-fold sum of 1 in the ring",
+			By(
+				At(comm_monoid.PowIn.Read(comm_ring.AddMonoidOn.Read(ring)), a.TermAs[Complex]("&1"), n),
+				comm_ring.OneIn.Read(ring),
+				AddPowOne.At(n)))
+	}),
 })}

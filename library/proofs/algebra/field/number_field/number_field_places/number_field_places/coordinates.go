@@ -1,12 +1,15 @@
 // coordinates.go — coordinates in an integral basis: an algebraic integer is
 // the integer combination of the basis with its coordinates, and an embedding
-// expands the same way.
+// expands the same way; an integer combination is linear in its coefficients,
+// the combinations of an integral basis are algebraic integers, and a
+// combination of an integral basis determines its coefficients.
 
 package number_field_places
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/integral_closure"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/ring_of_integers"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
@@ -17,6 +20,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
+	"github.com/euc-ai/xugo/library/proofs/real/real_int"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/registry"
@@ -27,7 +31,7 @@ import (
 // vanish past the degree.
 var CoordinateExpansion = coordinateExpansionThm{family.Add(registry.ProofEntry{
 	Name: "CoordinateExpansion",
-	Key:  "prop_7ca35a3d3feb701c",
+	Key:  "prop_c3f1f33a18315e84",
 	Build: family.Theorem(Statement{
 		Binders: "∀K:field_ops(complex). ∀b:(num → complex). ∀x:complex.",
 		Hypotheses: []string{
@@ -35,11 +39,7 @@ var CoordinateExpansion = coordinateExpansionThm{family.Add(registry.ProofEntry{
 			"integral_basis(field_ring(K), nf_degree(K), b)",
 			"x ∈ nf_integers(K).carrier",
 		},
-		Conclusion: "x = " +
-			"module_sum(complex_add, " +
-			"    &0, " +
-			"    {j:num | j < nf_degree(K)}, " +
-			"    λj:num. &real_of_int(nf_coordinates(K, b, x, j)) * b(j)) ∧ " +
+		Conclusion: "x = nf_combination(b, nf_degree(K), nf_coordinates(K, b, x)) ∧ " +
 			"(∀j:num. nf_degree(K) ≤ j ⇒ nf_coordinates(K, b, x, j) = 0)",
 	},
 		func(
@@ -329,7 +329,9 @@ var CoordinateExpansion = coordinateExpansionThm{family.Add(registry.ProofEntry{
 						By(zeroPadding, integerExpansion),
 					)
 					l.Show(
-						"the coordinates of x are the chosen such sequence",
+						"the combination with the coordinates of x is such a sum, "+
+							"and the coordinates of x are the chosen such sequence",
+						Unfold(NfCombinationDef),
 						Unfold(NfCoordinatesDef))
 
 				}))
@@ -358,20 +360,12 @@ var CoordinateInjective = coordinateInjectiveThm{family.Add(registry.ProofEntry{
 
 			expansionX := a.Have(
 				"Expand x by its integral coordinates",
-				"x = "+
-					"module_sum(complex_add, "+
-					"    &0, "+
-					"    {j:num | j < nf_degree(K)}, "+
-					"    λj:num. complex_of_real(real_of_int(nf_coordinates(K, b, x, j))) * b(j))",
+				"x = nf_combination(b, nf_degree(K), nf_coordinates(K, b, x))",
 				By(given, equalCoordinates, CoordinateExpansion.At(K, b, x)),
 			)
 			expansionY := a.Have(
 				"Expand y by its integral coordinates",
-				"y = "+
-					"module_sum(complex_add, "+
-					"    &0, "+
-					"    {j:num | j < nf_degree(K)}, "+
-					"    λj:num. complex_of_real(real_of_int(nf_coordinates(K, b, y, j))) * b(j))",
+				"y = nf_combination(b, nf_degree(K), nf_coordinates(K, b, y))",
 				By(given, equalCoordinates, CoordinateExpansion.At(K, b, y)),
 			)
 			a.Show(
@@ -439,7 +433,7 @@ var BasisInField = basisInFieldThm{family.Add(registry.ProofEntry{
 // combination of the embedded basis with its coordinates as coefficients.
 var EmbedBasisExpansion = embedBasisExpansionThm{family.Add(registry.ProofEntry{
 	Name: "EmbedBasisExpansion",
-	Key:  "prop_2212e4ea92cac519",
+	Key:  "prop_f6a2cebc985953bd",
 	Build: family.Theorem(Statement{
 		Binders: "∀K:field_ops(complex). ∀b:(num → complex). ∀x:complex. ∀u:(complex → complex).",
 		Hypotheses: []string{
@@ -448,13 +442,9 @@ var EmbedBasisExpansion = embedBasisExpansionThm{family.Add(registry.ProofEntry{
 			"x ∈ nf_integers(K).carrier",
 			"u ∈ nf_embeddings(K)",
 		},
-		Conclusion: "u(x) = " +
-			"module_sum(complex_add, " +
-			"    &0, " +
-			"    {j:num | j < nf_degree(K)}, " +
-			"    λj:num. &real_of_int(nf_coordinates(K, b, x, j)) * u(b(j)))",
+		Conclusion: "u(x) = nf_combination(λj:num. u(b(j)), nf_degree(K), nf_coordinates(K, b, x))",
 	},
-		func(
+		Opening(Unfold(NfCombinationDef), func(
 			a *Argument,
 			K *Expr[FieldOps[Complex]],
 			b *Arrow[Nat, Complex],
@@ -490,7 +480,11 @@ var EmbedBasisExpansion = embedBasisExpansionThm{family.Add(registry.ProofEntry{
 					"    &0, "+
 					"    {j:num | j < nf_degree(K)}, "+
 					"    λj:num. complex_of_real(real_of_int(nf_coordinates(K, b, x, j))) * b(j))",
-				By(given, CoordinateExpansion.At(K, b, x)),
+				By(
+					given,
+					CoordinateExpansion.At(K, b, x),
+					NfCombinationDef.At(
+						b, a.TermAs[Nat]("nf_degree(K)"), a.TermAs[Fun[Nat, Int]]("nf_coordinates(K, b, x)"))),
 			)
 			factorsInCarrier := a.Have(
 				"At each active index both factors lie in the host carrier",
@@ -631,5 +625,239 @@ var EmbedBasisExpansion = embedBasisExpansionThm{family.Add(registry.ProofEntry{
 							"λj:num. complex_of_real(real_of_int(nf_coordinates(K, b, x, j))) * u(b(j))")),
 				))
 
-		}),
+		})),
+})}
+
+// IntegerCombinationLinear — an integer combination of complex numbers is
+// linear in its coefficients: where f is g plus z times k below n, the
+// combination with coefficients f is the one with g plus z times the one with
+// k, since each term splits so and the constant z comes out of a sum.
+var IntegerCombinationLinear = integerCombinationLinearThm{family.Add(registry.ProofEntry{
+	Name: "IntegerCombinationLinear",
+	Key:  "prop_d768c3039c2ab148",
+	Build: family.Theorem(Statement{
+		Binders: "∀b:(num → complex). ∀n:num. ∀f g k:(num → int). ∀z:int.",
+		Hypotheses: []string{
+			"∀j:num. j < n ⇒ f(j) = g(j) + z * k(j)",
+		},
+		Conclusion: "nf_combination(b, n, f) = " +
+			"nf_combination(b, n, g) + &real_of_int(z) * nf_combination(b, n, k)",
+	}, func(
+		arg *Argument,
+		b *Arrow[Nat, Complex],
+		n *Expr[Nat],
+		f, g, k *Arrow[Nat, Int],
+		z *Expr[Int],
+		split Fact,
+	) {
+		termwise := arg.Have(
+			"each term splits as its coefficient does",
+			Statement{
+				Binders:    "∀j:num.",
+				Hypotheses: []string{"j ∈ {j:num | j < n}"},
+				Conclusion: "&real_of_int(f(j)) * b(j) = " +
+					"&real_of_int(g(j)) * b(j) + &real_of_int(z) * (&real_of_int(k(j)) * b(j))",
+			},
+			Derive(func(d *Argument) {
+				j := d.FixAs[Nat]("j")
+				below := d.Assume()
+				d.Show(
+					"the integer identity f(j) = g(j) + z·k(j), read in ℂ",
+					ByArith(
+						below,
+						split.At(j),
+						real_int.AddBridge.At(g.Apply(j), d.TermAs[Int]("z * k(j)")),
+						real_int.MulBridge.At(z, k.Apply(j)),
+						complex_field.OfRealAdd.At(
+							d.TermAs[Real]("real_of_int(g(j))"), d.TermAs[Real]("real_of_int(z) * real_of_int(k(j))")),
+						complex_field.OfRealMul.At(d.TermAs[Real]("real_of_int(z)"), d.TermAs[Real]("real_of_int(k(j))"))))
+			}))
+		arg.Show(
+			"so the sum of the terms splits, the constant z coming out of the second part",
+			Unfold(NfCombinationDef),
+			ByModuleSum(complex_field.CommRingOn, num_segment.FiniteBelowStrict.At(n), termwise))
+	}),
+})}
+
+// IntegerCombinationIntegral — an integer combination of an integral basis is
+// an algebraic integer: each term is the product of an integer of ℤ and a
+// member of the basis, both algebraic integers, and the algebraic integers
+// are closed under the sum.
+var IntegerCombinationIntegral = integerCombinationIntegralThm{family.Add(registry.ProofEntry{
+	Name: "IntegerCombinationIntegral",
+	Key:  "prop_7a98967673021495",
+	Build: family.Theorem(Statement{
+		Binders: "∀K:field_ops(complex). ∀b:(num → complex). ∀a:(num → int).",
+		Hypotheses: []string{
+			"nf_host(K)",
+			"integral_basis(field_ring(K), nf_degree(K), b)",
+		},
+		Conclusion: "nf_combination(b, nf_degree(K), a) ∈ nf_integers(K).carrier",
+	}, func(
+		arg *Argument,
+		K *Expr[FieldOps[Complex]],
+		b *Arrow[Nat, Complex],
+		a *Arrow[Nat, Int],
+		host, integral Fact,
+	) {
+		integers := arg.Have(
+			"the integers of ℤ are algebraic integers of K",
+			"∀z:int. complex_of_real(real_of_int(z)) ∈ nf_integers(K).carrier",
+			BySets(
+				host,
+				NfHostDef.At(K),
+				number_field.NumberFieldDef.At(K),
+				integral_closure.IntegralClosureSubring.At(K),
+				characteristic_zero.IntegerImageDef.At(arg.TermAs[RingOps[Complex]]("field_ring(K)")),
+				HostComplexArithmetic.At(K)))
+		basisIn := arg.Have(
+			"so are the members of the basis",
+			"∀i:num. i < nf_degree(K) ⇒ b(i) ∈ nf_integers(K).carrier",
+			By(
+				integral,
+				ring_of_integers.IntegralBasisDef.At(
+					arg.TermAs[RingOps[Complex]]("field_ring(K)"), arg.TermAs[Nat]("nf_degree(K)"), b),
+				At(
+					linear_independence.IndexedBasisInCarrier,
+					arg.TermAs[RingOps[Complex]]("restrict_ring(field_ring(K), integer_image(field_ring(K)))"),
+					arg.TermAs[module_record.ModuleOps[Complex, Complex]](
+						"restrict_module(regular_module(field_ring(K)), ring_of_integers(field_ring(K)))"),
+					arg.TermAs[Nat]("nf_degree(K)"),
+					b),
+				module_record.RestrictModuleFields.At(
+					arg.TermAs[module_record.ModuleOps[Complex, Complex]]("regular_module(field_ring(K))"),
+					arg.TermAs[Set[Complex]]("ring_of_integers(field_ring(K))")),
+				IntegerRingProjections.At(K)))
+		ring := arg.Have(
+			"the algebraic integers of K form a commutative ring",
+			"comm_ring_on(nf_integers(K))",
+			By(host, IntegersCommRing.At(K)))
+		terms := arg.Have(
+			"each term is a product of two algebraic integers",
+			"∀i:num. i ∈ {i:num | i < nf_degree(K)} ⇒ &real_of_int(a(i)) * b(i) ∈ nf_integers(K).carrier",
+			Derive(func(d *Argument) {
+				i := d.FixAs[Nat]("i")
+				below := d.Assume()
+				d.Show(
+					"the ring of integers is closed under the product",
+					By(
+						Normalized,
+						host,
+						below,
+						integers.At(a.Apply(i)),
+						basisIn.At(i),
+						HostComplexArithmetic.At(K),
+						comm_ring.MulIn.Read(ring).AsFact().At(
+							d.TermAs[Complex]("complex_of_real(real_of_int(a(i)))"), b.Apply(i))))
+			}))
+		sums := arg.Have(
+			"and the sum of ℂ adds algebraic integers among themselves",
+			"comm_monoid_on(nf_integers(K).carrier, complex_add, &0)",
+			By(Normalized, host, HostComplexArithmetic.At(K), comm_ring.AddMonoidOn.Read(ring)))
+		arg.Show(
+			"so the finite sum of the terms is an algebraic integer",
+			Unfold(NfCombinationDef),
+			ByModuleSum(sums, terms, num_segment.FiniteBelowStrict.At(arg.TermAs[Nat]("nf_degree(K)"))))
+	}),
+})}
+
+// IntegerCombinationUnique — the integer coefficients of a combination of an
+// integral basis are unique: two combinations that agree have the same
+// coefficient at every index below the degree. Their difference is the
+// combination with the differences of the coefficients (IntegerCombinationLinear),
+// which vanishes, and the basis is independent over the integer scalars
+// (IndexedBasisCombination).
+var IntegerCombinationUnique = integerCombinationUniqueThm{family.Add(registry.ProofEntry{
+	Name: "IntegerCombinationUnique",
+	Key:  "prop_b08ac3831f5e47a0",
+	Build: family.Theorem(Statement{
+		Binders: "∀K:field_ops(complex). ∀b:(num → complex). ∀a c:(num → int). ∀j:num.",
+		Hypotheses: []string{
+			"nf_host(K)",
+			"integral_basis(field_ring(K), nf_degree(K), b)",
+			"nf_combination(b, nf_degree(K), a) = nf_combination(b, nf_degree(K), c)",
+			"j < nf_degree(K)",
+		},
+		Conclusion: "a(j) = c(j)",
+		Abbrev: Abbrev{
+			{Name: "scalars", Text: "restrict_ring(field_ring(K), integer_image(field_ring(K)))"},
+			{Name: "lattice", Text: "restrict_module(regular_module(field_ring(K)), " +
+				"    ring_of_integers(field_ring(K)))"},
+		},
+	}, func(
+		arg *Argument,
+		K *Expr[FieldOps[Complex]],
+		b *Arrow[Nat, Complex],
+		a, c *Arrow[Nat, Int],
+		j *Expr[Nat],
+		host, integral, same, below Fact,
+	) {
+		basis := arg.Have(
+			"the integral basis is an indexed basis of the algebraic integers over the integer scalars",
+			"module_on(«scalars», «lattice») ∧ indexed_module_basis(«scalars», «lattice», nf_degree(K), b)",
+			By(
+				host,
+				integral,
+				NfHostDef.At(K),
+				number_field.NumberFieldDef.At(K),
+				ring_of_integers.RingOfIntegersIntegerModule.At(K),
+				ring_of_integers.IntegralBasisDef.At(
+					arg.TermAs[RingOps[Complex]]("field_ring(K)"), arg.TermAs[Nat]("nf_degree(K)"), b)))
+		combinations := arg.Conjuncts(
+			GroupPremises(
+				basis,
+				module_dimension.IndexedBasisCombination.At(
+					arg.TermAs[RingOps[Complex]]("«scalars»"),
+					arg.TermAs[module_record.ModuleOps[Complex, Complex]]("«lattice»"),
+					arg.TermAs[Nat]("nf_degree(K)"),
+					b)),
+			"every algebraic integer of K is a combination of the basis",
+			"and only zero coefficients combine to zero")
+		independent := combinations[1]
+		integers := arg.Have(
+			"an integer z of ℤ is the integer scalar z of K",
+			"∀z:int. complex_of_real(real_of_int(z)) ∈ integer_image(field_ring(K))",
+			BySets(
+				host,
+				characteristic_zero.IntegerImageDef.At(arg.TermAs[RingOps[Complex]]("field_ring(K)")),
+				HostOperations.At(K)))
+		split := arg.Have(
+			"a is a − c plus once c",
+			"∀i:num. i < nf_degree(K) ⇒ a(i) = (a(i) - c(i)) + 1 * c(i)",
+			ByArith())
+		difference := arg.Have(
+			"so the differences of the coefficients combine to zero",
+			"nf_combination(b, nf_degree(K), λi:num. a(i) - c(i)) = &0",
+			ByArith(
+				split,
+				same,
+				At(
+					IntegerCombinationLinear,
+					b,
+					arg.TermAs[Nat]("nf_degree(K)"),
+					a,
+					arg.TermAs[Fun[Nat, Int]]("λi:num. a(i) - c(i)"),
+					c,
+					arg.TermAs[Int]("1")),
+				real_int.OfNumBridge.At(arg.TermAs[Nat]("1"))))
+		zeroSum := arg.Unfolded(difference, NfCombinationDef)
+		vanishes := arg.Have(
+			"by independence the j-th difference is zero",
+			"complex_of_real(real_of_int(a(j) - c(j))) = &0",
+			By(
+				host,
+				integers,
+				zeroSum,
+				below,
+				HostOperations.At(K),
+				independent.At(arg.TermAs[Fun[Nat, Complex]]("λi:num. complex_of_real(real_of_int(a(i) - c(i)))"))))
+		arg.Show(
+			"so the two coefficients agree",
+			ByArith(
+				vanishes,
+				complex_field.OfRealInjective.At(
+					arg.TermAs[Real]("real_of_int(a(j) - c(j))"), arg.TermAs[Real]("&0")),
+				real_int.SubBridge.At(a.Apply(j), c.Apply(j)),
+				real_int.RepresentativeInjective.At(a.Apply(j), c.Apply(j))))
+	}),
 })}

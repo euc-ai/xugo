@@ -108,9 +108,10 @@ type unitPair struct {
 	cofactor []Term
 }
 
-// sortedFactors is a monomial's base atoms, Compare-sorted.
+// sortedFactors is a monomial's base atoms, each as often as its exponent
+// says (Domain.flatFactors), Compare-sorted.
 func (v *ringVocab) sortedFactors(m Term) []Term {
-	factors := slices.Clone(v.decomposeStar(m))
+	factors := v.dom.flatFactors(m)
 	slices.SortStableFunc(factors, func(a, b Term) int { return a.Compare(b) })
 	return factors
 }

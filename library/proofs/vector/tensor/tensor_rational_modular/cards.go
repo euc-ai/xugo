@@ -2,7 +2,7 @@ package tensor_rational_modular
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/relations/graph/port_map/port_map"
+	"github.com/euc-ai/xugo/library/proofs/graph/port_map/port_map"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/price_distance_crossing"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/strassen_preorder"
 	"github.com/euc-ai/xugo/library/registry"

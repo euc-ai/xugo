@@ -113,7 +113,7 @@ func (x ElementarityProto_Mode) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ElementarityProto_Mode.Descriptor instead.
 func (ElementarityProto_Mode) EnumDescriptor() ([]byte, []int) {
-	return file_prover_proof_proof_proto_rawDescGZIP(), []int{10, 0}
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{11, 0}
 }
 
 type ElementarityProto_Theory int32
@@ -159,7 +159,7 @@ func (x ElementarityProto_Theory) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ElementarityProto_Theory.Descriptor instead.
 func (ElementarityProto_Theory) EnumDescriptor() ([]byte, []int) {
-	return file_prover_proof_proof_proto_rawDescGZIP(), []int{10, 1}
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{11, 1}
 }
 
 type AxiomDefProto struct {
@@ -596,7 +596,7 @@ func (x *CongrFunProto) GetHypIndex() int32 {
 }
 
 // HypIndexProto is the shared payload of the hyp-targeted ministeps
-// (`split_disj`, `split_hyp_iff`, `split_hyp_imply`, `strip_quant`).
+// (`split_disj`, `split_hyp_iff`, `split_hyp_imply`).
 // Wire-compatible with the pre-payload `google.protobuf.Empty` form: an
 // empty message decodes as hyp_index unset, which the tactic layer
 // treats as "pick the first matching hyp" — the behavior legacy
@@ -604,8 +604,7 @@ func (x *CongrFunProto) GetHypIndex() int32 {
 type HypIndexProto struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional 0-based index of the hyp the step acts on. Absent = pick
-	// the first hyp of the matching shape (∨ / ⇔ / ⇒ / ∃ — and for
-	// strip_quant the conclusion's ∀-prefix comes before any hyp).
+	// the first hyp of the matching shape (∨ / ⇔ / ⇒).
 	// Explicit index disambiguates when several hyps share the shape —
 	// the recurring "split_disj ignored my hyp_index and picked hyp 13
 	// instead of hyp 15" navigation defeat this field exists to fix.
@@ -651,6 +650,70 @@ func (x *HypIndexProto) GetHypIndex() int32 {
 	return 0
 }
 
+// StripQuantProto is the payload of `strip_quant`. It is HypIndexProto
+// with a count: the two share field 1, so a record written with either,
+// and one written as `google.protobuf.Empty`, decodes here to the step
+// it was.
+type StripQuantProto struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional 0-based index of the ∃-hypothesis the step opens. Absent =
+	// the strip-everything form: the conclusion's ∀-prefix, else the
+	// first ∃-hypothesis.
+	HypIndex *int32 `protobuf:"varint,1,opt,name=hyp_index,json=hypIndex,proto3,oneof" json:"hyp_index,omitempty"`
+	// Optional number of leading ∃-binders of that hypothesis the step
+	// opens, from the front; the rest stay bound in the hypothesis.
+	// Absent = the whole prefix. Set only with hyp_index, and only where
+	// it is less than the prefix's length: a step that opens the whole
+	// prefix is written without it.
+	Count         *int32 `protobuf:"varint,2,opt,name=count,proto3,oneof" json:"count,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StripQuantProto) Reset() {
+	*x = StripQuantProto{}
+	mi := &file_prover_proof_proof_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StripQuantProto) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StripQuantProto) ProtoMessage() {}
+
+func (x *StripQuantProto) ProtoReflect() protoreflect.Message {
+	mi := &file_prover_proof_proof_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StripQuantProto.ProtoReflect.Descriptor instead.
+func (*StripQuantProto) Descriptor() ([]byte, []int) {
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *StripQuantProto) GetHypIndex() int32 {
+	if x != nil && x.HypIndex != nil {
+		return *x.HypIndex
+	}
+	return 0
+}
+
+func (x *StripQuantProto) GetCount() int32 {
+	if x != nil && x.Count != nil {
+		return *x.Count
+	}
+	return 0
+}
+
 // RwProto carries the data for the `rw` ministep: the 0-based index of
 // the equality hyp used as the rewrite rule, plus the direction flag.
 // flip=false rewrites left→right (the hyp's written direction);
@@ -667,7 +730,7 @@ type RwProto struct {
 
 func (x *RwProto) Reset() {
 	*x = RwProto{}
-	mi := &file_prover_proof_proof_proto_msgTypes[7]
+	mi := &file_prover_proof_proof_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -679,7 +742,7 @@ func (x *RwProto) String() string {
 func (*RwProto) ProtoMessage() {}
 
 func (x *RwProto) ProtoReflect() protoreflect.Message {
-	mi := &file_prover_proof_proof_proto_msgTypes[7]
+	mi := &file_prover_proof_proof_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -692,7 +755,7 @@ func (x *RwProto) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RwProto.ProtoReflect.Descriptor instead.
 func (*RwProto) Descriptor() ([]byte, []int) {
-	return file_prover_proof_proof_proto_rawDescGZIP(), []int{7}
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *RwProto) GetHypIndex() int32 {
@@ -744,7 +807,7 @@ type SetTacProto struct {
 
 func (x *SetTacProto) Reset() {
 	*x = SetTacProto{}
-	mi := &file_prover_proof_proof_proto_msgTypes[8]
+	mi := &file_prover_proof_proof_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -756,7 +819,7 @@ func (x *SetTacProto) String() string {
 func (*SetTacProto) ProtoMessage() {}
 
 func (x *SetTacProto) ProtoReflect() protoreflect.Message {
-	mi := &file_prover_proof_proof_proto_msgTypes[8]
+	mi := &file_prover_proof_proof_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -769,7 +832,7 @@ func (x *SetTacProto) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetTacProto.ProtoReflect.Descriptor instead.
 func (*SetTacProto) Descriptor() ([]byte, []int) {
-	return file_prover_proof_proof_proto_rawDescGZIP(), []int{8}
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *SetTacProto) GetConsts() []string {
@@ -862,7 +925,7 @@ type StepProto struct {
 
 func (x *StepProto) Reset() {
 	*x = StepProto{}
-	mi := &file_prover_proof_proof_proto_msgTypes[9]
+	mi := &file_prover_proof_proof_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -874,7 +937,7 @@ func (x *StepProto) String() string {
 func (*StepProto) ProtoMessage() {}
 
 func (x *StepProto) ProtoReflect() protoreflect.Message {
-	mi := &file_prover_proof_proof_proto_msgTypes[9]
+	mi := &file_prover_proof_proof_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -887,7 +950,7 @@ func (x *StepProto) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StepProto.ProtoReflect.Descriptor instead.
 func (*StepProto) Descriptor() ([]byte, []int) {
-	return file_prover_proof_proof_proto_rawDescGZIP(), []int{9}
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *StepProto) GetGoal() *ext.HolPropProto {
@@ -1082,7 +1145,7 @@ func (x *StepProto) GetSplitHypImply() *HypIndexProto {
 	return nil
 }
 
-func (x *StepProto) GetStripQuant() *HypIndexProto {
+func (x *StepProto) GetStripQuant() *StripQuantProto {
 	if x != nil {
 		if x, ok := x.Step.(*StepProto_StripQuant); ok {
 			return x.StripQuant
@@ -1609,12 +1672,14 @@ type StepProto_StripQuant struct {
 	// whole leading ∀-prefix), else hyp ∃x.P(x) ⊢ C → P(x) ⊢ C on
 	// the first ∃-hyp.
 	//
-	// Payload is HypIndexProto: with hyp_index set, the step is
+	// Payload is StripQuantProto: with hyp_index set, the step is
 	// ∃-elimination on THAT hyp alone and the conclusion is not
-	// touched. Absent = the strip-everything form above (also the
-	// byte encoding old records carrying `google.protobuf.Empty`
+	// touched, and with a count it opens that many leading binders
+	// of the hyp and leaves the rest bound. Absent = the
+	// strip-everything form above (also the byte encoding old
+	// records carrying `google.protobuf.Empty` or HypIndexProto
 	// decode as, so legacy rows replay unchanged).
-	StripQuant *HypIndexProto `protobuf:"bytes,19,opt,name=strip_quant,json=stripQuant,proto3,oneof"`
+	StripQuant *StripQuantProto `protobuf:"bytes,19,opt,name=strip_quant,json=stripQuant,proto3,oneof"`
 }
 
 type StepProto_StripQuant1 struct {
@@ -2321,7 +2386,7 @@ type ElementarityProto struct {
 
 func (x *ElementarityProto) Reset() {
 	*x = ElementarityProto{}
-	mi := &file_prover_proof_proof_proto_msgTypes[10]
+	mi := &file_prover_proof_proof_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2333,7 +2398,7 @@ func (x *ElementarityProto) String() string {
 func (*ElementarityProto) ProtoMessage() {}
 
 func (x *ElementarityProto) ProtoReflect() protoreflect.Message {
-	mi := &file_prover_proof_proof_proto_msgTypes[10]
+	mi := &file_prover_proof_proof_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2346,7 +2411,7 @@ func (x *ElementarityProto) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ElementarityProto.ProtoReflect.Descriptor instead.
 func (*ElementarityProto) Descriptor() ([]byte, []int) {
-	return file_prover_proof_proof_proto_rawDescGZIP(), []int{10}
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ElementarityProto) GetMode() ElementarityProto_Mode {
@@ -2458,7 +2523,7 @@ type TelescopeProto struct {
 
 func (x *TelescopeProto) Reset() {
 	*x = TelescopeProto{}
-	mi := &file_prover_proof_proof_proto_msgTypes[11]
+	mi := &file_prover_proof_proof_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2470,7 +2535,7 @@ func (x *TelescopeProto) String() string {
 func (*TelescopeProto) ProtoMessage() {}
 
 func (x *TelescopeProto) ProtoReflect() protoreflect.Message {
-	mi := &file_prover_proof_proof_proto_msgTypes[11]
+	mi := &file_prover_proof_proof_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2483,7 +2548,7 @@ func (x *TelescopeProto) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TelescopeProto.ProtoReflect.Descriptor instead.
 func (*TelescopeProto) Descriptor() ([]byte, []int) {
-	return file_prover_proof_proof_proto_rawDescGZIP(), []int{11}
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *TelescopeProto) GetItems() []*TelescopeItemProto {
@@ -2506,7 +2571,7 @@ type TelescopeItemProto struct {
 
 func (x *TelescopeItemProto) Reset() {
 	*x = TelescopeItemProto{}
-	mi := &file_prover_proof_proof_proto_msgTypes[12]
+	mi := &file_prover_proof_proof_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2518,7 +2583,7 @@ func (x *TelescopeItemProto) String() string {
 func (*TelescopeItemProto) ProtoMessage() {}
 
 func (x *TelescopeItemProto) ProtoReflect() protoreflect.Message {
-	mi := &file_prover_proof_proof_proto_msgTypes[12]
+	mi := &file_prover_proof_proof_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2531,7 +2596,7 @@ func (x *TelescopeItemProto) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TelescopeItemProto.ProtoReflect.Descriptor instead.
 func (*TelescopeItemProto) Descriptor() ([]byte, []int) {
-	return file_prover_proof_proof_proto_rawDescGZIP(), []int{12}
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *TelescopeItemProto) GetBinder() int32 {
@@ -2559,7 +2624,7 @@ type PieceRefProto struct {
 
 func (x *PieceRefProto) Reset() {
 	*x = PieceRefProto{}
-	mi := &file_prover_proof_proof_proto_msgTypes[13]
+	mi := &file_prover_proof_proof_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2571,7 +2636,7 @@ func (x *PieceRefProto) String() string {
 func (*PieceRefProto) ProtoMessage() {}
 
 func (x *PieceRefProto) ProtoReflect() protoreflect.Message {
-	mi := &file_prover_proof_proof_proto_msgTypes[13]
+	mi := &file_prover_proof_proof_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2584,7 +2649,7 @@ func (x *PieceRefProto) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PieceRefProto.ProtoReflect.Descriptor instead.
 func (*PieceRefProto) Descriptor() ([]byte, []int) {
-	return file_prover_proof_proof_proto_rawDescGZIP(), []int{13}
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *PieceRefProto) GetBlock() int32 {
@@ -2621,7 +2686,7 @@ type DefineProto struct {
 
 func (x *DefineProto) Reset() {
 	*x = DefineProto{}
-	mi := &file_prover_proof_proof_proto_msgTypes[14]
+	mi := &file_prover_proof_proof_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2633,7 +2698,7 @@ func (x *DefineProto) String() string {
 func (*DefineProto) ProtoMessage() {}
 
 func (x *DefineProto) ProtoReflect() protoreflect.Message {
-	mi := &file_prover_proof_proof_proto_msgTypes[14]
+	mi := &file_prover_proof_proof_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2646,7 +2711,7 @@ func (x *DefineProto) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DefineProto.ProtoReflect.Descriptor instead.
 func (*DefineProto) Descriptor() ([]byte, []int) {
-	return file_prover_proof_proof_proto_rawDescGZIP(), []int{14}
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *DefineProto) GetConst() uint32 {
@@ -2679,7 +2744,7 @@ type DefineDataProto struct {
 
 func (x *DefineDataProto) Reset() {
 	*x = DefineDataProto{}
-	mi := &file_prover_proof_proof_proto_msgTypes[15]
+	mi := &file_prover_proof_proof_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2691,7 +2756,7 @@ func (x *DefineDataProto) String() string {
 func (*DefineDataProto) ProtoMessage() {}
 
 func (x *DefineDataProto) ProtoReflect() protoreflect.Message {
-	mi := &file_prover_proof_proof_proto_msgTypes[15]
+	mi := &file_prover_proof_proof_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2704,7 +2769,7 @@ func (x *DefineDataProto) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DefineDataProto.ProtoReflect.Descriptor instead.
 func (*DefineDataProto) Descriptor() ([]byte, []int) {
-	return file_prover_proof_proof_proto_rawDescGZIP(), []int{15}
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *DefineDataProto) GetMk() uint32 {
@@ -2737,7 +2802,7 @@ type DefineSpecProto struct {
 
 func (x *DefineSpecProto) Reset() {
 	*x = DefineSpecProto{}
-	mi := &file_prover_proof_proof_proto_msgTypes[16]
+	mi := &file_prover_proof_proof_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2749,7 +2814,7 @@ func (x *DefineSpecProto) String() string {
 func (*DefineSpecProto) ProtoMessage() {}
 
 func (x *DefineSpecProto) ProtoReflect() protoreflect.Message {
-	mi := &file_prover_proof_proof_proto_msgTypes[16]
+	mi := &file_prover_proof_proof_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2762,7 +2827,7 @@ func (x *DefineSpecProto) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DefineSpecProto.ProtoReflect.Descriptor instead.
 func (*DefineSpecProto) Descriptor() ([]byte, []int) {
-	return file_prover_proof_proof_proto_rawDescGZIP(), []int{16}
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *DefineSpecProto) GetConsts() []uint32 {
@@ -2784,7 +2849,7 @@ type DefineTypeProto struct {
 
 func (x *DefineTypeProto) Reset() {
 	*x = DefineTypeProto{}
-	mi := &file_prover_proof_proof_proto_msgTypes[17]
+	mi := &file_prover_proof_proof_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2796,7 +2861,7 @@ func (x *DefineTypeProto) String() string {
 func (*DefineTypeProto) ProtoMessage() {}
 
 func (x *DefineTypeProto) ProtoReflect() protoreflect.Message {
-	mi := &file_prover_proof_proof_proto_msgTypes[17]
+	mi := &file_prover_proof_proof_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2809,7 +2874,7 @@ func (x *DefineTypeProto) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DefineTypeProto.ProtoReflect.Descriptor instead.
 func (*DefineTypeProto) Descriptor() ([]byte, []int) {
-	return file_prover_proof_proof_proto_rawDescGZIP(), []int{17}
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *DefineTypeProto) GetAbs() uint32 {
@@ -2833,7 +2898,7 @@ type DefineInductiveProto struct {
 
 func (x *DefineInductiveProto) Reset() {
 	*x = DefineInductiveProto{}
-	mi := &file_prover_proof_proof_proto_msgTypes[18]
+	mi := &file_prover_proof_proof_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2845,7 +2910,7 @@ func (x *DefineInductiveProto) String() string {
 func (*DefineInductiveProto) ProtoMessage() {}
 
 func (x *DefineInductiveProto) ProtoReflect() protoreflect.Message {
-	mi := &file_prover_proof_proof_proto_msgTypes[18]
+	mi := &file_prover_proof_proof_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2858,7 +2923,7 @@ func (x *DefineInductiveProto) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DefineInductiveProto.ProtoReflect.Descriptor instead.
 func (*DefineInductiveProto) Descriptor() ([]byte, []int) {
-	return file_prover_proof_proof_proto_rawDescGZIP(), []int{18}
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *DefineInductiveProto) GetConst() uint32 {
@@ -2893,7 +2958,7 @@ type DefineQuotientProto struct {
 
 func (x *DefineQuotientProto) Reset() {
 	*x = DefineQuotientProto{}
-	mi := &file_prover_proof_proof_proto_msgTypes[19]
+	mi := &file_prover_proof_proof_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2905,7 +2970,7 @@ func (x *DefineQuotientProto) String() string {
 func (*DefineQuotientProto) ProtoMessage() {}
 
 func (x *DefineQuotientProto) ProtoReflect() protoreflect.Message {
-	mi := &file_prover_proof_proof_proto_msgTypes[19]
+	mi := &file_prover_proof_proof_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2918,7 +2983,7 @@ func (x *DefineQuotientProto) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DefineQuotientProto.ProtoReflect.Descriptor instead.
 func (*DefineQuotientProto) Descriptor() ([]byte, []int) {
-	return file_prover_proof_proof_proto_rawDescGZIP(), []int{19}
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *DefineQuotientProto) GetMk() uint32 {
@@ -2959,7 +3024,7 @@ type SimpWithProto struct {
 
 func (x *SimpWithProto) Reset() {
 	*x = SimpWithProto{}
-	mi := &file_prover_proof_proof_proto_msgTypes[20]
+	mi := &file_prover_proof_proof_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2971,7 +3036,7 @@ func (x *SimpWithProto) String() string {
 func (*SimpWithProto) ProtoMessage() {}
 
 func (x *SimpWithProto) ProtoReflect() protoreflect.Message {
-	mi := &file_prover_proof_proof_proto_msgTypes[20]
+	mi := &file_prover_proof_proof_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2984,7 +3049,7 @@ func (x *SimpWithProto) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SimpWithProto.ProtoReflect.Descriptor instead.
 func (*SimpWithProto) Descriptor() ([]byte, []int) {
-	return file_prover_proof_proof_proto_rawDescGZIP(), []int{20}
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *SimpWithProto) GetRules() []*ext.HolPropProto {
@@ -3020,24 +3085,28 @@ func (x *SimpWithProto) GetRuleReading() []*ReadingProto {
 // `law.Read(instance)`): the recorded statement is the law's with its
 // components pinned to the instance's and its structure hypothesis
 // discharged, and this is the law and the instance. `law` is the law's
-// stated form. Exactly one of the other three is set: `instance`, an
+// stated form. Exactly one of the next three is set: `instance`, an
 // instance entry's stated form; `under`, the resident hypothesis the
 // reading is taken under (a hyp-free prop whose conclusion is that
 // hypothesis); `inner`, when the instance is itself a reading — a
-// projection law read at an instance.
+// projection law read at an instance. `ground` is the witness tuple
+// that fact is taken at, node indices into the section pool in the
+// fact's binder order, when the law is read at a ground instance of it
+// (`law.Read(inst.At(w…))`); empty when the fact is the instance.
 type ReadingProto struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Law           *ext.HolPropProto      `protobuf:"bytes,1,opt,name=law,proto3" json:"law,omitempty"`
 	Instance      *ext.HolPropProto      `protobuf:"bytes,2,opt,name=instance,proto3" json:"instance,omitempty"`
 	Under         *ext.HolPropProto      `protobuf:"bytes,3,opt,name=under,proto3" json:"under,omitempty"`
 	Inner         *ReadingProto          `protobuf:"bytes,4,opt,name=inner,proto3" json:"inner,omitempty"`
+	Ground        []uint32               `protobuf:"varint,5,rep,packed,name=ground,proto3" json:"ground,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ReadingProto) Reset() {
 	*x = ReadingProto{}
-	mi := &file_prover_proof_proof_proto_msgTypes[21]
+	mi := &file_prover_proof_proof_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3049,7 +3118,7 @@ func (x *ReadingProto) String() string {
 func (*ReadingProto) ProtoMessage() {}
 
 func (x *ReadingProto) ProtoReflect() protoreflect.Message {
-	mi := &file_prover_proof_proof_proto_msgTypes[21]
+	mi := &file_prover_proof_proof_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3062,7 +3131,7 @@ func (x *ReadingProto) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadingProto.ProtoReflect.Descriptor instead.
 func (*ReadingProto) Descriptor() ([]byte, []int) {
-	return file_prover_proof_proof_proto_rawDescGZIP(), []int{21}
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ReadingProto) GetLaw() *ext.HolPropProto {
@@ -3093,6 +3162,13 @@ func (x *ReadingProto) GetInner() *ReadingProto {
 	return nil
 }
 
+func (x *ReadingProto) GetGround() []uint32 {
+	if x != nil {
+		return x.Ground
+	}
+	return nil
+}
+
 // ClearHypsProto carries the 0-based hyp indices dropped by the
 // `clear_hyps` ministep. Order is irrelevant (a set); kept as recorded
 // for byte-stable round-trips.
@@ -3105,7 +3181,7 @@ type ClearHypsProto struct {
 
 func (x *ClearHypsProto) Reset() {
 	*x = ClearHypsProto{}
-	mi := &file_prover_proof_proof_proto_msgTypes[22]
+	mi := &file_prover_proof_proof_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3117,7 +3193,7 @@ func (x *ClearHypsProto) String() string {
 func (*ClearHypsProto) ProtoMessage() {}
 
 func (x *ClearHypsProto) ProtoReflect() protoreflect.Message {
-	mi := &file_prover_proof_proof_proto_msgTypes[22]
+	mi := &file_prover_proof_proof_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3130,7 +3206,7 @@ func (x *ClearHypsProto) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClearHypsProto.ProtoReflect.Descriptor instead.
 func (*ClearHypsProto) Descriptor() ([]byte, []int) {
-	return file_prover_proof_proof_proto_rawDescGZIP(), []int{22}
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *ClearHypsProto) GetHypIndices() []int32 {
@@ -3216,14 +3292,17 @@ type ByPremiseProto struct {
 	// consumer that re-runs the step from the record (emit's CNF
 	// collector) installs it as the executor did. Absent for every other
 	// premise, whose clause form, where it has one, is Normalize(install).
-	Clause        *ext.HolPropProto `protobuf:"bytes,11,opt,name=clause,proto3" json:"clause,omitempty"`
+	Clause *ext.HolPropProto `protobuf:"bytes,11,opt,name=clause,proto3" json:"clause,omitempty"`
+	// The authoring macro that supplied this law. Replay uses the
+	// recorded premise itself. Only source rendering elides the law.
+	InferredBy    string `protobuf:"bytes,12,opt,name=inferred_by,json=inferredBy,proto3" json:"inferred_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ByPremiseProto) Reset() {
 	*x = ByPremiseProto{}
-	mi := &file_prover_proof_proof_proto_msgTypes[23]
+	mi := &file_prover_proof_proof_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3235,7 +3314,7 @@ func (x *ByPremiseProto) String() string {
 func (*ByPremiseProto) ProtoMessage() {}
 
 func (x *ByPremiseProto) ProtoReflect() protoreflect.Message {
-	mi := &file_prover_proof_proof_proto_msgTypes[23]
+	mi := &file_prover_proof_proof_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3248,7 +3327,7 @@ func (x *ByPremiseProto) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ByPremiseProto.ProtoReflect.Descriptor instead.
 func (*ByPremiseProto) Descriptor() ([]byte, []int) {
-	return file_prover_proof_proof_proto_rawDescGZIP(), []int{23}
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *ByPremiseProto) GetInstall() *ext.HolPropProto {
@@ -3328,6 +3407,13 @@ func (x *ByPremiseProto) GetClause() *ext.HolPropProto {
 	return nil
 }
 
+func (x *ByPremiseProto) GetInferredBy() string {
+	if x != nil {
+		return x.InferredBy
+	}
+	return ""
+}
+
 // NamedWitnessProto is one (binder, term) pin of a By premise's named
 // table: the binder by its STATED name, the term a node index into the
 // section pool.
@@ -3341,7 +3427,7 @@ type NamedWitnessProto struct {
 
 func (x *NamedWitnessProto) Reset() {
 	*x = NamedWitnessProto{}
-	mi := &file_prover_proof_proof_proto_msgTypes[24]
+	mi := &file_prover_proof_proof_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3353,7 +3439,7 @@ func (x *NamedWitnessProto) String() string {
 func (*NamedWitnessProto) ProtoMessage() {}
 
 func (x *NamedWitnessProto) ProtoReflect() protoreflect.Message {
-	mi := &file_prover_proof_proof_proto_msgTypes[24]
+	mi := &file_prover_proof_proof_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3366,7 +3452,7 @@ func (x *NamedWitnessProto) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NamedWitnessProto.ProtoReflect.Descriptor instead.
 func (*NamedWitnessProto) Descriptor() ([]byte, []int) {
-	return file_prover_proof_proof_proto_rawDescGZIP(), []int{24}
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *NamedWitnessProto) GetBinder() string {
@@ -3404,7 +3490,7 @@ type ByShapeProto struct {
 
 func (x *ByShapeProto) Reset() {
 	*x = ByShapeProto{}
-	mi := &file_prover_proof_proof_proto_msgTypes[25]
+	mi := &file_prover_proof_proof_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3416,7 +3502,7 @@ func (x *ByShapeProto) String() string {
 func (*ByShapeProto) ProtoMessage() {}
 
 func (x *ByShapeProto) ProtoReflect() protoreflect.Message {
-	mi := &file_prover_proof_proof_proto_msgTypes[25]
+	mi := &file_prover_proof_proof_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3429,7 +3515,7 @@ func (x *ByShapeProto) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ByShapeProto.ProtoReflect.Descriptor instead.
 func (*ByShapeProto) Descriptor() ([]byte, []int) {
-	return file_prover_proof_proof_proto_rawDescGZIP(), []int{25}
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *ByShapeProto) GetPre() bool {
@@ -3510,7 +3596,7 @@ type AcRegroupProto struct {
 
 func (x *AcRegroupProto) Reset() {
 	*x = AcRegroupProto{}
-	mi := &file_prover_proof_proof_proto_msgTypes[26]
+	mi := &file_prover_proof_proof_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3522,7 +3608,7 @@ func (x *AcRegroupProto) String() string {
 func (*AcRegroupProto) ProtoMessage() {}
 
 func (x *AcRegroupProto) ProtoReflect() protoreflect.Message {
-	mi := &file_prover_proof_proof_proto_msgTypes[26]
+	mi := &file_prover_proof_proof_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3535,7 +3621,7 @@ func (x *AcRegroupProto) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AcRegroupProto.ProtoReflect.Descriptor instead.
 func (*AcRegroupProto) Descriptor() ([]byte, []int) {
-	return file_prover_proof_proof_proto_rawDescGZIP(), []int{26}
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *AcRegroupProto) GetAssoc() *ext.HolPropProto {
@@ -3568,15 +3654,18 @@ type ByProto struct {
 	// the leaf's premises read as an abelian diagram, chase_depth the
 	// number of pull-back rounds the author wrote (Depth(k)). Mutually
 	// exclusive with arith and settac.
-	Chase         bool   `protobuf:"varint,7,opt,name=chase,proto3" json:"chase,omitempty"`
-	ChaseDepth    uint32 `protobuf:"varint,8,opt,name=chase_depth,json=chaseDepth,proto3" json:"chase_depth,omitempty"`
+	Chase      bool   `protobuf:"varint,7,opt,name=chase,proto3" json:"chase,omitempty"`
+	ChaseDepth uint32 `protobuf:"varint,8,opt,name=chase_depth,json=chaseDepth,proto3" json:"chase_depth,omitempty"`
+	// Present only for composed calls. Indices refer to the installed
+	// premises above, after inserting reading companions and reordering.
+	Arguments     []*ByArgumentProto `protobuf:"bytes,9,rep,name=arguments,proto3" json:"arguments,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ByProto) Reset() {
 	*x = ByProto{}
-	mi := &file_prover_proof_proof_proto_msgTypes[27]
+	mi := &file_prover_proof_proof_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3588,7 +3677,7 @@ func (x *ByProto) String() string {
 func (*ByProto) ProtoMessage() {}
 
 func (x *ByProto) ProtoReflect() protoreflect.Message {
-	mi := &file_prover_proof_proof_proto_msgTypes[27]
+	mi := &file_prover_proof_proof_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3601,7 +3690,7 @@ func (x *ByProto) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ByProto.ProtoReflect.Descriptor instead.
 func (*ByProto) Descriptor() ([]byte, []int) {
-	return file_prover_proof_proof_proto_rawDescGZIP(), []int{27}
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *ByProto) GetPremises() []*ByPremiseProto {
@@ -3653,6 +3742,68 @@ func (x *ByProto) GetChaseDepth() uint32 {
 	return 0
 }
 
+func (x *ByProto) GetArguments() []*ByArgumentProto {
+	if x != nil {
+		return x.Arguments
+	}
+	return nil
+}
+
+// A group has a constructor name and any number of explicit inputs.
+// An ordinary argument has no constructor and one input. Multiple
+// arguments can refer to the same installed premise.
+type ByArgumentProto struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Constructor   string                 `protobuf:"bytes,1,opt,name=constructor,proto3" json:"constructor,omitempty"`
+	Inputs        []uint32               `protobuf:"varint,2,rep,packed,name=inputs,proto3" json:"inputs,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ByArgumentProto) Reset() {
+	*x = ByArgumentProto{}
+	mi := &file_prover_proof_proof_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ByArgumentProto) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ByArgumentProto) ProtoMessage() {}
+
+func (x *ByArgumentProto) ProtoReflect() protoreflect.Message {
+	mi := &file_prover_proof_proof_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ByArgumentProto.ProtoReflect.Descriptor instead.
+func (*ByArgumentProto) Descriptor() ([]byte, []int) {
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *ByArgumentProto) GetConstructor() string {
+	if x != nil {
+		return x.Constructor
+	}
+	return ""
+}
+
+func (x *ByArgumentProto) GetInputs() []uint32 {
+	if x != nil {
+		return x.Inputs
+	}
+	return nil
+}
+
 type DetailedProofProto struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Serializes the nodes in the proof tree in preorder traversal
@@ -3665,7 +3816,7 @@ type DetailedProofProto struct {
 
 func (x *DetailedProofProto) Reset() {
 	*x = DetailedProofProto{}
-	mi := &file_prover_proof_proof_proto_msgTypes[28]
+	mi := &file_prover_proof_proof_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3677,7 +3828,7 @@ func (x *DetailedProofProto) String() string {
 func (*DetailedProofProto) ProtoMessage() {}
 
 func (x *DetailedProofProto) ProtoReflect() protoreflect.Message {
-	mi := &file_prover_proof_proof_proto_msgTypes[28]
+	mi := &file_prover_proof_proof_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3690,7 +3841,7 @@ func (x *DetailedProofProto) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DetailedProofProto.ProtoReflect.Descriptor instead.
 func (*DetailedProofProto) Descriptor() ([]byte, []int) {
-	return file_prover_proof_proof_proto_rawDescGZIP(), []int{28}
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *DetailedProofProto) GetSteps() []*StepProto {
@@ -3816,7 +3967,7 @@ type CNFCache struct {
 
 func (x *CNFCache) Reset() {
 	*x = CNFCache{}
-	mi := &file_prover_proof_proof_proto_msgTypes[29]
+	mi := &file_prover_proof_proof_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3828,7 +3979,7 @@ func (x *CNFCache) String() string {
 func (*CNFCache) ProtoMessage() {}
 
 func (x *CNFCache) ProtoReflect() protoreflect.Message {
-	mi := &file_prover_proof_proof_proto_msgTypes[29]
+	mi := &file_prover_proof_proof_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3841,7 +3992,7 @@ func (x *CNFCache) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CNFCache.ProtoReflect.Descriptor instead.
 func (*CNFCache) Descriptor() ([]byte, []int) {
-	return file_prover_proof_proof_proto_rawDescGZIP(), []int{29}
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *CNFCache) GetEntries() map[string]*refuter.CNFRefuteProofProto {
@@ -3910,7 +4061,7 @@ type CapabilityList struct {
 
 func (x *CapabilityList) Reset() {
 	*x = CapabilityList{}
-	mi := &file_prover_proof_proof_proto_msgTypes[30]
+	mi := &file_prover_proof_proof_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3922,7 +4073,7 @@ func (x *CapabilityList) String() string {
 func (*CapabilityList) ProtoMessage() {}
 
 func (x *CapabilityList) ProtoReflect() protoreflect.Message {
-	mi := &file_prover_proof_proof_proto_msgTypes[30]
+	mi := &file_prover_proof_proof_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3935,7 +4086,7 @@ func (x *CapabilityList) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CapabilityList.ProtoReflect.Descriptor instead.
 func (*CapabilityList) Descriptor() ([]byte, []int) {
-	return file_prover_proof_proof_proto_rawDescGZIP(), []int{30}
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *CapabilityList) GetNames() []string {
@@ -3956,7 +4107,7 @@ type EntryList struct {
 
 func (x *EntryList) Reset() {
 	*x = EntryList{}
-	mi := &file_prover_proof_proof_proto_msgTypes[31]
+	mi := &file_prover_proof_proof_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3968,7 +4119,7 @@ func (x *EntryList) String() string {
 func (*EntryList) ProtoMessage() {}
 
 func (x *EntryList) ProtoReflect() protoreflect.Message {
-	mi := &file_prover_proof_proof_proto_msgTypes[31]
+	mi := &file_prover_proof_proof_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3981,7 +4132,7 @@ func (x *EntryList) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EntryList.ProtoReflect.Descriptor instead.
 func (*EntryList) Descriptor() ([]byte, []int) {
-	return file_prover_proof_proof_proto_rawDescGZIP(), []int{31}
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *EntryList) GetNames() []string {
@@ -4003,7 +4154,7 @@ type RowList struct {
 
 func (x *RowList) Reset() {
 	*x = RowList{}
-	mi := &file_prover_proof_proof_proto_msgTypes[32]
+	mi := &file_prover_proof_proof_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4015,7 +4166,7 @@ func (x *RowList) String() string {
 func (*RowList) ProtoMessage() {}
 
 func (x *RowList) ProtoReflect() protoreflect.Message {
-	mi := &file_prover_proof_proof_proto_msgTypes[32]
+	mi := &file_prover_proof_proof_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4028,7 +4179,7 @@ func (x *RowList) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RowList.ProtoReflect.Descriptor instead.
 func (*RowList) Descriptor() ([]byte, []int) {
-	return file_prover_proof_proof_proto_rawDescGZIP(), []int{32}
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *RowList) GetCertificates() []string {
@@ -4075,7 +4226,7 @@ type ByConditionPlanProto struct {
 
 func (x *ByConditionPlanProto) Reset() {
 	*x = ByConditionPlanProto{}
-	mi := &file_prover_proof_proof_proto_msgTypes[33]
+	mi := &file_prover_proof_proof_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4087,7 +4238,7 @@ func (x *ByConditionPlanProto) String() string {
 func (*ByConditionPlanProto) ProtoMessage() {}
 
 func (x *ByConditionPlanProto) ProtoReflect() protoreflect.Message {
-	mi := &file_prover_proof_proof_proto_msgTypes[33]
+	mi := &file_prover_proof_proof_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4100,7 +4251,7 @@ func (x *ByConditionPlanProto) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ByConditionPlanProto.ProtoReflect.Descriptor instead.
 func (*ByConditionPlanProto) Descriptor() ([]byte, []int) {
-	return file_prover_proof_proof_proto_rawDescGZIP(), []int{33}
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *ByConditionPlanProto) GetPool() *ext.PoolProto {
@@ -4146,7 +4297,7 @@ type ByGroundingProto struct {
 
 func (x *ByGroundingProto) Reset() {
 	*x = ByGroundingProto{}
-	mi := &file_prover_proof_proof_proto_msgTypes[34]
+	mi := &file_prover_proof_proof_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4158,7 +4309,7 @@ func (x *ByGroundingProto) String() string {
 func (*ByGroundingProto) ProtoMessage() {}
 
 func (x *ByGroundingProto) ProtoReflect() protoreflect.Message {
-	mi := &file_prover_proof_proof_proto_msgTypes[34]
+	mi := &file_prover_proof_proof_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4171,7 +4322,7 @@ func (x *ByGroundingProto) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ByGroundingProto.ProtoReflect.Descriptor instead.
 func (*ByGroundingProto) Descriptor() ([]byte, []int) {
-	return file_prover_proof_proof_proto_rawDescGZIP(), []int{34}
+	return file_prover_proof_proof_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *ByGroundingProto) GetHyp() uint32 {
@@ -4198,7 +4349,7 @@ type SpecializeProto_Hyp struct {
 
 func (x *SpecializeProto_Hyp) Reset() {
 	*x = SpecializeProto_Hyp{}
-	mi := &file_prover_proof_proof_proto_msgTypes[35]
+	mi := &file_prover_proof_proof_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4210,7 +4361,7 @@ func (x *SpecializeProto_Hyp) String() string {
 func (*SpecializeProto_Hyp) ProtoMessage() {}
 
 func (x *SpecializeProto_Hyp) ProtoReflect() protoreflect.Message {
-	mi := &file_prover_proof_proof_proto_msgTypes[35]
+	mi := &file_prover_proof_proof_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4274,13 +4425,19 @@ const file_prover_proof_proof_proto_rawDesc = "" +
 	"\rHypIndexProto\x12 \n" +
 	"\thyp_index\x18\x01 \x01(\x05H\x00R\bhypIndex\x88\x01\x01B\f\n" +
 	"\n" +
-	"_hyp_index\":\n" +
+	"_hyp_index\"f\n" +
+	"\x0fStripQuantProto\x12 \n" +
+	"\thyp_index\x18\x01 \x01(\x05H\x00R\bhypIndex\x88\x01\x01\x12\x19\n" +
+	"\x05count\x18\x02 \x01(\x05H\x01R\x05count\x88\x01\x01B\f\n" +
+	"\n" +
+	"_hyp_indexB\b\n" +
+	"\x06_count\":\n" +
 	"\aRwProto\x12\x1b\n" +
 	"\thyp_index\x18\x01 \x01(\x05R\bhypIndex\x12\x12\n" +
 	"\x04flip\x18\x02 \x01(\bR\x04flip\"M\n" +
 	"\vSetTacProto\x12\x16\n" +
 	"\x06consts\x18\x01 \x03(\tR\x06consts\x12&\n" +
-	"\x04mode\x18\x02 \x01(\x0e2\x12.prover.SetTacModeR\x04mode\"\xde\x1b\n" +
+	"\x04mode\x18\x02 \x01(\x0e2\x12.prover.SetTacModeR\x04mode\"\xe0\x1b\n" +
 	"\tStepProto\x12%\n" +
 	"\x04goal\x18\x01 \x01(\v2\x11.ext.HolPropProtoR\x04goal\x12.\n" +
 	"\tsub_goals\x18\x03 \x03(\v2\x11.ext.HolPropProtoR\bsubGoals\x124\n" +
@@ -4306,8 +4463,8 @@ const file_prover_proof_proof_proto_rawDesc = "" +
 	"\tstrip_imp\x18\x12 \x01(\v2\x16.google.protobuf.EmptyH\x00R\bstripImp\x125\n" +
 	"\tsplit_iff\x18\x14 \x01(\v2\x16.google.protobuf.EmptyH\x00R\bsplitIff\x12;\n" +
 	"\rsplit_hyp_iff\x18\x15 \x01(\v2\x15.prover.HypIndexProtoH\x00R\vsplitHypIff\x12?\n" +
-	"\x0fsplit_hyp_imply\x18\x16 \x01(\v2\x15.prover.HypIndexProtoH\x00R\rsplitHypImply\x128\n" +
-	"\vstrip_quant\x18\x13 \x01(\v2\x15.prover.HypIndexProtoH\x00R\n" +
+	"\x0fsplit_hyp_imply\x18\x16 \x01(\v2\x15.prover.HypIndexProtoH\x00R\rsplitHypImply\x12:\n" +
+	"\vstrip_quant\x18\x13 \x01(\v2\x17.prover.StripQuantProtoH\x00R\n" +
 	"stripQuant\x12;\n" +
 	"\fstrip_quant1\x186 \x01(\v2\x16.google.protobuf.EmptyH\x00R\vstripQuant1\x12\x1a\n" +
 	"\awitness\x18\x17 \x01(\rH\x00R\awitness\x128\n" +
@@ -4414,15 +4571,16 @@ const file_prover_proof_proof_proto_rawDesc = "" +
 	"\x05rules\x18\x01 \x03(\v2\x11.ext.HolPropProtoR\x05rules\x12\x1b\n" +
 	"\trule_flip\x18\x02 \x03(\bR\bruleFlip\x12\x15\n" +
 	"\x06at_hyp\x18\x03 \x01(\x05R\x05atHyp\x127\n" +
-	"\frule_reading\x18\x04 \x03(\v2\x14.prover.ReadingProtoR\vruleReading\"\xb7\x01\n" +
+	"\frule_reading\x18\x04 \x03(\v2\x14.prover.ReadingProtoR\vruleReading\"\xcf\x01\n" +
 	"\fReadingProto\x12#\n" +
 	"\x03law\x18\x01 \x01(\v2\x11.ext.HolPropProtoR\x03law\x12-\n" +
 	"\binstance\x18\x02 \x01(\v2\x11.ext.HolPropProtoR\binstance\x12'\n" +
 	"\x05under\x18\x03 \x01(\v2\x11.ext.HolPropProtoR\x05under\x12*\n" +
-	"\x05inner\x18\x04 \x01(\v2\x14.prover.ReadingProtoR\x05inner\"1\n" +
+	"\x05inner\x18\x04 \x01(\v2\x14.prover.ReadingProtoR\x05inner\x12\x16\n" +
+	"\x06ground\x18\x05 \x03(\rR\x06ground\"1\n" +
 	"\x0eClearHypsProto\x12\x1f\n" +
 	"\vhyp_indices\x18\x01 \x03(\x05R\n" +
-	"hypIndices\"\x9e\x03\n" +
+	"hypIndices\"\xbf\x03\n" +
 	"\x0eByPremiseProto\x12+\n" +
 	"\ainstall\x18\x01 \x01(\v2\x11.ext.HolPropProtoR\ainstall\x12/\n" +
 	"\treference\x18\x02 \x01(\v2\x11.ext.HolPropProtoR\treference\x12\x1c\n" +
@@ -4435,7 +4593,9 @@ const file_prover_proof_proof_proto_rawDesc = "" +
 	"\vcoefficient\x18\t \x01(\rR\vcoefficient\x12.\n" +
 	"\areading\x18\n" +
 	" \x01(\v2\x14.prover.ReadingProtoR\areading\x12)\n" +
-	"\x06clause\x18\v \x01(\v2\x11.ext.HolPropProtoR\x06clause\"?\n" +
+	"\x06clause\x18\v \x01(\v2\x11.ext.HolPropProtoR\x06clause\x12\x1f\n" +
+	"\vinferred_by\x18\f \x01(\tR\n" +
+	"inferredBy\"?\n" +
 	"\x11NamedWitnessProto\x12\x16\n" +
 	"\x06binder\x18\x01 \x01(\tR\x06binder\x12\x12\n" +
 	"\x04term\x18\x02 \x01(\rR\x04term\"\xd6\x01\n" +
@@ -4452,7 +4612,7 @@ const file_prover_proof_proof_proto_rawDesc = "" +
 	"\x03raw\x18\a \x01(\bR\x03raw\"^\n" +
 	"\x0eAcRegroupProto\x12'\n" +
 	"\x05assoc\x18\x01 \x01(\v2\x11.ext.HolPropProtoR\x05assoc\x12#\n" +
-	"\x03sym\x18\x02 \x01(\v2\x11.ext.HolPropProtoR\x03sym\"\xfd\x01\n" +
+	"\x03sym\x18\x02 \x01(\v2\x11.ext.HolPropProtoR\x03sym\"\xb4\x02\n" +
 	"\aByProto\x122\n" +
 	"\bpremises\x18\x01 \x03(\v2\x16.prover.ByPremiseProtoR\bpremises\x12*\n" +
 	"\x05shape\x18\x02 \x01(\v2\x14.prover.ByShapeProtoR\x05shape\x12\x14\n" +
@@ -4461,7 +4621,11 @@ const file_prover_proof_proof_proto_rawDesc = "" +
 	"\x06settac\x18\x05 \x01(\bR\x06settac\x12\x14\n" +
 	"\x05chase\x18\a \x01(\bR\x05chase\x12\x1f\n" +
 	"\vchase_depth\x18\b \x01(\rR\n" +
-	"chaseDepthJ\x04\b\x06\x10\aR\twordarith\"a\n" +
+	"chaseDepth\x125\n" +
+	"\targuments\x18\t \x03(\v2\x17.prover.ByArgumentProtoR\targumentsJ\x04\b\x06\x10\aR\twordarith\"K\n" +
+	"\x0fByArgumentProto\x12 \n" +
+	"\vconstructor\x18\x01 \x01(\tR\vconstructor\x12\x16\n" +
+	"\x06inputs\x18\x02 \x03(\rR\x06inputs\"a\n" +
 	"\x12DetailedProofProto\x12'\n" +
 	"\x05steps\x18\x01 \x03(\v2\x11.prover.StepProtoR\x05steps\x12\"\n" +
 	"\x04pool\x18\x02 \x01(\v2\x0e.ext.PoolProtoR\x04pool\"\xd4\b\n" +
@@ -4534,7 +4698,7 @@ func file_prover_proof_proof_proto_rawDescGZIP() []byte {
 }
 
 var file_prover_proof_proof_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_prover_proof_proof_proto_msgTypes = make([]protoimpl.MessageInfo, 43)
+var file_prover_proof_proof_proto_msgTypes = make([]protoimpl.MessageInfo, 45)
 var file_prover_proof_proof_proto_goTypes = []any{
 	(SetTacMode)(0),                     // 0: prover.SetTacMode
 	(ElementarityProto_Mode)(0),         // 1: prover.ElementarityProto.Mode
@@ -4546,155 +4710,158 @@ var file_prover_proof_proof_proto_goTypes = []any{
 	(*CongrArgProto)(nil),               // 7: prover.CongrArgProto
 	(*CongrFunProto)(nil),               // 8: prover.CongrFunProto
 	(*HypIndexProto)(nil),               // 9: prover.HypIndexProto
-	(*RwProto)(nil),                     // 10: prover.RwProto
-	(*SetTacProto)(nil),                 // 11: prover.SetTacProto
-	(*StepProto)(nil),                   // 12: prover.StepProto
-	(*ElementarityProto)(nil),           // 13: prover.ElementarityProto
-	(*TelescopeProto)(nil),              // 14: prover.TelescopeProto
-	(*TelescopeItemProto)(nil),          // 15: prover.TelescopeItemProto
-	(*PieceRefProto)(nil),               // 16: prover.PieceRefProto
-	(*DefineProto)(nil),                 // 17: prover.DefineProto
-	(*DefineDataProto)(nil),             // 18: prover.DefineDataProto
-	(*DefineSpecProto)(nil),             // 19: prover.DefineSpecProto
-	(*DefineTypeProto)(nil),             // 20: prover.DefineTypeProto
-	(*DefineInductiveProto)(nil),        // 21: prover.DefineInductiveProto
-	(*DefineQuotientProto)(nil),         // 22: prover.DefineQuotientProto
-	(*SimpWithProto)(nil),               // 23: prover.SimpWithProto
-	(*ReadingProto)(nil),                // 24: prover.ReadingProto
-	(*ClearHypsProto)(nil),              // 25: prover.ClearHypsProto
-	(*ByPremiseProto)(nil),              // 26: prover.ByPremiseProto
-	(*NamedWitnessProto)(nil),           // 27: prover.NamedWitnessProto
-	(*ByShapeProto)(nil),                // 28: prover.ByShapeProto
-	(*AcRegroupProto)(nil),              // 29: prover.AcRegroupProto
-	(*ByProto)(nil),                     // 30: prover.ByProto
-	(*DetailedProofProto)(nil),          // 31: prover.DetailedProofProto
-	(*CNFCache)(nil),                    // 32: prover.CNFCache
-	(*CapabilityList)(nil),              // 33: prover.CapabilityList
-	(*EntryList)(nil),                   // 34: prover.EntryList
-	(*RowList)(nil),                     // 35: prover.RowList
-	(*ByConditionPlanProto)(nil),        // 36: prover.ByConditionPlanProto
-	(*ByGroundingProto)(nil),            // 37: prover.ByGroundingProto
-	(*SpecializeProto_Hyp)(nil),         // 38: prover.SpecializeProto.Hyp
-	nil,                                 // 39: prover.CNFCache.EntriesEntry
-	nil,                                 // 40: prover.CNFCache.PlansEntry
-	nil,                                 // 41: prover.CNFCache.MemberCapabilitiesEntry
-	nil,                                 // 42: prover.CNFCache.MemberDepsEntry
-	nil,                                 // 43: prover.CNFCache.MemberRowsEntry
-	nil,                                 // 44: prover.CNFCache.MemberUnfoldsEntry
-	nil,                                 // 45: prover.CNFCache.ExactKeysEntry
-	(*ext.HolPropProto)(nil),            // 46: ext.HolPropProto
-	(*emptypb.Empty)(nil),               // 47: google.protobuf.Empty
-	(*ext.PoolProto)(nil),               // 48: ext.PoolProto
-	(*refuter.CNFRefuteProofProto)(nil), // 49: refuter.CNFRefuteProofProto
+	(*StripQuantProto)(nil),             // 10: prover.StripQuantProto
+	(*RwProto)(nil),                     // 11: prover.RwProto
+	(*SetTacProto)(nil),                 // 12: prover.SetTacProto
+	(*StepProto)(nil),                   // 13: prover.StepProto
+	(*ElementarityProto)(nil),           // 14: prover.ElementarityProto
+	(*TelescopeProto)(nil),              // 15: prover.TelescopeProto
+	(*TelescopeItemProto)(nil),          // 16: prover.TelescopeItemProto
+	(*PieceRefProto)(nil),               // 17: prover.PieceRefProto
+	(*DefineProto)(nil),                 // 18: prover.DefineProto
+	(*DefineDataProto)(nil),             // 19: prover.DefineDataProto
+	(*DefineSpecProto)(nil),             // 20: prover.DefineSpecProto
+	(*DefineTypeProto)(nil),             // 21: prover.DefineTypeProto
+	(*DefineInductiveProto)(nil),        // 22: prover.DefineInductiveProto
+	(*DefineQuotientProto)(nil),         // 23: prover.DefineQuotientProto
+	(*SimpWithProto)(nil),               // 24: prover.SimpWithProto
+	(*ReadingProto)(nil),                // 25: prover.ReadingProto
+	(*ClearHypsProto)(nil),              // 26: prover.ClearHypsProto
+	(*ByPremiseProto)(nil),              // 27: prover.ByPremiseProto
+	(*NamedWitnessProto)(nil),           // 28: prover.NamedWitnessProto
+	(*ByShapeProto)(nil),                // 29: prover.ByShapeProto
+	(*AcRegroupProto)(nil),              // 30: prover.AcRegroupProto
+	(*ByProto)(nil),                     // 31: prover.ByProto
+	(*ByArgumentProto)(nil),             // 32: prover.ByArgumentProto
+	(*DetailedProofProto)(nil),          // 33: prover.DetailedProofProto
+	(*CNFCache)(nil),                    // 34: prover.CNFCache
+	(*CapabilityList)(nil),              // 35: prover.CapabilityList
+	(*EntryList)(nil),                   // 36: prover.EntryList
+	(*RowList)(nil),                     // 37: prover.RowList
+	(*ByConditionPlanProto)(nil),        // 38: prover.ByConditionPlanProto
+	(*ByGroundingProto)(nil),            // 39: prover.ByGroundingProto
+	(*SpecializeProto_Hyp)(nil),         // 40: prover.SpecializeProto.Hyp
+	nil,                                 // 41: prover.CNFCache.EntriesEntry
+	nil,                                 // 42: prover.CNFCache.PlansEntry
+	nil,                                 // 43: prover.CNFCache.MemberCapabilitiesEntry
+	nil,                                 // 44: prover.CNFCache.MemberDepsEntry
+	nil,                                 // 45: prover.CNFCache.MemberRowsEntry
+	nil,                                 // 46: prover.CNFCache.MemberUnfoldsEntry
+	nil,                                 // 47: prover.CNFCache.ExactKeysEntry
+	(*ext.HolPropProto)(nil),            // 48: ext.HolPropProto
+	(*emptypb.Empty)(nil),               // 49: google.protobuf.Empty
+	(*ext.PoolProto)(nil),               // 50: ext.PoolProto
+	(*refuter.CNFRefuteProofProto)(nil), // 51: refuter.CNFRefuteProofProto
 }
 var file_prover_proof_proof_proto_depIdxs = []int32{
-	46,  // 0: prover.KnownThmProto.stronger_goal:type_name -> ext.HolPropProto
-	46,  // 1: prover.KnownThmProto.equivalent_thm:type_name -> ext.HolPropProto
-	24,  // 2: prover.KnownThmProto.reading:type_name -> prover.ReadingProto
-	38,  // 3: prover.SpecializeProto.hyps:type_name -> prover.SpecializeProto.Hyp
+	48,  // 0: prover.KnownThmProto.stronger_goal:type_name -> ext.HolPropProto
+	48,  // 1: prover.KnownThmProto.equivalent_thm:type_name -> ext.HolPropProto
+	25,  // 2: prover.KnownThmProto.reading:type_name -> prover.ReadingProto
+	40,  // 3: prover.SpecializeProto.hyps:type_name -> prover.SpecializeProto.Hyp
 	0,   // 4: prover.SetTacProto.mode:type_name -> prover.SetTacMode
-	46,  // 5: prover.StepProto.goal:type_name -> ext.HolPropProto
-	46,  // 6: prover.StepProto.sub_goals:type_name -> ext.HolPropProto
+	48,  // 5: prover.StepProto.goal:type_name -> ext.HolPropProto
+	48,  // 6: prover.StepProto.sub_goals:type_name -> ext.HolPropProto
 	3,   // 7: prover.StepProto.axiom_def:type_name -> prover.AxiomDefProto
 	4,   // 8: prover.StepProto.known_thm:type_name -> prover.KnownThmProto
-	47,  // 9: prover.StepProto.cnf_refute:type_name -> google.protobuf.Empty
-	47,  // 10: prover.StepProto.trivial_simplify:type_name -> google.protobuf.Empty
-	47,  // 11: prover.StepProto.basic:type_name -> google.protobuf.Empty
+	49,  // 9: prover.StepProto.cnf_refute:type_name -> google.protobuf.Empty
+	49,  // 10: prover.StepProto.trivial_simplify:type_name -> google.protobuf.Empty
+	49,  // 11: prover.StepProto.basic:type_name -> google.protobuf.Empty
 	5,   // 12: prover.StepProto.denote:type_name -> prover.AutoDenoteProto
-	46,  // 13: prover.StepProto.lemma:type_name -> ext.HolPropProto
-	46,  // 14: prover.StepProto.type_inst:type_name -> ext.HolPropProto
-	47,  // 15: prover.StepProto.cond_rewrite:type_name -> google.protobuf.Empty
-	47,  // 16: prover.StepProto.rewrite:type_name -> google.protobuf.Empty
-	47,  // 17: prover.StepProto.split_conj:type_name -> google.protobuf.Empty
-	47,  // 18: prover.StepProto.split_conj_all:type_name -> google.protobuf.Empty
+	48,  // 13: prover.StepProto.lemma:type_name -> ext.HolPropProto
+	48,  // 14: prover.StepProto.type_inst:type_name -> ext.HolPropProto
+	49,  // 15: prover.StepProto.cond_rewrite:type_name -> google.protobuf.Empty
+	49,  // 16: prover.StepProto.rewrite:type_name -> google.protobuf.Empty
+	49,  // 17: prover.StepProto.split_conj:type_name -> google.protobuf.Empty
+	49,  // 18: prover.StepProto.split_conj_all:type_name -> google.protobuf.Empty
 	9,   // 19: prover.StepProto.split_disj:type_name -> prover.HypIndexProto
-	47,  // 20: prover.StepProto.strip_imp:type_name -> google.protobuf.Empty
-	47,  // 21: prover.StepProto.split_iff:type_name -> google.protobuf.Empty
+	49,  // 20: prover.StepProto.strip_imp:type_name -> google.protobuf.Empty
+	49,  // 21: prover.StepProto.split_iff:type_name -> google.protobuf.Empty
 	9,   // 22: prover.StepProto.split_hyp_iff:type_name -> prover.HypIndexProto
 	9,   // 23: prover.StepProto.split_hyp_imply:type_name -> prover.HypIndexProto
-	9,   // 24: prover.StepProto.strip_quant:type_name -> prover.HypIndexProto
-	47,  // 25: prover.StepProto.strip_quant1:type_name -> google.protobuf.Empty
-	47,  // 26: prover.StepProto.assumption:type_name -> google.protobuf.Empty
-	47,  // 27: prover.StepProto.refl:type_name -> google.protobuf.Empty
-	47,  // 28: prover.StepProto.membership_read:type_name -> google.protobuf.Empty
-	47,  // 29: prover.StepProto.record_read:type_name -> google.protobuf.Empty
-	47,  // 30: prover.StepProto.record_parts:type_name -> google.protobuf.Empty
-	47,  // 31: prover.StepProto.numeral_read:type_name -> google.protobuf.Empty
-	47,  // 32: prover.StepProto.left:type_name -> google.protobuf.Empty
-	47,  // 33: prover.StepProto.right:type_name -> google.protobuf.Empty
-	47,  // 34: prover.StepProto.funext:type_name -> google.protobuf.Empty
-	47,  // 35: prover.StepProto.by_contra:type_name -> google.protobuf.Empty
-	47,  // 36: prover.StepProto.symm:type_name -> google.protobuf.Empty
-	47,  // 37: prover.StepProto.congr:type_name -> google.protobuf.Empty
-	47,  // 38: prover.StepProto.trivial_normalized:type_name -> google.protobuf.Empty
-	46,  // 39: prover.StepProto.lean_rw:type_name -> ext.HolPropProto
-	46,  // 40: prover.StepProto.assert:type_name -> ext.HolPropProto
+	10,  // 24: prover.StepProto.strip_quant:type_name -> prover.StripQuantProto
+	49,  // 25: prover.StepProto.strip_quant1:type_name -> google.protobuf.Empty
+	49,  // 26: prover.StepProto.assumption:type_name -> google.protobuf.Empty
+	49,  // 27: prover.StepProto.refl:type_name -> google.protobuf.Empty
+	49,  // 28: prover.StepProto.membership_read:type_name -> google.protobuf.Empty
+	49,  // 29: prover.StepProto.record_read:type_name -> google.protobuf.Empty
+	49,  // 30: prover.StepProto.record_parts:type_name -> google.protobuf.Empty
+	49,  // 31: prover.StepProto.numeral_read:type_name -> google.protobuf.Empty
+	49,  // 32: prover.StepProto.left:type_name -> google.protobuf.Empty
+	49,  // 33: prover.StepProto.right:type_name -> google.protobuf.Empty
+	49,  // 34: prover.StepProto.funext:type_name -> google.protobuf.Empty
+	49,  // 35: prover.StepProto.by_contra:type_name -> google.protobuf.Empty
+	49,  // 36: prover.StepProto.symm:type_name -> google.protobuf.Empty
+	49,  // 37: prover.StepProto.congr:type_name -> google.protobuf.Empty
+	49,  // 38: prover.StepProto.trivial_normalized:type_name -> google.protobuf.Empty
+	48,  // 39: prover.StepProto.lean_rw:type_name -> ext.HolPropProto
+	48,  // 40: prover.StepProto.assert:type_name -> ext.HolPropProto
 	7,   // 41: prover.StepProto.congr_arg:type_name -> prover.CongrArgProto
 	8,   // 42: prover.StepProto.congr_fun:type_name -> prover.CongrFunProto
-	47,  // 43: prover.StepProto.arith:type_name -> google.protobuf.Empty
-	46,  // 44: prover.StepProto.lemma_preserve:type_name -> ext.HolPropProto
-	10,  // 45: prover.StepProto.rw:type_name -> prover.RwProto
-	25,  // 46: prover.StepProto.clear_hyps:type_name -> prover.ClearHypsProto
-	11,  // 47: prover.StepProto.set_tac:type_name -> prover.SetTacProto
-	23,  // 48: prover.StepProto.simp_with:type_name -> prover.SimpWithProto
+	49,  // 43: prover.StepProto.arith:type_name -> google.protobuf.Empty
+	48,  // 44: prover.StepProto.lemma_preserve:type_name -> ext.HolPropProto
+	11,  // 45: prover.StepProto.rw:type_name -> prover.RwProto
+	26,  // 46: prover.StepProto.clear_hyps:type_name -> prover.ClearHypsProto
+	12,  // 47: prover.StepProto.set_tac:type_name -> prover.SetTacProto
+	24,  // 48: prover.StepProto.simp_with:type_name -> prover.SimpWithProto
 	6,   // 49: prover.StepProto.specialize:type_name -> prover.SpecializeProto
-	46,  // 50: prover.StepProto.paired_beta:type_name -> ext.HolPropProto
-	30,  // 51: prover.StepProto.by:type_name -> prover.ByProto
-	17,  // 52: prover.StepProto.define:type_name -> prover.DefineProto
-	18,  // 53: prover.StepProto.define_data:type_name -> prover.DefineDataProto
-	19,  // 54: prover.StepProto.define_spec:type_name -> prover.DefineSpecProto
-	20,  // 55: prover.StepProto.define_type:type_name -> prover.DefineTypeProto
-	29,  // 56: prover.StepProto.ac_regroup:type_name -> prover.AcRegroupProto
-	21,  // 57: prover.StepProto.define_inductive:type_name -> prover.DefineInductiveProto
-	47,  // 58: prover.StepProto.ring_normalize:type_name -> google.protobuf.Empty
-	22,  // 59: prover.StepProto.define_quotient:type_name -> prover.DefineQuotientProto
-	47,  // 60: prover.StepProto.split_hyp_conj:type_name -> google.protobuf.Empty
-	14,  // 61: prover.StepProto.open_telescope:type_name -> prover.TelescopeProto
-	13,  // 62: prover.StepProto.elementarity:type_name -> prover.ElementarityProto
+	48,  // 50: prover.StepProto.paired_beta:type_name -> ext.HolPropProto
+	31,  // 51: prover.StepProto.by:type_name -> prover.ByProto
+	18,  // 52: prover.StepProto.define:type_name -> prover.DefineProto
+	19,  // 53: prover.StepProto.define_data:type_name -> prover.DefineDataProto
+	20,  // 54: prover.StepProto.define_spec:type_name -> prover.DefineSpecProto
+	21,  // 55: prover.StepProto.define_type:type_name -> prover.DefineTypeProto
+	30,  // 56: prover.StepProto.ac_regroup:type_name -> prover.AcRegroupProto
+	22,  // 57: prover.StepProto.define_inductive:type_name -> prover.DefineInductiveProto
+	49,  // 58: prover.StepProto.ring_normalize:type_name -> google.protobuf.Empty
+	23,  // 59: prover.StepProto.define_quotient:type_name -> prover.DefineQuotientProto
+	49,  // 60: prover.StepProto.split_hyp_conj:type_name -> google.protobuf.Empty
+	15,  // 61: prover.StepProto.open_telescope:type_name -> prover.TelescopeProto
+	14,  // 62: prover.StepProto.elementarity:type_name -> prover.ElementarityProto
 	1,   // 63: prover.ElementarityProto.mode:type_name -> prover.ElementarityProto.Mode
 	2,   // 64: prover.ElementarityProto.theory:type_name -> prover.ElementarityProto.Theory
-	46,  // 65: prover.ElementarityProto.family:type_name -> ext.HolPropProto
-	46,  // 66: prover.ElementarityProto.fact:type_name -> ext.HolPropProto
-	46,  // 67: prover.ElementarityProto.facts:type_name -> ext.HolPropProto
-	15,  // 68: prover.TelescopeProto.items:type_name -> prover.TelescopeItemProto
-	16,  // 69: prover.TelescopeItemProto.pieces:type_name -> prover.PieceRefProto
-	46,  // 70: prover.SimpWithProto.rules:type_name -> ext.HolPropProto
-	24,  // 71: prover.SimpWithProto.rule_reading:type_name -> prover.ReadingProto
-	46,  // 72: prover.ReadingProto.law:type_name -> ext.HolPropProto
-	46,  // 73: prover.ReadingProto.instance:type_name -> ext.HolPropProto
-	46,  // 74: prover.ReadingProto.under:type_name -> ext.HolPropProto
-	24,  // 75: prover.ReadingProto.inner:type_name -> prover.ReadingProto
-	46,  // 76: prover.ByPremiseProto.install:type_name -> ext.HolPropProto
-	46,  // 77: prover.ByPremiseProto.reference:type_name -> ext.HolPropProto
-	27,  // 78: prover.ByPremiseProto.named:type_name -> prover.NamedWitnessProto
-	24,  // 79: prover.ByPremiseProto.reading:type_name -> prover.ReadingProto
-	46,  // 80: prover.ByPremiseProto.clause:type_name -> ext.HolPropProto
-	46,  // 81: prover.AcRegroupProto.assoc:type_name -> ext.HolPropProto
-	46,  // 82: prover.AcRegroupProto.sym:type_name -> ext.HolPropProto
-	26,  // 83: prover.ByProto.premises:type_name -> prover.ByPremiseProto
-	28,  // 84: prover.ByProto.shape:type_name -> prover.ByShapeProto
-	12,  // 85: prover.DetailedProofProto.steps:type_name -> prover.StepProto
-	48,  // 86: prover.DetailedProofProto.pool:type_name -> ext.PoolProto
-	39,  // 87: prover.CNFCache.entries:type_name -> prover.CNFCache.EntriesEntry
-	40,  // 88: prover.CNFCache.plans:type_name -> prover.CNFCache.PlansEntry
-	41,  // 89: prover.CNFCache.member_capabilities:type_name -> prover.CNFCache.MemberCapabilitiesEntry
-	42,  // 90: prover.CNFCache.member_deps:type_name -> prover.CNFCache.MemberDepsEntry
-	43,  // 91: prover.CNFCache.member_rows:type_name -> prover.CNFCache.MemberRowsEntry
-	44,  // 92: prover.CNFCache.member_unfolds:type_name -> prover.CNFCache.MemberUnfoldsEntry
-	45,  // 93: prover.CNFCache.exact_keys:type_name -> prover.CNFCache.ExactKeysEntry
-	48,  // 94: prover.ByConditionPlanProto.pool:type_name -> ext.PoolProto
-	37,  // 95: prover.ByConditionPlanProto.groundings:type_name -> prover.ByGroundingProto
-	49,  // 96: prover.CNFCache.EntriesEntry.value:type_name -> refuter.CNFRefuteProofProto
-	36,  // 97: prover.CNFCache.PlansEntry.value:type_name -> prover.ByConditionPlanProto
-	33,  // 98: prover.CNFCache.MemberCapabilitiesEntry.value:type_name -> prover.CapabilityList
-	34,  // 99: prover.CNFCache.MemberDepsEntry.value:type_name -> prover.EntryList
-	35,  // 100: prover.CNFCache.MemberRowsEntry.value:type_name -> prover.RowList
-	34,  // 101: prover.CNFCache.MemberUnfoldsEntry.value:type_name -> prover.EntryList
-	102, // [102:102] is the sub-list for method output_type
-	102, // [102:102] is the sub-list for method input_type
-	102, // [102:102] is the sub-list for extension type_name
-	102, // [102:102] is the sub-list for extension extendee
-	0,   // [0:102] is the sub-list for field type_name
+	48,  // 65: prover.ElementarityProto.family:type_name -> ext.HolPropProto
+	48,  // 66: prover.ElementarityProto.fact:type_name -> ext.HolPropProto
+	48,  // 67: prover.ElementarityProto.facts:type_name -> ext.HolPropProto
+	16,  // 68: prover.TelescopeProto.items:type_name -> prover.TelescopeItemProto
+	17,  // 69: prover.TelescopeItemProto.pieces:type_name -> prover.PieceRefProto
+	48,  // 70: prover.SimpWithProto.rules:type_name -> ext.HolPropProto
+	25,  // 71: prover.SimpWithProto.rule_reading:type_name -> prover.ReadingProto
+	48,  // 72: prover.ReadingProto.law:type_name -> ext.HolPropProto
+	48,  // 73: prover.ReadingProto.instance:type_name -> ext.HolPropProto
+	48,  // 74: prover.ReadingProto.under:type_name -> ext.HolPropProto
+	25,  // 75: prover.ReadingProto.inner:type_name -> prover.ReadingProto
+	48,  // 76: prover.ByPremiseProto.install:type_name -> ext.HolPropProto
+	48,  // 77: prover.ByPremiseProto.reference:type_name -> ext.HolPropProto
+	28,  // 78: prover.ByPremiseProto.named:type_name -> prover.NamedWitnessProto
+	25,  // 79: prover.ByPremiseProto.reading:type_name -> prover.ReadingProto
+	48,  // 80: prover.ByPremiseProto.clause:type_name -> ext.HolPropProto
+	48,  // 81: prover.AcRegroupProto.assoc:type_name -> ext.HolPropProto
+	48,  // 82: prover.AcRegroupProto.sym:type_name -> ext.HolPropProto
+	27,  // 83: prover.ByProto.premises:type_name -> prover.ByPremiseProto
+	29,  // 84: prover.ByProto.shape:type_name -> prover.ByShapeProto
+	32,  // 85: prover.ByProto.arguments:type_name -> prover.ByArgumentProto
+	13,  // 86: prover.DetailedProofProto.steps:type_name -> prover.StepProto
+	50,  // 87: prover.DetailedProofProto.pool:type_name -> ext.PoolProto
+	41,  // 88: prover.CNFCache.entries:type_name -> prover.CNFCache.EntriesEntry
+	42,  // 89: prover.CNFCache.plans:type_name -> prover.CNFCache.PlansEntry
+	43,  // 90: prover.CNFCache.member_capabilities:type_name -> prover.CNFCache.MemberCapabilitiesEntry
+	44,  // 91: prover.CNFCache.member_deps:type_name -> prover.CNFCache.MemberDepsEntry
+	45,  // 92: prover.CNFCache.member_rows:type_name -> prover.CNFCache.MemberRowsEntry
+	46,  // 93: prover.CNFCache.member_unfolds:type_name -> prover.CNFCache.MemberUnfoldsEntry
+	47,  // 94: prover.CNFCache.exact_keys:type_name -> prover.CNFCache.ExactKeysEntry
+	50,  // 95: prover.ByConditionPlanProto.pool:type_name -> ext.PoolProto
+	39,  // 96: prover.ByConditionPlanProto.groundings:type_name -> prover.ByGroundingProto
+	51,  // 97: prover.CNFCache.EntriesEntry.value:type_name -> refuter.CNFRefuteProofProto
+	38,  // 98: prover.CNFCache.PlansEntry.value:type_name -> prover.ByConditionPlanProto
+	35,  // 99: prover.CNFCache.MemberCapabilitiesEntry.value:type_name -> prover.CapabilityList
+	36,  // 100: prover.CNFCache.MemberDepsEntry.value:type_name -> prover.EntryList
+	37,  // 101: prover.CNFCache.MemberRowsEntry.value:type_name -> prover.RowList
+	36,  // 102: prover.CNFCache.MemberUnfoldsEntry.value:type_name -> prover.EntryList
+	103, // [103:103] is the sub-list for method output_type
+	103, // [103:103] is the sub-list for method input_type
+	103, // [103:103] is the sub-list for extension type_name
+	103, // [103:103] is the sub-list for extension extendee
+	0,   // [0:103] is the sub-list for field type_name
 }
 
 func init() { file_prover_proof_proof_proto_init() }
@@ -4707,7 +4874,8 @@ func file_prover_proof_proof_proto_init() {
 		(*AxiomDefProto_Const)(nil),
 	}
 	file_prover_proof_proof_proto_msgTypes[6].OneofWrappers = []any{}
-	file_prover_proof_proof_proto_msgTypes[9].OneofWrappers = []any{
+	file_prover_proof_proof_proto_msgTypes[7].OneofWrappers = []any{}
+	file_prover_proof_proof_proto_msgTypes[10].OneofWrappers = []any{
 		(*StepProto_AxiomDef)(nil),
 		(*StepProto_KnownThm)(nil),
 		(*StepProto_CnfRefute)(nil),
@@ -4772,19 +4940,19 @@ func file_prover_proof_proof_proto_init() {
 		(*StepProto_OpenTelescope)(nil),
 		(*StepProto_Elementarity)(nil),
 	}
-	file_prover_proof_proof_proto_msgTypes[10].OneofWrappers = []any{
+	file_prover_proof_proof_proto_msgTypes[11].OneofWrappers = []any{
 		(*ElementarityProto_Entry)(nil),
 		(*ElementarityProto_Family)(nil),
 		(*ElementarityProto_Fact)(nil),
 	}
-	file_prover_proof_proof_proto_msgTypes[14].OneofWrappers = []any{}
+	file_prover_proof_proof_proto_msgTypes[15].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_prover_proof_proof_proto_rawDesc), len(file_prover_proof_proof_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   43,
+			NumMessages:   45,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

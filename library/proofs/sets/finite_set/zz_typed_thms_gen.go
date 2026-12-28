@@ -1337,6 +1337,34 @@ func (th finiteUnionsThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[ext.Set[Type
 	return th.Inst[Type0]().At(s)
 }
 
+type finiteValueCodeThm struct{ entry *registry.ProofEntry }
+
+func (th finiteValueCodeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteValueCodeThm) DepName() string { return th.entry.Name }
+
+func (th finiteValueCodeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteValueCodeThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th finiteValueCodeThm) At[Type0, Type1 TypePhantom](S ext.Typed[ext.Set[Type0]], H ext.Typed[ext.Fun[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(S, H)
+}
+
+type finiteValueCodeReading struct{ fact Fact }
+
+func (th finiteValueCodeReading) AsFact() Fact { return th.fact }
+
+func (th finiteValueCodeThm) Read(instance any) finiteValueCodeReading {
+	return finiteValueCodeReading{fact: Read(th.entry, instance)}
+}
+
+func (th finiteValueCodeReading) At[Type0, Type1 TypePhantom](H ext.Typed[ext.Fun[Type0, Type1]]) Fact {
+	return th.fact.At(H)
+}
+
 type foldExistsThm struct{ entry *registry.ProofEntry }
 
 func (th foldExistsThm) Entry() *registry.ProofEntry { return th.entry }

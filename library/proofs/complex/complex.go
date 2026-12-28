@@ -32,6 +32,7 @@ package complex
 import (
 	_ "github.com/euc-ai/xugo/library/proofs/complex/gamma_factors"
 	_ "github.com/euc-ai/xugo/library/proofs/complex/holomorphic_integral"
+	_ "github.com/euc-ai/xugo/library/proofs/complex/laplace_transform"
 	_ "github.com/euc-ai/xugo/library/proofs/complex/lattice_poisson"
 	_ "github.com/euc-ai/xugo/library/proofs/complex/prime_tauberian"
 

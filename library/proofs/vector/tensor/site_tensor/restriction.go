@@ -30,8 +30,9 @@ import (
 // is a tensor on J by hypothesis, and it comes from itself by no linear
 // maps at all, the reflexive half of the closure.
 var RestrictionRefl = restrictionReflThm{family.Add(registry.ProofEntry{
-	Name: "RestrictionRefl",
-	Key:  "prop_e43fad20eb83ca35",
+	Name:       "RestrictionRefl",
+	Key:        "prop_e43fad20eb83ca35",
+	Structural: true,
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). ∀J:set(B). ∀T:site_tensor(A, B).",
 		Hypotheses: []string{
@@ -52,8 +53,9 @@ var RestrictionRefl = restrictionReflThm{family.Add(registry.ProofEntry{
 // to U followed by those that take U to T take V to T, the closure's
 // transitivity.
 var RestrictionTrans = restrictionTransThm{family.Add(registry.ProofEntry{
-	Name: "RestrictionTrans",
-	Key:  "prop_af7d0b9ce980ca4e",
+	Name:       "RestrictionTrans",
+	Key:        "prop_af7d0b9ce980ca4e",
+	Structural: true,
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). ∀J:set(B). ∀T U V:site_tensor(A, B).",
 		Hypotheses: []string{
@@ -259,7 +261,6 @@ var OperationPreservesRestriction = operationPreservesRestrictionThm{family.Add(
 		onImage, localMaps, restricts Fact,
 	) {
 		ops := a.TermAs[RingOps[A]]("R")
-		image := a.TermAs[SiteTensor[A, B]]("F(U)")
 		a.Show(
 			"by induction along the restriction of T to U",
 			ByInduction(
@@ -281,19 +282,11 @@ var OperationPreservesRestriction = operationPreservesRestrictionThm{family.Add(
 						carried := b.Assume()
 						b.Show(
 							"compose the restriction of the mapped image with the one carried",
-							By(
-								carried,
-								localMaps.At(X, s, L, M),
-								RestrictionTrans.At(
-									ops,
-									J,
-									b.TermAs[SiteTensor[A, B]]("F(site_map(R, s, L, M, X))"),
-									b.TermAs[SiteTensor[A, B]]("F(X)"),
-									image)))
+							ByStructure(carried, localMaps.At(X, s, L, M)))
 					})),
 				Case(
 					"at U the image restricts to itself",
-					By(onImage, RestrictionRefl.At(ops, J, image)))))
+					ByStructure(onImage))))
 	}),
 })}
 
@@ -339,11 +332,11 @@ var SiteSliceRestriction = siteSliceRestrictionThm{family.Add(registry.ProofEntr
 		onT, active, selected Fact,
 	) {
 		ring := a.TermAs[RingOps[A]]("R")
-		defaults := a.TermAs[Set[Fun[Nat, Nat]]]("{λk:num. 0}")
+		emptyOnly := a.TermAs[Set[Fun[Nat, Nat]]]("{λk:num. 0}")
 		row := a.TermAs[Fun2[Fun[Nat, Nat], Fun[Nat, Nat], A]](
 			"λv u:(num → num). COND(u ∈ K, R.one, R.zero)")
 		slice := a.TermAs[SiteTensor[A, B]]("«slice»(R, s, K, T)")
-		finiteDefaults := finite_set.FiniteSing.At(a.TermAs[Fun[Nat, Nat]]("λk:num. 0"))
+		finiteEmpty := finite_set.FiniteSing.At(a.TermAs[Fun[Nat, Nat]]("λk:num. 0"))
 		rowEntries := a.Have(
 			"the indicator row of K has its entries in the carrier",
 			"∀u:(num → num). COND(u ∈ K, R.one, R.zero) ∈ R.carrier",
@@ -351,16 +344,16 @@ var SiteSliceRestriction = siteSliceRestrictionThm{family.Add(registry.ProofEntr
 		sliceOnJ := a.Have(
 			"the slice is a tensor on J",
 			"site_tensor_on(R, J, «slice»(R, s, K, T))",
-			By(onT, active, rowEntries, finiteDefaults, MapOn.Read(R).AsFact().At(J, s, defaults, row, T)))
+			By(onT, active, rowEntries, finiteEmpty, MapOn.Read(R).AsFact().At(J, s, emptyOnly, row, T)))
 		labels := a.Have(
-			"the slice has the default label alone at s and the labels of T elsewhere",
+			"the slice has the empty label alone at s and the labels of T elsewhere",
 			"«slice»(R, s, K, T).labels = λt:B. COND(t = s, {λk:num. 0}, T.labels(t))",
 			Simp(Fwd(SiteMapDef), Fwd(SiteLabelsDef)),
 			Refl())
 		sliceOnRemaining := a.Have(
 			"so s can be dropped from its sites",
 			"site_tensor_on(R, J ∖ {s}, «slice»(R, s, K, T))",
-			By(sliceOnJ, labels, DefaultSiteRemovable.At(ring, J, slice, s)))
+			By(sliceOnJ, labels, EmptySiteRemovable.At(ring, J, slice, s)))
 		restricts := a.Have(
 			"a map at one site of T is a restriction of T",
 			"site_restriction(R, J, «slice»(R, s, K, T), T)",
@@ -368,9 +361,9 @@ var SiteSliceRestriction = siteSliceRestrictionThm{family.Add(registry.ProofEntr
 				onT,
 				active,
 				rowEntries,
-				finiteDefaults,
+				finiteEmpty,
 				RestrictionRefl.At(ring, J, T),
-				RestrictionMap.At(ring, J, s, defaults, row, T, T)))
+				RestrictionMap.At(ring, J, s, emptyOnly, row, T, T)))
 		sameLabels := a.Have(
 			"away from s the slice keeps the labels of T",
 			"∀t:B. t ≠ s ⇒ «slice»(R, s, K, T).labels(t) = T.labels(t)",
@@ -388,14 +381,14 @@ var SiteSliceRestriction = siteSliceRestrictionThm{family.Add(registry.ProofEntr
 				clauses := b.Conjuncts(
 					b.Simplified(word, Fwd(indexed_functions.IndexedFunctionsDef)),
 					"on the sites of J ∖ {s} y takes labels of the slice",
-					"off them y takes the default label")
+					"off them y takes the empty label")
 				onSites, offSites := clauses[0], clauses[1]
 				atS := b.Have(
-					"s is no site of J ∖ {s}, so y takes the default label there",
+					"s is no site of J ∖ {s}, so y takes the empty label there",
 					"y(s) ∈ {λk:num. 0}",
 					BySets(offSites.At(s)))
 				elsewhere := b.Have(
-					"away from s, y takes a label of T: the slice keeps them on J, and off J both are the default",
+					"away from s, y takes a label of T: the slice keeps them on J, and off J both are the empty label",
 					"∀t:B. t ≠ s ⇒ y(t) ∈ T.labels(t)",
 					Derive(func(c *Argument) {
 						t := c.FixAs[B]("t")
@@ -565,8 +558,9 @@ var RestrictionOn = restrictionOnThm{family.Add(registry.ProofEntry{
 // induction along the closure carries that through any number of maps: were U's
 // coefficients all zero, so would T's be.
 var RestrictionNonzero = restrictionNonzeroThm{family.Add(registry.ProofEntry{
-	Name: "RestrictionNonzero",
-	Key:  "prop_1ae8a2a78a108692",
+	Name:       "RestrictionNonzero",
+	Key:        "prop_1ae8a2a78a108692",
+	Structural: true,
 	Build: family.Theorem(Statement{
 		Binders: "∀R:comm_ring_on(A). ∀J:set(B). ∀T U:site_tensor(A, B).",
 		Hypotheses: []string{
@@ -982,11 +976,6 @@ var RestrictionByMatrices = restrictionByMatricesThm{family.Add(registry.ProofEn
 								"T and U have the same labels",
 								"T.labels = U.labels",
 								By(sameAt, set_basic.NotInEmpty))
-							single := b.Have(
-								"over no sites the one choice of labels is λs. λk. 0",
-								"indexed_functions(∅, λs:B. λk:num. 0, U.labels) = {λs:B. λk:num. 0}",
-								Simp(Fwd(set_basic.Extension), Fwd(indexed_functions.IndexedFunctionsDef), Fwd(set_basic.InSing)),
-								By(set_basic.NotInEmpty))
 							noSites := b.Have(
 								"so the formula over no sites is one times U's coefficient",
 								"∀y:(B → num → num). "+
@@ -1005,7 +994,10 @@ var RestrictionByMatrices = restrictionByMatricesThm{family.Add(registry.ProofEn
 										By(comm_ring.OneIn.Read(R), coeffs, comm_ring.MulIn.Read(R)))
 									c.Show(
 										"the sum has its one term at λs. λk. 0, where the empty product is one and y is kept",
-										Simp(Fwd(single), Fwd(finite_sum.ModuleSumEmpty), Fwd(set_basic.NotInEmpty)),
+										Simp(
+											Fwd(indexed_functions.IndexedFunctionsEmpty),
+											Fwd(finite_sum.ModuleSumEmpty),
+											Fwd(set_basic.NotInEmpty)),
 										By(
 											term,
 											set_basic.InSing,
@@ -1047,7 +1039,8 @@ var RestrictionByMatrices = restrictionByMatricesThm{family.Add(registry.ProofEn
 								By(sameLabels, coeffsAgree, SiteTensorData.Ext))
 							b.Show(
 								"and U is a restriction of itself",
-								By(Normalized, same, onU, RestrictionRefl))
+								same.Rw(),
+								ByStructure(onU))
 						}),
 					),
 					Case(
@@ -1138,7 +1131,7 @@ var RestrictionByMatrices = restrictionByMatricesThm{family.Add(registry.ProofEn
 								By(induction, sInJ, onV, labels, entries, overS))
 							b.Show(
 								"and restriction is transitive",
-								By(toV, fromU, RestrictionTrans))
+								ByStructure(toV, fromU))
 						}),
 					)))
 		})
@@ -1215,7 +1208,7 @@ var RestrictionByMatricesEverySite = restrictionByMatricesEverySiteThm{family.Ad
 							"site by site: z at a site of J, and off J both y and z are λk. 0",
 							"(λs:B. COND(s ∈ J, z(s), y(s))) = z",
 							Funext(),
-							By(isChoice, zIn, indexed_functions.IndexedFunctionsInactive))
+							ByIndex(isChoice, zIn))
 						c.Show(
 							"so the two terms are one",
 							laid.Rw(),
@@ -1245,6 +1238,190 @@ var RestrictionByMatricesEverySite = restrictionByMatricesEverySiteThm{family.Ad
 				laidFormula,
 				set_order.SubsetRefl.At(J),
 				Read(RestrictionByMatrices, R).At(J, J, T, U, M)))
+	}),
+})}
+
+// RestrictionAtSite — T is a restriction of U on J when one matrix M at a site o of J takes U to T:
+// off o the labels agree, and T's coefficient at y sums, over U's labels u at o, M(y(o), u) times
+// U's coefficient at y with u laid at o. It is RestrictionByMatrices at the one site o: a choice of
+// U's labels on {o} is a label at o laid over the one choice on no sites
+// (finite_sum.ModuleSumIndexedFunctionsInsert), and the product over {o} is its one factor.
+var RestrictionAtSite = restrictionAtSiteThm{family.Add(registry.ProofEntry{
+	Name: "RestrictionAtSite",
+	Key:  "prop_bc3a2a030223a41b",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). " +
+			"∀J:set(B). " +
+			"∀o:B. " +
+			"∀T U:site_tensor(A, B). " +
+			"∀M:((num → num) → (num → num) → A).",
+		Hypotheses: []string{
+			"site_tensor_on(R, J, T)",
+			"site_tensor_on(R, J, U)",
+			"o ∈ J",
+			"∀s:B. s ≠ o ⇒ T.labels(s) = U.labels(s)",
+			"∀v u:(num → num). M(v, u) ∈ R.carrier",
+			"∀y:(B → num → num). y ∈ indexed_functions(J, λs:B. λk:num. 0, T.labels) ⇒ T.coeff(y) = «row»(y)",
+		},
+		Conclusion: "site_restriction(R, J, T, U)",
+		Abbrev: Abbrev{
+			{Name: "row", Text: "λy:(B → num → num). " +
+				"    module_sum(R.add, " +
+				"        R.zero, " +
+				"        U.labels(o), " +
+				"        λu:(num → num). M(y(o), u) * U.coeff(λs:B. COND(s = o, u, y(s))))"},
+			{Name: "summand", Text: "λy z:(B → num → num). " +
+				"    module_sum(R.mul, R.one, {o}, λs:B. M(y(s), z(s))) * " +
+				"    U.coeff(λs:B. COND(s ∈ {o}, z(s), y(s)))"},
+		},
+	}, func(
+		a *Argument,
+		R comm_ring.CommRingFact[on.R],
+		J *Expr[Set[B]],
+		o *Expr[B],
+		T, U *Expr[SiteTensor[A, B]],
+		M *Arrow2[Fun[Nat, Nat], Fun[Nat, Nat], A],
+		onT, onU, oIn, sameOff, entries, coefficients Fact,
+	) {
+		additive, multiplicative := comm_ring.AddMonoidOn.Read(R), comm_ring.MulMonoidOn.Read(R)
+		none := a.TermAs[Fun[B, Fun[Nat, Nat]]]("λs:B. λk:num. 0")
+		site := a.TermAs[Set[B]]("{o}")
+		atO := a.Have(
+			"o is the one site of {o}",
+			"o ∈ {o}",
+			By(set_basic.InSing))
+		regroup := a.Have(
+			"the sum over the choices of U's labels on {o} is the sum over its labels at o",
+			"∀y:(B → num → num). "+
+				"    module_sum(R.add, "+
+				"        R.zero, "+
+				"        indexed_functions({o}, λs:B. λk:num. 0, U.labels), "+
+				"        «summand»(y)) = "+
+				"    «row»(y)",
+			Derive(func(b *Argument) {
+				b.FixAs[Fun[B, Fun[Nat, Nat]]]("y")
+				summands := b.Have(
+					"every summand lies in R",
+					"∀z:(B → num → num). «summand»(y, z) ∈ R.carrier",
+					By(
+						entries,
+						onU,
+						comm_ring.MulIn.Read(R),
+						finite_sum.ModuleSumIn.Read(multiplicative),
+						finite_set.FiniteSing,
+						OnCoeffIn.Read(R)))
+				expand := b.Have(
+					"a choice on {o} is a label v at o laid over the one choice on no sites",
+					"module_sum(R.add, R.zero, indexed_functions({o}, λs:B. λk:num. 0, U.labels), «summand»(y)) = "+
+						"module_sum(R.add, "+
+						"    R.zero, "+
+						"    U.labels(o), "+
+						"    λv:(num → num). "+
+						"        module_sum(R.add, "+
+						"            R.zero, "+
+						"            indexed_functions(∅, λs:B. λk:num. 0, U.labels), "+
+						"            λf:(B → num → num). «summand»(y, λi:B. COND(i = o, v, f(i)))))",
+					By(
+						summands,
+						onU,
+						finite_set.FiniteRules,
+						set_basic.NotInEmpty,
+						OnLabelsFinite,
+						finite_sum.ModuleSumIndexedFunctionsInsert.Read(additive).At(
+							b.TermAs[Set[B]]("∅"),
+							o,
+							none,
+							b.TermAs[Fun[B, Set[Fun[Nat, Nat]]]]("U.labels"),
+							b.TermAs[Fun[Fun[B, Fun[Nat, Nat]], A]]("«summand»(y)"))))
+				terms := b.Have(
+					"at each label v the inner sum is its one term, v laid at o",
+					"∀v:(num → num). "+
+						"    module_sum(R.add, "+
+						"        R.zero, "+
+						"        indexed_functions(∅, λs:B. λk:num. 0, U.labels), "+
+						"        λf:(B → num → num). «summand»(y, λi:B. COND(i = o, v, f(i)))) = "+
+						"    M(y(o), v) * U.coeff(λs:B. COND(s = o, v, y(s)))",
+					Derive(func(c *Argument) {
+						c.FixAs[Fun[Nat, Nat]]("v")
+						product := c.Have(
+							"the product over {o} is its one factor",
+							"module_sum(R.mul, R.one, {o}, λs:B. M(y(s), COND(s = o, v, λk:num. 0))) = M(y(o), v)",
+							By(
+								entries,
+								atO,
+								set_order.SubsetRefl.At(site),
+								finite_sum.ModuleSumSingle.Read(multiplicative).At(
+									site,
+									o,
+									c.TermAs[Fun[B, A]]("λs:B. M(y(s), COND(s = o, v, λk:num. 0))"))))
+						laid := c.Have(
+							"the summand at v laid at o lies in R",
+							"«summand»(y, λi:B. COND(i = o, v, λk:num. 0)) ∈ R.carrier",
+							By(summands))
+						chosen := c.Have(
+							"λs. λk. 0 is the one choice",
+							"(λs:B. λk:num. 0) ∈ {λs:B. λk:num. 0}",
+							By(set_basic.InSing))
+						outer := c.Have(
+							"a sum over one choice is its term",
+							"module_sum(R.add, "+
+								"    R.zero, "+
+								"    {λs:B. λk:num. 0}, "+
+								"    λf:(B → num → num). «summand»(y, λi:B. COND(i = o, v, f(i)))) = "+
+								"«summand»(y, λi:B. COND(i = o, v, λk:num. 0))",
+							By(
+								laid,
+								chosen,
+								set_order.SubsetRefl.At(c.TermAs[Set[Fun[B, Fun[Nat, Nat]]]]("{λs:B. λk:num. 0}")),
+								finite_sum.ModuleSumSingle.Read(additive).At(
+									c.TermAs[Set[Fun[B, Fun[Nat, Nat]]]]("{λs:B. λk:num. 0}"),
+									none,
+									c.TermAs[Fun[Fun[B, Fun[Nat, Nat]], A]](
+										"λf:(B → num → num). «summand»(y, λi:B. COND(i = o, v, f(i)))"))))
+						c.Show(
+							"v laid at o and then over y is y with v at o",
+							Simp(Fwd(indexed_functions.IndexedFunctionsEmpty)),
+							outer.Rw(),
+							product.Rw(),
+							Simp(Fwd(set_basic.InSing)),
+							Basic())
+					}))
+				b.Show(
+					"so the two sums agree term by term",
+					By(expand, terms, finite_sum.ModuleSumCongruence))
+			}))
+		inside := a.Have(
+			"the site o lies in J",
+			"{o} ⊆ J",
+			BySets(oIn))
+		offSite := a.Have(
+			"off {o} the labels agree",
+			"∀s:B. s ∉ {o} ⇒ T.labels(s) = U.labels(s)",
+			By(Normalized, sameOff, set_basic.InSing))
+		formula := a.Have(
+			"T's coefficients are the sums over the choices of U's labels on {o}",
+			Statement{
+				Binders:    "∀y:(B → num → num).",
+				Hypotheses: []string{"y ∈ indexed_functions(J, λs:B. λk:num. 0, T.labels)"},
+				Conclusion: "T.coeff(y) = " +
+					"module_sum(R.add, R.zero, indexed_functions({o}, λs:B. λk:num. 0, U.labels), «summand»(y))",
+			},
+			By(regroup, coefficients))
+		a.Show(
+			"one matrix at the site o",
+			By(
+				onT,
+				onU,
+				inside,
+				offSite,
+				entries,
+				formula,
+				Read(RestrictionByMatrices, R).At(
+					J,
+					site,
+					T,
+					U,
+					a.Term("λs:B. M"))))
 	}),
 })}
 
@@ -1328,7 +1505,7 @@ var RestrictionByLabelMap = restrictionByLabelMapThm{family.Add(registry.ProofEn
 						Conclusion: "«weight»(y, z) * U.coeff(z) = COND(z = «copy»(y), U.coeff(«copy»(y)), R.zero)",
 					},
 					Derive(func(c *Argument) {
-						z := c.FixAs[Fun[B, Fun[Nat, Nat]]]()
+						c.FixAs[Fun[B, Fun[Nat, Nat]]]()
 						choice := c.Assume()
 						c.Cases(c.Term("z = «copy»(y)"))
 						c.When(
@@ -1349,16 +1526,7 @@ var RestrictionByLabelMap = restrictionByLabelMapThm{family.Add(registry.ProofEn
 								t, apart := d.ObtainAs[B](
 									"a site of J where z and the copy differ",
 									"∃t:B. t ∈ J ∧ z(t) ≠ φ(t, y(t))",
-									By(
-										other,
-										choice,
-										copyIn,
-										indexed_functions.IndexedFunctionsExtensional.At(
-											J,
-											d.TermAs[Fun[B, Fun[Nat, Nat]]]("λs:B. λk:num. 0"),
-											d.TermAs[Fun2[B, Fun[Nat, Nat], Bool]]("U.labels"),
-											z,
-											copied)))
+									ByIndex(other, choice, copyIn))
 								factors := d.TermAs[Fun[B, A]]("λs:B. COND(z(s) = φ(s, y(s)), R.one, R.zero)")
 								zero := d.Have(
 									"the factor at t is zero, and so is the product over J",
@@ -1473,7 +1641,7 @@ var RestrictionBothWays = restrictionBothWaysThm{family.Add(registry.ProofEntry{
 				Conclusion: "U.coeff(z) = T.coeff(λs:B. COND(s ∈ J, ψ(s, z(s)), λk:num. 0))",
 			},
 			Derive(func(b *Argument) {
-				z := b.FixAs[Fun2[B, Nat, Nat]]("z")
+				b.FixAs[Fun2[B, Nat, Nat]]("z")
 				choice := b.Assume()
 				copied := b.TermAs[Fun2[B, Nat, Nat]]("λs:B. COND(s ∈ J, ψ(s, z(s)), λk:num. 0)")
 				copyIn := b.Have(
@@ -1494,24 +1662,14 @@ var RestrictionBothWays = restrictionBothWaysThm{family.Add(registry.ProofEntry{
 							func(d *Argument, inJ Fact) {
 								d.Show(
 									"z's label at s is one of U's",
-									By(
-										Normalized,
-										inJ,
-										choice,
-										indexed_functions.IndexedFunctionsCoordinate.At(
-											J,
-											d.TermAs[Fun2[B, Nat, Nat]]("λs:B. λk:num. 0"),
-											d.TermAs[Fun[B, Set[Fun[Nat, Nat]]]]("U.labels"),
-											s,
-											z),
-										back.At(s, d.TermAs[Fun[Nat, Nat]]("z(s)"))))
+									ByIndex(Normalized, inJ, choice, back.At(s, d.TermAs[Fun[Nat, Nat]]("z(s)"))))
 							})
 						c.Otherwise(
 							"off J both are λk. 0",
 							func(d *Argument, offJ Fact) {
 								d.Show(
 									"a choice over J is λk. 0 off J",
-									By(offJ, choice, indexed_functions.IndexedFunctionsInactive))
+									ByIndex(Normalized, offJ, choice))
 							})
 					}))
 				b.Show(

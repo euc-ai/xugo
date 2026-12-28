@@ -645,6 +645,57 @@ var ReflexiveTransitiveClosureMonotone = reflexiveTransitiveClosureMonotoneThm{f
 		}),
 })}
 
+// ReflexiveTransitiveClosureMap — a map that carries every step of R to a
+// walk of Q carries every walk of R to a walk of Q: walking back from y, a
+// step of R put in front of a point whose image reaches f(y) puts the image
+// of the step's source on a walk to f(y), and f(y) reaches itself.
+var ReflexiveTransitiveClosureMap = reflexiveTransitiveClosureMapThm{family.Add(registry.ProofEntry{
+	Name: "ReflexiveTransitiveClosureMap",
+	Key:  "prop_7d2e3077c6cb6ce6",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:(A → A → bool). ∀Q:(B → B → bool). ∀f:(A → B). ∀x y:A.",
+		Hypotheses: []string{
+			"∀u v:A. R(u, v) ⇒ reflexive_transitive_closure(Q, f(u), f(v))",
+			"reflexive_transitive_closure(R, x, y)",
+		},
+		Conclusion: "reflexive_transitive_closure(Q, f(x), f(y))",
+	}, func(
+		a *Argument,
+		R *Arrow2[A, A, Bool],
+		Q *Arrow2[B, B, Bool],
+		f *Arrow[A, B],
+		x, y *Expr[A],
+		steps, walk Fact,
+	) {
+		back := a.Have(
+			"a step of R in front of a point whose image reaches "+
+				"f(y) puts the image of its source on a walk to f(y)",
+			Statement{
+				Binders:    "∀u v:A.",
+				Hypotheses: []string{"R(u, v)", "reflexive_transitive_closure(Q, f(v), f(y))"},
+				Conclusion: "reflexive_transitive_closure(Q, f(u), f(y))",
+			},
+			Derive(func(b *Argument) {
+				u, v := b.FixAs[A](), b.FixAs[A]()
+				given := b.Assume()
+				b.Show(
+					"the image of the step followed by the walk from f(v)",
+					By(given, steps.At(u, v), ReflexiveTransitiveClosureTransitive))
+			}))
+		a.Show(
+			"walking back from y, whose image reaches itself",
+			By(
+				back,
+				walk,
+				ReflexiveTransitiveClosureDef,
+				ReflexiveTransitiveClosureReflects.At(
+					R,
+					a.TermAs[Set[A]]("λu:A. reflexive_transitive_closure(Q, f(u), f(y))"),
+					x,
+					y)))
+	}),
+})}
+
 // ReflexiveTransitiveClosureEquivalenceOn — the reflexive–transitive
 // closure of a relation symmetric on c, restricted to c, is an
 // equivalence on c. A point reaches itself in no steps; rule induction

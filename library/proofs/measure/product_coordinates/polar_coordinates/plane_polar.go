@@ -230,7 +230,7 @@ func buildPlanePolar(ctx *Script, headline string) *GoalStackNode {
 	})
 	ignore := polarIgnoreOnePoint(ctx, lineMeasure, singletonBorel.AsFact())
 	shear := polarShearSection(ctx, affine)
-	radial := polarSlopeRadialSection(ctx, slope, affine)
+	radial := polarSlopeRadialSection(ctx, affine)
 	angular := polarSlopeAngleSection(ctx, slope, slopeSubstitute)
 	chart := polarOpenChart(ctx, tonelli, sectionMaps, shear, radial, angular, ignore, kernelMeasurable)
 	addition, partition := polarAdjacentCuts(ctx, lineMeasure)
@@ -261,10 +261,10 @@ func buildPlanePolar(ctx *Script, headline string) *GoalStackNode {
 }
 
 type polarSlopeFacts struct {
-	weightNonnegative, weightMeasurable                  *GoalStackNode
-	borelInsideLebesgue, intervalMass                    *GoalStackNode
-	arctanOrder, sineSlope, positiveCosine, cosineWeight *GoalStackNode
-	arctanMeasurable                                     *GoalStackNode
+	weightNonnegative, weightMeasurable *GoalStackNode
+	borelInsideLebesgue, intervalMass   *GoalStackNode
+	arctanOrder, cosineWeight           *GoalStackNode
+	arctanMeasurable                    *GoalStackNode
 }
 
 func polarSlopeLemmas(ctx *Script) polarSlopeFacts {
@@ -466,21 +466,6 @@ func polarSlopeLemmas(ctx *Script) polarSlopeFacts {
 			By(borelIntegral, cutValue, ordered, At(windowIntegral, l, u)))
 	})
 
-	positiveCosine := ctx.Lemma("∀u:real. &0 < cos(arctan(u))",
-		func(a *Argument, u *Expr[Real]) {
-			a.Show(
-				"the arctangent lies strictly in its half-circle",
-				ByArith(real_inverse_trigonometry.ArctanBounds.At(u), real_trigonometry.CosPositiveHalfPi))
-		})
-	sineSlope := ctx.Lemma("∀u:real. sin(arctan(u)) = u * cos(arctan(u))",
-		func(a *Argument, u *Expr[Real]) {
-			a.Show(
-				"multiply the tangent equation by the positive cosine",
-				ByArith(
-					At(positiveCosine, u),
-					real_inverse_trigonometry.TanArctan.At(u),
-					real_inverse_trigonometry.RealTanDef.At(a.TermAs[Real]("arctan(u)"))))
-		})
 	cosineWeight := ctx.Lemma("∀u:real. cos(arctan(u)) * cos(arctan(u)) = «slopeWeight»(u)",
 		func(a *Argument, u *Expr[Real]) {
 			unit := a.Have(
@@ -488,7 +473,7 @@ func polarSlopeLemmas(ctx *Script) polarSlopeFacts {
 				"(u * cos(arctan(u))) ^ 2 + cos(arctan(u)) ^ 2 = &1",
 				By(
 					Normalized,
-					At(sineSlope, u),
+					At(real_inverse_trigonometry.SinArctanCos, u),
 					real_trigonometry.SinSquareAddCosSquare.At(a.TermAs[Real]("arctan(u)"))))
 			product := a.Have(
 				"factor the common square of the cosine",
@@ -508,8 +493,6 @@ func polarSlopeLemmas(ctx *Script) polarSlopeFacts {
 		borelInsideLebesgue,
 		intervalMass,
 		arctanOrder,
-		sineSlope,
-		positiveCosine,
 		cosineWeight,
 		arctanMeasurable,
 	}
@@ -2728,11 +2711,7 @@ func polarShearSection(ctx *Script, affine *GoalStackNode) *GoalStackNode {
 	})
 }
 
-func polarSlopeRadialSection(
-	ctx *Script,
-	slope polarSlopeFacts,
-	affine *GoalStackNode,
-) *GoalStackNode {
+func polarSlopeRadialSection(ctx *Script, affine *GoalStackNode) *GoalStackNode {
 	return ctx.Lemma(Statement{
 		Binders: "∀f:(prod(real, real) → real). ∀u:real.",
 		Hypotheses: []string{
@@ -2741,10 +2720,7 @@ func polarSlopeRadialSection(
 		Conclusion: "«secondIntegral»(«shearedKernel»(f), u) = «secondIntegral»(«slopeKernel»(f), u)",
 	}, func(a *Argument, f *Arrow[polarPair, Real], u *Expr[Real], measurable Fact) {
 		c := a.TermAs[Real]("cos(arctan(u))")
-		positive := a.Have(
-			"the cosine of the chart angle is positive",
-			"&0 < cos(arctan(u))",
-			By(At(slope.positiveCosine, u)))
+		positive := At(real_inverse_trigonometry.CosArctanPositive, u)
 		nonzero := a.Have(
 			"the radial scaling is nonzero",
 			"cos(arctan(u)) ≠ &0",
@@ -2778,7 +2754,7 @@ func polarSlopeRadialSection(
 				ordinate := b.Have(
 					"slope times abscissa equals the sine component",
 					"(cos(arctan(u)) * r) * u = r * sin(arctan(u))",
-					Simp(Fwd(slope.sineSlope)),
+					Simp(Fwd(real_inverse_trigonometry.SinArctanCos)),
 					ByArith())
 				factor := b.Have(
 					"the real weighted expressions coincide",

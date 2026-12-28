@@ -387,15 +387,7 @@ var PowerIndexCount = powerIndexCountThm{family.Add(registry.ProofEntry{
 					finiteBase := a.Have(
 						"so Y has finitely many indices",
 						"finite(modular_indices(S, Y))",
-						By(
-							Normalized,
-							finiteS,
-							labelsFinite,
-							tensor_local_price.ModularIndicesDef.At(S, Y),
-							indexed_functions.IndexedFunctionsFinite.At(
-								S,
-								a.TermAs[Fun2[B, Nat, Nat]]("λs:B. λi:num. 0"),
-								a.TermAs[Fun2[B, Fun[Nat, Nat], Bool]]("Y.labels"))),
+						ByIndex(Normalized, finiteS, labelsFinite, tensor_local_price.ModularIndicesDef.At(S, Y)),
 					)
 					a.Induct(a.Binder("n"))
 					a.Base(
@@ -430,7 +422,7 @@ var PowerIndexCount = powerIndexCountThm{family.Add(registry.ProofEntry{
 										func(d *Argument, outS Fact) {
 											d.Show(
 												"x(s) is the padding, zero at k",
-												By(unitLabels, outS, indexed_functions.IndexedFunctionsInactive),
+												ByIndex(Normalized, unitLabels, outS),
 											)
 										})
 								}),
@@ -477,15 +469,11 @@ var PowerIndexCount = powerIndexCountThm{family.Add(registry.ProofEntry{
 							finiteNext := b.Have(
 								"so with finitely many indices",
 								"finite(modular_indices(S, modular_power(Y, suc(n))))",
-								By(
+								ByIndex(
 									finiteS,
 									nextLabelsFinite,
 									tensor_local_price.ModularIndicesDef.At(
-										S, b.TermAs[SiteTensor[Complex, B]]("modular_power(Y, suc(n))")),
-									indexed_functions.IndexedFunctionsFinite.At(
-										S,
-										b.TermAs[Fun2[B, Nat, Nat]]("λs:B. λk:num. 0"),
-										b.TermAs[Fun2[B, Fun[Nat, Nat], Bool]]("modular_power(Y, suc(n)).labels"))),
+										S, b.TermAs[SiteTensor[Complex, B]]("modular_power(Y, suc(n))"))),
 							)
 							I, IDef := b.LetAs[Set[Fun2[B, Nat, Nat]]]("I", "modular_indices(S, Y)")
 							J, JDef := b.LetAs[Set[Fun2[B, Nat, Nat]]]("J", "modular_indices(S, modular_power(Y, n))")
@@ -876,16 +864,7 @@ var PoweredInverse = poweredInverseThm{family.Add(registry.ProofEntry{
 							_, differ := b.Obtain(
 								"distinct words differ at an index of S",
 								"∃i:I. i ∈ S ∧ u(i) ≠ v(i)",
-								By(
-									distinct,
-									uWord,
-									vWord,
-									indexed_functions.IndexedFunctionsExtensional.Inst(TypeBinder.BindI[I](), TypeBinder.BindA[A]()).At(
-										S,
-										z,
-										X,
-										u,
-										v)),
+								ByIndex(distinct, uWord, vWord),
 							)
 							differParts := b.Conjuncts(
 								differ,
@@ -938,7 +917,7 @@ var PoweredInverse = poweredInverseThm{family.Add(registry.ProofEntry{
 					x, y *Arrow[I, A],
 					xWord, yWord Fact,
 				) {
-					Z, ZDef := a.LetAs[Set[Fun[I, B]]]("Z", "indexed_functions(S, w, λi:I. K)")
+					_, ZDef := a.LetAs[Set[Fun[I, B]]]("Z", "indexed_functions(S, w, λi:I. K)")
 					combined := a.Have(
 						"the two products over S combine into one product of F times G at each position",
 						Statement{
@@ -981,19 +960,7 @@ var PoweredInverse = poweredInverseThm{family.Add(registry.ProofEntry{
 							"    Z, "+
 							"    λv:(I → B). "+
 							"        module_sum(complex_mul, &1, S, λi:I. (λi:I. λk:B. F(x(i), k) * G(k, y(i)))(i, v(i))))",
-						By(
-							combined,
-							finite_sum.ModuleSumCongruence.Inst(TypeBinder.BindB[Complex](), TypeBinder.BindD[Fun[I, B]]()).At(
-								a.TermAs[Op[Complex]]("complex_add"),
-								a.TermAs[Complex]("complex_of_real(&0)"),
-								Z,
-								a.TermAs[Fun[Fun[I, B], Complex]](
-									"λv:(I → B). "+
-										"    module_sum(complex_mul, &1, S, λi:I. F(x(i), v(i))) * "+
-										"    module_sum(complex_mul, &1, S, λi:I. G(v(i), y(i)))"),
-								a.TermAs[Fun[Fun[I, B], Complex]](
-									"λv:(I → B). "+
-										"    module_sum(complex_mul, &1, S, λi:I. (λi:I. λk:B. F(x(i), k) * G(k, y(i)))(i, v(i)))"))),
+						ByModuleSum(combined),
 					)
 					perPosition := a.Have(
 						"the sum over words of products is the product over S of one sum over K per position",
@@ -1029,21 +996,12 @@ var PoweredInverse = poweredInverseThm{family.Add(registry.ProofEntry{
 								"(λi:I. COND(x(i) = y(i), q, complex_of_real(&0)))(i)",
 						},
 						Derive(func(b *Argument) {
-							i := b.FixAs[I]("i")
+							b.FixAs[I]("i")
 							inS := b.Assume()
 							letters := b.Have(
 								"the letters of x and y at i lie in E",
 								"x(i) ∈ E ∧ y(i) ∈ E",
-								By(
-									inS,
-									xWord,
-									yWord,
-									At(
-										indexed_functions.IndexedFunctionsCoordinate.Inst(TypeBinder.BindI[I](), TypeBinder.BindA[A]()),
-										S,
-										z,
-										b.TermAs[Fun2[I, A, Bool]]("λi:I. E"),
-										i)),
+								ByIndex(inS, xWord, yWord),
 							)
 							b.Show(
 								"F and G are inverse up to q on E",
@@ -1058,15 +1016,7 @@ var PoweredInverse = poweredInverseThm{family.Add(registry.ProofEntry{
 							"    S, "+
 							"    λi:I. module_sum(complex_add, &0, K, (λi:I. λk:B. F(x(i), k) * G(k, y(i)))(i))) = "+
 							"module_sum(complex_mul, &1, S, λi:I. COND(x(i) = y(i), q, complex_of_real(&0)))",
-						By(
-							positionInverse,
-							finite_sum.ModuleSumCongruence.Inst(TypeBinder.BindB[Complex](), TypeBinder.BindD[I]()).At(
-								a.TermAs[Op[Complex]]("complex_mul"),
-								a.TermAs[Complex]("complex_of_real(&1)"),
-								S,
-								a.TermAs[Fun[I, Complex]](
-									"λi:I. module_sum(complex_add, &0, K, (λi:I. λk:B. F(x(i), k) * G(k, y(i)))(i))"),
-								a.TermAs[Fun[I, Complex]]("λi:I. COND(x(i) = y(i), q, complex_of_real(&0))"))),
+						ByModuleSum(positionInverse),
 					)
 					diagonal := a.Have(
 						"which is q^card(S) for equal words and zero for distinct ones",

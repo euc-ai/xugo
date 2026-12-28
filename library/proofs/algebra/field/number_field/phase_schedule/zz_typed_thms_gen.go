@@ -94,6 +94,30 @@ func (th bandPlacementExistsThm) At(𝒲 ext.Typed[DoubleWindow]) Fact {
 	return At(th.entry, 𝒲)
 }
 
+type bandPlacementRotationThm struct{ entry *registry.ProofEntry }
+
+func (th bandPlacementRotationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th bandPlacementRotationThm) DepName() string { return th.entry.Name }
+
+func (th bandPlacementRotationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th bandPlacementRotationThm) At(𝒲 ext.Typed[DoubleWindow], G ext.Typed[Nat], P ext.Typed[ext.Fun[Nat, Nat]], T ext.Typed[FillerTable], Λ ext.Typed[Real], Y ext.Typed[BandPositions], ρ ext.Typed[ext.Fun2[Nat, Permutation[Complex], Permutation[Complex]]]) Fact {
+	return At(th.entry, 𝒲, G, P, T, Λ, Y, ρ)
+}
+
+type bandPlacementRotationReading struct{ fact Fact }
+
+func (th bandPlacementRotationReading) AsFact() Fact { return th.fact }
+
+func (th bandPlacementRotationThm) Read(instance any) bandPlacementRotationReading {
+	return bandPlacementRotationReading{fact: Read(th.entry, instance)}
+}
+
+func (th bandPlacementRotationReading) At(ρ ext.Typed[ext.Fun2[Nat, Permutation[Complex], Permutation[Complex]]]) Fact {
+	return th.fact.At(ρ)
+}
+
 type bandPositionsEqThm struct{ entry *registry.ProofEntry }
 
 func (th bandPositionsEqThm) Entry() *registry.ProofEntry { return th.entry }
@@ -162,6 +186,42 @@ func (th bandSegmentDefThm) At(a ext.Typed[ext.Fun2[Nat, Nat, Real]], b ext.Type
 	return At(th.entry, a, b)
 }
 
+type blockFillerPartitionSupplyDefThm struct{ entry *registry.ProofEntry }
+
+func (th blockFillerPartitionSupplyDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th blockFillerPartitionSupplyDefThm) DepName() string { return th.entry.Name }
+
+func (th blockFillerPartitionSupplyDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th blockFillerPartitionSupplyDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th blockFillerPartitionSupplyDefThm) At(𝒲 ext.Typed[DoubleWindow], k ext.Typed[Nat]) Fact {
+	return At(th.entry, 𝒲, k)
+}
+
+type blockPhaseScheduleExistsThm struct{ entry *registry.ProofEntry }
+
+func (th blockPhaseScheduleExistsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th blockPhaseScheduleExistsThm) DepName() string { return th.entry.Name }
+
+func (th blockPhaseScheduleExistsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th blockPhaseScheduleExistsThm) At(𝒲 ext.Typed[DoubleWindow], k ext.Typed[Nat]) Fact {
+	return At(th.entry, 𝒲, k)
+}
+
+type blockPhaseScheduleExistsReading struct{ fact Fact }
+
+func (th blockPhaseScheduleExistsReading) AsFact() Fact { return th.fact }
+
+func (th blockPhaseScheduleExistsThm) Read(instance any) blockPhaseScheduleExistsReading {
+	return blockPhaseScheduleExistsReading{fact: Read(th.entry, instance)}
+}
+
 type calibratedPeriodsDefThm struct{ entry *registry.ProofEntry }
 
 func (th calibratedPeriodsDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -188,6 +248,18 @@ func (th calibratedPeriodsExistThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th calibratedPeriodsExistThm) At(E ext.Typed[FieldOps[Complex]], k ext.Typed[Nat]) Fact {
 	return At(th.entry, E, k)
+}
+
+type calibratedPeriodsExistReading struct{ fact Fact }
+
+func (th calibratedPeriodsExistReading) AsFact() Fact { return th.fact }
+
+func (th calibratedPeriodsExistThm) Read(instance any) calibratedPeriodsExistReading {
+	return calibratedPeriodsExistReading{fact: Read(th.entry, instance)}
+}
+
+func (th calibratedPeriodsExistReading) At(k ext.Typed[Nat]) Fact {
+	return th.fact.At(k)
 }
 
 type calibratedPhaseHitThm struct{ entry *registry.ProofEntry }
@@ -288,6 +360,22 @@ func (th fillerBeforeDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th fillerBeforeDefThm) At(T ext.Typed[FillerTable], i, j, l ext.Typed[Nat], g ext.Typed[Permutation[Complex]]) Fact {
 	return At(th.entry, T, i, j, l, g)
+}
+
+type fillerBlockDefThm struct{ entry *registry.ProofEntry }
+
+func (th fillerBlockDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th fillerBlockDefThm) DepName() string { return th.entry.Name }
+
+func (th fillerBlockDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th fillerBlockDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th fillerBlockDefThm) At(𝒲 ext.Typed[DoubleWindow], T ext.Typed[FillerTable]) Fact {
+	return At(th.entry, 𝒲, T)
 }
 
 type fillerCutDefThm struct{ entry *registry.ProofEntry }
@@ -396,22 +484,6 @@ func (th fillerPartitionDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th fillerPartitionDefThm) At(𝒲 ext.Typed[DoubleWindow], G ext.Typed[Nat], P ext.Typed[ext.Fun[Nat, Nat]], F ext.Typed[ext.Set[Nat]], T ext.Typed[FillerTable]) Fact {
 	return At(th.entry, 𝒲, G, P, F, T)
-}
-
-type fillerPartitionSupplyDefThm struct{ entry *registry.ProofEntry }
-
-func (th fillerPartitionSupplyDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th fillerPartitionSupplyDefThm) DepName() string { return th.entry.Name }
-
-func (th fillerPartitionSupplyDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th fillerPartitionSupplyDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th fillerPartitionSupplyDefThm) At(𝒲 ext.Typed[DoubleWindow], k ext.Typed[Nat]) Fact {
-	return At(th.entry, 𝒲, k)
 }
 
 type fillerPlaceDefThm struct{ entry *registry.ProofEntry }
@@ -538,6 +610,34 @@ func (th fillerTilingExactReading) At(s, l ext.Typed[Nat], g ext.Typed[Permutati
 	return th.fact.At(s, l, g)
 }
 
+type leafRotationDefThm struct{ entry *registry.ProofEntry }
+
+func (th leafRotationDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th leafRotationDefThm) DepName() string { return th.entry.Name }
+
+func (th leafRotationDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th leafRotationDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th leafRotationDefThm) At(𝒲 ext.Typed[DoubleWindow], ρ ext.Typed[ext.Fun2[Nat, Permutation[Complex], Permutation[Complex]]]) Fact {
+	return At(th.entry, 𝒲, ρ)
+}
+
+type leafRotationOrbitThm struct{ entry *registry.ProofEntry }
+
+func (th leafRotationOrbitThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th leafRotationOrbitThm) DepName() string { return th.entry.Name }
+
+func (th leafRotationOrbitThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th leafRotationOrbitThm) At(𝒲 ext.Typed[DoubleWindow]) Fact {
+	return At(th.entry, 𝒲)
+}
+
 type nonresonantPhaseHitThm struct{ entry *registry.ProofEntry }
 
 func (th nonresonantPhaseHitThm) Entry() *registry.ProofEntry { return th.entry }
@@ -618,26 +718,6 @@ func (th phasePrecisionDefThm) At(G ext.Typed[Nat]) Fact {
 	return At(th.entry, G)
 }
 
-type phaseScheduleExistsThm struct{ entry *registry.ProofEntry }
-
-func (th phaseScheduleExistsThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th phaseScheduleExistsThm) DepName() string { return th.entry.Name }
-
-func (th phaseScheduleExistsThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th phaseScheduleExistsThm) At(𝒲 ext.Typed[DoubleWindow], k ext.Typed[Nat]) Fact {
-	return At(th.entry, 𝒲, k)
-}
-
-type phaseScheduleExistsReading struct{ fact Fact }
-
-func (th phaseScheduleExistsReading) AsFact() Fact { return th.fact }
-
-func (th phaseScheduleExistsThm) Read(instance any) phaseScheduleExistsReading {
-	return phaseScheduleExistsReading{fact: Read(th.entry, instance)}
-}
-
 type placedBandsDefThm struct{ entry *registry.ProofEntry }
 
 func (th placedBandsDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -680,6 +760,46 @@ func (th reciprocalPeriodSelectionThm) AsFact() Fact { return proof.NamedFact(th
 
 func (th reciprocalPeriodSelectionThm) At(n, N ext.Typed[Nat], Q ext.Typed[ext.Fun2[Nat, Nat, Bool]]) Fact {
 	return At(th.entry, n, N, Q)
+}
+
+type rotatedPositionsDefThm struct{ entry *registry.ProofEntry }
+
+func (th rotatedPositionsDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rotatedPositionsDefThm) DepName() string { return th.entry.Name }
+
+func (th rotatedPositionsDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rotatedPositionsDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th rotatedPositionsDefThm) At(ρ ext.Typed[ext.Fun2[Nat, Permutation[Complex], Permutation[Complex]]], Y ext.Typed[BandPositions]) Fact {
+	return At(th.entry, ρ, Y)
+}
+
+type splitPhaseCoverThm struct{ entry *registry.ProofEntry }
+
+func (th splitPhaseCoverThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th splitPhaseCoverThm) DepName() string { return th.entry.Name }
+
+func (th splitPhaseCoverThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th splitPhaseCoverThm) At(E ext.Typed[FieldOps[Complex]], n ext.Typed[Nat], a ext.Typed[Real], S ext.Typed[ext.Set[Nat]]) Fact {
+	return At(th.entry, E, n, a, S)
+}
+
+type splitPhaseCoverReading struct{ fact Fact }
+
+func (th splitPhaseCoverReading) AsFact() Fact { return th.fact }
+
+func (th splitPhaseCoverThm) Read(instance any) splitPhaseCoverReading {
+	return splitPhaseCoverReading{fact: Read(th.entry, instance)}
+}
+
+func (th splitPhaseCoverReading) At(n ext.Typed[Nat], a ext.Typed[Real], S ext.Typed[ext.Set[Nat]]) Fact {
+	return th.fact.At(n, a, S)
 }
 
 type tilingOffsetDefThm struct{ entry *registry.ProofEntry }

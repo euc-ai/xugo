@@ -75,7 +75,7 @@ var BinaryDiagonalFromCrossingPairs = binaryDiagonalFromCrossingPairsThm{family.
 				R,
 				onU,
 				one,
-				tensor_restriction.SitePowerClauses.At(ops, U, a.TermAs[Nat]("0")),
+				site_tensor.SitePowerClauses.At(ops, U, a.TermAs[Nat]("0")),
 				tensor_restriction.ProductUnitUpToRestriction.At(ops, J, U)))
 		nonempty := a.Have(
 			"J is not empty",
@@ -98,15 +98,10 @@ var BinaryDiagonalFromCrossingPairs = binaryDiagonalFromCrossingPairsThm{family.
 			"∃s t:B. "+
 				"    s ∈ {a} ∧ t ∈ J ∖ {a} ∧ site_restriction(R, J, site_diagonal(R, {s, t}, number_labels(2)), U)",
 			By(crossing.At(a.TermAs[Set[B]]("{a}")), singleCut))
-		pairDiagonal := a.TermAs[SiteTensor[A, B]]("site_diagonal(R, {s, t}, number_labels(2))")
 		pairFromPower := a.Have(
 			"so that diagonal restricts to the first power of U",
 			"site_restriction(R, J, site_diagonal(R, {s, t}, number_labels(2)), site_power(R, U, 1))",
-			By(
-				basePair,
-				firstPower,
-				site_tensor.RestrictionTrans.At(
-					ops, J, pairDiagonal, U, a.TermAs[SiteTensor[A, B]]("site_power(R, U, 1)"))))
+			ByStructure(basePair, firstPower))
 		pairInJ := a.Have(
 			"{s, t} is a nonempty part of J",
 			"{s, t} ⊆ J ∧ {s, t} ≠ ∅",
@@ -155,19 +150,11 @@ var BinaryDiagonalFromCrossingPairs = binaryDiagonalFromCrossingPairsThm{family.
 					"the cut S has a crossing pair p, q whose binary diagonal restricts to U",
 					"∃p q:B. p ∈ S ∧ q ∈ J ∖ S ∧ site_restriction(R, J, site_diagonal(R, {p, q}, number_labels(2)), U)",
 					By(crossing.At(S), conditions[0], conditions[1], rest))
-				n, power := b.UnpackAs[Nat](conditions[2], "n")
+				_, power := b.UnpackAs[Nat](conditions[2], "n")
 				geometry := b.Have(
 					"{p, q} ∪ S is a part of J strictly larger than S, and {p, q} meets S in p",
 					"{p, q} ⊆ J ∧ {p, q} ∩ S ≠ ∅ ∧ {p, q} ∪ S ⊆ J ∧ {p, q} ∪ S ≠ ∅ ∧ S ⊆ {p, q} ∪ S ∧ {p, q} ∪ S ≠ S",
 					BySets(conditions[0], pair))
-				pairDiagonal := b.TermAs[SiteTensor[A, B]]("site_diagonal(R, {p, q}, number_labels(2))")
-				sDiagonal := b.TermAs[SiteTensor[A, B]]("site_diagonal(R, S, number_labels(2))")
-				joinedDiagonal := b.TermAs[SiteTensor[A, B]]("site_diagonal(R, {p, q} ∪ S, number_labels(2))")
-				nthPower := b.TermAs[SiteTensor[A, B]]("site_power(R, U, n)")
-				product := b.TermAs[SiteTensor[A, B]](
-					"site_product(R, " +
-						"    site_diagonal(R, {p, q}, number_labels(2)), " +
-						"    site_diagonal(R, S, number_labels(2)))")
 				joined := b.Have(
 					"the binary diagonal on {p, q} ∪ S restricts to the product of those on {p, q} and on S",
 					"site_restriction(R, "+
@@ -191,25 +178,12 @@ var BinaryDiagonalFromCrossingPairs = binaryDiagonalFromCrossingPairsThm{family.
 						"        site_diagonal(R, {p, q}, number_labels(2)), "+
 						"        site_diagonal(R, S, number_labels(2))), "+
 						"    site_product(R, U, site_power(R, U, n)))",
-					By(
-						R,
-						pair,
-						power,
-						tensor_restriction.ProductPreservesBothRestrictions.At(
-							ops, J, pairDiagonal, U, sDiagonal, nthPower)))
+					ByStructure(R, pair, power))
 				nextPower := b.Have(
 					"so the binary diagonal on {p, q} ∪ S restricts to the next power",
 					"site_restriction(R, J, site_diagonal(R, {p, q} ∪ S, number_labels(2)), site_power(R, U, suc(n)))",
-					By(
-						tensor_restriction.SitePowerClauses.At(ops, U, n),
-						joined,
-						fromProduct,
-						site_tensor.RestrictionTrans.At(
-							ops,
-							J,
-							joinedDiagonal,
-							product,
-							b.TermAs[SiteTensor[A, B]]("site_product(R, U, site_power(R, U, n))"))))
+					Simp(Fwd(site_tensor.SitePowerClauses)),
+					ByStructure(joined, fromProduct))
 				positive := b.Have(
 					"its exponent is positive",
 					"0 < suc(n)",
@@ -277,7 +251,6 @@ func proveOverlappingDiagonalsJoin(ctx *Script, headline string) *GoalStackNode 
 		y *Arrow2[B, Nat, Nat],
 		overlap, padded Fact,
 	) {
-		zero := a.TermAs[Fun[Nat, Nat]]("λk:num. 0")
 		a.Iff()
 		a.Forward(
 			"the constant word u on S ∪ P is u on S and on P",
@@ -334,19 +307,14 @@ func proveOverlappingDiagonalsJoin(ctx *Script, headline string) *GoalStackNode 
 					"y is constant on P")
 				u, onS := b.UnpackAs[Fun[Nat, Nat]](sides[0], "u")
 				_, onP := b.UnpackAs[Fun[Nat, Nat]](sides[1], "v")
-				s, common := b.ObtainAs[B](
+				_, common := b.ObtainAs[B](
 					"choose a site s of S ∩ P",
 					"∃s:B. s ∈ S ∧ s ∈ P",
 					BySets(overlap))
 				same := b.Have(
 					"both labels are y's label at s",
 					"u = v",
-					By(
-						common,
-						onS,
-						onP,
-						functions.NormalizeOnIn.At(S, zero, y, s),
-						functions.NormalizeOnIn.At(P, zero, y, s)))
+					ByIndex(common, onS, onP))
 				b.Take(u)
 				b.Show(
 					"u is a label, and y reads u on S ∪ P and the default elsewhere",
@@ -366,7 +334,7 @@ func proveOverlappingDiagonalsJoin(ctx *Script, headline string) *GoalStackNode 
 									func(d *Argument, inS Fact) {
 										d.Show(
 											"read the part on S",
-											By(inS, onS, union, functions.NormalizeOnIn.At(S, zero, y, t)))
+											ByIndex(inS, onS, union))
 									})
 								c.Otherwise(
 									"off S",
@@ -377,7 +345,7 @@ func proveOverlappingDiagonalsJoin(ctx *Script, headline string) *GoalStackNode 
 											func(e *Argument, inP Fact) {
 												e.Show(
 													"read the part on P",
-													By(inP, onP, same, union, functions.NormalizeOnIn.At(P, zero, y, t)))
+													ByIndex(inP, onP, same, union))
 											})
 										d.Otherwise(
 											"off S ∪ P, y reads the default",
@@ -402,7 +370,6 @@ func proveOverlappingDiagonalsJoin(ctx *Script, headline string) *GoalStackNode 
 		union := a.TermAs[SiteTensor[A, B]]("site_diagonal(R, S ∪ P, L)")
 		onS := a.TermAs[SiteTensor[A, B]]("site_diagonal(R, S, L)")
 		onP := a.TermAs[SiteTensor[A, B]]("site_diagonal(R, P, L)")
-		diagonalOn := site_tensor.DiagonalOn.Read(R)
 		unionInJ := a.Have(
 			"S ∪ P is a part of J",
 			"S ∪ P ⊆ J",
@@ -410,18 +377,11 @@ func proveOverlappingDiagonalsJoin(ctx *Script, headline string) *GoalStackNode 
 		unionOn := a.Have(
 			"the diagonal on S ∪ P is a tensor on J",
 			"site_tensor_on(R, J, site_diagonal(R, S ∪ P, L))",
-			By(finiteJ, finiteL, unionInJ, diagonalOn.At(J, a.TermAs[Set[B]]("S ∪ P"), L)))
+			ByStructure(R, finiteJ, finiteL, unionInJ))
 		productOn := a.Have(
 			"and so is the product of the diagonals on S and on P",
 			"site_tensor_on(R, J, site_product(R, site_diagonal(R, S, L), site_diagonal(R, P, L)))",
-			By(
-				finiteJ,
-				finiteL,
-				sInJ,
-				pInJ,
-				diagonalOn.At(J, S, L),
-				diagonalOn.At(J, P, L),
-				site_tensor.ProductOn.Read(R).At(J, onS, onP)))
+			ByStructure(R, finiteJ, finiteL, sInJ, pInJ))
 		labels := a.Have(
 			"splitting a label of the union diagonal along S and P gives a label of the product",
 			Statement{
@@ -485,7 +445,7 @@ func proveOverlappingDiagonalsJoin(ctx *Script, headline string) *GoalStackNode 
 							site_tensor.SiteLabelsDef,
 							word,
 							unionOn,
-							tensor_restriction.WordLabelAtSite.At(ops, J, union, y, t))
+							site_tensor.WordLabelAtSite.At(ops, J, union, y, t))
 					}))
 				padded := b.Have(
 					"y is the default off S ∪ P",
@@ -545,7 +505,7 @@ func proveOverlappingDiagonalsJoin(ctx *Script, headline string) *GoalStackNode 
 						"λs:B. label_pair(normalize_on(S, λk:num. 0, y, s), normalize_on(P, λk:num. 0, y, s))",
 					Funext(),
 					Derive(func(c *Argument) {
-						s := c.FixAs[B]("s")
+						c.FixAs[B]("s")
 						c.Cases(c.TermAs[Bool]("s ∈ J"))
 						c.When(
 							"on J the two read the same",
@@ -564,12 +524,7 @@ func proveOverlappingDiagonalsJoin(ctx *Script, headline string) *GoalStackNode 
 									BySets(offJ, sInJ, pInJ))
 								d.Show(
 									"the default paired with itself is the default",
-									By(
-										offJ,
-										outside,
-										functions.NormalizeOnOut.At(S, zero, y, s),
-										functions.NormalizeOnOut.At(P, zero, y, s),
-										site_tensor.LabelPairZero))
+									ByIndex(offJ, outside, site_tensor.LabelPairZero))
 							})
 					}))
 				factors := b.Have(

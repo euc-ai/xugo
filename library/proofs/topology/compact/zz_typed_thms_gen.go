@@ -659,6 +659,58 @@ func (th locallyCompactClosedSubtopologyReading) At[Type0 TypePhantom](c ext.Typ
 	return th.fact.At(c)
 }
 
+type locallyCompactCompactNeighbourhoodThm struct{ entry *registry.ProofEntry }
+
+func (th locallyCompactCompactNeighbourhoodThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th locallyCompactCompactNeighbourhoodThm) DepName() string { return th.entry.Name }
+
+func (th locallyCompactCompactNeighbourhoodThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th locallyCompactCompactNeighbourhoodThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th locallyCompactCompactNeighbourhoodThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], s ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(T, s)
+}
+
+type locallyCompactCompactNeighbourhoodReading struct{ fact Fact }
+
+func (th locallyCompactCompactNeighbourhoodReading) AsFact() Fact { return th.fact }
+
+func (th locallyCompactCompactNeighbourhoodThm) Read(instance any) locallyCompactCompactNeighbourhoodReading {
+	return locallyCompactCompactNeighbourhoodReading{fact: Read(th.entry, instance)}
+}
+
+func (th locallyCompactCompactNeighbourhoodReading) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
+	return th.fact.At(s)
+}
+
+type locallyCompactCoverThm struct{ entry *registry.ProofEntry }
+
+func (th locallyCompactCoverThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th locallyCompactCoverThm) DepName() string { return th.entry.Name }
+
+func (th locallyCompactCoverThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th locallyCompactCoverThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th locallyCompactCoverThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(T)
+}
+
+type locallyCompactCoverReading struct{ fact Fact }
+
+func (th locallyCompactCoverReading) AsFact() Fact { return th.fact }
+
+func (th locallyCompactCoverThm) Read(instance any) locallyCompactCoverReading {
+	return locallyCompactCoverReading{fact: Read(th.entry, instance)}
+}
+
 type locallyCompactHausdorffNeighbourhoodThm struct{ entry *registry.ProofEntry }
 
 func (th locallyCompactHausdorffNeighbourhoodThm) Entry() *registry.ProofEntry { return th.entry }

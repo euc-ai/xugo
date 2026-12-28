@@ -3,6 +3,7 @@ package phase_schedule
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/double_window"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/galois_window"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/ideal_norm"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/galois_primes"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
@@ -43,7 +44,7 @@ var ReciprocalPeriodSelection = reciprocalPeriodSelectionThm{family.Add(registry
 
 var CalibratedPeriodsExist = calibratedPeriodsExistThm{family.Add(registry.ProofEntry{
 	Name: "CalibratedPeriodsExist",
-	Key:  "prop_d5fa245726d7dbf8",
+	Key:  "prop_f7774ff29da8a835",
 	Reading: "If every interval (X, 2X] with X large holds at least X/(2·[E:ℚ]·log(2X)) " +
 		"primes that split completely in E, then at every large calibration integer and for " +
 		"every admissible set of forbidden primes there are calibrated periods: three " +
@@ -58,9 +59,7 @@ var CalibratedPeriodsExist = calibratedPeriodsExistThm{family.Add(registry.Proof
 	Build: family.Card(Statement{
 		Binders: "∀E:field_ops(complex). ∀k:num.",
 		Hypotheses: []string{
-			"∃M:real. ∀X:real. " +
-				"    M ≤ X ⇒ " +
-				"    X ≤ &2 * &nf_degree(E) * log(&2 * X) * &card({p:num | nf_split(E, p) ∧ X < &p ∧ &p ≤ &2 * X})",
+			"split_prime_supply(E)",
 		},
 		Conclusion: "∃G₀:num. ∀G:num. ∀F:set(num). " +
 			"    G₀ ≤ G ∧ calibration_forbidden(k, G, F) ⇒ ∃P:(num → num). calibrated_periods(E, G, F, P)",
@@ -443,14 +442,17 @@ var OldMarkerFrequencyGap = oldMarkerFrequencyGapThm{family.Add(registry.ProofEn
 			"fillers lie above their candidates again, and x + b + Λ is nonnegative."),
 })}
 
-var PhaseScheduleExists = phaseScheduleExistsThm{family.Add(registry.ProofEntry{
-	Name: "PhaseScheduleExists",
-	Key:  "prop_ce192e648c3fede7",
-	Reading: "Given enough primes splitting completely in E and a supply of filler " +
-		"partitions, every large calibration integer has a schedule for each admissible forbidden " +
-		"set and each gap Λ: calibrated periods, a filler partition and a placement. A level then " +
-		"takes O(D) steps, each with one prime and one place, and the blank symbol's steps do not " +
-		"depend on the candidate, the positions of the fillers being functions of the level alone.",
+var BlockPhaseScheduleExists = blockPhaseScheduleExistsThm{family.Add(registry.ProofEntry{
+	Name: "BlockPhaseScheduleExists",
+	Key:  "prop_ae6ce3186fa73ed7",
+	Reading: "Given enough primes splitting completely in E and a supply of filler partitions " +
+		"that are blocks, every large calibration integer has a schedule with a block table for each " +
+		"admissible forbidden set and each gap Λ: calibrated periods, a filler partition whose " +
+		"lengths on a leaf depend only on whether the label lies in the marked fibre of the leaf, and " +
+		"a placement of its bands. The block table is the one the supply gives, and the placement is " +
+		"of that table, so its positions can be moved by a leaf rotation. What carries it is that the " +
+		"placement theorem places every filler partition, with a threshold chosen before the table. " +
+		"The threshold is the largest of three that depend on the window and the truncation alone.",
 	Deps: []registry.EntryLike{
 		CalibratedPeriodsExist,
 		BandPlacementExists,
@@ -461,23 +463,109 @@ var PhaseScheduleExists = phaseScheduleExistsThm{family.Add(registry.ProofEntry{
 			"nf_galois(𝒲.host)",
 			"&0 < 𝒲.width",
 			"𝒲.width < 𝒲.offset",
-			"∃M:real. ∀X:real. " +
-				"    M ≤ X ⇒ " +
-				"    X ≤ " +
-				"    &2 * " +
-				"    &nf_degree(𝒲.host) * " +
-				"    log(&2 * X) * " +
-				"    &card({p:num | nf_split(𝒲.host, p) ∧ X < &p ∧ &p ≤ &2 * X})",
-			"filler_partition_supply(𝒲, k)",
+			"split_prime_supply(𝒲.host)",
+			"block_filler_partition_supply(𝒲, k)",
 		},
 		Conclusion: "∃G₀:num. ∀G:num. ∀F:set(num). ∀Λ:real. " +
 			"    G₀ ≤ G ∧ calibration_forbidden(k, G, F) ⇒ " +
 			"    ∃P:(num → num). ∃T:filler_table. ∃Y:band_positions. " +
 			"        calibrated_periods(𝒲.host, G, F, P) ∧ " +
 			"        filler_partition(𝒲, G, P, F, T) ∧ " +
+			"        filler_block(𝒲, T) ∧ " +
 			"        band_placement(𝒲, G, P, T, Λ, Y)",
 	},
-		"Beyond the three thresholds, the split primes give calibrated periods "+
-			"outside the forbidden set, the supply gives a filler partition at those "+
-			"periods, and the placement theorem places its bands with the gap Λ."),
+		"Beyond the three thresholds, the split primes give calibrated periods outside the "+
+			"forbidden set, the supply gives at those periods a filler partition that is a "+
+			"block, and the placement theorem places the bands of that partition with the gap Λ."),
+})}
+
+var BandPlacementRotation = bandPlacementRotationThm{family.Add(registry.ProofEntry{
+	Name: "BandPlacementRotation",
+	Key:  "prop_b1ab72e2c7187b38",
+	Reading: "If Y places the bands of a filler table that is a block and ρ is a leaf rotation, the " +
+		"positions with the labels moved by ρ are a placement of the same table, with the same periods " +
+		"and the same gap, and they occupy the same set of bands: a rotation changes which label a " +
+		"filler band carries and nothing else. The table need not be a filler partition, and nothing is " +
+		"asked of the fields or of the sign of the width. Of the rotation the statement uses that on " +
+		"each leaf it maps the group of the host one-to-one onto itself and fixes the marked fibre, and " +
+		"of the marks that a label and its image carry the same mark profile on the leaf.",
+	Deps: []registry.EntryLike{
+		double_window.WindowLeafClassDef,
+		double_window.WindowLeafLabelsDef,
+		double_window.WindowMarkDef,
+		double_window.WindowBandDef,
+	},
+	Build: family.Card(Statement{
+		Binders: "∀𝒲:double_window. " +
+			"∀G:num. " +
+			"∀P:(num → num). " +
+			"∀T:filler_table. " +
+			"∀Λ:real. " +
+			"∀Y:band_positions. " +
+			"∀ρ:(num → permutation(complex) → permutation(complex)).",
+		Hypotheses: []string{
+			"band_placement(𝒲, G, P, T, Λ, Y)",
+			"filler_block(𝒲, T)",
+			"leaf_rotation(𝒲, ρ)",
+		},
+		Conclusion: "band_placement(𝒲, G, P, T, Λ, rotated_positions(ρ, Y)) ∧ " +
+			"placed_bands(𝒲, G, T, rotated_positions(ρ, Y)) = placed_bands(𝒲, G, T, Y)",
+	},
+		"On a leaf ρ maps the group of the host one-to-one onto itself and fixes the marked fibre, "+
+			"so it maps the complement of the fibre onto itself: a label and its image are both in the "+
+			"fibre or both outside. The table being a block, the filler of a step has one length at "+
+			"the two, hence one total length before the step; and the mark of a symbol on the leaf is "+
+			"one profile at the two, a mark being zero or the indicator of a band at the labels of the "+
+			"fibre, so the tiling offsets agree. Every clause of the placement at a label is therefore "+
+			"the clause of Y at its image: the order against the candidates and between the steps, and "+
+			"the phases. Two labels of one step on one leaf have distinct images, which keeps them "+
+			"apart. The band of a label in the rotated positions is the band of its image in Y and "+
+			"every label is an image, so the two sets of bands are equal, and with them the clause on "+
+			"the bands modulo the auxiliary period. The candidates are those of Y."),
+})}
+
+var LeafRotationOrbit = leafRotationOrbitThm{family.Add(registry.ProofEntry{
+	Name: "LeafRotationOrbit",
+	Key:  "prop_c207ed41c85f6700",
+	Reading: "For Galois number fields K ⊆ E with m = [K:ℚ] > 1 and c in the group of K there are " +
+		"m − 1 leaf rotations R(0), …, R(m − 2) under which the position of every label σ outside the " +
+		"marked fibre of a leaf receives a label of each of the m − 1 other fibres, in one copy each. " +
+		"It is stated as a sum: over the copies i, a function of the restriction to K of the label g " +
+		"with R(i, l, g) = σ, the one label whose filler rotated_positions(R(i), Y) puts where Y has " +
+		"that of σ, adds up to the sum of the function over the group of K without the marked element " +
+		"of the leaf, window_leaf_class. At m = 2 there is one copy; without c in the group of K the " +
+		"far leaves have no marked fibre and the count of the copies fails: at the constant function " +
+		"1 the left side is m − 1 and the right side m. The hypothesis 1 < m is not needed for the " +
+		"truth, both sums being empty at m = 1, and at m = 2 the one rotation can be the identity.",
+	Deps: []registry.EntryLike{
+		double_window.WindowLeafClassDef,
+		double_window.WindowLeafLabelsDef,
+		galois_window.GaloisTowerRestriction,
+		galois_primes.RelativeGaloisGroup,
+		cardinality.CardEqBijection,
+	},
+	Build: family.Card(Statement{
+		Binders: "∀𝒲:double_window.",
+		Hypotheses: []string{
+			"nf_galois_tower(𝒲.base, 𝒲.host)",
+			"𝒲.frobenius ∈ nf_group(𝒲.base).carrier",
+		},
+		Conclusion: "∃R:(num → num → permutation(complex) → permutation(complex)). " +
+			"    (∀i:num. i < nf_degree(𝒲.base) - 1 ⇒ leaf_rotation(𝒲, R(i))) ∧ " +
+			"    (∀l:num. ∀σ:permutation(complex). ∀w:(permutation(complex) → real). " +
+			"        l ≤ window_far_leaves(𝒲.offset) ∧ " +
+			"        σ ∈ nf_group(𝒲.host).carrier ∧ " +
+			"        σ ∉ window_leaf_labels(𝒲, l) ⇒ " +
+			"        Σ_{i<nf_degree(𝒲.base) - 1} Σ_{g∈{g:permutation(complex) | g ∈ nf_group(𝒲.host).carrier ∧ R(i, l, g) = σ}} w(permutation_restrict(𝒲.base.carrier, g)) = " +
+			"        Σ_{d∈nf_group(𝒲.base).carrier ∖ {window_leaf_class(𝒲, l)}} w(d))",
+	},
+		"On a leaf with the marked element a, arrange the m − 1 other elements of the group of K "+
+			"in a cycle. The fibres of the restriction to K all have [E : K] elements; choose a "+
+			"bijection from the fibre of each element of the cycle onto the fibre of the next, and let "+
+			"ρ be their union, extended by the identity on the marked fibre and outside the group of "+
+			"E. Then ρ maps the group of E one-to-one onto itself and fixes the marked fibre, and so "+
+			"does each of its powers. Let R(i) be the i-th power, of the ρ for the identity on the "+
+			"leaf 0 and of the ρ for c on the other leaves. For a label σ over the element d of the "+
+			"cycle, the label that the i-th power carries to σ lies over the element i steps before d, "+
+			"and as i runs through 0, …, m − 2 these are the m − 1 elements of the cycle, each once."),
 })}

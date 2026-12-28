@@ -33,11 +33,11 @@ var FiniteFourierUniqueness = finiteFourierUniquenessThm{family.Add(registry.Pro
 				"    complex_measure_integral(vec_plane, " +
 				"        borel_sets(euclidean_topology(2)), " +
 				"        m, " +
-				"        λx:(num → real). exp(complex_i * complex_of_real(dot⟨2⟩(real_add, real_mul, v, x)))) = " +
+				"        λx:(num → real). exp(complex_i * complex_of_real(⟪v, x⟫_2))) = " +
 				"    complex_measure_integral(vec_plane, " +
 				"        borel_sets(euclidean_topology(2)), " +
 				"        n, " +
-				"        λx:(num → real). exp(complex_i * complex_of_real(dot⟨2⟩(real_add, real_mul, v, x))))",
+				"        λx:(num → real). exp(complex_i * complex_of_real(⟪v, x⟫_2)))",
 			"B ∈ borel_sets(euclidean_topology(2))",
 		},
 		Conclusion: "m(B) = n(B)",
@@ -65,8 +65,7 @@ var BoseMeasure = boseMeasureThm{family.Add(registry.ProofEntry{
 			"    λx:(num → real). ‖x‖_2 ^ 2) ∧ "+
 			"(∀v:(num → real). ∀a:real. "+
 			"    vec⟨2⟩(real_of_num(0), v) ∧ ‖v‖_2 = &1 ∧ &0 < a ⇒ "+
-			"    bose_mass( "+
-			"        {x:num → real | vec⟨2⟩(real_of_num(0), x) ∧ a < dot⟨2⟩(real_add, real_mul, v, x)}) = "+
+			"    bose_mass({x:num → real | vec⟨2⟩(real_of_num(0), x) ∧ a < ⟪v, x⟫_2}) = "+
 			"    extended_of_real(&1 / (exp(a) - &1)))",
 		"For independent standard exponential E and planar Gaussian G take twice the sum of the "+
 			"laws of √(2E)G/n. Compute the one-dimensional projection and integrate its positive "+

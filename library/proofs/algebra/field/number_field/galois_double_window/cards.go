@@ -4,19 +4,12 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_closure"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/galois_correspondence"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/double_window"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/frobenius_primes"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/galois_window"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/ideal_norm"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_lattice"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/galois_primes"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/relative_primes"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/phase_schedule"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/short_row"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/valuation_tilt"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_abs"
-	"github.com/euc-ai/xugo/library/proofs/complex/dirichlet_series"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_prime"
 	"github.com/euc-ai/xugo/library/proofs/real/real_archimedean"
 	"github.com/euc-ai/xugo/library/proofs/real/real_exp_log"
@@ -161,48 +154,90 @@ var ShiftedMultipleNormPrimesSplit = shiftedMultipleNormPrimesSplitThm{family.Ad
 
 var PrincipalPrimeGeneratorsProduct = principalPrimeGeneratorsProductThm{family.Add(registry.ProofEntry{
 	Name: "PrincipalPrimeGeneratorsProduct",
-	Key:  "prop_ae4ad7fffb961cd0",
-	Reading: "If a prime q is unramified in a number field E and every prime of E above q is " +
-		"principal, generators of those primes can be chosen whose product is the number q itself.",
+	Key:  "prop_e402b132ef414d29",
+	Reading: "Let K ⊆ E be Galois number fields, r a prime that splits completely in E with every " +
+		"prime of K above it principal in E, and S a union of fibres of the restriction to K in the " +
+		"group of E, such as one fibre, its complement or the whole group. Then for every prime v of E " +
+		"above r the ideal of the integers z with g(z) in v for every g of S, the product of the " +
+		"primes g⁻¹(v), is principal, and generators can be chosen whose product over the primes v " +
+		"above r is the number r to the power ∣S∣. The hypothesis is on the primes of K alone, and for " +
+		"the empty S every generator is a unit and the product is 1. That r splits completely in E is " +
+		"load-bearing: the group then acts simply transitively on the primes above r, so over one " +
+		"fibre the primes g⁻¹(v) are the primes of E above one prime of K, each once, and multiply to " +
+		"the ideal that prime generates in E. The predicate nf_principal_in is read at primes of K " +
+		"alone, which lie in the integers of E, so the span it reads is the ideal they generate there.",
 	Deps: []registry.EntryLike{
+		number_field_places.NfPrincipalInDef,
+		galois_window.GaloisTowerRestriction,
+		galois_primes.GaloisPrimeAction,
+		galois_primes.AutomorphismOfIntegers,
+		galois_primes.RelativeGaloisGroup,
+		relative_primes.RelativePrimeSplitting,
+		relative_primes.PrimeAboveContraction,
+		relative_primes.ExtendedPrimeExponent,
 		number_field_places.PrimeScalarFactorization,
 		number_field_places.IntegralPrincipalIdeal,
-		number_field_places.Places,
+		number_field_places.IdealMembershipByOrders,
+		number_field_places.PrimePowersComaximal,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀E:field_ops(complex). ∀q:num.",
+		Binders: "∀K E:field_ops(complex). ∀r:num. ∀S:set(permutation(complex)).",
 		Hypotheses: []string{
-			"nf_host(E)",
-			"nf_unramified(E, q)",
-			"∀P:set(complex). " +
-				"    P ∈ nf_above(E, q) ⇒ " +
-				"    ∃a:complex. a ∈ nf_integers(E).carrier ∧ P = image(E.mul(a), nf_integers(E).carrier)",
+			"nf_galois_tower(K, E)",
+			"nf_split(E, r)",
+			"∀P:set(complex). P ∈ nf_above(K, r) ⇒ nf_principal_in(E, P)",
+			"S ⊆ nf_group(E).carrier",
+			"∀g g':permutation(complex). " +
+				"    g ∈ S ∧ " +
+				"    g' ∈ nf_group(E).carrier ∧ " +
+				"    permutation_restrict(K.carrier, g') = permutation_restrict(K.carrier, g) ⇒ " +
+				"    g' ∈ S",
 		},
 		Conclusion: "∃ρ:(set(complex) → complex). " +
 			"    (∀P:set(complex). " +
-			"        P ∈ nf_above(E, q) ⇒ " +
-			"        ρ(P) ∈ nf_integers(E).carrier ∧ P = image(E.mul(ρ(P)), nf_integers(E).carrier)) ∧ " +
-			"    Π_{P∈nf_above(E, q)} ρ(P) = complex_of_real(&q)",
+			"        P ∈ nf_above(E, r) ⇒ " +
+			"        ρ(P) ∈ nf_integers(E).carrier ∧ " +
+			"        image(E.mul(ρ(P)), nf_integers(E).carrier) = " +
+			"        {z:complex | " +
+			"            z ∈ nf_integers(E).carrier ∧ " +
+			"            (∀g:permutation(complex). g ∈ S ⇒ permutation_map(g, z) ∈ P)}) ∧ " +
+			"    Π_{P∈nf_above(E, r)} ρ(P) = complex_of_real(&r ^ card(S))",
 	},
-		"Pick a generator of each prime above q. Their product generates the product of "+
-			"those primes, which is the ideal generated by q because q is unramified, so it "+
-			"is q times a unit of the ring of integers. Dividing one of the generators by "+
-			"that unit keeps it a generator of its prime and makes the product q."),
+		"The prime r splits completely, so the group of E acts simply transitively on the primes "+
+			"above r: the primes g⁻¹(v), g in S, are distinct, and the integers z with g(z) in v for "+
+			"every g of S are their intersection, which is their product. A fibre of the restriction "+
+			"inside S is a coset τ·H of the group H of E over K, and the primes u⁻¹(τ⁻¹(v)), u in H, are "+
+			"the primes of E above the prime of K under τ⁻¹(v), each once; their product is the ideal "+
+			"that this prime generates in E, which is principal. The ideal of S at v is the product of "+
+			"these over the fibres in S, so it is principal too. Over the primes v above r the ideals "+
+			"multiply to the ideal of r to the power ∣S∣, each g⁻¹ permuting the primes above r, whose "+
+			"product is the ideal of r. Chosen generators therefore multiply to r^∣S∣ times a unit of "+
+			"the integers of E, and dividing one of them by that unit makes the product r^∣S∣."),
 })}
 
 var GaloisFillerPartitionSupply = galoisFillerPartitionSupplyThm{family.Add(registry.ProofEntry{
 	Name: "GaloisFillerPartitionSupply",
-	Key:  "prop_59980e4d6e69eb6e",
-	Reading: "A Galois number field E with two completely split primes p < q, every prime above them " +
-		"principal, has a supply of filler partitions at the width [E:ℚ]·log(q/p) for every truncation k " +
-		"≥ q, whatever the base field K, the element c and the height x. The bound on k keeps p and q " +
-		"out of every forbidden set; the ramified primes need none, being avoided by divisibility.",
+	Key:  "prop_9ec9f4e699119682",
+	Reading: "Let K ⊆ E be Galois number fields and p < q two primes that split completely in " +
+		"E, every prime of K above them principal in E. Then at the width [E:ℚ]·log(q/p) and every " +
+		"truncation k ≥ q there is a supply of filler partitions that are blocks, the lengths of a " +
+		"step on a leaf depending only on whether the label lies in the marked fibre of the leaf, " +
+		"whatever the element c and the height x. The hypothesis on the ideals holds by itself " +
+		"over the rational field and asks every prime of E above p and q to be principal at K = E; " +
+		"the bound on k keeps p and q out of every forbidden set. The width [E:ℚ]·log(q/p) is what " +
+		"makes the lengths close: after the norm steps a pair owes [E:ℚ]·((1 + h)·log q + (1 − " +
+		"h)·log p), with h ∈ {−1, 0, 1} constant on the marked fibre of the leaf and on its " +
+		"complement, which steps at p and q supply. For c outside the group of K the marked fibre " +
+		"of every leaf above 0 is empty, and for x ≤ −1 the cut 1 + x of the first filler group on " +
+		"those leaves is not positive, which a filler partition allows; the threshold of the " +
+		"supply depends on x, a filler partition asking 1 + x < log P(0).",
 	Deps: []registry.EntryLike{
 		IntegralGeneratorDiscriminant,
 		ShiftedMultipleNormBelowTarget,
 		ShiftedMultipleNormPrimesSplit,
 		PrincipalPrimeGeneratorsProduct,
 		phase_schedule.WindowMarkLengths,
+		galois_window.GaloisTowerRestriction,
 		galois_primes.GaloisPrimeAction,
 		galois_primes.AutomorphismOfIntegers,
 		galois_primes.RelativeGaloisGroup,
@@ -212,210 +247,36 @@ var GaloisFillerPartitionSupply = galoisFillerPartitionSupplyThm{family.Add(regi
 	Build: family.Card(Statement{
 		Binders: "∀K E:field_ops(complex). ∀p q k:num. ∀c:permutation(complex). ∀x:real.",
 		Hypotheses: []string{
-			"nf_galois(E)",
+			"nf_galois_tower(K, E)",
 			"p < q",
 			"nf_split(E, p)",
 			"nf_split(E, q)",
-			"∀P:set(complex). " +
-				"    P ∈ nf_above(E, p) ∪ nf_above(E, q) ⇒ " +
-				"    ∃a:complex. a ∈ nf_integers(E).carrier ∧ P = image(E.mul(a), nf_integers(E).carrier)",
+			"∀P:set(complex). P ∈ nf_above(K, p) ∪ nf_above(K, q) ⇒ nf_principal_in(E, P)",
 			"q ≤ k",
 		},
-		Conclusion: "filler_partition_supply(double_window_of(K, E, &nf_degree(E) * log(&q / &p), c, x), " +
-			"    k)",
+		Conclusion: "block_filler_partition_supply( " +
+			"    double_window_of(K, E, &nf_degree(E) * log(&q / &p), c, x), k)",
 	},
-		"Fix a nonzero integral α of discriminant D > 0 and generators of the primes above p and above "+
-			"q with products p and q. At a large level and a group i put t = log P(i) − log P(i − 1) − "+
-			"e·log(p·q), e the degree, and take the n of the norm step at t with A the product of D and the "+
-			"forbidden primes; A ≤ D·exp((log G)⁴) puts the error below the slack. Each prime factor of "+
+		"Fix a nonzero integral α of discriminant D > 0 and, for each of p and q and each set of labels "+
+			"a step can touch on a leaf, the marked fibre of the leaf, its complement or the whole group, "+
+			"generators of the ideals of that set at the places above the prime whose product is the prime "+
+			"to the number of the labels. At a large level and a group i put t = log P(i) − log P(i − 1) − "+
+			"e·log(p·q), e the degree of E, and take the n of the norm step at t with A the product of D and "+
+			"the forbidden primes; A ≤ D·exp((log G)⁴) puts the error below the slack. Each prime factor of "+
 			"∣N(1 + n·α)∣, with its multiplicity, is a step that gives every pair a filler of the length of "+
 			"its logarithm, the last one lengthened by t − log∣N(1 + n·α)∣, with the prime as multiplier on "+
 			"every leaf: it does not divide n, hence neither D nor a forbidden prime, so it splits "+
 			"completely. A pair then still owes e·((1 + h)·log q + (1 − h)·log p), where h ∈ {−1, 0, 1} is "+
-			"the mark length of i − 1 less that of i, over the width. Two rounds per label g supply it, the "+
-			"first with p where h = −1 and q elsewhere, the second with q where h = 1 and p elsewhere: for "+
-			"each prime of a round and each place v above it, one step touches g alone on the leaves that "+
-			"want that prime, with a filler of the length of its logarithm and, as multiplier, the chosen "+
-			"generator of the prime that g maps onto v. Over the places these multiply to the prime of the "+
-			"round, a group has at most 4e² such steps, and p and q, being at most k, are never forbidden."),
-})}
-
-var InverseIdealShortElement = inverseIdealShortElementThm{family.Add(registry.ProofEntry{
-	Name: "InverseIdealShortElement",
-	Key:  "prop_1425b66c94c0f510",
-	Reading: "A number field E of degree e has a constant C such that, whenever finitely many " +
-		"primes of E are given exponents, some nonzero element of E has at each prime a pole of " +
-		"at most the given exponent and at every embedding a logarithm of at most C − log N(𝔞)/e, " +
-		"where 𝔞 is the product of the prime powers. No ideal is asked to be principal.",
-	Deps: []registry.EntryLike{
-		number_field_lattice.ConvexBody,
-		number_field_lattice.MinkowskiLattice,
-		number_field_lattice.ArchPlaces,
-		ideal_norm.FractionalNormExtension,
-		number_field_places.IdealFactorizationNorm,
-		number_field_places.IdealMembershipByOrders,
-		number_field_places.NonzeroIdealInvertible,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀E:field_ops(complex).",
-		Hypotheses: []string{
-			"nf_host(E)",
-		},
-		Conclusion: "∃C:real. ∀a:(set(complex) → num). " +
-			"    finite({P:set(complex) | nf_prime(E, P) ∧ a(P) ≠ 0}) ⇒ " +
-			"    ∃χ:complex. " +
-			"        χ ∈ E.carrier ∧ " +
-			"        χ ≠ &0 ∧ " +
-			"        (∀P:set(complex). nf_prime(E, P) ⇒ -&a(P) ≤ nf_order(E, P, χ)) ∧ " +
-			"        (∀u:(complex → complex). " +
-			"            u ∈ nf_embeddings(E) ⇒ " +
-			"            log(|u(χ)|) ≤ " +
-			"            C - " +
-			"            (Σ_{P∈{P:set(complex) | nf_prime(E, P) ∧ a(P) ≠ 0}} &a(P) * " +
-			"                log(&number_ideal_norm(field_ring(E), P))) / " +
-			"            &nf_degree(E))",
-	},
-		"Let 𝔞 be the product of the powers P^a(P). Its inverse is an invertible fractional "+
-			"ideal whose nonzero elements are the χ with order at least −a(P) at every prime, and "+
-			"its covolume is the square root of the discriminant of E divided by the norm of 𝔞, "+
-			"which is the product of the N(P)^a(P). Give every embedding the same radius r: the "+
-			"body of the points of absolute value at most r at each archimedean place is convex "+
-			"and symmetric, of volume a constant of E times r^e. It exceeds 2^e times the covolume "+
-			"as soon as r^e·N(𝔞) passes a constant of E, and then the convex-body theorem gives a "+
-			"nonzero χ of the inverse ideal in the body; an embedding and its conjugate have the "+
-			"same absolute value. Take for C the logarithm of the e-th root of a larger constant."),
-})}
-
-var GaloisShortRowPoleMass = galoisShortRowPoleMassThm{family.Add(registry.ProofEntry{
-	Name: "GaloisShortRowPoleMass",
-	Key:  "prop_1f4ed054a1bf380f",
-	Reading: "For Galois number fields K inside E of degree e, every tolerance η " +
-		"and every sufficiently small band ratio, on every band from some index on " +
-		"and at every label the allowed poles sit at finitely many primes, and log " +
-		"N(𝔞)/e, 𝔞 the product of the primes of E to their allowed poles, is at most " +
-		"the lower end z of the band times the depth drop Δ and at least z·(Δ − η).",
-	Deps: []registry.EntryLike{
-		short_row.ShortRowPoleValue,
-		valuation_tilt.UnramifiedFrobenius,
-		galois_window.GaloisTowerRestriction,
-		galois_window.GaloisTowerFrobeniusWeights,
-		galois_window.FrobeniusWeightAsymptotics,
-		double_window.WindowOrderWidthMass,
-		number_field_lattice.DiscriminantRamification,
-		number_field_places.Places,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀𝒲:double_window. ∀η:real.",
-		Hypotheses: []string{
-			"nf_galois(𝒲.base)",
-			"nf_galois(𝒲.host)",
-			"𝒲.base.carrier ⊆ 𝒲.host.carrier",
-			"𝒲.frobenius ∈ nf_group(𝒲.base).carrier",
-			"&0 < 𝒲.width",
-			"&0 < η",
-		},
-		Conclusion: "∃δ₀:real. " +
-			"    &0 < δ₀ ∧ " +
-			"    (∀δ:real. " +
-			"        &0 < δ ∧ δ < δ₀ ⇒ " +
-			"        ∃n₀:num. ∀n:num. ∀σ:permutation(complex). " +
-			"            n₀ ≤ n ∧ σ ∈ nf_group(𝒲.host).carrier ⇒ " +
-			"            finite(«poles»(σ, δ, n)) ∧ " +
-			"            exp(&n * δ) * (window_depth_drop(𝒲) - η) ≤ «mass»(σ, δ, n) ∧ " +
-			"            «mass»(σ, δ, n) ≤ exp(&n * δ) * window_depth_drop(𝒲))",
-		Abbrev: Abbrev{
-			{Name: "poles", Text: "λσ:permutation(complex). λδ:real. λn:num. " +
-				"    {P:set(complex) | nf_prime(𝒲.host, P) ∧ short_row_pole(𝒲, σ, δ, n, P) ≠ 0}"},
-			{Name: "mass", Text: "λσ:permutation(complex). λδ:real. λn:num. " +
-				"    (Σ_{P∈«poles»(σ, δ, n)} &short_row_pole(𝒲, σ, δ, n, P) * " +
-				"        log(&number_ideal_norm(field_ring(𝒲.host), P))) / " +
-				"    &nf_degree(𝒲.host)"},
-		},
-	},
-		"A prime P with a pole lies above a prime p unramified in E, in one of two bounded ranges, so "+
-			"there are finitely many. Its norm is p to its residue degree f, and f/e is its weight. Summed "+
-			"over the primes above p whose Frobenius element is φ the weights give the Frobenius weight of "+
-			"φ in E, and summed over the φ with a given restriction to K these give the Frobenius weight "+
-			"of that restriction in K. The label φ⁻¹σ restricts to the identity when φ restricts as σ "+
-			"does, and to c when φ restricts to the restriction of σ times the inverse of c. So log N(𝔞)/e "+
-			"is the sum of log p times the weight in K of the first element over the first range of p, "+
-			"plus M times that of the second over the second range, M the number of far leaves. Each "+
-			"weighted sum up to y is y/m + o(y), m the degree of K, which gives z·(1 − exp(δ − b))·(1 + "+
-			"M·exp(−x))/m + o(z) at a fixed δ < b, uniformly in the finitely many σ. The depth drop is Δ = "+
-			"(1 − exp(−b))·(1 + M·exp(−x))/m, and the ratio of the two is 1 − (exp δ − 1)/(exp b − 1)."),
-})}
-
-var GaloisShortRowSupply = galoisShortRowSupplyThm{family.Add(registry.ProofEntry{
-	Name: "GaloisShortRowSupply",
-	Key:  "prop_3a3f29fc81e9e735",
-	Reading: "For Galois number fields K inside E, every positive width b, every element c of " +
-		"the group of K and every height x have a supply of short rows: on every large band and at " +
-		"every label a short nonzero element of the inverse of the ideal of allowed poles is a row.",
-	Deps: []registry.EntryLike{
-		InverseIdealShortElement,
-		GaloisShortRowPoleMass,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀𝒲:double_window.",
-		Hypotheses: []string{
-			"nf_galois(𝒲.base)",
-			"nf_galois(𝒲.host)",
-			"𝒲.base.carrier ⊆ 𝒲.host.carrier",
-			"𝒲.frobenius ∈ nf_group(𝒲.base).carrier",
-			"&0 < 𝒲.width",
-		},
-		Conclusion: "short_row_supply(𝒲)",
-	},
-		"Given η, take δ₀ from the estimate of the pole mass at η/2 and, for δ below it, an index n₀ "+
-			"past the one of that estimate and so large that the constant C of E is at most exp(n₀·δ)·η/2. "+
-			"On a band of index n ≥ n₀ and at a label σ the allowed poles are exponents at finitely many "+
-			"primes, and the short element χ of the inverse ideal has at most those poles and, at every "+
-			"embedding, logarithm at most C − log N(𝔞)/e ≤ z·η/2 − z·(Δ − η/2), z the lower end of the band."),
-})}
-
-var WindowCoefficientFrobeniusSeries = windowCoefficientFrobeniusSeriesThm{family.Add(registry.ProofEntry{
-	Name: "WindowCoefficientFrobeniusSeries",
-	Key:  "prop_e7ce8ac2e711b198",
-	Reading: "For an element c of the group of a Galois number field and every " +
-		"truncation, the difference between the double-window coefficients of c and the " +
-		"coefficients of the Frobenius series of c has a Dirichlet series that is holomorphic " +
-		"on Re s > 1/2, and on Re s > 1 the series of the double-window coefficients sums to " +
-		"the Frobenius series plus that series. Both sides read the same Frobenius weight, so " +
-		"no convention on the direction of the Frobenius element enters.",
-	Deps: []registry.EntryLike{
-		frobenius_primes.CyclicPrimeSeries,
-		double_window.WindowCoeffPrimePower,
-		double_window.FrobPowerWeightFirst,
-		double_window.FrobPowerWeightTotal,
-		dirichlet_series.DirichletSeriesHolomorphic,
-		dirichlet_series.LogBoundedCoefficientsConverge,
-		dirichlet_series.DirichletSumsAdd,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀K:field_ops(complex). ∀k:num. ∀c:permutation(complex).",
-		Hypotheses: []string{
-			"nf_galois(K)",
-			"c ∈ nf_group(K).carrier",
-		},
-		Conclusion: "holomorphic_on({s:complex | &1 / &2 < re(s)}, " +
-			"    λs:complex. dirichlet_series(«excess», s)) ∧ " +
-			"(∀s:complex. " +
-			"    &1 < re(s) ⇒ " +
-			"    dirichlet_sums(λn:num. complex_of_real(window_coeff(K, k, c, n)), " +
-			"        s, " +
-			"        frob_series(K, c, s) + dirichlet_series(«excess», s)))",
-		Abbrev: Abbrev{
-			{Name: "excess", Text: "λn:num. " +
-				"    complex_of_real(window_coeff(K, k, c, n) - &n * frob_mass(K, c, n))"},
-		},
-	},
-		"The Frobenius series has the coefficient w(p)·(1 − 1/p)·log p at a prime p, w the Frobenius "+
-			"weight of c, and 0 elsewhere; the double-window coefficient is w(p)·log p at a prime above "+
-			"the truncation, the first power weight being the Frobenius weight, at most log p at a higher "+
-			"power p^j of such a prime, and 0 elsewhere. The difference is therefore w(p)·log(p)/p at the "+
-			"primes above the truncation, a bounded term at the finitely many primes up to it, and at "+
-			"most log p at the proper prime powers. Its series converges absolutely on Re s > 1/2, the "+
-			"sum of log(p)·p^(−1−σ) over the primes converging for σ > 0 and the sum of log(p)·p^(−j·σ) "+
-			"over the powers j ≥ 2 for σ > 1/2, so it is holomorphic there. On Re s > 1 the Frobenius "+
-			"series is the sum of its Dirichlet series, and convergent series add."),
+			"the mark length of i − 1 less that of i, over the width, a number that is constant on the "+
+			"marked fibre of the leaf and on its complement. Two rounds supply it, the first with p where h "+
+			"= −1 and q elsewhere, the second with q where h = 1 and p elsewhere: for each prime r of a "+
+			"round and each place v above it, one step touches on every leaf the labels that want r there, "+
+			"each with a filler of length log r, and takes as multiplier on the leaf the chosen generator of "+
+			"the ideal of the touched labels at v, the number 1 where it touches none; a step that touches "+
+			"no leaf is left out. On a leaf the multipliers of the places above r multiply to r to the "+
+			"number of the touched labels, a group has at most 4·e such steps, the finitely many generators "+
+			"are below P(i) at every embedding once G is large, and p and q, being at most k, are never "+
+			"forbidden. A step touches on a leaf the whole group, the marked fibre, its complement or "+
+			"nothing, so the partition is a block. A filler partition also asks 1 + x < log P(0), which "+
+			"holds once G is large, x being fixed before the threshold and log P(0) exceeding (log G)⁸."),
 })}

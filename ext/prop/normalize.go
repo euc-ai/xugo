@@ -838,37 +838,48 @@ func restoreBinderRewrite(v, orig VarTerm) Rewrite {
 }
 
 // bindsNameOver reports whether t holds a binder named n with v free in
-// its body: renaming v to n there would capture the occurrence. A subterm
-// is read once (a shared node gives one answer wherever it sits), and one
-// without the name is not entered.
+// its body: renaming v to n there would capture the occurrence. The term
+// is read once, as the DAG it is past the shared-DAG gate: the walk
+// answers at each node whether v is free there, and a binder of the name
+// over a body that holds v is the capture. It asks no node for the name:
+// the kernel remembers each name a node was asked for, and the
+// restoration asks for a name per binder of the prefix.
 func bindsNameOver(t Term, n TermName, v VarTerm) bool {
-	seen := map[Term]bool{}
-	var walk func(t Term) bool
-	walk = func(t Term) bool {
-		if !t.HasName(n) {
+	memo := ext.PtrMemoFor[bool](t)
+	captured := false
+	// free answers whether v is free in t; once the capture is found the
+	// answers are no longer read.
+	var free func(t Term) bool
+	free = func(t Term) bool {
+		if captured {
 			return false
 		}
-		if r, ok := seen[t]; ok {
+		switch t := t.Core().(type) {
+		case VarTerm:
+			return t.Equals(v)
+		case AppliedTerm:
+			if r, ok := memo.Load(t); ok {
+				return r
+			}
+			inFun := free(t.Fun())
+			r := free(t.Arg()) || inFun
+			memo.Store(t, r)
+			return r
+		case AbsTerm:
+			if t.Var().Equals(v) {
+				// v is rebound here: nothing below is its occurrence.
+				return false
+			}
+			r := free(t.Body())
+			if r && t.Var().Name() == n {
+				captured = true
+			}
 			return r
 		}
-		r := false
-		switch t := t.Core().(type) {
-		case AppliedTerm:
-			r = walk(t.Fun()) || walk(t.Arg())
-		case AbsTerm:
-			switch {
-			case t.Var().Equals(v):
-				// v is rebound here: nothing below is its occurrence.
-			case t.Var().Name() == n && t.Body().HasFree(v):
-				r = true
-			default:
-				r = walk(t.Body())
-			}
-		}
-		seen[t] = r
-		return r
+		return false
 	}
-	return walk(t)
+	free(t)
+	return captured
 }
 
 // disjunctSortStep is one round of the sorts; stop is polled before each
@@ -1051,14 +1062,18 @@ var DisjunctNormalizeRewrite = disjunctNormalizeRewriteWith(true, nil)
 // by the statement's own binders, in the statement's own roles.
 var disjunctNormalizeKeepingSharing = disjunctNormalizeRewriteWith(false, nil)
 
-var TrivialNormalize = BasicRewritesWith(
+var TrivialNormalize = BasicRewritesWith(trivialNormalizeLeaves...)
+
+// trivialNormalizeLeaves are the leaves TrivialNormalize adds to the
+// basic rewrites.
+var trivialNormalizeLeaves = []Rewrite{
 	UniqueRewrite,
 	CondElimRewrite,
 	CondSwapRewrite,
 	FunEqRewrite,
 	ImplyToOrRewrite,
 	IffToOrRewrite,
-	HilbertExistsRewrite)
+	HilbertExistsRewrite}
 
 // SkolemRewriteWorkflow is the refuter-only Skolemization stage of CNF
 // preprocessing.
@@ -1080,10 +1095,14 @@ var TrivialNormalize = BasicRewritesWith(
 // functions of the universals they depend on alone, and not of the
 // whole prefix the prelude's ∀-outside-∃ convention put above them
 // (independent_exists_prenex.go).
-var SkolemRewriteWorkflow = BasicRewritesWith(
+var SkolemRewriteWorkflow = BasicRewritesWith(skolemWorkflowLeaves...)
+
+// skolemWorkflowLeaves are the leaves SkolemRewriteWorkflow adds to the
+// basic rewrites.
+var skolemWorkflowLeaves = []Rewrite{
 	IndependentExistsPrenexRewrite,
 	SkolemRewrite,
-	ExistentialPrenexRewrite)
+	ExistentialPrenexRewrite}
 
 // Handles unique quantifiers, function equality, implications, equivalences,
 // and prepares for skolemization and prenex form conversion
@@ -1092,6 +1111,27 @@ var NormalizeRewriteWorkflow = ChainRewrites(
 	SkolemRewriteWorkflow,
 	DeepUniversalPrenexRewrite,
 )
+
+// NormalizeRewriteWorkflowKeeping is NormalizeRewriteWorkflow whose
+// three deep walks keep their memos across the calls of the returned
+// rewrite (DeepRewriteKeeping): for a run that normalizes a term again
+// after each of a series of changes to it, the CNF prelude's denoting
+// stage, where a call of NormalizeRewriteWorkflow walks the whole term
+// again for each change. A call answers what NormalizeRewriteWorkflow
+// answers. The rewrite is for one such run; its memos hold a result for
+// every node they have answered.
+func NormalizeRewriteWorkflowKeeping() Rewrite {
+	trivial, skolem, prenex := normalizeRewriteWorkflowKeepingParts()
+	return ChainRewrites(trivial, skolem, prenex)
+}
+
+// normalizeRewriteWorkflowKeepingParts is NormalizeRewriteWorkflowKeeping's
+// three walks, over memos of their own.
+func normalizeRewriteWorkflowKeepingParts() (trivial, skolem, prenex Rewrite) {
+	return DeepRewriteKeeping(&ext.PtrMemo[*PropWrapper]{}, basicLeaves(trivialNormalizeLeaves...)...),
+		DeepRewriteKeeping(&ext.PtrMemo[*PropWrapper]{}, basicLeaves(skolemWorkflowLeaves...)...),
+		DeepRewriteKeeping(&ext.PtrMemo[*PropWrapper]{}, UniversalPrenexRewrite)
+}
 
 var forAllORSimplify = ChainRewrites(
 	BasicRewritesWith(
@@ -1277,10 +1317,6 @@ var basicPrenexRewrite = BasicRewritesWith(UniversalPrenexRewrite, ExistentialPr
 // (which decided whether to sort the prefix) could not see. Iterating the
 // chain to fixpoint is what makes it a genuine normalization.
 var PreCNFNormalizeRewrite = preCNFNormalizeRewriteWith(DisjunctNormalizeRewrite)
-
-// preCNFNormalizeKeepingSharing is PreCNFNormalizeRewrite with the
-// blocks' binders shared as the input shares them.
-var preCNFNormalizeKeepingSharing = preCNFNormalizeRewriteWith(disjunctNormalizeKeepingSharing)
 
 func preCNFNormalizeRewriteWith(disjunctNormalize Rewrite) Rewrite {
 	return preCNFNormalizeUntil(nil, disjunctConclSimplifyRewrite, disjunctNormalize)
@@ -1722,12 +1758,12 @@ func normalizeUncached(p Prop) (Prop, utils.EndoFunc[Prop]) {
 
 // normalizeRewrites is what one run of the prop-level pipeline rewrites
 // with once the hypotheses are in the conclusion, and the poll of the
-// run: simplify is disjunctConclSimplifyRewrite and preCNF the pre-CNF
-// fixpoint, each as built for stop.
+// run: simplify is disjunctConclSimplifyRewrite and disjunct the
+// canonical disjunctive form, each as built for stop.
 type normalizeRewrites struct {
 	stop     stopper
 	simplify Rewrite
-	preCNF   Rewrite
+	disjunct Rewrite
 }
 
 // canonicalRewrites is the rewrites of the canonical form under the poll
@@ -1735,13 +1771,46 @@ type normalizeRewrites struct {
 // built with stop inside where a run can be cut.
 func canonicalRewrites(stop stopper) normalizeRewrites {
 	if stop == nil {
-		return normalizeRewrites{simplify: disjunctConclSimplifyRewrite, preCNF: PreCNFNormalizeRewrite}
+		return normalizeRewrites{simplify: disjunctConclSimplifyRewrite, disjunct: DisjunctNormalizeRewrite}
 	}
-	simplify := disjunctConclSimplifyUntil(stop)
 	return normalizeRewrites{
 		stop:     stop,
-		simplify: simplify,
-		preCNF:   preCNFNormalizeUntil(stop, simplify, disjunctNormalizeRewriteWith(true, stop)),
+		simplify: disjunctConclSimplifyUntil(stop),
+		disjunct: disjunctNormalizeRewriteWith(true, stop),
+	}
+}
+
+// preCNF is the pre-CNF fixpoint for one run of the pipeline, the
+// composition PreCNFNormalizeRewrite is over the run's rewrites. A run
+// asks it twice: of the conclusion as given, to learn whether a closed
+// prop is already normal, and of the conclusion its own stages rewrote.
+// Both asks bring the conclusion to one term before the canonical
+// disjunctive form, the stage a large statement spends its seconds in,
+// and so do the passes that confirm the fixpoint; the run computes the
+// form of a term once and reads it after (rememberedRewrite).
+func (r normalizeRewrites) preCNF() Rewrite {
+	return preCNFNormalizeUntil(r.stop, r.simplify, rememberedRewrite(r.disjunct))
+}
+
+// rememberedRewrite is r answering a term it was already asked, spelled
+// as it was then (bound names included), with the equation it gave then:
+// r's equation is a function of the term's spelling. It serves one run
+// in one goroutine and holds the terms that run asked.
+func rememberedRewrite(r Rewrite) Rewrite {
+	type answer struct {
+		t Term
+		w *PropWrapper
+	}
+	var answers []answer
+	return func(t Term) *PropWrapper {
+		for _, a := range answers {
+			if a.t.Equals(t) {
+				return a.w
+			}
+		}
+		w := r(t)
+		answers = append(answers, answer{t, w})
+		return w
 	}
 }
 
@@ -1753,11 +1822,11 @@ func canonicalRewrites(stop stopper) normalizeRewrites {
 // clause's binders otherwise, is the key and nothing more. Uncached.
 func NormalizeKeepingSharing(p Prop) (Prop, utils.EndoFunc[Prop]) {
 	return normalizeUncachedWith(p, normalizeRewrites{
-		simplify: disjunctConclSimplifyRewrite, preCNF: preCNFNormalizeKeepingSharing})
+		simplify: disjunctConclSimplifyRewrite, disjunct: disjunctNormalizeKeepingSharing})
 }
 
 func normalizeUncachedWith(p Prop, rewrites normalizeRewrites) (Prop, utils.EndoFunc[Prop]) {
-	stop, preCNF := rewrites.stop, rewrites.preCNF
+	stop, preCNF := rewrites.stop, rewrites.preCNF()
 	assertNoReservedAbsNames(p.Conclusion())
 	for h := range p.HypIter() {
 		assertNoReservedAbsNames(h)

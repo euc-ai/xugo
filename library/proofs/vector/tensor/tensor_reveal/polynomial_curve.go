@@ -22,7 +22,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/tensor_restriction"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -909,7 +908,7 @@ func weightedBorrowedDiagonal(ctx *Script) *GoalStackNode {
 											}))
 										d.Show(
 											"these pointwise choices form an indexed product word",
-											By(productFormat, allLabels, tensor_restriction.LabelledWordOnSites.At(ops, J, product, word)))
+											By(productFormat, allLabels, site_tensor.LabelledWordOnSites.At(ops, J, product, word)))
 									}))
 								c.Show(
 									"the image of the index map is within the source format",

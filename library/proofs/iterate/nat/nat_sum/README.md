@@ -45,9 +45,20 @@
   w(y) of its points over each y, has $\sum_{y \in T} w(y)$ points
   (`CardByFibres`); a term of a finite sum is at most the sum
   (`TermLeSum`), and two equal sums, one termwise below the other, agree
-  term by term (`SumLeEqTermwise`); with no sum in its statement, a set
+  term by term (`SumLeEqTermwise`); a sum grows with its summand
+  (`Monotone`), so K terms each at most B sum to at most K·B
+  (`SumBelowBound`), and a finite set has at most as many points as a sum
+  of positive terms over it (`CardLeSumOfPositive`); a number below the
+  sum of the terms with index below k lies in the window of one of them,
+  at or above the sum of the terms before it and below that sum with the
+  term added
+  (`SumBelowWindow`); the pairs (x, y) with x in a finite s and y in a finite
+  t(x) number $\sum_{x \in s} \mathrm{card}(t(x))$
+  (`CardProductDependent`); with no sum in its statement, a set
   over a finite T whose fibres have at most n points each is finite, with
-  at most card(T)·n points (`CardFibresBound`).
+  at most card(T)·n points (`CardFibresBound`), and on a part T of a
+  finite set s a map whose fibre in s through each point of T has at
+  least m points takes at most card(s)/m values on T (`LargeFibresCount`).
   The union of a finite family of pairwise disjoint finite sets is
   counted by the sets it falls into (`CardOfDisjointFamily`). The
   counting laws also treat a constant sum (`SumConst`),
@@ -83,7 +94,11 @@ replay) are the standard ones — see
 | `CardOfDisjointFamily` | The union of a finite family of pairwise disjoint finite sets has as many points as the sets have between them |
 | `TermLeSum` | A term of a finite sum of naturals is at most the sum |
 | `SumLeEqTermwise` | Two equal sums over a finite set, one at most the other term by term, agree at every term |
+| `Monotone` | A finite sum of naturals grows with its summand |
+| `CardLeSumOfPositive` | A finite set has at most as many points as a sum of positive naturals over it |
+| `CardProductDependent` | The pairs (x, y) with x in a finite s and y in a finite t(x) number the sum of the sizes of the t(x) |
 | `CardFibresBound` | A set over a finite set with bounded fibres is finite, with at most the product of points |
+| `LargeFibresCount` | On a part T of a finite set s, a map whose fibre in s through each point of T has at least m points takes at most card(s)/m values on T: m · card(image(F, T)) ≤ card(s) |
 | `SumConst` | A constant summed over a finite set is the set's size times the constant |
 | `CountByIndicator` | The points of a finite set satisfying P are counted by summing P's indicator |
 | `DoubleCounting` | A relation between two finite sets is counted by its rows or by its columns |
@@ -92,3 +107,11 @@ replay) are the standard ones — see
 | `InclusionExclusion` | Over a finite universe, the even intersection counts sum to the number of uncovered points plus the odd intersection counts |
 | `DoorsAndRoomsParity` | Faces and simplices under an incidence, one simplex per boundary face and two per other face, one door in a full simplex and none or two in any other: an odd number of boundary doors ⇒ an odd number of full simplices |
 | `SumBelowPeelFirst` | A sum below k + 1 is its first term plus the rest counted from 0 again |
+| `SumBelowWindow` | A number below the sum of the terms with index below k lies in the window of one of them: for some i < k it is at least the sum of the terms before i and below that sum plus f(i) |
+
+## Counting tuples of subsets ([subset_tuples.go](subset_tuples.go))
+
+| Member | Statement |
+|---|---|
+| `SubsetTupleCount` | The tuples choosing a subset of R(i) at every index i of a finite J, of at most N elements in all, number at most 2^(N + card J)·m^N when every R(i) has at most m ≥ 1 elements. |
+| `SubsetTupleCountPowerOfTwo` | The tuples choosing a subset of R(i) at every index i of a finite J, of at most N elements in all, number at most 2^(2wN) when J has at most N indices and every R(i) fewer than 2^w elements, w ≥ 1. |

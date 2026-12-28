@@ -164,11 +164,11 @@ var IntegerImageFolds = integerImageFoldsThm{family.Add(registry.ProofEntry{
 				SplitConj(
 					Case(
 						"the finite sum is in the integer image",
-						By(finiteS, integral, At(finite_sum.ModuleSumIn.Read(additive), S, f)),
+						ByModuleSum(additive, finiteS, integral),
 					),
 					Case(
 						"the finite product is in the integer image",
-						By(finiteS, integral, At(finite_sum.ModuleSumIn.Read(multiplicative), S, f)),
+						ByModuleSum(multiplicative, finiteS, integral),
 					),
 				),
 			)

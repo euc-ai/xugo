@@ -32,8 +32,11 @@ var (
 	ByChase                 = proof.ByChase
 	ByContra                = proof.ByContra
 	ByElementarity          = proof.ByElementarity
+	ByIndex                 = proof.ByIndex
 	ByInduction             = proof.ByInduction
+	ByModuleSum             = proof.ByModuleSum
 	BySets                  = proof.BySets
+	ByStructure             = proof.ByStructure
 	CalcEq                  = proof.CalcEq
 	Chain                   = proof.Chain
 	Cite                    = proof.Cite
@@ -84,6 +87,7 @@ var (
 	HilbertDenoteRefuteAs   = proof.HilbertDenoteRefuteAs
 	HilbertDenoteTerm       = proof.HilbertDenoteTerm
 	HilbertDenotedAs        = proof.HilbertDenotedAs
+	IndexLaws               = proof.IndexLaws
 	Inst                    = proof.Inst
 	InstHyp                 = proof.InstHyp
 	Instantiate             = proof.Instantiate
@@ -98,6 +102,7 @@ var (
 	MakeCase                = proof.MakeCase
 	MakeFact                = proof.MakeFact
 	MembershipRead          = proof.MembershipRead
+	ModuleSumLaws           = proof.ModuleSumLaws
 	Named                   = proof.Named
 	NeitherHolds            = proof.NeitherHolds
 	NumeralRead             = proof.NumeralRead
@@ -145,7 +150,9 @@ var (
 	StripQuant              = proof.StripQuant
 	StripQuant1             = proof.StripQuant1
 	StripQuantAt            = proof.StripQuantAt
+	StripQuantAtFirst       = proof.StripQuantAtFirst
 	StripQuantN             = proof.StripQuantN
+	StructureLaws           = proof.StructureLaws
 	Subst                   = proof.Subst
 	Suffices                = proof.Suffices
 	Symm                    = proof.Symm

@@ -26,7 +26,6 @@ var familyCNF []byte
 
 // family is the family handle. The recorder derives
 // group_homomorphism/group_homomorphism.cnf.pb from the name's basename.
-// The chapter's statements spell only minted constants — its own, the
-// group's, comm_monoid's power and the set constructors' — so it declares
-// no vocabulary.
+// Its statements use the group operations, monoid powers and set
+// constructors. They need no extra vocabulary.
 var family = registry.NewFamily("algebra/group/group_homomorphism", familyCNF)

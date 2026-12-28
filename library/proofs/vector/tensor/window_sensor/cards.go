@@ -3,7 +3,10 @@ package window_sensor
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/analysis/bose_measure"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_probe"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_product"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_reindex"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_translation"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/gauss_extension"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/momentum_profile"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/power_query"
@@ -35,9 +38,9 @@ var SensorSeedCapacityBound = sensorSeedCapacityBoundThm{family.Add(registry.Pro
 		tensor_window.WindowReadingBound,
 		power_query.PowerSendSupplied,
 		power_query.PowerQueryCorrectionCost,
-		cone_value.ConeValueConvex,
-		cone_value.ConeValueProduct,
-		cone_value.ConeFreshTapRaise,
+		cone_translation.ConeValueConvex,
+		cone_product.ConeValueProduct,
+		cone_translation.ConeLabelSecondTap,
 		gauss_extension.GaussExtensionAdjoin,
 		gauss_extension.GaussExtensionConvex,
 	},
@@ -150,10 +153,6 @@ var SensorSeedCapacityAttained = sensorSeedCapacityAttainedThm{family.Add(regist
 			"            «price»(z), " +
 			"            cone_label(«field»(z), Q(fst(z)), I, 1, λj:num. depth_site(-T))), " +
 			"    λz:prod(num, D). sensor_seed_capacity(I, T, s, fst(z)))",
-		Abbrev: Abbrev{
-			{Name: "field", Text: "window_field(rescaled_system(V, Z))"},
-			{Name: "price", Text: "window_price(rescaled_system(V, Z))"},
-		},
 	},
 		"For a large set of rescaling indices b the inner system is a local limit system in which the "+
 			"multiplier has the valuation s / b, and the bound on the seed alphabet holds there. The slot "+
@@ -181,10 +180,10 @@ var SensorConeChange = sensorConeChangeThm{family.Add(registry.ProofEntry{
 		tensor_window.WindowResidueRing,
 		power_query.PowerSendTruncation,
 		power_query.PowerSendSupplied,
-		cone_value.ConeValueConvex,
-		cone_value.ConeValueTranslation,
-		cone_value.ConeValueProduct,
-		cone_value.ConeFreshTapRaise,
+		cone_translation.ConeValueConvex,
+		cone_translation.ConeValueTranslation,
+		cone_product.ConeValueProduct,
+		cone_translation.ConeLabelSecondTap,
 		probe_limit.ProbeLimitDefectBound,
 		probe_limit.ProbeLimitPullReading,
 		probe_limit.ProbeLimitJoinSupply,
@@ -250,10 +249,6 @@ var SensorConeChange = sensorConeChangeThm{family.Add(registry.ProofEntry{
 			"            window_probe(Z, I, a, tent_window(T, a, A, B)), " +
 			"            λi:prod(num, D). λy:(num → num). window_residue(rescaled_system(V, Z), i, x(i, y)), " +
 			"            z))",
-		Abbrev: Abbrev{
-			{Name: "field", Text: "window_field(rescaled_system(V, Z))"},
-			{Name: "price", Text: "window_price(rescaled_system(V, Z))"},
-		},
 	},
 		"Attach taps of x and c at a, which are supplied. The seed with its tap gives, by products, "+
 			"the value of its isolated tap, and the n = b² entries of the leg may be replaced by all "+
@@ -336,9 +331,9 @@ var SensorListChange = sensorListChangeThm{family.Add(registry.ProofEntry{
 		"in the original contexts, of the readings of the tents on the residues of the inputs.",
 	Deps: []registry.EntryLike{
 		SensorConeChange,
-		cone_value.ConeValueReindex,
+		cone_reindex.ConeValueReindex,
 		probe_lattice.ProbeListCostOrder,
-		probe_lattice.ProbeAttachExtension,
+		cone_probe.ProbeAttachExtension,
 		probe_limit.ProbeLimitSupplyExtension,
 	},
 	Build: family.Card(Statement{
@@ -410,10 +405,6 @@ var SensorListChange = sensorListChangeThm{family.Add(registry.ProofEntry{
 			"            λj:num. window_probe(Z, I(j), a(j), tent_window(T(j), a(j), A(j), B(j)), z), " +
 			"            λj:num. λy:(num → num). window_residue(rescaled_system(V, Z), z, x(j, z, y)), " +
 			"            k))",
-		Abbrev: Abbrev{
-			{Name: "field", Text: "window_field(rescaled_system(V, Z))"},
-			{Name: "price", Text: "window_price(rescaled_system(V, Z))"},
-		},
 	},
 		"Apply the formula for one sensor to one sensor at a time, in the contexts that hold the "+
 			"remaining sensors and the tents already substituted: the inputs and their taps persist in these "+
@@ -584,10 +575,6 @@ var SensorExtraWeight = sensorExtraWeightThm{family.Add(registry.ProofEntry{
 			"                fst(z) ^ 2)) - " +
 			"        cone_value(«field»(z), «price»(z), C(z)), " +
 			"    λz:prod(num, D). sensor_bound(I, T, A, B, a, fst(z), card(Q(fst(z)))))",
-		Abbrev: Abbrev{
-			{Name: "field", Text: "window_field(rescaled_system(V, Z))"},
-			{Name: "price", Text: "window_price(rescaled_system(V, Z))"},
-		},
 	},
 		"Before reduction u · (x / v + y + d · c · w) = (u / v) · ((x + v · y) + (v · d) · c · w), so "+
 			"the formula for one sensor applies to the integral input x + v · y with the multipliers u / "+
@@ -623,9 +610,9 @@ var LidSensorFormula = lidSensorFormulaThm{family.Add(registry.ProofEntry{
 		momentum_profile.WindowProbeOn,
 		tensor_window.WindowReadingBound,
 		tensor_window.RescaledSystemOn,
-		cone_value.ConeValueTranslation,
-		cone_value.ConeValueProduct,
-		cone_value.ConeFreshTapRaise,
+		cone_translation.ConeValueTranslation,
+		cone_product.ConeValueProduct,
+		cone_translation.ConeLabelSecondTap,
 		probe_lattice.ProbeDecoupling,
 		probe_limit.ProbeLimitDefectBound,
 		probe_limit.ProbeLimitPullReading,
@@ -1023,8 +1010,6 @@ var WindowLinearCapacity = windowLinearCapacityThm{family.Add(registry.ProofEntr
 			"                    determinant_maximum(n, «heights», κ, F, ξ) - (Σ_{j<n} h(j)), " +
 			"                    &0)))",
 		Abbrev: Abbrev{
-			{Name: "field", Text: "window_field(rescaled_system(V, Z))"},
-			{Name: "price", Text: "window_price(rescaled_system(V, Z))"},
 			{Name: "det", Text: "λσ:(num → num). λz:prod(num, D). " +
 				"    determinant(field_ring(window_field(rescaled_system(V, Z), z)), " +
 				"        n, " +

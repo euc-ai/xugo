@@ -998,8 +998,8 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 						"λu:(num → A). normalize_on(U, λk:num. 0, λs:B. F(λk:num. l(u(k), s)))"))
 					a.Take(a.TermAs[Fun3[Fun[Nat, D], B, Nat, Nat]](
 						"λv:(num → D). normalize_on(S ∖ U, λk:num. 0, λs:B. F(λk:num. r(v(k), s)))"))
-					x := a.FixAs[Fun[Nat, A]]("x")
-					y := a.FixAs[Fun[Nat, D]]("y")
+					a.FixAs[Fun[Nat, A]]("x")
+					a.FixAs[Fun[Nat, D]]("y")
 					words := a.Conjuncts(
 						a.Assume(),
 						"x is a word of n letters of E",
@@ -1008,35 +1008,17 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 						"joining the i-th letters of the two words gives an index of X",
 						"∀i:num. i < n ⇒ (λk:num. λs:B. COND(s ∈ U, l(x(k), s), r(y(k), s)))(i) ∈ modular_indices(S, X)",
 						Derive(func(b *Argument) {
-							i := b.FixAs[Nat]("i")
+							b.FixAs[Nat]("i")
 							below := b.Assume()
 							left := b.Have(
 								"the i-th letter of x lies in E",
 								"x(i) ∈ E",
-								BySets(
-									Normalized,
-									words[0],
-									below,
-									indexed_functions.IndexedFunctionsCoordinate.At(
-										b.TermAs[Set[Nat]]("{i:num | i < n}"),
-										b.TermAs[Fun[Nat, A]]("λi:num. d"),
-										b.TermAs[Fun2[Nat, A, Bool]]("λi:num. E"),
-										i,
-										x)),
+								ByIndex(words[0], below),
 							)
 							right := b.Have(
 								"the i-th letter of y lies in K",
 								"y(i) ∈ K",
-								BySets(
-									Normalized,
-									words[1],
-									below,
-									indexed_functions.IndexedFunctionsCoordinate.At(
-										b.TermAs[Set[Nat]]("{i:num | i < n}"),
-										b.TermAs[Fun[Nat, D]]("λi:num. e"),
-										b.TermAs[Fun2[Nat, D, Bool]]("λi:num. K"),
-										i,
-										y)),
+								ByIndex(words[1], below),
 							)
 							b.Show(
 								"letters of E and K join into an index of X",
@@ -1391,30 +1373,11 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 										S,
 										b.TermAs[Fun[A, Int]]("λj:A. f(j) * v(j)"))),
 							)
-							integerMapTerms := b.Have(
-								"and is the embedding k ↦ k",
-								Statement{
-									Binders: "∀j:A.",
-									Hypotheses: []string{
-										"j ∈ S",
-									},
-									Conclusion: "(λj:A. integer_map(complex_ring, f(j) * v(j)))(j) = " +
-										"(λj:A. complex_of_real(real_of_int(f(j) * v(j))))(j)",
-								},
-								By(modular_base.ComplexIntegerMap),
-							)
 							nativeTerms := b.Have(
-								"so the sum of integer maps is the sum of embedded products",
+								"the integer map sends each product to its complex embedding",
 								"module_sum(complex_add, &0, S, λj:A. integer_map(complex_ring, f(j) * v(j))) = "+
 									"module_sum(complex_add, &0, S, λj:A. &real_of_int(f(j) * v(j)))",
-								By(
-									integerMapTerms,
-									finite_sum.ModuleSumCongruence.At(
-										b.TermAs[Op[Complex]]("complex_add"),
-										b.TermAs[Complex]("complex_of_real(&0)"),
-										S,
-										b.TermAs[Fun[A, Complex]]("λj:A. integer_map(complex_ring, f(j) * v(j))"),
-										b.TermAs[Fun[A, Complex]]("λj:A. complex_of_real(real_of_int(f(j) * v(j)))"))),
+								ByModuleSum(modular_base.ComplexIntegerMap),
 							)
 							b.Show(
 								"chain the equations",
@@ -1425,29 +1388,10 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							)
 						}),
 					)
-					productTerms := a.Have(
-						"the embedding is multiplicative",
-						Statement{
-							Binders: "∀j:A.",
-							Hypotheses: []string{
-								"j ∈ S",
-							},
-							Conclusion: "(λj:A. complex_of_real(real_of_int(f(j) * v(j))))(j) = " +
-								"(λj:A. complex_of_real(real_of_int(f(j))) * &real_of_int(v(j)))(j)",
-						},
-						By(Normalized, real_int.MulBridge, complex_field.OfRealMul),
-					)
 					a.Show(
-						"so the embedded sum is the sum of products of embedded integers",
-						By(
-							productTerms,
-							embedded,
-							finite_sum.ModuleSumCongruence.At(
-								a.TermAs[Op[Complex]]("complex_add"),
-								a.TermAs[Complex]("complex_of_real(&0)"),
-								S,
-								a.TermAs[Fun[A, Complex]]("λj:A. complex_of_real(real_of_int(f(j) * v(j)))"),
-								a.TermAs[Fun[A, Complex]]("λj:A. complex_of_real(real_of_int(f(j))) * &real_of_int(v(j))"))),
+						"the embedding carries each product to the product of the embedded integers",
+						Simp(Fwd(embedded)),
+						ByModuleSum(real_int.MulBridge, complex_field.OfRealMul),
 					)
 				})
 			// A row F that is the rounded row G plus d times the digit row H acts on a vector of G's kernel as d
@@ -1471,14 +1415,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 				) {
 					termwise := arg.Have(
 						"each term splits into the rounded term and d times the digit term",
-						Statement{
-							Binders: "∀j:A.",
-							Hypotheses: []string{
-								"j ∈ S",
-							},
-							Conclusion: "(λj:A. F(j) * v(j))(j) = " +
-								"(λj:A. (λj:A. G(j) * v(j))(j) + (λj:A. d * (H(j) * v(j)))(j))(j)",
-						},
+						"∀j:A. j ∈ S ⇒ F(j) * v(j) = G(j) * v(j) + d * (H(j) * v(j))",
 						Derive(func(b *Argument) {
 							j := b.FixAs[A]("j")
 							inS := b.Assume()
@@ -1503,49 +1440,17 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 							)
 						}),
 					)
-					splitSum := arg.Have(
-						"so the action of F is the sum of the split terms",
+					rowAction := arg.Have(
+						"sum the split and take d out of the digit sum",
 						"module_sum(complex_add, &0, S, λj:A. F(j) * v(j)) = "+
-							"module_sum(complex_add, &0, S, λj:A. (λj:A. G(j) * v(j))(j) + (λj:A. d * (H(j) * v(j)))(j))",
-						By(
-							termwise,
-							finite_sum.ModuleSumCongruence.At(
-								arg.TermAs[Op[Complex]]("complex_add"),
-								arg.TermAs[Complex]("complex_of_real(&0)"),
-								S,
-								arg.TermAs[Fun[A, Complex]]("λj:A. F(j) * v(j)"),
-								arg.TermAs[Fun[A, Complex]]("λj:A. (λj:A. G(j) * v(j))(j) + (λj:A. d * (H(j) * v(j)))(j)"))),
-					)
-					twoSums := arg.Have(
-						"which is the action of G plus the sum of the digit terms",
-						"module_sum(complex_add, &0, S, λj:A. (λj:A. G(j) * v(j))(j) + (λj:A. d * (H(j) * v(j)))(j)) = "+
 							"module_sum(complex_add, &0, S, λj:A. G(j) * v(j)) + "+
-							"module_sum(complex_add, &0, S, λj:A. d * (H(j) * v(j)))",
-						BySets(
-							Normalized,
-							finiteS,
-							At(
-								finite_sum.ModuleSumAdd.Read(comm_ring.AddMonoidOn.Read(complex_field.CommRingOn)),
-								S,
-								arg.TermAs[Fun[A, Complex]]("λj:A. G(j) * v(j)"),
-								arg.TermAs[Fun[A, Complex]]("λj:A. d * (H(j) * v(j))"))),
-					)
-					scaleOut := arg.Have(
-						"d comes out of the digit sum",
-						"module_sum(complex_add, &0, S, λj:A. d * (H(j) * v(j))) = "+
 							"d * module_sum(complex_add, &0, S, λj:A. H(j) * v(j))",
-						By(
-							finiteS,
-							ring.LeftDistribSumOn.Read(complexRing).AsFact().At(
-								S, d, arg.TermAs[Fun[A, Complex]]("λj:A. H(j) * v(j)")),
-							set_basic.InUniv),
+						ByModuleSum(complexRing, finiteS, set_basic.InUniv.Inst[Complex](), termwise),
 					)
 					arg.Show(
-						"and the action of G vanishes",
+						"the rounded row annihilates v",
 						By(
-							twoSums,
-							scaleOut,
-							splitSum,
+							rowAction,
 							kernel,
 							comm_monoid.LeftIdentity.Read(comm_ring.AddMonoid.Read(complex_field.CommRing))),
 					)
@@ -2873,15 +2778,7 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 					finiteJ := arg.Have(
 						"the right cut words J are finitely many",
 						"finite(J)",
-						By(
-							Normalized,
-							JDef,
-							finiteSides,
-							finiteLabels,
-							indexed_functions.IndexedFunctionsFinite.At(
-								arg.TermAs[Set[B]]("S ∖ U"),
-								arg.TermAs[Fun2[B, Nat, Nat]]("λs:B. λk:num. 0"),
-								arg.TermAs[Fun2[B, Fun[Nat, Nat], Bool]]("X.labels"))),
+						ByIndex(Normalized, JDef, finiteSides, finiteLabels),
 					)
 					padded, PDef := arg.LetAs[Fun2[Fun2[B, Nat, Nat], Fun2[B, Nat, Nat], Complex]](
 						"P",
@@ -4606,19 +4503,12 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 						"each letter of a row word is a selected row",
 						"∀l:(num → A). ∀k:num. l ∈ «words»(n, E) ∧ k < n ⇒ l(k) ∈ E",
 						Derive(func(b *Argument) {
-							l := b.FixAs[Fun[Nat, A]]("l")
-							k := b.FixAs[Nat]("k")
+							b.FixAs[Fun[Nat, A]]("l")
+							b.FixAs[Nat]("k")
 							inRange := b.Assume()
 							b.Show(
 								"read the letter off the word",
-								By(
-									inRange,
-									indexed_functions.IndexedFunctionsCoordinate.At(
-										positions,
-										b.TermAs[Fun[Nat, A]]("λi:num. εu:A. ⊤"),
-										b.TermAs[Fun2[Nat, A, Bool]]("λi:num. E"),
-										k,
-										l)),
+								ByIndex(inRange),
 							)
 						}),
 					)
@@ -4626,19 +4516,12 @@ var TwoErrorCutRank = twoErrorCutRankThm{family.Add(registry.ProofEntry{
 						"each letter of a column word is a selected column",
 						"∀i:(num → D). ∀k:num. i ∈ «words»(n, K) ∧ k < n ⇒ i(k) ∈ K",
 						Derive(func(b *Argument) {
-							i := b.FixAs[Fun[Nat, D]]("i")
-							k := b.FixAs[Nat]("k")
+							b.FixAs[Fun[Nat, D]]("i")
+							b.FixAs[Nat]("k")
 							inRange := b.Assume()
 							b.Show(
 								"read the letter off the word",
-								By(
-									inRange,
-									indexed_functions.IndexedFunctionsCoordinate.At(
-										positions,
-										b.TermAs[Fun[Nat, D]]("λi:num. εv:D. ⊤"),
-										b.TermAs[Fun2[Nat, D, Bool]]("λi:num. K"),
-										k,
-										i)),
+								ByIndex(inRange),
 							)
 						}),
 					)

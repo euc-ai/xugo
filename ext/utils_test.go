@@ -218,3 +218,28 @@ func TestTypeDefSourceThm(t *testing.T) {
 	assert.Equal(t, core.BoundaryDoor, cert.Assumes()[0].Door)
 	assert.True(t, cert.Assumes()[0].Statement.AlphaEquals(source))
 }
+
+// TestRenameToAvoidInIsRenameToAvoid: the name RenameToAvoidIn picks from
+// one reading of the terms is the one the kernel's RenameToAvoid picks by
+// asking them, where the candidates meet a free variable, a bound one, a
+// constant, and nothing.
+func TestRenameToAvoidInIsRenameToAvoid(t *testing.T) {
+	alpha := func(i int) core.TermName { return core.TermName(utils.Subscript(utils.AlphaStr, i)) }
+	x := Var("x", TypeA)
+	P := Var("P", MakeFun(TypeA, TypeBool))
+	a0 := Var(alpha(0), TypeA)
+	a1 := Var(alpha(1), TypeA)
+	c2 := Const(core.MakeConstMeta(alpha(2), TypeA), TypeA)
+	v := core.Var(alpha(0), TypeA)
+	for _, terms := range [][]Term{
+		{P.Apply(x)},
+		{P.Apply(a0)},
+		{P.Apply(a0), a1.To(P.Apply(a1))},
+		{P.Apply(a0).And(P.Apply(a1)), P.Apply(c2)},
+		{a0.To(P.Apply(x)), P.Apply(a1)},
+	} {
+		want := v.RenameToAvoid(terms...)
+		got := RenameToAvoidIn(v, terms...)
+		assert.True(t, want.Equals(got), "want %s, got %s", want.Name(), got.Name())
+	}
+}

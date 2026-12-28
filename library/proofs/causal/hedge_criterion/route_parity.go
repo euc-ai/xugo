@@ -10,10 +10,10 @@ package hedge_criterion
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/graph/dag"
 	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_product"
 	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
-	"github.com/euc-ai/xugo/library/proofs/relations/graph/dag"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_algebra"

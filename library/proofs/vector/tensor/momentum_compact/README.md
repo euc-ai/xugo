@@ -1,6 +1,6 @@
 # momentum_compact — compactified momenta and closed addition
 
-Extend each linear coordinate with its finite intercept, then apply finite maxima and minima. Density transfers weak inequalities and continuity opens strict superlevel sets. Normalize a convolution on the plane before extending it. Use the addition relation and approximating nets at infinity to avoid indeterminate sums.
+Extend each linear coordinate with its finite intercept, then apply finite maxima and minima. Density transfers weak inequalities and continuity opens strict superlevel sets. Normalize a convolution on the plane before extending it. Use the addition relation and approximating nets at infinity to avoid indeterminate sums. The chapter works at the real ring: the dot product of two points of the plane is written `⟪u, v⟫_2`, for `dot⟨2⟩(real_add, real_mul, u, v)`.
 
 ## Members
 

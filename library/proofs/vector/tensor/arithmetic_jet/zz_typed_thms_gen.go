@@ -15,8 +15,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/probe_lattice"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_probe"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_context"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_window"
 	"github.com/euc-ai/xugo/library/registry"
@@ -31,8 +31,8 @@ import (
 // signature spells it. A proof file of this family names them bare.
 type (
 	Complex                      = complex_field.Complex
-	ConeContext[X TypePhantom]   = cone_value.ConeContext[X]
-	ConeProbe[X TypePhantom]     = probe_lattice.ConeProbe[X]
+	ConeContext[X TypePhantom]   = cone_context.ConeContext[X]
+	ConeProbe[X TypePhantom]     = cone_probe.ConeProbe[X]
 	FieldOps[X TypePhantom]      = field.FieldOps[X]
 	GroupOps[X TypePhantom]      = group.GroupOps[X]
 	Permutation[X TypePhantom]   = symmetric_group.Permutation[X]
@@ -564,6 +564,30 @@ func (th jetFrameInductionThm) At[Type0 TypePhantom](P ext.Typed[ext.Set[JetFram
 	return th.Inst[Type0]().At(P, x)
 }
 
+type jetFrameLimitSystemThm struct{ entry *registry.ProofEntry }
+
+func (th jetFrameLimitSystemThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th jetFrameLimitSystemThm) DepName() string { return th.entry.Name }
+
+func (th jetFrameLimitSystemThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th jetFrameLimitSystemThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th jetFrameLimitSystemThm) At[Type0 TypePhantom](H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], 𝒥 ext.Typed[JetFrame[Type0]]) Fact {
+	return th.Inst[Type0]().At(H, 𝒥)
+}
+
+type jetFrameLimitSystemReading struct{ fact Fact }
+
+func (th jetFrameLimitSystemReading) AsFact() Fact { return th.fact }
+
+func (th jetFrameLimitSystemThm) Read(instance any) jetFrameLimitSystemReading {
+	return jetFrameLimitSystemReading{fact: Read(th.entry, instance)}
+}
+
 type jetFrameOfInjectiveThm struct{ entry *registry.ProofEntry }
 
 func (th jetFrameOfInjectiveThm) Entry() *registry.ProofEntry { return th.entry }
@@ -716,6 +740,34 @@ func (th jetSystemDefThm) At[Type0 TypePhantom](𝒥 ext.Typed[JetFrame[Type0]])
 	return th.Inst[Type0]().At(𝒥)
 }
 
+type jetWindowFromConjugateJetThm struct{ entry *registry.ProofEntry }
+
+func (th jetWindowFromConjugateJetThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th jetWindowFromConjugateJetThm) DepName() string { return th.entry.Name }
+
+func (th jetWindowFromConjugateJetThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th jetWindowFromConjugateJetThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th jetWindowFromConjugateJetThm) At[Type0 TypePhantom](H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], 𝒥 ext.Typed[JetFrame[Type0]], L, m, j ext.Typed[Nat], Q ext.Typed[ext.Fun[ext.Prod[Nat, Type0], RingOps[Nat]]], ρ ext.Typed[ext.Fun2[ext.Prod[Nat, Type0], Complex, Nat]], g, σ ext.Typed[Permutation[Complex]], I ext.Typed[ext.Prod[Real, Real]], a ext.Typed[Real], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], C ext.Typed[ext.Fun[ext.Prod[Nat, Type0], ConeContext[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]], x, y ext.Typed[ext.Fun2[ext.Prod[Nat, Type0], ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.Inst[Type0]().At(H, 𝒥, L, m, j, Q, ρ, g, σ, I, a, f, C, x, y)
+}
+
+type jetWindowFromConjugateJetReading struct{ fact Fact }
+
+func (th jetWindowFromConjugateJetReading) AsFact() Fact { return th.fact }
+
+func (th jetWindowFromConjugateJetThm) Read(instance any) jetWindowFromConjugateJetReading {
+	return jetWindowFromConjugateJetReading{fact: Read(th.entry, instance)}
+}
+
+func (th jetWindowFromConjugateJetReading) At[Type0 TypePhantom](L, m, j ext.Typed[Nat], Q ext.Typed[ext.Fun[ext.Prod[Nat, Type0], RingOps[Nat]]], ρ ext.Typed[ext.Fun2[ext.Prod[Nat, Type0], Complex, Nat]], g, σ ext.Typed[Permutation[Complex]], I ext.Typed[ext.Prod[Real, Real]], a ext.Typed[Real], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], C ext.Typed[ext.Fun[ext.Prod[Nat, Type0], ConeContext[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]], x, y ext.Typed[ext.Fun2[ext.Prod[Nat, Type0], ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.fact.At(L, m, j, Q, ρ, g, σ, I, a, f, C, x, y)
+}
+
 type probeCorrectionContractsThm struct{ entry *registry.ProofEntry }
 
 func (th probeCorrectionContractsThm) Entry() *registry.ProofEntry { return th.entry }
@@ -800,6 +852,30 @@ func (th probeCorrectionMeetReading) At[Type0, Type1 TypePhantom](X, Z_1, Z_2 ex
 	return th.fact.At(X, Z_1, Z_2, α, β, I, a, F)
 }
 
+type rectangleJetWindowThm struct{ entry *registry.ProofEntry }
+
+func (th rectangleJetWindowThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rectangleJetWindowThm) DepName() string { return th.entry.Name }
+
+func (th rectangleJetWindowThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rectangleJetWindowThm) At(p ext.Typed[Nat], κ ext.Typed[Real], L, m, j, n ext.Typed[Nat], I ext.Typed[ext.Prod[Real, Real]], a, ζ, l, h ext.Typed[Real]) Fact {
+	return At(th.entry, p, κ, L, m, j, n, I, a, ζ, l, h)
+}
+
+type rectangleJetWindowReading struct{ fact Fact }
+
+func (th rectangleJetWindowReading) AsFact() Fact { return th.fact }
+
+func (th rectangleJetWindowThm) Read(instance any) rectangleJetWindowReading {
+	return rectangleJetWindowReading{fact: Read(th.entry, instance)}
+}
+
+func (th rectangleJetWindowReading) At(p ext.Typed[Nat], κ ext.Typed[Real], L, m, j, n ext.Typed[Nat], I ext.Typed[ext.Prod[Real, Real]], a, ζ ext.Typed[Real]) Fact {
+	return th.fact.At(p, κ, L, m, j, n, I, a, ζ)
+}
+
 type rescaledConjugateSystemExistsThm struct{ entry *registry.ProofEntry }
 
 func (th rescaledConjugateSystemExistsThm) Entry() *registry.ProofEntry { return th.entry }
@@ -826,6 +902,34 @@ func (th rescaledConjugateSystemExistsThm) Read(instance any) rescaledConjugateS
 
 func (th rescaledConjugateSystemExistsReading) At(κ ext.Typed[Real], E ext.Typed[FieldOps[Complex]]) Fact {
 	return th.fact.At(κ, E)
+}
+
+type residueClassQuotientThm struct{ entry *registry.ProofEntry }
+
+func (th residueClassQuotientThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th residueClassQuotientThm) DepName() string { return th.entry.Name }
+
+func (th residueClassQuotientThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th residueClassQuotientThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th residueClassQuotientThm) At[Type0 TypePhantom](H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], 𝒥 ext.Typed[JetFrame[Type0]], L ext.Typed[Nat], Q ext.Typed[ext.Fun[ext.Prod[Nat, Type0], RingOps[Nat]]], ρ ext.Typed[ext.Fun2[ext.Prod[Nat, Type0], Complex, Nat]], σ ext.Typed[Permutation[Complex]]) Fact {
+	return th.Inst[Type0]().At(H, 𝒥, L, Q, ρ, σ)
+}
+
+type residueClassQuotientReading struct{ fact Fact }
+
+func (th residueClassQuotientReading) AsFact() Fact { return th.fact }
+
+func (th residueClassQuotientThm) Read(instance any) residueClassQuotientReading {
+	return residueClassQuotientReading{fact: Read(th.entry, instance)}
+}
+
+func (th residueClassQuotientReading) At[Type0 TypePhantom](L ext.Typed[Nat], Q ext.Typed[ext.Fun[ext.Prod[Nat, Type0], RingOps[Nat]]], ρ ext.Typed[ext.Fun2[ext.Prod[Nat, Type0], Complex, Nat]], σ ext.Typed[Permutation[Complex]]) Fact {
+	return th.fact.At(L, Q, ρ, σ)
 }
 
 type sequenceLetterDefThm struct{ entry *registry.ProofEntry }

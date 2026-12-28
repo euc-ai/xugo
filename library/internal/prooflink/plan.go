@@ -130,8 +130,8 @@ func (o Overlay) Batches(selected []string, target int64) ([][]string, error) {
 	return out, nil
 }
 
-// WalkInputs visits the checkout inputs shared by overlay validation
-// and replay planning in stable order.
+// WalkInputs visits, in stable order, the checkout inputs that overlay
+// validation and the certificate audit bind a result to.
 func WalkInputs(root string, visit func(string) error) error {
 	for _, file := range []string{"go.mod", "go.sum"} {
 		if err := visit(filepath.Join(root, file)); err != nil {
@@ -147,8 +147,7 @@ func WalkInputs(root string, visit func(string) error) error {
 				return nil
 			}
 			// Family proof programs are outputs read only by certificate
-			// commands. Treating them as shared source would invalidate
-			// every member of a replay plan on a proof-only update.
+			// commands, and no source build reads them.
 			if strings.HasPrefix(path, filepath.Join(root, "library", "proofs")+string(filepath.Separator)) && strings.HasSuffix(path, ".proof.pb") {
 				return nil
 			}

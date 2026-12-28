@@ -26,7 +26,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/placement_convexity"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/spectral_prices"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/tensor_restriction"
 	"github.com/euc-ai/xugo/library/proofs/vector/wire_geometry"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -869,7 +868,7 @@ func wireInputData(ctx *Script, labels wireLabelLaws) (entries, dimensions *Goal
 		rowWire := a.TermAs[site_tensor.SiteTensor[A, Nat]]("«RowWire»(R, m)")
 		columnWire := a.TermAs[site_tensor.SiteTensor[A, Nat]]("«ColumnWire»(R, n)")
 		halves := a.Conjuncts(
-			GroupPremises(choice, tensor_restriction.ProductWordComponents.At(R, rowWire, columnWire, y)),
+			GroupPremises(choice, site_tensor.ProductWordComponents.At(R, rowWire, columnWire, y)),
 			"the even halves of the labels read the first wire",
 			"the odd halves read the second wire",
 			"the halves pair back to the choice",
@@ -1259,7 +1258,7 @@ func wireJoinChannels(
 							"every position takes a label of the input",
 							"∀i:num. y(i) ∈ «InputWires»(R, m, n).labels(i)",
 							c.ForEach(func(i *Expr[Nat]) Action {
-								return By(inputOn, choice, tensor_restriction.WordLabelAtSite.At(R, legs, input, y, i))
+								return By(inputOn, choice, site_tensor.WordLabelAtSite.At(R, legs, input, y, i))
 							}))
 						indices := c.Have(
 							"the row and column indices are in range, and the coefficient tests equality",
@@ -1617,31 +1616,9 @@ func wireFiniteComparison(
 			secondLabels.Rw(),
 			TrivialNormalized())
 		productNonzero := arg.Have(
-			"the input product has a nonzero coefficient",
+			"the two nonzero input wires have nonzero product over the domain",
 			"site_nonzero(R, «InputWires»(R, m, n))",
-			Derive(func(d *Argument) {
-				y, rowCoeff := d.ObtainAs[Fun2[Nat, Nat, Nat]](
-					"choose a nonzero coefficient of the first wire",
-					"∃y:(num → num → num). «RowWire»(R, m).coeff(y) ≠ R.zero",
-					By(rowOn, At(site_tensor.SiteNonzeroDef, R, rowWire)),
-					Named("y"))
-				z, columnCoeff := d.ObtainAs[Fun2[Nat, Nat, Nat]](
-					"choose a nonzero coefficient of the second wire",
-					"∃z:(num → num → num). «ColumnWire»(R, n).coeff(z) ≠ R.zero",
-					By(columnOn, At(site_tensor.SiteNonzeroDef, R, columnWire)),
-					Named("z"))
-				d.Do(Simp(Fwd(site_tensor.SiteNonzeroDef)))
-				d.Take(d.Term("λi:num. label_pair(y(i), z(i))"))
-				d.Show(
-					"pair the nonzero coefficients of the two wires",
-					By(
-						domain,
-						rowOn,
-						columnOn,
-						rowCoeff,
-						columnCoeff,
-						At(site_tensor.ProductNonzero, R, legs, rowWire, columnWire, y, z)))
-			}))
+			By(domain, rowOn, columnOn, At(site_tensor.SiteProductNonzero, R, legs, rowWire, columnWire)))
 		inputNonzero := arg.Have(
 			"placing the product retains its nonzero coefficient",
 			"site_nonzero(R, site_group(R, «InputWires»(R, m, n), x))",

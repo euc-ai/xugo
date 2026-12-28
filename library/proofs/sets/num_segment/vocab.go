@@ -48,10 +48,9 @@
 // it is DEFINED as that conjunction and the counting members open it.
 //
 // The element type is `num` here — an interval's elements are the
-// numbers its bounds are. The chapter has one member whose set is not a
-// set of numbers, `FiniteIndex`, where an interval at `num` indexes a
-// set of anything; that is why num_segment.go spells its own `card` term
-// rather than building it from this table.
+// numbers its bounds are. `FiniteIndex` and the listings index a set of
+// anything by numbers; the count of such a set is written as text where a
+// proof needs the term, rather than built from this table.
 //
 // The pin costs nothing for a name a member only STATES — such a name
 // registers its POLYMORPHIC meta and the parser instantiates it from

@@ -35,10 +35,7 @@ var RadialBound = radialBoundThm{family.Add(registry.ProofEntry{
 		Conclusion: "scaled_bose(s, f) ≤ scaled_bose(t, f) ∧ " +
 			"scaled_bose(t, f) ≤ radial_cost(f) ∧ " +
 			"real_limit_at_pos_infinity(λb:real. scaled_bose(b, f), radial_cost(f)) ∧ " +
-			"scaled_bose(t, " +
-			"    λx:(num → real). " +
-			"        COND(a ≤ dot⟨2⟩(real_add, real_mul, u, x), real_of_num(1), real_of_num(0))) ≤ " +
-			"&1 / a",
+			"scaled_bose(t, λx:(num → real). COND(a ≤ ⟪u, x⟫_2, real_of_num(1), real_of_num(0))) ≤ &1 / a",
 	},
 		"Compute the density in polar coordinates. Compare it monotonically with the radial "+
 			"density and integrate along a projection. Distinguish the origin from positive thresholds."),

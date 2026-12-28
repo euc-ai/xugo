@@ -13,7 +13,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/causal/do_derivation"
 	"github.com/euc-ai/xugo/library/proofs/datatypes/list"
-	"github.com/euc-ai/xugo/library/proofs/relations/graph/dag"
+	"github.com/euc-ai/xugo/library/proofs/graph/dag"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )

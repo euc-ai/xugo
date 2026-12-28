@@ -118,6 +118,26 @@ func (th arctanSpecThm) At(y ext.Typed[Real]) Fact {
 	return At(th.entry, y)
 }
 
+type arctanStrictlyIncreasingThm struct{ entry *registry.ProofEntry }
+
+func (th arctanStrictlyIncreasingThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th arctanStrictlyIncreasingThm) DepName() string { return th.entry.Name }
+
+func (th arctanStrictlyIncreasingThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th arctanStrictlyIncreasingThm) At(x, y ext.Typed[Real]) Fact {
+	return At(th.entry, x, y)
+}
+
+type arctanStrictlyIncreasingReading struct{ fact Fact }
+
+func (th arctanStrictlyIncreasingReading) AsFact() Fact { return th.fact }
+
+func (th arctanStrictlyIncreasingThm) Read(instance any) arctanStrictlyIncreasingReading {
+	return arctanStrictlyIncreasingReading{fact: Read(th.entry, instance)}
+}
+
 type arctanTanThm struct{ entry *registry.ProofEntry }
 
 func (th arctanTanThm) Entry() *registry.ProofEntry { return th.entry }
@@ -145,6 +165,30 @@ func (th arctanZeroThm) Entry() *registry.ProofEntry { return th.entry }
 func (th arctanZeroThm) DepName() string { return th.entry.Name }
 
 func (th arctanZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+type cosArctanThm struct{ entry *registry.ProofEntry }
+
+func (th cosArctanThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cosArctanThm) DepName() string { return th.entry.Name }
+
+func (th cosArctanThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cosArctanThm) At(y ext.Typed[Real]) Fact {
+	return At(th.entry, y)
+}
+
+type cosArctanPositiveThm struct{ entry *registry.ProofEntry }
+
+func (th cosArctanPositiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cosArctanPositiveThm) DepName() string { return th.entry.Name }
+
+func (th cosArctanPositiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cosArctanPositiveThm) At(y ext.Typed[Real]) Fact {
+	return At(th.entry, y)
+}
 
 type leibnizPartialDerivativeThm struct{ entry *registry.ProofEntry }
 
@@ -235,6 +279,30 @@ func (th sinArcsinThm) DepName() string { return th.entry.Name }
 func (th sinArcsinThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th sinArcsinThm) At(y ext.Typed[Real]) Fact {
+	return At(th.entry, y)
+}
+
+type sinArctanThm struct{ entry *registry.ProofEntry }
+
+func (th sinArctanThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sinArctanThm) DepName() string { return th.entry.Name }
+
+func (th sinArctanThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sinArctanThm) At(y ext.Typed[Real]) Fact {
+	return At(th.entry, y)
+}
+
+type sinArctanCosThm struct{ entry *registry.ProofEntry }
+
+func (th sinArctanCosThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sinArctanCosThm) DepName() string { return th.entry.Name }
+
+func (th sinArctanCosThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sinArctanCosThm) At(y ext.Typed[Real]) Fact {
 	return At(th.entry, y)
 }
 

@@ -1,0 +1,980 @@
+{
+ "watershed": {
+  "title": "The Jordan curve theorem",
+  "root": "JordanCurve",
+  "direction": "premise_to_conclusion",
+  "outline": {
+   "steps": 66,
+   "landmarks": 18,
+   "streams": 9,
+   "add": [
+    "vector/euclidean_topology.CompactCoordinateExtremes",
+    "vector/jordan_curve.CoordBoxOpenClosed",
+    "vector/euclidean_topology.ConvergesIffCoordinates",
+    "vector/euclidean_topology.ContinuousIffCoordinates",
+    "vector/euclidean_topology.EuclideanHausdorff",
+    "vector/euclidean.EuclideanMetric",
+    "vector/jordan_curve.EuclideanPlanePoints",
+    "topology/path_connected.PathFirstEntry",
+    "topology/path_connected.PathTrace",
+    "topology/path_connected.PathIntervalImage",
+    "topology/path_connected.PathConnectedUnion",
+    "topology/path_connected.ArcCompactPathConnected",
+    "topology/path_connected.PathComponentDisjoint",
+    "topology/path_connected.PathComponentMaximal",
+    "topology/path_connected.PathJoin",
+    "vector/euclidean.SegmentInBall",
+    "cartesian/kuhn_labelling.KuhnLemma",
+    "real/real_continuous.ClampContinuous",
+    "topology/continuous.CompactHausdorffEmbedding",
+    "topology/continuous.HomeomorphismImageFrontier",
+    "topology/continuous.HomeomorphismInverse",
+    "topology/continuous.ImageCompact",
+    "topology/continuous.ClosedPasting",
+    "topology/real_valued.MetricNormal",
+    "topology/topological_space.FrontierSubsetRemoved",
+    "topology/connected.ConnectedCrossesFrontier",
+    "topology/topological_space.ClosurePointwise",
+    "topology/path_connected.LocallyPathConnectedComponentOpen",
+    "topology/path_connected.LocallyPathConnectedComponentsAgree",
+    "vector/euclidean_topology.KuhnLabelling"
+   ],
+   "drop": [
+    "datatypes/datatype_universe.Recursion",
+    "real/real_sqrt.Works",
+    "real/real_sequences.DecreasingBoundedConvergesToInf",
+    "real/tower/real_completeness.RealComplete",
+    "real/tower/eudoxus_slope.MulLeftInverse",
+    "sets/cardinality.FiniteRecursion",
+    "vector/euclidean.DistEqZero",
+    "real/real_topology.RationalIntervalInside",
+    "real/real_sequences.CauchyConverges",
+    "real/real_exp_log.ExpSums"
+   ]
+  },
+  "nodes": {
+   "AlmostFixedCell": "vector/euclidean_topology.AlmostFixedCell",
+   "ArcCompactPathConnected": "topology/path_connected.ArcCompactPathConnected",
+   "ArcComplementPathConnected": "vector/jordan_curve.ArcComplementPathConnected",
+   "BallCompact": "vector/euclidean_topology.BallCompact",
+   "BoxCompact": "vector/euclidean_topology.BoxCompact",
+   "BrouwerCube": "vector/euclidean_topology.BrouwerCube",
+   "CircleIntervalArc": "vector/standard_quotient_spaces.CircleIntervalArc",
+   "CircleMapContinuous": "vector/standard_quotient_spaces.CircleMapContinuous",
+   "CircleMapContinuousPlane": "vector/standard_quotient_spaces.CircleMapContinuousPlane",
+   "CircleMapFibres": "vector/standard_quotient_spaces.CircleMapFibres",
+   "CircleMapInjectiveShort": "vector/standard_quotient_spaces.CircleMapInjectiveShort",
+   "CircleMapOnCircle": "vector/standard_quotient_spaces.CircleMapOnCircle",
+   "CircleMapOnto": "vector/standard_quotient_spaces.CircleMapOnto",
+   "CircleMapPeriodic": "vector/standard_quotient_spaces.CircleMapPeriodic",
+   "CircleMapTurnOnto": "vector/standard_quotient_spaces.CircleMapTurnOnto",
+   "CircleParametrization": "real/real_trigonometry.CircleParametrization",
+   "CircleProperClosedSubsetArc": "vector/standard_quotient_spaces.CircleProperClosedSubsetArc",
+   "CircleTwoArcs": "vector/standard_quotient_spaces.CircleTwoArcs",
+   "ClampContinuous": "real/real_continuous.ClampContinuous",
+   "ClosedBarrierMeetsRegion": "vector/jordan_curve.ClosedBarrierMeetsRegion",
+   "ClosedPasting": "topology/continuous.ClosedPasting",
+   "ClosurePointwise": "topology/topological_space.ClosurePointwise",
+   "CompactCoordinateExtremes": "vector/euclidean_topology.CompactCoordinateExtremes",
+   "CompactHausdorffEmbedding": "topology/continuous.CompactHausdorffEmbedding",
+   "CompactIffClosedBounded": "vector/euclidean_topology.CompactIffClosedBounded",
+   "CompactPlaneRectangleOrientation": "vector/euclidean_topology.CompactPlaneRectangleOrientation",
+   "ConnectedCrossesFrontier": "topology/connected.ConnectedCrossesFrontier",
+   "ContinuousIffCoordinates": "vector/euclidean_topology.ContinuousIffCoordinates",
+   "ConvergesIffCoordinates": "vector/euclidean_topology.ConvergesIffCoordinates",
+   "ConvexPathConnected": "vector/convex_topology.ConvexPathConnected",
+   "CoordBoxOpenClosed": "vector/jordan_curve.CoordBoxOpenClosed",
+   "CosAbsLessEqOne": "real/real_trigonometry.CosAbsLessEqOne",
+   "CosAdd": "real/real_trigonometry.CosAdd",
+   "CosAddPi": "real/real_trigonometry.CosAddPi",
+   "CosContinuous": "real/real_trigonometry.CosContinuous",
+   "CosContinuousOn": "real/real_trigonometry.CosContinuousOn",
+   "CosDerivative": "real/real_trigonometry.CosDerivative",
+   "CosOneSinZeroIff": "real/real_trigonometry.CosOneSinZeroIff",
+   "CosPeriodic": "real/real_trigonometry.CosPeriodic",
+   "CosPeriodicInteger": "real/real_trigonometry.CosPeriodicInteger",
+   "CosPi": "real/real_trigonometry.CosPi",
+   "CosQuadraticBound": "real/real_trigonometry.CosQuadraticBound",
+   "CosSinEqIff": "real/real_trigonometry.CosSinEqIff",
+   "CosSub": "real/real_trigonometry.CosSub",
+   "CubeSubsequence": "vector/euclidean_topology.CubeSubsequence",
+   "CurveCompactTwoPoints": "vector/circle.CurveCompactTwoPoints",
+   "CurveComplementComponentFrontier": "vector/jordan_curve.CurveComplementComponentFrontier",
+   "CurveProperClosedSubsetArc": "vector/circle.CurveProperClosedSubsetArc",
+   "CurveTwoArcs": "vector/circle.CurveTwoArcs",
+   "DerivativeContinuous": "real/real_derivative.DerivativeContinuous",
+   "EuclideanHausdorff": "vector/euclidean_topology.EuclideanHausdorff",
+   "EuclideanMetric": "vector/euclidean.EuclideanMetric",
+   "EuclideanPlanePoints": "vector/jordan_curve.EuclideanPlanePoints",
+   "FrontierSubsetRemoved": "topology/topological_space.FrontierSubsetRemoved",
+   "HeineBorel": "vector/euclidean_topology.HeineBorel",
+   "HomeomorphismImageFrontier": "topology/continuous.HomeomorphismImageFrontier",
+   "HomeomorphismInverse": "topology/continuous.HomeomorphismInverse",
+   "HomeomorphismTransfersRegions": "vector/euclidean_topology.HomeomorphismTransfersRegions",
+   "ImageCompact": "topology/continuous.ImageCompact",
+   "JordanComplementPartition": "vector/jordan_curve.JordanComplementPartition",
+   "JordanCurve": "vector/jordan_curve.JordanCurve",
+   "KuhnLabelling": "vector/euclidean_topology.KuhnLabelling",
+   "KuhnLemma": "cartesian/kuhn_labelling.KuhnLemma",
+   "LocallyPathConnectedComponentOpen": "topology/path_connected.LocallyPathConnectedComponentOpen",
+   "LocallyPathConnectedComponentsAgree": "topology/path_connected.LocallyPathConnectedComponentsAgree",
+   "MetricNormal": "topology/real_valued.MetricNormal",
+   "NormalizeCurveArcs": "vector/jordan_curve.NormalizeCurveArcs",
+   "OpenSubspaceLocallyPathConnected": "vector/euclidean_topology.OpenSubspaceLocallyPathConnected",
+   "OpenSubspacePathComponent": "vector/euclidean_topology.OpenSubspacePathComponent",
+   "OrientedCurveBarrier": "vector/jordan_curve.OrientedCurveBarrier",
+   "PathComponentDisjoint": "topology/path_connected.PathComponentDisjoint",
+   "PathComponentMaximal": "topology/path_connected.PathComponentMaximal",
+   "PathConnectedRectangleCrossing": "vector/jordan_curve.PathConnectedRectangleCrossing",
+   "PathConnectedUnion": "topology/path_connected.PathConnectedUnion",
+   "PathFirstEntry": "topology/path_connected.PathFirstEntry",
+   "PathIntervalImage": "topology/path_connected.PathIntervalImage",
+   "PathJoin": "topology/path_connected.PathJoin",
+   "PathTrace": "topology/path_connected.PathTrace",
+   "PiBounds": "real/real_trigonometry.PiBounds",
+   "PiHalfZero": "real/real_trigonometry.PiHalfZero",
+   "RectangleCompact": "vector/jordan_curve.RectangleCompact",
+   "RectangleCrossing": "vector/jordan_curve.RectangleCrossing",
+   "RectangleExteriorPathConnected": "vector/jordan_curve.RectangleExteriorPathConnected",
+   "SegmentInBall": "vector/euclidean.SegmentInBall",
+   "SegmentPath": "vector/euclidean_topology.SegmentPath",
+   "SinAbsLessEqOne": "real/real_trigonometry.SinAbsLessEqOne",
+   "SinAdd": "real/real_trigonometry.SinAdd",
+   "SinAddPi": "real/real_trigonometry.SinAddPi",
+   "SinContinuous": "real/real_trigonometry.SinContinuous",
+   "SinDerivative": "real/real_trigonometry.SinDerivative",
+   "SinPeriodic": "real/real_trigonometry.SinPeriodic",
+   "SinPeriodicInteger": "real/real_trigonometry.SinPeriodicInteger",
+   "SinPi": "real/real_trigonometry.SinPi",
+   "SinPiHalf": "real/real_trigonometry.SinPiHalf",
+   "SinPositivePi": "real/real_trigonometry.SinPositivePi",
+   "SinSquareAddCosSquare": "real/real_trigonometry.SinSquareAddCosSquare",
+   "SinSub": "real/real_trigonometry.SinSub",
+   "SphereCompact": "vector/euclidean_topology.SphereCompact",
+   "Tietze": "topology/real_valued.Tietze"
+  },
+  "streams": [
+   {
+    "title": "One curve, two regions",
+    "description": "A simple closed curve divides the plane into [two open path-connected regions](xugo:vector/jordan_curve.JordanCurve). One is bounded, and every point of the curve borders both. Put the curve [between two sides of a rectangle](xugo:vector/jordan_curve.NormalizeCurveArcs). Two arcs trap a point inside. A [barrier across the rectangle](xugo:vector/jordan_curve.OrientedCurveBarrier) and an argument about the boundary of each region [exclude a third](xugo:vector/jordan_curve.JordanComplementPartition).",
+    "edges": []
+   },
+   {
+    "title": "Back to the original plane",
+    "description": "The [inverse change of coordinates](xugo:topology/continuous.HomeomorphismInverse) takes both regions back and [preserves their boundaries](xugo:topology/continuous.HomeomorphismImageFrontier). It carries the entire [closed rectangle](xugo:vector/jordan_curve.RectangleCompact) to a compact set. In the Euclidean plane this gives the [bound on the inside region](xugo:vector/euclidean_topology.HomeomorphismTransfersRegions). The same facts about open and closed boxes locate the first point where an escaping path meets the rectangle’s boundary.",
+    "edges": [
+     [
+      "CompactIffClosedBounded",
+      "HomeomorphismTransfersRegions"
+     ],
+     [
+      "HomeomorphismImageFrontier",
+      "HomeomorphismTransfersRegions"
+     ],
+     [
+      "HomeomorphismInverse",
+      "HomeomorphismTransfersRegions"
+     ],
+     [
+      "EuclideanHausdorff",
+      "CompactIffClosedBounded"
+     ],
+     [
+      "CoordBoxOpenClosed",
+      "RectangleCompact"
+     ],
+     [
+      "EuclideanMetric",
+      "EuclideanHausdorff"
+     ],
+     [
+      "EuclideanPlanePoints",
+      "CoordBoxOpenClosed"
+     ],
+     [
+      "ClosurePointwise",
+      "HomeomorphismImageFrontier"
+     ],
+     [
+      "HomeomorphismTransfersRegions",
+      "JordanCurve"
+     ],
+     [
+      "RectangleCompact",
+      "JordanCurve"
+     ],
+     [
+      "CompactIffClosedBounded",
+      "OrientedCurveBarrier"
+     ],
+     [
+      "CompactIffClosedBounded",
+      "ArcComplementPathConnected"
+     ],
+     [
+      "EuclideanHausdorff",
+      "CircleIntervalArc"
+     ],
+     [
+      "EuclideanMetric",
+      "OpenSubspaceLocallyPathConnected"
+     ],
+     [
+      "EuclideanMetric",
+      "CubeSubsequence"
+     ],
+     [
+      "CoordBoxOpenClosed",
+      "OrientedCurveBarrier"
+     ],
+     [
+      "EuclideanPlanePoints",
+      "NormalizeCurveArcs"
+     ],
+     [
+      "EuclideanPlanePoints",
+      "ArcComplementPathConnected"
+     ],
+     [
+      "ClosurePointwise",
+      "OpenSubspacePathComponent"
+     ],
+     [
+      "ClosurePointwise",
+      "ClosedBarrierMeetsRegion"
+     ],
+     [
+      "HomeomorphismInverse",
+      "ArcComplementPathConnected"
+     ]
+    ]
+   },
+   {
+    "title": "No room for a third",
+    "description": "[Tietze extension](xugo:topology/real_valued.Tietze) and Brouwer show that [one arc cannot separate the plane](xugo:vector/jordan_curve.ArcComplementPathConnected). So the boundary of any one of several components must be [the entire curve](xugo:vector/jordan_curve.CurveComplementComponentFrontier). A third component would approach both side contacts. It would have to [meet the barrier](xugo:vector/jordan_curve.ClosedBarrierMeetsRegion), which lies entirely in the curve and the two known components.",
+    "edges": [
+     [
+      "CurveComplementComponentFrontier",
+      "JordanComplementPartition"
+     ],
+     [
+      "PathComponentDisjoint",
+      "JordanComplementPartition"
+     ],
+     [
+      "ClosedBarrierMeetsRegion",
+      "JordanComplementPartition"
+     ],
+     [
+      "CurveProperClosedSubsetArc",
+      "CurveComplementComponentFrontier"
+     ],
+     [
+      "ArcComplementPathConnected",
+      "CurveComplementComponentFrontier"
+     ],
+     [
+      "ConnectedCrossesFrontier",
+      "CurveComplementComponentFrontier"
+     ],
+     [
+      "MetricNormal",
+      "ArcComplementPathConnected"
+     ],
+     [
+      "Tietze",
+      "ArcComplementPathConnected"
+     ],
+     [
+      "FrontierSubsetRemoved",
+      "ArcComplementPathConnected"
+     ],
+     [
+      "CircleProperClosedSubsetArc",
+      "CurveProperClosedSubsetArc"
+     ],
+     [
+      "JordanComplementPartition",
+      "JordanCurve"
+     ],
+     [
+      "FrontierSubsetRemoved",
+      "CurveComplementComponentFrontier"
+     ]
+    ]
+   },
+   {
+    "title": "A gap and a barrier",
+    "description": "The curve’s two arcs leave a gap on the vertical midline. [A first exit](xugo:topology/path_connected.PathFirstEntry) from the rectangle would contradict a crossing, so the gap stays in one component. The [rectangle’s exterior](xugo:vector/jordan_curve.RectangleExteriorPathConnected) belongs to another. Travel down the midline, detouring along both arcs. The [trace of the path](xugo:topology/path_connected.PathTrace) gives a [closed barrier](xugo:vector/jordan_curve.OrientedCurveBarrier) from top to bottom that avoids the two side contacts.",
+    "edges": [
+     [
+      "RectangleExteriorPathConnected",
+      "OrientedCurveBarrier"
+     ],
+     [
+      "ArcCompactPathConnected",
+      "OrientedCurveBarrier"
+     ],
+     [
+      "ConvexPathConnected",
+      "OrientedCurveBarrier"
+     ],
+     [
+      "PathFirstEntry",
+      "OrientedCurveBarrier"
+     ],
+     [
+      "PathConnectedUnion",
+      "RectangleExteriorPathConnected"
+     ],
+     [
+      "SegmentPath",
+      "ConvexPathConnected"
+     ],
+     [
+      "ContinuousIffCoordinates",
+      "SegmentPath"
+     ],
+     [
+      "PathTrace",
+      "ArcCompactPathConnected"
+     ],
+     [
+      "PathIntervalImage",
+      "PathTrace"
+     ],
+     [
+      "PathJoin",
+      "PathConnectedUnion"
+     ],
+     [
+      "ClosedPasting",
+      "PathJoin"
+     ],
+     [
+      "OrientedCurveBarrier",
+      "JordanCurve"
+     ],
+     [
+      "RectangleExteriorPathConnected",
+      "ArcComplementPathConnected"
+     ],
+     [
+      "SegmentPath",
+      "OpenSubspaceLocallyPathConnected"
+     ],
+     [
+      "SegmentPath",
+      "RectangleExteriorPathConnected"
+     ],
+     [
+      "SegmentPath",
+      "ClosedBarrierMeetsRegion"
+     ],
+     [
+      "ContinuousIffCoordinates",
+      "BoxCompact"
+     ],
+     [
+      "ContinuousIffCoordinates",
+      "CompactPlaneRectangleOrientation"
+     ],
+     [
+      "ContinuousIffCoordinates",
+      "CircleMapContinuous"
+     ],
+     [
+      "PathJoin",
+      "PathComponentDisjoint"
+     ],
+     [
+      "PathJoin",
+      "LocallyPathConnectedComponentOpen"
+     ],
+     [
+      "PathJoin",
+      "ClosedBarrierMeetsRegion"
+     ],
+     [
+      "PathConnectedUnion",
+      "OrientedCurveBarrier"
+     ],
+     [
+      "PathIntervalImage",
+      "OrientedCurveBarrier"
+     ],
+     [
+      "PathTrace",
+      "OrientedCurveBarrier"
+     ]
+    ]
+   },
+   {
+    "title": "Two points of contact",
+    "description": "Choose [two points of the compact curve](xugo:vector/circle.CurveCompactTwoPoints) as far apart as possible. A [similarity of the plane](xugo:vector/euclidean_topology.CompactPlaneRectangleOrientation) puts them at the same height. They are the only contacts with the vertical sides of a surrounding rectangle. [Split the curve there](xugo:vector/circle.CurveTwoArcs) into two arcs. Each crosses from left to right, and each still admits paths after the two contacts are removed.",
+    "edges": [
+     [
+      "CurveCompactTwoPoints",
+      "NormalizeCurveArcs"
+     ],
+     [
+      "CurveTwoArcs",
+      "NormalizeCurveArcs"
+     ],
+     [
+      "CompactPlaneRectangleOrientation",
+      "NormalizeCurveArcs"
+     ],
+     [
+      "CircleTwoArcs",
+      "CurveTwoArcs"
+     ],
+     [
+      "SphereCompact",
+      "CurveCompactTwoPoints"
+     ],
+     [
+      "BallCompact",
+      "SphereCompact"
+     ],
+     [
+      "HeineBorel",
+      "BallCompact"
+     ],
+     [
+      "CompactCoordinateExtremes",
+      "CompactPlaneRectangleOrientation"
+     ],
+     [
+      "BoxCompact",
+      "HeineBorel"
+     ],
+     [
+      "NormalizeCurveArcs",
+      "JordanCurve"
+     ],
+     [
+      "CurveCompactTwoPoints",
+      "JordanComplementPartition"
+     ],
+     [
+      "HeineBorel",
+      "CompactIffClosedBounded"
+     ],
+     [
+      "BoxCompact",
+      "RectangleCompact"
+     ],
+     [
+      "BoxCompact",
+      "CubeSubsequence"
+     ],
+     [
+      "CompactCoordinateExtremes",
+      "OrientedCurveBarrier"
+     ]
+    ]
+   },
+   {
+    "title": "One turn covers the circle",
+    "description": "The [identity $\\sin^2 x+\\cos^2 x=1$](xugo:real/real_trigonometry.SinSquareAddCosSquare) puts $(\\cos 2\\pi t,\\sin 2\\pi t)$ on the unit circle. Continuity and the values at the ends of a half turn let us [recover an angle](xugo:real/real_trigonometry.CircleParametrization) for every point. Periodicity lets us start anywhere and [still cover the circle](xugo:vector/standard_quotient_spaces.CircleMapTurnOnto) in one turn. This lets us cut at a chosen contact or at a point missing from a boundary.",
+    "edges": [
+     [
+      "CircleMapOnto",
+      "CircleMapTurnOnto"
+     ],
+     [
+      "CircleParametrization",
+      "CircleMapOnto"
+     ],
+     [
+      "CircleMapOnCircle",
+      "CircleMapOnto"
+     ],
+     [
+      "CosPeriodic",
+      "CircleParametrization"
+     ],
+     [
+      "SinPeriodic",
+      "CircleParametrization"
+     ],
+     [
+      "CosAddPi",
+      "CosPeriodic"
+     ],
+     [
+      "SinAddPi",
+      "SinPeriodic"
+     ],
+     [
+      "CosPi",
+      "CosAddPi"
+     ],
+     [
+      "SinPi",
+      "CosAddPi"
+     ],
+     [
+      "SinPiHalf",
+      "CosPi"
+     ],
+     [
+      "PiBounds",
+      "SinPiHalf"
+     ],
+     [
+      "PiHalfZero",
+      "PiBounds"
+     ],
+     [
+      "CosContinuousOn",
+      "PiHalfZero"
+     ],
+     [
+      "CosContinuous",
+      "CosContinuousOn"
+     ],
+     [
+      "CosDerivative",
+      "CosContinuous"
+     ],
+     [
+      "DerivativeContinuous",
+      "CosContinuous"
+     ],
+     [
+      "CosQuadraticBound",
+      "CosDerivative"
+     ],
+     [
+      "SinAbsLessEqOne",
+      "CosDerivative"
+     ],
+     [
+      "CosAbsLessEqOne",
+      "CosQuadraticBound"
+     ],
+     [
+      "SinSquareAddCosSquare",
+      "CosAbsLessEqOne"
+     ],
+     [
+      "CircleMapTurnOnto",
+      "CircleProperClosedSubsetArc"
+     ],
+     [
+      "CircleMapTurnOnto",
+      "CircleTwoArcs"
+     ],
+     [
+      "CosPeriodic",
+      "CosPeriodicInteger"
+     ],
+     [
+      "SinPeriodic",
+      "SinPeriodicInteger"
+     ],
+     [
+      "SinAddPi",
+      "SinPositivePi"
+     ],
+     [
+      "SinPi",
+      "SinAddPi"
+     ],
+     [
+      "CosPi",
+      "SinAddPi"
+     ],
+     [
+      "SinPiHalf",
+      "SinPi"
+     ],
+     [
+      "CircleMapOnCircle",
+      "CircleMapContinuous"
+     ],
+     [
+      "CircleMapOnCircle",
+      "CurveCompactTwoPoints"
+     ],
+     [
+      "CosContinuous",
+      "CircleMapContinuous"
+     ],
+     [
+      "CosQuadraticBound",
+      "SinDerivative"
+     ],
+     [
+      "SinAbsLessEqOne",
+      "SinDerivative"
+     ],
+     [
+      "SinSquareAddCosSquare",
+      "SinAbsLessEqOne"
+     ],
+     [
+      "SinSquareAddCosSquare",
+      "CircleMapOnCircle"
+     ],
+     [
+      "DerivativeContinuous",
+      "SinContinuous"
+     ]
+    ]
+   },
+   {
+    "title": "When points repeat",
+    "description": "Two angles have the [same sine and cosine](xugo:real/real_trigonometry.CosSinEqIff) exactly when they differ by a multiple of $2\\pi$. The subtraction formulas reduce this to [a return to $(1,0)$](xugo:real/real_trigonometry.CosOneSinZeroIff). In turns, [equal points have parameters differing by an integer](xugo:vector/standard_quotient_spaces.CircleMapFibres). This controls where the two arcs can meet and makes any interval shorter than a turn free of repetitions.",
+    "edges": [
+     [
+      "CircleMapFibres",
+      "CircleMapPeriodic"
+     ],
+     [
+      "CosSinEqIff",
+      "CircleMapFibres"
+     ],
+     [
+      "CosOneSinZeroIff",
+      "CosSinEqIff"
+     ],
+     [
+      "CosSub",
+      "CosSinEqIff"
+     ],
+     [
+      "SinSub",
+      "CosSinEqIff"
+     ],
+     [
+      "CosPeriodicInteger",
+      "CosOneSinZeroIff"
+     ],
+     [
+      "SinPeriodicInteger",
+      "CosOneSinZeroIff"
+     ],
+     [
+      "SinPositivePi",
+      "CosOneSinZeroIff"
+     ],
+     [
+      "CosAdd",
+      "CosSub"
+     ],
+     [
+      "SinAdd",
+      "SinSub"
+     ],
+     [
+      "CircleMapPeriodic",
+      "CircleProperClosedSubsetArc"
+     ],
+     [
+      "CircleMapPeriodic",
+      "CircleTwoArcs"
+     ],
+     [
+      "CircleMapFibres",
+      "CircleMapInjectiveShort"
+     ],
+     [
+      "CircleMapFibres",
+      "CircleMapTurnOnto"
+     ],
+     [
+      "CircleMapFibres",
+      "CurveCompactTwoPoints"
+     ],
+     [
+      "CosAdd",
+      "SinSquareAddCosSquare"
+     ],
+     [
+      "SinAdd",
+      "SinDerivative"
+     ],
+     [
+      "SinAdd",
+      "SinPi"
+     ],
+     [
+      "CosPeriodicInteger",
+      "CosSinEqIff"
+     ],
+     [
+      "SinPeriodicInteger",
+      "CosSinEqIff"
+     ]
+    ]
+   },
+   {
+    "title": "Two paths must meet",
+    "description": "[Kuhn’s grid lemma](xugo:cartesian/kuhn_labelling.KuhnLemma) and compactness give [Brouwer’s fixed point theorem](xugo:vector/euclidean_topology.BrouwerCube). Apply it to two path parameters to force a [left-to-right path to meet a bottom-to-top path](xugo:vector/jordan_curve.RectangleCrossing). The result for [path-connected sets](xugo:vector/jordan_curve.PathConnectedRectangleCrossing) traps the inside point. The path version later rules out a third component. Brouwer also prevents a single arc from trapping any point.",
+    "edges": [
+     [
+      "RectangleCrossing",
+      "PathConnectedRectangleCrossing"
+     ],
+     [
+      "BrouwerCube",
+      "RectangleCrossing"
+     ],
+     [
+      "ClampContinuous",
+      "RectangleCrossing"
+     ],
+     [
+      "AlmostFixedCell",
+      "BrouwerCube"
+     ],
+     [
+      "ConvergesIffCoordinates",
+      "BrouwerCube"
+     ],
+     [
+      "CubeSubsequence",
+      "BrouwerCube"
+     ],
+     [
+      "KuhnLemma",
+      "AlmostFixedCell"
+     ],
+     [
+      "KuhnLabelling",
+      "AlmostFixedCell"
+     ],
+     [
+      "PathConnectedRectangleCrossing",
+      "OrientedCurveBarrier"
+     ],
+     [
+      "RectangleCrossing",
+      "ClosedBarrierMeetsRegion"
+     ],
+     [
+      "BrouwerCube",
+      "ArcComplementPathConnected"
+     ],
+     [
+      "ClampContinuous",
+      "ArcComplementPathConnected"
+     ]
+    ]
+   },
+   {
+    "title": "Less than one turn",
+    "description": "On a nontrivial closed interval shorter than a turn the circle map is [continuous](xugo:vector/standard_quotient_spaces.CircleMapContinuousPlane) and [one-to-one](xugo:vector/standard_quotient_spaces.CircleMapInjectiveShort). Since the interval is compact and the plane Hausdorff, this map is [a homeomorphism onto its image](xugo:topology/continuous.CompactHausdorffEmbedding). The image is a [closed arc](xugo:vector/standard_quotient_spaces.CircleIntervalArc). Both pieces between two marks have this form. If a closed subset of the circle misses a point, we can remove a short open arc around that point without touching the subset. The remaining closed arc contains the entire subset.",
+    "edges": [
+     [
+      "CircleMapContinuousPlane",
+      "CircleIntervalArc"
+     ],
+     [
+      "CompactHausdorffEmbedding",
+      "CircleIntervalArc"
+     ],
+     [
+      "CircleMapInjectiveShort",
+      "CircleIntervalArc"
+     ],
+     [
+      "CircleMapContinuous",
+      "CircleMapContinuousPlane"
+     ],
+     [
+      "SinContinuous",
+      "CircleMapContinuous"
+     ],
+     [
+      "SinDerivative",
+      "SinContinuous"
+     ],
+     [
+      "ImageCompact",
+      "CompactHausdorffEmbedding"
+     ],
+     [
+      "CircleIntervalArc",
+      "CircleProperClosedSubsetArc"
+     ],
+     [
+      "CircleIntervalArc",
+      "CircleTwoArcs"
+     ],
+     [
+      "ImageCompact",
+      "PathTrace"
+     ],
+     [
+      "ImageCompact",
+      "CompactCoordinateExtremes"
+     ],
+     [
+      "ImageCompact",
+      "BoxCompact"
+     ],
+     [
+      "CircleMapContinuousPlane",
+      "CircleTwoArcs"
+     ],
+     [
+      "CircleMapInjectiveShort",
+      "CircleTwoArcs"
+     ]
+    ]
+   },
+   {
+    "title": "Paths in the complement",
+    "description": "An open part of the plane is [locally path connected](xugo:vector/euclidean_topology.OpenSubspaceLocallyPathConnected) because short [segments stay in a ball](xugo:vector/euclidean.SegmentInBall). Its [path components coincide with its connected components](xugo:topology/path_connected.LocallyPathConnectedComponentsAgree). Each is [open in the plane and closed in the open subspace](xugo:vector/euclidean_topology.OpenSubspacePathComponent). Applied to the curve’s complement, this puts every component’s boundary on the curve.",
+    "edges": [
+     [
+      "LocallyPathConnectedComponentsAgree",
+      "OpenSubspacePathComponent"
+     ],
+     [
+      "OpenSubspaceLocallyPathConnected",
+      "OpenSubspacePathComponent"
+     ],
+     [
+      "SegmentInBall",
+      "OpenSubspaceLocallyPathConnected"
+     ],
+     [
+      "LocallyPathConnectedComponentOpen",
+      "LocallyPathConnectedComponentsAgree"
+     ],
+     [
+      "PathComponentMaximal",
+      "LocallyPathConnectedComponentOpen"
+     ],
+     [
+      "OpenSubspacePathComponent",
+      "OrientedCurveBarrier"
+     ],
+     [
+      "OpenSubspacePathComponent",
+      "ArcComplementPathConnected"
+     ],
+     [
+      "SegmentInBall",
+      "ClosedBarrierMeetsRegion"
+     ],
+     [
+      "LocallyPathConnectedComponentOpen",
+      "OpenSubspacePathComponent"
+     ]
+    ]
+   }
+  ]
+ },
+ "qa": [
+  {
+   "question": "Can a loop with a narrow waist have two insides?",
+   "answer": "Imagine drawing a dumbbell in one stroke, leaving only a hair’s breadth between the two sides of its neck. As long as the outline is a simple closed curve, the two bulges share one inside. There is a path from one to the other that never touches the outline.\n\n[The Jordan curve theorem](xugo:vector/jordan_curve.JordanCurve) says that for any copy $C$ of the circle in the plane, $\\mathbb{R}^2\\setminus C$ splits into two disjoint nonempty open sets $U$ and $V$. Each is [path connected](xugo:topology/path_connected.PathConnectedInDef). The set $U$ is bounded. The other must extend arbitrarily far, since the [curve is compact](xugo:vector/circle.CurveCompactTwoPoints) and together the three sets fill the plane.\n\nThere is a further assertion at **every** point of the drawing. Both regions have [boundary](xugo:topology/topological_space.FrontierDef) exactly $C$. However small a disk you draw around any point of the curve, it contains points of both regions.",
+   "zh": {
+    "question": "一条中间收得很窄的闭曲线，能围出两个互不相通的内部吗？",
+    "answer": "想象一笔画出一个哑铃的轮廓，中间的细颈窄到两边只隔一线。只要轮廓仍是一条简单闭曲线，两头就共享同一个内部。我们可以从一头走到另一头，沿途始终不碰轮廓。\n\n[约旦曲线定理](xugo:vector/jordan_curve.JordanCurve)说，若平面上的集合 $C$ 与圆周同胚，那么 $\\mathbb{R}^2\\setminus C$ 分成两个互不相交的非空开集 $U$ 和 $V$，每一个都[道路连通](xugo:topology/path_connected.PathConnectedInDef)。其中 $U$ 有界。另一个区域必然伸到任意远处，因为[曲线是紧的](xugo:vector/circle.CurveCompactTwoPoints)，而这三个集合合起来要覆盖整个平面。\n\n定理对曲线上的**每一点**还有一个断言。两个区域的[边界](xugo:topology/topological_space.FrontierDef)都恰好是 $C$。以曲线上任一点为中心画一个圆盘，无论画得多小，里面都能找到两个区域的点。"
+   }
+  },
+  {
+   "question": "What does “simple” require of the curve?",
+   "answer": "Running round a circle twice gives a map that repeats points. Its image is still a circle. The hypothesis concerns the subset $C$ with its [subspace topology](xugo:topology/topological_space.SubtopologyDef). There must exist a [homeomorphism](xugo:topology/continuous.HomeomorphicMap) from $S^1$ onto $C$, a continuous bijection with continuous inverse. No particular drawing speed, tangent or length enters.\n\nTwo facts about one turn of the circle now apply to $C$. Mark two distinct points. They [cut the curve into two arcs](xugo:vector/circle.CurveTwoArcs) meeting only at the marks. Each arc remains path connected after deleting the marks. This lets us travel along one arc without touching the other.\n\nOr leave out a point. Any [proper closed subset of the curve fits in a single arc](xugo:vector/circle.CurveProperClosedSubsetArc). That observation will force the boundary of each region to use the entire curve.",
+   "zh": {
+    "question": "“简单闭曲线”的“简单”对曲线有什么要求？",
+    "answer": "沿着圆周走两圈，走过的点会重复，留下的图形仍是圆周。定理的假设落在点集 $C$ 及其[子空间拓扑](xugo:topology/topological_space.SubtopologyDef)上。只要存在一个从 $S^1$ 到 $C$ 的[同胚](xugo:topology/continuous.HomeomorphicMap)，也就是一个逆映射也连续的连续双射，就满足要求。画得多快、有没有切线、曲线多长，都无须规定。\n\n于是圆周上的两个事实可以搬到 $C$ 上。标出两个不同的点，它们就把曲线[分成两条弧](xugo:vector/circle.CurveTwoArcs)，两弧只在标记处相交。去掉这两点后，每条弧仍道路连通。这样就能沿一条弧走而不碰到另一条。\n\n再看缺少一点的情形。曲线的任何[真闭子集都能装进一条弧](xugo:vector/circle.CurveProperClosedSubsetArc)。后面正要用这一点说明，每个区域的边界都得包含整条曲线。"
+   }
+  },
+  {
+   "question": "Why choose the two points farthest apart?",
+   "answer": "A rectangle drawn around a curve might touch it along a whole side. We want just two contacts, one on the left and one on the right. [Compactness and the existence of two distinct points](xugo:vector/circle.CurveCompactTwoPoints) give a pair at maximum distance. A [similarity of the plane](xugo:vector/euclidean_topology.CompactPlaneRectangleOrientation) puts them at the same height, with $a$ to the left of $e$.\n\nAny point farther left than $a$ would be farther from $e$ than the maximum distance allows. Even a second point directly above or below $a$ would be too far from $e$. The same argument applies at the right. Put the top and bottom strictly beyond the [extreme heights](xugo:vector/euclidean_topology.CompactCoordinateExtremes).\n\nIn these coordinates write $K$ for the rectangle and $C$ for the transformed curve. The [two arcs $A,B$](xugo:vector/jordan_curve.NormalizeCurveArcs) both run from $a$ to $e$. Removing those contacts also splits the rectangle’s boundary into an upper and a lower route, both clear of the curve.",
+   "zh": {
+    "question": "为什么要选相距最远的两点？",
+    "answer": "给曲线套一个矩形，曲线可能沿着整条边与它相贴。我们希望左边、右边各只有一个接触点。由于[曲线紧且含有两个不同的点](xugo:vector/circle.CurveCompactTwoPoints)，可以取到相距最远的一对。用[平面相似变换](xugo:vector/euclidean_topology.CompactPlaneRectangleOrientation)把它们放到同一高度，左边记作 $a$，右边记作 $e$。\n\n若还有点在 $a$ 左侧，它到 $e$ 的距离就会超过这对最远点的间距。即使另一个点恰好在 $a$ 正上方或正下方，它离 $e$ 也太远了。右边同理。再把上下两条边放在曲线的[最高点和最低点](xugo:vector/euclidean_topology.CompactCoordinateExtremes)之外。\n\n在新坐标下，记矩形为 $K$，变换后的曲线为 $C$。[两条弧 $A,B$](xugo:vector/jordan_curve.NormalizeCurveArcs)都从 $a$ 通到 $e$。去掉这两个接触点，矩形的边界也分成上、下两段，两段都不碰曲线。"
+   }
+  },
+  {
+   "question": "How does a fixed point force two paths to meet?",
+   "answer": "Give the paths separate clocks. Let $f(s)$ travel from left to right and $g(t)$ from bottom to top. The [crossing theorem](xugo:vector/jordan_curve.RectangleCrossing) only confines the height of $f$ between bottom and top and the horizontal position of $g$ between left and right. Either path can double back.\n\nAt $(s,t)$ add $g_x(t)-f_x(s)$ to the first clock and $f_y(s)-g_y(t)$ to the second. [Clip each result](xugo:real/real_continuous.ClampContinuous) to $[0,1]$. This continuous map of the parameter square into itself has a [fixed point by Brouwer](xugo:vector/euclidean_topology.BrouwerCube).\n\nCould clipping hide a discrepancy? At $s=0$ the first shift is nonnegative because $f$ starts on the left. To stay at zero the shift must also be nonpositive. At $s=1$ the signs reverse. In the interior only a zero shift works. The second clock obeys the same argument. Both coordinates agree, so $f(s)=g(t)$, possibly at different times.",
+   "zh": {
+    "question": "一个不动点怎么能让两条道路相交？",
+    "answer": "给两条路各配一个时钟。让 $f(s)$ 从左边走到右边，$g(t)$ 从下边走到上边。[矩形相交定理](xugo:vector/jordan_curve.RectangleCrossing)只要求 $f$ 的高度在上下两边之间，$g$ 的横坐标在左右两边之间。两条路都可以来回折返。\n\n在 $(s,t)$ 处，给第一个时钟加上 $g_x(t)-f_x(s)$，给第二个加上 $f_y(s)-g_y(t)$。再把两个结果分别[截到区间](xugo:real/real_continuous.ClampContinuous) $[0,1]$ 内。这样就得到参数正方形到自身的连续映射，由 [Brouwer 不动点定理](xugo:vector/euclidean_topology.BrouwerCube)，它有一个不动点。\n\n截断会不会掩盖坐标差？当 $s=0$ 时，$f$ 从左边出发，所以第一个增量非负。要让时钟停在零，增量又必须非正。当 $s=1$ 时，两个符号反过来。在区间内部，只有零增量才能让时钟不动。第二个时钟同理。两个坐标都相等，所以 $f(s)=g(t)$，相遇的位置相同，时刻却可以不同。"
+   }
+  },
+  {
+   "question": "Does the fixed point argument already assume plane separation?",
+   "answer": "Here [Brouwer’s theorem on the cube](xugo:vector/euclidean_topology.BrouwerCube) comes from a finite grid. For a map $F$ of the unit cube into itself, give each point [one label per coordinate](xugo:vector/euclidean_topology.KuhnLabelling). Mark coordinate $i$ if $x_i=1$ or $F_i(x)<x_i$. It is unmarked on the lower face and marked on the upper face. An unmarked coordinate can only increase or stay put, a marked one can only decrease or stay put.\n\n[Kuhn’s lemma](xugo:cartesian/kuhn_labelling.KuhnLemma) finds a grid cell where each coordinate takes both labels. The two witnesses [may differ from coordinate to coordinate](xugo:vector/euclidean_topology.AlmostFixedCell). Now take finer grids. A [subsequence of cell corners](xugo:vector/euclidean_topology.CubeSubsequence) converges, and the shrinking widths bring all the witnesses to the same limit.\n\nContinuity passes both inequalities to that limit. Each coordinate must stay fixed. The same theorem supplies the crossing argument and the later argument about a single arc.",
+   "zh": {
+    "question": "不动点论证会不会已经用到了平面分离定理？",
+    "answer": "这里的[立方体上的 Brouwer 定理](xugo:vector/euclidean_topology.BrouwerCube)从有限网格出发。设 $F$ 把单位立方体映到自身，给每个点的[各个坐标分别做标记](xugo:vector/euclidean_topology.KuhnLabelling)。第 $i$ 个坐标的标记条件是 $x_i=1$ 或 $F_i(x)<x_i$。对应的下侧面一律不标，上侧面一律标。没标记的坐标只能增大或不变，有标记的只能减小或不变。\n\n[Kuhn 引理](xugo:cartesian/kuhn_labelling.KuhnLemma)给出一个小格子，每个坐标在格内都能找到有标记和没标记的两种点。[不同坐标可以用不同的点](xugo:vector/euclidean_topology.AlmostFixedCell)。不断加细网格，取[格子顶点的一个收敛子列](xugo:vector/euclidean_topology.CubeSubsequence)。格子越来越小，所选的这些点也就一起趋于同一个极限。\n\n由连续性，两个方向的不等式都传到极限上。每个坐标只好保持不变。矩形相交的论证和后面关于单条弧的论证，都用到了这个不动点定理。"
+   }
+  },
+  {
+   "question": "How do we find a gap if a line meets the curve infinitely often?",
+   "answer": "Draw the vertical midline of $K$. Each arc must meet it by [rectangle crossing](xugo:vector/jordan_curve.PathConnectedRectangleCrossing). The slices are compact, so [extreme heights exist](xugo:vector/euclidean_topology.CompactCoordinateExtremes). Call the highest curve point on the line $M$, name its arc $A$, and let $m$ be the lowest point of $A$ on the line. They may coincide.\n\nFrom the top, descend to $M$, follow $A$ to $m$ avoiding its endpoints, then descend straight to the bottom. The other arc $B$ runs left to right and must meet this route. It cannot meet the first stretch since the highest point is on the other arc alone. It misses the middle stretch because the arcs meet only at their endpoints. So it meets the midline strictly below $m$.\n\nIntersect $B$ with the closed segment from the bottom up to $m$. Since $B$ misses that endpoint, the highest point $p$ and the lowest point $q$ of this compact intersection both lie strictly below it. Now the open segment from $p$ to $m$ misses the whole curve. Its midpoint $z$ is the [candidate for an inside point](xugo:vector/jordan_curve.OrientedCurveBarrier).",
+   "zh": {
+    "question": "如果一条直线与曲线相交无穷多次，怎样找到空隙？",
+    "answer": "画出 $K$ 的竖直中线。由[矩形相交定理](xugo:vector/jordan_curve.PathConnectedRectangleCrossing)，两条弧都得碰到它。弧与中线的交集是紧的，所以[高度能取到最大值和最小值](xugo:vector/euclidean_topology.CompactCoordinateExtremes)。记中线上最高的曲线点为 $M$，把它所在的弧叫作 $A$，再取 $A$ 在中线上的最低点 $m$。这两点可以重合。\n\n从顶边沿中线下到 $M$，避开端点沿 $A$ 走到 $m$，再竖直走到底边。另一条弧 $B$ 横贯左右，必与这条路线相交。最高点只属于另一条弧，所以它碰不到第一段。中间一段避开了两弧仅有的公共端点，它也碰不到。于是它必在 $m$ 严格下方碰到中线。\n\n取 $B$ 与从底边到 $m$ 的竖直闭线段的交集。因为 $B$ 不经过上端点，这个紧集的最高点 $p$ 和最低点 $q$ 都严格低于上端点。现在，从 $p$ 到 $m$ 的开线段与整条曲线都不相交。取其中点 $z$，这就是[要验证的内部点](xugo:vector/jordan_curve.OrientedCurveBarrier)。"
+   }
+  },
+  {
+   "question": "What stops $z$ from escaping around the side?",
+   "answer": "Suppose a path from $z$ avoids the curve and leaves $K$. Stop it [the first time it leaves the open rectangle](xugo:topology/path_connected.PathFirstEntry). By continuity this initial piece ends on the boundary and stays in $K$. Its endpoint misses $a,e$, so it lies on the upper or lower part of the boundary.\n\nIf it reaches the lower part, follow that part to the bottom. We now have a route from $z$ to the bottom missing $B$. Extend it upward from $z$ to $m$, along $A$ without its endpoints to $M$, then straight to the top. This [whole route](xugo:topology/path_connected.PathConnectedUnion) misses $B$, contradicting [left-to-right crossing](xugo:vector/jordan_curve.PathConnectedRectangleCrossing).\n\nIf it reaches the upper part, continue to the top and use the straight segment from $z$ down to the bottom. This time the route misses $A$, since the segment starts below its lowest midline point. Both exits fail. The [path component $U$ of $z$](xugo:vector/jordan_curve.OrientedCurveBarrier) stays in $K$.",
+   "zh": {
+    "question": "为什么 $z$ 不能从侧面绕出去？",
+    "answer": "假设有一条从 $z$ 出发的路，避开曲线走出了 $K$。在它[第一次离开开矩形](xugo:topology/path_connected.PathFirstEntry)时停下。由连续性，走过的这一段仍在 $K$ 内，终点落在边界上。终点避开了 $a,e$，只能落在边界的上段或下段。\n\n若落在下段，就沿下段走到底边。这样从 $z$ 走到底边全程避开了 $B$。再从 $z$ 向上接到 $m$，避开端点沿 $A$ 走到 $M$，然后直上顶边。[接成的整条路线](xugo:topology/path_connected.PathConnectedUnion)避开了 $B$，这与[横贯左右的弧必与它相交](xugo:vector/jordan_curve.PathConnectedRectangleCrossing)矛盾。\n\n若落在上段，就继续走到顶边，另一头接上从 $z$ 直下到底边的线段。这次整条路线避开了 $A$，因为线段的起点比该弧在中线上的最低点还低。两条出路都行不通，所以 [$z$ 所在的道路分支 $U$](xugo:vector/jordan_curve.OrientedCurveBarrier)被困在 $K$ 内。"
+   }
+  },
+  {
+   "question": "What does the barrier pass through?",
+   "answer": "We have the trapped component $U$. The [exterior of the rectangle is path connected](xugo:vector/jordan_curve.RectangleExteriorPathConnected), so it lies in one other component $V$. The task is to build a top-to-bottom path that uses only these two components and the curve itself.\n\nStart at the top of the midline. Descend to $M$, follow $A$ to $m$, descend across the gap to $p$, follow $B$ to $q$, and descend to the bottom. The two journeys along the arcs [avoid $a,e$](xugo:vector/circle.CurveTwoArcs). The open gap belongs to $U$ because it is [path connected and contains $z$](xugo:topology/path_connected.PathComponentMaximal). The outer vertical pieces, apart from their curve endpoints, extend into the exterior without hitting the curve, so they lie in $V$.\n\nTake the [trace of this path](xugo:topology/path_connected.PathTrace). It is compact and hence closed. This is the [barrier $P\\subseteq C\\cup U\\cup V$](xugo:vector/jordan_curve.OrientedCurveBarrier). Its two essential features are that it avoids the side contacts and has no points in any other component.",
+   "zh": {
+    "question": "屏障从哪些地方穿过？",
+    "answer": "我们已有被困的分支 $U$。[矩形外部道路连通](xugo:vector/jordan_curve.RectangleExteriorPathConnected)，所以整个外部都属于另一个分支 $V$。现在要从顶边走到底边，沿途只经过这两个分支和曲线本身。\n\n从中线顶端下到 $M$，沿 $A$ 走到 $m$，竖直穿过空隙到 $p$，沿 $B$ 走到 $q$，再竖直下到底边。沿弧走的两段都能[避开 $a,e$](xugo:vector/circle.CurveTwoArcs)。空隙的开线段属于 $U$，因为它[道路连通且含有 $z$](xugo:topology/path_connected.PathComponentMaximal)。上下两截竖直线段除去曲线上的端点，都可以直接延伸到矩形外而不碰曲线，因而属于 $V$。\n\n取[这条路的像](xugo:topology/path_connected.PathTrace)，它是紧集，因而是闭集。这就得到了[屏障 $P\\subseteq C\\cup U\\cup V$](xugo:vector/jordan_curve.OrientedCurveBarrier)。它有两个关键性质，既避开了两侧的接触点，又不含任何其他分支的点。"
+   }
+  },
+  {
+   "question": "Why would even a third component have the whole curve as its boundary?",
+   "answer": "Let $W$ be any path component of the complement with another component beside it. The complement is open, so $W$ is [open in the plane and closed relative to the complement](xugo:vector/euclidean_topology.OpenSubspacePathComponent). Its [boundary lies on the curve](xugo:topology/topological_space.FrontierSubsetRemoved). Pick $x$ in $W$ and $y$ in a different component. Then $y$ is outside the closure of $W$.\n\nSuppose the boundary misses one point of $C$. It is [closed](xugo:topology/topological_space.FrontierClosed), so it misses a whole neighbourhood of that point along the curve. Start [one turn of the circle](xugo:vector/standard_quotient_spaces.CircleMapTurnOnto) at the missing point. We can trim a little time from both ends and still cover the boundary. The remaining interval gives [a closed arc](xugo:vector/standard_quotient_spaces.CircleIntervalArc) of $C$ [containing the entire boundary](xugo:vector/circle.CurveProperClosedSubsetArc).\n\nThe [complement of an arc is path connected](xugo:vector/jordan_curve.ArcComplementPathConnected). It contains both $x$ and $y$, so it must [meet the boundary](xugo:topology/connected.ConnectedCrossesFrontier) of $W$. Yet the entire boundary lies in the removed arc. This contradiction gives [$\\partial W=C$](xugo:vector/jordan_curve.CurveComplementComponentFrontier) before we have counted the components.",
+   "zh": {
+    "question": "如果还有第三个分支，为什么它的边界也得是整条曲线？",
+    "answer": "设 $W$ 是补集的任一道路分支，并且还有别的分支。补集是开集，所以 $W$ [在平面中开，在补集中相对闭](xugo:vector/euclidean_topology.OpenSubspacePathComponent)。它的[边界落在曲线上](xugo:topology/topological_space.FrontierSubsetRemoved)。取 $W$ 中一点 $x$，再在另一分支中取一点 $y$。这样 $y$ 就在 $W$ 的闭包之外。\n\n假设边界漏掉了 $C$ 上的一点。由于边界是[闭集](xugo:topology/topological_space.FrontierClosed)，沿曲线看，它还会漏掉这个点的一整个邻域。从漏掉的点出发，沿圆周[走一整圈](xugo:vector/standard_quotient_spaces.CircleMapTurnOnto)。把起点和终点附近的一小段时间各去掉，仍能走遍边界。剩下的参数区间在 $C$ 上给出[一条闭弧](xugo:vector/standard_quotient_spaces.CircleIntervalArc)，它[包含整个边界](xugo:vector/circle.CurveProperClosedSubsetArc)。\n\n[弧的补集道路连通](xugo:vector/jordan_curve.ArcComplementPathConnected)，又同时含有 $x$ 和 $y$，所以必定[碰到](xugo:topology/connected.ConnectedCrossesFrontier) $W$ 的边界。可是整个边界都在已经去掉的那条弧中。这个矛盾给出 [$\\partial W=C$](xugo:vector/jordan_curve.CurveComplementComponentFrontier)，此时还无须知道分支一共有几个。"
+   }
+  },
+  {
+   "question": "Why can a single arc never trap a point?",
+   "answer": "An arc $J$ has a continuous coordinate along it. Choose a homeomorphism $h$ from $[0,1]$ onto $J$. Its inverse assigns a number to each point of the arc. The [arc is compact](xugo:topology/path_connected.ArcCompactPathConnected), hence closed in the plane. The plane is [normal as a metric space](xugo:topology/real_valued.MetricNormal), so [Tietze extension](xugo:topology/real_valued.Tietze) extends this coordinate continuously to the plane with values still in $[0,1]$. Following the extension by $h$ gives a retraction $r$ onto $J$. It fixes every point of the arc.\n\nSuppose a complementary component $W$ were bounded. Use $r$ on $\\overline{W}$ and the identity outside $W$. These prescriptions [paste continuously](xugo:topology/continuous.ClosedPasting) because they agree on the boundary, which lies in $J$. The resulting map misses all of $W$ yet fixes everything on and outside a large square around it. Brouwer will forbid this.\n\nThus every component reaches the [path-connected exterior](xugo:vector/jordan_curve.RectangleExteriorPathConnected) of a square enclosing the arc. They must all be the same component. This gives [path connectedness of the complement](xugo:vector/jordan_curve.ArcComplementPathConnected).",
+   "zh": {
+    "question": "为什么单独一条弧困不住任何点？",
+    "answer": "弧 $J$ 上有一个连续坐标。取从 $[0,1]$ 到 $J$ 的同胚 $h$，它的逆映射给弧上每一点指定一个数。[弧是紧的](xugo:topology/path_connected.ArcCompactPathConnected)，因而在平面中是闭集。平面是度量空间，因而[具有正规性](xugo:topology/real_valued.MetricNormal)。由 [Tietze 延拓定理](xugo:topology/real_valued.Tietze)，这个坐标可以连续地延拓到整个平面，取值仍在 $[0,1]$ 内。延拓后再作用 $h$，就得到平面到 $J$ 的缩回映射 $r$，它固定弧上的每一点。\n\n假设补集有一个有界分支 $W$。在 $\\overline{W}$ 上用 $r$，在 $W$ 之外用恒等映射。两种规定在边界上一致，因为边界落在 $J$ 中，所以能[粘成连续映射](xugo:topology/continuous.ClosedPasting)。这个映射的像漏掉了整个 $W$，却固定了包围它的一个大正方形的边界及外部。下面会看到，这与 Brouwer 定理矛盾。\n\n取一个包含这条弧的正方形，每个分支都得伸到正方形外面去。[正方形外部道路连通](xugo:vector/jordan_curve.RectangleExteriorPathConnected)，所以这些分支只能是同一个，也就是说[弧的补集道路连通](xugo:vector/jordan_curve.ArcComplementPathConnected)。"
+   }
+  },
+  {
+   "question": "How does a fixed point put a missing point back in the image?",
+   "answer": "Let $F$ be the continuous plane map in the [arc argument](xugo:vector/jordan_curve.ArcComplementPathConnected), fixing the boundary of a square. Use coordinates in which the square is $[0,1]^2$. Pick any interior target $z$. At each point $u$ of the square, try moving by the error $z-F(u)$. If a coordinate runs out of range, [clip it](xugo:real/real_continuous.ClampContinuous) to the nearer endpoint.\n\n[Brouwer](xugo:vector/euclidean_topology.BrouwerCube) gives a fixed point of this new map. It cannot be on the boundary. There $F(u)=u$, so the proposed move would land exactly at $z$, strictly inside. At an interior fixed point clipping cannot have changed any coordinate, since a changed coordinate would be an endpoint.\n\nWe are left with $u+z-F(u)=u$, hence $F(u)=z$. Taking the target in the supposedly trapped component gives the contradiction. The same clipping idea worked for two paths, where the unknowns were their two times.",
+   "zh": {
+    "question": "不动点怎么能保证映射的像没有漏掉内部点？",
+    "answer": "设 $F$ 是[讨论弧时构造的](xugo:vector/jordan_curve.ArcComplementPathConnected)平面连续映射，它逐点固定一个正方形的边界。选取坐标，把这个正方形写成 $[0,1]^2$。任选内部一点 $z$ 作为目标。在正方形中每一点 $u$ 处，试着按误差 $z-F(u)$ 移动。若某个坐标超出范围，就把它[截到](xugo:real/real_continuous.ClampContinuous)较近的端点。\n\n由 [Brouwer 定理](xugo:vector/euclidean_topology.BrouwerCube)，这个新映射有一个不动点。它不可能在边界上。因为在那里 $F(u)=u$，按上面的规则会恰好移到内部的 $z$。在内部的不动点处，截断也不可能改变任何坐标，否则改过的坐标就会取到端点值。\n\n于是只剩 $u+z-F(u)=u$，即 $F(u)=z$。把目标取在假想的被困分支中，就得到矛盾。前面证明两条道路相交时也用了这个截断办法，那里的两个未知量是两条路各自的时刻。"
+   }
+  },
+  {
+   "question": "How can a third region cross the barrier if it never reaches the sides?",
+   "answer": "A third component $W$ would lie in the rectangle $K$, since $V$ contains the entire exterior. We know [its boundary is the whole curve](xugo:vector/jordan_curve.CurveComplementComponentFrontier). The side contacts $a,e$ are therefore in $\\overline{W}$, but neither belongs to $W$. We cannot simply start a path in the region at one contact and finish it at the other.\n\nHere is why the [barrier $P$](xugo:vector/jordan_curve.OrientedCurveBarrier) was made closed and kept away from the contacts. Around each contact choose a small disk missing the barrier. Each disk [meets the region](xugo:topology/topological_space.ClosurePointwise). Join the two nearby points inside the region, then [attach short straight segments](xugo:vector/euclidean.SegmentInBall) to the contacts inside the disks. The segments stay in the rectangle by convexity.\n\nThe resulting path runs from left to right, so it must meet the barrier. Both added segments miss it. Thus [the region itself meets the barrier](xugo:vector/jordan_curve.ClosedBarrierMeetsRegion), impossible because $P\\subseteq C\\cup U\\cup V$ and [distinct components are disjoint](xugo:topology/path_connected.PathComponentDisjoint). This [rules out every third component](xugo:vector/jordan_curve.JordanComplementPartition).",
+   "zh": {
+    "question": "第三个区域根本碰不到左右两边，怎么用相交定理？",
+    "answer": "若还有第三个分支 $W$，它一定在矩形 $K$ 内，因为 $V$ 包含矩形的整个外部。已经知道[它的边界是整条曲线](xugo:vector/jordan_curve.CurveComplementComponentFrontier)。所以左右接触点 $a,e$ 都属于 $\\overline{W}$，却都不属于 $W$。不能直接说区域内有一条从左侧接触点通往右侧接触点的路。\n\n这就用到了[屏障 $P$](xugo:vector/jordan_curve.OrientedCurveBarrier)的两个性质。它是闭集，又避开了接触点，所以可以在每个接触点周围取一个不碰屏障的小圆盘。每个圆盘都[与这个区域相交](xugo:topology/topological_space.ClosurePointwise)。在区域内选一条路连起两边的邻近点，再在两个圆盘内[各接一条短线段](xugo:vector/euclidean.SegmentInBall)，一直连到接触点。矩形有凸性，线段也就留在矩形内。\n\n接好的路横贯左右，必与屏障相交。新接的两条线段都不碰屏障，所以[区域本身就得碰到屏障](xugo:vector/jordan_curve.ClosedBarrierMeetsRegion)。可是 $P\\subseteq C\\cup U\\cup V$，而[不同的分支互不相交](xugo:topology/path_connected.PathComponentDisjoint)，这样的交点不可能存在。于是[第三个分支被排除了](xugo:vector/jordan_curve.JordanComplementPartition)。"
+   }
+  },
+  {
+   "question": "Why keep the rectangle when we return to the original curve?",
+   "answer": "The change of coordinates was a homeomorphism of the **whole plane**. Its [inverse](xugo:topology/continuous.HomeomorphismInverse) therefore carries the two regions back along with the curve. The images are open, disjoint and nonempty, and together fill the original complement. Paths go back to [paths within the corresponding regions](xugo:topology/path_connected.ImagePathConnected), and [boundaries go back to boundaries](xugo:topology/continuous.HomeomorphismImageFrontier).\n\nFor the size of the inside region we have more than an open set $U$. We have the inclusion $U\\subseteq K$ in a [compact rectangle](xugo:vector/jordan_curve.RectangleCompact). Send the entire rectangle back. Its [continuous image is compact](xugo:topology/continuous.ImageCompact) and hence [bounded in the plane](xugo:vector/euclidean_topology.CompactIffClosedBounded). The region it contains is bounded as well.\n\nThis is how the [last step](xugo:vector/euclidean_topology.HomeomorphismTransfersRegions) obtains the radius in the theorem. We never have to estimate how much the inverse stretches individual paths.",
+   "zh": {
+    "question": "变回原来的曲线时，为什么还要带上那个矩形？",
+    "answer": "最初的坐标变换是**整个平面**上的同胚。因此它的[逆映射](xugo:topology/continuous.HomeomorphismInverse)能把两个区域连同曲线一起送回去。得到的两个集合仍是互不相交的非空开集，合起来恰好是原曲线的补集。道路变回[相应区域内的道路](xugo:topology/path_connected.ImagePathConnected)，[边界也变回相应区域的边界](xugo:topology/continuous.HomeomorphismImageFrontier)。\n\n要说明内部有界，我们手里除了开集 $U$，还有它与[紧矩形](xugo:vector/jordan_curve.RectangleCompact)的包含关系 $U\\subseteq K$。把整个矩形送回去，它的[连续像仍是紧集](xugo:topology/continuous.ImageCompact)，因而[在平面中有界](xugo:vector/euclidean_topology.CompactIffClosedBounded)。包含在其中的区域自然也有界。\n\n这就是[最后一步](xugo:vector/euclidean_topology.HomeomorphismTransfersRegions)得到定理中那个半径的办法。无须逐条估计逆映射把道路拉长了多少。"
+   }
+  }
+ ]
+}

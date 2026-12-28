@@ -3,7 +3,7 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package galois_double_window — the double-window instance of a Galois number field: filler partitions cut by the norms of 1 + n·α and corrected at two principal split primes, short rows from the inverse of the ideal of allowed poles, the uniform bound of the error, and the vanishing of the Frobenius residues in the right half of the strip.
+// Package galois_double_window — the double-window instance of a Galois number field: filler partitions cut by the norms of 1 + n·α and completed in blocks at two split primes above which the primes of the base field become principal, short rows from the inverse of the ideal of allowed poles, and the double-window coefficients against the Frobenius series.
 package galois_double_window
 
 import (
@@ -11,7 +11,6 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/double_window"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/registry"
@@ -26,7 +25,6 @@ import (
 // signature spells it. A proof file of this family names them bare.
 type (
 	Complex                    = complex_field.Complex
-	DoubleWindow               = double_window.DoubleWindow
 	FieldOps[X TypePhantom]    = field.FieldOps[X]
 	Permutation[X TypePhantom] = symmetric_group.Permutation[X]
 )
@@ -51,32 +49,8 @@ func (th galoisFillerPartitionSupplyThm) Read(instance any) galoisFillerPartitio
 	return galoisFillerPartitionSupplyReading{fact: Read(th.entry, instance)}
 }
 
-func (th galoisFillerPartitionSupplyReading) At(K ext.Typed[FieldOps[Complex]], p, q, k ext.Typed[Nat], c ext.Typed[Permutation[Complex]], x ext.Typed[Real]) Fact {
-	return th.fact.At(K, p, q, k, c, x)
-}
-
-type galoisShortRowPoleMassThm struct{ entry *registry.ProofEntry }
-
-func (th galoisShortRowPoleMassThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th galoisShortRowPoleMassThm) DepName() string { return th.entry.Name }
-
-func (th galoisShortRowPoleMassThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th galoisShortRowPoleMassThm) At(𝒲 ext.Typed[DoubleWindow], η ext.Typed[Real]) Fact {
-	return At(th.entry, 𝒲, η)
-}
-
-type galoisShortRowSupplyThm struct{ entry *registry.ProofEntry }
-
-func (th galoisShortRowSupplyThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th galoisShortRowSupplyThm) DepName() string { return th.entry.Name }
-
-func (th galoisShortRowSupplyThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th galoisShortRowSupplyThm) At(𝒲 ext.Typed[DoubleWindow]) Fact {
-	return At(th.entry, 𝒲)
+func (th galoisFillerPartitionSupplyReading) At(p, q, k ext.Typed[Nat], c ext.Typed[Permutation[Complex]], x ext.Typed[Real]) Fact {
+	return th.fact.At(p, q, k, c, x)
 }
 
 type integralGeneratorDiscriminantThm struct{ entry *registry.ProofEntry }
@@ -99,26 +73,6 @@ func (th integralGeneratorDiscriminantThm) Read(instance any) integralGeneratorD
 	return integralGeneratorDiscriminantReading{fact: Read(th.entry, instance)}
 }
 
-type inverseIdealShortElementThm struct{ entry *registry.ProofEntry }
-
-func (th inverseIdealShortElementThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th inverseIdealShortElementThm) DepName() string { return th.entry.Name }
-
-func (th inverseIdealShortElementThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th inverseIdealShortElementThm) At(E ext.Typed[FieldOps[Complex]]) Fact {
-	return At(th.entry, E)
-}
-
-type inverseIdealShortElementReading struct{ fact Fact }
-
-func (th inverseIdealShortElementReading) AsFact() Fact { return th.fact }
-
-func (th inverseIdealShortElementThm) Read(instance any) inverseIdealShortElementReading {
-	return inverseIdealShortElementReading{fact: Read(th.entry, instance)}
-}
-
 type principalPrimeGeneratorsProductThm struct{ entry *registry.ProofEntry }
 
 func (th principalPrimeGeneratorsProductThm) Entry() *registry.ProofEntry { return th.entry }
@@ -127,8 +81,8 @@ func (th principalPrimeGeneratorsProductThm) DepName() string { return th.entry.
 
 func (th principalPrimeGeneratorsProductThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th principalPrimeGeneratorsProductThm) At(E ext.Typed[FieldOps[Complex]], q ext.Typed[Nat]) Fact {
-	return At(th.entry, E, q)
+func (th principalPrimeGeneratorsProductThm) At(K, E ext.Typed[FieldOps[Complex]], r ext.Typed[Nat], S ext.Typed[ext.Set[Permutation[Complex]]]) Fact {
+	return At(th.entry, K, E, r, S)
 }
 
 type principalPrimeGeneratorsProductReading struct{ fact Fact }
@@ -139,8 +93,8 @@ func (th principalPrimeGeneratorsProductThm) Read(instance any) principalPrimeGe
 	return principalPrimeGeneratorsProductReading{fact: Read(th.entry, instance)}
 }
 
-func (th principalPrimeGeneratorsProductReading) At(q ext.Typed[Nat]) Fact {
-	return th.fact.At(q)
+func (th principalPrimeGeneratorsProductReading) At(r ext.Typed[Nat], S ext.Typed[ext.Set[Permutation[Complex]]]) Fact {
+	return th.fact.At(r, S)
 }
 
 type shiftedMultipleNormBelowTargetThm struct{ entry *registry.ProofEntry }
@@ -213,28 +167,4 @@ func (th shiftedMultipleNormPrimesSplitThm) Read(instance any) shiftedMultipleNo
 
 func (th shiftedMultipleNormPrimesSplitReading) At(α ext.Typed[Complex], n, D, N, p ext.Typed[Nat]) Fact {
 	return th.fact.At(α, n, D, N, p)
-}
-
-type windowCoefficientFrobeniusSeriesThm struct{ entry *registry.ProofEntry }
-
-func (th windowCoefficientFrobeniusSeriesThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th windowCoefficientFrobeniusSeriesThm) DepName() string { return th.entry.Name }
-
-func (th windowCoefficientFrobeniusSeriesThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th windowCoefficientFrobeniusSeriesThm) At(K ext.Typed[FieldOps[Complex]], k ext.Typed[Nat], c ext.Typed[Permutation[Complex]]) Fact {
-	return At(th.entry, K, k, c)
-}
-
-type windowCoefficientFrobeniusSeriesReading struct{ fact Fact }
-
-func (th windowCoefficientFrobeniusSeriesReading) AsFact() Fact { return th.fact }
-
-func (th windowCoefficientFrobeniusSeriesThm) Read(instance any) windowCoefficientFrobeniusSeriesReading {
-	return windowCoefficientFrobeniusSeriesReading{fact: Read(th.entry, instance)}
-}
-
-func (th windowCoefficientFrobeniusSeriesReading) At(k ext.Typed[Nat], c ext.Typed[Permutation[Complex]]) Fact {
-	return th.fact.At(k, c)
 }

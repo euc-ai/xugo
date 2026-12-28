@@ -501,6 +501,30 @@ func (th continuousOnInvThm) Read(instance any) continuousOnInvReading {
 	return continuousOnInvReading{fact: Read(th.entry, instance)}
 }
 
+type continuousOnMaxThm struct{ entry *registry.ProofEntry }
+
+func (th continuousOnMaxThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th continuousOnMaxThm) DepName() string { return th.entry.Name }
+
+func (th continuousOnMaxThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th continuousOnMaxThm) At(f, g ext.Typed[ext.Fun[Real, Real]], I ext.Typed[ext.Set[Real]]) Fact {
+	return At(th.entry, f, g, I)
+}
+
+type continuousOnMaxReading struct{ fact Fact }
+
+func (th continuousOnMaxReading) AsFact() Fact { return th.fact }
+
+func (th continuousOnMaxThm) Read(instance any) continuousOnMaxReading {
+	return continuousOnMaxReading{fact: Read(th.entry, instance)}
+}
+
+func (th continuousOnMaxReading) At(g ext.Typed[ext.Fun[Real, Real]]) Fact {
+	return th.fact.At(g)
+}
+
 type continuousOnMulThm struct{ entry *registry.ProofEntry }
 
 func (th continuousOnMulThm) Entry() *registry.ProofEntry { return th.entry }

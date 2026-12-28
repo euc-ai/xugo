@@ -130,20 +130,6 @@ var WindowPrimeSumBound = windowPrimeSumBoundThm{family.Add(registry.ProofEntry{
 			"give distinct prime powers below exp(x + b), whose von Mangoldt values are those log p."),
 })}
 
-var WindowPrimeSumContinuous = windowPrimeSumContinuousThm{family.Add(registry.ProofEntry{
-	Name:    "WindowPrimeSumContinuous",
-	Key:     "prop_b5d0ea1baf00bfc1",
-	Reading: "The prime sum is a continuous function of the height.",
-	Deps: []registry.EntryLike{
-		WindowPrimeSumFinite,
-	},
-	Build: family.Card(
-		"∀K:field_ops(complex). ∀b:real. ∀k:num. ∀c:permutation(complex). "+
-			"    real_continuous_on(𝕌, window_prime_sum(K, b, k, c))",
-		"On a bounded interval of heights the sum runs over one finite set of prime powers, "+
-			"and each term is a constant times the kernel at a translate, which is continuous."),
-})}
-
 var WindowPrimeSumEmpty = windowPrimeSumEmptyThm{family.Add(registry.ProofEntry{
 	Name: "WindowPrimeSumEmpty",
 	Key:  "prop_c265eb8cefe2c4f5",
@@ -164,44 +150,6 @@ var WindowPrimeSumEmpty = windowPrimeSumEmptyThm{family.Add(registry.ProofEntry{
 	},
 		"Every term has j·log p ≥ log p ≥ x + b, so its kernel vanishes. The error is then "+
 			"minus the main term, which is positive because b·(1 − exp(−b)) and the degree are."),
-})}
-
-var WindowPrimeSumSeries = windowPrimeSumSeriesThm{family.Add(registry.ProofEntry{
-	Name: "WindowPrimeSumSeries",
-	Key:  "prop_519f324188eb0ac8",
-	Reading: "The prime sum is the sum over n of its Dirichlet " +
-		"coefficient at n, divided by √n, times the kernel at x − log n.",
-	Deps: []registry.EntryLike{
-		WindowPrimeSumFinite,
-	},
-	Build: family.Card(
-		"∀K:field_ops(complex). ∀b:real. ∀k:num. ∀c:permutation(complex). ∀x:real. "+
-			"    window_prime_sum(K, b, k, c, x) = "+
-			"    Σ_{n∈{n:num | 0 < n}} window_coeff(K, k, c, n) / "+
-			"    real_sqrt(&n) * "+
-			"    window_kernel(b, x - log(&n))",
-		"Group the finitely many contributing pairs (p, j) by the value n = p^j. "+
-			"Then log n = j·log p and √n is the square root of p^j, and the "+
-			"coefficient at n collects the weight times log p of the one pair over n."),
-})}
-
-var WindowCoeffPrimePower = windowCoeffPrimePowerThm{family.Add(registry.ProofEntry{
-	Name: "WindowCoeffPrimePower",
-	Key:  "prop_98802deb00d6dcfa",
-	Reading: "The Dirichlet coefficient at a power p^j, j ≥ 1, of a prime p above the truncation " +
-		"is the Frobenius power weight times log p, and the coefficient at every other number is zero.",
-	Deps: []registry.EntryLike{
-		prime_distribution.PrimePowerChosenBase,
-	},
-	Build: family.Card(
-		"∀K:field_ops(complex). ∀k:num. ∀c:permutation(complex). "+
-			"    (∀p j:num. "+
-			"        nat_prime(p) ∧ k < p ∧ 0 < j ⇒ "+
-			"        window_coeff(K, k, c, p ^ j) = frob_power_weight(K, c, p, j) * log(&p)) ∧ "+
-			"    (∀n:num. "+
-			"        (∀p j:num. nat_prime(p) ∧ k < p ∧ 0 < j ⇒ n ≠ p ^ j) ⇒ window_coeff(K, k, c, n) = &0)",
-		"A number is a positive power of at most one prime, with one exponent, so the index set of the "+
-			"coefficient at p^j is the single pair (p, j), and it is empty at a number that is no such power."),
 })}
 
 var WindowTruncationChange = windowTruncationChangeThm{family.Add(registry.ProofEntry{
@@ -291,46 +239,9 @@ var WindowLeafShares = windowLeafSharesThm{family.Add(registry.ProofEntry{
 			"is two to the depth plus one. The M far shares 1/(2·M) add up to one half."),
 })}
 
-var WindowBandsDisjoint = windowBandsDisjointThm{family.Add(registry.ProofEntry{
-	Name: "WindowBandsDisjoint",
-	Key:  "prop_b6e7759ffb352a4c",
-	Reading: "At a height at least the width no slot lies in both the near " +
-		"band and the far band, so at most one of the two rows is active at a slot.",
-	Deps: []registry.EntryLike{},
-	Build: family.Card(Statement{
-		Binders: "∀K:field_ops(complex). " +
-			"∀b:real. " +
-			"∀c:permutation(complex). " +
-			"∀x:real. " +
-			"∀g:permutation(complex). " +
-			"∀u:real.",
-		Hypotheses: []string{
-			"b ≤ x",
-		},
-		Conclusion: "window_band(K, b, permutation_identity, &0, g, u) * window_band(K, b, c, x, g, u) = " +
-			"&0",
-	},
-		"A frequency of the near band is below exp(b) and one of the far band is at least exp(x)."),
-})}
-
-var WindowMarkOrders = windowMarkOrdersThm{family.Add(registry.ProofEntry{
-	Name: "WindowMarkOrders",
-	Key:  "prop_4fc2bae49b2db9c5",
-	Reading: "The marks of the first packet add up to the near band and those of the second to " +
-		"the number of far leaves times the far band, so all marks together are the order profile.",
-	Deps: []registry.EntryLike{},
-	Build: family.Card(
-		"∀𝒲:double_window. ∀g:permutation(complex). ∀u:real. "+
-			"    Σ_{l∈0 .. window_far_leaves(𝒲.offset)} window_mark(𝒲, 1, l, g, u) = "+
-			"    window_band(𝒲.base, 𝒲.width, permutation_identity, &0, g, u) ∧ "+
-			"    Σ_{l∈0 .. window_far_leaves(𝒲.offset)} window_mark(𝒲, 2, l, g, u) = "+
-			"    &window_far_leaves(𝒲.offset) * window_band(𝒲.base, 𝒲.width, 𝒲.frobenius, 𝒲.offset, g, u)",
-		"The first packet marks leaf 0 alone. The second marks the leaves 1 to M, each on the far band."),
-})}
-
 var WindowBandWidthMass = windowBandWidthMassThm{family.Add(registry.ProofEntry{
 	Name: "WindowBandWidthMass",
-	Key:  "prop_b2c75880990e8d13",
+	Key:  "prop_e0990a3356f84629",
 	Reading: "Over a Galois field E containing K a band of width b at height x has " +
 		"logarithmic width [E:K]·b and reciprocal-frequency mass [E:K]·exp(−x)·(1 − exp(−b)).",
 	Deps: []registry.EntryLike{
@@ -342,9 +253,7 @@ var WindowBandWidthMass = windowBandWidthMassThm{family.Add(registry.ProofEntry{
 	Build: family.Card(Statement{
 		Binders: "∀K E:field_ops(complex). ∀b:real. ∀c:permutation(complex). ∀x:real.",
 		Hypotheses: []string{
-			"nf_galois(K)",
-			"nf_galois(E)",
-			"K.carrier ⊆ E.carrier",
+			"nf_galois_tower(K, E)",
 			"c ∈ nf_group(K).carrier",
 			"&0 ≤ b",
 		},
@@ -360,7 +269,7 @@ var WindowBandWidthMass = windowBandWidthMassThm{family.Add(registry.ProofEntry{
 
 var WindowOrderWidthMass = windowOrderWidthMassThm{family.Add(registry.ProofEntry{
 	Name: "WindowOrderWidthMass",
-	Key:  "prop_c0430ad601beb40a",
+	Key:  "prop_ce9c8643d6ec8482",
 	Reading: "The order profile has logarithmic width [E:K]·b·(1 + M) and " +
 		"reciprocal-frequency mass [E:K]·(1 − exp(−b))·(1 + M·exp(−x)), M the " +
 		"number of far leaves, and the depth drop is that mass over [E:ℚ].",
@@ -370,9 +279,7 @@ var WindowOrderWidthMass = windowOrderWidthMassThm{family.Add(registry.ProofEntr
 	Build: family.Card(Statement{
 		Binders: "∀𝒲:double_window.",
 		Hypotheses: []string{
-			"nf_galois(𝒲.base)",
-			"nf_galois(𝒲.host)",
-			"𝒲.base.carrier ⊆ 𝒲.host.carrier",
+			"nf_galois_tower(𝒲.base, 𝒲.host)",
 			"𝒲.frobenius ∈ nf_group(𝒲.base).carrier",
 			"&0 ≤ 𝒲.width",
 		},
@@ -392,14 +299,180 @@ var WindowOrderWidthMass = windowOrderWidthMassThm{family.Add(registry.ProofEntr
 			"of E over ℚ is [E:K] times that of K, which cancels in the depth drop."),
 })}
 
+var WeightedWindowSumFinite = weightedWindowSumFiniteThm{family.Add(registry.ProofEntry{
+	Name: "WeightedWindowSumFinite",
+	Key:  "prop_6254d2c4df27cf6f",
+	Reading: "At a height x only the finitely many prime powers p^j with j·log p < x + " +
+		"b can contribute, and the window sum of a weight is the sum of their terms. " +
+		"Nothing is asked of the weight or of the width. For b ≤ 0 the kernel is " +
+		"identically zero and both sides are zero, and for x + b ≤ 0 the finite set is empty.",
+	Deps: []registry.EntryLike{
+		WindowKernelSupport,
+	},
+	Build: family.Card(
+		"∀w:(num → num → real). ∀b:real. ∀k:num. ∀x:real. "+
+			"    finite({q:prod(num, num) | "+
+			"            nat_prime(fst(q)) ∧ k < fst(q) ∧ 0 < snd(q) ∧ &snd(q) * log(&fst(q)) < x + b}) ∧ "+
+			"    weighted_window_sum(w, b, k, x) = "+
+			"    Σ_{q∈{q:prod(num, num) | nat_prime(fst(q)) ∧ k < fst(q) ∧ 0 < snd(q) ∧ &snd(q) * log(&fst(q)) < x + b}} log(&fst(q)) / "+
+			"    real_sqrt(&fst(q) ^ snd(q)) * "+
+			"    w(fst(q), snd(q)) * "+
+			"    window_kernel(b, x - &snd(q) * log(&fst(q)))",
+		"A prime is at least 2, so j·log p < x + b bounds both p and j. A term with j·log p ≥ "+
+			"x + b has its kernel at a shift at most −b, where the kernel vanishes, and for b ≤ 0 "+
+			"the kernel vanishes everywhere. The weight is a factor of each term and plays no part."),
+})}
+
+var WeightedWindowSumBound = weightedWindowSumBoundThm{family.Add(registry.ProofEntry{
+	Name: "WeightedWindowSumBound",
+	Key:  "prop_fc93726c47ff1152",
+	Reading: "Where the weight is at most M in absolute value on the powers of the primes " +
+		"above the truncation, the window sum is at most M·ψ(N) in absolute value wherever " +
+		"exp(x + b) ≤ N, so it is bounded on every compact interval of heights. The bound is " +
+		"asked at the pairs the sum reads and nowhere else, and it makes M nonnegative. The " +
+		"contributing prime powers lie strictly below exp(x + b) and ψ(N) sums up to N, so " +
+		"the bound has room; at b = 0 the kernel vanishes and the statement reads 0 ≤ M·ψ(N).",
+	Deps: []registry.EntryLike{
+		WeightedWindowSumFinite,
+		prime_distribution.MangoldtPrimePower,
+	},
+	Build: family.Card(Statement{
+		Binders: "∀w:(num → num → real). ∀M b:real. ∀k:num. ∀x:real. ∀N:num.",
+		Hypotheses: []string{
+			"∀p j:num. nat_prime(p) ∧ k < p ∧ 0 < j ⇒ |w(p, j)| ≤ M",
+			"&0 ≤ b",
+			"exp(x + b) ≤ &N",
+		},
+		Conclusion: "|weighted_window_sum(w, b, k, x)| ≤ M * chebyshev_psi(N)",
+	},
+		"Every term is at most M·log p in absolute value: the kernel lies between 0 and 1 "+
+			"− exp(−b) and the square root is at least one. The contributing pairs give "+
+			"distinct prime powers below exp(x + b), whose von Mangoldt values are those log p."),
+})}
+
+var WeightedWindowSumContinuous = weightedWindowSumContinuousThm{family.Add(registry.ProofEntry{
+	Name: "WeightedWindowSumContinuous",
+	Key:  "prop_eaab8c36251af14b",
+	Reading: "The window sum of a weight is a continuous function of the height, whatever " +
+		"the weight. Near a height the sum runs over one finite set of prime powers, and the " +
+		"kernel is continuous in its shift at every width, being identically zero for b ≤ 0.",
+	Deps: []registry.EntryLike{
+		WeightedWindowSumFinite,
+	},
+	Build: family.Card(
+		"∀w:(num → num → real). ∀b:real. ∀k:num. real_continuous_on(𝕌, weighted_window_sum(w, b, k))",
+		"On a bounded interval of heights the sum runs over one finite set of prime powers, "+
+			"and each term is a constant times the kernel at a translate, which is continuous."),
+})}
+
+var WeightedWindowSumLinear = weightedWindowSumLinearThm{family.Add(registry.ProofEntry{
+	Name: "WeightedWindowSumLinear",
+	Key:  "prop_3f6237d44f5094fa",
+	Reading: "The window sum is linear in the weight and reads it only at the powers p^j, j ≥ 1, " +
+		"of the primes above the truncation: a weight that is s·u + t·v at those pairs has the window " +
+		"sum s times that of u plus t times that of v. With s = 1 and t = 0 it says that two weights " +
+		"that agree at those pairs have the same window sum. No bound is asked of the weights, each " +
+		"sum being finite at every height. The three sums run over one finite set, which depends on " +
+		"b, k and x alone, and the hypothesis is read on that set; at a width b ≤ 0 the three are zero.",
+	Deps: []registry.EntryLike{
+		WeightedWindowSumFinite,
+	},
+	Build: family.Card(Statement{
+		Binders: "∀w u v:(num → num → real). ∀s t b:real. ∀k:num. ∀x:real.",
+		Hypotheses: []string{
+			"∀p j:num. nat_prime(p) ∧ k < p ∧ 0 < j ⇒ w(p, j) = s * u(p, j) + t * v(p, j)",
+		},
+		Conclusion: "weighted_window_sum(w, b, k, x) = " +
+			"s * weighted_window_sum(u, b, k, x) + t * weighted_window_sum(v, b, k, x)",
+	},
+		"At a height x the three sums run over one finite set of contributing pairs, at each "+
+			"of which the terms satisfy the same linear relation, and a finite sum is linear."),
+})}
+
+var WeightedWindowCoeffPrimePower = weightedWindowCoeffPrimePowerThm{family.Add(registry.ProofEntry{
+	Name: "WeightedWindowCoeffPrimePower",
+	Key:  "prop_3bacb9a7e40c4dea",
+	Reading: "The coefficient of a weight at a power p^j, j ≥ 1, of a prime p above " +
+		"the truncation is w(p, j)·log p, and the coefficient at every other number is zero.",
+	Deps: []registry.EntryLike{
+		prime_distribution.PrimePowerChosenBase,
+	},
+	Build: family.Card(
+		"∀w:(num → num → real). ∀k:num. "+
+			"    (∀p j:num. "+
+			"        nat_prime(p) ∧ k < p ∧ 0 < j ⇒ "+
+			"        weighted_window_coeff(w, k, p ^ j) = w(p, j) * log(&p)) ∧ "+
+			"    (∀n:num. "+
+			"        (∀p j:num. nat_prime(p) ∧ k < p ∧ 0 < j ⇒ n ≠ p ^ j) ⇒ "+
+			"        weighted_window_coeff(w, k, n) = &0)",
+		"A number is a positive power of at most one prime, with one exponent, so the index set of the "+
+			"coefficient at p^j is the single pair (p, j), and it is empty at a number that is no such power."),
+})}
+
+var WindowPrimeSumWeighted = windowPrimeSumWeightedThm{family.Add(registry.ProofEntry{
+	Name: "WindowPrimeSumWeighted",
+	Key:  "prop_7e890b57d9ef2645",
+	Reading: "The prime sum of K at c is the window sum of the weight frob_power_weight(K, " +
+		"c), and its Dirichlet coefficient is the coefficient of that weight. Both hold for " +
+		"every K, c, width and truncation: they are the definitions read side by side.",
+	Deps: []registry.EntryLike{},
+	Build: family.Card(
+		"∀K:field_ops(complex). ∀b:real. ∀k:num. ∀c:permutation(complex). ∀x:real. ∀n:num. "+
+			"    window_prime_sum(K, b, k, c, x) = weighted_window_sum(frob_power_weight(K, c), b, k, x) ∧ "+
+			"    window_coeff(K, k, c, n) = weighted_window_coeff(frob_power_weight(K, c), k, n)",
+		"Unfold the definitions. The window term is the summand of the weighted sum at this weight, "+
+			"pair by pair, and the two coefficients have the same index set and the same summand."),
+})}
+
+var WindowHigherPowersBound = windowHigherPowersBoundThm{family.Add(registry.ProofEntry{
+	Name: "WindowHigherPowersBound",
+	Key:  "prop_e591792ff8ecc1b3",
+	Reading: "For a Galois field and a width b ≥ 0 the powers j ≥ 2 add to the first-power " +
+		"sum a nonnegative amount of at most 10·(exp(b) − 1), at every height, truncation and " +
+		"group element. The Galois hypothesis is what puts every power weight between 0 and 1, " +
+		"and at b = 0 the two sums and the bound are zero. A c outside the group and a prime " +
+		"ramified in K are covered, the power weight being zero there. The constant 10 is " +
+		"twice the 5 of the bound ψ(n) ≤ 5·n, read at the integer part of exp((x + b)/2).",
+	Deps: []registry.EntryLike{
+		WindowPrimeSumFinite,
+		FrobPowerWeightTotal,
+		prime_distribution.MangoldtPrimePower,
+		prime_distribution.PsiLinearBound,
+	},
+	Build: family.Card(Statement{
+		Binders: "∀K:field_ops(complex). ∀b:real. ∀k:num. ∀c:permutation(complex). ∀x:real.",
+		Hypotheses: []string{
+			"nf_galois(K)",
+			"&0 ≤ b",
+		},
+		Conclusion: "window_first_sum(K, b, k, c, x) ≤ window_prime_sum(K, b, k, c, x) ∧ " +
+			"window_prime_sum(K, b, k, c, x) ≤ window_first_sum(K, b, k, c, x) + &10 * (exp(b) - &1)",
+	},
+		"The difference is the sum of the terms with j ≥ 2, each nonnegative: a power weight is a "+
+			"probability at an unramified prime and zero at a ramified one. A contributing term has "+
+			"its shift x − j·log p of absolute value below b, so its kernel is at most 1 − exp(−b), "+
+			"the square root of p^j exceeds exp((x − b)/2), and p^⌊j/2⌋ is below exp((x + b)/2). Each "+
+			"pair (p, ⌊j/2⌋) comes from at most two exponents j, so the logarithms of the "+
+			"contributing primes add up to at most twice ψ at the integer part of exp((x + b)/2), "+
+			"which is at most 10·exp((x + b)/2); the product of the three bounds is 10·(exp(b) − 1)."),
+})}
+
 var WindowErrorFromComparison = windowErrorFromComparisonThm{family.Add(registry.ProofEntry{
 	Name: "WindowErrorFromComparison",
-	Key:  "prop_c909e0a72a2faf11",
-	Reading: "The scalar comparison of the tree model, for a cover of degree " +
-		"s and an archimedean constant κ ≥ 0, bounds the double-window error by " +
-		"terms in the rounding ratio alone, hence by a constant free of the height.",
+	Key:  "prop_a8d0dce935de6794",
+	Reading: "The comparison of the first prime sum of the tree model, for a cover of degree s " +
+		"and an archimedean constant κ ≥ 0, bounds the double-window error by a remainder in the " +
+		"rounding ratio and the height, hence by a constant free of the height. The error is that of " +
+		"the whole prime sum: the powers j ≥ 2 of the primes, which the comparison leaves out, cost " +
+		"the term 10·(exp(b) − 1), and the constant is (1 − exp(−b))·(log 2 + 5·κ) plus that term, " +
+		"free of the degree of K as well. The comparison is assumed at the one height x, positive so " +
+		"that the rounding ratio lies in [1, 2); nothing is asked of c or of the truncation. The " +
+		"positivity of s is load-bearing, the comparison being divided by s times the rounding " +
+		"ratio, and so is that of x: at a negative height the tree has one far leaf and the ratio " +
+		"exp(−x/2) is unbounded. The width could be zero, and no upper bound of it is needed.",
 	Deps: []registry.EntryLike{
 		WindowTreeRounding,
+		WindowHigherPowersBound,
 		number_field_places.DegreePositive,
 	},
 	Build: family.Card(Statement{
@@ -416,31 +489,30 @@ var WindowErrorFromComparison = windowErrorFromComparisonThm{family.Add(registry
 			"&0 < x",
 			"0 < s",
 			"&0 ≤ κ",
-			"&s * window_rounding(x) * window_prime_sum(K, b, k, c, x) ≤ " +
-				"«width» * «mass» / &(nf_degree(K) * s) + " +
+			"&s * window_rounding(x) * window_first_sum(K, b, k, c, x) ≤ " +
 				"«mass» * " +
-				"(log(&1 + " +
-				"        exp(-(&2 * b / &nf_degree(K))) + " +
-				"        exp(-(&2 * &window_far_leaves(x) * b / &nf_degree(K)))) / " +
-				"    &2) + " +
+				"(log(exp(&2 * b / &nf_degree(K)) + exp(&2 * &window_far_leaves(x) * b / &nf_degree(K))) / &2) + " +
 				"&2 * &s * (&1 - exp(-b)) * κ * (&1 + window_rounding(x) ^ 2)",
 		},
 		Conclusion: "window_error(K, b, k, c, x) ≤ «remainder» ∧ " +
-			"«remainder» ≤ " +
-			"b * (&1 - exp(-b)) / (&2 * &nf_degree(K)) + (&1 - exp(-b)) * log(&3) + &5 * (&1 - exp(-b)) * κ",
+			"«remainder» ≤ (&1 - exp(-b)) * log(&2) + &5 * (&1 - exp(-b)) * κ + &10 * (exp(b) - &1)",
 		Abbrev: Abbrev{
-			{Name: "width", Text: "&s * b * (&1 + &window_far_leaves(x))"},
 			{Name: "mass", Text: "&s * (&1 - exp(-b)) * (&1 + &window_far_leaves(x) * exp(-x))"},
 			{Name: "remainder", Text: "b * " +
 				"(&1 - exp(-b)) / " +
 				"&nf_degree(K) * " +
-				"(window_rounding(x) + &1 / window_rounding(x) - &2) + " +
-				"(&1 - exp(-b)) / &2 * (&1 / window_rounding(x) + exp(-(x / &2))) * log(&3) + " +
-				"&2 * (&1 - exp(-b)) * κ * (window_rounding(x) + &1 / window_rounding(x))"},
+				"(window_rounding(x) - &2 - exp(-(x / &2))) + " +
+				"(&1 - exp(-b)) / &2 * (&1 / window_rounding(x) + exp(-(x / &2))) * log(&2) + " +
+				"&2 * (&1 - exp(-b)) * κ * (window_rounding(x) + &1 / window_rounding(x)) + " +
+				"&10 * (exp(b) - &1)"},
 		},
 	},
-		"Write a = exp(x/2), M for the number of far leaves and r = M/a. Divide the comparison "+
-			"by s·r. The first term becomes the main coefficient times (1 + M)(1 + M/a²)·a/M = a + "+
-			"1/a + r + 1/r, and the main term of the error removes a + 2 + 1/a. The logarithm is at "+
-			"most log 3 and nonnegative. With 1 ≤ r < 2 and a > 1 every remaining factor is bounded."),
+		"Write a = exp(x/2), M for the number of far leaves, r = M/a and m for the degree of K. "+
+			"The logarithm of exp(2b/m) + exp(2Mb/m) is 2Mb/m plus the logarithm of 1 + exp(−2(M − "+
+			"1)b/m), which lies between 0 and log 2 because M ≥ 1. Divide the comparison by s·r. "+
+			"The mass over s·r is (1 − exp(−b))·(1/r + 1/a), M·exp(−x) being r/a, and times Mb/m it "+
+			"is the main coefficient b·(1 − exp(−b))/m times a + r, since M/r = a and M/a = r. The "+
+			"prime sum exceeds the first sum by at most 10·(exp(b) − 1), and the main term of the "+
+			"error removes a + 2 + 1/a, which leaves r − 2 − 1/a. With 1 ≤ r < 2 and a > 1 that "+
+			"factor is negative, 1/r + 1/a is at most 2 and r + 1/r is at most 5/2."),
 })}

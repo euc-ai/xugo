@@ -2,12 +2,12 @@ package tensor_diagonal
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/relations/graph/certified_separator"
-	"github.com/euc-ai/xugo/library/proofs/relations/graph/disk_compression"
-	"github.com/euc-ai/xugo/library/proofs/relations/graph/port_map/port_map"
-	"github.com/euc-ai/xugo/library/proofs/relations/graph/port_map/port_sparsity"
+	"github.com/euc-ai/xugo/library/proofs/graph/port_map/certified_separator/fast_separator"
+	"github.com/euc-ai/xugo/library/proofs/graph/port_map/disk_compression/disk_compression"
+	"github.com/euc-ai/xugo/library/proofs/graph/port_map/port_map"
+	"github.com/euc-ai/xugo/library/proofs/graph/port_map/port_sparsity"
+	"github.com/euc-ai/xugo/library/proofs/nat_num/diagonal_scale"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/diagonal_host"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/diagonal_scale"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -46,7 +46,7 @@ var SlabEncoding = slabEncodingThm{family.Add(registry.ProofEntry{
 		"multiplicity at its prescribed size, exponent and ordered list of net charges. The " +
 		"active terminal lengths fit the second-stage budget even after compression overhead.",
 	Deps: []registry.EntryLike{
-		certified_separator.FastSeparator,
+		fast_separator.FastSeparator,
 		disk_compression.CircuitCompression,
 		diagonal_host.MessageCodec,
 	},
@@ -110,11 +110,12 @@ var SlabEncoding = slabEncodingThm{family.Add(registry.ProofEntry{
 
 var PhaseACompression = phaseACompressionThm{family.Add(registry.ProofEntry{
 	Name: "PhaseACompression",
-	Key:  "prop_ef440597efa53c5b",
+	Key:  "prop_29956cc71218a522",
 	Reading: "Under the crossing rule, at sufficiently large scales " +
 		"every fast host admits one first-stage description meeting the size " +
 		"and speed budgets and approximating all inputs modulo two within 1/4.",
 	Deps: []registry.EntryLike{
+		fast_separator.FastSeparator,
 		disk_compression.CircuitCompression,
 		diagonal_scale.DiagonalScale,
 		CableAssembly,
@@ -129,7 +130,7 @@ var PhaseACompression = phaseACompressionThm{family.Add(registry.ProofEntry{
 			"        diag_host(T, n, L, N, f) ⇒ " +
 			"        ∃g:(num → real). " +
 			"            diag_first(T, N, g) ∧ " +
-			"            (∀x:num. x < 2 ^ N ⇒ disk_near(1, real_of_num(1) / &4, f(x), g(x)))",
+			"            (∀x:num. x < 2 ^ N ⇒ real_near(1, real_of_num(1) / &4, f(x), g(x)))",
 	},
 		"Compress local tables and attach the buses by CableAssembly. Sum the size, "+
 			"bit and two error budgets, retaining the defect for the second stage. Use "+
@@ -138,12 +139,12 @@ var PhaseACompression = phaseACompressionThm{family.Add(registry.ProofEntry{
 
 var PhaseBCompression = phaseBCompressionThm{family.Add(registry.ProofEntry{
 	Name: "PhaseBCompression",
-	Key:  "prop_c34080a66f768925",
+	Key:  "prop_6f13d93f0301a5b2",
 	Reading: "Under the crossing rule every first-stage description at sufficiently large scale " +
 		"admits a short, fast second-stage description approximating all inputs modulo two within 1/4.",
 	Deps: []registry.EntryLike{
 		disk_compression.CircuitCompression,
-		certified_separator.FastSeparator,
+		fast_separator.FastSeparator,
 		SlabEncoding,
 		diagonal_scale.DiagonalScale,
 	},
@@ -157,7 +158,7 @@ var PhaseBCompression = phaseBCompressionThm{family.Add(registry.ProofEntry{
 			"        diag_first(T, N, f) ⇒ " +
 			"        ∃g:(num → real). " +
 			"            diag_short(T, N, g) ∧ " +
-			"            (∀x:num. x < 2 ^ N ⇒ disk_near(1, real_of_num(1) / &4, f(x), g(x)))",
+			"            (∀x:num. x < 2 ^ N ⇒ real_near(1, real_of_num(1) / &4, f(x), g(x)))",
 	},
 		"Reorganize the SlabEncoding slabs into a row system. Verify the second size and speed "+
 			"bounds and the second approximation after exterior scaling. Choose one threshold T₃₄ "+

@@ -166,6 +166,10 @@ type IntLemmaBundle struct {
 	//   PowZero: int_pow x 0 = &1                 (int_pow's base clause)
 	//   PowSuc:  int_pow x (suc n) = x · int_pow x n   (its step clause)
 	PowZero, PowSuc *prop.PropWrapper
+	// ── int_pow's exponent laws — READ by the monomial basis (monomial.go) ───
+	//   PowAdd: int_pow x (m + n) = int_pow x m · int_pow x n
+	//   PowPow: int_pow (int_pow x m) n = int_pow x (m * n)
+	PowAdd, PowPow *prop.PropWrapper
 
 	// ── int order/disjunction ─────────────────────────────────────────────────
 	// LessEqSplit: (a ≤ b) ⇔ ((a < b) ∨ (a = b)). With
@@ -547,6 +551,14 @@ func intDividesDefThm() *prop.PropWrapper {
 func intPowZeroThm() *prop.PropWrapper {
 	return intBundleField(func(b *IntLemmaBundle) *prop.PropWrapper { return b.PowZero })
 }
+func intPowAddThm() *prop.PropWrapper {
+	return intBundleField(func(b *IntLemmaBundle) *prop.PropWrapper { return b.PowAdd })
+}
+
+func intPowPowThm() *prop.PropWrapper {
+	return intBundleField(func(b *IntLemmaBundle) *prop.PropWrapper { return b.PowPow })
+}
+
 func intPowSucThm() *prop.PropWrapper {
 	return intBundleField(func(b *IntLemmaBundle) *prop.PropWrapper { return b.PowSuc })
 }
@@ -971,6 +983,18 @@ func intLessThanTrichotomy(a, b Term) *prop.PropWrapper {
 // intPowZero: ⊢ int_pow x 0 = &1   (int_pow's base clause).
 func intPowZero(x Term) *prop.PropWrapper {
 	return intEqLeaf(intPowZeroThm(), []Term{x}, intPowT(x, natZero), intLit(1))
+}
+
+// intPowAdd: ⊢ int_pow x (a + b) = int_pow x a · int_pow x b   (PowAdd).
+func intPowAdd(x, a, b Term) *prop.PropWrapper {
+	return intEqLeaf(intPowAddThm(), []Term{x, a, b},
+		intPowT(x, plus(a, b)), intStarT(intPowT(x, a), intPowT(x, b)))
+}
+
+// intPowPow: ⊢ int_pow (int_pow x a) b = int_pow x (a * b)   (PowPow).
+func intPowPow(x, a, b Term) *prop.PropWrapper {
+	return intEqLeaf(intPowPowThm(), []Term{x, a, b},
+		intPowT(intPowT(x, a), b), intPowT(x, star(a, b)))
 }
 
 // intPowSuc: ⊢ int_pow x (suc n) = x · int_pow x n   (int_pow's step clause).

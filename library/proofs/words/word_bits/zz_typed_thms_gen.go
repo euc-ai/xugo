@@ -405,6 +405,18 @@ func (th clearBitsBoundThm) At(k, x, n ext.Typed[Nat]) Fact {
 	return At(th.entry, k, x, n)
 }
 
+type concatenationBitThm struct{ entry *registry.ProofEntry }
+
+func (th concatenationBitThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th concatenationBitThm) DepName() string { return th.entry.Name }
+
+func (th concatenationBitThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th concatenationBitThm) At(m, x, z, t ext.Typed[Nat]) Fact {
+	return At(th.entry, m, x, z, t)
+}
+
 type highWordBitThm struct{ entry *registry.ProofEntry }
 
 func (th highWordBitThm) Entry() *registry.ProofEntry { return th.entry }

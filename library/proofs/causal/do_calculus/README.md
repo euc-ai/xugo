@@ -7,7 +7,7 @@ groups Y, Z and W, without a further intervention group. Rule 1
 (exchange of intervention and observation) and Rule 3 (deletion of an
 intervention) are conditional independences on the regime family of
 do(Z = z), whose graph conditions two graph lemmas of
-`relations/graph/d_separation` turn into separation from the regime
+`graph/d_separation` turn into separation from the regime
 root. Pearl's form with an intervention group X is the same three rules
 read on the intervened model, its graph and the condition X ∪ W.
 

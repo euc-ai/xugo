@@ -26,6 +26,58 @@ func (th divZpowThm) At(x, y ext.Typed[Real], n ext.Typed[Int]) Fact {
 	return At(th.entry, x, y, n)
 }
 
+type dyadicProductBoundThm struct{ entry *registry.ProofEntry }
+
+func (th dyadicProductBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th dyadicProductBoundThm) DepName() string { return th.entry.Name }
+
+func (th dyadicProductBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th dyadicProductBoundThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th dyadicProductBoundThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], g ext.Typed[ext.Fun[Type0, Real]], k ext.Typed[Int]) Fact {
+	return th.Inst[Type0]().At(s, g, k)
+}
+
+type dyadicProductBoundReading struct{ fact Fact }
+
+func (th dyadicProductBoundReading) AsFact() Fact { return th.fact }
+
+func (th dyadicProductBoundThm) Read(instance any) dyadicProductBoundReading {
+	return dyadicProductBoundReading{fact: Read(th.entry, instance)}
+}
+
+func (th dyadicProductBoundReading) At[Type0 TypePhantom](g ext.Typed[ext.Fun[Type0, Real]], k ext.Typed[Int]) Fact {
+	return th.fact.At(g, k)
+}
+
+type integerClosedUnderZpowThm struct{ entry *registry.ProofEntry }
+
+func (th integerClosedUnderZpowThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th integerClosedUnderZpowThm) DepName() string { return th.entry.Name }
+
+func (th integerClosedUnderZpowThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th integerClosedUnderZpowThm) At(x ext.Typed[Real], n ext.Typed[Int]) Fact {
+	return At(th.entry, x, n)
+}
+
+type integerClosedUnderZpowReading struct{ fact Fact }
+
+func (th integerClosedUnderZpowReading) AsFact() Fact { return th.fact }
+
+func (th integerClosedUnderZpowThm) Read(instance any) integerClosedUnderZpowReading {
+	return integerClosedUnderZpowReading{fact: Read(th.entry, instance)}
+}
+
+func (th integerClosedUnderZpowReading) At(n ext.Typed[Int]) Fact {
+	return th.fact.At(n)
+}
+
 type invZpowThm struct{ entry *registry.ProofEntry }
 
 func (th invZpowThm) Entry() *registry.ProofEntry { return th.entry }
@@ -60,6 +112,34 @@ func (th oneZpowThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th oneZpowThm) At(n ext.Typed[Int]) Fact {
 	return At(th.entry, n)
+}
+
+type productOfIntegerPowersThm struct{ entry *registry.ProofEntry }
+
+func (th productOfIntegerPowersThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th productOfIntegerPowersThm) DepName() string { return th.entry.Name }
+
+func (th productOfIntegerPowersThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th productOfIntegerPowersThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th productOfIntegerPowersThm) At[Type0 TypePhantom](x ext.Typed[Real], s ext.Typed[ext.Set[Type0]], e ext.Typed[ext.Fun[Type0, Int]]) Fact {
+	return th.Inst[Type0]().At(x, s, e)
+}
+
+type productOfIntegerPowersReading struct{ fact Fact }
+
+func (th productOfIntegerPowersReading) AsFact() Fact { return th.fact }
+
+func (th productOfIntegerPowersThm) Read(instance any) productOfIntegerPowersReading {
+	return productOfIntegerPowersReading{fact: Read(th.entry, instance)}
+}
+
+func (th productOfIntegerPowersReading) At[Type0 TypePhantom](x ext.Typed[Real], e ext.Typed[ext.Fun[Type0, Int]]) Fact {
+	return th.fact.At(x, e)
 }
 
 type realZpowDefThm struct{ entry *registry.ProofEntry }
@@ -110,6 +190,30 @@ func (th zpowClausesThm) DepName() string { return th.entry.Name }
 
 func (th zpowClausesThm) AsFact() Fact { return proof.NamedFact(th) }
 
+type zpowMonoExpThm struct{ entry *registry.ProofEntry }
+
+func (th zpowMonoExpThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th zpowMonoExpThm) DepName() string { return th.entry.Name }
+
+func (th zpowMonoExpThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th zpowMonoExpThm) At(x ext.Typed[Real], m, n ext.Typed[Int]) Fact {
+	return At(th.entry, x, m, n)
+}
+
+type zpowMonoExpReading struct{ fact Fact }
+
+func (th zpowMonoExpReading) AsFact() Fact { return th.fact }
+
+func (th zpowMonoExpThm) Read(instance any) zpowMonoExpReading {
+	return zpowMonoExpReading{fact: Read(th.entry, instance)}
+}
+
+func (th zpowMonoExpReading) At(x ext.Typed[Real]) Fact {
+	return th.fact.At(x)
+}
+
 type zpowNegThm struct{ entry *registry.ProofEntry }
 
 func (th zpowNegThm) Entry() *registry.ProofEntry { return th.entry }
@@ -144,6 +248,18 @@ func (th zpowOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th zpowOneThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
+}
+
+type zpowPosThm struct{ entry *registry.ProofEntry }
+
+func (th zpowPosThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th zpowPosThm) DepName() string { return th.entry.Name }
+
+func (th zpowPosThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th zpowPosThm) At(x ext.Typed[Real], n ext.Typed[Int]) Fact {
+	return At(th.entry, x, n)
 }
 
 type zpowSubThm struct{ entry *registry.ProofEntry }

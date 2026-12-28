@@ -146,6 +146,61 @@ func TestLintSiteLandmarksNameMembers(t *testing.T) {
 	}
 }
 
+// EVERY NARRATIVE STANDS ON THE CORPUS AS IT IS. A file under
+// site/narrative/ tells the proof of one unit: the members its watershed
+// names, the citations its streams draw, the members its prose links and
+// the formulas it writes. A member moved, renamed or retired since, or a
+// proof that no longer stands on a premise an edge draws, leaves it naming
+// what the corpus does not hold, and the site refuses it
+// (visualize.Site.Narratives), in `xugo browse` and in the published
+// site's build. This test reads the directory by that rule against the
+// corpus as it stands, and holds the narratives to what their pages need
+// beside it: there is one at least, every question and answer is given in
+// Chinese as well, and once the formulas are typeset no `$` is left
+// outside a code span of an answer.
+func TestLintSiteNarratives(t *testing.T) {
+	wholeCorpusGate(t)
+	c, err := index.Load(corpusRoot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	site := visualize.NewSite(c, "lint")
+	if err := site.Narratives(filepath.Join(moduleRoot, siteTree, visualize.NarrativeDir)); err != nil {
+		t.Fatalf("%v — a narrative names what the corpus no longer holds: point it at the member's id as the corpus has it, or redraw its outline", err)
+	}
+	told := site.Told()
+	if len(told) == 0 {
+		t.Fatalf("%s/%s holds no narrative", siteTree, visualize.NarrativeDir)
+	}
+	for _, id := range slices.Sorted(maps.Keys(told)) {
+		n := told[id]
+		inZh := 0
+		for _, qa := range n.QA {
+			if qa.Zh != nil {
+				inZh++
+			}
+		}
+		t.Logf("%s: %d members in %d streams, %d questions, %d of them in Chinese", id, len(n.Watershed.Nodes), len(n.Watershed.Streams), len(n.QA), inZh)
+		for _, stream := range n.Watershed.Streams {
+			if strings.Contains(stream.Title+stream.Description, "$") {
+				t.Errorf("%s: the stream %q holds a `$` that opens no formula", id, stream.Title)
+			}
+		}
+		for i, qa := range n.QA {
+			if strings.Contains(narrativeCodeSpan.ReplaceAllString(qa.Question+qa.Answer, ""), "$") {
+				t.Errorf("%s: question %d holds a `$` that opens no formula", id, i+1)
+			}
+			if qa.Zh == nil || strings.TrimSpace(qa.Zh.Question) == "" || strings.TrimSpace(qa.Zh.Answer) == "" {
+				t.Errorf("%s: question %d is not given in Chinese", id, i+1)
+			}
+		}
+	}
+}
+
+// narrativeCodeSpan is a code span of a narrative's prose: the typesetter
+// sets no formula inside one, so a `$` there is the code's.
+var narrativeCodeSpan = regexp.MustCompile("`[^`]*`")
+
 // siteQuotes are a page's spans by the file each quotes, in the page's
 // order. A span opened and not closed, or closed by another file's
 // mark, is a defect of the page.

@@ -614,7 +614,10 @@ func residentFact(h *HypHandle) Fact { return Fact{handle: h} }
 //     guards discharged as above — and the arrival is bound. So
 //     `At(dep, w…).SplitDisj(…)` records install-then-split: the moves
 //     of `h.From(Cite(dep, w…))` followed by `h.SplitDisj(…)`, in the
-//     same order, the install reading nothing off the context.
+//     same order, the install reading nothing off the context. A law
+//     read at a GROUND instance (`law.Read(inst.At(w…))`) has that
+//     instance materialized first, by this same function, and is
+//     installed as the law read at the resident instance (inHandReading).
 //   - DERIVED (a solver kit's self-proving premise): rejected. It carries
 //     a proof, not a position; it belongs in a By premise list. So is a
 //     Scaled fact (its coefficient is a By's) and a resident fact pinned
@@ -673,14 +676,20 @@ func (f Fact) residentHandleListing(verb string, s *Script, root *GoalStackNode,
 // evidence is installed with the evidence materialized before it listed
 // (a closure member's reading at a point finds the point's membership
 // there), and with nothing else: a fact the author listed is the
-// instance's, not the evidence's. A group listed in the group is
-// materialized as one: its own facts first, then its instance with
-// them listed, its guards discharged from them. Its facts then stand
-// before it in the list: a fact its instance needs travels with it,
-// carried, and one it does not need is the outer instance's to account
-// for, as a fact listed beside it is (materializeNested).
+// instance's, not the evidence's. A fact the author listed is installed
+// with the facts the group lists before it listed: an instance among
+// them — a ∀-fact at its witnesses, a law read at a fact — has its
+// guards discharged from those, as a By discharges a premise's guard
+// from the premises of its list, and a fact it needs travels with it,
+// carried. A group listed in the group is materialized as one: its own
+// facts first, then its instance with them listed, its guards
+// discharged from them. Its facts then stand before it in the list: a
+// fact its instance needs travels with it, carried, and one it does not
+// need is the outer instance's to account for, as a fact listed beside
+// it is (materializeNested).
 func (f Fact) materializeListed(verb string, s *Script, root *GoalStackNode, listed []_ListedTerm) (Fact, []_ListedTerm) {
 	var evidence []_ListedTerm
+	first := len(listed)
 	for _, m := range f.listed {
 		facts, carried := []any{m}, false
 		if c, ok := m.(_Carried); ok {
@@ -702,8 +711,18 @@ func (f Fact) materializeListed(verb string, s *Script, root *GoalStackNode, lis
 				if carried {
 					evidence = append(evidence, own...)
 				}
-			} else {
+			} else if carried {
 				h = inHandHandleListing(verb, s, root, e, with)
+			} else {
+				before := slices.Clone(listed[first:])
+				needed := make([]bool, len(before))
+				for i := range before {
+					before[i].needed = &needed[i]
+				}
+				h = inHandHandleListing(verb, s, root, e, before)
+				for i, n := range needed {
+					listed[first+i].carried = listed[first+i].carried || n
+				}
 			}
 			t := _ListedTerm{term: h.contentAt(root.unsolvedLeaf(0)), name: h.name, carried: carried}
 			listed = append(listed, t)
@@ -872,9 +891,11 @@ func inHandHandleListing(verb string, s *Script, root *GoalStackNode, x any, lis
 // clause the point does not occur in. A guard the context supplies
 // through an unlisted fact is refused (listed_suppliers.go). A law read
 // under a resident hypothesis is derived at the leaf, the hypothesis as
-// the leaf spells it (resolveTargetAt).
+// the leaf spells it (resolveTargetAt); one read at a ground instance is
+// first read at that instance materialized in the leaf (inHandReading).
 func installFactResident(who string, s *Script, root *GoalStackNode, f Fact, listed []_ListedTerm) Fact {
 	name := f.describe()
+	f, listed = inHandReading(who, s, root, f, listed)
 	anchor := root.unsolvedLeaf(0)
 	if anchor == nil {
 		panic(fmt.Sprintf("%s: no unsolved leaves remaining (section already proved?) — %s", who, name) + closedLeafNote(root))
@@ -954,6 +975,67 @@ func installFactResident(who string, s *Script, root *GoalStackNode, f Fact, lis
 	suppliers.refuseSurplus()
 	h.bindTo(node, installed)
 	return residentFact(h)
+}
+
+// inHandReading is the reading a verb at a leaf installs for f, a law
+// read at a ground instance or at a reading rooted at one: the ground
+// instance is materialized in the leaf first, as the verb materializes
+// any ground instance in hand (materializeGround) — its guards
+// discharged from the facts listed with f — and the law is read at the
+// resident instance that leaves, under it. So the instance the reading
+// is under mentions the witnesses, and the install states the law at
+// that instance and at no other. A listed fact the ground instance
+// needs travels with it, carried; one it does not need is the
+// reading's to account for. Any other fact is returned as it is.
+func inHandReading(who string, s *Script, root *GoalStackNode, f Fact, listed []_ListedTerm) (Fact, []_ListedTerm) {
+	r, ok := f.target.(readingInst)
+	if !ok || !r.groundRooted() || f.handle != nil || f.residentContent != nil || f.claim != nil {
+		return f, listed
+	}
+	with := slices.Clone(listed)
+	needed := make([]bool, len(with))
+	for i := range with {
+		if with[i].needed == nil {
+			with[i].needed = &needed[i]
+		}
+	}
+	f.target = r.atResidentGround(who, s, root, with)
+	out := slices.Clone(listed)
+	for i, n := range needed {
+		out[i].carried = out[i].carried || n
+	}
+	return f, out
+}
+
+// atResidentGround is r, a reading rooted at a ground instance, read at
+// that instance materialized in the leaf (materializeGround): the same
+// chain of laws, its root the resident fact.
+func (r readingInst) atResidentGround(who string, s *Script, root *GoalStackNode, listed []_ListedTerm) readingInst {
+	if r.ground != nil {
+		return readingInst{law: r.law, at: residentFact(materializeGround(who, s, root, *r.ground, listed))}
+	}
+	inner := r.inner.atResidentGround(who, s, root, listed)
+	return readingInst{law: r.law, inner: &inner}
+}
+
+// materializeGround brings a fact taken at witnesses into the leaf as
+// the instance it states there, and returns the handle naming it: a
+// resident ∀-fact grounded on the spine, its source kept
+// (groundResident); a named fact or a reading installed and grounded
+// (installFactResident). The instance's guards are discharged from
+// listed, as a fact verb discharges them.
+func materializeGround(who string, s *Script, root *GoalStackNode, g Fact, listed []_ListedTerm) *HypHandle {
+	if g.handle == nil && g.residentContent == nil {
+		return installFactResident(who, s, root, g, listed).handle
+	}
+	leaf := root.unsolvedLeaf(0)
+	if leaf == nil {
+		panic(fmt.Sprintf("%s: no unsolved leaves remaining (section already proved?) — %s", who, g.describe()) + closedLeafNote(root))
+	}
+	node, held := groundResident(who, s, leaf, g.residentIndex(who, leaf), g.witnesses, g.describe(), listed)
+	h := NewHypHandle(g.describe())
+	h.bindTo(node, held)
+	return h
 }
 
 // readingSuppliers is the facts a reading target is read at, as leaf
@@ -1252,10 +1334,12 @@ func carried(ps []any) []any {
 // and panic here. A last member that is itself a group, the value a
 // typed reading's At returns, is spliced in place, so a fact can travel
 // with a cite that carries evidence of its own. A member before the last
-// that is a group stays one: its instance's guards are discharged from
-// its own facts, which travel with it (materializeNested). A member
-// carrying evidence (a Member, an Inhabited vector) stands for it, its
-// evidence carried.
+// that is an instance — a ∀-fact at its witnesses, a law read at a fact
+// — has its guards discharged from the members listed before it
+// (materializeListed). A member before the last that is a group stays
+// one: its instance's guards are discharged from its own facts, which
+// travel with it (materializeNested). A member carrying evidence (a
+// Member, an Inhabited vector) stands for it, its evidence carried.
 func GroupPremises(members ...any) PremiseGroup {
 	if len(members) == 0 {
 		panic("GroupPremises: empty group")
@@ -1338,8 +1422,10 @@ func expandPremiseGroup(p any) []any {
 // certificate or statement, a solver kit's self-proving premise, or a
 // PremiseGroup standing for several. A
 // premise reading a law under a resident hypothesis (Read) brings the
-// premise locating that hypothesis with it (reading.go). See the file
-// header for the semantics and the spine/leaf contract.
+// premise locating that hypothesis with it, and one reading a law at a
+// ground instance is the ground instance and the law at its components
+// (reading.go). See the file header for the semantics and the
+// spine/leaf contract.
 func By(premises ...any) Action { return _ByAction{premises: premises, site: authorCallSite()} }
 
 // ByArith is By with the gated arithmetic closer as the terminal step
@@ -1537,10 +1623,11 @@ type byBroadcast struct{}
 var Broadcast byBroadcast
 
 type _ByAction struct {
-	premises []any
-	arith    bool
-	settac   bool
-	chase    bool
+	inference string
+	premises  []any
+	arith     bool
+	settac    bool
+	chase     bool
 	// site is where the author wrote this By — the source file and line
 	// of the call, captured at construction (authorCallSite). Runtime only:
 	// never serialized, never part of a key. The recorder's economy audit
@@ -1562,6 +1649,22 @@ var moduleSourceRoot = func() string {
 	_, file, _, _ := runtime.Caller(0)
 	return strings.TrimSuffix(file, "prover/proof/fact.go")
 }()
+
+// kind names the By's constructor for its StepTime: the inference where
+// the By carries one, else the closer it selects.
+func (b _ByAction) kind() string {
+	switch {
+	case b.inference != "":
+		return b.inference
+	case b.arith:
+		return "ByArith"
+	case b.settac:
+		return "BySets"
+	case b.chase:
+		return "ByChase"
+	}
+	return "By"
+}
 
 // authorCallSite returns the file:line of the call to the constructor
 // that calls it (By, ByArith, BySets, ByChase, ByInduction, Unfold) in
@@ -1591,11 +1694,17 @@ func authorCallSite() string {
 // after an early close panic as over-specification, naming the unused
 // tail.
 func (b _ByAction) applyAction(s *Script, root *GoalStackNode) {
+	// The By is one step of the author's from here to the end of its
+	// ladder: the premise reads, their install forms and every step the
+	// ladder runs are its own time (step_time.go).
+	if s.beginBy(b.kind(), b.site) {
+		defer s.endFrame()
+	}
 	anchor := root.unsolvedLeaf(0)
 	if anchor == nil {
 		panic("By: no unsolved leaves remaining (section already proved — extra By call?)" + closedLeafNote(root))
 	}
-	if len(b.premises) == 0 && !b.arith && !b.settac {
+	if len(b.premises) == 0 && !b.arith && !b.settac && !ByInferenceAllowsEmpty(b.inference) {
 		panic("By: empty premise list (a bare refutation is CnfRefute())")
 	}
 
@@ -1609,7 +1718,46 @@ func (b _ByAction) applyAction(s *Script, root *GoalStackNode) {
 	listedHandles := map[*HypHandle]bool{}
 	listedCarriers := map[_EvidenceCarrier]bool{}
 	depth, depthSet := 0, false
+	var groups []LawGroupSpec
+	addFact := func(p any, group *LawGroupSpec) {
+		if _, nested := p.(LawGroup); nested {
+			panic("By: nested law groups are not allowed")
+		}
+		if _, ok := p.(ByShape); ok {
+			panic("By: put shapes outside law groups")
+		}
+		if _, ok := p.(byBroadcast); ok {
+			panic("By: law groups cannot broadcast")
+		}
+		carrier, carriesEvidence := p.(_EvidenceCarrier)
+		if carriesEvidence {
+			listedCarriers[carrier] = true
+		}
+		for _, m := range expandPremiseGroup(p) {
+			f := premiseFact(m)
+			if h := residentHandleOf(f); h != nil {
+				if carriesEvidence && group == nil && listedHandles[h] {
+					continue
+				}
+				listedHandles[h] = true
+			}
+			if group != nil {
+				group.PremiseIndices = append(group.PremiseIndices, len(facts))
+			}
+			facts = append(facts, f)
+			described = append(described, f.describe())
+		}
+	}
 	for _, p := range b.premises {
+		if g, ok := p.(LawGroup); ok {
+			pos := len(facts)
+			group := LawGroupSpec{Kind: g.kind, Position: &pos}
+			for _, input := range g.inputs {
+				addFact(input, &group)
+			}
+			groups = append(groups, group)
+			continue
+		}
 		if sh, ok := p.(ByShape); ok {
 			// Depth(k) rides in the list as a ByShape value, but it is the
 			// chase's parameter and no shaping: kept out of the merged shape,
@@ -1629,28 +1777,24 @@ func (b _ByAction) applyAction(s *Script, root *GoalStackNode) {
 			broadcast = true
 			continue
 		}
-		carrier, carriesEvidence := p.(_EvidenceCarrier)
-		if carriesEvidence {
-			listedCarriers[carrier] = true
-		}
-		for _, m := range expandPremiseGroup(p) {
-			f := premiseFact(m)
-			// A member stands for its evidence, and the points a structure
-			// door binds in one run share one guard conjunction: listed
-			// once, as the list that names the conjunction lists it.
-			if h := residentHandleOf(f); h != nil {
-				if carriesEvidence && listedHandles[h] {
-					continue
-				}
-				listedHandles[h] = true
-			}
-			facts = append(facts, f)
-			described = append(described, f.describe())
-		}
+		addFact(p, nil)
 	}
-	facts, described = expandLooseReadings(s, anchor, facts, described)
+	var slots []int
+	args, err := LawArguments(groups, len(facts))
+	if err != nil {
+		panic(err)
+	}
+	if len(args) > 0 {
+		if b.inference != "" || b.chase || broadcast {
+			panic("By: law groups require a single By, ByArith or BySets")
+		}
+		slots = make([]int, len(facts))
+	}
+	facts, described = expandCitedReadings(s, anchor, facts, described, slots)
 	shape := MergeByShapes(shapes)
 	switch {
+	case broadcast && b.inference != "":
+		panic(b.inference + ": inference is specific to one goal and cannot broadcast")
 	case depthSet && !b.chase:
 		panic("By: Depth(k) is ByChase's parameter — the number of pull-back rounds; no other closer reads it")
 	case !depthSet && b.chase:
@@ -1659,7 +1803,7 @@ func (b _ByAction) applyAction(s *Script, root *GoalStackNode) {
 	if b.chase && len(facts) == 0 {
 		panic("ByChase: the list holds no premises — the closer reads its diagram from the named module, homomorphism, exactness and element facts")
 	}
-	if len(facts) == 0 && !b.arith && !b.settac {
+	if len(facts) == 0 && len(args) == 0 && !b.arith && !b.settac && !ByInferenceAllowsEmpty(b.inference) {
 		// A premise-free BySets or ByArith is legal: the set driver's
 		// vocabulary unfolding and the arithmetic decision procedure ARE
 		// the content, so "clear everything, run the closer" is a
@@ -1813,8 +1957,43 @@ func (b _ByAction) applyAction(s *Script, root *GoalStackNode) {
 			hypotheses[i] = r.resolve(s, anchor).Hyps()
 		}
 	}
+	for i, j := range slots {
+		premises[j].slot = i + 1
+	}
 	premises = withHypothesisPremises(anchor.Goal, premises, hypotheses, described)
 	premises = withReadingsFirst(premises)
+	if b.inference != "" || len(args) > 0 {
+		mode := b.inference
+		inputs := make([]Term, len(premises))
+		if len(args) > 0 {
+			mode = GroupedLaws
+			premises = shareLawInputs(args, premises)
+		}
+		for i, p := range premises {
+			if len(args) > 0 {
+				if p.slot == 0 {
+					continue
+				}
+				i = p.slot - 1
+			}
+			inputs[i] = ByInferenceInput(mode, p.install.Conclusion(), p.witnesses)
+		}
+		var laws []InferredLaw
+		if len(args) > 0 {
+			laws, err = InferLawGroups(args, anchor.Goal.Conclusion(), inputs, s.Env.ProofService.LoadConstMeta)
+		} else {
+			laws, err = InferByLaws(mode, anchor.Goal.Conclusion(), inputs, s.Env.ProofService.LoadConstMeta)
+		}
+		if err != nil {
+			panic(fmt.Sprintf("%s: %s", b.site, err))
+		}
+		for _, law := range laws {
+			th := s.depByName(law.Name)
+			clause := s.NormalizedThm(th)
+			premises = append(premises, byPremise{install: th, clause: clause, witnesses: law.Witnesses, describe: law.Name, inferredBy: mode})
+			claimCerts = append(claimCerts, th, clause)
+		}
+	}
 
 	// A goal its one premise states as it is closes from that premise's
 	// certificate, as the premise's claim obligation would: the composite
@@ -1838,6 +2017,7 @@ func (b _ByAction) applyAction(s *Script, root *GoalStackNode) {
 	// on the path — resolveLemmaTarget returns proved/promised
 	// props), with the cache tiers covering type-adapted obligations.
 	s.Do(anchor, _ByStep{
+		arguments:   installedArguments(args, premises),
 		premises:    premises,
 		shape:       shape,
 		spine:       anchor,

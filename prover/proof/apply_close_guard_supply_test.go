@@ -41,10 +41,11 @@ var (
 	guardSupplyMetas map[string]core.ConstTermMeta
 )
 
-// guardSupplyVocabulary is the set-builder vocabulary, `subset` and
-// `union` minted with their definitions as set_basic spells them, and
-// opaque constants for the laws' own symbols (a law's normalized
-// install closes over its free variables, so its symbols are constants).
+// guardSupplyVocabulary is the set-builder vocabulary, `subset`, `union`
+// and `universe` minted with their definitions as set_basic spells
+// them, and opaque constants for the laws' own symbols (a law's
+// normalized install closes over its free variables, so its symbols are
+// constants).
 func guardSupplyVocabulary() map[string]core.ConstTermMeta {
 	guardSupplyOnce.Do(func() {
 		metas := map[string]core.ConstTermMeta{}
@@ -58,6 +59,7 @@ func guardSupplyVocabulary() map[string]core.ConstTermMeta {
 		subset := core.NewConstDef(s.To(u.To(ext.ForAll(x)(member.Apply(x, s).Imply(member.Apply(x, u))))).Core(), "subset")
 		union := core.NewConstDef(s.To(u.To(x.To(member.Apply(x, s).Or(member.Apply(x, u))))).Core(), "union")
 		metas["subset"], metas["union"] = subset.Meta(), union.Meta()
+		metas["universe"] = core.NewConstDef(x.To(ext.T).Core(), "universe").Meta()
 
 		num := ext.NumType
 		nset := core.MakeFun(num, core.TypeBool())

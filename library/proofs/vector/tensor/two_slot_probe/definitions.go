@@ -6,7 +6,8 @@
 // common probe of two readings above a prefix; the join of the jets of a list
 // of labels on one input; and, on the triples, the reading of two probes on
 // the first two coordinates, the taps of the two differences and of the third
-// coordinate, and the jets of the double window.
+// coordinate, and the jets of the double window; and the data of the jets of
+// two aligned bands that the statements about a pair of slots share.
 
 package two_slot_probe
 
@@ -177,70 +178,6 @@ var PrefixProbeDef = prefixProbeDefThm{family.Define(registry.DefEntry{
 		"supplied on a value tapped at the floor whose reduction modulo n is tapped at the height h.",
 })}
 
-// PrefixOverlapProbeDef — the overlap above the prefix of modulus n at the
-// height h of two probes M and G on the group X: the meet of the join of the
-// prefix with M and of the join of the prefix with G.
-var PrefixOverlapProbeDef = prefixOverlapProbeDefThm{family.Define(registry.DefEntry{
-	Name:  "PrefixOverlapProbeDef",
-	Key:   "prop_a80d0ac112156f1a",
-	Const: "prefix_overlap_probe",
-	Type: "field_ops(A) → " +
-		"group_ops(num) → " +
-		"num → " +
-		"prod(real, real) → " +
-		"real → " +
-		"real → " +
-		"cone_probe(A) → " +
-		"cone_probe(A) → " +
-		"cone_probe(A)",
-	Equations: []string{
-		"∀K:field_ops(A). ∀X:group_ops(num). ∀n:num. ∀I:prod(real, real). ∀a h:real. ∀M G:cone_probe(A). " +
-			"    prefix_overlap_probe(K, X, n, I, a, h, M, G) = " +
-			"    probe_meet(K, " +
-			"        probe_join(K, prefix_probe(K, X, n, I, a, h), M), " +
-			"        probe_join(K, prefix_probe(K, X, n, I, a, h), G))",
-	},
-	Deps: []registry.EntryLike{PrefixProbeDef},
-})}
-
-// PrefixCommonProbeDef — the common probe above the prefix of modulus n at
-// the height h of two probes M and G on the group X, within the prefix of
-// modulus q at the height u: the meet of their overlap above the prefix with
-// the join of the two prefixes.
-var PrefixCommonProbeDef = prefixCommonProbeDefThm{family.Define(registry.DefEntry{
-	Name:  "PrefixCommonProbeDef",
-	Key:   "prop_de1277b359141860",
-	Const: "prefix_common_probe",
-	Type: "field_ops(A) → " +
-		"group_ops(num) → " +
-		"num → " +
-		"num → " +
-		"prod(real, real) → " +
-		"real → " +
-		"real → " +
-		"real → " +
-		"cone_probe(A) → " +
-		"cone_probe(A) → " +
-		"cone_probe(A)",
-	Equations: []string{
-		"∀K:field_ops(A). " +
-			"∀X:group_ops(num). " +
-			"∀n q:num. " +
-			"∀I:prod(real, real). " +
-			"∀a h u:real. " +
-			"∀M G:cone_probe(A). " +
-			"    prefix_common_probe(K, X, n, q, I, a, h, u, M, G) = " +
-			"    probe_meet(K, " +
-			"        prefix_overlap_probe(K, X, n, I, a, h, M, G), " +
-			"        probe_join(K, prefix_probe(K, X, n, I, a, h), prefix_probe(K, X, q, I, a, u)))",
-	},
-	Deps: []registry.EntryLike{PrefixProbeDef, PrefixOverlapProbeDef},
-	Reading: "It is the greatest probe below the three joins of the prefix with M, with " +
-		"G and with the second prefix. With q a multiple of n by a power of p the second " +
-		"prefix reads that many more digits of the argument, to the height u, and the common " +
-		"probe is what M and G share above the prefix among the readings of those digits.",
-})}
-
 // SlotJetJoinDef — the jets of a list of labels on one arithmetic input: the
 // join, over the r labels e(i), of the arithmetic jet of order k(i) at the
 // label e(i), without shift, of the window f at the floor a on the sector I,
@@ -286,6 +223,49 @@ var SlotJetJoinDef = slotJetJoinDefThm{family.Define(registry.DefEntry{
 		"order k(i) at the label e(i) on the band where f rises above the floor. A label of " +
 		"order zero adds the tap at the floor. The rings R with the maps χ code the integers " +
 		"of E modulo a multiple of p^L, and the jets are read through the reduction modulo p^L.",
+})}
+
+// SlotPairContactDef — the contact of two aligned bands at the power j of the
+// prime p: log p / p^j, times the mass of reciprocal frequency 1/l − 1/u of
+// the lower band, times the sum, over the pairs of a label e(i) and a label
+// e(s) of the list with e(s) the power j of φ after e(i), of the order k₁(i)
+// of the first on the lower band times the order k₂(s) of the second on the
+// higher band.
+var SlotPairContactDef = slotPairContactDefThm{family.Define(registry.DefEntry{
+	Name:  "SlotPairContactDef",
+	Key:   "prop_22647b155c7f38fd",
+	Const: "slot_pair_contact",
+	Type: "num → " +
+		"num → " +
+		"permutation(complex) → " +
+		"num → " +
+		"(num → permutation(complex)) → " +
+		"(num → num) → " +
+		"(num → num) → " +
+		"real → " +
+		"real → " +
+		"real",
+	Equations: []string{
+		"∀p j:num. " +
+			"∀φ:permutation(complex). " +
+			"∀r:num. " +
+			"∀e:(num → permutation(complex)). " +
+			"∀k₁ k₂:(num → num). " +
+			"∀l u:real. " +
+			"    slot_pair_contact(p, j, φ, r, e, k₁, k₂, l, u) = " +
+			"    log(&p) / " +
+			"    &p ^ j * " +
+			"    (&1 / l - &1 / u) * " +
+			"    (Σ_{i<r} (Σ_{s<r} COND(e(s) = permutation_pow(φ, j) * e(i), &k₁(i) * &k₂(s), &0)))",
+	},
+	Reading: "With φ the Frobenius of a place above p in the group of a field unramified at p, " +
+		"the lower band the relative frequencies from l to u and the higher band p^j times it, this is " +
+		"what the jets of the two bands share: a label of the lower band and the label of the higher " +
+		"band that is the power j of the Frobenius after it lie on one component of the frame, and the " +
+		"pair counts the product of its two orders. It is zero when no label is so joined, and at j = " +
+		"1 the factor is log p / p and the second label is the Frobenius after the first. A label that " +
+		"stands twice in the list is counted twice; the statements ask the labels to be distinct. It " +
+		"is read at 0 < l < u, and it is the full contact only beyond the saturation the statements ask.",
 })}
 
 // TuplePairReadingDef — the reading of two probes on the triples of letters
@@ -355,85 +335,67 @@ var TupleDifferenceTapsDef = tupleDifferenceTapsDefThm{family.Define(registry.De
 		"y and y of the pure test, at the depths u − a, u − a and t − a above the floor.",
 })}
 
-// WindowPairJetsDef — the jets of the double window 𝒲 in the frame 𝒥, on the
-// triples of letters of the rings R: on the first coordinate the jets of order
-// one, at the labels that restrict to the identity of the base field of 𝒲, of
-// the rectangle of height h on the near band, and on the second coordinate the
-// jets of the order of the far leaves, at the labels that restrict to the
-// Frobenius class of 𝒲, of the rectangle of height h on the far band, the
-// radii of both bands scaled by the scale of the frame. The list e of length r
-// holds the labels of the group of the field of the frame, which the jets read;
-// the host field of 𝒲 is not read.
-var WindowPairJetsDef = windowPairJetsDefThm{family.Define(registry.DefEntry{
-	Name:  "WindowPairJetsDef",
-	Key:   "prop_60672f6f1a9702e7",
-	Const: "window_pair_jets",
-	Type: "jet_frame(D) → " +
+// SlotPairOnDef — the data of the jets of two aligned bands: a frame at an
+// unramified prime of a Galois field, a coding of its integers modulo a
+// multiple of p^L, a sector, r elements of the Galois group, a band of
+// relative frequencies of positive length, and for each element a jet window
+// of depth h at the floor a, of order k₁ on the band and of order k₂ on the
+// band p^j times higher.
+var SlotPairOnDef = slotPairOnDefThm{family.Define(registry.DefEntry{
+	Name:  "SlotPairOnDef",
+	Key:   "prop_a0d8cd8cf244e04e",
+	Const: "slot_pair_on",
+	Type: "(site_tensor(complex, num → real) → real) → " +
+		"jet_frame(D) → " +
+		"num → " +
+		"num → " +
 		"num → " +
 		"num → " +
 		"(prod(num, D) → ring_ops(num)) → " +
 		"(prod(num, D) → complex → num) → " +
-		"double_window → " +
 		"num → " +
 		"(num → permutation(complex)) → " +
+		"(num → num) → " +
+		"(num → num) → " +
 		"prod(real, real) → " +
 		"real → " +
 		"real → " +
-		"prod(num, D) → " +
-		"cone_probe(set(prod((num → num) → complex, (num → num) → complex)))",
+		"num → " +
+		"real → " +
+		"real → " +
+		"bool",
 	Equations: []string{
-		"∀𝒥:jet_frame(D). " +
-			"∀L m:num. " +
+		"∀H:(site_tensor(complex, num → real) → real). " +
+			"∀𝒥:jet_frame(D). " +
+			"∀L m n N:num. " +
 			"∀R:(prod(num, D) → ring_ops(num)). " +
 			"∀χ:(prod(num, D) → complex → num). " +
-			"∀𝒲:double_window. " +
 			"∀r:num. " +
 			"∀e:(num → permutation(complex)). " +
+			"∀k₁ k₂:(num → num). " +
 			"∀I:prod(real, real). " +
 			"∀a h:real. " +
-			"    window_pair_jets(𝒥, L, m, R, χ, 𝒲, r, e, I, a, h) = " +
-			"    λz:prod(num, D). " +
-			"        tuple_pair_reading(window_field(𝒥.system(fst(z)), snd(z)), " +
-			"            R(z), " +
-			"            a, " +
-			"            slot_jet_join(𝒥, " +
-			"                L, " +
-			"                m, " +
-			"                R, " +
-			"                χ, " +
-			"                r, " +
-			"                e, " +
-			"                λi:num. " +
-			"                    COND(permutation_restrict(𝒲.base.carrier, e(i)) = permutation_identity, " +
-			"                        1, " +
-			"                        0), " +
-			"                I, " +
-			"                a, " +
-			"                window_rectangle(a, h, momentum_range(I, 𝒥.scale, 𝒥.scale * exp(𝒲.width))), " +
-			"                z), " +
-			"            slot_jet_join(𝒥, " +
-			"                L, " +
-			"                m, " +
-			"                R, " +
-			"                χ, " +
-			"                r, " +
-			"                e, " +
-			"                λi:num. " +
-			"                    COND(permutation_restrict(𝒲.base.carrier, e(i)) = 𝒲.frobenius, " +
-			"                        window_far_leaves(𝒲.offset), " +
-			"                        0), " +
-			"                I, " +
-			"                a, " +
-			"                window_rectangle(a, " +
-			"                    h, " +
-			"                    momentum_range(I, " +
-			"                        𝒥.scale * exp(𝒲.offset), " +
-			"                        𝒥.scale * exp(𝒲.offset + 𝒲.width))), " +
-			"                z))",
+			"∀j:num. " +
+			"∀l u:real. " +
+			"    slot_pair_on(H, 𝒥, L, m, n, N, R, χ, r, e, k₁, k₂, I, a, h, j, l, u) ⇔ " +
+			"    jet_frame_on(H, 𝒥) ∧ " +
+			"    nf_galois(𝒥.field) ∧ " +
+			"    nf_unramified(𝒥.field, 𝒥.prime) ∧ " +
+			"    arithmetic_modulus(jet_system(𝒥).filter, 𝒥.field, N, R, χ) ∧ " +
+			"    𝒥.prime ^ L ∣ N ∧ " +
+			"    fst(I) < snd(I) ∧ " +
+			"    (∀i:num. i < r ⇒ e(i) ∈ nf_group(𝒥.field).carrier) ∧ " +
+			"    &0 < l ∧ " +
+			"    l < u ∧ " +
+			"    (∀i:num. " +
+			"        i < r ⇒ arithmetic_jet_window(𝒥.prime, 𝒥.scale, L, m, k₁(i), n, I, a, «near»(h))) ∧ " +
+			"    (∀i:num. i < r ⇒ arithmetic_jet_window(𝒥.prime, 𝒥.scale, L, m, k₂(i), n, I, a, «far»(j, h)))",
 	},
-	Deps: []registry.EntryLike{MomentumRangeDef, SlotJetJoinDef, TuplePairReadingDef},
-	Reading: "The relative frequencies of the near band run from 1 to exp(b) and " +
-		"those of the far band from exp(x) to exp(x + b); the radius of a momentum is κ " +
-		"times its relative frequency. The orders are those of the order profile of the " +
-		"double window: one on the near band and the number of far leaves on the far band.",
+	Deps: []registry.EntryLike{ArithmeticModulusDef},
+	Reading: "The hypotheses every statement about the jets of a pair of slots opens " +
+		"with. The band «near»(h) is the rectangle of depth h on the relative frequencies from " +
+		"l to u and «far»(j, h) the one on the band p^j times higher, p the prime of the " +
+		"frame; the jets of the two bands are slot_jet_join at the orders k₁ and k₂. A member " +
+		"adds what it needs beyond this: that the elements e are distinct and the band simple, " +
+		"u ≤ p · l, for a capacity, and the bounds on the orders and the depths for a meet.",
 })}

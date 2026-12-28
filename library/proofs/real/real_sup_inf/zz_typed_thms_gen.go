@@ -143,6 +143,34 @@ func (th finiteImageExtremaBoundReading) At[Type0 TypePhantom](F, G ext.Typed[ex
 	return th.fact.At(F, G, d)
 }
 
+type finiteLeastValueThm struct{ entry *registry.ProofEntry }
+
+func (th finiteLeastValueThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteLeastValueThm) DepName() string { return th.entry.Name }
+
+func (th finiteLeastValueThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteLeastValueThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th finiteLeastValueThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.Inst[Type0]().At(S, F)
+}
+
+type finiteLeastValueReading struct{ fact Fact }
+
+func (th finiteLeastValueReading) AsFact() Fact { return th.fact }
+
+func (th finiteLeastValueThm) Read(instance any) finiteLeastValueReading {
+	return finiteLeastValueReading{fact: Read(th.entry, instance)}
+}
+
+func (th finiteLeastValueReading) At[Type0 TypePhantom](F ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.fact.At(F)
+}
+
 type finitePairImageExtremaThm struct{ entry *registry.ProofEntry }
 
 func (th finitePairImageExtremaThm) Entry() *registry.ProofEntry { return th.entry }

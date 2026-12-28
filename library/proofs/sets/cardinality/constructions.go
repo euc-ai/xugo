@@ -1539,3 +1539,40 @@ var CardPowerset = cardPowersetThm{family.Add(registry.ProofEntry{
 				By(sized, CardOfSized.Inst[Set[element]]()))
 		}),
 })}
+
+// PairFibreCard — the pairs of a finite set with a given first component are as many as the
+// elements paired with it: the second projection is one-to-one on the pairs over x, a pair being
+// its two components, and maps them onto the elements j with (x, j) in the set.
+var PairFibreCard = pairFibreCardThm{family.Add(registry.ProofEntry{
+	Name: "PairFibreCard",
+	Key:  "prop_f3585fbdfd1fb4be",
+	Build: family.Theorem(Statement{
+		Binders:    "∀P:set(prod(A, D)). ∀x:A.",
+		Hypotheses: []string{"finite(P)"},
+		Conclusion: "card(«over») = card({j:D | (x, j) ∈ P})",
+		Abbrev: Abbrev{
+			{Name: "over", Text: "{q:prod(A, D) | q ∈ P ∧ fst(q) = x}"},
+		},
+	},
+		func(a *Argument, P *Expr[Set[Prod[A, D]]], x *Expr[A], finiteP Fact) {
+			over := a.TermAs[Set[Prod[A, D]]]("«over»")
+			second := a.TermAs[Fun[Prod[A, D], D]]("λq:prod(A, D). snd(q)")
+			finite := a.Have(
+				"finitely many pairs lie over x",
+				"finite(«over»)",
+				By(
+					finiteP,
+					finite_set.FiniteRestrict.At(P, a.TermAs[Set[Prod[A, D]]]("λq:prod(A, D). fst(q) = x"))))
+			oneToOne := a.Have(
+				"two pairs over x with the same second component are one pair",
+				"injective_on(«over», λq:prod(A, D). snd(q))",
+				BySets(functions.InjectiveOnDef.At(over, second), pairs.PairEta))
+			onto := a.Have(
+				"the second components of the pairs over x are the elements paired with x",
+				"image(λq:prod(A, D). snd(q), «over») = {j:D | (x, j) ∈ P}",
+				BySets(pairs.PairEta, pairs.Fst, pairs.Snd))
+			a.Show(
+				"a one-to-one map keeps the number of elements",
+				By(finite, onto, oneToOne, CardImageInj.At(second, over)))
+		}),
+})}

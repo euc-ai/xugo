@@ -163,59 +163,71 @@ func NormNatMul(l, r Term) (*prop.PropWrapper, bool) {
 	return liftNumeralBinop(l, r, mulBits)
 }
 
-// NormNatExp proves ⊢ nat_pow(m, n) = <literal> when m, n are BIT-tree literals. The
-// pow analogue of NormNatAdd/Mul, completing the literal-evaluator family. The
-// proof piggybacks on `expUnfold` (nat_exp.go) which builds the product chain
-// `m · (m · (... · (m · 1)))`; `foldBitsProductChain` then collapses the chain
-// to a single literal via repeated NormNatMul + congruence. Soundness rides on
-// both: expUnfold reads the nat_pow-recursion bundle, NormNatMul is bit-recursion.
-// ok=false on a non-literal operand, on n exceeding expUnfoldMax (the same cap
-// expUnfold uses), or when the nat_pow bundle is unsupplied (expUnfold returns nil).
+// literalPowBits bounds the length, in bits, of a power of two literals
+// that NormNatExp computes. The work is in the last squarings, whose
+// multiplications grow with the square of the result's length, and the
+// proof holds every step of them. The exponent alone bounds neither:
+// 2^1000 costs less than 1000003^40.
+const literalPowBits = 256
+
+// NormNatExp proves ⊢ nat_pow(m, n) = <literal> for BIT-tree literals m, n
+// whose power is at most literalPowBits long, by the bits of the exponent
+// (powBits). ok=false on a non-literal operand, on a longer power, and when
+// the bundle supplies no nat_pow recursion or no PowAdd.
 func NormNatExp(m, n Term) (*prop.PropWrapper, bool) {
-	if !isBitTree(m) || !isBitTree(n) {
-		return nil, false
-	}
-	nc, ok := BitsToUint(n)
-	if !ok {
-		return nil, false // n exceeds uint64 — far beyond expUnfoldMax anyway
-	}
-	unfold := expUnfold(m, nc) // ⊢ nat_pow(m, n) = chain
-	if unfold == nil {
-		return nil, false
-	}
-	chainEq, ok := foldBitsProductChain(prop.Rhs(unfold))
+	base, ok := ext.NumeralValue(m)
 	if !ok {
 		return nil, false
 	}
-	return unfold.EqTrans(chainEq), true // ⊢ nat_pow(m, n) = <literal>
+	exponent, ok := ext.NumeralValue(n)
+	if !ok || natPowThm() == nil || powAddThm() == nil || !literalPowFits(base, exponent) {
+		return nil, false
+	}
+	return powBits(m, n), true
 }
 
-// foldBitsProductChain folds a right-associated literal product chain
-// `a · (b · (c · (... · z)))` (each leaf a BIT-tree literal) into a single
-// literal, returning `⊢ chain = literal`. Recursive: fold the tail first via
-// NormNatMul-driven congruence, then NormNatMul the head with the tail's
-// literal. The terminating leaf (a bare literal) returns reflexivity.
-// ok=false if any leaf is not a literal.
-func foldBitsProductChain(t Term) (*prop.PropWrapper, bool) {
-	if isBitTree(t) {
-		return prop.Refl(t), true // base: already a literal
+// literalPowFits reports whether base^exponent is at most literalPowBits
+// long.
+func literalPowFits(base, exponent *big.Int) bool {
+	if base.BitLen() <= 1 {
+		return true // every power of 0 and of 1 is 0 or 1
 	}
-	a, tail, ok := MatchesStar(t)
-	if !ok || !isBitTree(a) {
-		return nil, false
+	// base ≥ 2^(BitLen-1), so its power is longer than (BitLen-1)·exponent.
+	if exponent.Cmp(big.NewInt(literalPowBits)) >= 0 ||
+		(base.BitLen()-1)*int(exponent.Int64()) >= literalPowBits {
+		return false
 	}
-	tailEq, ok := foldBitsProductChain(tail) // ⊢ tail = tailLit
-	if !ok {
-		return nil, false
+	return new(big.Int).Exp(base, exponent, nil).BitLen() <= literalPowBits
+}
+
+// powBits proves ⊢ nat_pow(m, n) = z for BIT-trees m, n by the bits of n:
+// the power at bit0 k is the square of the power at k, and the power at
+// bit1 k is m times that square. A power is two multiplications for each
+// bit of its exponent, the longest of them the last.
+func powBits(m, n Term) *prop.PropWrapper {
+	if isZeroBit(n) {
+		return expBase(m) // ⊢ nat_pow(m, _0) = 1
 	}
-	tailLit := prop.Rhs(tailEq)
-	// congruence under `a · _`: ⊢ a · tail = a · tailLit.
-	cong := tailEq.LeftApply(ext.Apply(natStar, a))
-	mulEq, ok := NormNatMul(a, tailLit) // ⊢ a · tailLit = result
-	if !ok {
-		return nil, false
+	k, even := asBit0(n)
+	if !even {
+		var odd bool
+		if k, odd = asBit1(n); !odd {
+			panic("powBits: not a BIT-tree")
+		}
 	}
-	return cong.EqTrans(mulEq), true // ⊢ a · tail = result
+	half := powBits(m, k) // ⊢ nat_pow(m, k) = p
+	p := prop.Rhs(half)
+	// nat_pow(m, k) · nat_pow(m, k) = p · p = s
+	square := half.LeftApply(natStar).RightApply(expT(m, k)).
+		EqTrans(half.LeftApply(ext.Apply(natStar, p))).
+		EqTrans(mulBits(p, p))
+	if even {
+		return powBit0(m, k).EqTrans(square)
+	}
+	// m · (nat_pow(m, k) · nat_pow(m, k)) = m · s = z
+	return powBit1(m, k).
+		EqTrans(square.LeftApply(ext.Apply(natStar, m))).
+		EqTrans(mulBits(m, prop.Rhs(square)))
 }
 
 // ── nat_div / nat_mod evaluation (uniqueness-based, NOT bit-recursion) ────────────────
@@ -555,53 +567,71 @@ func cmpLeaf(arithThm *prop.PropWrapper, _ []Term, targetLHS, reduced Term) *pro
 func ltZeroZero() *prop.PropWrapper {
 	return cmpLeaf(numeralLessThanThm(), nil, lt(natZero, natZero), prop.F)
 }
-func ltZeroB0(b Term) *prop.PropWrapper {
+
+var ltZeroB0 = unaryBitClause(func(b Term) *prop.PropWrapper {
 	return cmpLeaf(numeralLessThanThm(), []Term{b}, lt(natZero, bit0(b)), lt(natZero, b))
-}
-func ltZeroB1(b Term) *prop.PropWrapper {
+}).at1
+var ltZeroB1 = unaryBitClause(func(b Term) *prop.PropWrapper {
 	return cmpLeaf(numeralLessThanThm(), []Term{b}, lt(natZero, bit1(b)), prop.T)
-}
-func ltB0Zero(a Term) *prop.PropWrapper {
+}).at1
+var ltB0Zero = unaryBitClause(func(a Term) *prop.PropWrapper {
 	return cmpLeaf(numeralLessThanThm(), []Term{a}, lt(bit0(a), natZero), prop.F)
-}
-func ltB1Zero(a Term) *prop.PropWrapper {
+}).at1
+var ltB1Zero = unaryBitClause(func(a Term) *prop.PropWrapper {
 	return cmpLeaf(numeralLessThanThm(), []Term{a}, lt(bit1(a), natZero), prop.F)
-}
-func ltB0B0(a, b Term) *prop.PropWrapper {
+}).at1
+var ltB0B0 = bitClause(func(a, b Term) *prop.PropWrapper {
 	return cmpLeaf(numeralLessThanThm(), []Term{a, b}, lt(bit0(a), bit0(b)), lt(a, b))
-}
-func ltB0B1(a, b Term) *prop.PropWrapper {
+}).at
+var ltB0B1 = bitClause(func(a, b Term) *prop.PropWrapper {
 	return cmpLeaf(numeralLessThanThm(), []Term{a, b}, lt(bit0(a), bit1(b)), le(a, b))
-}
-func ltB1B0(a, b Term) *prop.PropWrapper {
+}).at
+var ltB1B0 = bitClause(func(a, b Term) *prop.PropWrapper {
 	return cmpLeaf(numeralLessThanThm(), []Term{a, b}, lt(bit1(a), bit0(b)), lt(a, b))
-}
-func ltB1B1(a, b Term) *prop.PropWrapper {
+}).at
+var ltB1B1 = bitClause(func(a, b Term) *prop.PropWrapper {
 	return cmpLeaf(numeralLessThanThm(), []Term{a, b}, lt(bit1(a), bit1(b)), lt(a, b))
-}
+}).at
 
 // ── `≤` base equivalences (project from NumeralLessEq) ────────────────────────────
+
+// leZeroAny: ⊢ (0 ≤ y) ⇔ ⊤. NumeralLessEq states it at each constructor —
+// `0 ≤ 0`, `0 ≤ bit0 n`, `0 ≤ bit1 n` — and not at a variable, so a
+// numeral's clause is read at its leading bit.
 func leZeroAny(y Term) *prop.PropWrapper {
+	if b, ok := asBit0(y); ok {
+		return leZeroB0(b)
+	}
+	if b, ok := asBit1(y); ok {
+		return leZeroB1(b)
+	}
 	return cmpLeaf(numeralLessEqThm(), []Term{y}, le(natZero, y), prop.T)
 }
-func leB0Zero(a Term) *prop.PropWrapper {
+
+var leZeroB0 = unaryBitClause(func(b Term) *prop.PropWrapper {
+	return cmpLeaf(numeralLessEqThm(), []Term{b}, le(natZero, bit0(b)), prop.T)
+}).at1
+var leZeroB1 = unaryBitClause(func(b Term) *prop.PropWrapper {
+	return cmpLeaf(numeralLessEqThm(), []Term{b}, le(natZero, bit1(b)), prop.T)
+}).at1
+var leB0Zero = unaryBitClause(func(a Term) *prop.PropWrapper {
 	return cmpLeaf(numeralLessEqThm(), []Term{a}, le(bit0(a), natZero), le(a, natZero))
-}
-func leB1Zero(a Term) *prop.PropWrapper {
+}).at1
+var leB1Zero = unaryBitClause(func(a Term) *prop.PropWrapper {
 	return cmpLeaf(numeralLessEqThm(), []Term{a}, le(bit1(a), natZero), prop.F)
-}
-func leB0B0(a, b Term) *prop.PropWrapper {
+}).at1
+var leB0B0 = bitClause(func(a, b Term) *prop.PropWrapper {
 	return cmpLeaf(numeralLessEqThm(), []Term{a, b}, le(bit0(a), bit0(b)), le(a, b))
-}
-func leB0B1(a, b Term) *prop.PropWrapper {
+}).at
+var leB0B1 = bitClause(func(a, b Term) *prop.PropWrapper {
 	return cmpLeaf(numeralLessEqThm(), []Term{a, b}, le(bit0(a), bit1(b)), le(a, b))
-}
-func leB1B0(a, b Term) *prop.PropWrapper {
+}).at
+var leB1B0 = bitClause(func(a, b Term) *prop.PropWrapper {
 	return cmpLeaf(numeralLessEqThm(), []Term{a, b}, le(bit1(a), bit0(b)), lt(a, b))
-}
-func leB1B1(a, b Term) *prop.PropWrapper {
+}).at
+var leB1B1 = bitClause(func(a, b Term) *prop.PropWrapper {
 	return cmpLeaf(numeralLessEqThm(), []Term{a, b}, le(bit1(a), bit1(b)), le(a, b))
-}
+}).at
 
 // ── `=` base equivalences (project from NumeralEq) ────────────────────────────
 
@@ -612,30 +642,31 @@ func leB1B1(a, b Term) *prop.PropWrapper {
 func eqZeroZero() *prop.PropWrapper {
 	return eqtIntro(prop.Refl(natZero)) // ⊢ 0=0, lifted to ⇔ ⊤
 }
-func eqZeroB0(b Term) *prop.PropWrapper {
+
+var eqZeroB0 = unaryBitClause(func(b Term) *prop.PropWrapper {
 	return cmpLeaf(numeralEqThm(), []Term{b}, eqT(natZero, bit0(b)), eqT(natZero, b))
-}
-func eqZeroB1(b Term) *prop.PropWrapper {
+}).at1
+var eqZeroB1 = unaryBitClause(func(b Term) *prop.PropWrapper {
 	return cmpLeaf(numeralEqThm(), []Term{b}, eqT(natZero, bit1(b)), prop.F)
-}
-func eqB0Zero(a Term) *prop.PropWrapper {
+}).at1
+var eqB0Zero = unaryBitClause(func(a Term) *prop.PropWrapper {
 	return cmpLeaf(numeralEqThm(), []Term{a}, eqT(bit0(a), natZero), eqT(a, natZero))
-}
-func eqB1Zero(a Term) *prop.PropWrapper {
+}).at1
+var eqB1Zero = unaryBitClause(func(a Term) *prop.PropWrapper {
 	return cmpLeaf(numeralEqThm(), []Term{a}, eqT(bit1(a), natZero), prop.F)
-}
-func eqB0B0(a, b Term) *prop.PropWrapper {
+}).at1
+var eqB0B0 = bitClause(func(a, b Term) *prop.PropWrapper {
 	return cmpLeaf(numeralEqThm(), []Term{a, b}, eqT(bit0(a), bit0(b)), eqT(a, b))
-}
-func eqB0B1(a, b Term) *prop.PropWrapper {
+}).at
+var eqB0B1 = bitClause(func(a, b Term) *prop.PropWrapper {
 	return cmpLeaf(numeralEqThm(), []Term{a, b}, eqT(bit0(a), bit1(b)), prop.F)
-}
-func eqB1B0(a, b Term) *prop.PropWrapper {
+}).at
+var eqB1B0 = bitClause(func(a, b Term) *prop.PropWrapper {
 	return cmpLeaf(numeralEqThm(), []Term{a, b}, eqT(bit1(a), bit0(b)), prop.F)
-}
-func eqB1B1(a, b Term) *prop.PropWrapper {
+}).at
+var eqB1B1 = bitClause(func(a, b Term) *prop.PropWrapper {
 	return cmpLeaf(numeralEqThm(), []Term{a, b}, eqT(bit1(a), bit1(b)), eqT(a, b))
-}
+}).at
 
 // Projection machinery for the named arithmetic conjunctions (AddClauses /
 // MulClauses and the NumeralAdd/NumeralSuc/NumeralMul/NumeralLessThan/NumeralLessEq/NumeralEq bit-recursion theorems):

@@ -115,6 +115,34 @@ func (th eqOneThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], f ext.Type
 	return th.Inst[Type0]().At(s, f)
 }
 
+type indexedProductsFibreThm struct{ entry *registry.ProofEntry }
+
+func (th indexedProductsFibreThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th indexedProductsFibreThm) DepName() string { return th.entry.Name }
+
+func (th indexedProductsFibreThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th indexedProductsFibreThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th indexedProductsFibreThm) At[Type0, Type1 TypePhantom](I ext.Typed[ext.Set[Type0]], X ext.Typed[ext.Fun2[Type0, Type1, Bool]], z ext.Typed[ext.Fun[Type0, Type1]], f ext.Typed[ext.Fun2[Type0, Type1, Real]], P ext.Typed[ext.Fun2[Type0, Type1, Bool]], S ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(I, X, z, f, P, S)
+}
+
+type indexedProductsFibreReading struct{ fact Fact }
+
+func (th indexedProductsFibreReading) AsFact() Fact { return th.fact }
+
+func (th indexedProductsFibreThm) Read(instance any) indexedProductsFibreReading {
+	return indexedProductsFibreReading{fact: Read(th.entry, instance)}
+}
+
+func (th indexedProductsFibreReading) At[Type0, Type1 TypePhantom](X ext.Typed[ext.Fun2[Type0, Type1, Bool]], z ext.Typed[ext.Fun[Type0, Type1]], f ext.Typed[ext.Fun2[Type0, Type1, Real]], P ext.Typed[ext.Fun2[Type0, Type1, Bool]], S ext.Typed[ext.Set[Type0]]) Fact {
+	return th.fact.At(X, z, f, P, S)
+}
+
 type indexedProductsSumThm struct{ entry *registry.ProofEntry }
 
 func (th indexedProductsSumThm) Entry() *registry.ProofEntry { return th.entry }
@@ -307,6 +335,34 @@ func (th productOfHalvesReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0
 	return th.fact.At(f)
 }
 
+type productOfIndicatorsThm struct{ entry *registry.ProofEntry }
+
+func (th productOfIndicatorsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th productOfIndicatorsThm) DepName() string { return th.entry.Name }
+
+func (th productOfIndicatorsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th productOfIndicatorsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th productOfIndicatorsThm) At[Type0 TypePhantom](s, P ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(s, P)
+}
+
+type productOfIndicatorsReading struct{ fact Fact }
+
+func (th productOfIndicatorsReading) AsFact() Fact { return th.fact }
+
+func (th productOfIndicatorsThm) Read(instance any) productOfIndicatorsReading {
+	return productOfIndicatorsReading{fact: Read(th.entry, instance)}
+}
+
+func (th productOfIndicatorsReading) At[Type0 TypePhantom](P ext.Typed[ext.Set[Type0]]) Fact {
+	return th.fact.At(P)
+}
+
 type productSquareOneThm struct{ entry *registry.ProofEntry }
 
 func (th productSquareOneThm) Entry() *registry.ProofEntry { return th.entry }
@@ -393,6 +449,34 @@ func (th realProductDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th realProductDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
+}
+
+type realProductMonotoneThm struct{ entry *registry.ProofEntry }
+
+func (th realProductMonotoneThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th realProductMonotoneThm) DepName() string { return th.entry.Name }
+
+func (th realProductMonotoneThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th realProductMonotoneThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th realProductMonotoneThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.Inst[Type0]().At(s, f, g)
+}
+
+type realProductMonotoneReading struct{ fact Fact }
+
+func (th realProductMonotoneReading) AsFact() Fact { return th.fact }
+
+func (th realProductMonotoneThm) Read(instance any) realProductMonotoneReading {
+	return realProductMonotoneReading{fact: Read(th.entry, instance)}
+}
+
+func (th realProductMonotoneReading) At[Type0 TypePhantom](f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.fact.At(f, g)
 }
 
 type restrictThm struct{ entry *registry.ProofEntry }

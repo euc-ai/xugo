@@ -22,12 +22,12 @@ var BoseHingesDef = boseHingesDefThm{family.Define(registry.DefEntry{
 			"            borel_sets( " +
 			"                subtopology(euclidean_topology(2), vec_plane ∖ {λi:num. real_of_num(0)})), " +
 			"            m, " +
-			"            λx:(num → real). max(dot⟨2⟩(real_add, real_mul, v, x) - a, &0)) ∧ " +
+			"            λx:(num → real). max(⟪v, x⟫_2 - a, &0)) ∧ " +
 			"        measure_integral(vec_plane ∖ {λi:num. real_of_num(0)}, " +
 			"            borel_sets( " +
 			"                subtopology(euclidean_topology(2), vec_plane ∖ {λi:num. real_of_num(0)})), " +
 			"            m, " +
-			"            λx:(num → real). max(dot⟨2⟩(real_add, real_mul, v, x) - a, &0)) = " +
+			"            λx:(num → real). max(⟪v, x⟫_2 - a, &0)) = " +
 			"        COND(‖v‖_2 = &0, &0, -(‖v‖_2) * log(&1 - exp(-a / ‖v‖_2))))",
 	},
 })}

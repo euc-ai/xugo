@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"runtime/debug"
+	"sync/atomic"
 	"time"
 
 	"github.com/euc-ai/xugo/core"
@@ -85,7 +86,7 @@ var structuralTacticSpecs = []_StructuralTacticSpec{
 	},
 	{
 		name:        "strip_quant",
-		description: "concl is ∀x. … or a hypothesis is ∃x. … (peels the WHOLE leading ∀-prefix of the conclusion in one apply, or Skolemizes the first ∃-hypothesis; with hyp_index, Skolemizes THAT ∃-hypothesis and leaves the conclusion alone)",
+		description: "concl is ∀x. … or a hypothesis is ∃x. … (peels the WHOLE leading ∀-prefix of the conclusion in one apply, or Skolemizes the first ∃-hypothesis; with hyp_index, Skolemizes THAT ∃-hypothesis and leaves the conclusion alone, and with a count beside it opens that many of its leading binders and leaves the rest bound)",
 		apply:       proof.ApplyStripQuant,
 	},
 	{
@@ -493,60 +494,133 @@ func printTermCapped(t core.Term) string {
 // A probe one run of which can outlast any budget (the arith move, an
 // rw) gets a deadline of its own: budget after it starts, and never past
 // ctx's. The other probes read no clock and run to their end.
+//
+// A probe under a deadline runs on a goroutine of its own, on a goal
+// that is no part of the session, and the pass does not wait for it
+// past the deadline: the fact is answered unverified there, and the run
+// is left to end at its next poll (a utils.Cut) or with its answer,
+// which nobody reads. So what a probe holds the session for is its
+// budget, whatever unit of its work reads no clock.
 type _ProbeBudget struct {
 	ctx context.Context
-	// budget is the time one probe has; zero is no deadline but ctx's.
+	// budget is the time one probe has; zero is no deadline but ctx's,
+	// and the probe then runs on the pass's own goroutine to its end.
 	budget time.Duration
-	// overran, when set, is told of a probe that ended past its
-	// deadline: what the probe was, the deadline, and the stack of the
-	// cut that ended it ("" for a probe that returned).
-	overran func(what string, deadline time.Time, stack string)
+	// left counts the runs left at their deadlines that have not ended,
+	// across the engine's passes; with probeRunsLeftMax of them still
+	// running a probe is not started. nil where the probes have no
+	// deadline of their own.
+	left *atomic.Int32
+	// ended, when set, is told how a run left at its deadline ended, on
+	// the goroutine that waited for it, with no lock held: what the
+	// probe was, its deadline and when the run ended, the stack of the
+	// cut that ended it ("" for a run that returned), and fault, the
+	// panic that ended it where that was no cut.
+	ended func(what string, deadline, end time.Time, stack string, fault *utils.Fault)
 }
+
+// probeRunsLeftMax is how many probe runs left at their deadlines may be
+// running at once: each holds a processor until its next poll. One pass
+// can leave its arith and its ring_nf run and go on to its rw probes,
+// whose own runs, where one is left, end within a target's search; a
+// bound of two had those rw probes not run. A variable so that a test
+// can lower it.
+var probeRunsLeftMax int32 = 4
 
 // unbudgeted runs every probe to its end.
 var unbudgeted = _ProbeBudget{ctx: context.Background()}
 
+// _ProbeOutcome is how a probe's run ended.
+type _ProbeOutcome struct {
+	applies bool
+	// cut is set for a run its context ended, with the stack of the cut.
+	cut   *utils.Cut
+	stack string
+	// fault is set for a run that panicked with anything else.
+	fault *utils.Fault
+}
+
+// runProbe runs probe under ctx and reads how it ended.
+func runProbe(ctx context.Context, probe func(context.Context) bool) (out _ProbeOutcome) {
+	defer func() {
+		r := recover()
+		if r == nil {
+			return
+		}
+		out.applies = false
+		if c, isCut := utils.AsCut(r); isCut {
+			out.cut, out.stack = &c, string(debug.Stack())
+			return
+		}
+		fault := utils.RecoveredFault(r)
+		out.fault = &fault
+	}()
+	out.applies = probe(ctx)
+	return out
+}
+
 // under runs probe under a deadline of its own. cut is "" for a probe
 // that answered. For one its context ended it is the reason to report
 // beside the move: the probe did not answer, which says nothing of
-// whether the move applies.
+// whether the move applies. So it is for a probe that was not started,
+// probeRunsLeftMax runs left at their deadlines being still at work.
 func (b _ProbeBudget) under(what string, probe func(context.Context) bool) (applies bool, cut string) {
-	ctx := b.ctx
-	var deadline time.Time
-	if b.budget > 0 {
-		var cancel context.CancelFunc
-		ctx, cancel = context.WithTimeout(b.ctx, b.budget)
-		defer cancel()
-		deadline, _ = ctx.Deadline()
-	}
 	start := time.Now()
-	defer func() {
-		r := recover()
-		stack := ""
-		if r != nil {
-			c, isCut := utils.AsCut(r)
-			if !isCut {
-				panic(r)
-			}
-			stack = string(debug.Stack())
-			applies = false
-			elapsed := time.Since(start).Milliseconds()
-			if b.ctx.Err() != nil {
-				cut = fmt.Sprintf("the probe was cut off after %d ms %s: the request's context is done (%v). "+
-					"It did not answer, so the move is neither verified nor ruled out",
-					elapsed, c.Where, b.ctx.Err())
-			} else {
-				cut = fmt.Sprintf("the probe was cut off at inspect's %d ms probe budget (after %d ms, %s). "+
-					"It did not answer, so the move is neither verified nor ruled out: `probe` the tactic with a "+
-					"larger budget_ms, or `inspect` with one",
-					b.budget.Milliseconds(), elapsed, c.Where)
-			}
+	report := func(where string) string {
+		elapsed := time.Since(start).Milliseconds()
+		if b.ctx.Err() != nil {
+			return fmt.Sprintf("the probe was cut off after %d ms %s: the request's context is done (%v). "+
+				"It did not answer, so the move is neither verified nor ruled out",
+				elapsed, where, b.ctx.Err())
 		}
-		if b.overran != nil && !deadline.IsZero() && time.Since(deadline) > overrunRecordAfter {
-			b.overran(what, deadline, stack)
+		return fmt.Sprintf("the probe was cut off at inspect's %d ms probe budget (after %d ms, %s). "+
+			"It did not answer, so the move is neither verified nor ruled out: `probe` the tactic with a "+
+			"larger budget_ms, or `inspect` with one",
+			b.budget.Milliseconds(), elapsed, where)
+	}
+	read := func(out _ProbeOutcome) (bool, string) {
+		switch {
+		case out.fault != nil:
+			panic(*out.fault)
+		case out.cut != nil:
+			return false, report(out.cut.Where)
+		}
+		return out.applies, ""
+	}
+	if b.budget <= 0 {
+		return read(runProbe(b.ctx, probe))
+	}
+	if b.left != nil && b.left.Load() >= probeRunsLeftMax {
+		return false, fmt.Sprintf("the probe was not run: %d probes cut off at their budgets are still running, "+
+			"each until its next poll. The move is neither verified nor ruled out: `inspect` again, or `probe` "+
+			"the tactic", probeRunsLeftMax)
+	}
+	ctx, cancel := context.WithTimeout(b.ctx, b.budget)
+	deadline, _ := ctx.Deadline()
+	done := make(chan _ProbeOutcome, 1)
+	go func() { done <- runProbe(ctx, probe) }()
+	select {
+	case out := <-done:
+		cancel()
+		return read(out)
+	case <-ctx.Done():
+	}
+	// The run is left: it ends at its next poll, or with an answer.
+	if b.left != nil {
+		b.left.Add(1)
+	}
+	go func() {
+		out := <-done
+		end := time.Now()
+		cancel()
+		if b.left != nil {
+			b.left.Add(-1)
+		}
+		if b.ended != nil {
+			b.ended(what, deadline, end, out.stack, out.fault)
 		}
 	}()
-	return probe(ctx), ""
+	return false, report("with its run in flight")
 }
 
 // enumerateStructuralFacts produces the StructuralFact list for a goal.
@@ -590,13 +664,12 @@ func enumerateStructuralFacts(budget _ProbeBudget, goal core.Prop, env *proof.Pr
 		if _, dup := seenDefName[name]; dup {
 			continue
 		}
-		// Use the rewrite-only predicate (mirrors ApplyDefExpand exactly):
-		// inspect must agree with what `apply def_expand` will actually do.
-		// TryDefTactic admits the lemmaHypMatchTactic fallback, which the
-		// agent-facing apply path rejects — listing facts under that
-		// fallback would over-approximate and waste agent rounds on
-		// tactics that apply will immediately reject in <300ms.
-		if _, ok := proof.TryDefTacticRewrite(goal, c); !ok {
+		// The predicate is the unfold stage of the composite `apply
+		// def_expand` commits (proof.DefExpandApplies), so inspect agrees
+		// with what the apply will do. It stops before the residual's
+		// tidy, which decides nothing of applicability and is seconds on
+		// a large goal, for each of dozens of constants.
+		if !proof.DefExpandApplies(goal, c) {
 			continue
 		}
 		// An inductively minted relation's closure form is not a proof
@@ -772,8 +845,11 @@ func enumerateStructuralFacts(budget _ProbeBudget, goal core.Prop, env *proof.Pr
 			if flip {
 				what += ", flipped"
 			}
+			// Whether the rw applies is settled at its first rewrite
+			// (proof.RwApplies): the rest of the fixpoint, seconds on a
+			// large goal, is the apply's to run.
 			return budget.under(what, func(ctx context.Context) bool {
-				return proof.ApplyRw(ctx, proof.CreateGoalStack(goal), i, flip)
+				return proof.RwApplies(ctx, goal, i, flip)
 			})
 		}
 		forward, forwardCut := rw(false)

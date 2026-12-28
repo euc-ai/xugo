@@ -4,11 +4,18 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/analysis/bose_measure"
 	"github.com/euc-ai/xugo/library/proofs/measure/integral_convergence"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value"
+	"github.com/euc-ai/xugo/library/proofs/nat_num/weak_compositions"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_product"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_reindex"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_restriction"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_tap"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_tap_bound"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_value"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/gauss_extension"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/momentum_profile"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/power_query"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/probe_limit"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_functional"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_window"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -23,7 +30,7 @@ var EmpiricalProjectionNear = empiricalProjectionNearThm{family.Add(registry.Pro
 		"all weights the block of any law has at most n times the value of the tensor with rear taps.",
 	Deps: []registry.EntryLike{
 		gauss_extension.GaussExtensionBound,
-		cone_value.TensorFunctionalMotion,
+		tensor_functional.TensorFunctionalMotion,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀H:(site_tensor(complex, num → real) → real). " +
@@ -89,8 +96,9 @@ var EmpiricalEntropyDeficit = empiricalEntropyDeficitThm{family.Add(registry.Pro
 		"whose blocks keep nearly the full value tend to the uniform law as the radius grows.",
 	Deps: []registry.EntryLike{
 		gauss_extension.GaussExtensionBound,
-		cone_value.ConeTapBound,
-		cone_value.TensorFunctionalMotion,
+		cone_tap_bound.ConeTapBound,
+		cone_tap.ConeTapMonotone,
+		tensor_functional.TensorFunctionalMotion,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀H:(site_tensor(complex, num → real) → real). " +
@@ -371,7 +379,7 @@ var EmpiricalHeightBound = empiricalHeightBoundThm{family.Add(registry.ProofEntr
 
 var PowerPenaltyTransfer = powerPenaltyTransferThm{family.Add(registry.ProofEntry{
 	Name: "PowerPenaltyTransfer",
-	Key:  "prop_844acf7e9a48e827",
+	Key:  "prop_2a0a8173537d8e52",
 	Reading: "In a rescaled limit system let a value of a finite context, tapped at the depth d " +
 		"at no cost, have the first b² powers of its lift sent to a higher depth with a multiplier " +
 		"of valuation A / b, and let a nondecreasing penalty that vanishes at zero put the valuation " +
@@ -386,9 +394,9 @@ var PowerPenaltyTransfer = powerPenaltyTransferThm{family.Add(registry.ProofEntr
 		power_query.PowerSendTruncation,
 		power_query.PowerQueryLinearChange,
 		power_query.PowerQueryCorrectionCost,
-		cone_value.ConeValueProduct,
-		cone_value.ConeValueReindex,
-		cone_value.ConeValueRestriction,
+		cone_product.ConeValueProduct,
+		cone_reindex.ConeValueReindex,
+		cone_restriction.ConeValueRestriction,
 		probe_limit.UltraIterateClass,
 	},
 	Build: family.Card(Statement{
@@ -408,9 +416,7 @@ var PowerPenaltyTransfer = powerPenaltyTransferThm{family.Add(registry.ProofEntr
 		Hypotheses: []string{
 			"rescaled_limit_system(H, p, τ, V, Z)",
 			"window_context(rescaled_system(V, Z), C)",
-			"{z:prod(num, D) | " +
-				"    ∀y:(num → num). ∀j:num. y ∈ cone_assignments(C(z)) ⇒ finite(C(z).body(y).labels(j))} ∈ " +
-				"rescaled_system(V, Z).filter",
+			"{z:prod(num, D) | cone_finite_legs(C(z))} ∈ rescaled_system(V, Z).filter",
 			"fst(I) < snd(I)",
 			"window_value(rescaled_system(V, Z), C, I, x)",
 			"window_lifts(rescaled_system(V, Z), C, g, x)",
@@ -469,8 +475,8 @@ var DegreeBlockNearValue = degreeBlockNearValueThm{family.Add(registry.ProofEntr
 		"keeps n times the value of the query up to an error that is small for each copy.",
 	Deps: []registry.EntryLike{
 		power_query.PowerQueryProbe,
-		cone_value.ConeValueProduct,
-		cone_value.ConeValueRestriction,
+		cone_product.ConeValueProduct,
+		cone_restriction.ConeValueRestriction,
 		cone_value.ConeTruncationLevels,
 	},
 	Build: family.Card(Statement{
@@ -642,7 +648,7 @@ var MonomialActionSpan = monomialActionSpanThm{family.Add(registry.ProofEntry{
 		"depending on p alone, times the valuation of p times n · (1 + log(1 + m / n)) + m / e.",
 	Deps: []registry.EntryLike{
 		gauss_extension.GaussValuationFraction,
-		cone_value.LocalPriceFunctional,
+		tensor_functional.LocalPriceFunctional,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀p:num.",
@@ -914,8 +920,8 @@ var PenaltyMonomialAverage = penaltyMonomialAverageThm{family.Add(registry.Proof
 		SiteDeterminantBound,
 		DegreeBlockNearValue,
 		tensor_window.LocalSystemPlace,
-		cone_value.ConeValueProduct,
-		cone_value.ConeValueRestriction,
+		cone_product.ConeValueProduct,
+		cone_restriction.ConeValueRestriction,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀p:num.",
@@ -990,29 +996,6 @@ var PenaltyMonomialAverage = penaltyMonomialAverageThm{family.Add(registry.Proof
 			"of the parts minus n times the mean of the valuation of the penalty at the first part."),
 })}
 
-var CompositionFirstPartTail = compositionFirstPartTailThm{family.Add(registry.ProofEntry{
-	Name: "CompositionFirstPartTail",
-	Key:  "prop_bd6d266bd541040c",
-	Reading: "The weak compositions of m into n ≥ 1 parts number binomial(m + n − 1, n − 1), " +
-		"and those whose first part is at least h ≤ m number binomial(m − h + n − 1, n − 1). So " +
-		"the first part of a composition chosen uniformly is at least h with probability at most " +
-		"(m / (m + n − 1))^h: a geometric tail, uniform in the number of parts and the total.",
-	Build: family.Card(Statement{
-		Binders: "∀n m h:num.",
-		Hypotheses: []string{
-			"0 < n",
-			"h ≤ m",
-		},
-		Conclusion: "card(weak_compositions(n, m)) = binomial(m + n - 1, n - 1) ∧ " +
-			"card({k:num → num | k ∈ weak_compositions(n, m) ∧ h ≤ k(0)}) = binomial(m - h + n - 1, n - 1) ∧ " +
-			"binomial(m - h + n - 1, n - 1) * (m + n - 1) ^ h ≤ binomial(m + n - 1, n - 1) * m ^ h",
-	},
-		"A weak composition of m into n parts is a row of m stars and n − 1 bars. Subtracting h from "+
-			"the first part is a bijection from the compositions of m with first part at least h onto "+
-			"the compositions of m − h. The quotient of the two binomial coefficients is the product, "+
-			"over j < h, of (m − j) / (m + n − 1 − j), and each factor is at most m / (m + n − 1)."),
-})}
-
 var CompositionMeanGeometric = compositionMeanGeometricThm{family.Add(registry.ProofEntry{
 	Name: "CompositionMeanGeometric",
 	Key:  "prop_97a9c340e607e899",
@@ -1020,7 +1003,7 @@ var CompositionMeanGeometric = compositionMeanGeometricThm{family.Add(registry.P
 		"of a function of at most polynomial growth at the first part of a uniform weak " +
 		"composition tends to its mean under the geometric law of mean a, whose series converges.",
 	Deps: []registry.EntryLike{
-		CompositionFirstPartTail,
+		weak_compositions.CompositionFirstPartTail,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀a:real. ∀h:(num → real). ∀e:real.",
@@ -1105,7 +1088,7 @@ var PenaltyMeanSecondMoment = penaltyMeanSecondMomentThm{family.Add(registry.Pro
 
 var PowerPenaltyLoss = powerPenaltyLossThm{family.Add(registry.ProofEntry{
 	Name: "PowerPenaltyLoss",
-	Key:  "prop_ff78a09b6324714d",
+	Key:  "prop_e27c674cf1165bc7",
 	Reading: "The loss from a power penalty. In a rescaled limit system let a value of sector " +
 		"type I of a finite context, tapped at the depth d at no cost, have the first b² powers " +
 		"of its lift sent to the depth t > d with a multiplier of valuation A / b, and let the " +
@@ -1141,9 +1124,7 @@ var PowerPenaltyLoss = powerPenaltyLossThm{family.Add(registry.ProofEntry{
 		Hypotheses: []string{
 			"rescaled_limit_system(H, p, τ, V, Z)",
 			"window_context(rescaled_system(V, Z), C)",
-			"{z:prod(num, D) | " +
-				"    ∀y:(num → num). ∀j:num. y ∈ cone_assignments(C(z)) ⇒ finite(C(z).body(y).labels(j))} ∈ " +
-				"rescaled_system(V, Z).filter",
+			"{z:prod(num, D) | cone_finite_legs(C(z))} ∈ rescaled_system(V, Z).filter",
 			"fst(I) < snd(I)",
 			"window_value(rescaled_system(V, Z), C, I, x)",
 			"window_lifts(rescaled_system(V, Z), C, g, x)",

@@ -51,8 +51,7 @@ func ForAllDenoteRewrite(s Term) Rewrite {
 		}
 		// Create new variable x with same type as s,
 		// ensuring its name doesn't conflict with s and t
-		x := core.Var(TermName(utils.Subscript(utils.AlphaStr, 0)), s.Type()).
-			RenameToAvoid(s, t)
+		x := ext.RenameToAvoidIn(core.Var(TermName(utils.Subscript(utils.AlphaStr, 0)), s.Type()), s, t)
 
 		// We cannot use ForAllDenote theorem because
 		// we don't know the exact form of λx.P(x)
@@ -133,8 +132,7 @@ func ExistsDenoteRewriteUnder(ctx context.Context, s Term) Rewrite {
 		}
 		// Create new variable x with same type as s,
 		// ensuring its name doesn't conflict with s and t
-		x := core.Var(TermName(utils.Subscript(utils.AlphaStr, 0)), s.Type()).
-			RenameToAvoid(s, t)
+		x := ext.RenameToAvoidIn(core.Var(TermName(utils.Subscript(utils.AlphaStr, 0)), s.Type()), s, t)
 
 		// We cannot use ExistsDenote theorem because
 		// we don't know the exact form of λx.P(x)

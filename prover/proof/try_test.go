@@ -246,10 +246,11 @@ func TestTryInductionTactic_NilTemplate(t *testing.T) {
 
 // TestTryDefTacticRewrite_AgreesWithApplyDefExpand verifies the
 // inspect/apply consistency invariant: TryDefTacticRewrite returns ok
-// iff ApplyDefExpand on a fresh GoalStackNode returns true. This is
-// the contract the agent relies on — `inspect` listing a `def_expand`
-// fact must mean `apply def_expand` will succeed at commit time, not
-// just that some lemma-style fallback would fire.
+// iff ApplyDefExpand on a fresh GoalStackNode returns true, and so does
+// DefExpandApplies, the composite's unfold stage alone, which is what
+// inspect asks. This is the contract the agent relies on — `inspect`
+// listing a `def_expand` fact must mean `apply def_expand` will succeed
+// at commit time, not just that some lemma-style fallback would fire.
 func TestTryDefTacticRewrite_AgreesWithApplyDefExpand(t *testing.T) {
 	defer goleak.VerifyNone(t)
 
@@ -270,6 +271,7 @@ func TestTryDefTacticRewrite_AgreesWithApplyDefExpand(t *testing.T) {
 	applied := ApplyDefExpand(CreateGoalStack(goal1), cTermInGoal.AssertConst())
 	assert.Equal(t, predicted, applied,
 		"top-level: TryDefTacticRewrite=%v must equal ApplyDefExpand=%v", predicted, applied)
+	assert.Equal(t, applied, DefExpandApplies(goal1, cTermInGoal.AssertConst()), "top-level: DefExpandApplies")
 
 	// Case 2: goal that contains the const under a binder (∀z. const(a, z)).
 	// The rewrite engine handles binder traversal, so both should succeed.
@@ -281,6 +283,7 @@ func TestTryDefTacticRewrite_AgreesWithApplyDefExpand(t *testing.T) {
 	assert.Equal(t, predicted2, applied2,
 		"under-binder: TryDefTacticRewrite=%v must equal ApplyDefExpand=%v", predicted2, applied2)
 	assert.True(t, predicted2, "under-binder: rewrite must succeed (binder traversal supported)")
+	assert.Equal(t, applied2, DefExpandApplies(goal2, cTermInGoal.AssertConst()), "under-binder: DefExpandApplies")
 
 	// Case 3: goal that does NOT contain the const — both predicates must reject.
 	P := ext.Var("P", ext.MakeFun(ext.TypeA, ext.TypeBool))
@@ -289,6 +292,7 @@ func TestTryDefTacticRewrite_AgreesWithApplyDefExpand(t *testing.T) {
 	applied3 := ApplyDefExpand(CreateGoalStack(goal3), cTermInGoal.AssertConst())
 	assert.False(t, predicted3, "absent: TryDefTacticRewrite must return false when const not in goal")
 	assert.False(t, applied3, "absent: ApplyDefExpand must return false when const not in goal")
+	assert.False(t, DefExpandApplies(goal3, cTermInGoal.AssertConst()), "absent: DefExpandApplies")
 }
 
 // TestApplyDefExpand_PolymorphicCrossTypeVarInstance reproduces a
@@ -356,6 +360,7 @@ func TestApplyDefExpand_PolymorphicCrossTypeVarInstance(t *testing.T) {
 	_, predicted := TryDefTacticRewrite(goal, c)
 	assert.True(t, predicted,
 		"TryDefTacticRewrite must also accept the polymorphic-cross-instance case")
+	assert.True(t, DefExpandApplies(goal, c), "DefExpandApplies must accept it as well")
 }
 
 // list_all/pattern_abstraction/casewise work on the same goal because each appears at
@@ -410,4 +415,5 @@ func TestApplyDefExpand_PolymorphicCrossTypeVarInstance_GoalUnderLambda(t *testi
 		"TryDefTacticRewrite must agree — so `inspect` surfaces "+
 			"`def_expand` as a structural fact even when the goal "+
 			"occurrence is under λ")
+	assert.True(t, DefExpandApplies(goal, c), "DefExpandApplies, which inspect asks, must agree too")
 }

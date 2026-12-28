@@ -94,10 +94,7 @@ func binaryGrowthObstructsCut(
 		powerOn := a.Have(
 			"the chosen power stays on the same sites",
 			"site_tensor_on(field_ring(F), J, «source power»)",
-			By(
-				sourceOn,
-				tensor_restriction.SitePowerDef.At(ring, V, n),
-				site_tensor.PowerOn.Read(ringOn).At(J, V, n)))
+			ByStructure(ringOn, sourceOn))
 		diagonalFactors := a.Have(
 			"the smaller diagonal has its label-indexed cut factorization",
 			"site_cut_factorization(field_ring(F), J, S, number_labels(k), «small diagonal»)",
@@ -272,7 +269,7 @@ func binaryDiagonalPowerRestriction(ctx *Script, multiplyDiagonals *GoalStackNod
 				numberedCount := site_tensor.NumberLabelsCard.At(b.TermAs[Nat]("1"))
 				b.Show(
 					"restrict between the two diagonals with one label",
-					Simp(Fwd(tensor_restriction.SitePowerDef), Fwd(comm_monoid.MonoidPowDef), Fwd(nat_arith.NatPow)),
+					Simp(Fwd(site_tensor.SitePowerDef), Fwd(comm_monoid.MonoidPowDef), Fwd(nat_arith.NatPow)),
 					ByArith(
 						Normalized,
 						finiteSites,
@@ -334,7 +331,7 @@ func binaryDiagonalPowerRestriction(ctx *Script, multiplyDiagonals *GoalStackNod
 				powerStep := b.Have(
 					"the new power is the product by one binary diagonal",
 					"«binary powers»(suc(n)) = site_product(R, «binary», «binary powers»(n))",
-					Simp(Fwd(tensor_restriction.SitePowerDef), Fwd(comm_monoid.MonoidPowDef)),
+					Simp(Fwd(site_tensor.SitePowerDef), Fwd(comm_monoid.MonoidPowDef)),
 					Basic())
 				b.Show(
 					"compose the two restrictions and identify the new power",
@@ -418,11 +415,10 @@ func productWithRankOneCut(ctx *Script, normalizedParts *GoalStackNode) *GoalSta
 		_, rightWitness := a.LetAs[Fun2[C, Fun2[B, Nat, Nat], A]](
 			"productRight", "λk:C. λx:(B → num → num). firstRight(k, «even»(x)) * secondRight(«odd»(x))")
 		ringTerm := a.TermAs[RingOps[A]]("R")
-		product := a.TermAs[SiteTensor[A, B]]("site_product(R, T, V)")
 		onProduct := a.Have(
 			"both factors and their product are tensors on the same sites",
 			"site_tensor_on(R, J, site_product(R, T, V))",
-			By(firstOn, secondOn, site_tensor.ProductOn.Read(R).At(J, T, V)))
+			ByStructure(R, firstOn, secondOn))
 		a.Do(Simp(Fwd(site_tensor.SiteCutFactorizationDef)))
 		a.Take(a.TermAs[Fun2[C, Fun2[B, Nat, Nat], A]]("productLeft"))
 		a.Take(a.TermAs[Fun2[C, Fun2[B, Nat, Nat], A]]("productRight"))
@@ -442,19 +438,22 @@ func productWithRankOneCut(ctx *Script, normalizedParts *GoalStackNode) *GoalSta
 						labelAtEverySite := b.Have(
 							"a valid product word selects one product label at every site",
 							"∀s:B. word(s) ∈ site_product(R, T, V).labels(s)",
-							Derive(func(c *Argument) {
-								site := c.FixAs[B]()
-								c.Show(
-									"read the chosen product label",
-									By(onProduct, wordAllowed, tensor_restriction.WordLabelAtSite.At(ringTerm, J, product, word, site)))
-							}))
+							By(
+								onProduct,
+								wordAllowed,
+								At(
+									site_tensor.WordLabelAtSite,
+									ringTerm,
+									J,
+									b.TermAs[SiteTensor[A, B]]("site_product(R, T, V)"),
+									word)))
 						split := b.Have(
 							"the projections select two component words and factor the product coefficient",
 							"(∀s:B. «even»(word)(s) ∈ T.labels(s)) ∧ "+
 								"(∀s:B. «odd»(word)(s) ∈ V.labels(s)) ∧ "+
 								"(λs:B. label_pair(«even»(word)(s), «odd»(word)(s))) = word ∧ "+
 								"site_product(R, T, V).coeff(word) = T.coeff(«even»(word)) * V.coeff(«odd»(word))",
-							By(labelAtEverySite, tensor_restriction.ProductWordComponents.At(ringTerm, T, V, word)))
+							By(labelAtEverySite, site_tensor.ProductWordComponents.At(ringTerm, T, V, word)))
 						even := b.TermAs[Fun2[B, Nat, Nat]]("«even»(word)")
 						odd := b.TermAs[Fun2[B, Nat, Nat]]("«odd»(word)")
 						validWords := b.Have(
@@ -464,8 +463,8 @@ func productWithRankOneCut(ctx *Script, normalizedParts *GoalStackNode) *GoalSta
 								firstOn,
 								secondOn,
 								split,
-								tensor_restriction.LabelledWordOnSites.At(ringTerm, J, T, even),
-								tensor_restriction.LabelledWordOnSites.At(ringTerm, J, V, odd)))
+								site_tensor.LabelledWordOnSites.At(ringTerm, J, T, even),
+								site_tensor.LabelledWordOnSites.At(ringTerm, J, V, odd)))
 						_, firstSummand := b.LetAs[Fun[C, A]]("firstSummand",
 							"λk:C. firstLeft(k, «left cut»(«even»(word))) * firstRight(k, «right cut»(«even»(word)))")
 						_, newSummand := b.LetAs[Fun[C, A]]("newSummand",
@@ -605,7 +604,7 @@ func rankOnePowersAcrossCut(ctx *Script, productCut *GoalStackNode) *GoalStackNo
 				firstEquation := b.Have(
 					"the first power is the tensor product with the unit",
 					"«powers»(suc(0)) = «with unit»",
-					Simp(Fwd(tensor_restriction.SitePowerDef), Fwd(comm_monoid.MonoidPowDef)),
+					Simp(Fwd(site_tensor.SitePowerDef), Fwd(comm_monoid.MonoidPowDef)),
 					Basic())
 				unitComparison := b.Have(
 					"the first power is a restriction of the input",
@@ -630,14 +629,10 @@ func rankOnePowersAcrossCut(ctx *Script, productCut *GoalStackNode) *GoalStackNo
 			"multiply the first factor by the preceding rank-one power",
 			func(b *Argument, previousRankOne Fact) {
 				previous := b.TermAs[SiteTensor[A, B]]("«powers»(suc(n))")
-				exponent := b.TermAs[Nat]("suc(n)")
 				previousOn := b.Have(
 					"the preceding power is a tensor on J",
 					"site_tensor_on(R, J, «powers»(suc(n)))",
-					By(
-						sourceOn,
-						tensor_restriction.SitePowerDef.At(ringTerm, T, exponent),
-						site_tensor.PowerOn.Read(R).At(J, T, exponent)))
+					ByStructure(R, sourceOn))
 				productRankOne := b.Have(
 					"the product of the two rank-one factors is rank one",
 					"site_cut_factorization(R, J, S, {0}, site_product(R, T, «powers»(suc(n))))",
@@ -652,7 +647,7 @@ func rankOnePowersAcrossCut(ctx *Script, productCut *GoalStackNode) *GoalStackNo
 				nextEquation := b.Have(
 					"the next power is this product",
 					"«powers»(suc(suc(n))) = site_product(R, T, «powers»(suc(n)))",
-					Simp(Fwd(tensor_restriction.SitePowerDef), Fwd(comm_monoid.MonoidPowDef)),
+					Simp(Fwd(site_tensor.SitePowerDef), Fwd(comm_monoid.MonoidPowDef)),
 					Basic())
 				b.Show(
 					"substitute the successor power",

@@ -58,9 +58,10 @@ func TestBy_LooseReadingTupleGroundsTheLawAtItsOwnBinders(t *testing.T) {
 	t.Run("the tuple runs in the law's order", func(t *testing.T) {
 		e, s := looseReadingTupleLeaf(t)
 		goal := s.goalIndex[soleGoal(t, e, s.ID).ID].node.Goal
-		specs, _, _, err := e.byReadingPremises(s, goal, looseReadingTupleBy(whole).WithLemmas[0], nil)
+		read, err := e.byReadingPremises(s, goal, looseReadingTupleBy(whole).WithLemmas[0], nil)
 		require.NoError(t, err)
-		require.NotEmpty(t, specs)
+		require.NotEmpty(t, read.specs)
+		specs := read.specs
 		printed := make([]string, len(specs[0].Witnesses))
 		for i, w := range specs[0].Witnesses {
 			printed[i], _, _ = strings.Cut(ext.PrintTerm(w), "⟨")

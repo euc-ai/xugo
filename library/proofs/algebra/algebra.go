@@ -70,6 +70,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/principal_ideal_domain"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/real_discrete_subgroup"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/scalar_extension"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/sublinear_function"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/tate_module"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/adic_integers"

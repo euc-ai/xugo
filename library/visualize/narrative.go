@@ -497,6 +497,16 @@ func (s *Site) owned() []string {
 	return slices.Sorted(maps.Keys(ids))
 }
 
+// Told is the narratives the site holds, by the id of the unit each is
+// of, as their pages show them: their formulas typeset.
+func (s *Site) Told() map[string]Narrative {
+	told := make(map[string]Narrative, len(s.told))
+	for id, held := range s.told {
+		told[id] = *held.narrative
+	}
+	return told
+}
+
 // hasOwn says whether the site gives a unit a page of its own (owned).
 func (s *Site) hasOwn(id string) bool {
 	_, own := s.own[id]

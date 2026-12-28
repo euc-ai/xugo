@@ -23,7 +23,7 @@ var PlaneDotCoordinates = planeDotCoordinatesThm{family.Add(registry.ProofEntry{
 	Name: "PlaneDotCoordinates",
 	Key:  "prop_72e2ca207697275e",
 	Build: family.Theorem(
-		"∀u v:(num → real). dot⟨2⟩(real_add, real_mul, u, v) = u(0) * v(0) + u(1) * v(1)",
+		"∀u v:(num → real). ⟪u, v⟫_2 = u(0) * v(0) + u(1) * v(1)",
 		func(a *Argument, u, v *Arrow[Nat, Real]) {
 			two := a.TermAs[Nat]("2")
 			a.Show(
@@ -48,16 +48,16 @@ var PointBelowSupport = pointBelowSupportThm{family.Add(registry.ProofEntry{
 				"finite(S)",
 				"v ∈ S",
 			},
-			Conclusion: "dot⟨2⟩(real_add, real_mul, v, u) ≤ plane_support(S, u)",
+			Conclusion: "⟪v, u⟫_2 ≤ plane_support(S, u)",
 			Abbrev: Abbrev{
-				{Name: "values", Text: "{dot⟨2⟩(real_add, real_mul, w, u):real | w:num → real | w ∈ S}"},
+				{Name: "values", Text: "{⟪w, u⟫_2:real | w:num → real | w ∈ S}"},
 			},
 		},
 		func(a *Argument, S *Expr[Set[Fun[Nat, Real]]], v, u *Arrow[Nat, Real], finiteS, vIn Fact) {
-			value := a.TermAs[Fun[Fun[Nat, Real], Real]]("λw:num → real. dot⟨2⟩(real_add, real_mul, w, u)")
+			value := a.TermAs[Fun[Fun[Nat, Real], Real]]("λw:num → real. ⟪w, u⟫_2")
 			asImage := a.Have(
 				"the values of the dot product with u on S are the image of S",
-				"«values» = image(λw:num → real. dot⟨2⟩(real_add, real_mul, w, u), S)",
+				"«values» = image(λw:num → real. ⟪w, u⟫_2, S)",
 				BySets())
 			finiteValues := a.Have(
 				"so they are finitely many",
@@ -65,7 +65,7 @@ var PointBelowSupport = pointBelowSupportThm{family.Add(registry.ProofEntry{
 				By(finiteS, asImage, finite_set.FiniteImage.At(value, S)))
 			member := a.Have(
 				"the value at v is one of them",
-				"dot⟨2⟩(real_add, real_mul, v, u) ∈ «values»",
+				"⟪v, u⟫_2 ∈ «values»",
 				BySets(vIn))
 			nonempty := a.Have(
 				"so there is at least one",
@@ -86,10 +86,10 @@ var SupportAttained = supportAttainedThm{family.Add(registry.ProofEntry{
 	Build: family.Theorem(Statement{
 		Binders:    "∀S:set(num → real). ∀u:(num → real).",
 		Hypotheses: []string{"finite(S)", "S ≠ ∅"},
-		Conclusion: "∃x:(num → real). x ∈ S ∧ plane_support(S, u) = dot⟨2⟩(real_add, real_mul, x, u)",
+		Conclusion: "∃x:(num → real). x ∈ S ∧ plane_support(S, u) = ⟪x, u⟫_2",
 	}, func(a *Argument, S *Expr[Set[Fun[Nat, Real]]], u *Arrow[Nat, Real], finite, nonempty Fact) {
-		value := a.TermAs[Fun[Fun[Nat, Real], Real]]("λx:(num → real). dot⟨2⟩(real_add, real_mul, x, u)")
-		V, VDef := a.LetAs[Set[Real]]("V", "image(λx:(num → real). dot⟨2⟩(real_add, real_mul, x, u), S)")
+		value := a.TermAs[Fun[Fun[Nat, Real], Real]]("λx:(num → real). ⟪x, u⟫_2")
+		V, VDef := a.LetAs[Set[Real]]("V", "image(λx:(num → real). ⟪x, u⟫_2, S)")
 		supremum := a.Have(
 			"the support is the supremum of the values the vertices take",
 			"plane_support(S, u) = sup(V)",
@@ -123,11 +123,11 @@ var SupportLeastBound = supportLeastBoundThm{family.Add(registry.ProofEntry{
 			Binders: "∀S:set(num → real). ∀u:(num → real). ∀c:real.",
 			Hypotheses: []string{
 				"S ≠ ∅",
-				"∀v:(num → real). v ∈ S ⇒ dot⟨2⟩(real_add, real_mul, v, u) ≤ c",
+				"∀v:(num → real). v ∈ S ⇒ ⟪v, u⟫_2 ≤ c",
 			},
 			Conclusion: "plane_support(S, u) ≤ c",
 			Abbrev: Abbrev{
-				{Name: "values", Text: "{dot⟨2⟩(real_add, real_mul, w, u):real | w:num → real | w ∈ S}"},
+				{Name: "values", Text: "{⟪w, u⟫_2:real | w:num → real | w ∈ S}"},
 			},
 		},
 		func(
@@ -163,8 +163,7 @@ var WeightedDot = weightedDotThm{family.Add(registry.ProofEntry{
 				"W * v(0) = Σ_{k<n} c(k) * r(k, 0)",
 				"W * v(1) = Σ_{k<n} c(k) * r(k, 1)",
 			},
-			Conclusion: "W * dot⟨2⟩(real_add, real_mul, v, u) = " +
-				"Σ_{k<n} c(k) * dot⟨2⟩(real_add, real_mul, r(k), u)",
+			Conclusion: "W * ⟪v, u⟫_2 = Σ_{k<n} c(k) * ⟪r(k), u⟫_2",
 		},
 		func(a *Argument, n *Expr[Nat], c *Arrow[Nat, Real], r *Arrow2[Nat, Nat, Real], W *Expr[Real],
 			v, u *Arrow[Nat, Real], first, second Fact) {
@@ -224,13 +223,13 @@ var HullHoldsAverage = hullHoldsAverageThm{family.Add(registry.ProofEntry{
 			total := a.TermAs[Real]("Σ_{k<n} c(k)")
 			bound := a.Have(
 				"against every direction the dot product with v is at most the support of S",
-				"∀u:(num → real). dot⟨2⟩(real_add, real_mul, v, u) ≤ plane_support(S, u)",
+				"∀u:(num → real). ⟪v, u⟫_2 ≤ plane_support(S, u)",
 				Derive(func(b *Argument) {
 					u := b.FixAs[Fun[Nat, Real]]("u")
 					support := b.TermAs[Real]("plane_support(S, u)")
 					termwise := b.Have(
 						"each weighted value is at most the weighted support",
-						"∀k:num. k < n ⇒ c(k) * dot⟨2⟩(real_add, real_mul, r(k), u) ≤ c(k) * plane_support(S, u)",
+						"∀k:num. k < n ⇒ c(k) * ⟪r(k), u⟫_2 ≤ c(k) * plane_support(S, u)",
 						Derive(func(d *Argument) {
 							k := d.FixAs[Nat]("k")
 							kBelow := d.Assume()
@@ -243,7 +242,7 @@ var HullHoldsAverage = hullHoldsAverageThm{family.Add(registry.ProofEntry{
 									At(PointBelowSupport, S, d.TermAs[Fun[Nat, Real]]("r(k)"), u),
 									real_order_ring.LessEqMulLeft.At(
 										d.TermAs[Real]("c(k)"),
-										d.TermAs[Real]("dot⟨2⟩(real_add, real_mul, r(k), u)"),
+										d.TermAs[Real]("⟪r(k), u⟫_2"),
 										support)))
 						}))
 					b.Show(
@@ -255,7 +254,7 @@ var HullHoldsAverage = hullHoldsAverageThm{family.Add(registry.ProofEntry{
 							num_segment.FiniteBelowStrict.At(n),
 							real_sum.Monotone.At(
 								below,
-								b.TermAs[Fun[Nat, Real]]("λk:num. c(k) * dot⟨2⟩(real_add, real_mul, r(k), u)"),
+								b.TermAs[Fun[Nat, Real]]("λk:num. c(k) * ⟪r(k), u⟫_2"),
 								b.TermAs[Fun[Nat, Real]]("λk:num. c(k) * plane_support(S, u)")),
 							real_sum.ScalarRight.At(support, c, below)))
 				}))
@@ -279,8 +278,7 @@ var SupportSumBound = supportSumBoundThm{family.Add(registry.ProofEntry{
 			Hypotheses: []string{
 				"S ≠ ∅",
 				"T ≠ ∅",
-				"∀s t:(num → real). " +
-					"    s ∈ S ∧ t ∈ T ⇒ dot⟨2⟩(real_add, real_mul, s, y) + dot⟨2⟩(real_add, real_mul, t, z) ≤ m",
+				"∀s t:(num → real). s ∈ S ∧ t ∈ T ⇒ ⟪s, y⟫_2 + ⟪t, z⟫_2 ≤ m",
 			},
 			Conclusion: "plane_support(S, y) + plane_support(T, z) ≤ m",
 		},
@@ -288,13 +286,13 @@ var SupportSumBound = supportSumBoundThm{family.Add(registry.ProofEntry{
 			nonemptyS, nonemptyT, pairs Fact) {
 			perPoint := a.Have(
 				"each point of T leaves room for the support of S at y",
-				"∀t:(num → real). t ∈ T ⇒ dot⟨2⟩(real_add, real_mul, t, z) ≤ m - plane_support(S, y)",
+				"∀t:(num → real). t ∈ T ⇒ ⟪t, z⟫_2 ≤ m - plane_support(S, y)",
 				Derive(func(b *Argument) {
 					t := b.FixAs[Fun[Nat, Real]]("t")
 					tIn := b.Assume()
 					perS := b.Have(
 						"every point of S has s·y at most m − t·z",
-						"∀s:(num → real). s ∈ S ⇒ dot⟨2⟩(real_add, real_mul, s, y) ≤ m - dot⟨2⟩(real_add, real_mul, t, z)",
+						"∀s:(num → real). s ∈ S ⇒ ⟪s, y⟫_2 ≤ m - ⟪t, z⟫_2",
 						Derive(func(d *Argument) {
 							s := d.FixAs[Fun[Nat, Real]]("s")
 							sIn := d.Assume()
@@ -304,10 +302,7 @@ var SupportSumBound = supportSumBoundThm{family.Add(registry.ProofEntry{
 						}))
 					b.Show(
 						"so the support of S at y is at most m − t·z",
-						ByArith(
-							nonemptyS,
-							perS,
-							At(SupportLeastBound, S, y, b.TermAs[Real]("m - dot⟨2⟩(real_add, real_mul, t, z)"))))
+						ByArith(nonemptyS, perS, At(SupportLeastBound, S, y, b.TermAs[Real]("m - ⟪t, z⟫_2"))))
 				}))
 			a.Show(
 				"so the support of T at z is at most m minus the support of S at y",
@@ -338,12 +333,12 @@ var BalancedWeightsBound = balancedWeightsBoundThm{family.Add(registry.ProofEntr
 			Hypotheses: []string{
 				"finite(S)",
 				"finite(T)",
-				"∀v:(num → real). v ∈ plane_hull(S) ∩ plane_hull(T) ⇒ dot⟨2⟩(real_add, real_mul, v, x) ≤ m",
+				"∀v:(num → real). v ∈ plane_hull(S) ∩ plane_hull(T) ⇒ ⟪v, x⟫_2 ≤ m",
 				"∀i:num. i < N ⇒ r(i) ∈ S ∧ q(i) ∈ T ∧ &0 ≤ w(i)",
 				"Σ_{i<N} w(i) * (r(i, 0) - q(i, 0)) = &0",
 				"Σ_{i<N} w(i) * (r(i, 1) - q(i, 1)) = &0",
 			},
-			Conclusion: "Σ_{i<N} w(i) * dot⟨2⟩(real_add, real_mul, q(i), x) ≤ (Σ_{i<N} w(i)) * m",
+			Conclusion: "Σ_{i<N} w(i) * ⟪q(i), x⟫_2 ≤ (Σ_{i<N} w(i)) * m",
 		},
 		func(
 			a *Argument,
@@ -367,7 +362,7 @@ var BalancedWeightsBound = balancedWeightsBoundThm{family.Add(registry.ProofEntr
 				func(b *Argument, zero Fact) {
 					vanish := b.Have(
 						"every weighted term is zero",
-						"∀i:num. i < N ⇒ w(i) * dot⟨2⟩(real_add, real_mul, q(i), x) = &0",
+						"∀i:num. i < N ⇒ w(i) * ⟪q(i), x⟫_2 = &0",
 						Derive(func(d *Argument) {
 							i := d.FixAs[Nat]("i")
 							iBelow := d.Assume()
@@ -382,7 +377,7 @@ var BalancedWeightsBound = balancedWeightsBoundThm{family.Add(registry.ProofEntr
 						}))
 					sum := b.Have(
 						"so the weighted sum vanishes",
-						"Σ_{i<N} w(i) * dot⟨2⟩(real_add, real_mul, q(i), x) = &0",
+						"Σ_{i<N} w(i) * ⟪q(i), x⟫_2 = &0",
 						By(vanish, real_sum.EqZero))
 					b.Show(
 						"both sides are zero",
@@ -451,12 +446,11 @@ var BalancedWeightsBound = balancedWeightsBoundThm{family.Add(registry.ProofEntr
 						By(finiteT, tPoints, positive, plane, tAverage, At(HullHoldsAverage, T, N, w, q, v)))
 					atMost := b.Have(
 						"so the dot product of v with x is at most m",
-						"dot⟨2⟩(real_add, real_mul, v, x) ≤ m",
+						"⟪v, x⟫_2 ≤ m",
 						BySets(inS, inT, bounded.At(v)))
 					value := b.Have(
 						"the total weight times v·x is the weighted sum of the q(i)·x",
-						"(Σ_{i<N} w(i)) * dot⟨2⟩(real_add, real_mul, v, x) = "+
-							"Σ_{i<N} w(i) * dot⟨2⟩(real_add, real_mul, q(i), x)",
+						"(Σ_{i<N} w(i)) * ⟪v, x⟫_2 = Σ_{i<N} w(i) * ⟪q(i), x⟫_2",
 						By(tAverage, At(WeightedDot, N, w, q, total, v, x)))
 					b.Show(
 						"scale the bound on v·x by the positive total weight",
@@ -464,7 +458,7 @@ var BalancedWeightsBound = balancedWeightsBoundThm{family.Add(registry.ProofEntr
 							value,
 							positive,
 							atMost,
-							real_order_ring.LessEqMulLeft.At(total, b.TermAs[Real]("dot⟨2⟩(real_add, real_mul, v, x)"), m)))
+							real_order_ring.LessEqMulLeft.At(total, b.TermAs[Real]("⟪v, x⟫_2"), m)))
 				})
 		}),
 })}
@@ -486,7 +480,7 @@ var SplitAttainsBound = splitAttainsBoundThm{family.Add(registry.ProofEntry{
 				"S ≠ ∅",
 				"finite(T)",
 				"T ≠ ∅",
-				"∀v:(num → real). v ∈ plane_hull(S) ∩ plane_hull(T) ⇒ dot⟨2⟩(real_add, real_mul, v, x) ≤ m",
+				"∀v:(num → real). v ∈ plane_hull(S) ∩ plane_hull(T) ⇒ ⟪v, x⟫_2 ≤ m",
 			},
 			Conclusion: "∃y:(num → real). " +
 				"    vec⟨2⟩(&0, y) ∧ plane_support(S, y) + plane_support(T, vec_add(real_sub, x, y)) ≤ m",
@@ -520,7 +514,7 @@ var SplitAttainsBound = splitAttainsBoundThm{family.Add(registry.ProofEntry{
 					a.TermAs[Nat]("2"),
 					a.TermAs[Nat]("0"),
 					a.TermAs[Fun2[Nat, Nat, Real]]("λi j:num. fst(e(i), j) - snd(e(i), j)"),
-					a.TermAs[Fun[Nat, Real]]("λi:num. m - dot⟨2⟩(real_add, real_mul, snd(e(i)), x)")),
+					a.TermAs[Fun[Nat, Real]]("λi:num. m - ⟪snd(e(i)), x⟫_2")),
 				"C")
 			system := a.Conjuncts(
 				projection,
@@ -533,8 +527,7 @@ var SplitAttainsBound = splitAttainsBoundThm{family.Add(registry.ProofEntry{
 					Binders:    "∀w:(num → real).",
 					Hypotheses: []string{"w ∈ C"},
 					Conclusion: "Σ_{i<N} w(i) * " +
-						"(Σ_{j<0} (fst(e(i), j) - snd(e(i), j)) * x(j) - " +
-						"    (m - dot⟨2⟩(real_add, real_mul, snd(e(i)), x))) ≤ " +
+						"(Σ_{j<0} (fst(e(i), j) - snd(e(i), j)) * x(j) - (m - ⟪snd(e(i)), x⟫_2)) ≤ " +
 						"&0",
 				},
 				Derive(func(b *Argument) {
@@ -565,7 +558,7 @@ var SplitAttainsBound = splitAttainsBoundThm{family.Add(registry.ProofEntry{
 						}))
 					weak := b.Have(
 						"weak duality bounds the weighted values of the second points",
-						"Σ_{i<N} w(i) * dot⟨2⟩(real_add, real_mul, snd(e(i)), x) ≤ (Σ_{i<N} w(i)) * m",
+						"Σ_{i<N} w(i) * ⟪snd(e(i)), x⟫_2 ≤ (Σ_{i<N} w(i)) * m",
 						By(
 							finiteS,
 							finiteT,
@@ -578,10 +571,8 @@ var SplitAttainsBound = splitAttainsBoundThm{family.Add(registry.ProofEntry{
 					termwise := b.Have(
 						"each term is the weighted value less the weighted bound",
 						"∀i:num. "+
-							"    w(i) * "+
-							"    (Σ_{j<0} (fst(e(i), j) - snd(e(i), j)) * x(j) - "+
-							"        (m - dot⟨2⟩(real_add, real_mul, snd(e(i)), x))) = "+
-							"    w(i) * dot⟨2⟩(real_add, real_mul, snd(e(i)), x) - w(i) * m",
+							"    w(i) * (Σ_{j<0} (fst(e(i), j) - snd(e(i), j)) * x(j) - (m - ⟪snd(e(i)), x⟫_2)) = "+
+							"    w(i) * ⟪snd(e(i)), x⟫_2 - w(i) * m",
 						Derive(func(d *Argument) {
 							d.FixAs[Nat]("i")
 							d.Show(
@@ -589,7 +580,7 @@ var SplitAttainsBound = splitAttainsBoundThm{family.Add(registry.ProofEntry{
 								ByArith(real_sum.BelowClauses.At(
 									d.TermAs[Fun[Nat, Real]]("λj:num. (fst(e(i), j) - snd(e(i), j)) * x(j)"))))
 						}))
-					value := b.TermAs[Fun[Nat, Real]]("λi:num. w(i) * dot⟨2⟩(real_add, real_mul, snd(e(i)), x)")
+					value := b.TermAs[Fun[Nat, Real]]("λi:num. w(i) * ⟪snd(e(i)), x⟫_2")
 					b.Show(
 						"so the certificate's total is the weighted values less the total weight times m",
 						ByArith(
@@ -599,12 +590,9 @@ var SplitAttainsBound = splitAttainsBoundThm{family.Add(registry.ProofEntry{
 							real_sum.CongruenceEverywhere.At(
 								below,
 								b.TermAs[Fun[Nat, Real]](
-									"λi:num. "+
-										"    w(i) * "+
-										"    (Σ_{j<0} (fst(e(i), j) - snd(e(i), j)) * x(j) - "+
-										"        (m - dot⟨2⟩(real_add, real_mul, snd(e(i)), x)))"),
+									"λi:num. w(i) * (Σ_{j<0} (fst(e(i), j) - snd(e(i), j)) * x(j) - (m - ⟪snd(e(i)), x⟫_2))"),
 								b.TermAs[Fun[Nat, Real]](
-									"λi:num. w(i) * dot⟨2⟩(real_add, real_mul, snd(e(i)), x) - w(i) * m")),
+									"λi:num. w(i) * ⟪snd(e(i)), x⟫_2 - w(i) * m")),
 							real_sum.Sub.At(below, value, b.TermAs[Fun[Nat, Real]]("λi:num. w(i) * m")),
 							real_sum.ScalarRight.At(m, w, below)))
 				}))
@@ -612,10 +600,7 @@ var SplitAttainsBound = splitAttainsBoundThm{family.Add(registry.ProofEntry{
 				"so the system has a solution y",
 				"∃y:(num → real). "+
 					"    (∀j:num. j < 0 ⇒ y(j) = x(j)) ∧ "+
-					"    (∀i:num. "+
-					"        i < N ⇒ "+
-					"        Σ_{j<2} (fst(e(i), j) - snd(e(i), j)) * y(j) ≤ "+
-					"        m - dot⟨2⟩(real_add, real_mul, snd(e(i)), x))",
+					"    (∀i:num. i < N ⇒ Σ_{j<2} (fst(e(i), j) - snd(e(i), j)) * y(j) ≤ m - ⟪snd(e(i)), x⟫_2)",
 				By(certified, system[2].At(x)))
 			rows := a.Conjuncts(
 				solution,
@@ -628,13 +613,7 @@ var SplitAttainsBound = splitAttainsBoundThm{family.Add(registry.ProofEntry{
 				ByArith(YDef, vec_space.VecDef))
 			pairBound := a.Have(
 				"every pair of points satisfies the split bound at Y",
-				Statement{
-					Binders:    "∀s t:(num → real).",
-					Hypotheses: []string{"s ∈ S", "t ∈ T"},
-					Conclusion: "dot⟨2⟩(real_add, real_mul, s, Y) + " +
-						"dot⟨2⟩(real_add, real_mul, t, vec_add(real_sub, x, Y)) ≤ " +
-						"m",
-				},
+				"∀s t:(num → real). s ∈ S ∧ t ∈ T ⇒ ⟪s, Y⟫_2 + ⟪t, vec_add(real_sub, x, Y)⟫_2 ≤ m",
 				Derive(func(b *Argument) {
 					s := b.FixAs[Fun[Nat, Real]]("s")
 					t := b.FixAs[Fun[Nat, Real]]("t")
@@ -701,7 +680,7 @@ var PolygonSupport = polygonSupportThm{family.Add(registry.ProofEntry{
 				"plane_support(plane_hull(S) ∩ plane_hull(T), x) ≤ min(plane_support(S, x), plane_support(T, x))",
 			Abbrev: Abbrev{
 				{Name: "hulls", Text: "plane_hull(S) ∩ plane_hull(T)"},
-				{Name: "values", Text: "{dot⟨2⟩(real_add, real_mul, w, x):real | w:num → real | w ∈ «hulls»}"},
+				{Name: "values", Text: "{⟪w, x⟫_2:real | w:num → real | w ∈ «hulls»}"},
 				{Name: "splits", Text: "{plane_support(S, y) + plane_support(T, vec_add(real_sub, x, y)):real | " +
 					"    y:num → real | " +
 					"    vec⟨2⟩(&0, y)}"},
@@ -716,8 +695,7 @@ var PolygonSupport = polygonSupportThm{family.Add(registry.ProofEntry{
 				Statement{
 					Binders:    "∀v u:(num → real).",
 					Hypotheses: []string{"v ∈ «hulls»", "vec⟨2⟩(&0, u)"},
-					Conclusion: "dot⟨2⟩(real_add, real_mul, v, u) ≤ plane_support(S, u) ∧ " +
-						"dot⟨2⟩(real_add, real_mul, v, u) ≤ plane_support(T, u)",
+					Conclusion: "⟪v, u⟫_2 ≤ plane_support(S, u) ∧ ⟪v, u⟫_2 ≤ plane_support(T, u)",
 				},
 				Derive(func(b *Argument) {
 					b.FixAs[Fun[Nat, Real]]("v")
@@ -738,13 +716,13 @@ var PolygonSupport = polygonSupportThm{family.Add(registry.ProofEntry{
 				}))
 			atMost := a.Have(
 				"every point of the intersection is below its support at x",
-				"∀v:(num → real). v ∈ «hulls» ⇒ dot⟨2⟩(real_add, real_mul, v, x) ≤ plane_support(«hulls», x)",
+				"∀v:(num → real). v ∈ «hulls» ⇒ ⟪v, x⟫_2 ≤ plane_support(«hulls», x)",
 				Derive(func(b *Argument) {
 					b.FixAs[Fun[Nat, Real]]("v")
 					vIn := b.Assume()
 					member := b.Have(
 						"its value is one of the values",
-						"dot⟨2⟩(real_add, real_mul, v, x) ∈ «values»",
+						"⟪v, x⟫_2 ∈ «values»",
 						BySets(vIn))
 					b.Show(
 						"a bounded set of reals lies below its supremum",
@@ -754,15 +732,11 @@ var PolygonSupport = polygonSupportThm{family.Add(registry.ProofEntry{
 							member,
 							real_sup_inf.MemberLessEqSup.At(
 								b.TermAs[Set[Real]]("«values»"),
-								b.TermAs[Real]("dot⟨2⟩(real_add, real_mul, v, x)"))))
+								b.TermAs[Real]("⟪v, x⟫_2"))))
 				}))
 			belowBoth := a.Have(
 				"every point of the intersection is below both supports at x",
-				Statement{
-					Binders:    "∀v:(num → real).",
-					Hypotheses: []string{"v ∈ «hulls»"},
-					Conclusion: "dot⟨2⟩(real_add, real_mul, v, x) ≤ min(plane_support(S, x), plane_support(T, x))",
-				},
+				"∀v:(num → real). v ∈ «hulls» ⇒ ⟪v, x⟫_2 ≤ min(plane_support(S, x), plane_support(T, x))",
 				BySets(planeX, inHulls, real_sup_inf.LessEqMin))
 			below := a.Have(
 				"so the support of the intersection is at most both supports",
@@ -792,16 +766,14 @@ var PolygonSupport = polygonSupportThm{family.Add(registry.ProofEntry{
 						Statement{
 							Binders:    "∀v:(num → real).",
 							Hypotheses: []string{"v ∈ «hulls»"},
-							Conclusion: "dot⟨2⟩(real_add, real_mul, v, x) ≤ " +
-								"plane_support(S, y) + plane_support(T, vec_add(real_sub, x, y))",
+							Conclusion: "⟪v, x⟫_2 ≤ plane_support(S, y) + plane_support(T, vec_add(real_sub, x, y))",
 						},
 						Derive(func(d *Argument) {
 							v := d.FixAs[Fun[Nat, Real]]("v")
 							vIn := d.Assume()
 							decompose := d.Have(
 								"v·x is v·y plus v·(x − y)",
-								"dot⟨2⟩(real_add, real_mul, v, x) = "+
-									"dot⟨2⟩(real_add, real_mul, v, y) + dot⟨2⟩(real_add, real_mul, v, vec_add(real_sub, x, y))",
+								"⟪v, x⟫_2 = ⟪v, y⟫_2 + ⟪v, vec_add(real_sub, x, y)⟫_2",
 								Simp(Fwd(PlaneDotCoordinates), Fwd(vec_space.VecAddDef)),
 								ByArith())
 							d.Show(

@@ -1,6 +1,7 @@
 package omega
 
 import (
+	"math/big"
 	"slices"
 	"testing"
 
@@ -96,7 +97,7 @@ func TestIntRefuteProof_EliminatesEquations(t *testing.T) {
 // nodes replays to ⊥.
 func TestEliminateEquations_RowsAndCertificate(t *testing.T) {
 	installTestBundle(t)
-	p, built := buildIntProv([]LinConstraint{
+	p, built := buildIntProv(natRing, []LinConstraint{
 		con(tn("n"), tn("2 * q + r"), opEQ),
 		con(tn("1"), tn("r"), opLE), con(tn("r"), tn("1"), opLE),
 		con(tn("2"), tn("n"), opLE), con(tn("n"), tn("2"), opLE),
@@ -125,7 +126,7 @@ func TestEliminateEquations_RowsAndCertificate(t *testing.T) {
 			t.Errorf("input row %d has the negative multiplier %s", j, certificate[j])
 		}
 	}
-	w, ok := replay(e.nodes, certificate)
+	w, ok := replay(natRing, e.nodes, certificate)
 	if !ok || !w.Conclusion().Equals(prop.F) {
 		t.Fatalf("the certificate over the nodes does not replay to ⊥ (ok=%v)", ok)
 	}
@@ -135,7 +136,7 @@ func TestEliminateEquations_RowsAndCertificate(t *testing.T) {
 // atoms has coefficient ±1 is not solved, and the caller keeps its rows.
 func TestEliminateEquations_NoUnitAtomDeclines(t *testing.T) {
 	installTestBundle(t)
-	p, built := buildIntProv([]LinConstraint{
+	p, built := buildIntProv(natRing, []LinConstraint{
 		con(tn("2 * a"), tn("3 * b"), opEQ), con(tn("a"), tn("7"), opLT),
 	})
 	if !built {
@@ -144,6 +145,61 @@ func TestEliminateEquations_NoUnitAtomDeclines(t *testing.T) {
 	fm, prs := finalize(p.tbl, p.fm, p.prs)
 	if _, eliminated := eliminateEquations(p.tbl, fm, prs, natEliminationLeaves); eliminated {
 		t.Error("2a = 3b eliminated, and neither atom has coefficient ±1")
+	}
+}
+
+// TestRowLine_TheTwoHalvesOfAnEquation: a row and its negation have one
+// key and opposite signs, whatever entry is the first nonzero one and
+// however wide the entries are; a row and a multiple of it, or a row and
+// one differing in its constant, have different keys. The row of zeros is
+// its own negation.
+func TestRowLine_TheTwoHalvesOfAnEquation(t *testing.T) {
+	wide := integerOfBig(new(big.Int).Lsh(big.NewInt(3), 80))
+	ints := func(ns ...int64) []_Integer {
+		out := make([]_Integer, len(ns))
+		for i, n := range ns {
+			out[i] = integerOf(n)
+		}
+		return out
+	}
+	negated := func(cs []_Integer) []_Integer {
+		out := make([]_Integer, len(cs))
+		for i, c := range cs {
+			out[i] = c.neg()
+		}
+		return out
+	}
+	for _, tc := range []struct {
+		name   string
+		coeffs []_Integer
+		konst  _Integer
+	}{
+		{"first coefficient positive", ints(1, -2, 0), integerOf(3)},
+		{"first coefficient negative", ints(-1, 2, 0), integerOf(-3)},
+		{"leading zeros", ints(0, 0, -5), integerOf(7)},
+		{"no atom, a constant", ints(0, 0, 0), integerOf(4)},
+		{"a wide coefficient", []_Integer{integerOf(0), wide, integerOf(-1)}, wide.neg()},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			l, n := lineOf(tc.coeffs, tc.konst), lineOf(negated(tc.coeffs), tc.konst.neg())
+			if l.key != n.key || l.sign == 0 || l.sign != -n.sign || l.opposite() != n {
+				t.Errorf("row %v and its negation: lines %+v and %+v, want one key and opposite signs", tc.coeffs, l, n)
+			}
+			doubled := make([]_Integer, len(tc.coeffs))
+			for i, c := range tc.coeffs {
+				doubled[i] = c.add(c)
+			}
+			if lineOf(doubled, tc.konst.add(tc.konst)).key == l.key {
+				t.Errorf("row %v and its double share a key", tc.coeffs)
+			}
+			if lineOf(tc.coeffs, tc.konst.add(integerOne)).key == l.key {
+				t.Errorf("row %v and the row with its constant moved share a key", tc.coeffs)
+			}
+		})
+	}
+	zero := lineOf(ints(0, 0), integerOf(0))
+	if zero.sign != 0 || zero.opposite() != zero {
+		t.Errorf("the row of zeros: line %+v, want sign 0 and its own opposite", zero)
 	}
 }
 
@@ -207,7 +263,7 @@ func TestDivModFacts_BothConjunctsForEitherAtom(t *testing.T) {
 		{"the quotient", []Term{divT(n, two)}},
 		{"both", []Term{modT(n, two), divT(n, two)}},
 	} {
-		facts := divModFacts(tc.atoms, nil)
+		facts := divModFacts(proveLinThenInt, tc.atoms, nil)
 		if got := count(facts, bound); got != 1 {
 			t.Errorf("%s: the bound nat_mod(n, 2) < 2 is injected %d times, want once", tc.name, got)
 		}

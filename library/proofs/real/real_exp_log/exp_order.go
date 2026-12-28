@@ -89,12 +89,13 @@ var ExpPositive = expPositiveThm{family.Add(registry.ProofEntry{
 				"exp(x/2)·exp(−x/2) = exp(x/2 + (−x/2)) = exp(0) = 1",
 				"exp(x / &2) * exp(-(x / &2)) = &1",
 				By(ExpAdd.At(half, arg.TermAs[Real]("-(x / &2)")), real_ring.AddRightInv.At(half), ExpZero))
+			nonzero := arg.Have(
+				"a product equal to 1 has no factor 0, so exp(x/2) is not 0",
+				"exp(x / &2) ≠ &0",
+				ByArith(unit))
 			arg.Show(
-				"a product equal to 1 has no factor 0, so exp(x/2) is not 0 and its square exp(x) is positive",
-				ByArith(
-					square,
-					unit,
-					real_ring.MulEqZero.At(arg.TermAs[Real]("exp(x / &2)"), arg.TermAs[Real]("exp(-(x / &2))"))))
+				"and exp(x), the square of a nonzero real, is positive",
+				ByArith(square, nonzero))
 		}),
 })}
 

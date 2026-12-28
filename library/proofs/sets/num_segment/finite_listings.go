@@ -15,7 +15,8 @@ import (
 // FiniteListingFromPrefix — a list b(0), …, b(s − 1) of distinct points of a
 // finite set D extends to a listing δ of all of D by the numbers below its
 // size, with an inverse π returning each point's place: the unlisted points of
-// D are listed after the first s places.
+// D are listed after the first s places. FiniteListing is the case of the empty
+// list.
 var FiniteListingFromPrefix = finiteListingFromPrefixThm{family.Add(registry.ProofEntry{
 	Name: "FiniteListingFromPrefix",
 	Key:  "prop_c12202becc7aceb3",
@@ -229,6 +230,25 @@ var FiniteListingFromPrefix = finiteListingFromPrefixThm{family.Add(registry.Pro
 				"δ lists D after b, and π returns each point's place",
 				By(fits, count, deltaDef, into, piParts[0], piParts[1], piParts[2]))
 		}),
+})}
+
+// FiniteListing — a finite set D is listed by the numbers below its size, with an inverse π
+// returning each point's place: FiniteListingFromPrefix extends the empty list to such a listing.
+var FiniteListing = finiteListingThm{family.Add(registry.ProofEntry{
+	Name: "FiniteListing",
+	Key:  "prop_a2df3bbeeabc218c",
+	Build: family.Theorem(Statement{
+		Binders:    "∀D:set(A).",
+		Hypotheses: []string{"finite(D)"},
+		Conclusion: "∃δ:(num → A). ∃π:(A → num). " +
+			"    (∀i:num. i < card(D) ⇒ δ(i) ∈ D ∧ π(δ(i)) = i) ∧ (∀d:A. d ∈ D ⇒ π(d) < card(D) ∧ δ(π(d)) = d)",
+	}, func(a *Argument, D *Expr[Set[A]], finite Fact) {
+		zero := a.TermAs[Nat]("0")
+		b := a.TermAs[Fun[Nat, A]]("λi:num. εd:A. d ∈ D")
+		a.Show(
+			"a list of no points has no point outside D and repeats none, so it extends to a listing of D",
+			ByArith(finite, FiniteListingFromPrefix.At(D, zero, b), functions.InjectiveOnDef))
+	}),
 })}
 
 // DigitRowSetCode — the nonempty sets of at most m rows, each row k digits below W

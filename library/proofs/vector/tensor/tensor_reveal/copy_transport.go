@@ -18,7 +18,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/tensor_restriction"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -850,13 +849,13 @@ var productWordHalves = productWordHalvesThm{family.Add(registry.ProofEntry{
 		productFormat := a.Have(
 			"the product is on J",
 			"site_tensor_on(R, J, site_product(R, T, U))",
-			By(R, leftFormat, rightFormat, site_tensor.ProductOn.At(ops, J, T, U)))
+			ByStructure(R, leftFormat, rightFormat))
 		labels := a.Have(
 			"the word reads a label of the product at every site",
 			"∀s:B. z(s) ∈ site_product(R, T, U).labels(s)",
 			By(productFormat, productWord, site_tensor.WordsOfFormat.At(ops, J, product)))
 		parts := a.Conjuncts(
-			GroupPremises(labels, tensor_restriction.ProductWordComponents.At(ops, T, U, z)),
+			GroupPremises(labels, site_tensor.ProductWordComponents.At(ops, T, U, z)),
 			"the even halves are labels of T",
 			"the odd halves are labels of U",
 			"the halves pair back to the word",
@@ -866,10 +865,10 @@ var productWordHalves = productWordHalvesThm{family.Add(registry.ProofEntry{
 			SplitConjAll(
 				Case(
 					"the even half has the left format",
-					By(leftFormat, parts[0], tensor_restriction.LabelledWordOnSites.At(ops, J, T, even))),
+					By(leftFormat, parts[0], site_tensor.LabelledWordOnSites.At(ops, J, T, even))),
 				Case(
 					"the odd half has the right format",
-					By(rightFormat, parts[1], tensor_restriction.LabelledWordOnSites.At(ops, J, U, odd))),
+					By(rightFormat, parts[1], site_tensor.LabelledWordOnSites.At(ops, J, U, odd))),
 				Case(
 					"pairing the halves recovers the product labels",
 					By(parts[2])),
@@ -948,7 +947,7 @@ func productCopyTransport(ctx *Script) *GoalStackNode {
 						halves := b.Have(
 							"the even and odd halves belong to the copied factors",
 							"(λi:num. l(2 * i)) ∈ Y₁.labels(s) ∧ (λi:num. l(2 * i + 1)) ∈ Y₂.labels(s)",
-							By(pairIn, tensor_restriction.ProductLabelHalves.At(ops, Y1, Y2, s, l)))
+							By(pairIn, site_tensor.ProductLabelHalves.At(ops, Y1, Y2, s, l)))
 						b.Show(
 							"pair the factorwise outputs for each map",
 							SplitConjAll(
@@ -1180,7 +1179,7 @@ var PoweredCopyTransport = poweredCopyTransportThm{family.Add(registry.ProofEntr
 					Case(
 						"each local format is the singleton padding label",
 						Simp(
-							Fwd(tensor_restriction.SitePowerDef),
+							Fwd(site_tensor.SitePowerDef),
 							Fwd(comm_monoid.MonoidPowDef),
 							Fwd(site_tensor.SiteUnitDef),
 							Fwd(site_tensor.SiteLabelsDef)),
@@ -1191,7 +1190,7 @@ var PoweredCopyTransport = poweredCopyTransportThm{family.Add(registry.ProofEntr
 					Case(
 						"the coefficient rule is the unit coefficient rule",
 						Simp(
-							Fwd(tensor_restriction.SitePowerDef),
+							Fwd(site_tensor.SitePowerDef),
 							Fwd(comm_monoid.MonoidPowDef),
 							Fwd(site_tensor.SiteUnitDef),
 							Fwd(site_tensor.SiteLabelsDef),
@@ -1219,21 +1218,11 @@ var PoweredCopyTransport = poweredCopyTransportThm{family.Add(registry.ProofEntr
 					poweredOriginal := b.Have(
 						"the preceding original power is on J",
 						"site_tensor_on(R, J, site_power(R, X, n))",
-						By(
-							Normalized,
-							R,
-							originalFormat,
-							tensor_restriction.SitePowerDef.At(ops, X, n),
-							site_tensor.PowerOn.At(ops, J, X, n)))
+						ByStructure(R, originalFormat))
 					poweredCopied := b.Have(
 						"the preceding copied power is on J",
 						"site_tensor_on(R, J, site_power(R, Y, n))",
-						By(
-							Normalized,
-							R,
-							copiedFormat,
-							tensor_restriction.SitePowerDef.At(ops, Y, n),
-							site_tensor.PowerOn.At(ops, J, Y, n)))
+						ByStructure(R, copiedFormat))
 					productRead := b.Have(
 						"the paired maps transport the coefficient test to the products",
 						"«copyTransport»(site_product(R, X, site_power(R, X, n)), "+
@@ -1259,9 +1248,9 @@ var PoweredCopyTransport = poweredCopyTransportThm{family.Add(registry.ProofEntr
 						By(
 							Normalized,
 							productRead,
-							tensor_restriction.SitePowerClauses.At(ops, X, n),
-							tensor_restriction.SitePowerClauses.At(ops, Y, n),
-							tensor_restriction.SitePowerClauses.At(ops, Q, n)))
+							site_tensor.SitePowerClauses.At(ops, X, n),
+							site_tensor.SitePowerClauses.At(ops, Y, n),
+							site_tensor.SitePowerClauses.At(ops, Q, n)))
 				})
 		})
 	}),

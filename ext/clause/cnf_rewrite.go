@@ -19,7 +19,9 @@
  * Main functions:
  * - cnfRewrite: Core recursive CNF conversion algorithm (tail's distribution).
  *   Handles quantifiers, AND/OR structures, and distributes OR over AND.
- *   Returns a PropWrapper representing ⊢ t = <term in CNF>.
+ *   Returns a PropWrapper representing ⊢ t = <term in CNF>. One conversion
+ *   is a distribution, which bounds the goroutines its subterms are
+ *   rewritten on.
  * - cnfRewriteWithTimeout: Wrapper adding timeout protection to CNF conversion.
  *   Focuses on standardizing the structure after basic CNF conversion is complete.
  * - insideDenoteRewrite: Extracts nested quantifiers using denotational rewrites.
@@ -34,6 +36,7 @@ package clause
 import (
 	"context"
 	"errors"
+	"runtime"
 
 	"github.com/euc-ai/xugo/core"
 	"github.com/euc-ai/xugo/ext"
@@ -47,11 +50,77 @@ var errCNF = errors.New("fail to convert to cnf")
 // empty conjunction — a legal but unrefutable input, so the refuter declines.
 var errNothingToRefute = errors.New("goal has no hypotheses; negated-goal CNF is empty")
 
+// distribution is one conversion of a term to its conjunctive normal
+// form: the rewrites of its subterms, and the goroutines they run on.
+//
+// The conjuncts of a conjunction and the two sides of a disjunction are
+// rewritten independently. A conversion is cut off by its context, which
+// a rewrite reads as it starts on a subterm and before it fans out; the
+// simplification and the distribution of the subterm it has started on
+// are not interrupted. So what a cut-off leaves to finish is the rewrites
+// in flight, and their number is what a distribution bounds: a rewrite
+// runs on a goroutine of its own while one of the slots is free, and
+// otherwise on its caller's goroutine, after its siblings there. The
+// slots are the processors less the caller's own, so a conversion runs
+// as wide as the machine and no wider.
+//
+// With a goroutine for every subterm reached, the rewrites in flight are
+// the whole front of the distribution, and on a term whose normal form
+// is exponential in its size the front is: a disjunction of 24
+// conjunctions of two atoms has hundreds of thousands of goroutines in
+// flight before its first conjunction is found too large, and half a
+// minute or more of them to finish; a statement of ten thousand nodes
+// with atoms the size of its set-builders, tens of thousands within the
+// half second, each holding its subterm and the simplification it had
+// begun, for minutes. Held to the slots, a rewrite goes down one subterm
+// before its caller starts on the next, so the conjunction that is too
+// large is reached first, and a cut-off waits for one simplification a
+// processor.
+//
+// The order the subterms are rewritten in is no part of the result: a
+// rewrite is a function of its subterm, and the results are assembled by
+// position.
+type distribution struct {
+	slots chan struct{}
+}
+
+func newDistribution() *distribution {
+	return &distribution{slots: make(chan struct{}, max(runtime.GOMAXPROCS(0)-1, 0))}
+}
+
+// each runs task(0) … task(n-1) and returns when all have: a task on a
+// goroutine of its own where a slot is free, the last one and those no
+// slot is free for on the caller's goroutine. A panic in a task is raised
+// here once the others have ended (utils.Tasks).
+func (d *distribution) each(n int, task func(i int)) {
+	tasks := utils.Tasks{}
+	defer tasks.Wait()
+	for i := range n {
+		if i < n-1 {
+			select {
+			case d.slots <- struct{}{}:
+				tasks.Go(func() {
+					defer func() { <-d.slots }()
+					task(i)
+				})
+				continue
+			default:
+			}
+		}
+		task(i)
+	}
+}
+
 // Rewrite a term to its conjunctive normal form.
-// It's recursive in itself.
 // The function attempts to transform a logical term into CNF by repeatedly
 // applying appropriate rewrite rules, with context for timeout handling.
-func cnfRewrite(ctx context.Context, t Term) (w *PropWrapper, err error) {
+func cnfRewrite(ctx context.Context, t Term) (*PropWrapper, error) {
+	return newDistribution().rewrite(ctx, t)
+}
+
+// rewrite is cnfRewrite on one subterm of the distribution's term.
+// It's recursive in itself.
+func (d *distribution) rewrite(ctx context.Context, t Term) (w *PropWrapper, err error) {
 	defer func() {
 		if w != nil && err == nil {
 			Assert(t.Equals(Lhs(w)) && !t.AlphaEquals(Rhs(w)) && w.NumHyps() == 0)
@@ -63,7 +132,7 @@ func cnfRewrite(ctx context.Context, t Term) (w *PropWrapper, err error) {
 	univVars, univBody := DecomposesFORALL(existsBody)
 
 	if !existsVars.Empty() || !univVars.Empty() {
-		if u, err := cnfRewrite(ctx, univBody); u != nil && err == nil {
+		if u, err := d.rewrite(ctx, univBody); u != nil && err == nil {
 			return prop.EqReplacementRewrite(u)(t), nil
 		} else if err != nil {
 			return nil, err
@@ -106,21 +175,18 @@ func cnfRewrite(ctx context.Context, t Term) (w *PropWrapper, err error) {
 
 		terms := DecomposesAND(Rhs(w))
 
-		// Process each conjunct in parallel
+		// Process the conjuncts independently, as wide as the
+		// distribution's slots allow.
 		thms := make([]*PropWrapper, len(terms))
 		fail := make(chan struct{}, 1)
-		wg := utils.Tasks{}
-		for i := range terms {
-			wg.Go(func() {
-				var e error
-				thms[i], e = cnfRewrite(ctx, terms[i])
-				if e != nil {
-					utils.TrySend(fail, struct{}{})
-					cancel()
-				}
-			})
-		}
-		wg.Wait()
+		d.each(len(terms), func(i int) {
+			var e error
+			thms[i], e = d.rewrite(ctx, terms[i])
+			if e != nil {
+				utils.TrySend(fail, struct{}{})
+				cancel()
+			}
+		})
 		if len(fail) > 0 {
 			return nil, errCNF
 		}
@@ -170,7 +236,7 @@ func cnfRewrite(ctx context.Context, t Term) (w *PropWrapper, err error) {
 			w = w.EqTrans(prop.CommuteOR(l, r))
 			w = w.EqTrans(prop.DistributeListORAND(Rhs(w)))
 
-			if u, err := cnfRewrite(ctx, Rhs(w)); err != nil {
+			if u, err := d.rewrite(ctx, Rhs(w)); err != nil {
 				return nil, err
 			} else if u != nil {
 				return w.EqTrans(u), nil
@@ -181,7 +247,7 @@ func cnfRewrite(ctx context.Context, t Term) (w *PropWrapper, err error) {
 		// Apply distributive law: OR over AND on the right side
 		if _, _, ok := MatchesAND(r); ok {
 			w = w.EqTrans(prop.DistributeListORAND(Rhs(w)))
-			if u, err := cnfRewrite(ctx, Rhs(w)); err != nil {
+			if u, err := d.rewrite(ctx, Rhs(w)); err != nil {
 				return nil, err
 			} else if u != nil {
 				return w.EqTrans(u), nil
@@ -189,20 +255,17 @@ func cnfRewrite(ctx context.Context, t Term) (w *PropWrapper, err error) {
 			return w, nil
 		}
 
-		// Process both sides of OR in parallel
-		var resultL *PropWrapper
-		fail := make(chan struct{}, 1)
-		left := utils.Tasks{}
-		left.Go(func() {
-			u, err := cnfRewrite(ctx, l)
-			if err != nil {
-				utils.TrySend(fail, struct{}{})
+		// Process the two sides of OR independently.
+		var resultL, resultR *PropWrapper
+		var errL, errR error
+		d.each(2, func(i int) {
+			if i == 0 {
+				resultL, errL = d.rewrite(ctx, l)
+			} else {
+				resultR, errR = d.rewrite(ctx, r)
 			}
-			resultL = u
 		})
-		resultR, errR := cnfRewrite(ctx, r)
-		left.Wait()
-		if errR != nil || len(fail) > 0 {
+		if errL != nil || errR != nil {
 			cancel()
 			return nil, errCNF
 		}
@@ -222,7 +285,7 @@ func cnfRewrite(ctx context.Context, t Term) (w *PropWrapper, err error) {
 			}
 
 			// Recursively apply CNF rewrite to the result
-			if u, err := cnfRewrite(ctx, Rhs(w)); err != nil {
+			if u, err := d.rewrite(ctx, Rhs(w)); err != nil {
 				return nil, err
 			} else if u != nil {
 				return w.EqTrans(u), nil
@@ -322,11 +385,15 @@ func insideDenoteRewrite(ctx context.Context) prop.Rewrite {
 // One round of cnfNormalizeWorkFlowTail's denoting stage, for the
 // non-prenexable nested quantifiers that survive the initial prelude+middle
 // stages: it denotes one such quantifier, then re-runs the prelude+middle to
-// renormalize the result.
+// renormalize the result. The renormalization keeps its memos from
+// round to round (prop.NormalizeRewriteWorkflowKeeping): a round changes
+// the term along the paths to the instances it folds and to the binders
+// its prenex merges rename, and the rest, shared with the round before,
+// is answered from them. One rewrite serves one stage.
 func rewriteWorkflow(ctx context.Context) prop.Rewrite {
 	return prop.ChainRewrites(
 		insideDenoteRewrite(ctx),
-		prop.NormalizeRewriteWorkflow,
+		prop.NormalizeRewriteWorkflowKeeping(),
 	)
 }
 

@@ -67,6 +67,38 @@ var SeriesPartialLe = seriesPartialLeThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// SeriesTermFinite — a series with a finite sum has finite terms: the term
+// at n is a summand of the partial sum to n, which lies below the sum and
+// is finite, and a finite sum with an infinite summand would be ∞.
+var SeriesTermFinite = seriesTermFiniteThm{family.Add(registry.ProofEntry{
+	Name: "SeriesTermFinite",
+	Key:  "prop_d6da2705cd518f73",
+	Build: family.Theorem(Statement{
+		Binders:    "∀a:(num → extended_nonneg_real). ∀n:num.",
+		Hypotheses: []string{"extended_series(a) ≠ extended_infinity"},
+		Conclusion: "a(n) ≠ extended_infinity",
+	}, func(arg *Argument, a *Arrow[Nat, ExtendedNonnegReal], n *Expr[Nat], finite Fact) {
+		partial := arg.Have(
+			"the partial sum to n lies below the finite sum, so it is finite",
+			"Σ_{i∈0 .. n} a(i) ≠ extended_infinity",
+			By(
+				finite,
+				SeriesPartialLe.At(a, n),
+				ExtendedLeDef.At(
+					arg.TermAs[ExtendedNonnegReal]("Σ_{i∈0 .. n} a(i)"),
+					arg.TermAs[ExtendedNonnegReal]("extended_series(a)"))))
+		segment := arg.TermAs[Set[Nat]]("0 .. n")
+		arg.Show(
+			"a(n) is one of its summands, n lying in 0 .. n, and an infinite summand would make it ∞",
+			By(
+				partial,
+				SumEqInfinity.At(a, segment),
+				num_segment.Finite.At(arg.TermAs[Nat]("0"), n),
+				num_segment.MembershipFromZero.At(n, n),
+				nat_order.LessEqRefl.At(n)))
+	}),
+})}
+
 // SeriesLeast — a bound on every partial sum bounds the sum.
 var SeriesLeast = seriesLeastThm{family.Add(registry.ProofEntry{
 	Name: "SeriesLeast",

@@ -407,47 +407,116 @@ func absQuantifier(t Term) Term {
 // check whether there are quantifiers or bool op terms inside the cnf components.
 // E.g. ∃y.P(∀x.Q(x)) or ∃y.P(x ∧ y).
 // This might make cnf refuter confused, so they should be taken out first.
+//
+// The answer is the first subterm SubTerms would enumerate whose body
+// under its abstractions is such a term, wrapped as SubTerms wraps it;
+// the walk that finds it visits each node once and wraps a subterm with
+// the binders it sits under at a hit alone (firstInsideSubTerm).
 func InsideQuantifierBoolOp(t Term) Term {
 	// We take _t to be the term that replace the outmost quantifiers to abstrictions.
 	// therefore, if any subterm of _t still has quantifeirs, it must be inside the term.
 	// E.g. when t = ∃y.P(∀x.Q(x), y), _t = λy.P(∀x.Q(x), y), so the only subterm of _t
 	// that still has quantifiers is ∀x.Q(x).
 	_t := absQuantifier(t)
-	for s := range SubTerms(_t) {
-		if s.Equals(_t) {
-			continue
-		}
-		_, _s := MatchesAbs(s)
-		if !MatchesFORALL(_s).IsZero() {
-			Assert(IsSub(s, t))
-			return s
-		}
-		if !MatchesEXISTS(_s).IsZero() {
-			Assert(IsSub(s, t))
-			return s
-		}
-		if !MatchesUNIQUE(_s).IsZero() {
-			Assert(IsSub(s, t))
-			return s
-		}
+	quantified := func(s Term) bool {
+		return !MatchesFORALL(s).IsZero() || !MatchesEXISTS(s).IsZero() || !MatchesUNIQUE(s).IsZero()
+	}
+	if s := firstInsideSubTerm(_t, quantified, _t); s != nil {
+		Assert(IsSub(s, t))
+		return s
 	}
 	// For bool op terms, we first decompose the body to components as much as possible,
 	// then add free abs vars to them, then check their subterms.
 	// If their subterms still contain bool op, they should be taken out.
-	absVars, _t := MatchesAbs(_t)
-	for _, term := range decomposeBinaryOp(_t) {
-		for s := range SubTerms(ReverseAbsFreeVars(term, absVars...)) {
-			if s.Equals(_t) {
-				continue
-			}
-			_, _s := MatchesAbs(s)
-			if _, _, ok := BinaryBooleanOpMatchers(_s); ok {
-				Assert(IsSub(s, t))
-				return s
-			}
+	absVars, body := MatchesAbs(_t)
+	boolOp := func(s Term) bool {
+		_, _, ok := BinaryBooleanOpMatchers(s)
+		return ok
+	}
+	for _, term := range decomposeBinaryOp(body) {
+		if s := firstInsideSubTerm(ReverseAbsFreeVars(term, absVars...), boolOp, body); s != nil {
+			Assert(IsSub(s, t))
+			return s
 		}
 	}
 	return nil
+}
+
+// absLevel is one abstraction SubTerms' enumeration of root passes
+// through on its way to a subterm: the node and its consecutive binders.
+type absLevel struct {
+	node Term
+	vars []VarTerm
+}
+
+// firstInsideSubTerm is the first term SubTerms(root) enumerates, other
+// than one equal to skip, whose body under its abstractions (MatchesAbs)
+// satisfies hit, wrapped with the binders it sits under as the
+// enumeration wraps it. The walk is the enumeration's: a node, then its
+// components for a binary connective, its function and argument
+// otherwise, and the body under an abstraction's consecutive binders;
+// past the shared-DAG gate a node is entered once. A node is tested
+// bare, since the wrapping adds abstractions MatchesAbs takes off again,
+// and the wrapping is built at a hit alone, level by level from the
+// inside, where a wrapped form α-equal to the abstraction it is wrapped
+// by is not a term the enumeration yields.
+func firstInsideSubTerm(root Term, hit func(Term) bool, skip Term) Term {
+	seen := SeenSetFor(root)
+	var levels []absLevel
+	var walk func(s Term) Term
+	yield := func(s Term) Term {
+		if _, body := MatchesAbs(s); !hit(body) {
+			return nil
+		}
+		w := s
+		for _, level := range slices.Backward(levels) {
+			w = ReverseAbsFreeVars(w, level.vars...)
+			if level.node.AlphaEquals(w) {
+				return nil
+			}
+		}
+		if w.Equals(skip) {
+			return nil
+		}
+		return w
+	}
+	walk = func(s Term) Term {
+		switch t := s.Core().(type) {
+		case VarTerm, ConstTerm:
+			return yield(s)
+		case AppliedTerm:
+			if seen.Visited(t) {
+				return nil
+			}
+			if w := yield(s); w != nil {
+				return w
+			}
+			if l, r, ok := binaryOpMatchers(t); ok {
+				if w := walk(l); w != nil {
+					return w
+				}
+				return walk(r)
+			}
+			if w := walk(t.Fun()); w != nil {
+				return w
+			}
+			return walk(t.Arg())
+		case AbsTerm:
+			if seen.Visited(t) {
+				return nil
+			}
+			if w := yield(s); w != nil {
+				return w
+			}
+			vars, body := MatchesAbs(t)
+			levels = append(levels, absLevel{node: Term(t), vars: vars})
+			w := walk(body)
+			levels = levels[:len(levels)-1]
+			return w
+		}
+		panic("Wrong term type.")
+	}
+	return walk(root)
 }
 
 // NaiveWalkNeedsMemo is the gate every DAG-walking primitive here

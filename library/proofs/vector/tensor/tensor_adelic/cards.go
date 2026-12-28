@@ -8,8 +8,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/topology/compact"
 	"github.com/euc-ai/xugo/library/proofs/topology/product_topology"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_envelope"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_functional"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_height"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_local_price"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/spectral_comparison"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -42,7 +42,7 @@ var CompactTestProjection = compactTestProjectionThm{family.Add(registry.ProofEn
 	Reading: "For a fixed test (K,T,S,λ), projecting the closed relation " +
 		"of local witnesses onto the common price space gives a closed subset.",
 	Deps: []registry.EntryLike{
-		tensor_local_price.LocalJointMotion,
+		tensor_functional.LocalJointMotion,
 		compact.CompactFip,
 		product_topology.Tychonoff,
 		product_topology.ProjectionClosedMap,
@@ -86,7 +86,7 @@ var AdelicComparison = adelicComparisonThm{family.Add(registry.ProofEntry{
 		"explicit local samples satisfying the global cost bounds and the finite product inequality.",
 	Deps: []registry.EntryLike{
 		Descent,
-		tensor_local_price.LocalJointMotion,
+		tensor_functional.LocalJointMotion,
 		number_field_places.FieldHost,
 		CompactTestProjection,
 		tensor_height.HeightComparison,
@@ -109,7 +109,7 @@ var ResiduePrice = residuePriceThm{family.Add(registry.ProofEntry{
 	Reading: "For the price and local samples of AdelicComparison a nonzero locally integral " +
 		"tensor T satisfies Pᵥ(T) ≤ H★(T). A nonzero reduction also satisfies Jᵥ(T̄) ≤ Pᵥ(T).",
 	Deps: []registry.EntryLike{
-		tensor_local_price.ResidueSlope,
+		tensor_functional.ResidueSlope,
 		AdelicComparison,
 	},
 	Build: family.Card(Statement{
@@ -157,7 +157,7 @@ var HomogeneousAdelicComparison = homogeneousAdelicComparisonThm{family.Add(regi
 	Deps: []registry.EntryLike{
 		AdelicComparison,
 		CompactTestProjection,
-		tensor_local_price.LocalJointMotion,
+		tensor_functional.LocalJointMotion,
 		relative_primes.ProductFormula,
 		spectral_comparison.NormalizedSpectrumCompact,
 	},

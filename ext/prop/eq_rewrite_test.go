@@ -11,6 +11,18 @@ import (
 	"go.uber.org/goleak"
 )
 
+func TestContextAbsEqShadowedBinder(t *testing.T) {
+	x := core.Var("x", TypeBool)
+	free := x.Rename()
+	premise := ForAll(x)(ForAll(x)(ext.WrapTerm(x).Eq(free))).Core()
+	for _, noSwap := range []bool{false, true} {
+		rule := contextAbsEqOpt(premise, noSwap)
+		assert.Equal(t, 1, rule.NumHyps())
+		assert.True(t, rule.Hyp(0).Equals(premise))
+		assert.True(t, rule.Conclusion().HasFree(free))
+	}
+}
+
 func TestEqRewrite(t *testing.T) {
 	x := Var("x", TypeBool)
 	y := Var("y", TypeBool)

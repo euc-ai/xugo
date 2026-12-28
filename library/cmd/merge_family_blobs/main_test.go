@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"maps"
 	"path/filepath"
 	"slices"
@@ -317,7 +318,7 @@ func TestMergeProofs(t *testing.T) {
 	encode := func(m map[string]string) []byte {
 		rows := new(familyblob.FamilyProofs)
 		for name, data := range m {
-			if err := rows.Put(cache, name, "key", 1, []byte(data)); err != nil {
+			if err := rows.Put(cache, name, "key", 1, []byte(data), nil); err != nil {
 				t.Fatal(err)
 			}
 		}
@@ -340,6 +341,25 @@ func TestMergeProofs(t *testing.T) {
 	got, err = mergeProofs(&_Outcome{}, marshal(t, cache), base, base, nil)
 	if err != nil || len(got) > 0 {
 		t.Fatal("deletion lost")
+	}
+	// A row is carried whole: the source digest its recording stamped
+	// comes with the program.
+	source := sha256.Sum256([]byte("source of b"))
+	stamped := new(familyblob.FamilyProofs)
+	if err := stamped.Put(cache, "b", "key", 1, []byte("theirs"), source[:]); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := stamped.Encode()
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err = mergeProofs(&_Outcome{}, marshal(t, cache), base, ours, raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	carried, err := familyblob.DecodeProofs(got)
+	if err != nil || !bytes.Equal(carried.Members["b"].GetSourceDigest(), source[:]) {
+		t.Fatalf("the merge dropped a row's source digest: %v", err)
 	}
 	cache.MemberDeps = map[string]*pproof.EntryList{"a": deps("new")}
 	got, err = mergeProofs(&out, marshal(t, cache), base, ours, theirs)

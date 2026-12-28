@@ -122,13 +122,17 @@ type _StructureContent interface{ structureContent() (core.Term, bool) }
 
 // instanceContent is what an instance says, where that is known before
 // the proof runs: a typed structure fact's content, a resident fact's
-// bound content or the content it was named by, or a bare reading's
-// statement at its own instance's content (readingInst.content).
+// bound content or the content it was named by, a bare reading's
+// statement at its own instance's content (readingInst.content), or
+// what a fact taken at witnesses states there (groundContent).
 func instanceContent(instance any) (core.Term, bool) {
 	switch v := instance.(type) {
 	case _StructureContent:
 		return v.structureContent()
 	case Fact:
+		if len(v.witnesses) > 0 && v.claim == nil && len(v.named) == 0 {
+			return groundContent(v)
+		}
 		if content, bound := v.BoundContent(); bound {
 			return content, true
 		}

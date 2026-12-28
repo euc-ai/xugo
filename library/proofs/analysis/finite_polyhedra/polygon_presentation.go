@@ -94,7 +94,7 @@ var HullInsideCuts = hullInsideCutsThm{family.Add(registry.ProofEntry{
 								ByArith(wDef, vec_space.VecDef))
 							generators := d.Have(
 								"each point of S meets the cut c",
-								"∀v:(num → real). v ∈ S ⇒ dot⟨2⟩(real_add, real_mul, v, w) ≤ -c(2)",
+								"∀v:(num → real). v ∈ S ⇒ ⟪v, w⟫_2 ≤ -c(2)",
 								Derive(func(e *Argument) {
 									v := e.FixAs[Fun[Nat, Real]]("v")
 									vIn := e.Assume()
@@ -1331,7 +1331,7 @@ var PolygonPresentation = polygonPresentationThm{family.Add(registry.ProofEntry{
 							xIn := d.Assume()
 							below := d.Have(
 								"in every plane direction x is below the support of B",
-								"∀u:(num → real). vec⟨2⟩(&0, u) ⇒ dot⟨2⟩(real_add, real_mul, x, u) ≤ plane_support(B, u)",
+								"∀u:(num → real). vec⟨2⟩(&0, u) ⇒ ⟪x, u⟫_2 ≤ plane_support(B, u)",
 								Derive(func(e *Argument) {
 									u := e.FixAs[Fun[Nat, Real]]("u")
 									e.Assume()

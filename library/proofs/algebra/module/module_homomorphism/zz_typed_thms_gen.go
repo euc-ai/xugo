@@ -11,6 +11,7 @@ import (
 	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/registry"
@@ -24,6 +25,7 @@ import (
 // family reads it from there, so the Go type is ONE type wherever a
 // signature spells it. A proof file of this family names them bare.
 type (
+	GroupOps[X TypePhantom]     = group.GroupOps[X]
 	ModuleOps[X, Y TypePhantom] = module_record.ModuleOps[X, Y]
 	RingOps[X TypePhantom]      = module_record.RingOps[X]
 )
@@ -505,6 +507,37 @@ func (th exactComposeZeroThm) Read(instance any) exactComposeZeroReading {
 
 func (th exactComposeZeroReading) At[Type1 TypePhantom](u *proof.Member[Type1, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(u), u)
+}
+
+type finiteSumHomThm struct{ entry *registry.ProofEntry }
+
+func (th finiteSumHomThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteSumHomThm) DepName() string { return th.entry.Name }
+
+func (th finiteSumHomThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteSumHomThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindI)
+}
+
+func (th finiteSumHomThm) At[Type0, Type1, Type2 TypePhantom](X ext.Typed[GroupOps[Type0]], Y ext.Typed[GroupOps[Type1]], J ext.Typed[ext.Set[Type2]], d ext.Typed[ext.Fun2[Type2, Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(X, Y, J, d)
+}
+
+type finiteSumHomReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th finiteSumHomReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th finiteSumHomThm) Read[S interface {
+	proof.StructurePhantom
+	group.GroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) finiteSumHomReading[Car0] {
+	return finiteSumHomReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th finiteSumHomReading[Car0]) At[Type0, Type1, Type2 TypePhantom](Y ext.Typed[GroupOps[Type1]], J ext.Typed[ext.Set[Type2]], d ext.Typed[ext.Fun2[Type2, Type0, Type1]]) Fact {
+	return th.fact.At(Y, J, d)
 }
 
 type firstIsomorphismThm struct{ entry *registry.ProofEntry }

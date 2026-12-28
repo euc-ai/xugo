@@ -1,5 +1,5 @@
-// vocab.go — the chapter's record types as phantoms of the typed term
-// surface, declared beside their mints (ext/holtype_phantom.go).
+// vocab.go — the chapter's record type as a phantom of the typed term
+// surface, declared beside its mint (ext/holtype_phantom.go).
 
 package marked_system
 
@@ -14,13 +14,4 @@ type TreePacket struct{}
 
 func (TreePacket) Reify() ext.HolType {
 	return MakeType("tree_packet")
-}
-
-// PacketSystem is `packet_system`: the packets of a system at its indices,
-// the matrix that mixes the indices, the basal depths, the current scale and
-// the residual widths.
-type PacketSystem struct{}
-
-func (PacketSystem) Reify() ext.HolType {
-	return MakeType("packet_system")
 }

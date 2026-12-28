@@ -41,6 +41,7 @@ binomial divisibility theorem is `nat_prime.PrimeDividesBinomial`.
 | `AlgebraicOverFiniteLocallyFinite` | A field algebraic over a finite subfield is locally finite. |
 | `FiniteDimensionalSpaceSize` | A finite-dimensional k-module of dimension n has q^n elements. |
 | `ProjectiveCount` | The one-dimensional subspaces satisfy $\lvert P(V) \rvert \cdot (q-1) = q^{\dim(V)} - 1$. |
+| `CodedGroupSize` | A group of naturals that ψ puts in bijection with the vectors over a finite field F supported below N has card(F)^N elements. |
 
 ## Frobenius
 

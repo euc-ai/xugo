@@ -73,6 +73,10 @@ type Engine struct {
 	// faultStore is the directory engine-fault records are written
 	// under (fault.go); empty = no record files.
 	faultStore string
+
+	// probeRunsLeft counts the probe runs of inspect left at their
+	// deadlines that have not ended (_ProbeBudget.left).
+	probeRunsLeft atomic.Int32
 }
 
 // EngineOption configures optional Engine features.
@@ -2216,7 +2220,10 @@ func (e *Engine) Inspect(ctx context.Context, sessionID string, req *InspectRequ
 	// The probes that read a clock run each under the probe budget
 	// (_ProbeBudget): the session lock is held for the whole pass, and
 	// one probe that does not end would hold every later command of the
-	// session with it.
+	// session with it. A run the budget ends is left to end on its own
+	// and the pass goes on; how it ended is recorded once it has, under
+	// the session's lock: an overrun where a unit of it read no clock,
+	// a fault where it broke.
 	budgetMs := ProbeDefaultBudgetMs
 	if req != nil && req.BudgetMs > 0 {
 		budgetMs = req.BudgetMs
@@ -2226,8 +2233,17 @@ func (e *Engine) Inspect(ctx context.Context, sessionID string, req *InspectRequ
 	budget := _ProbeBudget{
 		ctx:    ctx,
 		budget: time.Duration(budgetMs) * time.Millisecond,
-		overran: func(what string, deadline time.Time, stack string) {
-			e.noteOverrun(scope, what+" of inspect", deadline, stack)
+		left:   &e.probeRunsLeft,
+		ended: func(what string, deadline, end time.Time, stack string, fault *utils.Fault) {
+			s.mu.Lock()
+			defer s.mu.Unlock()
+			if fault != nil {
+				record := scope.record(*fault, "")
+				record.Late = true
+				e.fileFault(s, record)
+				return
+			}
+			e.noteOverrunAt(scope, what+" of inspect", deadline, end, stack, true)
 		},
 	}
 	res.StructuralFacts, res.Truncated = enumerateStructuralFacts(budget, focused.node.Goal, e.env)
@@ -3619,6 +3635,18 @@ func (e *Engine) runTacticOnClone(ctx context.Context, s *Session, goal core.Pro
 		// conclusion before it looks at any hyp, and then opens the
 		// first ∃-hyp it scans to; a named index opens THAT ∃-hyp and
 		// leaves the conclusion alone — the session twin of a.Unpack.
+		// strip_quant's count opens that many leading binders of the
+		// ∃-hypothesis at hyp_index and leaves the rest bound in it.
+		if tactic.Count != nil {
+			switch {
+			case tactic.Type != "strip_quant":
+				return nil, fmt.Errorf("%s takes no count: it is strip_quant's, the number of leading ∃-binders to open at hyp_index", tactic.Type)
+			case tactic.HypIndex == nil:
+				return nil, fmt.Errorf("strip_quant count %d names no hypothesis: it counts the leading ∃-binders of the one at hyp_index", *tactic.Count)
+			case *tactic.Count < 1:
+				return nil, fmt.Errorf("strip_quant count must be at least 1, got %d", *tactic.Count)
+			}
+		}
 		if tactic.HypIndex != nil {
 			idx := *tactic.HypIndex
 			if idx < 0 || idx >= goal.NumHyps() {
@@ -3655,8 +3683,16 @@ func (e *Engine) runTacticOnClone(ctx context.Context, s *Session, goal core.Pro
 			case "strip_quant":
 				shapeName = "∃x. …"
 				shapeOk = shaped(func(t core.Term) bool { return !ext.MatchesEXISTS(t).IsZero() })
-				if shapeOk {
+				switch {
+				case !shapeOk:
+				case tactic.Count == nil:
 					ok = proof.ApplyStripQuantAt(clone, idx)
+				default:
+					if binds := proof.LeadingWitnessesAt(goal, idx); *tactic.Count > binds {
+						return nil, fmt.Errorf("strip_quant count %d at hyp_index %d: the hypothesis has %d leading ∃-binder(s) (%s)",
+							*tactic.Count, idx, binds, ext.PrintTerm(hyp))
+					}
+					ok = proof.ApplyStripQuantAtFirst(clone, idx, *tactic.Count)
 				}
 			case "split_conj":
 				shapeName = "A ∧ B"
@@ -3789,21 +3825,31 @@ func (e *Engine) applyStepLocked(ctx context.Context, s *Session, req *ApplyStep
 	//     call is silently capped at env.CnfRefuterTimeout (~2s) and
 	//     the agent's larger budget has no effect — the
 	//     "auto fail @ ~2s regardless of budget_ms" symptom.
+	//
+	// With no budget_ms the apply runs under the default deadline
+	// (underApplyDefaultDeadline), which is the budget on record.
+	budgetMs, defaulted := req.BudgetMs, false
 	if req.BudgetMs > 0 {
 		bd := time.Duration(req.BudgetMs) * time.Millisecond
 		ctx = context.WithValue(ctx, proof.CnfRefuterTimeoutCtxKey, bd)
 		var cancel context.CancelFunc
 		ctx, cancel = context.WithTimeout(ctx, bd)
 		defer cancel()
+	} else {
+		var cancel context.CancelFunc
+		ctx, cancel, defaulted = s.underApplyDefaultDeadline(ctx)
+		defer cancel()
+		if defaulted {
+			budgetMs = int(applyDefaultDeadline.Milliseconds())
+		}
 	}
 
-	scope := faultScope(ctx, s, "apply").onGoal(req.GoalID, entry, req.Tactic, req.BudgetMs)
+	scope := faultScope(ctx, s, "apply").onGoal(req.GoalID, entry, req.Tactic, budgetMs)
 	clone, fault, applyErr := e.runTactic(ctx, scope)
-	// A run that ended well past the request's deadline is written
-	// down, whatever it answered (overrun.go).
-	if deadline, ok := ctx.Deadline(); ok {
-		e.noteOverrun(scope, fmt.Sprintf("the apply of %s", req.Tactic.Type), deadline, cutStackOf(applyErr))
-	}
+	// A run that ended well past its deadline, the request's or the
+	// default one, is written down, whatever it answered (overrun.go).
+	deadline, _ := ctx.Deadline()
+	e.noteOverrun(scope, fmt.Sprintf("the apply of %s", req.Tactic.Type), deadline, cutStackOf(applyErr))
 	// Drain the dispatch-internal carry buffers (simp_with multi-instance
 	// expansion notes + clone-stage rule-child auto-matches) regardless of
 	// outcome — on failure the agent still needs to see what the resolved
@@ -3826,6 +3872,11 @@ func (e *Engine) applyStepLocked(ctx context.Context, s *Session, req *ApplyStep
 			}),
 		}, nil
 	}
+	// A run the default deadline ended says which deadline that was.
+	deadlineNote := ""
+	if defaulted {
+		deadlineNote = applyDefaultDeadlineNote(ctx)
+	}
 	var cutOff _CutOffError
 	if errors.As(applyErr, &cutOff) {
 		// The run's context ended it: nothing was decided, so there is
@@ -3834,7 +3885,7 @@ func (e *Engine) applyStepLocked(ctx context.Context, s *Session, req *ApplyStep
 			Success: false,
 			Diagnostics: append(dispatchDiags, Diagnostic{
 				Type:    DiagTacticFailure,
-				Message: fmt.Sprintf("tactic %s on goal %s: %v", req.Tactic.Type, req.GoalID, applyErr),
+				Message: fmt.Sprintf("tactic %s on goal %s: %v%s", req.Tactic.Type, req.GoalID, applyErr, deadlineNote),
 				GoalID:  req.GoalID,
 			}),
 		}, nil
@@ -3842,7 +3893,7 @@ func (e *Engine) applyStepLocked(ctx context.Context, s *Session, req *ApplyStep
 	if applyErr != nil {
 		diag := Diagnostic{
 			Type:    DiagTacticFailure,
-			Message: fmt.Sprintf("tactic %s failed on goal %s: %v", req.Tactic.Type, req.GoalID, applyErr),
+			Message: fmt.Sprintf("tactic %s failed on goal %s: %v%s", req.Tactic.Type, req.GoalID, applyErr, deadlineNote),
 			GoalID:  req.GoalID,
 		}
 		// Repair hints: the moves that apply to the goal
@@ -5318,9 +5369,32 @@ func (e *Engine) batchApplyLocked(ctx context.Context, s *Session, req *BatchApp
 		nodePath = sectionRoot.NodePath(entry.node)
 	}
 
+	// A batch names no budget: its tactics run under one default
+	// deadline, the request's, and a tactic whose turn comes after the
+	// context is done is not run and says so. A run that ends well
+	// past the deadline is written down (overrun.go), as an apply's is.
+	batchCtx, cancel, defaulted := s.underApplyDefaultDeadline(ctx)
+	defer cancel()
+	budgetMs := 0
+	if defaulted {
+		budgetMs = int(applyDefaultDeadline.Milliseconds())
+	}
+
 	for i, tactic := range req.Tactics {
-		clone, fault, applyErr := e.runTactic(ctx,
-			faultScope(ctx, s, "batch-apply").onGoal(req.GoalID, entry, tactic, 0))
+		if i > 0 && batchCtx.Err() != nil {
+			for j := i; j < len(results); j++ {
+				results[j] = batchNotRun(batchCtx, req.GoalID, i-1)
+			}
+			break
+		}
+		scope := faultScope(ctx, s, "batch-apply").onGoal(req.GoalID, entry, tactic, budgetMs)
+		clone, fault, applyErr := e.runTactic(batchCtx, scope)
+		deadlineNote := ""
+		if defaulted {
+			deadline, _ := batchCtx.Deadline()
+			e.noteOverrun(scope, fmt.Sprintf("the batch-apply of %s", tactic.Type), deadline, cutStackOf(applyErr))
+			deadlineNote = batchDefaultDeadlineNote(batchCtx)
+		}
 		if fault != nil {
 			// The batch ends at an engine fault: a later tactic that
 			// closed the goal would be the move around it.
@@ -5387,7 +5461,7 @@ func (e *Engine) batchApplyLocked(ctx context.Context, s *Session, req *BatchApp
 				Success: false,
 				Diagnostics: []Diagnostic{{
 					Type:    DiagTacticFailure,
-					Message: fmt.Sprintf("tactic %s failed: %v", tactic.Type, applyErr),
+					Message: fmt.Sprintf("tactic %s failed: %v%s", tactic.Type, applyErr, deadlineNote),
 					GoalID:  req.GoalID,
 				}},
 			}

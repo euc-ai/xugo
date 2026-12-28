@@ -43,7 +43,7 @@ import (
 // typed world (Expr's storage is sealed, so there is no other
 // construction path to duplicate the check in).
 func (a *Argument) FixAs[T ext.TypePhantom](name ...string) *ext.Expr[T] {
-	a.guard("FixAs")
+	defer a.guard("FixAs")()
 	surface := fixName("FixAs", name)
 	if surface != "" {
 		a.assertSpellingFree("FixAs", surface)
@@ -238,8 +238,9 @@ type _TypeVarBinder struct{}
 //
 // The method set is the corpus's statement alphabet (A–I from the
 // stated forms, M and N from the cartesian and word chapters, U the
-// host type of the cotangent domain's free algebras, Z from the
-// datatype kit's recursion schemas); a
+// host type of the cotangent domain's free algebras, V the record type
+// of a round's new kit beside U for the old kit's, Z from the datatype
+// kit's recursion schemas); a
 // statement binding a letter outside it takes a new one-line method
 // here, and the raw TypeVarBinding spelling remains for a name
 // outside any alphabet.
@@ -287,6 +288,10 @@ func (_TypeVarBinder) BindR[T ext.TypePhantom]() TypeBinding { return typeVarBin
 // BindU binds the statement's "U" to T; see TypeBinder. U is the
 // host type every free algebra of the cotangent domain lives in.
 func (_TypeVarBinder) BindU[T ext.TypePhantom]() TypeBinding { return typeVarBinding[T]("U") }
+
+// BindV binds the statement's "V" to T; see TypeBinder. V is the type
+// of the records of a round's new kit, where U is the old kit's.
+func (_TypeVarBinder) BindV[T ext.TypePhantom]() TypeBinding { return typeVarBinding[T]("V") }
 
 // BindZ binds the statement's "Z" to T; see TypeBinder. Z is the
 // result-type letter of a datatype's derived recursion schema.

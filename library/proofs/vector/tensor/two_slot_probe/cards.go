@@ -2,12 +2,10 @@ package two_slot_probe
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/double_window"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/two_slot_length"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/valuation_tilt"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/witt_evaluation"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/witt_vectors"
-	"github.com/euc-ai/xugo/library/proofs/real/lebesgue_riemann"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/arithmetic_jet"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/momentum_profile"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/probe_lattice"
@@ -292,7 +290,7 @@ var PrefixRemoval = prefixRemovalThm{family.Add(registry.ProofEntry{
 		Conclusion: "probe_limit_below(U, " +
 			"    K, " +
 			"    p, " +
-			"    «pull»(«prefix»), " +
+			"    «pull»(«quotient pull»), " +
 			"    λi:D. probe_tap(K(i), W(i), I, depth_site(a))) ∧ " +
 			"probe_limit_below(U, K, p, «pull»(«above»(F)), «pull»(F)) ∧ " +
 			"probe_limit_below(U, K, p, «pull»(F), «pull»(«above»(F))) ∧ " +
@@ -310,7 +308,8 @@ var PrefixRemoval = prefixRemovalThm{family.Add(registry.ProofEntry{
 			"    λi:D. probe_meet(K(i), «pull»(F, i), «pull»(G, i)), " +
 			"    «pull»(λi:D. probe_meet(K(i), «above»(F, i), «above»(G, i)))) ∧ " +
 			"ultra_equal(U, " +
-			"    λi:D. probe_capacity(K(i), p(i), probe_meet(K(i), «prefix»(i), F(i)), depth_site(a)), " +
+			"    λi:D. " +
+			"        probe_capacity(K(i), p(i), probe_meet(K(i), «quotient pull»(i), F(i)), depth_site(a)), " +
 			"    λi:D. " +
 			"        probe_capacity(K(i), p(i), F(i), depth_site(a)) - " +
 			"        probe_capacity(K(i), p(i), «pull»(F, i), depth_site(a))) ∧ " +
@@ -319,7 +318,7 @@ var PrefixRemoval = prefixRemovalThm{family.Add(registry.ProofEntry{
 			"    probe_limit_below(U, K, p, λi:D. probe_tap(K(i), W(i), I, depth_site(a)), B) ∧ " +
 			"    probe_limit_below(U, K, p, B, λi:D. probe_tap(K(i), W(i), I, depth_site(h))) ⇒ " +
 			"    probe_limit_on(U, K, ν, X, λi:D. I, «lift»(B)) ∧ " +
-			"    probe_limit_below(U, K, p, «prefix», «lift»(B)) ∧ " +
+			"    probe_limit_below(U, K, p, «quotient pull», «lift»(B)) ∧ " +
 			"    probe_limit_below(U, K, p, «lift»(B), λi:D. probe_tap(K(i), X(i), I, depth_site(h))) ∧ " +
 			"    probe_limit_below(U, K, p, «pull»(«lift»(B)), B) ∧ " +
 			"    probe_limit_below(U, K, p, B, «pull»(«lift»(B))))",
@@ -328,11 +327,11 @@ var PrefixRemoval = prefixRemovalThm{family.Add(registry.ProofEntry{
 				"    probe_limit_on(U, K, ν, X, λi:D. I, B) ∧ " +
 				"    probe_limit_below(U, K, p, λi:D. probe_tap(K(i), X(i), I, depth_site(a)), B) ∧ " +
 				"    probe_limit_below(U, K, p, B, λi:D. probe_tap(K(i), X(i), I, depth_site(h)))"},
-			{Name: "prefix", Text: "λi:D. " +
+			{Name: "quotient pull", Text: "λi:D. " +
 				"    probe_pull(K(i), π(i), X(i), depth_site(a), probe_tap(K(i), Y(i), I, depth_site(h)))"},
 			{Name: "pull", Text: "λB:(D → cone_probe(A)). λi:D. " +
 				"    probe_pull(K(i), ι(i), W(i), depth_site(a), B(i))"},
-			{Name: "above", Text: "λB:(D → cone_probe(A)). λi:D. probe_join(K(i), «prefix»(i), B(i))"},
+			{Name: "above", Text: "λB:(D → cone_probe(A)). λi:D. probe_join(K(i), «quotient pull»(i), B(i))"},
 			{Name: "lift", Text: "λB:(D → cone_probe(A)). λi:D. " +
 				"    probe_transfer(K(i), ι(i), B(i), probe_tap(K(i), X(i), I, depth_site(h)))"},
 		},
@@ -391,26 +390,22 @@ var SlotBandCapacity = slotBandCapacityThm{family.Add(registry.ProofEntry{
 			"&0 < l",
 			"l < u",
 			"u ≤ &𝒥.prime * l",
-			"∀i:num. i < r ⇒ arithmetic_jet_window(𝒥.prime, 𝒥.scale, L, m, k(i), n, I, a, «band»)",
+			"∀i:num. i < r ⇒ arithmetic_jet_window(𝒥.prime, 𝒥.scale, L, m, k(i), n, I, a, «near»(h))",
 		},
-		Conclusion: "momentum_orbit_simple(𝒥.prime, I, a, «band») ∧ " +
+		Conclusion: "momentum_orbit_simple(𝒥.prime, I, a, «near»(h)) ∧ " +
 			"probe_limit_on(jet_system(𝒥).filter, " +
 			"    window_field(jet_system(𝒥)), " +
 			"    window_valuation(jet_system(𝒥)), " +
 			"    λz:prod(num, D). additive_group(R(z)), " +
 			"    λz:prod(num, D). I, " +
-			"    «jets») ∧ " +
+			"    «jets»(h)) ∧ " +
 			"window_below(jet_system(𝒥), " +
 			"    λz:prod(num, D). " +
 			"        probe_tap(window_field(jet_system(𝒥), z), additive_group(R(z)), I, depth_site(a)), " +
-			"    «jets») ∧ " +
+			"    «jets»(h)) ∧ " +
 			"ultra_equal(jet_system(𝒥).filter, " +
-			"    window_capacity(jet_system(𝒥), «jets», depth_site(a)), " +
+			"    window_capacity(jet_system(𝒥), «jets»(h), depth_site(a)), " +
 			"    λz:prod(num, D). (Σ_{i<r} &k(i)) * (h * sector_width(I, {depth_site(&1)}) * log(u / l)))",
-		Abbrev: Abbrev{
-			{Name: "band", Text: "window_rectangle(a, a + h, momentum_range(I, 𝒥.scale * l, 𝒥.scale * u))"},
-			{Name: "jets", Text: "slot_jet_join(𝒥, L, m, R, χ, r, e, k, I, a, «band»)"},
-		},
 	},
 		"A momentum of the band has radius at least κ · l, so its dilations by positive powers of p "+
 			"have radius at least κ · u and leave the band. Each jet is the pull along the reduction "+
@@ -473,12 +468,12 @@ var SlotPrefixOverlap = slotPrefixOverlapThm{family.Add(registry.ProofEntry{
 			"&0 < l",
 			"l < u",
 			"u ≤ &𝒥.prime * l",
-			"∀i:num. i < r ⇒ arithmetic_jet_window(𝒥.prime, 𝒥.scale, L, m, k(i), n, I, a, «band»)",
+			"∀i:num. i < r ⇒ arithmetic_jet_window(𝒥.prime, 𝒥.scale, L, m, k(i), n, I, a, «near»(h))",
 			"place_value(𝒥.prime, 𝒥.place, complex_of_real(&P)) * (Σ_{i<r} &k(i)) < l * h",
 		},
 		Conclusion: "ultra_equal(jet_system(𝒥).filter, " +
 			"    window_capacity(jet_system(𝒥), " +
-			"        window_meet(jet_system(𝒥), «jets», «prefix»), " +
+			"        window_meet(jet_system(𝒥), «jets»(h), «prefix»(P, h)), " +
 			"        depth_site(a)), " +
 			"    λz:prod(num, D). " +
 			"        place_value(𝒥.prime, 𝒥.place, complex_of_real(&P)) * " +
@@ -491,19 +486,13 @@ var SlotPrefixOverlap = slotPrefixOverlapThm{family.Add(registry.ProofEntry{
 			"                λy:num. monoid_pow(R(z).add, R(z).zero, y, P), " +
 			"                additive_group(R(z)), " +
 			"                depth_site(a), " +
-			"                «jets»(z)), " +
+			"                «jets»(h, z)), " +
 			"        depth_site(a)), " +
 			"    λz:prod(num, D). " +
 			"        (Σ_{i<r} &k(i)) * " +
 			"        (sector_width(I, {depth_site(&1)}) * " +
 			"            (h * log(u / l) - " +
 			"                place_value(𝒥.prime, 𝒥.place, complex_of_real(&P)) * (&1 / l - &1 / u))))",
-		Abbrev: Abbrev{
-			{Name: "band", Text: "window_rectangle(a, a + h, momentum_range(I, 𝒥.scale * l, 𝒥.scale * u))"},
-			{Name: "jets", Text: "slot_jet_join(𝒥, L, m, R, χ, r, e, k, I, a, «band»)"},
-			{Name: "prefix", Text: "λz:prod(num, D). " +
-				"    prefix_probe(window_field(jet_system(𝒥), z), additive_group(R(z)), P, I, a, a + h)"},
-		},
 	},
 		"Multiplication by P commutes with the reduction modulo p^L, which is onto, so the pull is "+
 			"computed on the integers modulo p^L, where the jets are corrected windows on the components "+
@@ -556,21 +545,17 @@ var SlotPrefixSupply = slotPrefixSupplyThm{family.Add(registry.ProofEntry{
 			"&0 < l",
 			"l < u",
 			"&0 ≤ U",
-			"∀i:num. i < r ⇒ arithmetic_jet_window(𝒥.prime, 𝒥.scale, L, m, k(i), n, I, a, «band»(h))",
+			"∀i:num. i < r ⇒ arithmetic_jet_window(𝒥.prime, 𝒥.scale, L, m, k(i), n, I, a, «near»(h))",
 			"∀i:num. i < r ⇒ U + &k(i) * place_value(𝒥.prime, 𝒥.place, complex_of_real(&P)) / l ≤ h",
 		},
 		Conclusion: "window_below(jet_system(𝒥), " +
-			"    slot_jet_join(𝒥, L, m, R, χ, r, e, k, I, a, «band»(U)), " +
+			"    slot_jet_join(𝒥, L, m, R, χ, r, e, k, I, a, «near»(U)), " +
 			"    λz:prod(num, D). " +
 			"        probe_pull(window_field(jet_system(𝒥), z), " +
 			"            λy:num. monoid_pow(R(z).add, R(z).zero, y, P), " +
 			"            additive_group(R(z)), " +
 			"            depth_site(a), " +
-			"            slot_jet_join(𝒥, L, m, R, χ, r, e, k, I, a, «band»(h), z)))",
-		Abbrev: Abbrev{
-			{Name: "band", Text: "λd:real. " +
-				"    window_rectangle(a, a + d, momentum_range(I, 𝒥.scale * l, 𝒥.scale * u))"},
-		},
+			"            slot_jet_join(𝒥, L, m, R, χ, r, e, k, I, a, «near»(h), z)))",
 	},
 		"The pull preserves joins, so it is enough to compare the jets of one label, and a "+
 			"label of order zero gives the tap at the floor on both sides. An integer prime to p "+
@@ -579,154 +564,6 @@ var SlotPrefixSupply = slotPrefixSupplyThm{family.Add(registry.ProofEntry{
 			"the jet of the window lowered by the energy κ · (v + (j − 1) · log p), at most κ · "+
 			"j · v: on the band the rectangle of depth h so lowered is still above the rectangle "+
 			"of depth U, the radius being at least κ · l, and jets increase with the window."),
-})}
-
-var CommonProbeDigits = commonProbeDigitsThm{family.Add(registry.ProofEntry{
-	Name: "CommonProbeDigits",
-	Key:  "prop_605b4487f5b4b3f7",
-	Reading: "A fixed number of extra digits recovers what two slots share above a prefix. " +
-		"For the double window at an unramified place and a depth U of the difference taps " +
-		"there is a number d₀ of digits, depending on these data alone, such that for every " +
-		"prefix modulus P, every depth h ≥ U of the jets and of the prefix, every depth of the " +
-		"tap on the common input up to U, every admissible frame and every limit system read " +
-		"from the place through conjugations over E, the common probe within the prefix of " +
-		"modulus P · p^d at the depth U is, for d ≥ d₀, the whole overlap of the jets and the " +
-		"taps above the prefix. The number does not grow with the prefix nor with the depth h.",
-	Deps: []registry.EntryLike{
-		PrefixRemoval,
-		PrefixQuotientGroup,
-		ArithmeticTupleGroup,
-		ArithmeticJetModulus,
-		ArithmeticModulusExists,
-		arithmetic_jet.ArithmeticJetProbe,
-		arithmetic_jet.ArithmeticJetScalars,
-		arithmetic_jet.WittColumnLattice,
-		arithmetic_jet.WittColumnLiteral,
-		arithmetic_jet.WittFrameBracket,
-		witt_evaluation.WittEnergyTruncation,
-		probe_lattice.ProbePullSurjective,
-		probe_lattice.ProbePullInterval,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀𝒲:double_window. " +
-			"∀p:num. " +
-			"∀O:set(complex). " +
-			"∀r:num. " +
-			"∀e:(num → permutation(complex)). " +
-			"∀U:real.",
-		Hypotheses: []string{
-			"algebraic_valuation_ring(p, O)",
-			"nf_galois(𝒲.host)",
-			"nf_unramified(𝒲.host, p)",
-			"∀i:num. i < r ⇒ e(i) ∈ nf_group(𝒲.host).carrier",
-		},
-		Conclusion: "∃d₀:num. " +
-			"    0 < d₀ ∧ " +
-			"    (∀H:(site_tensor(complex, num → real) → real). " +
-			"    ∀κ:real. " +
-			"    ∀V:set(set(num)). " +
-			"    ∀Z:(num → window_system(D)). " +
-			"    ∀L m n N:num. " +
-			"    ∀R:(prod(num, D) → ring_ops(num)). " +
-			"    ∀χ:(prod(num, D) → complex → num). " +
-			"    ∀σ:(prod(num, D) → permutation(complex)). " +
-			"    ∀I:prod(real, real). " +
-			"    ∀a h t:real. " +
-			"    ∀P d:num. " +
-			"        jet_frame_on(H, jet_frame_of(Z, V, κ, p, O, 𝒲.host, σ)) ∧ " +
-			"        arithmetic_modulus(rescaled_system(V, Z).filter, 𝒲.host, N, R, χ) ∧ " +
-			"        0 < P ∧ " +
-			"        P * p ^ L ∣ N ∧ " +
-			"        P * p ^ d ∣ N ∧ " +
-			"        d₀ ≤ d ∧ " +
-			"        &0 ≤ t ∧ " +
-			"        t ≤ U ∧ " +
-			"        U ≤ h ∧ " +
-			"        arithmetic_jet_window(p, " +
-			"            κ, " +
-			"            L, " +
-			"            m, " +
-			"            1, " +
-			"            n, " +
-			"            I, " +
-			"            a, " +
-			"            window_rectangle(a, a + h, momentum_range(I, κ, κ * exp(𝒲.width)))) ∧ " +
-			"        arithmetic_jet_window(p, " +
-			"            κ, " +
-			"            L, " +
-			"            m, " +
-			"            window_far_leaves(𝒲.offset), " +
-			"            n, " +
-			"            I, " +
-			"            a, " +
-			"            window_rectangle(a, " +
-			"                a + h, " +
-			"                momentum_range(I, κ * exp(𝒲.offset), κ * exp(𝒲.offset + 𝒲.width)))) ⇒ " +
-			"        window_equal(rescaled_system(V, Z), " +
-			"            λz:prod(num, D). " +
-			"                prefix_common_probe(window_field(rescaled_system(V, Z), z), " +
-			"                    arithmetic_tuple_group(R(z), 3), " +
-			"                    P, " +
-			"                    P * p ^ d, " +
-			"                    I, " +
-			"                    a, " +
-			"                    a + h, " +
-			"                    a + U, " +
-			"                    window_pair_jets(jet_frame_of(Z, V, κ, p, O, 𝒲.host, σ), " +
-			"                        L, " +
-			"                        m, " +
-			"                        R, " +
-			"                        χ, " +
-			"                        𝒲, " +
-			"                        r, " +
-			"                        e, " +
-			"                        I, " +
-			"                        a, " +
-			"                        a + h, " +
-			"                        z), " +
-			"                    tuple_difference_taps(window_field(rescaled_system(V, Z), z), " +
-			"                        R(z), " +
-			"                        I, " +
-			"                        a, " +
-			"                        a + U, " +
-			"                        a + t)), " +
-			"            λz:prod(num, D). " +
-			"                prefix_overlap_probe(window_field(rescaled_system(V, Z), z), " +
-			"                    arithmetic_tuple_group(R(z), 3), " +
-			"                    P, " +
-			"                    I, " +
-			"                    a, " +
-			"                    a + h, " +
-			"                    window_pair_jets(jet_frame_of(Z, V, κ, p, O, 𝒲.host, σ), " +
-			"                        L, " +
-			"                        m, " +
-			"                        R, " +
-			"                        χ, " +
-			"                        𝒲, " +
-			"                        r, " +
-			"                        e, " +
-			"                        I, " +
-			"                        a, " +
-			"                        a + h, " +
-			"                        z), " +
-			"                    tuple_difference_taps(window_field(rescaled_system(V, Z), z), " +
-			"                        R(z), " +
-			"                        I, " +
-			"                        a, " +
-			"                        a + U, " +
-			"                        a + t))))",
-	},
-		"Multiplication by P maps the triples onto the kernel of the reduction modulo P, so by the "+
-			"removal of the prefix it is enough to show that the meet of the jets pulled by P with the "+
-			"taps lies below the prefix of modulus p^d at the depth U. That meet is below the meet of "+
-			"the jets with the tap at the depth U, jets being stable under scalars. In the frame the "+
-			"product of the powers of the generators of all the slots the bands meet kills the jets, "+
-			"and a bracket of value U times the highest base frequency kills the tap; by the truncation "+
-			"of an energy a power of p lies in the ideal of each power and the bracket, with an "+
-			"exponent that involves only the order, the shift and that value, and the product of these "+
-			"ideals lies in the ideal of the product and the bracket. So p^d kills the meet once d is "+
-			"the sum of the exponents, which involves neither P nor h; restriction to the integers "+
-			"keeps the meet, and multiplication by p^d maps onto the kernel of the reduction modulo p^d."),
 })}
 
 var SlotPairCorrectionImage = slotPairCorrectionImageThm{family.Add(registry.ProofEntry{
@@ -775,290 +612,4 @@ var SlotPairCorrectionImage = slotPairCorrectionImageThm{family.Add(registry.Pro
 			"slot and h times c₃ plus b times c₂ in the second: h times the sum of the diagonal "+
 			"class of c₃ and of b times the class of (c₁, c₂). Every element of the diagonal and "+
 			"every element of the module has such representatives, which gives the other inclusion."),
-})}
-
-var SlotPairConditionalCost = slotPairConditionalCostThm{family.Add(registry.ProofEntry{
-	Name: "SlotPairConditionalCost",
-	Key:  "prop_88857183d8d0dde1",
-	Reading: "The cost of adding the jets of two aligned bands to the taps of the constraint " +
-		"rows. On triples of integers modulo a multiple of p^L, at an unramified place, read on " +
-		"the first input jets of orders at most one on a simple band and on the second jets of " +
-		"any orders on the band p^j times higher, j ≥ 1, both multiplied by P, at a depth h; tap " +
-		"the two differences with the third input at the depth U and the third input at the depth " +
-		"t. Beyond the saturation of the contact and for h large against the value of P, the " +
-		"capacity the jets add to the taps is (h − t) times the logarithmic width for each order, " +
-		"less the overlap of each slot with P, less the full contact log p / p^j times the mass " +
-		"of reciprocal frequency for each pair of a label of the first input and a label of the " +
-		"second on one component, the second being the first followed by the power j of the " +
-		"Frobenius. Labels on different components, and a band read alone, contribute no contact.",
-	Deps: []registry.EntryLike{
-		SlotPairCorrectionImage,
-		SlotBandCapacity,
-		ArithmeticTupleGroup,
-		ArithmeticJetModulus,
-		ArithmeticModulusExists,
-		two_slot_length.SlotPairColength,
-		two_slot_length.SlotPairSaturated,
-		two_slot_length.SlotPairEqualDepth,
-		two_slot_length.SlotPairDistinctComponents,
-		two_slot_length.SlotPairTruncation,
-		two_slot_length.SlotPairEnergyLength,
-		two_slot_length.SlotPrefixLength,
-		arithmetic_jet.WittColumnCapacity,
-		arithmetic_jet.WittColumnLattice,
-		arithmetic_jet.WittColumnPull,
-		arithmetic_jet.WittColumnLiteral,
-		arithmetic_jet.WittColumnPieces,
-		arithmetic_jet.WittColumnMonotone,
-		arithmetic_jet.ArithmeticJetAlignment,
-		arithmetic_jet.WittCoefficientRealized,
-		witt_evaluation.WittCoefficientEmbeddings,
-		momentum_profile.WindowFrequencyMasses,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀H:(site_tensor(complex, num → real) → real). " +
-			"∀𝒥:jet_frame(D). " +
-			"∀L m n N r j P:num. " +
-			"∀R:(prod(num, D) → ring_ops(num)). " +
-			"∀χ:(prod(num, D) → complex → num). " +
-			"∀e:(num → permutation(complex)). " +
-			"∀k₁ k₂:(num → num). " +
-			"∀I:prod(real, real). " +
-			"∀a h U t l u:real.",
-		Hypotheses: []string{
-			"jet_frame_on(H, 𝒥)",
-			"nf_galois(𝒥.field)",
-			"nf_unramified(𝒥.field, 𝒥.prime)",
-			"arithmetic_modulus(jet_system(𝒥).filter, 𝒥.field, N, R, χ)",
-			"𝒥.prime ^ L ∣ N",
-			"fst(I) < snd(I)",
-			"0 < P",
-			"0 < j",
-			"∀i:num. i < r ⇒ e(i) ∈ nf_group(𝒥.field).carrier",
-			"injective_on({i:num | i < r}, e)",
-			"∀i:num. i < r ⇒ k₁(i) ≤ 1",
-			"&0 < l",
-			"l < u",
-			"u ≤ &𝒥.prime * l",
-			"&0 ≤ t",
-			"t ≤ U",
-			"U ≤ h",
-			"∀i:num. i < r ⇒ arithmetic_jet_window(𝒥.prime, 𝒥.scale, L, m, k₁(i), n, I, a, «near»)",
-			"∀i:num. i < r ⇒ arithmetic_jet_window(𝒥.prime, 𝒥.scale, L, m, k₂(i), n, I, a, «far»)",
-			"∀i s:num. " +
-				"    i < r ∧ " +
-				"    s < r ∧ " +
-				"    0 < k₁(i) ∧ " +
-				"    e(s) = permutation_pow(place_frobenius(𝒥.prime, 𝒥.place, 𝒥.field), j) * e(i) ⇒ " +
-				"    &k₂(s) * log(&𝒥.prime) ≤ &𝒥.prime ^ j * (l * (U - t))",
-			"place_value(𝒥.prime, 𝒥.place, complex_of_real(&P)) * " +
-				"(Σ_{i<r} (&k₁(i) + &k₂(i) / &𝒥.prime ^ j)) < " +
-				"l * (h - U)",
-		},
-		Conclusion: "ultra_equal(jet_system(𝒥).filter, " +
-			"    λz:prod(num, D). " +
-			"        window_capacity(jet_system(𝒥), " +
-			"            window_join(jet_system(𝒥), «taps», «scaled»), " +
-			"            depth_site(a), " +
-			"            z) - " +
-			"        window_capacity(jet_system(𝒥), «taps», depth_site(a), z), " +
-			"    λz:prod(num, D). " +
-			"        sector_width(I, {depth_site(&1)}) * " +
-			"        ((h - t) * log(u / l) * (Σ_{i<r} (&k₁(i) + &k₂(i))) - " +
-			"            place_value(𝒥.prime, 𝒥.place, complex_of_real(&P)) * " +
-			"            (&1 / l - &1 / u) * " +
-			"            (Σ_{i<r} (&k₁(i) + &k₂(i) / &𝒥.prime ^ j)) - " +
-			"            log(&𝒥.prime) / " +
-			"            &𝒥.prime ^ j * " +
-			"            (&1 / l - &1 / u) * " +
-			"            (Σ_{i<r} (Σ_{s<r} COND(e(s) = permutation_pow(place_frobenius(𝒥.prime, 𝒥.place, 𝒥.field), j) * e(i), &k₁(i) * &k₂(s), &0)))))",
-		Abbrev: Abbrev{
-			{Name: "near", Text: "window_rectangle(a, a + h, momentum_range(I, 𝒥.scale * l, 𝒥.scale * u))"},
-			{Name: "far", Text: "window_rectangle(a, " +
-				"    a + h, " +
-				"    momentum_range(I, 𝒥.scale * (&𝒥.prime ^ j * l), 𝒥.scale * (&𝒥.prime ^ j * u)))"},
-			{Name: "taps", Text: "λz:prod(num, D). " +
-				"    tuple_difference_taps(window_field(jet_system(𝒥), z), R(z), I, a, a + U, a + t)"},
-			{Name: "scaled", Text: "λz:prod(num, D). " +
-				"    probe_pull(window_field(jet_system(𝒥), z), " +
-				"        λy:num. " +
-				"            monoid_pow(arithmetic_tuple_group(R(z), 3).mul, " +
-				"                arithmetic_tuple_group(R(z), 3).one, " +
-				"                y, " +
-				"                P), " +
-				"        arithmetic_tuple_group(R(z), 3), " +
-				"        depth_site(a), " +
-				"        tuple_pair_reading(window_field(jet_system(𝒥), z), " +
-				"            R(z), " +
-				"            a, " +
-				"            slot_jet_join(𝒥, L, m, R, χ, r, e, k₁, I, a, «near», z), " +
-				"            slot_jet_join(𝒥, L, m, R, χ, r, e, k₂, I, a, «far», z)))"},
-		},
-	},
-		"The taps on residues prime to p add the same capacity with and without the jets, and in the "+
-			"coordinates of the two differences and the common input the taps are masters of constant "+
-			"depth whose corrections, at a base frequency v, are the multiples of brackets of values v · "+
-			"U, v · U and v · t. A jet of the far band is the jet at the shift j of the band divided by "+
-			"p^j, on the component of its label preceded by the inverse power of the Frobenius, the "+
-			"Frobenius of the reference place in the group of E, which is that of the place of every "+
-			"index, the conjugations fixing E. The frame splits over the components: on a component that "+
-			"carries a slot of each input the image of the corrections is the module of the two-slot "+
-			"colength, of length the sum of the two slots cut by P and the bracket of v · t plus the "+
-			"contact cut at v · (U − t); on the others it is that of single slots, with no contact. The "+
-			"capacity from columns at constant energies, the additivity over ranges and the continuity "+
-			"in the window turn the lengths into capacities, the truncation at the energy of the jets "+
-			"being without effect beyond the depth of the hypothesis; divided by v and integrated "+
-			"against dv / v the terms in t are widths and the others masses of reciprocal frequency."),
-})}
-
-var WindowCommonProbe = windowCommonProbeThm{family.Add(registry.ProofEntry{
-	Name: "WindowCommonProbe",
-	Key:  "prop_f0255de212e40886",
-	Reading: "The common probe of the two slots of the double window. At a place above a " +
-		"prime unramified in E, for a width below log 2 and a height above the width, there is " +
-		"a number d₀ of extra digits, depending on the double window, the place and the depth U " +
-		"alone, such that for every prefix modulus P, every d ≥ d₀, every depth t of the tap on " +
-		"the common input up to U at which the contact is saturated, every depth h of the jets " +
-		"beyond U by a bound linear in the value of P, every admissible frame and modulus, and " +
-		"every limit system read from the place through conjugations over E, the common probe " +
-		"above the prefix has capacity, over that of the prefix, the angular mass times t times " +
-		"the logarithmic width of the order profile plus the cross term of the two windows at " +
-		"the place. The prefix cancels, and the number of digits does not grow with it.",
-	Deps: []registry.EntryLike{
-		CommonProbeDigits,
-		SlotPairConditionalCost,
-		SlotPrefixOverlap,
-		SlotBandCapacity,
-		PrefixRemoval,
-		PrefixQuotientGroup,
-		ArithmeticTupleGroup,
-		TuplePairReadingCapacity,
-		double_window.WindowBandsDisjoint,
-		lebesgue_riemann.LebesgueIntegralInterval,
-		arithmetic_jet.ArithmeticJetProbe,
-		arithmetic_jet.WittColumnPieces,
-		probe_lattice.ProbeModularLaw,
-		probe_limit.ProbeLimitMeetLattice,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀𝒲:double_window. " +
-			"∀p:num. " +
-			"∀O:set(complex). " +
-			"∀r:num. " +
-			"∀e:(num → permutation(complex)). " +
-			"∀U:real.",
-		Hypotheses: []string{
-			"algebraic_valuation_ring(p, O)",
-			"nf_galois(𝒲.host)",
-			"nf_unramified(𝒲.host, p)",
-			"𝒲.width < log(&2)",
-			"𝒲.width < 𝒲.offset",
-			"injective_on({i:num | i < r}, e)",
-			"image(e, {i:num | i < r}) = nf_group(𝒲.host).carrier",
-		},
-		Conclusion: "∃d₀:num. " +
-			"    0 < d₀ ∧ " +
-			"    (∀H:(site_tensor(complex, num → real) → real). " +
-			"    ∀κ:real. " +
-			"    ∀V:set(set(num)). " +
-			"    ∀Z:(num → window_system(D)). " +
-			"    ∀L m n N:num. " +
-			"    ∀R:(prod(num, D) → ring_ops(num)). " +
-			"    ∀χ:(prod(num, D) → complex → num). " +
-			"    ∀σ:(prod(num, D) → permutation(complex)). " +
-			"    ∀I:prod(real, real). " +
-			"    ∀a h t:real. " +
-			"    ∀P d:num. " +
-			"        jet_frame_on(H, jet_frame_of(Z, V, κ, p, O, 𝒲.host, σ)) ∧ " +
-			"        arithmetic_modulus(rescaled_system(V, Z).filter, 𝒲.host, N, R, χ) ∧ " +
-			"        0 < P ∧ " +
-			"        P * p ^ L ∣ N ∧ " +
-			"        P * p ^ d ∣ N ∧ " +
-			"        d₀ ≤ d ∧ " +
-			"        &0 ≤ t ∧ " +
-			"        t ≤ U ∧ " +
-			"        &window_far_leaves(𝒲.offset) * log(&p) ≤ &p * (U - t) ∧ " +
-			"        &r * (&1 + &window_far_leaves(𝒲.offset)) * place_value(p, O, complex_of_real(&P)) < " +
-			"        h - U ∧ " +
-			"        arithmetic_jet_window(p, " +
-			"            κ, " +
-			"            L, " +
-			"            m, " +
-			"            1, " +
-			"            n, " +
-			"            I, " +
-			"            a, " +
-			"            window_rectangle(a, a + h, momentum_range(I, κ, κ * exp(𝒲.width)))) ∧ " +
-			"        arithmetic_jet_window(p, " +
-			"            κ, " +
-			"            L, " +
-			"            m, " +
-			"            window_far_leaves(𝒲.offset), " +
-			"            n, " +
-			"            I, " +
-			"            a, " +
-			"            window_rectangle(a, " +
-			"                a + h, " +
-			"                momentum_range(I, κ * exp(𝒲.offset), κ * exp(𝒲.offset + 𝒲.width)))) ⇒ " +
-			"        ultra_equal(rescaled_system(V, Z).filter, " +
-			"            λz:prod(num, D). " +
-			"                window_capacity(rescaled_system(V, Z), " +
-			"                    λy:prod(num, D). " +
-			"                        prefix_common_probe(window_field(rescaled_system(V, Z), y), " +
-			"                            arithmetic_tuple_group(R(y), 3), " +
-			"                            P, " +
-			"                            P * p ^ d, " +
-			"                            I, " +
-			"                            a, " +
-			"                            a + h, " +
-			"                            a + U, " +
-			"                            window_pair_jets(jet_frame_of(Z, V, κ, p, O, 𝒲.host, σ), " +
-			"                                L, " +
-			"                                m, " +
-			"                                R, " +
-			"                                χ, " +
-			"                                𝒲, " +
-			"                                r, " +
-			"                                e, " +
-			"                                I, " +
-			"                                a, " +
-			"                                a + h, " +
-			"                                y), " +
-			"                            tuple_difference_taps(window_field(rescaled_system(V, Z), y), " +
-			"                                R(y), " +
-			"                                I, " +
-			"                                a, " +
-			"                                a + U, " +
-			"                                a + t)), " +
-			"                    depth_site(a), " +
-			"                    z) - " +
-			"                window_capacity(rescaled_system(V, Z), " +
-			"                    λy:prod(num, D). " +
-			"                        prefix_probe(window_field(rescaled_system(V, Z), y), " +
-			"                            arithmetic_tuple_group(R(y), 3), " +
-			"                            P, " +
-			"                            I, " +
-			"                            a, " +
-			"                            a + h), " +
-			"                    depth_site(a), " +
-			"                    z), " +
-			"            λz:prod(num, D). " +
-			"                sector_width(I, {depth_site(&1)}) * " +
-			"                (t * window_order_width(𝒲) + window_cross_term(𝒲, p, O))))",
-	},
-		"Take the number of digits of CommonProbeDigits, for which the common probe is the overlap of "+
-			"the jets and the taps above the prefix. By the removal of the prefix and the modular law the "+
-			"capacity of the overlap over the prefix is the capacity of the jets pulled by P less what the "+
-			"pulled jets add to the taps. The two inputs being independent coordinates, the first is the "+
-			"sum of the capacities of the two windows less their overlaps with P. For the second cut the "+
-			"near band where a power p^j carries it into the far band, and the far band accordingly: the "+
-			"jets of a band are the join of the jets of its pieces, and on each pair of aligned pieces the "+
-			"cost is that of two aligned bands, the height exceeding the width so that only powers j ≥ 1 "+
-			"occur and the width being below log 2 so that every piece is simple. A piece of the far band "+
-			"that no power carries the near band into is read as the band p^j times a band below 1, with "+
-			"no near orders: its contact is zero and its depth condition, with the far orders over p^j, is "+
-			"met because the far band lies above 1. The terms in h and in the value of P cancel in the "+
-			"difference; the terms in t add up to t times the width of the order profile, and the contacts "+
-			"to the cross term, in which the labels of the near band followed by the power j of the "+
-			"Frobenius of O, which is that of the place of every index, are those of the far band."),
 })}

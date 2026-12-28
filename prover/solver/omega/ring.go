@@ -10,8 +10,8 @@ import (
 // Abstract linear form (the ring normalizer's linear fragment): konst + Σ coeff·atom, with atoms
 // sorted by Term.Compare and distinct. An "atom" is any maximal subterm that is
 // not +, scalar ·, or a numeral literal — a variable, an opaque subterm like
-// f(x), OR (over num) a canonical MONOMIAL: a Compare-sorted product of base
-// atoms, the full ring's own atom notion.
+// f(x), OR a canonical MONOMIAL: a product of power factors over distinct
+// bases, sorted by base (monomial.go), the full ring's own atom notion.
 //
 // This is the UNTRUSTED model: it computes the normal form; the proof layer
 // (normalizeProof below) re-derives `t = toTerm(form)` with kernel steps. A
@@ -121,41 +121,12 @@ func linOf(t Term) (linForm, bool) { return natDomain.linOf(t) }
 func (lf linForm) toTerm() Term { return natDomain.buildTerm(lf) }
 
 // Full multivariate ring: generalizes the linear normalizer by letting
-// an "atom" be a MONOMIAL — a sorted product of base atoms (variables), with
-// repetition encoding powers. A monomial is represented by its canonical product
-// TERM `((a₁·a₂)·…)` (base atoms Compare-sorted), so the entire additive
+// an "atom" be a MONOMIAL — a product of power factors over distinct bases,
+// each base alone or under its exponent (monomial.go). A monomial is
+// represented by its canonical product TERM, so the entire additive
 // machinery (linForm/linAdd/toTerm/mergeProof/insertMonoEq/scaleProof) is reused
 // verbatim with that term as the key. The ONLY new ingredient is multiplication:
 // mMul (model) + mulProofFull (proof).
-
-// monoAtomsOf flattens a monomial product term into its base-atom list
-// (a single variable flattens to itself).
-func monoAtomsOf(m Term) []Term { return DecomposesStar(m) }
-
-// monoProductOf builds the canonical product term of base atoms (already in the
-// desired order), left-nested. Requires ≥1 atom.
-func monoProductOf(atoms []Term) Term {
-	res := atoms[0]
-	for _, a := range atoms[1:] {
-		res = star(res, a)
-	}
-	return res
-}
-
-// sortMerge concatenates two base-atom lists and Compare-sorts them (stable),
-// so equal monomials always yield an identical product term.
-func sortMerge(xs, ys []Term) []Term {
-	out := make([]Term, 0, len(xs)+len(ys))
-	out = append(out, xs...)
-	out = append(out, ys...)
-	slices.SortStableFunc(out, func(a, b Term) int { return a.Compare(b) })
-	return out
-}
-
-// monoMulTerm is the canonical product term of two monomials.
-func monoMulTerm(m, n Term) Term {
-	return monoProductOf(sortMerge(monoAtomsOf(m), monoAtomsOf(n)))
-}
 
 // mMul multiplies two linForms (whose atoms are monomial product terms),
 // returning the canonical product linForm. Distributes over all term pairs and
@@ -175,7 +146,7 @@ func mMul(la, lb linForm) linForm {
 	}
 	for _, mi := range la.monos { // monomial · monomial
 		for _, mj := range lb.monos {
-			ins(mi.coeff.mul(mj.coeff), monoMulTerm(mi.atom, mj.atom))
+			ins(mi.coeff.mul(mj.coeff), natDomain.monoMulTerm(mi.atom, mj.atom))
 		}
 	}
 	return res
@@ -189,18 +160,16 @@ func mMul(la, lb linForm) linForm {
 // back to the opaque-atom reading of the product.
 const _polyMulMonoCap = 64
 
-// natPolyMul is the Domain.polyMul instance for num (domain.go): polyMulWith
-// over the num monomial product. A free function rather than natRing's method
-// value because natDomain's literal initializes before natRing exists (the
-// two would form an initialization cycle); the real and int instances are
-// wired in inits (real_lemmas.go, int_lemmas.go).
-func natPolyMul(la, lb linForm) (linForm, bool) { return polyMulWith(monoMulTerm, la, lb) }
+// num's Domain.polyMul is natRing's, wired in an init as the real and int
+// instances are (real_lemmas.go, int_lemmas.go): the monomial product reads
+// an exponent through natDomain, so natDomain's own literal cannot name it.
+func init() { natDomain.polyMul = natRing.polyMul }
 
 // polyMul is this vocabulary's Domain.polyMul: polyMulWith over the
-// vocabulary's own monomial product, so the untrusted extraction and the
-// proof side's mulProofFull build the SAME canonical monomial atoms.
+// domain's monomial product, so the untrusted extraction and the proof
+// side's mulProofFull build the SAME canonical monomial atoms.
 func (v *ringVocab) polyMul(la, lb linForm) (linForm, bool) {
-	return polyMulWith(v.monoMulTerm, la, lb)
+	return polyMulWith(v.dom.monoMulTerm, la, lb)
 }
 
 // polyMulWith is mMul under the monomial-count fuse, parameterized by the
@@ -272,6 +241,9 @@ func mpolyOf(t Term) linForm {
 	if l, r, ok := MatchesStar(t); ok {
 		return mMul(mpolyOf(l), mpolyOf(r))
 	}
+	if base, exp, ok := natDomain.readPower(t); ok { // the monomial a power denotes
+		return natDomain.powerOf(mpolyOf(base), exp)
+	}
 	if x, ok := MatchesSuc(t); ok { // suc x = x + 1
 		return linAdd(mpolyOf(x), linConst(integerOne))
 	}
@@ -305,32 +277,34 @@ var (
 	ArrangeMULChain = prop.ArrangeChain(natStar, MatchesStar, commuteMUL, associateMUL)
 
 	// MulSortRewrite canonicalizes a top-level `*` chain: flatten, sort the
-	// factor leaves by Term.Compare, re-nest. Shallow / top-level only. Its sole
-	// caller is monoMerge, which sorts a monomial's factors so the
-	// proof-side product matches the model's monoMulTerm byte-for-byte.
-	MulSortRewrite = prop.BinaryOpSortRewrite(
-		MatchesStar, DecomposesStar, ArrangeMULChain, noSimplify, AssocMULRewrite)
+	// factor leaves by their BASES, re-nest to the left. Shallow / top-level
+	// only. Its sole caller is monomialNormal (monomial.go), which then joins
+	// the leaves of one base, so the proof-side product matches the model's
+	// monoMulTerm byte-for-byte.
+	MulSortRewrite = prop.BinaryOpSortRewriteBy(
+		MatchesStar, DecomposesStar, ArrangeMULChain, noSimplify, AssocMULRewrite, natDomain.compareFactors)
 )
 
 // buildMulSort instantiates the generic `*`-monomial AC sort for a domain — the
 // twin of the num MulSortRewrite above, over the domain's `*` op + matcher +
-// MulSym/MulAssoc leaves. Returns the sort rewrite and the paired chain
-// decomposer; they must agree so monoMerge's proof matches monoMulTerm's term.
-func buildMulSort(starOp Term, matchStar func(Term) (Term, Term, bool),
+// MulSym/MulAssoc leaves, the leaves sorted by their bases. Returns the sort
+// rewrite and the paired chain decomposer; they must agree so
+// monomialNormal's proof matches monoMulTerm's term.
+func buildMulSort(dom *Domain, starOp Term,
 	commute func(a, b Term) *prop.PropWrapper, assoc func(a, b, c Term) *prop.PropWrapper,
 ) (sort func(Term) *prop.PropWrapper, decompose func(Term) []Term) {
-	decompose = ext.DecomposesBinaryOp(matchStar)
-	arrange := prop.ArrangeChain(starOp, matchStar, commute, assoc)
-	assocR := prop.AssocRewrite(starOp, matchStar, assoc)
-	sort = prop.BinaryOpSortRewrite(matchStar, decompose, arrange, noSimplify, assocR)
+	decompose = ext.DecomposesBinaryOp(dom.matchStar)
+	arrange := prop.ArrangeChain(starOp, dom.matchStar, commute, assoc)
+	assocR := prop.AssocRewrite(starOp, dom.matchStar, assoc)
+	sort = prop.BinaryOpSortRewriteBy(dom.matchStar, decompose, arrange, noSimplify, assocR, dom.compareFactors)
 	return
 }
 
 // Per-domain instances feeding realRing/intRing's mulSort/decomposeStar/mulZeroR
 // (real_lemmas.go / int_lemmas.go). The mulZeroR leaf (⊢ x·0 = 0) is DERIVED from commuteMUL + zeroMul
 // (ℝ/ℤ have no MulClauses clause leaf, unlike num's free mulZeroR).
-var realMulSort, realDecomposeStar = buildMulSort(realStar, realDomain.matchStar, realCommuteMUL, realAssociateMUL)
-var intMulSort, intDecomposeStar = buildMulSort(intStar, intDomain.matchStar, intCommuteMUL, intAssociateMUL)
+var realMulSort, realDecomposeStar = buildMulSort(realDomain, realStar, realCommuteMUL, realAssociateMUL)
+var intMulSort, intDecomposeStar = buildMulSort(intDomain, intStar, intCommuteMUL, intAssociateMUL)
 
 func realMulZeroR(x Term) *prop.PropWrapper {
 	return realCommuteMUL(x, realDomain.numeral(_Integer{})).EqTrans(realZeroMul(x)) // x·0 = 0·x = 0
@@ -384,20 +358,39 @@ type ringVocab struct {
 	sucBridge func(x Term) *prop.PropWrapper
 
 	// Full multivariate ring extras. mulSort is this domain's
-	// monomial-factor AC sort (MulSortRewrite); decomposeStar flattens its
-	// `*`-chains (paired with mulSort, must agree); mulZeroR proves ⊢ x·0 = 0. A
-	// nil mulSort makes monoMerge Refl-only. natRing binds the num free funcs;
-	// the real/int instances are built by buildMulSort and bound where
-	// realRing / intRing are declared.
+	// monomial-factor AC sort, by base (MulSortRewrite); decomposeStar
+	// flattens its `*`-chains (paired with mulSort, must agree); mulZeroR
+	// proves ⊢ x·0 = 0. natRing binds the num free funcs; the real/int
+	// instances are built by buildMulSort and bound where realRing /
+	// intRing are declared.
 	mulSort       func(Term) *prop.PropWrapper
 	decomposeStar func(Term) []Term
 	mulZeroR      func(Term) *prop.PropWrapper
 
-	// powUnfold proves `⊢ pow(m, c) = dom.powChain(m, c)` for a literal c
-	// within powChainMax — the proof half of the pow basis (domain.go
-	// powChainOf). Set in lockstep with dom.matchPow (pow_basis.go wires
-	// both); nil for num, whose nat_pow keeps its own unfold shortcuts.
+	// powUnfold proves `⊢ pow(m, c) = m·(m·(…·numeral(1)))`, c factors, for
+	// a literal c within expUnfoldMax. The power's reading asks it at 0 and
+	// at 1 only (monomial.go); set in lockstep with dom.matchPow
+	// (pow_basis.go).
 	powUnfold func(m Term, c uint64) *prop.PropWrapper
+
+	// powAdd proves `⊢ pow(m, a + b) = pow(m, a)·pow(m, b)` for num terms
+	// a, b: the law two powers of one base multiply by, and a literal
+	// power is squared along (monomial.go). Set with powUnfold.
+	powAdd func(m, a, b Term) *prop.PropWrapper
+
+	// powZero proves `⊢ pow(m, 0) = numeral(1)` and powOne `⊢ pow(m, 1) =
+	// m`. nil where the ring reads them off powUnfold; num names its own,
+	// since its unfold declines without the nat_pow recursion and a
+	// product `x·x` is read as `pow(x, 2)` with or without it.
+	powZero, powOne func(m Term) *prop.PropWrapper
+
+	// powPow proves `⊢ pow(pow(m, a), b) = pow(m, a * b)` and mulPow
+	// `⊢ pow(x·y, n) = pow(x, n)·pow(y, n)`: what a symbolic exponent over
+	// a power or over a product is read through. nil where the domain's
+	// bundle has no such law, in lockstep with dom.powerOfPower and
+	// dom.powerOfProduct.
+	powPow func(m, a, b Term) *prop.PropWrapper
+	mulPow func(x, y, n Term) *prop.PropWrapper
 
 	// powSpelling proves `⊢ t = pow(m, c)` for a term t the domain reads
 	// as its power under another spelling than the one powUnfold unfolds,
@@ -428,6 +421,33 @@ type ringVocab struct {
 	// the canonical numeral (num, real, int), and normalizeProof bridges
 	// it by Refl.
 	literalBridge func(t Term, n _Integer) *prop.PropWrapper
+
+	// stop is the poll of the context of the decision the vocabulary
+	// normalizes for (under), nil for the vocabulary as it is declared,
+	// which no context ends. The normalizer reads it before each of its
+	// small steps: a subterm's normal form, a monomial times a summand,
+	// a summand inserted, a chain scaled.
+	stop func(where string)
+}
+
+// under is v polling stop: the vocabulary a decision under a deadline
+// normalizes with, so that a normal form that takes seconds, the product
+// of two sums of products multiplied out, is cut off inside it. A nil
+// stop is v itself.
+func (v *ringVocab) under(stop func(where string)) *ringVocab {
+	if stop == nil {
+		return v
+	}
+	polled := *v
+	polled.stop = stop
+	return &polled
+}
+
+// poll raises the cut of the decision's context once it is done.
+func (v *ringVocab) poll() {
+	if v.stop != nil {
+		v.stop("inside a ring normal form")
+	}
 }
 
 // natRing is the num instance — the original ring_norm behavior, bit-for-bit.
@@ -570,6 +590,7 @@ func applySummand(lf linForm, s summand) linForm {
 }
 
 func (v *ringVocab) insertSummand(lf linForm, s summand) *prop.PropWrapper {
+	v.poll()
 	if s.isConst {
 		return v.insertConstEq(lf, s.konst)
 	}
@@ -637,6 +658,7 @@ func (v *ringVocab) scaleMono(c, ci _Integer, a Term) *prop.PropWrapper {
 
 // scaleChain: ⊢ c · monoChainTerm(monos) = monoChainTerm(scaled).
 func (v *ringVocab) scaleChain(c _Integer, monos []monomialL) *prop.PropWrapper {
+	v.poll()
 	n := len(monos)
 	if n == 1 {
 		return v.scaleMono(c, monos[0].coeff, monos[0].atom)
@@ -695,6 +717,7 @@ func (v *ringVocab) atomProof(a Term) *prop.PropWrapper {
 // expansion of nonlinear products and its fuse fallback included — so the
 // proof side's normal forms coincide with the untrusted model's.
 func (v *ringVocab) normalizeProof(t Term) (linForm, *prop.PropWrapper, bool) {
+	v.poll()
 	if n, shaped, ok := v.dom.asLiteral(t); shaped {
 		if !ok {
 			return linForm{}, nil, false
@@ -732,24 +755,14 @@ func (v *ringVocab) normalizeProof(t Term) (linForm, *prop.PropWrapper, bool) {
 				return linForm{}, nil, false // nonlinear (atom·atom) under a domain without a product basis
 			}
 			// Nonlinear product → the canonical monomial basis, mirroring linOf
-			// (domain.go): the checked model multiply supplies the SAME branch
-			// decision the untrusted extraction took, and the full ring's
-			// multiplication supplies the proof. On a fuse decline both sides
-			// fall back to the opaque atom (`l*r = 1·(l*r) + 0` via atomProof),
-			// so the discharge replay's normal forms coincide with the model's
-			// in either corner. The lockstep assert is drift detection: the two
-			// products are computed by different code (natPolyMul vs mulFold)
-			// over the same (la, lb), and a divergence would surface later as
-			// an opaque kernel mismatch in the certificate replay.
-			res, mok := v.dom.polyMul(la, lb)
+			// (domain.go). On a fuse decline both sides fall back to the opaque
+			// atom (`l*r = 1·(l*r) + 0` via atomProof), so the discharge
+			// replay's normal forms coincide with the model's in either corner.
+			res, mul, mok := v.timesProof(la, lb)
 			if !mok {
 				return linAtom(t), v.atomProof(t), true
 			}
-			resP, mul := v.mulProofFull(la, lb)
-			if !sameLinForm(res, resP) {
-				panic("omega: polyMul model diverged from mulProofFull on a nonlinear product")
-			}
-			return resP, cong.EqTrans(mul), true
+			return res, cong.EqTrans(mul), true
 		}
 	}
 	if unfold := v.fieldUnfolded(t); unfold != nil {
@@ -761,25 +774,13 @@ func (v *ringVocab) normalizeProof(t Term) (linForm, *prop.PropWrapper, bool) {
 		}
 		return lf, unfold.EqTrans(w), true
 	}
-	if base, c, ok := v.dom.powLiteral(t); ok {
-		// The pow basis's proof half, mirroring linOf's branch (domain.go):
-		// the unfold names the chain, and the rest of this function does the
-		// SAME work on that chain the model did — so the two agree branch for
-		// branch, fuse fallbacks included, without a second polynomial path.
-		unfold := v.powUnfolded(t, base, c) // ⊢ t = chain
-		if unfold == nil {
-			panic("omega: the pow basis accepted an exponent its unfold declined")
-		}
-		chain := prop.Rhs(unfold)
-		if !chain.AlphaEquals(v.dom.powChain(base, c)) {
-			panic("omega: pow unfold drifted from the chain the basis reads (" +
-				v.dom.name + ")")
-		}
-		lf, w, o := v.normalizeProof(chain)
+	if lf, w, o, read := v.powerProof(t, v.normalizeProof); read {
+		// The power's proof half, mirroring linOf's branch (domain.go): the
+		// monomial of the base's factors at the exponent (monomial.go).
 		if !o {
 			return linForm{}, nil, false
 		}
-		return lf, unfold.EqTrans(w), true
+		return lf, w, true
 	}
 	if v.dom.matchSuc != nil { // suc x = x + 1, then fold +1 into the constant
 		if x, ok := v.dom.matchSuc(t); ok {
@@ -847,34 +848,30 @@ func RealRingProve(l, r Term) (*prop.PropWrapper, bool) { return realRing.ringPr
 
 // ── domain-generic monomial leaves ───────────────────────────────────────────
 
-// monoProductOf builds the canonical product term of base atoms (already in the
-// desired order), left-nested. Requires ≥1 atom.
-func (v *ringVocab) monoProductOf(atoms []Term) Term {
-	res := atoms[0]
-	for _, a := range atoms[1:] {
-		res = v.dom.star(res, a)
+// monoProductOf is the normal monomial of the product of the factors given,
+// each a base atom or a factor in its own spelling, in any order and with
+// repetition (the list flatFactors gives, or a part of one). Requires ≥1.
+func (v *ringVocab) monoProductOf(factors []Term) Term {
+	var read []_PowerFactor
+	for _, f := range factors {
+		read = append(read, v.dom.powerFactors(f)...)
 	}
-	return res
+	return v.dom.monomialOf(mergeFactors(read))
 }
 
-// monoMulTerm is the canonical product term of two monomials (the base atoms of
-// both, Compare-sorted, left-nested) — the proof side's twin kept in lockstep
-// with monoMerge, so the linForm atom matches the proved product byte-for-byte.
-func (v *ringVocab) monoMulTerm(m, n Term) Term {
-	return v.monoProductOf(sortMerge(v.decomposeStar(m), v.decomposeStar(n)))
-}
+// monoMulTerm is the canonical product term of two monomials (monomial.go),
+// the term monoMerge proves their product equal to.
+func (v *ringVocab) monoMulTerm(m, n Term) Term { return v.dom.monoMulTerm(m, n) }
 
-// monoMerge: ⊢ M · N = <canonical sorted product of M,N's atoms>. The full
-// multiplicative AC sort (v.mulSort) flattens M·N and re-nests its base atoms
-// Compare-sorted — exactly monoMulTerm. A nil mulSort or nil rewrite means M·N is
-// already canonical, so Refl suffices.
+// monoMerge: ⊢ M · N = <the normal monomial of M's and N's factors>: the
+// leaves of M·N sorted by base and joined base by base (monomialNormal),
+// exactly monoMulTerm.
 func (v *ringVocab) monoMerge(m, n Term) *prop.PropWrapper {
-	if v.mulSort != nil {
-		if w := v.mulSort(v.dom.star(m, n)); w != nil {
-			return w
-		}
+	w := v.monomialNormal(v.dom.star(m, n))
+	if !prop.Rhs(w).AlphaEquals(v.dom.monoMulTerm(m, n)) {
+		panic("omega: a monomial product's proof drifted from the monomial the model reads (" + v.dom.name + ")")
 	}
-	return prop.Refl(v.dom.star(m, n))
+	return w
 }
 
 // mulRearrange4: ⊢ (c·M)·(d·N) = (c·d)·(M·N)   (regroup a 4-factor product). A
@@ -913,6 +910,7 @@ func (v *ringVocab) monoTimesMono(c _Integer, m Term, d _Integer, n Term) *prop.
 // monoTimesSummandCanon: ⊢ (c·M) · summandTerm(s) = toTerm(result) (a 1-term
 // poly, constant 0, so its canonical term is `coeff·mono + 0`).
 func (v *ringVocab) monoTimesSummandCanon(c _Integer, m Term, s summand) (linForm, *prop.PropWrapper) {
+	v.poll()
 	if s.isConst {
 		if s.konst.isZero() { // (c·M)·0 = 0 — drop, don't emit a 0-coeff monomial
 			return linForm{}, v.mulZeroR(v.monoTerm(c, m))
@@ -972,6 +970,7 @@ func (v *ringVocab) mulProofFull(la, lb linForm) (linForm, *prop.PropWrapper) {
 // normalizeFull returns (poly, ⊢ t = toTerm(poly)) for any +/*/atom/numeral term
 // (no linearity restriction): a nonlinear product folds into a monomial atom.
 func (v *ringVocab) normalizeFull(t Term) (linForm, *prop.PropWrapper) {
+	v.poll()
 	if n, shaped, ok := v.dom.asLiteral(t); shaped && ok {
 		if v.literalBridge != nil {
 			return linConst(n), v.literalBridge(t, n) // ⊢ t = numeral(n)
@@ -995,14 +994,13 @@ func (v *ringVocab) normalizeFull(t Term) (linForm, *prop.PropWrapper) {
 		lf, w := v.normalizeFull(prop.Rhs(unfold))
 		return lf, unfold.EqTrans(w)
 	}
-	if base, c, ok := v.dom.powLiteral(t); ok && v.powUnfold != nil {
-		// The pow basis's proof half, as normalizeProof reads it: the
-		// power at a literal exponent IS its product chain, so a ring
+	if lf, w, _, read := v.powerProof(t, func(base Term) (linForm, *prop.PropWrapper, bool) {
+		lb, wb := v.normalizeFull(base)
+		return lb, wb, true
+	}); read {
+		// The power's proof half, as normalizeProof reads it: a ring
 		// identity between a power and a written-out product closes.
-		if unfold := v.powUnfolded(t, base, c); unfold != nil {
-			lf, w := v.normalizeFull(prop.Rhs(unfold))
-			return lf, unfold.EqTrans(w)
-		}
+		return lf, w
 	}
 	if v.dom.matchSuc != nil { // suc x = x + 1, fold +1 into the constant (num only)
 		if x, ok := v.dom.matchSuc(t); ok {
@@ -1066,14 +1064,25 @@ func (v *ringVocab) quotientUnfolded(t Term) *prop.PropWrapper {
 }
 
 // inverseUnfolded is `⊢ t = inv(a)·inv(b)` for an inverse of a product the
-// basis reads, nil for any other term, under the same drift detection.
+// basis reads and `⊢ t = inv(product)` for an inverse of a power it reads
+// as that product, nil for any other term, under the same drift detection.
 func (v *ringVocab) inverseUnfolded(t Term) *prop.PropWrapper {
 	product, ok := v.dom.inverseProduct(t)
 	if !ok {
 		return nil
 	}
 	x, _ := v.dom.matchInverse(t)
-	a, b, _ := v.dom.matchStar(x)
+	a, b, isProduct := v.dom.matchStar(x)
+	if !isProduct {
+		// The power and the product it denotes are one form to the ring.
+		denoted, _ := v.dom.matchInverse(product)
+		same, ok := v.ringProveFull(x, denoted)
+		if !ok {
+			panic("omega: the inverse basis read a power as a product the ring reads apart (" + v.dom.name + ")")
+		}
+		inverse, _ := t.AsAppliedTerm()
+		return same.LeftApply(inverse.Fun()) // ⊢ inv(x) = inv(product)
+	}
 	unfold := v.inverseUnfold(a, b)
 	if unfold == nil {
 		panic("omega: the inverse basis read an inverse its unfold declined")

@@ -103,7 +103,7 @@ func TestPolyBasisWideCoefficients(t *testing.T) {
 	// 4e9 · 4e9 = 1.6e19, between 2⁶³ and 2⁶⁴.
 	product := tn("(4000000000 * a) * (4000000000 * b)")
 	lf, ok := linOf(product)
-	want := linForm{monos: []monomialL{{coeff: integerOfUint(16000000000000000000), atom: monoMulTerm(a, b)}}}
+	want := linForm{monos: []monomialL{{coeff: integerOfUint(16000000000000000000), atom: natDomain.monoMulTerm(a, b)}}}
 	if !ok || !sameLinForm(lf, want) {
 		t.Errorf("wide-coefficient product = %+v ok=%v; want 16000000000000000000·(a·b)", lf, ok)
 	}

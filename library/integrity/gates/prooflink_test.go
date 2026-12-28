@@ -17,12 +17,10 @@ import (
 	"github.com/euc-ai/xugo/library/integrity/manifest"
 	"github.com/euc-ai/xugo/library/integrity/policy"
 	"github.com/euc-ai/xugo/library/internal/prooflink"
-	"github.com/euc-ai/xugo/library/internal/replayplan"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
 var (
-	planOutput      = flag.String("replay-plan", "", "write the advisory source check plan")
 	replayOverlay   = flag.String("prooflink", "", "declaration overlay from library/cmd/prooflink")
 	workerMiB       = flag.Int("prooflink-mib", 18, "target MiB of restored Go source per source worker")
 	indexPath       = flag.String("prooflink-index", "", "coordinator inventory for this family child")
@@ -34,7 +32,6 @@ var (
 // statement and declaration order. It never participates in a force.
 // Omitted names the precise change of availability expected in a worker.
 type linkInventory struct {
-	Plan    *replayplan.Plan `json:",omitempty"`
 	Digest  string
 	Omitted map[string]string // entry name to family directory
 	Stated  []core.PropKey    // alpha keys in registration order
@@ -73,7 +70,7 @@ func linkedInventory(t *testing.T, verifyKeys bool) linkInventory {
 			omitted[e.Name] = familyRel(e.Family())
 		}
 	}
-	return linkInventory{Digest: registryDigest(stated), Omitted: omitted, Stated: stated, Plan: inventoryPlan(t, graph, stated)}
+	return linkInventory{Digest: registryDigest(stated), Omitted: omitted, Stated: stated}
 }
 
 // registryDigest binds the ordered statement keys to the native registry.
@@ -99,15 +96,6 @@ func TestProofLinkInventory(t *testing.T) {
 		t.Skip("a source worker reports its inventory to its parent")
 	}
 	inv := linkedInventory(t, *replayOverlay != "")
-	if inv.Plan != nil && *planOutput != "" {
-		b, err := json.MarshalIndent(inv.Plan, "", "  ")
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(*planOutput, append(b, '\n'), 0600); err != nil {
-			t.Fatal(err)
-		}
-	}
 	data, err := json.Marshal(inv)
 	if err != nil {
 		t.Fatal(err)
@@ -124,7 +112,7 @@ func inspectInventory(t *testing.T, bin, inventory string, coordinator bool) lin
 	t.Helper()
 	args := []string{"-test.v", "-test.run=^TestProofLinkInventory$", "-prooflink-inventory", inventory}
 	if coordinator {
-		args = append(args, "-prooflink", *replayOverlay, "-replay-base", *replayBase)
+		args = append(args, "-prooflink", *replayOverlay)
 	}
 	inspect := exec.Command(bin, args...)
 	start := time.Now()

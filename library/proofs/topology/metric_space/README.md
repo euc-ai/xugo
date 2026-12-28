@@ -263,14 +263,16 @@ product of the factor metric topologies.
 ## Metrizable spaces (metrizable.go)
 
 A topology is metrizable when it is the topology of some distance on
-some set: `metrizable_space(T)`. A subspace of a metrizable space is
-one, the product of two is one, a space homeomorphic to one is one, and
-a discrete space is one, under the distance that is 1 between distinct
-points.
+some set: `metrizable_space(T)`. A metrizable space is a topology, and
+a Hausdorff one. A subspace of a metrizable space is one, the product
+of two is one, a space homeomorphic to one is one, and a discrete space
+is one, under the distance that is 1 between distinct points.
 
 | member | statement |
 |---|---|
 | `MetrizableSpaceDef` | `metrizable_space(T) ⇔ ∃M. ∃d. metric_space(M, d) ∧ T = metric_topology` |
+| `MetrizableTopology` | `metrizable_space(T) ⇒ is_topology(T)` |
+| `MetrizableHausdorff` | `metrizable_space(T) ⇒ hausdorff(T)` |
 | `MetrizableSubtopology` | `metrizable_space(T) ⇒ metrizable_space(subtopology(T, s))` |
 | `HomeomorphicMetrizable` | A space homeomorphic to a metrizable space is metrizable. |
 | `MetrizableProduct` | `metrizable_space(T) ∧ metrizable_space(S) ⇒ metrizable_space(product_topology(T, S))` |

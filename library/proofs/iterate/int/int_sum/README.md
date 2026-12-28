@@ -1,7 +1,7 @@
 # int_sum — integer sums
 
 `int_sum` is the fold at integer addition, Σ_{x∈s} f(x) for f into the
-integers. The chapter has three parts.
+integers. The chapter has five parts.
 
 - **The fold, its laws and its casts** (`int_sum.go`): the recursion
   laws are `monoidal.Clauses` read at `int_ring.MonoidalAdd`, the
@@ -10,7 +10,9 @@ integers. The chapter has three parts.
   naturals is the sum of the casts (`IntOfNatSum`); carrying the sum into
   the reals is `real_int.IntSumBridge`, with the rest of the embedding of
   ℤ into ℝ. Termwise laws follow: summands agreeing on the index set
-  give the same sum, sums of differences and constant multiples come
+  give the same sum, a sum over the image of a map one-to-one on the
+  index set is the sum over the index set of the summand read after the
+  map, sums of differences and constant multiples come
   apart, a sum of zeros is zero, and the degree of an integer function,
   the sum of its values over its support, is additive. Sums matching
   term by term after scaling match after the same scaling, a linear
@@ -24,7 +26,15 @@ integers. The chapter has three parts.
   orders of a finite double (and triple) sum, a Kronecker delta summed
   out, a sum over one point, a sum over the pairs of two sets taken as
   a double sum, and a finite set listed one-to-one by the numbers below
-  its count, a sum over it read along the list.
+  its count, a sum over it read along the list, and a sum over the places
+  of a one-to-one enumeration that lie over one point (`EnumerationFibreSum`).
+- **Comparing and counting** (`order.go`, `constant.go`): a summand
+  nowhere above another on a finite set sums to at most the other's sum
+  (`Monotone`, `monoidal.Related` at integer addition), and a constant
+  summed over a finite set is its count times the constant (`Const`).
+- **Signs** (`sign_copies.go`): integer weights at most G in size, at r
+  places, are the sums of at most r·G signs placed over them
+  (`SignCopies`).
 
 The binomial convolutions of integer sequences, alternating binomial sums
 and finite differences summed against Pascal's columns, are the chapter
@@ -42,6 +52,7 @@ and finite differences summed against Pascal's columns, are the chapter
 | `SumBelowPeelFirst` | A sum below k + 1 is its first term plus the rest counted from 0 again |
 | `SumBelowReflect` | A sum over the numbers up to N may be read from the top down |
 | `Congruence` | Summands agreeing on the index set give the same sum |
+| `Image` | A sum over the image of a map one-to-one on the index set is the sum over the index set of the summand read after the map |
 | `Sub` | A finite sum of differences is the difference of the sums |
 | `ScalarLeft` | A constant factor comes out of a finite sum |
 | `Vanish` | A sum whose terms all vanish is zero |
@@ -59,3 +70,7 @@ and finite differences summed against Pascal's columns, are the chapter
 | `FiniteListing` | A finite set is listed one-to-one by the numbers below its count, and integer sums over it follow the list |
 | `CrossSum` | A sum over the pairs of two finite sets is the double sum over the two sets |
 | `CrossBlockSum` | A sum over X × N whose first factor is a sum of blocks, the block of w sitting at one index c(w) of N, is the sum over the blocks of each block paired with the second factor at its own index |
+| `Monotone` | A summand nowhere above another on a finite set sums to at most the other's sum |
+| `Const` | A constant c summed over a finite set s is card(s)·c |
+| `EnumerationFibreSum` | Summing G over the places of a one-to-one enumeration of R that lie over q and satisfy P gives G(q) when q is in R and satisfies P, and 0 otherwise. |
+| `SignCopies` | Integer weights g(j), j < r, each at most G in absolute value, are sums of signs: there are at most r·G copies, each lying over a record below r with a weight of absolute value at most 1, and the weights of the copies over a record j add up to g(j). |

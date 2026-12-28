@@ -39,9 +39,31 @@ package proof
 // the form the apply rung and the closer both read, and the leaf the
 // Have left. Its deps are the law alone.
 //
+// The instance may also be a fact taken AT WITNESSES — a resident ∀-fact
+// at a term (`sheaves.At(k)` for `∀k. sheaf(F(k))`), an instance entry
+// with binders of its own at them (`EuclideanTopology.At(n)` for `∀n.
+// is_topology(euclidean_topology(n))`), a reading at them: the law is
+// read at the components the GROUND instance states, its hypothesis
+// discharged by that instance, which the kernel derives from the fact
+// (groundInstance). It is under whatever the fact is under: nothing at
+// an entry, the ∀-fact at a resident one. The derived statement holds
+// the witnesses free where the fact does not mention them, and an
+// install ∀-closes the free variables of a lemma, so who consumes the
+// reading decides how it enters. A By reads it as the two premises it
+// stands for, the ground instance and the law at its components
+// (expandCitedReadings), so the leaf holds the instance and never the
+// ∀-fact it was taken from. A verb on a fact in hand materializes the
+// ground instance in its leaf and reads the law at the resident
+// instance (inHandReading). A Simp rule is the derived theorem. A cite
+// verb refuses it (resolveLemmaTarget).
+//
 // The instance's statement must be the law's antecedent applied to
 // concrete components: the predicate with each leading ∀-binder in one component slot;
-// other components remain fixed by prior readings.
+// other components remain fixed by prior readings. It may state that
+// behind guards, `G ⇒ S(c)` — the ground instance of `∀k. k ≤ n ⇒
+// S(c(k))` — and the reading then states the law's body behind the
+// same guards, discharged where it is consumed as a guard of any fact
+// is (instanceStructure).
 // Anything else refuses at consumption naming both statements. The
 // type letters the components' types carry are fixed by the instance;
 // a letter the law binds elsewhere stays a variable of the reading.
@@ -49,7 +71,7 @@ package proof
 // A reading materialized as a fact of the leaf has rigid type letters.
 // A By can instead cite a loose law beside its resident instance, any
 // witness tuple grounding the law at the components as well, each at
-// its own binder (expandLooseReadings).
+// its own binder (expandCitedReadings).
 // An unwitnessed nested reading uses the law beside the inner
 // reading's derived structure fact. Witnessed nested readings retain
 // their derived sequent: the tuple fixes its loose letters while every
@@ -70,30 +92,38 @@ import (
 
 // readingInst is Read's deferred value — resolved at a Script, like a
 // typed instance, so the value is pure and may sit at package level.
-// Exactly one of the two instance fields is set: the instance entry,
-// or the resident fact the reading is taken under.
+// Exactly one of the four instance fields is set.
 type readingInst struct {
 	law      NamedDep
 	instance NamedDep // an instance entry
-	at       Fact     // a resident structure fact, when instance is nil
+	at       Fact     // a resident structure fact
 	// inner is set when the instance is itself a READING — a projection
 	// law read at an instance, `abelian_group.Monoid.Read(group)`, whose
 	// conclusion is the sub-structure at its components: the outer law
 	// is read at that derived instance, under whatever the inner one is
-	// under. Exactly one of instance, at and inner is set.
+	// under.
 	inner *readingInst
+	// ground is set when the instance is a fact taken AT WITNESSES: the
+	// fact — resident, named or a reading — with its tuple, as a By
+	// premise spells it. The law is read at the instance the fact states
+	// there (groundInstance).
+	ground *Fact
 	// prior is the law after an earlier bundle has already been read.
 	prior *readingInst
 }
 
 // resident reports the form under a hypothesis of the proof in
-// progress: a reading at a resident fact, or at a reading that is.
+// progress: a reading at a resident fact, at a reading that is, or at a
+// ground instance of either.
 func (r readingInst) resident() bool {
 	if r.prior != nil && r.prior.resident() {
 		return true
 	}
 	if r.inner != nil {
 		return r.inner.resident()
+	}
+	if r.ground != nil {
+		return r.ground.inHand()
 	}
 	return r.instance == nil
 }
@@ -109,21 +139,47 @@ func (r readingInst) resident() bool {
 // (`∀L:field_on(A). …`): `Read(chart, L).At(…)` reads it at the bundle
 // fact as a member's reading is read, the section's theorem in place of
 // the entry's. The instance is a registry
-// entry (the carrier's instance theorem) or a resident structure fact
+// entry (the carrier's instance theorem), a resident structure fact
 // of the proof in progress (the hypothesis a Law's closure receives, a
-// Have's fact), bare — neither grounded nor pinned, since the reading
-// is derived from its content. A family's generated wrapper spells the
-// same value typed, `dot.AddLeft.Read(inst).At(u, v, w)`, with the
-// component slots gone.
+// Have's fact), a reading, or one of those at witnesses — the ground
+// instance `inst.At(w…)` of a fact with binders of its own, where the
+// law is read at the components that instance states
+// (`InterOpen.Read(EuclideanTopology.At(n))`, `SheafMapLinear.Read(
+// maps.At(k))`). The facts an instance travels with (GroupPremises, the
+// evidence of the members a typed reading's At took) travel with the
+// reading, where its guards are discharged from them. A fact pinned by
+// name is refused: the reading is derived from what the instance
+// states. A family's generated wrapper spells the same value typed,
+// `dot.AddLeft.Read(inst).At(u, v, w)`, with the component slots gone.
+// Successive instances are bare: a ground instance or a group among
+// them is refused.
 func Read(law any, instance any, further ...any) Fact {
 	dep := lawDep(law)
-	r := readOne(dep, instance)
+	r, listed := readOne(dep, instance)
 	for _, next := range further {
 		previous := r
-		r = readOne(dep, next)
+		var more []any
+		r, more = readOne(dep, next)
 		r.prior = &previous
+		listed = append(listed, more...)
 	}
-	return Fact{target: r}
+	if len(further) > 0 {
+		if len(listed) > 0 {
+			panic(fmt.Sprintf("Read(%s): an instance among successive instances travels with listed facts "+
+				"(GroupPremises) — list them with the reading: GroupPremises(fact, …, Read(law, first, second))",
+				dep.DepName()))
+		}
+		for bundle := &r; bundle != nil; bundle = bundle.prior {
+			if bundle.atGround() {
+				one := *bundle
+				one.prior = nil
+				panic(fmt.Sprintf("Read(%s): %s is read at a ground instance, among successive instances — a law is "+
+					"read at several bundles from bare instances; state the ground fact as a Have and read the law "+
+					"at the Have", dep.DepName(), one.describe()))
+			}
+		}
+	}
+	return Fact{target: r, listed: listed}
 }
 
 // lawDep is the law of a reading as a NamedDep: an entry as it is, a
@@ -193,40 +249,46 @@ func (r readingInst) lawDescribe() string {
 	return fmt.Sprintf("dep %q", r.law.DepName())
 }
 
-func readOne(law NamedDep, instance any) readingInst {
+// readOne is the law read at one instance, with the facts the instance
+// travels with.
+func readOne(law NamedDep, instance any) (readingInst, []any) {
 	if law == nil || instance == nil {
 		panic("Read: the law and the instance are both required")
 	}
 	switch inst := instance.(type) {
 	case CiteTarget:
-		return readingAt(law, inst.AsFact())
+		at := inst.AsFact()
+		listed := at.listed
+		at.listed = nil
+		return readingAt(law, at), listed
 	case NamedDep:
-		return readingInst{law: law, instance: inst}
+		return readingInst{law: law, instance: inst}, nil
 	}
-	panic(fmt.Sprintf("Read(%s): the instance is a registry entry (the carrier's instance theorem) or a "+
+	panic(fmt.Sprintf("Read(%s): the instance is a registry entry (the carrier's instance theorem), a "+
 		"resident fact of the proof in progress (the structure hypothesis a Law's closure receives, a "+
-		"Have's fact); got %T", law.DepName(), instance))
+		"Have's fact), a reading, or one of these at witnesses; got %T", law.DepName(), instance))
 }
 
 // readingAt is the constructor behind a Fact instance: a resident fact
 // gives the reading under its hypothesis; a fact that merely names an
-// entry is that entry's reading; anything grounded, pinned or
-// self-proving is refused — a reading pins nothing of its instance.
+// entry is that entry's reading; a fact at witnesses gives the reading
+// at its ground instance. A fact pinned by name, scaled or self-proving
+// is refused: the reading is derived from what its instance states.
 func readingAt(law NamedDep, at Fact) readingInst {
 	if at.claim != nil {
 		panic(fmt.Sprintf("Read(%s): a self-proving premise is not a resident hypothesis", law.DepName()))
 	}
-	if len(at.witnesses) > 0 || len(at.named) > 0 {
-		if _, ok := at.target.(readingInst); ok {
-			// A reading grounded at its witnesses is a structure fact at
-			// concrete components, which no entry states and no hypothesis
-			// holds: the fact a Have names.
-			panic(fmt.Sprintf("Read(%s): %s is a reading grounded at its witnesses — a law is read at an "+
-				"instance entry, a resident fact or a reading, bare; state the ground fact as a Have proved "+
-				"by that grounded reading, and read the law at the Have", law.DepName(), at.describe()))
-		}
-		panic(fmt.Sprintf("Read(%s): the instance is the structure fact itself, not %s — a reading pins "+
-			"nothing of it", law.DepName(), at.describe()))
+	if len(at.named) > 0 {
+		panic(fmt.Sprintf("Read(%s): %s pins a binder by name (Where), which seeds the apply rung and states no "+
+			"instance — ground the fact positionally, inst.At(w…), and read the law at that",
+			law.DepName(), at.describe()))
+	}
+	if at.coefficient != nil {
+		panic(fmt.Sprintf("Read(%s): %s carries a coefficient — Scaled is a By premise, and a law is read at "+
+			"the fact itself", law.DepName(), at.describe()))
+	}
+	if len(at.witnesses) > 0 {
+		return readingInst{law: law, ground: &at}
 	}
 	if at.handle == nil && at.residentContent == nil {
 		if dep, ok := at.target.(NamedDep); ok {
@@ -276,6 +338,8 @@ func (r readingInst) content() (core.Term, bool) {
 	switch {
 	case r.inner != nil:
 		instance, ok = r.inner.content()
+	case r.ground != nil:
+		instance, ok = groundContent(*r.ground)
 	case r.instance != nil:
 		entry, isStated := r.instance.(_StatedDep)
 		if !isStated {
@@ -314,36 +378,192 @@ func (r readingInst) hypothesis(leaf *GoalStackNode) core.Term {
 	if r.inner != nil {
 		return r.inner.hypothesis(leaf)
 	}
-	if r.at.handle != nil {
+	at := r.at
+	if r.ground != nil {
+		// A ground instance is under what its fact is under: the reading
+		// it grounds, or the resident ∀-fact itself.
+		if inner, ok := r.ground.target.(readingInst); ok && r.ground.handle == nil && r.ground.residentContent == nil {
+			return inner.hypothesis(leaf)
+		}
+		at = *r.ground
+	}
+	if at.handle != nil {
 		if leaf != nil {
-			idx, err := r.at.handle.resolve(leaf)
+			idx, err := at.handle.resolve(leaf)
 			if err != nil {
 				panic(fmt.Sprintf("Read(%s): the law is read under hyp %q, which is not a hypothesis of this leaf — "+
 					"HypHandle %q: %v\n(current goal: %s)",
-					r.law.DepName(), r.at.handle.Name(), r.at.handle.Name(), err, prop.PrintProp(leaf.Goal)))
+					r.law.DepName(), at.handle.Name(), at.handle.Name(), err, prop.PrintProp(leaf.Goal)))
 			}
 			return leaf.Goal.Hyp(idx)
 		}
-		t, bound := r.at.BoundContent()
-		if !bound {
-			panic(fmt.Sprintf("Read(%s): hyp %q is not bound", r.law.DepName(), r.at.handle.Name()))
+		if at.handle.term == nil {
+			panic(fmt.Sprintf("Read(%s): hyp %q is not bound", r.law.DepName(), at.handle.Name()))
 		}
-		return t
+		return at.handle.content()
 	}
-	return contentHypTerm("Read", r.at.residentContent)
+	return contentHypTerm("Read", at.residentContent)
 }
 
 // instanceProp is what the law's hypothesis is discharged against: the
-// entry's served theorem, or the resident fact ASSUMED — `S(c) ⊢ S(c)`
-// — so the reading carries that hypothesis to where it is resident.
+// entry's served theorem, the resident fact ASSUMED — `S(c) ⊢ S(c)`
+// — so the reading carries that hypothesis to where it is resident, or
+// the ground instance of a fact taken at witnesses.
 func (r readingInst) instanceProp(s *Script, leaf *GoalStackNode) Prop {
 	if r.inner != nil {
 		return r.inner.resolve(s, leaf)
+	}
+	if r.ground != nil {
+		return r.groundProp(s, leaf)
 	}
 	if r.instance != nil {
 		return s.Dep(r.instance)
 	}
 	return core.Assume(r.hypothesis(leaf))
+}
+
+// groundProp derives the instance a fact taken at witnesses states: the
+// fact — a resident ∀-fact assumed, as leaf spells it; a named fact as
+// the cite verbs resolve it, claimed at use; a reading derived at leaf
+// — instantiated at the tuple (groundInstance). A tuple the fact's
+// binders do not take is refused naming the fact and its statement.
+func (r readingInst) groundProp(s *Script, leaf *GoalStackNode) Prop {
+	g := *r.ground
+	var fact Prop
+	if g.handle != nil || g.residentContent != nil {
+		fact = core.Assume(r.hypothesis(leaf))
+	} else {
+		fact, _ = resolveTargetAt("Read", s, leaf, g.target)
+	}
+	instance, err := groundInstance(fact, g.witnesses)
+	if err != nil {
+		panic(fmt.Sprintf("Read(%s): %s does not state an instance at its witnesses: %v\n  the fact: %s",
+			r.law.DepName(), g.describe(), err, prop.PrintProp(fact)))
+	}
+	return instance
+}
+
+// groundInstance derives, from a fact `Γ ⊢ ∀x. G(x) ⇒ ∀y. … ⇒ P(x, y)`
+// and a witness tuple, the instance `Γ ⊢ G(a) ⇒ … ⇒ P(a, b)`: each
+// witness instantiates the next ∀-binder, read through the guards that
+// stand before it, and the guards stay antecedents of the instance. The
+// tuple types the fact first, every letter a hypothesis of it spells
+// fixed (ReadingAtWitnessTypes), and is read by type where its
+// positional order is ill-typed and the binder types settle it, as a
+// grounding reads it (permuteByTypeIfIllTyped). A witness with no
+// binder to take, or of another type than its binder's, is an error.
+func groundInstance(fact Prop, witnesses []Term) (Prop, error) {
+	typed, fitted, err := ReadingAtWitnessTypes(fact, witnesses)
+	if err != nil {
+		return nil, err
+	}
+	if binders, _ := guardedPrefixBinders(typed.Conclusion()); len(fitted) <= len(binders) {
+		fitted = permuteByTypeIfIllTyped(binders[:len(fitted)], fitted)
+	}
+	w := prop.WrapProp(typed)
+	var guards []Term
+	for _, witness := range fitted {
+		for {
+			guard, _, guarded := ext.MatchesIMPLY(w.Conclusion())
+			if !guarded {
+				break
+			}
+			guards = append(guards, guard)
+			w = w.DemoteHyp()
+		}
+		binder := ext.MatchesFORALL(w.Conclusion())
+		if binder.IsZero() {
+			return nil, fmt.Errorf("no ∀-binder is left for the witness %s", ext.PrintTerm(witness))
+		}
+		if !binder.Var().Type().Equals(witness.Type()) {
+			return nil, fmt.Errorf("the witness %s of type %s does not fit the binder %s:%s",
+				ext.PrintTerm(witness), ext.FormatType(witness.Type()), binder.Var().Name(), ext.FormatType(binder.Var().Type()))
+		}
+		w = w.ConclForAllInst(witness)
+	}
+	for _, guard := range slices.Backward(guards) {
+		w = w.PromoteHyp(guard)
+	}
+	return w.Core(), nil
+}
+
+// GroundInstance is the instance a fact states at a witness tuple
+// (groundInstance), for a caller that holds the fact's theorem rather
+// than a Script: the session's `read_at` at a ground instance, and a
+// consumer of its record.
+func GroundInstance(fact Prop, witnesses []Term) (Prop, error) {
+	return groundInstance(fact, witnesses)
+}
+
+// groundContent is what a fact taken at witnesses states, where the
+// fact's statement is known before the proof runs: a resident fact's
+// bound content or the content it was named by, an entry's statement, a
+// typed instance's at its types, a reading's content. The instance is
+// read off the statement as groundInstance derives it from the theorem.
+func groundContent(g Fact) (core.Term, bool) {
+	var fact Prop
+	switch {
+	case g.handle != nil:
+		if g.handle.term == nil {
+			return nil, false
+		}
+		fact = core.Assume(g.handle.content())
+	case g.residentContent != nil:
+		fact = core.Assume(contentHypTerm("Read", g.residentContent))
+	default:
+		stated, ok := statedTarget(g.target)
+		if !ok {
+			return nil, false
+		}
+		fact = stated
+	}
+	instance, err := groundInstance(fact, g.witnesses)
+	if err != nil {
+		panic(fmt.Sprintf("Read: %s does not state an instance at its witnesses: %v\n  the fact: %s",
+			g.describe(), err, prop.PrintProp(fact)))
+	}
+	return instance.Conclusion(), true
+}
+
+// statedTarget is a cite target's statement where it is known before
+// the proof runs: an entry's, an entry's at an explicit type instance
+// (Inst, InstSole), a reading's content. A sequent states no instance.
+func statedTarget(target any) (Prop, bool) {
+	switch t := target.(type) {
+	case readingInst:
+		content, ok := t.content()
+		if !ok {
+			return nil, false
+		}
+		return core.MakeProp(content), true
+	case typedInst:
+		stated, ok := statedTarget(t.dep)
+		if !ok {
+			return nil, false
+		}
+		var subst []core.TypeSubst
+		for _, b := range t.bind {
+			subst = append(subst, core.MakeTypeSubst(core.MakeVarType(b.name), b.to))
+		}
+		return core.PropTypeInst(stated, nonIdentityTypeSubst(subst)...), true
+	case _TypedSoleInst:
+		stated, ok := statedTarget(t.dep)
+		if !ok {
+			return nil, false
+		}
+		vars := orderedPropTypeVars(stated)
+		if len(vars) != 1 {
+			return nil, false
+		}
+		return core.PropTypeInst(stated, nonIdentityTypeSubst([]core.TypeSubst{core.MakeTypeSubst(vars[0], t.to)})...), true
+	case _StatedDep:
+		stated := t.StatementProp()
+		if stated.NumHyps() > 0 {
+			return nil, false
+		}
+		return stated, true
+	}
+	return nil, false
 }
 
 // resolve derives the reading at s, for a consumer at leaf — nil where
@@ -376,11 +596,13 @@ func (r readingInst) resolve(s *Script, leaf *GoalStackNode) Thm {
 // of a Fact that names nothing else — is derived there, its hypothesis
 // as the leaf spells it (hypothesis), and the result reports that it
 // was: the derived statement is then its own reference form, where a
-// caller needs one (citeReferenceProp). Any other target resolves as it
-// does with no leaf in hand.
+// caller needs one (citeReferenceProp). A law read at a ground instance
+// is derived there too, for the consumer that takes the theorem as it
+// stands (a Simp rule), which a cite verb does not (resolveLemmaTarget).
+// Any other target resolves as it does with no leaf in hand.
 func resolveTargetAt(who string, s *Script, leaf *GoalStackNode, target any) (resolved Prop, residentReading bool) {
-	if r, ok := readingTarget(target); ok && r.resident() {
-		return r.resolve(s, leaf), true
+	if r, ok := readingTarget(target); ok && (r.resident() || r.groundRooted()) {
+		return r.resolve(s, leaf), r.resident()
 	}
 	return resolveLemmaTarget(who, s, target), false
 }
@@ -408,6 +630,9 @@ func (r readingInst) describe() string {
 	}
 	if r.inner != nil {
 		return fmt.Sprintf("%s read at (%s)", r.lawDescribe(), r.inner.describe())
+	}
+	if r.ground != nil {
+		return fmt.Sprintf("%s read at %s", r.lawDescribe(), r.ground.describe())
 	}
 	if r.resident() {
 		return fmt.Sprintf("%s read at %s", r.lawDescribe(), r.at.describe())
@@ -449,6 +674,10 @@ type ReadingRecord struct {
 	Instance Prop
 	Under    Term
 	Inner    *ReadingRecord
+	// Ground is the witness tuple that fact is taken at, in its binder
+	// order, when the law is read at a ground instance of it
+	// (`law.Read(inst.At(w…))`); nil when the fact is the instance.
+	Ground []Term
 }
 
 func (r *ReadingRecord) proto(b *ext.PoolBuilder) *ReadingProto {
@@ -456,6 +685,9 @@ func (r *ReadingRecord) proto(b *ext.PoolBuilder) *ReadingProto {
 		return nil
 	}
 	p := &ReadingProto{Law: b.PropRef(r.Law)}
+	for _, w := range r.Ground {
+		p.Ground = append(p.Ground, b.TermRef(w))
+	}
 	switch {
 	case r.Instance != nil:
 		p.Instance = b.PropRef(r.Instance)
@@ -477,6 +709,9 @@ func ReadingRecordFromProto(r *ext.PoolReader, p *ReadingProto) *ReadingRecord {
 	}
 	law, _ := r.Prop(p.GetLaw())
 	rec := &ReadingRecord{Law: law}
+	for _, w := range p.GetGround() {
+		rec.Ground = append(rec.Ground, r.Term(w))
+	}
 	switch {
 	case p.GetInstance() != nil:
 		rec.Instance, _ = r.Prop(p.GetInstance())
@@ -487,6 +722,51 @@ func ReadingRecordFromProto(r *ext.PoolReader, p *ReadingProto) *ReadingRecord {
 		rec.Inner = ReadingRecordFromProto(r, p.GetInner())
 	}
 	return rec
+}
+
+// InstanceStatement is what the recorded reading's law is read at: the
+// entry's statement, the hypothesis, or what the inner reading states,
+// at the witness tuple where the record holds one — the statement the
+// law's components are read off. It is computed from the recorded
+// statements, as the session derived the instance from the theorems.
+func (r *ReadingRecord) InstanceStatement() (Term, error) {
+	var fact Prop
+	switch {
+	case r.Inner != nil:
+		inner, err := r.Inner.statement()
+		if err != nil {
+			return nil, err
+		}
+		fact = inner
+	case r.Under != nil:
+		fact = core.Assume(r.Under)
+	case r.Instance != nil:
+		fact = r.Instance
+	default:
+		return nil, fmt.Errorf("the recorded reading names no instance")
+	}
+	if len(r.Ground) == 0 {
+		return fact.Conclusion(), nil
+	}
+	instance, err := groundInstance(fact, r.Ground)
+	if err != nil {
+		return nil, err
+	}
+	return instance.Conclusion(), nil
+}
+
+// statement is what the recorded reading states, under the hypothesis
+// it is taken under where it has one.
+func (r *ReadingRecord) statement() (Prop, error) {
+	instance, err := r.InstanceStatement()
+	if err != nil {
+		return nil, err
+	}
+	hyps := []Term{}
+	if under := r.Hypothesis(); under != nil {
+		hyps = append(hyps, under)
+	}
+	return readLawStatementAt(r.Law, core.MakeProp(instance, hyps...))
 }
 
 // Hypothesis is the resident hypothesis the reading is taken under —
@@ -590,20 +870,53 @@ func ReadingAtGoalTypes(reading, goal Prop) Prop {
 // resident one) are the reading's. The body is handed over in the
 // instance normal form (prover/tactic, InstanceNormal), its record
 // equations read through read: a law read at a packed record value states
-// the value's parts.
+// the value's parts. An instance that states the structure behind
+// guards, `Γ ⊢ G ⇒ S(c)`, gives the body behind them, `Γ, Δ ⊢ G ⇒
+// body[comps := c]`, each guard as the instance states it
+// (instanceStructure).
 func readLawAt(law, instance Prop, read tactic.LibraryRead) (Prop, error) {
-	derived, err := readLawDerived(law, instance)
+	guards, _ := instanceStructure(law, instance.Conclusion())
+	under := prop.WrapProp(instance)
+	for range guards {
+		under = under.DemoteHyp()
+	}
+	derived, err := readLawDerived(law, under.Core())
 	if err != nil {
 		return nil, err
 	}
-	return prop.WrapProp(derived).RewriteConcl(tactic.InstanceNormal(read)).Core(), nil
+	reading := prop.WrapProp(derived).RewriteConcl(tactic.InstanceNormal(read))
+	for _, guard := range slices.Backward(guards) {
+		reading = reading.PromoteHyp(guard)
+	}
+	return reading.Core(), nil
+}
+
+// instanceStructure reads an instance's statement as the law's structure
+// behind guards: `G₁ ⇒ … ⇒ S(c)` with S(c) the first consequent that
+// states the predicate of a hypothesis of the law at its components
+// (structureComponents), the antecedents before it the guards. A
+// statement that states the structure outright has no guard. One that
+// states it behind no run of antecedents is returned whole, for the
+// reading to refuse by name.
+func instanceStructure(law Prop, instance Term) (guards []Term, structure Term) {
+	structure = instance
+	for {
+		if _, _, err := structureComponents(law, structure); err == nil {
+			return guards, structure
+		}
+		guard, consequent, guarded := ext.MatchesIMPLY(structure)
+		if !guarded {
+			return nil, instance
+		}
+		guards, structure = append(guards, guard), consequent
+	}
 }
 
 // readLawDerived is readLawAt's derivation before the instance normal
-// form.
+// form, at an instance that states the structure outright.
 func readLawDerived(law, instance Prop) (Prop, error) {
 	law = prop.LawTelescopeAt(law, instance.Conclusion())
-	binders, atBinder, err := readingComponents(law, instance.Conclusion())
+	binders, atBinder, err := structureComponents(law, instance.Conclusion())
 	if err != nil {
 		return nil, err
 	}
@@ -637,13 +950,26 @@ func readLawDerived(law, instance Prop) (Prop, error) {
 // readLawStatementAt is readLawAt's statement, for a caller that reads
 // what a reading says rather than proving it: the body in the instance
 // normal form computed from the record equations' statements
-// (tactic.InstanceNormalTerm), nothing read.
+// (tactic.InstanceNormalTerm), nothing read, behind the instance's
+// guards.
 func readLawStatementAt(law, instance Prop) (Prop, error) {
-	derived, err := readLawDerived(law, instance)
+	guards, _ := instanceStructure(law, instance.Conclusion())
+	under := prop.WrapProp(instance)
+	for range guards {
+		under = under.DemoteHyp()
+	}
+	derived, err := readLawDerived(law, under.Core())
 	if err != nil {
 		return nil, err
 	}
-	return core.MakeProp(tactic.InstanceNormalTerm(derived.Conclusion()), derived.Hyps()...), nil
+	body := ext.WrapTerm(tactic.InstanceNormalTerm(derived.Conclusion()))
+	for _, guard := range slices.Backward(guards) {
+		body = ext.WrapTerm(guard).Imply(body)
+	}
+	isGuard := func(h Term) bool {
+		return slices.ContainsFunc(guards, func(g Term) bool { return g.AlphaEquals(h) })
+	}
+	return core.MakeProp(body.Core(), slices.DeleteFunc(slices.Clone(derived.Hyps()), isGuard)...), nil
 }
 
 // fixedReadingLetters keeps already chosen components rigid across later reads.
@@ -773,11 +1099,19 @@ func StructureLaw(law core.Prop) (hypothesis, body core.Term, binders []core.Var
 }
 
 // readingComponents matches a Horn law `∀comps. S(comps) ⇒ body` against
-// an instance `S(c)`: the law's leading binders, and for each the
+// an instance `S(c)`, or `G ⇒ S(c)` behind its guards
+// (instanceStructure): the law's leading binders, and for each the
 // component of the instance it stands for — the instance's argument at
 // the position the binder takes in the law's antecedent. A law in the
 // standard form is read through its prop.LawTelescope.
 func readingComponents(law Prop, instConcl Term) ([]core.VarTerm, []Term, error) {
+	_, structure := instanceStructure(law, instConcl)
+	return structureComponents(law, structure)
+}
+
+// structureComponents is readingComponents at an instance that states
+// the structure outright.
+func structureComponents(law Prop, instConcl Term) ([]core.VarTerm, []Term, error) {
 	law = prop.LawTelescopeAt(law, instConcl)
 	instHead, instArgs := ext.MatchesApply(instConcl)
 	instPred, ok := instHead.AsConst()
@@ -804,8 +1138,12 @@ func readingComponents(law Prop, instConcl Term) ([]core.VarTerm, []Term, error)
 	lawHead, lawArgs := ext.MatchesApply(antecedent)
 	lawPred, ok := lawHead.AsConst()
 	if !ok || lawPred.Meta().Name() != instPred.Meta().Name() || len(lawArgs) != len(instArgs) {
-		return nil, nil, fmt.Errorf("the instance states %s, the law's hypothesis is %s",
-			ext.PrintTerm(instConcl), ext.PrintTerm(antecedent))
+		note := ""
+		if ok {
+			note = conjunctInstanceNote(instConcl, lawPred.Meta().Name()) + boundInstanceNote(instConcl, lawPred.Meta().Name())
+		}
+		return nil, nil, fmt.Errorf("the instance states %s, the law's hypothesis is %s%s",
+			ext.PrintTerm(instConcl), ext.PrintTerm(antecedent), note)
 	}
 	// The component each leading binder stands for: the instance's
 	// argument at the position the binder takes in the antecedent.
@@ -838,9 +1176,66 @@ func readingComponents(law Prop, instConcl Term) ([]core.VarTerm, []Term, error)
 	return binders, atBinder, nil
 }
 
-// expandLooseReadings replaces, in a By's premise list, each law read
-// under a RESIDENT hypothesis whose statement carries a loose type
-// letter (see the file header) by the law itself beside that
+// conjunctInstanceNote is the route for an instance that is a
+// conjunction holding the law's structure among its conjuncts: a law is
+// read at the fact that states the structure, and a conjunction is
+// split first. Empty for any other instance. structure is the name of
+// the law's predicate.
+func conjunctInstanceNote(instance Term, structure core.TermName) string {
+	parts := ext.DecomposesAND(instance)
+	if len(parts) < 2 {
+		return ""
+	}
+	for _, part := range parts {
+		head, _ := ext.MatchesApply(part)
+		if pred, isConst := head.AsConst(); isConst && pred.Meta().Name() == structure {
+			return fmt.Sprintf(" — the instance is a conjunction, and a law is read at the fact that states its "+
+				"structure: split the conjunction (a.Conjuncts; the session's split_conj) and read the law at the "+
+				"conjunct %s", clipRunes(ext.PrintTerm(part), 80))
+		}
+	}
+	return ""
+}
+
+// boundInstanceNote is the route for an instance that states the law's
+// structure under binders of its own, `∀n. S(c(n))`: the law is read at
+// the fact taken at witnesses, the ground instance. Empty for any other
+// instance. structure is the name of the law's predicate.
+func boundInstanceNote(instance Term, structure core.TermName) string {
+	binders, body := ematch.StripGuardedForalls(instance)
+	if len(binders) == 0 {
+		return ""
+	}
+	for {
+		_, consequent, guarded := ext.MatchesIMPLY(body)
+		if !guarded {
+			break
+		}
+		body = consequent
+	}
+	head, _ := ext.MatchesApply(body)
+	if pred, isConst := head.AsConst(); !isConst || pred.Meta().Name() != structure {
+		return ""
+	}
+	names := make([]string, len(binders))
+	for i, b := range binders {
+		names[i] = ext.PrintTerm(b)
+	}
+	return fmt.Sprintf(" — the instance states the structure under its own binders (%s): read the law at the fact "+
+		"taken at witnesses, the ground instance (inst.At(w…); in a session, term_specialize inside read_at for an "+
+		"entry or a reading, terms for a hypothesis)", strings.Join(names, ", "))
+}
+
+// expandCitedReadings replaces, in a By's premise list, each reading
+// that a By cites as its law rather than as its derived statement.
+//
+// A reading rooted at a GROUND instance — a law read at a fact taken at
+// witnesses, or at a reading that is — is the premises it stands for
+// (_CitedReadings.groundRooted): the ground instance, then each law of
+// the chain at the components its instance states.
+//
+// A law read under a RESIDENT hypothesis whose statement carries a
+// loose type letter (see the file header) is the law itself beside that
 // instance; a direct resident hypothesis is added unless the list
 // already names it, and a nested instance keeps its derived certificate.
 // A direct witnessed reading's tuple grounds the law at the components
@@ -849,68 +1244,228 @@ func readingComponents(law Prop, instConcl Term) ([]core.VarTerm, []Term, error)
 // grounded at the same instance; so is an unwitnessed one's when a
 // component is a packed record value, whose parts the grounding's
 // normal form states (prover/tactic, InstanceNormal) and no goal spells
-// back as the law's projections. Every other premise passes through
-// unchanged. leaf is the By's, where each hypothesis is read as it
-// stands (hypothesis).
-func expandLooseReadings(s *Script, leaf *GoalStackNode, facts []Fact, described []string) ([]Fact, []string) {
-	listed := func(h *HypHandle) bool {
-		for _, f := range facts {
-			if h != nil && f.handle == h {
-				return true
-			}
+// back as the law's projections.
+//
+// Every other premise passes through unchanged. leaf is the By's, where
+// each hypothesis is read as it stands (hypothesis). slots[i], where
+// slots is given, is the position in the result of the premise standing
+// for facts[i].
+func expandCitedReadings(s *Script, leaf *GoalStackNode, facts []Fact, described []string, slots []int) ([]Fact, []string) {
+	x := &_CitedReadings{s: s, leaf: leaf, authored: facts}
+	for i, f := range facts {
+		at := x.add(f, described[i])
+		if slots != nil {
+			slots[i] = at
 		}
+	}
+	return x.facts, x.described
+}
+
+// _CitedReadings is a By's premise list under expansion: the authored
+// facts, and the premises read from them so far.
+type _CitedReadings struct {
+	s         *Script
+	leaf      *GoalStackNode
+	authored  []Fact
+	facts     []Fact
+	described []string
+}
+
+// add reads one premise into the list and returns the position of the
+// premise standing for it: its own, or its law's where it is a reading
+// cited as its law.
+func (x *_CitedReadings) add(f Fact, described string) int {
+	r, isReading := f.target.(readingInst)
+	if isReading && r.groundRooted() && f.claim == nil {
+		if len(f.named) > 0 {
+			panic(fmt.Sprintf("By: premise %s pins a binder by name (Where), and a law read at a ground instance is "+
+				"cited as the law at the instance's components, a positional tuple — give the reading's binders "+
+				"positionally (At)", described))
+		}
+		return x.groundRooted(f, r, described)
+	}
+	// A witnessed nested reading fixes its loose letters from the
+	// tuple. Without witnesses, cite the outer law beside the inner
+	// reading's structure fact so the law remains polymorphic.
+	if !isReading || !r.resident() || (r.inner != nil && len(f.witnesses) > 0) || r.prior != nil || f.claim != nil || len(f.named) > 0 {
+		return x.append(f, described)
+	}
+	law := r.lawProp(x.s)
+	var instance Term
+	var companion Fact
+	if r.inner != nil {
+		instance = r.inner.resolve(x.s, x.leaf).Conclusion()
+		companion = Fact{target: *r.inner}
+	} else {
+		instance, companion = r.hypothesis(x.leaf), r.at
+	}
+	binders, components, err := readingComponents(law, instance)
+	if err != nil || !hasLooseLetter(law, binders) {
+		// A malformed reading refuses where it is resolved, naming
+		// both statements; one without a loose letter is read as is.
+		return x.append(f, described)
+	}
+	if r.inner != nil && r.inner.prior == nil {
+		if err := CheckLooseReadingCompanion(r.inner.lawProp(x.s), r.inner.instanceProp(x.s, x.leaf).Conclusion()); err != nil {
+			panic(err.Error())
+		}
+	}
+	cited := Fact{target: r.lawCiteTarget()}
+	if len(f.witnesses) > 0 || slices.ContainsFunc(components, tactic.IsRecordValue) {
+		tuple, err := looseCiteTuple(law, binders, components, f.witnesses)
+		if err != nil {
+			panic(fmt.Sprintf("By: %s is cited as its law beside the hypothesis it is read under: %v", described, err))
+		}
+		cited.witnesses = tuple
+	}
+	at := x.append(cited, cited.describe())
+	listed := slices.ContainsFunc(x.authored, func(a Fact) bool { return r.at.handle != nil && a.handle == r.at.handle })
+	if r.inner != nil || !listed {
+		x.append(companion, companion.describe())
+	}
+	return at
+}
+
+// append adds one premise as it stands and returns its position.
+func (x *_CitedReadings) append(f Fact, described string) int {
+	x.facts = append(x.facts, f)
+	x.described = append(x.described, described)
+	return len(x.facts) - 1
+}
+
+// groundRooted reads a reading rooted at a ground instance as the
+// premises it stands for, and returns the position of its law. f is the
+// reading, at its own witnesses:
+//
+//   - the fact its law is read at — the ground instance `inst.At(w…)`,
+//     as the author would list it, or the reading it is read at, read
+//     into the list as a premise of its own is — unless the list
+//     (authored, or read so far) holds that premise already;
+//   - the law at a tuple: the components the instance states, each at
+//     the binder the law states it at, and f's witnesses in turn
+//     (looseCiteTuple).
+//
+// So `By(…, law.Read(inst.At(n)).At(u))` is `By(…, inst.At(n),
+// law.At(c(n)…, u))`: the same premises, materialized by the same code,
+// and the same record. The instance's statement is derived at the leaf;
+// a guard of it stays on the grounded instance, where the By discharges
+// it from its list. An instance that does not state the law's structure
+// is refused naming both statements.
+func (x *_CitedReadings) groundRooted(f Fact, r readingInst, described string) int {
+	law := r.lawProp(x.s)
+	var companion Fact
+	if r.ground != nil {
+		companion = *r.ground
+	} else {
+		companion = Fact{target: *r.inner}
+	}
+	instance := r.instanceProp(x.s, x.leaf).Conclusion()
+	binders, components, err := readingComponents(law, instance)
+	if err != nil {
+		panic(fmt.Sprintf("Read(%s): %v", r.describe(), err))
+	}
+	tuple, err := looseCiteTuple(law, binders, components, f.witnesses)
+	if err != nil {
+		panic(fmt.Sprintf("By: %s is cited as its law at the components of the instance it is read at: %v", described, err))
+	}
+	same := func(p Fact) func(Fact) bool { return func(q Fact) bool { return sameCitedFact(p, q) } }
+	if !slices.ContainsFunc(x.authored, same(companion)) && !slices.ContainsFunc(x.facts, same(companion)) {
+		x.add(companion, companion.describe())
+	}
+	cited := Fact{target: r.lawCiteTarget(), witnesses: tuple, coefficient: f.coefficient, members: f.members}
+	if at := slices.IndexFunc(x.facts, same(cited)); at >= 0 {
+		return at
+	}
+	return x.append(cited, described)
+}
+
+// groundRooted reports a reading whose instance is a fact taken at
+// witnesses, or a reading that is so rooted: the chain of laws ends at a
+// ground instance. A law read at successive bundles is rooted at none
+// (Read refuses a ground instance among them).
+func (r readingInst) groundRooted() bool { return r.prior == nil && r.atGround() }
+
+// atGround reports a reading whose own instance is a fact taken at
+// witnesses or a reading rooted at one.
+func (r readingInst) atGround() bool {
+	return r.ground != nil || (r.inner != nil && r.inner.groundRooted())
+}
+
+// sameCitedFact reports two premises that name one fact at one tuple:
+// the same resident hypothesis, entry, typed instance, section or
+// reading, at witnesses equal up to bound names. A scaled, pinned or
+// self-proving premise is the same as no other.
+func sameCitedFact(a, b Fact) bool {
+	if a.claim != nil || b.claim != nil || len(a.named) > 0 || len(b.named) > 0 || a.coefficient != nil || b.coefficient != nil {
 		return false
 	}
-	var outFacts []Fact
-	var outDescribed []string
-	for i, f := range facts {
-		r, isReading := f.target.(readingInst)
-		// A witnessed nested reading fixes its loose letters from the
-		// tuple. Without witnesses, cite the outer law beside the inner
-		// reading's structure fact so the law remains polymorphic.
-		if !isReading || !r.resident() || (r.inner != nil && len(f.witnesses) > 0) || r.prior != nil || f.claim != nil || len(f.named) > 0 {
-			outFacts = append(outFacts, f)
-			outDescribed = append(outDescribed, described[i])
-			continue
-		}
-		law := r.lawProp(s)
-		var instance Term
-		var companion Fact
-		if r.inner != nil {
-			instance = r.inner.resolve(s, leaf).Conclusion()
-			companion = Fact{target: *r.inner}
-		} else {
-			instance, companion = r.hypothesis(leaf), r.at
-		}
-		binders, components, err := readingComponents(law, instance)
-		if err != nil || !hasLooseLetter(law, binders) {
-			// A malformed reading refuses where it is resolved, naming
-			// both statements; one without a loose letter is read as is.
-			outFacts = append(outFacts, f)
-			outDescribed = append(outDescribed, described[i])
-			continue
-		}
-		if r.inner != nil && r.inner.prior == nil {
-			if err := CheckLooseReadingCompanion(r.inner.lawProp(s), r.inner.instanceProp(s, leaf).Conclusion()); err != nil {
-				panic(err.Error())
-			}
-		}
-		cited := Fact{target: r.lawCiteTarget()}
-		if len(f.witnesses) > 0 || slices.ContainsFunc(components, tactic.IsRecordValue) {
-			tuple, err := looseCiteTuple(law, binders, components, f.witnesses)
-			if err != nil {
-				panic(fmt.Sprintf("By: %s is cited as its law beside the hypothesis it is read under: %v", described[i], err))
-			}
-			cited.witnesses = tuple
-		}
-		outFacts = append(outFacts, cited)
-		outDescribed = append(outDescribed, cited.describe())
-		if r.inner != nil || !listed(r.at.handle) {
-			outFacts = append(outFacts, companion)
-			outDescribed = append(outDescribed, companion.describe())
+	if len(a.witnesses) != len(b.witnesses) {
+		return false
+	}
+	for i, w := range a.witnesses {
+		if !w.AlphaEquals(b.witnesses[i]) {
+			return false
 		}
 	}
-	return outFacts, outDescribed
+	switch {
+	case a.handle != nil || b.handle != nil:
+		return a.handle == b.handle
+	case a.residentContent != nil || b.residentContent != nil:
+		return a.residentContent != nil && b.residentContent != nil &&
+			contentHypTerm("By", a.residentContent).AlphaEquals(contentHypTerm("By", b.residentContent))
+	}
+	return sameCiteTarget(a.target, b.target)
+}
+
+// sameCiteTarget reports two cite targets that name one fact: one entry
+// (by its registered name, whichever value holds it), one entry at one
+// type instance, one section, one reading.
+func sameCiteTarget(a, b any) bool {
+	switch x := a.(type) {
+	case readingInst:
+		y, ok := b.(readingInst)
+		return ok && x.same(y)
+	case typedInst:
+		y, ok := b.(typedInst)
+		if !ok || x.dep.DepName() != y.dep.DepName() || len(x.bind) != len(y.bind) {
+			return false
+		}
+		for i, bound := range x.bind {
+			if bound.name != y.bind[i].name || !bound.to.Equals(y.bind[i].to) {
+				return false
+			}
+		}
+		return true
+	case _TypedSoleInst:
+		y, ok := b.(_TypedSoleInst)
+		return ok && x.dep.DepName() == y.dep.DepName() && x.to.Equals(y.to)
+	case *GoalStackNode:
+		y, ok := b.(*GoalStackNode)
+		return ok && x == y
+	case NamedDep:
+		y, ok := b.(NamedDep)
+		return ok && x.DepName() == y.DepName()
+	}
+	return false
+}
+
+// same reports two readings of one law at one instance.
+func (r readingInst) same(o readingInst) bool {
+	if !sameCiteTarget(r.lawCiteTarget(), o.lawCiteTarget()) {
+		return false
+	}
+	if (r.prior == nil) != (o.prior == nil) || (r.prior != nil && !r.prior.same(*o.prior)) {
+		return false
+	}
+	switch {
+	case r.inner != nil || o.inner != nil:
+		return r.inner != nil && o.inner != nil && r.inner.same(*o.inner)
+	case r.ground != nil || o.ground != nil:
+		return r.ground != nil && o.ground != nil && sameCitedFact(*r.ground, *o.ground)
+	case r.instance != nil || o.instance != nil:
+		return r.instance != nil && o.instance != nil && r.instance.DepName() == o.instance.DepName()
+	}
+	return sameCitedFact(r.at, o.at)
 }
 
 // ReadingIsLoose reads a law against the resident hypothesis it would
@@ -918,7 +1473,7 @@ func expandLooseReadings(s *Script, leaf *GoalStackNode, facts []Fact, described
 // — one no component's type fixes. A By reads a loose reading as the
 // law cited beside the hypothesis, a witnessed one's tuple grounding
 // the law at the hypothesis's components and the witnesses together
-// (expandLooseReadings, LooseCiteTuple); a session expands its premise
+// (expandCitedReadings, LooseCiteTuple); a session expands its premise
 // the same way.
 func ReadingIsLoose(law Prop, hypothesis Term) (bool, error) {
 	binders, _, err := readingComponents(law, hypothesis)

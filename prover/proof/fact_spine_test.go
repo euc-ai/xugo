@@ -419,19 +419,6 @@ func TestObtain3_ProvesThenOpens(t *testing.T) {
 	require.True(t, sec.Proved())
 }
 
-// TestUnpack_ArityIsTheWholePrefix: one Skolemization opens the fact's
-// whole ∃-prefix, so a verb of fewer witnesses than the prefix holds is
-// refused, not left with a residual ∃.
-func TestUnpack_ArityIsTheWholePrefix(t *testing.T) {
-	e := makeSpineTestEnv()
-	x, y, z := Var("x", TypeInd), Var("y", TypeInd), Var("z", TypeInd)
-	exT := Exists(x)(Exists(y)(Exists(z)(e.T.Apply(x, y, z))))
-	sec := e.ctx.Section(MakeProp(e.Qb, exT))
-	requirePanicContains(t, "expected 2 minted witness(es), found 3", func() {
-		sec.Do(Derive(func(a *Argument) { a.Unpack2(a.Hyp(exT.Core())) }))
-	})
-}
-
 // TestUnpack_BinderTheBodyDoesNotMention: a binder its body does not
 // mention fixes no variable of the instance, so the verb has no witness
 // to return for it and says so.
@@ -440,7 +427,7 @@ func TestUnpack_BinderTheBodyDoesNotMention(t *testing.T) {
 	x, y := Var("x", TypeInd), Var("y", TypeInd)
 	exR := Exists(x)(Exists(y)(e.R1.Apply(x)))
 	sec := e.ctx.Section(MakeProp(e.Qb, exR))
-	requirePanicContains(t, "the fact binds 2 witness(es) and its body mentions 1 of them", func() {
+	requirePanicContains(t, "opens 2 witness(es) of the fact and its body mentions 1 of them", func() {
 		sec.Do(Derive(func(a *Argument) { a.Unpack2(a.Hyp(exR.Core())) }))
 	})
 }
@@ -595,38 +582,127 @@ func TestObtain4And5_ProveThenOpen(t *testing.T) {
 	})
 }
 
-// TestUnpackAndObtain_ALongerPrefixNamesItsVerb: a leading ∃-prefix
-// opens whole, so a verb of a shorter arity is refused, and the refusal
-// names the verb of the prefix's length; past five there is none, and
-// the refusal says to nest.
-func TestUnpackAndObtain_ALongerPrefixNamesItsVerb(t *testing.T) {
+// spineSeven is `∃x y z u v w t. T(x, y, z) ∧ T(u, v, w) ∧ R1(t)`, a
+// prefix longer than any verb opens at once, and the law that takes its
+// instance to Qb.
+func spineSeven(e *spineTestEnv) (seven, sevenQ *ext.TermWrapper) {
+	x, y, z := Var("x", TypeInd), Var("y", TypeInd), Var("z", TypeInd)
+	u, v, w, t := Var("u", TypeInd), Var("v", TypeInd), Var("w", TypeInd), Var("t", TypeInd)
+	body := e.T.Apply(x, y, z).And(e.T.Apply(u, v, w).And(e.R1.Apply(t)))
+	seven = Exists(x)(Exists(y)(Exists(z)(Exists(u)(Exists(v)(Exists(w)(Exists(t)(body)))))))
+	sevenQ = ForAll(x)(ForAll(y)(ForAll(z)(ForAll(u)(ForAll(v)(ForAll(w)(ForAll(t)(body.Imply(e.Qb))))))))
+	return seven, sevenQ
+}
+
+// TestUnpack_OpensItsCountOfALongerPrefix: a verb opens as many
+// witnesses as its number says, from the front of the fact's ∃-prefix,
+// and the fact that comes back keeps the rest bound for a further
+// Unpack. A prefix of seven is opened by Unpack5 and Unpack2 as it is
+// stated, with no separator between the groups. The strip that opens a
+// part of a prefix carries the count; the one that opens what is left,
+// the whole of its prefix, carries none.
+func TestUnpack_OpensItsCountOfALongerPrefix(t *testing.T) {
+	e := makeSpineTestEnv()
+	seven, sevenQ := spineSeven(e)
+	sec := e.ctx.Section(MakeProp(e.Qb, seven, sevenQ))
+	sec.Do(Derive(func(a *Argument) {
+		x, _, _, _, v, rest := a.Unpack5(a.Hyp(seven.Core()), "x", "y", "z", "u", "v")
+		require.Equal(t, 5, a.cur.parent.miniStep.(_StripQuant).count, "five of seven: the strip carries the count")
+		require.True(t, a.Term("x").Core().Equals(x.Core()), "the first name is the first witness")
+		require.True(t, a.Term("v").Core().Equals(v.Core()), "the fifth name is the fifth witness")
+		left := a.cur.Goal.Hyp(rest.handle.resolveOrPanic("test", a.cur))
+		binders, err := leadingExistentials(left, 2)
+		require.NoError(t, err, "two witnesses stay bound: %s", ext.PrintTerm(left))
+		require.Len(t, binders, 2)
+		require.True(t, left.HasFree(x.Core().(core.VarTerm)) && left.HasFree(v.Core().(core.VarTerm)),
+			"the opened witnesses are free in what is left: %s", ext.PrintTerm(left))
+
+		w, last, inst := a.Unpack2(rest, "w", "t")
+		require.Zero(t, a.cur.parent.miniStep.(_StripQuant).count, "the rest whole: the strip carries no count")
+		require.False(t, w.Core().Equals(last.Core()), "the witnesses are distinct mints")
+		a.Show("Qb from the seven witnesses", By(a.Hyp(sevenQ.Core()), inst))
+	}))
+	require.True(t, sec.Proved())
+}
+
+// TestUnpack_InPartsMintsWhatItMintsAtOnce: a prefix opened in parts
+// leaves the sequent it leaves opened at once — the same witnesses for
+// the same binders, the same instance.
+func TestUnpack_InPartsMintsWhatItMintsAtOnce(t *testing.T) {
+	opened := func(open func(a *Argument, five core.Term)) string {
+		e := makeSpineTestEnv()
+		five, _, _, _ := spineWitnesses(e)
+		sec := e.ctx.Section(MakeProp(e.Qb, five))
+		var left string
+		func() {
+			// The section stays open: the test reads the sequent the
+			// verbs leave.
+			defer func() { _ = recover() }()
+			sec.Do(Derive(func(a *Argument) {
+				open(a, five.Core())
+				left = prop.PrintProp(a.cur.Goal)
+				panic("read")
+			}))
+		}()
+		require.NotEmpty(t, left)
+		return left
+	}
+	atOnce := opened(func(a *Argument, five core.Term) { a.Unpack5(a.Hyp(five)) })
+	inParts := opened(func(a *Argument, five core.Term) {
+		_, _, _, rest := a.Unpack3(a.Hyp(five))
+		a.Unpack2(rest)
+	})
+	oneByOne := opened(func(a *Argument, five core.Term) {
+		_, rest := a.Unpack(a.Hyp(five))
+		for range 4 {
+			_, rest = a.Unpack(rest)
+		}
+	})
+	require.Equal(t, atOnce, inParts)
+	require.Equal(t, atOnce, oneByOne)
+}
+
+// TestObtain_OpensItsCountOfALongerClaim: an Obtain verb proves its
+// claim whole and opens its count of the claim's witnesses; the fact it
+// hands over keeps the rest, and Named names the ones it opens.
+func TestObtain_OpensItsCountOfALongerClaim(t *testing.T) {
+	e := makeSpineTestEnv()
+	seven, sevenQ := spineSeven(e)
+	sec := e.ctx.Section(MakeProp(e.Qb, sevenQ))
+	sec.Do(Derive(func(a *Argument) {
+		x, y, z, u, v, rest := a.Obtain5As[_SpineInd, _SpineInd, _SpineInd, _SpineInd, _SpineInd](
+			"seven points are related", MakeProp(seven), By(core.TestThm(seven)), Named("x", "y", "z", "u", "v"))
+		require.True(t, a.Term("z").Core().Equals(z.Core()), "Named spells the third witness")
+		require.False(t, x.Core().Equals(y.Core()) || u.Core().Equals(v.Core()), "the witnesses are distinct mints")
+		_, _, inst := a.Unpack2(rest, "w", "t")
+		a.Show("Qb from the seven witnesses", By(a.Hyp(sevenQ.Core()), inst))
+	}))
+	require.True(t, sec.Proved())
+}
+
+// TestUnpackAndObtain_ACountPastThePrefixIsRefused: a verb opens no more
+// witnesses than the fact binds, and its names are one for each witness
+// it opens.
+func TestUnpackAndObtain_ACountPastThePrefixIsRefused(t *testing.T) {
 	e := makeSpineTestEnv()
 	five, _, _, _ := spineWitnesses(e)
-	x, y, z := Var("x", TypeInd), Var("y", TypeInd), Var("z", TypeInd)
-	u, v, w := Var("u", TypeInd), Var("v", TypeInd), Var("w", TypeInd)
-	six := Exists(x)(Exists(y)(Exists(z)(Exists(u)(Exists(v)(Exists(w)(
-		e.T.Apply(x, y, z).And(e.T.Apply(u, v, w))))))))
+	x, y := Var("x", TypeInd), Var("y", TypeInd)
+	two := Exists(x)(Exists(y)(e.S.Apply(x).Apply(y)))
 	for _, tc := range []struct {
 		name, want string
 		open       func(a *Argument)
 	}{
-		{"Unpack3 of five", "Unpack5 opens this one", func(a *Argument) { a.Unpack3(a.Hyp(five.Core())) }},
-		{"Unpack of five", "Unpack5 opens this one", func(a *Argument) { a.Unpack(a.Hyp(five.Core())) }},
-		{"Unpack5 of six", "no Unpack verb opens more than 5 witnesses", func(a *Argument) { a.Unpack5(a.Hyp(six.Core())) }},
+		{"Unpack3 of two", "only 2 leading ∃-binder(s), need 3", func(a *Argument) { a.Unpack3(a.Hyp(two.Core())) }},
+		{"Unpack2 of five, three names", "name every witness or none", func(a *Argument) { a.Unpack2(a.Hyp(five.Core()), "p", "q", "r") }},
+		{"Obtain3 of two", "only 2 leading ∃-binder(s), need 3", func(a *Argument) {
+			a.Obtain3("two points are related", MakeProp(two), By(core.TestThm(two)))
+		}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			sec := e.ctx.Section(MakeProp(e.Qb, five, six))
+			sec := e.ctx.Section(MakeProp(e.Qb, five, two))
 			requirePanicContains(t, tc.want, func() { sec.Do(Derive(tc.open)) })
 		})
 	}
-	t.Run("Obtain2 of five", func(t *testing.T) {
-		sec := e.ctx.Section(MakeProp(e.Qb))
-		requirePanicContains(t, "Obtain5 opens this one", func() {
-			sec.Do(Derive(func(a *Argument) {
-				a.Obtain2("five points are related", MakeProp(five), By(core.TestThm(five)))
-			}))
-		})
-	})
 }
 
 // TestUnpack_NamedWitnessIsStrict: a chosen name is strict, as

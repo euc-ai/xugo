@@ -492,13 +492,18 @@ func requireBlockClosed(verb string, anchor *GoalStackNode) {
 // Internal mechanics
 // ---------------------------------------------------------------------------
 
-func (a *Argument) guard(verb string) {
+// guard opens a verb: it refuses a verb on a closed block or beside an
+// open split, and returns what ends the verb's timing (Script.beginVerb),
+// which the verb defers.
+func (a *Argument) guard(verb string) func() {
+	done := a.s.beginVerb()
 	a.guardRead(verb)
 	if a.open != nil {
 		panic(fmt.Sprintf("Argument.%s: a.%s's %s branch(es) are still unproved — "+
 			"the deduction has no single line to continue on until every branch of an open "+
 			"split is claimed", verb, a.open.opener, strings.Join(a.open.unclaimed(), " and ")))
 	}
+	return done
 }
 
 // guardRead is guard for the verbs that only READ the block — Term,
@@ -1110,7 +1115,7 @@ func newFreeVars(before map[string]bool, g Prop) []core.VarTerm {
 // for later premise lists. The proof must CLOSE the claim (eager,
 // labeled panic — the Deduce contract).
 func (a *Argument) Have(label string, claim any, proof ...Action) Fact {
-	a.guard("Have")
+	defer a.guard("Have")()
 	cl := a.propOf("Have", claim)
 	before := a.cur.Goal
 	a.s.Do(a.cur, AssertStep(cl,
@@ -1150,7 +1155,7 @@ func (a *Argument) Have(label string, claim any, proof ...Action) Fact {
 //	xZero, yZero := a.Conjuncts(both, "x is zero", "y is zero")
 //	inS, inT := a.Conjuncts(inBoth.At(x), "x is in s", "x is in t")
 func (a *Argument) Conjuncts(f any, labels ...string) []Fact {
-	a.guard("Conjuncts")
+	defer a.guard("Conjuncts")()
 	whole := a.inHand("Conjuncts", f)
 	// The hypothesis as it stands at the leaf, not as the handle was
 	// bound: a Let or a rewrite since then respelled it, and the parts
@@ -1313,7 +1318,7 @@ func unsuppliedGuardNote(leaf *GoalStackNode, instance core.Term) string {
 // that is not there is a stale line of the proof, and it should fail on
 // that line.
 func (a *Argument) Denote(name string, term TermLike) Fact {
-	a.guard("Denote")
+	defer a.guard("Denote")()
 	if name == "" {
 		panic("Argument.Denote: a name is required — the whole point is that the " +
 			"abbreviation is legible (the anonymous form is the engine's own search stage)")
@@ -1387,7 +1392,7 @@ func (a *Argument) Let(name string, term TermLike) Fact {
 // name's variable beside the equation, for LetAs to adopt at its
 // phantom.
 func (a *Argument) letImpl(verb, name string, t core.Term) (*ext.TermWrapper, Fact) {
-	a.guard(verb)
+	defer a.guard(verb)()
 	if name == "" {
 		panic(fmt.Sprintf("Argument.%s: a name is required — the definition is for the reader", verb))
 	}
@@ -1403,13 +1408,14 @@ func (a *Argument) letImpl(verb, name string, t core.Term) (*ext.TermWrapper, Fa
 // Show is the labeled terminal close — "hence G ∎". The actions
 // (typically one By) must fully close the remaining goal.
 func (a *Argument) Show(label string, proof ...Action) {
-	a.guard("Show")
+	defer a.guard("Show")()
 	func() {
 		defer func() {
 			if r := recover(); r != nil {
 				panic(fmt.Sprintf("Argument.Show(%q): %v", label, r))
 			}
 		}()
+		defer a.s.pushLabel(label)()
 		for _, act := range proof {
 			act.applyAction(a.s, a.cur)
 		}
@@ -1478,19 +1484,24 @@ func splitWitnessNames(verb string, n int, proof []Action) ([]Action, []string) 
 	return steps, unpackNames(verb, n, names)
 }
 
-// Obtain2 is Obtain for a two-witness ∃∃-claim.
+// Obtain2 is Obtain opening the claim's first two witnesses. The Obtain
+// verbs open as many witnesses as their number says, from the front of
+// the claim's ∃-prefix: where the claim binds more, the rest stay bound
+// in the fact that comes back, which a.Unpack opens further — a claim
+// `∃a b c d e f g. P` is proved once, Obtain5 hands over a … e with
+// `∃f g. P`, and Unpack2 opens that.
 func (a *Argument) Obtain2(label string, claim any, proof ...Action) (*ext.TermWrapper, *ext.TermWrapper, Fact) {
 	ws, f := a.obtainN("Obtain2", 2, label, claim, proof)
 	return ws[0], ws[1], f
 }
 
-// Obtain3 is Obtain for a three-witness ∃∃∃-claim.
+// Obtain3 is Obtain opening the claim's first three witnesses.
 func (a *Argument) Obtain3(label string, claim any, proof ...Action) (*ext.TermWrapper, *ext.TermWrapper, *ext.TermWrapper, Fact) {
 	ws, f := a.obtainN("Obtain3", 3, label, claim, proof)
 	return ws[0], ws[1], ws[2], f
 }
 
-// Obtain4 is Obtain for a four-witness claim.
+// Obtain4 is Obtain opening the claim's first four witnesses.
 func (a *Argument) Obtain4(
 	label string, claim any, proof ...Action,
 ) (*ext.TermWrapper, *ext.TermWrapper, *ext.TermWrapper, *ext.TermWrapper, Fact) {
@@ -1498,7 +1509,7 @@ func (a *Argument) Obtain4(
 	return ws[0], ws[1], ws[2], ws[3], f
 }
 
-// Obtain5 is Obtain for a five-witness claim.
+// Obtain5 is Obtain opening the claim's first five witnesses.
 func (a *Argument) Obtain5(
 	label string, claim any, proof ...Action,
 ) (*ext.TermWrapper, *ext.TermWrapper, *ext.TermWrapper, *ext.TermWrapper, *ext.TermWrapper, Fact) {
@@ -1531,7 +1542,7 @@ func (a *Argument) Obtain5(
 // and what joins the spine is P(εd.P(d)), returned as a Fact alongside
 // the ε-term for later premise lists and term building.
 func (a *Argument) ObtainChosen(label string, exists any, premises ...any) (*ext.TermWrapper, Fact) {
-	a.guard("ObtainChosen")
+	defer a.guard("ObtainChosen")()
 	cl := a.propOf("ObtainChosen", exists)
 	if cl.NumHyps() != 0 {
 		panic(fmt.Sprintf("Argument.ObtainChosen(%q): the ∃-statement must be hyp-free "+
@@ -1582,7 +1593,7 @@ func (a *Argument) ObtainChosen(label string, exists any, premises ...any) (*ext
 // Skolemization, same ParseScope registration, no claim and no proof.
 //
 // The step recorded is StripQuantAt at the hypothesis the target
-// resolved to: the elimination reads the factorial, not the goal's shape,
+// resolved to: the elimination reads the fact, not the goal's shape,
 // so a ∀-prefix still standing on the conclusion is not stripped and
 // no other ∃-hyp is opened.
 //
@@ -1623,25 +1634,37 @@ func (a *Argument) ObtainChosen(label string, exists any, premises ...any) (*ext
 // A fact headed by ∃! is opened at its definition: `∃!x. P(x)` hands
 // over its witness c with `∀y. P(y) ⇔ c = y`, the fact unfolded at ∃!
 // and then unpacked.
+//
+// The Unpack verbs open as many witnesses as their number says, from the
+// front of the fact's ∃-prefix. Where the fact binds more, the rest stay
+// bound in the fact that comes back, and a further Unpack opens them:
+//
+//	R, t, β, θ, e, tiles := a.Unpack5(deck)     // deck: ∃R t β θ e c κ. P
+//	c, κ, ready := a.Unpack2(tiles)             // tiles: ∃c κ. P
+//
+// The witnesses are those the prefix mints opened at once, so the
+// instance at the end is the same whatever the grouping.
 func (a *Argument) Unpack(target any, name ...string) (*ext.TermWrapper, Fact) {
 	ws, out := a.unpackN("Unpack", 1, target, name)
 	return ws[0], out
 }
 
-// Unpack2 is Unpack for a two-witness ∃∃-fact; names, when given, are
-// both witnesses' spellings, in the fact's binder order.
+// Unpack2 is Unpack opening the fact's first two witnesses; names, when
+// given, are both witnesses' spellings, in the fact's binder order.
 func (a *Argument) Unpack2(target any, names ...string) (*ext.TermWrapper, *ext.TermWrapper, Fact) {
 	ws, out := a.unpackN("Unpack2", 2, target, names)
 	return ws[0], ws[1], out
 }
 
-// Unpack3 is Unpack for a three-witness ∃∃∃-fact; names as Unpack2's.
+// Unpack3 is Unpack opening the fact's first three witnesses; names as
+// Unpack2's.
 func (a *Argument) Unpack3(target any, names ...string) (*ext.TermWrapper, *ext.TermWrapper, *ext.TermWrapper, Fact) {
 	ws, out := a.unpackN("Unpack3", 3, target, names)
 	return ws[0], ws[1], ws[2], out
 }
 
-// Unpack4 is Unpack for a four-witness fact; names as Unpack2's.
+// Unpack4 is Unpack opening the fact's first four witnesses; names as
+// Unpack2's.
 func (a *Argument) Unpack4(
 	target any, names ...string,
 ) (*ext.TermWrapper, *ext.TermWrapper, *ext.TermWrapper, *ext.TermWrapper, Fact) {
@@ -1649,7 +1672,8 @@ func (a *Argument) Unpack4(
 	return ws[0], ws[1], ws[2], ws[3], out
 }
 
-// Unpack5 is Unpack for a five-witness fact; names as Unpack2's.
+// Unpack5 is Unpack opening the fact's first five witnesses; names as
+// Unpack2's.
 func (a *Argument) Unpack5(
 	target any, names ...string,
 ) (*ext.TermWrapper, *ext.TermWrapper, *ext.TermWrapper, *ext.TermWrapper, *ext.TermWrapper, Fact) {
@@ -1658,7 +1682,7 @@ func (a *Argument) Unpack5(
 }
 
 func (a *Argument) unpackN(verb string, n int, target any, names []string) ([]*ext.TermWrapper, Fact) {
-	a.guard(verb)
+	defer a.guard(verb)()
 	surfaces := unpackNames(verb, n, names)
 	for _, name := range surfaces {
 		a.assertSpellingFree(verb, name)
@@ -1755,6 +1779,12 @@ func prenexForUnpack(s *Script, f Fact) Prop {
 	if f.handle != nil || f.claim != nil {
 		return nil
 	}
+	// A law read at a ground instance is installed under that instance,
+	// materialized first (inHandReading): a sequent, which has no prenex
+	// form to install.
+	if r, ok := f.target.(readingInst); ok && r.groundRooted() {
+		return nil
+	}
 	stated := resolveLemmaTarget("Argument.Unpack", s, f.target)
 	if stated == nil || stated.NumHyps() > 0 {
 		return nil
@@ -1782,28 +1812,6 @@ func prenexForUnpack(s *Script, f Fact) Prop {
 	return norm
 }
 
-// maxWitnessArity is the longest ∃-prefix one Obtain or Unpack verb
-// opens: Obtain5 and Unpack5.
-const maxWitnessArity = 5
-
-// prefixVerbNote says, for an Obtain or Unpack verb that met an
-// ∃-prefix of `found` binders where its own arity is another, which verb
-// opens that prefix: the strip opens a prefix whole, so the verb is the
-// one of the prefix's length. Past maxWitnessArity there is none, and
-// the fact is stated with its further witnesses under an inner ∃.
-func prefixVerbNote(verb string, found int) string {
-	family := strings.TrimRight(verb, "0123456789")
-	if found > maxWitnessArity {
-		return fmt.Sprintf(" — a leading ∃-prefix opens whole, and no %s verb opens more than %d witnesses: "+
-			"state the further witnesses under an inner ∃ and open that in a second step", family, maxWitnessArity)
-	}
-	fitting := family
-	if found > 1 {
-		fitting = fmt.Sprintf("%s%d", family, found)
-	}
-	return fmt.Sprintf(" — a leading ∃-prefix opens whole: %s opens this one", fitting)
-}
-
 // leadingExistentials peels n leading ∃-binders off t.
 func leadingExistentials(t core.Term, n int) ([]core.VarTerm, error) {
 	binders := make([]core.VarTerm, 0, n)
@@ -1819,7 +1827,7 @@ func leadingExistentials(t core.Term, n int) ([]core.VarTerm, error) {
 }
 
 func (a *Argument) obtainN(verb string, n int, label string, claim any, proof []Action) ([]*ext.TermWrapper, Fact) {
-	a.guard(verb)
+	defer a.guard(verb)()
 	cl := a.propOf(verb, claim)
 	binders, err := leadingExistentials(cl.Conclusion(), n)
 	if err != nil {
@@ -1870,13 +1878,16 @@ func (a *Argument) obtainN(verb string, n int, label string, claim any, proof []
 // tracking discipline).
 // skolemizeSpine is the ∃-elimination Unpack and Obtain share: the
 // hypothesis at idx — the one the handle resolved to, or the one the
-// assert just added — has its leading ∃-prefix Skolemized by ONE
-// StripQuantAt step, and the witnesses come back in the binders' order:
-// the strip says which variable it fixes for which binder
-// (tactic.ExistsWitnessesAt), so witness k is binder k's whatever the
-// two are named. The step names the hypothesis, so a ∀-prefix still on
-// the conclusion and every other ∃-hyp are untouched by construction;
-// the sequent diff below only locates the instance.
+// assert just added — has the binders given, the first of its leading
+// ∃-prefix, Skolemized by ONE strip step (stripQuantAtFirst): the
+// prefix whole where the binders are all of it, and otherwise that many
+// from the front, the rest staying bound in the instance. The witnesses
+// come back in the binders' order: the strip says which variable it
+// fixes for which binder (tactic.ExistsWitnessesAt), so witness k is
+// binder k's whatever the two are named. The step names the hypothesis,
+// so a ∀-prefix still on the conclusion and every other ∃-hyp are
+// untouched by construction; the sequent diff below only locates the
+// instance.
 //
 // `surfaces`, when non-nil, holds one author-chosen spelling per binder
 // (Unpack's trailing names, checked free before the strip): each is
@@ -1891,8 +1902,8 @@ func (a *Argument) skolemizeSpine(verb string, binders []core.VarTerm, idx int, 
 	freesBefore := sequentFrees(a.cur.Goal)
 	goalBefore := a.cur.Goal
 	source := goalBefore.Hyp(idx)
-	witnesses := tactic.ExistsWitnessesAt(goalBefore, idx, a.s.declaredOtherwise)
-	a.s.Do(a.cur, _StripQuant{hypIndex: &idx, refused: a.s.declaredOtherwise})
+	step, witnesses := stripQuantAtFirst(goalBefore, idx, n, a.s.declaredOtherwise)
+	a.s.Do(a.cur, step)
 	a.advance(verb)
 	g := a.cur.Goal
 	var removed, added []core.Term
@@ -1912,17 +1923,16 @@ func (a *Argument) skolemizeSpine(verb string, binders []core.VarTerm, idx int, 
 			verb, idx, len(removed), len(added), ext.PrintTerm(source)))
 	}
 
-	// The strip fixes one variable per binder of the whole leading
-	// ∃-prefix, and each is new to the sequent: a prefix longer than the
-	// verb's arity, or a binder its body does not mention, is refused
-	// here.
+	// The strip fixes one variable for each of the n binders it opens,
+	// and each is new to the sequent: a binder the body does not mention
+	// is refused here.
 	minted := newFreeVars(freesBefore, g)
 	if len(witnesses) != n {
-		panic(fmt.Sprintf("Argument.%s: expected %d minted witness(es), found %d%s\n(instance hyp: %s)",
-			verb, n, len(witnesses), prefixVerbNote(verb, len(witnesses)), ext.PrintTerm(added[0])))
+		panic(fmt.Sprintf("Argument.%s: the strip opened %d witness(es) where the verb opens %d (engine invariant)\n(instance hyp: %s)",
+			verb, len(witnesses), n, ext.PrintTerm(added[0])))
 	}
 	if len(minted) != n {
-		panic(fmt.Sprintf("Argument.%s: the fact binds %d witness(es) and its body mentions %d of them — "+
+		panic(fmt.Sprintf("Argument.%s: the verb opens %d witness(es) of the fact and its body mentions %d of them — "+
 			"a binder the body does not mention fixes no variable of the instance\n(instance hyp: %s)",
 			verb, n, len(minted), ext.PrintTerm(added[0])))
 	}
@@ -1957,7 +1967,7 @@ func (a *Argument) skolemizeSpine(verb string, binders []core.VarTerm, idx int, 
 // Assume is ⇒-introduction — "assume H". Moves the implication's
 // antecedent into the hypotheses and returns it as a Fact.
 func (a *Argument) Assume() Fact {
-	a.guard("Assume")
+	defer a.guard("Assume")()
 	before := a.cur.Goal
 	a.s.Do(a.cur, StripImp())
 	a.advance("Assume")
@@ -1967,7 +1977,7 @@ func (a *Argument) Assume() Fact {
 // SupposeNot enters a proof by contradiction — "suppose not": the goal
 // G becomes ⊥ with ¬G resident, returned as a Fact.
 func (a *Argument) SupposeNot() Fact {
-	a.guard("SupposeNot")
+	defer a.guard("SupposeNot")()
 	before := a.cur.Goal
 	a.s.Do(a.cur, ByContra())
 	a.advance("SupposeNot")
@@ -2027,7 +2037,7 @@ func (a *Argument) Hyp(content any) Fact {
 // naming Unfolded: an inductively-minted constant, a fact the constant
 // does not occur in, a definition the walker declines.
 func (a *Argument) Unfolded(h any, d Definition) Fact {
-	a.guard("Unfolded")
+	defer a.guard("Unfolded")()
 	handle := a.inHand("Unfolded", h).handle
 	content := a.cur.Goal.Hyp(handle.resolveOrPanic("Unfolded", a.cur))
 	c := unfoldedConstant("Unfolded", d)
@@ -2060,7 +2070,7 @@ func (a *Argument) Unfolded(h any, d Definition) Fact {
 // idiom records. Panics as Fact.Simp does when rules are given and none
 // fires.
 func (a *Argument) Simplified(h any, rules ...SimpRule) Fact {
-	a.guard("Simplified")
+	defer a.guard("Simplified")()
 	fact := a.inHand("Simplified", h)
 	if len(rules) > 0 {
 		a.Do(fact.Simp(rules...))
@@ -2079,7 +2089,7 @@ func (a *Argument) Simplified(h any, rules ...SimpRule) Fact {
 func (a *Argument) Fix(name ...string) *ext.TermWrapper {
 	surface := fixName("Fix", name)
 	if surface != "" {
-		a.guard("Fix")
+		defer a.guard("Fix")()
 		a.assertSpellingFree("Fix", surface)
 	}
 	return a.fixImpl(surface)
@@ -2097,7 +2107,7 @@ func (a *Argument) Fix(name ...string) *ext.TermWrapper {
 // derived spelling is an OFFER: taken names are skipped, never
 // re-pointed (§"One name, one meaning").
 func (a *Argument) fixImpl(surface string) *ext.TermWrapper {
-	a.guard("Fix")
+	defer a.guard("Fix")()
 	binder := ""
 	if abs := ext.MatchesFORALL(a.cur.Goal.Conclusion()); !abs.IsZero() {
 		binder = string(abs.Var().Name())
@@ -2158,7 +2168,7 @@ func SurfaceBase(name string) string {
 // unique existence: the goal becomes the body at t together with the
 // claim that the body holds of nothing but t, `P(t) ∧ (∀y. P(y) ⇒ y = t)`.
 func (a *Argument) Take(w TermLike) {
-	a.guard("Take")
+	defer a.guard("Take")()
 	a.s.Do(a.cur, Witness(w.Core()))
 	a.advance("Take")
 }
@@ -2218,7 +2228,7 @@ func (a *Argument) CalcLeibniz(kit CalcOrder, from TermLike, legs ...CalcLeg) Fa
 // (the terminal-chain semantics of calc.go), and there is then
 // no fact to return — that spelling belongs in Show, not here.
 func (a *Argument) calc(verb string, chain Action, produced Prop) Fact {
-	a.guard(verb)
+	defer a.guard(verb)()
 	chain.applyAction(a.s, a.cur)
 	if leaves := a.cur.UnsolvedLeaves(); len(leaves) == 0 {
 		panic(fmt.Sprintf("Argument.%s: the chain arrived AT the goal and closed the block — "+
@@ -2240,7 +2250,7 @@ func (a *Argument) calc(verb string, chain Action, produced Prop) Fact {
 // holds — the actions must leave exactly one unsolved leaf, or none at
 // all when they close the block outright.
 func (a *Argument) Do(actions ...Action) {
-	a.guard("Do")
+	defer a.guard("Do")()
 	for _, act := range actions {
 		act.applyAction(a.s, a.cur)
 	}
@@ -2294,7 +2304,7 @@ func (a *Argument) Unless(t TermLike, label string, sideBody ...Action) Fact {
 // bare ministep as the Action spelling — tree-identical, so recorded
 // CNF keys keep hitting — plus a binding, and binding records nothing.
 func (a *Argument) sideCase(verb, hypName string, act Action) Fact {
-	a.guard(verb)
+	defer a.guard(verb)()
 	before := a.cur.Goal
 	act.applyAction(a.s, a.cur)
 	a.advance(verb)

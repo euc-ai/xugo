@@ -97,7 +97,7 @@ and both get it by counting.
   up in a depth, a property that holds at the roots and passes from a
   parent to its child holds everywhere. By induction on a bound for the
   depth; the rooted trees of `simple_graph` and the radius-one labels of
-  `certified_separator` induct this way.
+  `port_tree_label` induct this way.
 
 ## Recursion along a well-founded relation
 

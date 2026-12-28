@@ -86,7 +86,9 @@ type ArithPolicy struct {
 	// rewrites and its sign beside a decision's hypotheses.
 	Modulus bool
 	// Stop is the context a decision is cut off by: polled before each
-	// leaf the decider calls (composeArithLeavesWithPolicy), it raises a
+	// leaf the decider calls (composeArithLeavesWithPolicy) and inside
+	// the integer decision, the structure ring's leaf and the normal
+	// forms of the natural-number decision's linear runs, it raises a
 	// utils.Cut once it is done. It selects no bundle; it is carried
 	// here because the policy is the one value every rewrite of a
 	// decision is built with, the case splits' recursions included. A

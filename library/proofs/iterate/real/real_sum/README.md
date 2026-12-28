@@ -16,8 +16,9 @@ and at the numbers below k + 1 the first term peeled off, the rest counted
 from 0 again (`SumBelowPeelFirst`),
 splitting over unions, deleting a point, gathering fibres, totalled over
 the image or over any set covering it (`Fibres`, `Regroup`), reindexing
-by a map one to one on the index set (`Image`), and exchanging two
-indices. Other fold laws are read directly from `monoidal` at real
+by a map one to one on the index set (`Image`), exchanging two
+indices, and reading a double sum whose inner index set depends on the
+outer index as one sum over the pairs (`Fubini`). Other fold laws are read directly from `monoidal` at real
 addition.
 
 What is proper to Σ is the interplay with the rest of ℝ's algebra.
@@ -99,6 +100,15 @@ m, and the sums over those holding m, or holding a point of J, fold onto the sub
 | `InterleavedSum` | A sum over s + 2t indices split into the first s and the t pairs. |
 | `FourfoldSum` | A sum over the words of four digits, the i-th from X(i), is the fourfold sum over the digits, one coordinate at a time. |
 
+## Sums below two and four ([interval.go](interval.go))
+
+A sum below 2 or below 4 is its terms, peeled off the top one at a time.
+
+| Member | Statement |
+|---|---|
+| `SumBelowFour` | A sum over the indices below 4 is its four terms. |
+| `SumBelowTwo` | A sum over the indices below 2 is its two terms. |
+
 ## A bound on naturals
 
 `NatSumBound` bounds a finite sum of naturals, each at most c, by card(s) · c
@@ -116,7 +126,8 @@ is ℝ's own algebra meeting the sum: linearity, vanishing, and the
 constant sum. `interval.go` is the interval calculus and, under a
 second banner, the series tools. `order.go` is order and estimates.
 `nat_bound.go` holds the bound on naturals. `subsets.go` holds the
-sums over the subsets of a set.
+sums over the subsets of a set. `halved_even_weighted_sum.go` holds the
+halving of a sum weighted by even counts.
 
 ## Weighted sums
 
@@ -130,4 +141,5 @@ nonzero weight is k, at a point x of the set, is k·f(x).
 sum of the sums weighted by F and by G.
 `WeightedDeviationBound`: deviations at most c ≥ 0 over a finite set, with
 weights at least 1 and weighted sum 0, are at least −(Σ m)·c, so each is at
-most (Σ m)·c in absolute value.
+most (Σ m)·c in absolute value. `HalvedEvenWeightedSum`: when every count
+m(P) over S is even, Σ m(P)·L(P) over S is twice Σ div(m(P), 2)·L(P).

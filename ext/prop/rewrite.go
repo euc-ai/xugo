@@ -229,7 +229,13 @@ var QuantifierRewrite = quantifierRewriteImpl()
 // in terms of result, but DeepRewrite inside DeepRewrite is slower,
 // so for efficiency we just flatten one level of DeepRewrite.
 func BasicRewritesWith(extraRewrites ...Rewrite) Rewrite {
-	return DeepRewrite(append([]Rewrite{
+	return DeepRewrite(basicLeaves(extraRewrites...)...)
+}
+
+// basicLeaves are the leaves of BasicRewritesWith: the basic rewrites,
+// then extraRewrites.
+func basicLeaves(extraRewrites ...Rewrite) []Rewrite {
+	return append([]Rewrite{
 		betaRewrite,
 		etaContextRewrite,
 		hilbertRewrite,
@@ -238,7 +244,7 @@ func BasicRewritesWith(extraRewrites ...Rewrite) Rewrite {
 		PushNegRewrite,
 		QuantifierRewrite,
 		trivialCondRewrite},
-		extraRewrites...)...)
+		extraRewrites...)
 }
 
 // BasicRewritesWithEnv is BasicRewritesWith built on the capture-aware
@@ -248,16 +254,7 @@ func BasicRewritesWith(extraRewrites ...Rewrite) Rewrite {
 // decision rewrite. anyHyp over-approximates those hyps (typically the goal's
 // whole hyp set).
 func BasicRewritesWithEnv(anyHyp func(func(Term) bool) bool, extraRewrites ...Rewrite) Rewrite {
-	return DeepRewriteWithEnv(anyHyp, append([]Rewrite{
-		betaRewrite,
-		etaContextRewrite,
-		hilbertRewrite,
-		BoolRewrite,
-		DoubleNegRewrite,
-		PushNegRewrite,
-		QuantifierRewrite,
-		trivialCondRewrite},
-		extraRewrites...)...)
+	return DeepRewriteWithEnv(anyHyp, basicLeaves(extraRewrites...)...)
 }
 
 // Basic rewrites merged together.

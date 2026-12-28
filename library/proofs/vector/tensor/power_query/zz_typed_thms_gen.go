@@ -13,8 +13,9 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_context"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_functional"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
@@ -26,7 +27,7 @@ import (
 // family reads it from there, so the Go type is ONE type wherever a
 // signature spells it. A proof file of this family names them bare.
 type (
-	ConeContext[X TypePhantom]   = cone_value.ConeContext[X]
+	ConeContext[X TypePhantom]   = cone_context.ConeContext[X]
 	FieldOps[X TypePhantom]      = field.FieldOps[X]
 	GroupOps[X TypePhantom]      = group.GroupOps[X]
 	SiteTensor[X, Y TypePhantom] = site_tensor.SiteTensor[X, Y]
@@ -88,15 +89,18 @@ func (th powerQueryCorrectionCostThm) At[Type0 TypePhantom](K ext.Typed[FieldOps
 	return th.Inst[Type0]().At(K, ν, p, X, I, C, f, τ, u, η, a, b, r)
 }
 
-type powerQueryCorrectionCostReading struct{ fact Fact }
+type powerQueryCorrectionCostReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th powerQueryCorrectionCostReading) AsFact() Fact { return th.fact }
+func (th powerQueryCorrectionCostReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th powerQueryCorrectionCostThm) Read(instance any) powerQueryCorrectionCostReading {
-	return powerQueryCorrectionCostReading{fact: Read(th.entry, instance)}
+func (th powerQueryCorrectionCostThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) powerQueryCorrectionCostReading[Car0] {
+	return powerQueryCorrectionCostReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th powerQueryCorrectionCostReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], τ ext.Typed[ext.Fun[Nat, Type0]], u *proof.Member[Type0, on.Any], η ext.Typed[Type0], a, b ext.Typed[ext.Fun[Nat, Real]], r ext.Typed[Real]) proof.PremiseGroup {
+func (th powerQueryCorrectionCostReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], τ ext.Typed[ext.Fun[Nat, Type0]], u *proof.Member[Type0, Car0], η ext.Typed[Type0], a, b ext.Typed[ext.Fun[Nat, Real]], r ext.Typed[Real]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(X, I, C, f, τ, u, η, a, b, r), u)
 }
 
@@ -156,15 +160,18 @@ func (th powerQueryLiftChangeThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Typ
 	return th.Inst[Type0]().At(K, ν, p, X, I, C, f, τ_1, τ_2, u, η, a, b, r)
 }
 
-type powerQueryLiftChangeReading struct{ fact Fact }
+type powerQueryLiftChangeReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th powerQueryLiftChangeReading) AsFact() Fact { return th.fact }
+func (th powerQueryLiftChangeReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th powerQueryLiftChangeThm) Read(instance any) powerQueryLiftChangeReading {
-	return powerQueryLiftChangeReading{fact: Read(th.entry, instance)}
+func (th powerQueryLiftChangeThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) powerQueryLiftChangeReading[Car0] {
+	return powerQueryLiftChangeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th powerQueryLiftChangeReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], τ_1, τ_2 ext.Typed[ext.Fun[Nat, Type0]], u *proof.Member[Type0, on.Any], η ext.Typed[Type0], a, b ext.Typed[ext.Fun[Nat, Real]], r ext.Typed[Real]) proof.PremiseGroup {
+func (th powerQueryLiftChangeReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], τ_1, τ_2 ext.Typed[ext.Fun[Nat, Type0]], u *proof.Member[Type0, Car0], η ext.Typed[Type0], a, b ext.Typed[ext.Fun[Nat, Real]], r ext.Typed[Real]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(X, I, C, f, τ_1, τ_2, u, η, a, b, r), u)
 }
 
@@ -184,15 +191,18 @@ func (th powerQueryLinearChangeThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[T
 	return th.Inst[Type0]().At(K, ν, p, X, I, τ, u, η, a, b, m, α, M, W, h)
 }
 
-type powerQueryLinearChangeReading struct{ fact Fact }
+type powerQueryLinearChangeReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th powerQueryLinearChangeReading) AsFact() Fact { return th.fact }
+func (th powerQueryLinearChangeReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th powerQueryLinearChangeThm) Read(instance any) powerQueryLinearChangeReading {
-	return powerQueryLinearChangeReading{fact: Read(th.entry, instance)}
+func (th powerQueryLinearChangeThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) powerQueryLinearChangeReading[Car0] {
+	return powerQueryLinearChangeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th powerQueryLinearChangeReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], τ ext.Typed[ext.Fun[Nat, Type0]], u *proof.Member[Type0, on.Any], η ext.Typed[Type0], a, b ext.Typed[ext.Fun[Nat, Real]], m ext.Typed[Nat], α ext.Typed[ext.Fun2[ext.Fun[Nat, Nat], Nat, Nat]], M, W ext.Typed[ext.Fun2[Nat, Nat, Type0]], h ext.Typed[ext.Fun[Nat, Type0]]) proof.PremiseGroup {
+func (th powerQueryLinearChangeReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], τ ext.Typed[ext.Fun[Nat, Type0]], u *proof.Member[Type0, Car0], η ext.Typed[Type0], a, b ext.Typed[ext.Fun[Nat, Real]], m ext.Typed[Nat], α ext.Typed[ext.Fun2[ext.Fun[Nat, Nat], Nat, Nat]], M, W ext.Typed[ext.Fun2[Nat, Nat, Type0]], h ext.Typed[ext.Fun[Nat, Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(X, I, τ, u, η, a, b, m, α, M, W, h), u)
 }
 
@@ -228,15 +238,18 @@ func (th powerQueryProbeThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]],
 	return th.Inst[Type0]().At(K, ν, p, X, I, τ, u, η, a, b)
 }
 
-type powerQueryProbeReading struct{ fact Fact }
+type powerQueryProbeReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th powerQueryProbeReading) AsFact() Fact { return th.fact }
+func (th powerQueryProbeReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th powerQueryProbeThm) Read(instance any) powerQueryProbeReading {
-	return powerQueryProbeReading{fact: Read(th.entry, instance)}
+func (th powerQueryProbeThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) powerQueryProbeReading[Car0] {
+	return powerQueryProbeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th powerQueryProbeReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], τ ext.Typed[ext.Fun[Nat, Type0]], u *proof.Member[Type0, on.Any], η ext.Typed[Type0], a, b ext.Typed[ext.Fun[Nat, Real]]) proof.PremiseGroup {
+func (th powerQueryProbeReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], τ ext.Typed[ext.Fun[Nat, Type0]], u *proof.Member[Type0, Car0], η ext.Typed[Type0], a, b ext.Typed[ext.Fun[Nat, Real]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(X, I, τ, u, η, a, b), u)
 }
 
@@ -256,15 +269,18 @@ func (th powerQuerySeedValueThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type
 	return th.Inst[Type0]().At(K, ν, p, X, I, τ, u, η, a, b)
 }
 
-type powerQuerySeedValueReading struct{ fact Fact }
+type powerQuerySeedValueReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th powerQuerySeedValueReading) AsFact() Fact { return th.fact }
+func (th powerQuerySeedValueReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th powerQuerySeedValueThm) Read(instance any) powerQuerySeedValueReading {
-	return powerQuerySeedValueReading{fact: Read(th.entry, instance)}
+func (th powerQuerySeedValueThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) powerQuerySeedValueReading[Car0] {
+	return powerQuerySeedValueReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th powerQuerySeedValueReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], τ ext.Typed[ext.Fun[Nat, Type0]], u *proof.Member[Type0, on.Any], η ext.Typed[Type0], a, b ext.Typed[ext.Fun[Nat, Real]]) proof.PremiseGroup {
+func (th powerQuerySeedValueReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], τ ext.Typed[ext.Fun[Nat, Type0]], u *proof.Member[Type0, Car0], η ext.Typed[Type0], a, b ext.Typed[ext.Fun[Nat, Real]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(X, I, τ, u, η, a, b), u)
 }
 
@@ -284,15 +300,18 @@ func (th powerQueryTruncationThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Typ
 	return th.Inst[Type0]().At(K, ν, p, X, I, C, f, τ, u, η, a, b)
 }
 
-type powerQueryTruncationReading struct{ fact Fact }
+type powerQueryTruncationReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th powerQueryTruncationReading) AsFact() Fact { return th.fact }
+func (th powerQueryTruncationReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th powerQueryTruncationThm) Read(instance any) powerQueryTruncationReading {
-	return powerQueryTruncationReading{fact: Read(th.entry, instance)}
+func (th powerQueryTruncationThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) powerQueryTruncationReading[Car0] {
+	return powerQueryTruncationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th powerQueryTruncationReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], τ ext.Typed[ext.Fun[Nat, Type0]], u *proof.Member[Type0, on.Any], η ext.Typed[Type0], a, b ext.Typed[ext.Fun[Nat, Real]]) proof.PremiseGroup {
+func (th powerQueryTruncationReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], τ ext.Typed[ext.Fun[Nat, Type0]], u *proof.Member[Type0, Car0], η ext.Typed[Type0], a, b ext.Typed[ext.Fun[Nat, Real]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(X, I, C, f, τ, u, η, a, b), u)
 }
 
@@ -360,15 +379,18 @@ func (th powerSendExtensionThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0
 	return th.Inst[Type0]().At(K, ν, p, C, g, u, b)
 }
 
-type powerSendExtensionReading struct{ fact Fact }
+type powerSendExtensionReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th powerSendExtensionReading) AsFact() Fact { return th.fact }
+func (th powerSendExtensionReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th powerSendExtensionThm) Read(instance any) powerSendExtensionReading {
-	return powerSendExtensionReading{fact: Read(th.entry, instance)}
+func (th powerSendExtensionThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) powerSendExtensionReading[Car0] {
+	return powerSendExtensionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th powerSendExtensionReading) At[Type0 TypePhantom](C ext.Typed[ConeContext[Type0]], g ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], u *proof.Member[Type0, on.Any], b ext.Typed[ext.Fun[Nat, Real]]) proof.PremiseGroup {
+func (th powerSendExtensionReading[Car0]) At[Type0 TypePhantom](C ext.Typed[ConeContext[Type0]], g ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], u *proof.Member[Type0, Car0], b ext.Typed[ext.Fun[Nat, Real]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(C, g, u, b), u)
 }
 
@@ -408,15 +430,18 @@ func (th powerSendIncreaseThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]
 	return th.Inst[Type0]().At(K, ν, p, C, f, τ, u, a, b, r)
 }
 
-type powerSendIncreaseReading struct{ fact Fact }
+type powerSendIncreaseReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th powerSendIncreaseReading) AsFact() Fact { return th.fact }
+func (th powerSendIncreaseReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th powerSendIncreaseThm) Read(instance any) powerSendIncreaseReading {
-	return powerSendIncreaseReading{fact: Read(th.entry, instance)}
+func (th powerSendIncreaseThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) powerSendIncreaseReading[Car0] {
+	return powerSendIncreaseReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th powerSendIncreaseReading) At[Type0 TypePhantom](C ext.Typed[ConeContext[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], τ ext.Typed[ext.Fun[Nat, Type0]], u *proof.Member[Type0, on.Any], a, b ext.Typed[ext.Fun[Nat, Real]], r ext.Typed[Real]) proof.PremiseGroup {
+func (th powerSendIncreaseReading[Car0]) At[Type0 TypePhantom](C ext.Typed[ConeContext[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], τ ext.Typed[ext.Fun[Nat, Type0]], u *proof.Member[Type0, Car0], a, b ext.Typed[ext.Fun[Nat, Real]], r ext.Typed[Real]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(C, f, τ, u, a, b, r), u)
 }
 
@@ -436,15 +461,18 @@ func (th powerSendLimitThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], 
 	return th.Inst[Type0]().At(K, ν, p, C, f, τ, u, a, b)
 }
 
-type powerSendLimitReading struct{ fact Fact }
+type powerSendLimitReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th powerSendLimitReading) AsFact() Fact { return th.fact }
+func (th powerSendLimitReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th powerSendLimitThm) Read(instance any) powerSendLimitReading {
-	return powerSendLimitReading{fact: Read(th.entry, instance)}
+func (th powerSendLimitThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) powerSendLimitReading[Car0] {
+	return powerSendLimitReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th powerSendLimitReading) At[Type0 TypePhantom](C ext.Typed[ConeContext[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], τ ext.Typed[ext.Fun[Nat, Type0]], u *proof.Member[Type0, on.Any], a, b ext.Typed[ext.Fun[Nat, Real]]) proof.PremiseGroup {
+func (th powerSendLimitReading[Car0]) At[Type0 TypePhantom](C ext.Typed[ConeContext[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], τ ext.Typed[ext.Fun[Nat, Type0]], u *proof.Member[Type0, Car0], a, b ext.Typed[ext.Fun[Nat, Real]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(C, f, τ, u, a, b), u)
 }
 
@@ -464,15 +492,18 @@ func (th powerSendRecoveryThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]
 	return th.Inst[Type0]().At(K, ν, p, C, f, τ, u, b, k, r)
 }
 
-type powerSendRecoveryReading struct{ fact Fact }
+type powerSendRecoveryReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th powerSendRecoveryReading) AsFact() Fact { return th.fact }
+func (th powerSendRecoveryReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th powerSendRecoveryThm) Read(instance any) powerSendRecoveryReading {
-	return powerSendRecoveryReading{fact: Read(th.entry, instance)}
+func (th powerSendRecoveryThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) powerSendRecoveryReading[Car0] {
+	return powerSendRecoveryReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th powerSendRecoveryReading) At[Type0 TypePhantom](C ext.Typed[ConeContext[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], τ ext.Typed[ext.Fun[Nat, Type0]], u *proof.Member[Type0, on.Any], b ext.Typed[ext.Fun[Nat, Real]], k ext.Typed[Nat], r ext.Typed[Real]) proof.PremiseGroup {
+func (th powerSendRecoveryReading[Car0]) At[Type0 TypePhantom](C ext.Typed[ConeContext[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], τ ext.Typed[ext.Fun[Nat, Type0]], u *proof.Member[Type0, Car0], b ext.Typed[ext.Fun[Nat, Real]], k ext.Typed[Nat], r ext.Typed[Real]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(C, f, τ, u, b, k, r), u)
 }
 
@@ -492,15 +523,18 @@ func (th powerSendSuppliedThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]
 	return th.Inst[Type0]().At(K, ν, p, X, I, C, f, τ, u, a, b)
 }
 
-type powerSendSuppliedReading struct{ fact Fact }
+type powerSendSuppliedReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th powerSendSuppliedReading) AsFact() Fact { return th.fact }
+func (th powerSendSuppliedReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th powerSendSuppliedThm) Read(instance any) powerSendSuppliedReading {
-	return powerSendSuppliedReading{fact: Read(th.entry, instance)}
+func (th powerSendSuppliedThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) powerSendSuppliedReading[Car0] {
+	return powerSendSuppliedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th powerSendSuppliedReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], τ ext.Typed[ext.Fun[Nat, Type0]], u *proof.Member[Type0, on.Any], a, b ext.Typed[ext.Fun[Nat, Real]]) proof.PremiseGroup {
+func (th powerSendSuppliedReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], τ ext.Typed[ext.Fun[Nat, Type0]], u *proof.Member[Type0, Car0], a, b ext.Typed[ext.Fun[Nat, Real]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(X, I, C, f, τ, u, a, b), u)
 }
 
@@ -520,15 +554,18 @@ func (th powerSendTruncationThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type
 	return th.Inst[Type0]().At(K, ν, p, C, f, τ, u, a, b, k, m, r)
 }
 
-type powerSendTruncationReading struct{ fact Fact }
+type powerSendTruncationReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th powerSendTruncationReading) AsFact() Fact { return th.fact }
+func (th powerSendTruncationReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th powerSendTruncationThm) Read(instance any) powerSendTruncationReading {
-	return powerSendTruncationReading{fact: Read(th.entry, instance)}
+func (th powerSendTruncationThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) powerSendTruncationReading[Car0] {
+	return powerSendTruncationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th powerSendTruncationReading) At[Type0 TypePhantom](C ext.Typed[ConeContext[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], τ ext.Typed[ext.Fun[Nat, Type0]], u *proof.Member[Type0, on.Any], a, b ext.Typed[ext.Fun[Nat, Real]], k, m ext.Typed[Nat], r ext.Typed[Real]) proof.PremiseGroup {
+func (th powerSendTruncationReading[Car0]) At[Type0 TypePhantom](C ext.Typed[ConeContext[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], τ ext.Typed[ext.Fun[Nat, Type0]], u *proof.Member[Type0, Car0], a, b ext.Typed[ext.Fun[Nat, Real]], k, m ext.Typed[Nat], r ext.Typed[Real]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(C, f, τ, u, a, b, k, m, r), u)
 }
 

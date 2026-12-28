@@ -2,6 +2,7 @@ package witt_evaluation
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/galois_primes"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/valuation_tilt"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/witt_vectors"
 	"github.com/euc-ai/xugo/library/registry"
@@ -450,7 +451,8 @@ var WittCoefficientEmbeddings = wittCoefficientEmbeddingsThm{family.Add(registry
 	Deps: []registry.EntryLike{
 		WittThetaComplete,
 		WittEvaluationHomomorphism,
-		valuation_tilt.UnramifiedEmbeddingComponents,
+		galois_primes.UnramifiedEmbeddingComponents,
+		galois_primes.UnramifiedCongruentEqual,
 		valuation_tilt.PlaceFrobeniusCongruence,
 		valuation_tilt.UnramifiedPowerQuotient,
 		valuation_tilt.UnramifiedPlaceQuotient,
@@ -496,14 +498,15 @@ var WittCoefficientEmbeddings = wittCoefficientEmbeddingsThm{family.Add(registry
 			"            tilt_witt_ring(p, O).sub(witt_coefficient(p, O, E, g, t), " +
 			"                witt_coefficient(p, O, E, h, t))))",
 	},
-		"Modulo p the map t ↦ g(t) factors through the residue field of E at one prime above p, a finite "+
-			"field, which embeds in the residues modulo p of the valuation ring and, taking p-power roots, "+
-			"in the tilt. Since p is unramified the integers of E modulo p^L are the product of the Witt "+
-			"vectors of length L of the residue fields, and functoriality of the Witt vectors gives the "+
-			"homomorphism at every length, compatibly. It is determined by its reduction to the tilt. The "+
-			"Frobenius of the Witt vectors composed with it reduces as Fr g does, since Fr(x) − x^p lies in "+
-			"the prime, which consists of multiples of p in the valuation ring. Distinct g differ modulo the "+
-			"prime at some integer, and a vector whose evaluation at precision one is a unit is a unit."),
+		"Modulo p the map t ↦ g(t) factors through the residue field of E at one prime above p, a "+
+			"finite field, which embeds in the residues modulo p of the valuation ring and, taking p-power "+
+			"roots, in the tilt. Since p is unramified the integers of E modulo p^L are the product of the "+
+			"Witt vectors of length L of the residue fields, and functoriality of the Witt vectors gives "+
+			"the homomorphism at every length, compatibly. It is determined by its reduction to the tilt. "+
+			"The Frobenius of the Witt vectors composed with it reduces as Fr g does, since Fr(x) − x^p "+
+			"lies in the prime, which consists of multiples of p in the valuation ring. Distinct g differ "+
+			"modulo the prime at some integer, p being unramified (UnramifiedCongruentEqual), and a vector "+
+			"whose evaluation at precision one is a unit is a unit."),
 })}
 
 var SlotValueBracket = slotValueBracketThm{family.Add(registry.ProofEntry{

@@ -3,17 +3,21 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package probe_lattice — probes on a finite abelian group, the cost of a reading in a context, and the modular lattice of probes.
+// Package probe_lattice — the cost and supply of a reading in a context, and the modular lattice of probes.
 package probe_lattice
 
 import (
 	"github.com/euc-ai/xugo/core"
 	"github.com/euc-ai/xugo/ext"
+	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/ultrametric_log_abs"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_probe"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_context"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_functional"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
@@ -25,176 +29,230 @@ import (
 // family reads it from there, so the Go type is ONE type wherever a
 // signature spells it. A proof file of this family names them bare.
 type (
-	ConeContext[X TypePhantom]   = cone_value.ConeContext[X]
+	ConeContext[X TypePhantom]   = cone_context.ConeContext[X]
+	ConeProbe[X TypePhantom]     = cone_probe.ConeProbe[X]
 	FieldOps[X TypePhantom]      = field.FieldOps[X]
 	GroupOps[X TypePhantom]      = group.GroupOps[X]
 	SiteTensor[X, Y TypePhantom] = site_tensor.SiteTensor[X, Y]
 )
 
-// Z is the statement letter this family's statements bind beyond
-// the shared A–E: the phantom of the HOL type variable :Z, declared
-// here for every proof file of the family.
-type Z struct{}
+type probeAboveFloorDefThm struct{ entry *registry.ProofEntry }
 
-func (Z) Reify() HolType { return MakeVarType("Z") }
+func (th probeAboveFloorDefThm) Entry() *registry.ProofEntry { return th.entry }
 
-// The record fields' projection equations, each under the name its
-// field registers: what a Deps list, a Simp rule and a cite spell.
-var (
-	ProbeContextDef = probeContextDefThm{ConeProbeData.Fields[0]}
-	ProbeGroupDef   = probeGroupDefThm{ConeProbeData.Fields[1]}
-)
+func (th probeAboveFloorDefThm) DepName() string { return th.entry.Name }
 
-type coneProbeEqThm struct{ entry *registry.ProofEntry }
+func (th probeAboveFloorDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th coneProbeEqThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th coneProbeEqThm) DepName() string { return th.entry.Name }
-
-func (th coneProbeEqThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th coneProbeEqThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th coneProbeEqThm) At[Type0 TypePhantom](u, v ext.Typed[ConeProbe[Type0]]) Fact {
-	return th.Inst[Type0]().At(u, v)
-}
-
-type coneProbeInductionThm struct{ entry *registry.ProofEntry }
-
-func (th coneProbeInductionThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th coneProbeInductionThm) DepName() string { return th.entry.Name }
-
-func (th coneProbeInductionThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th coneProbeInductionThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th coneProbeInductionThm) At[Type0 TypePhantom](P ext.Typed[ext.Set[ConeProbe[Type0]]], x ext.Typed[ConeProbe[Type0]]) Fact {
-	return th.Inst[Type0]().At(P, x)
-}
-
-type coneProbeOfInjectiveThm struct{ entry *registry.ProofEntry }
-
-func (th coneProbeOfInjectiveThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th coneProbeOfInjectiveThm) DepName() string { return th.entry.Name }
-
-func (th coneProbeOfInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th coneProbeOfInjectiveThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th coneProbeOfInjectiveThm) At[Type0 TypePhantom](a0 ext.Typed[ConeContext[Type0]], a1 ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], a0_ ext.Typed[ConeContext[Type0]], a1_ ext.Typed[ext.Fun[Nat, GroupOps[Nat]]]) Fact {
-	return th.Inst[Type0]().At(a0, a1, a0_, a1_)
-}
-
-type coneProbeRecursionThm struct{ entry *registry.ProofEntry }
-
-func (th coneProbeRecursionThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th coneProbeRecursionThm) DepName() string { return th.entry.Name }
-
-func (th coneProbeRecursionThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th coneProbeRecursionThm) Inst(bindA, bindZ TypeBinding) Fact {
-	return Inst(th.entry, bindA, bindZ)
-}
-
-func (th coneProbeRecursionThm) At[Type0, Type1 TypePhantom](cone_probe_of_ ext.Typed[ext.Fun2[ConeContext[Type0], ext.Fun[Nat, GroupOps[Nat]], Type1]]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindZ[Type1]()).At(cone_probe_of_)
-}
-
-type probeAddDefThm struct{ entry *registry.ProofEntry }
-
-func (th probeAddDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th probeAddDefThm) DepName() string { return th.entry.Name }
-
-func (th probeAddDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th probeAddDefThm) DefinedConstant() core.ConstTermMeta {
+func (th probeAboveFloorDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th probeAddDefThm) Inst[Type0 TypePhantom]() Fact {
+func (th probeAboveFloorDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th probeAddDefThm) At[Type0 TypePhantom](F ext.Typed[ConeProbe[Type0]], z, d ext.Typed[ext.Fun[Nat, Nat]]) Fact {
-	return th.Inst[Type0]().At(F, z, d)
+func (th probeAboveFloorDefThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], a ext.Typed[ext.Fun[Nat, Real]], F ext.Typed[ConeProbe[Type0]]) Fact {
+	return th.Inst[Type0]().At(K, p, X, I, a, F)
 }
 
-type probeArgumentDefThm struct{ entry *registry.ProofEntry }
+type probeArgumentHomomorphismThm struct{ entry *registry.ProofEntry }
 
-func (th probeArgumentDefThm) Entry() *registry.ProofEntry { return th.entry }
+func (th probeArgumentHomomorphismThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th probeArgumentDefThm) DepName() string { return th.entry.Name }
+func (th probeArgumentHomomorphismThm) DepName() string { return th.entry.Name }
 
-func (th probeArgumentDefThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th probeArgumentHomomorphismThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th probeArgumentDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th probeArgumentDefThm) Inst[Type0 TypePhantom]() Fact {
+func (th probeArgumentHomomorphismThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th probeArgumentDefThm) At[Type0 TypePhantom](C ext.Typed[ConeContext[Type0]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
-	return th.Inst[Type0]().At(C, X, I, f)
+func (th probeArgumentHomomorphismThm) At[Type0 TypePhantom](C ext.Typed[ConeContext[Type0]], X, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α ext.Typed[ext.Fun[Nat, Nat]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.Inst[Type0]().At(C, X, Y, I, α, f)
 }
 
-type probeAttachDefThm struct{ entry *registry.ProofEntry }
+type probeArgumentHomomorphismReading struct{ fact Fact }
 
-func (th probeAttachDefThm) Entry() *registry.ProofEntry { return th.entry }
+func (th probeArgumentHomomorphismReading) AsFact() Fact { return th.fact }
 
-func (th probeAttachDefThm) DepName() string { return th.entry.Name }
-
-func (th probeAttachDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th probeAttachDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
+func (th probeArgumentHomomorphismThm) Read(instance any) probeArgumentHomomorphismReading {
+	return probeArgumentHomomorphismReading{fact: Read(th.entry, instance)}
 }
 
-func (th probeAttachDefThm) Inst[Type0 TypePhantom]() Fact {
+func (th probeArgumentHomomorphismReading) At(Y ext.Typed[GroupOps[Nat]], α ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.fact.At(Y, α)
+}
+
+type probeAttachBaseRestrictionThm struct{ entry *registry.ProofEntry }
+
+func (th probeAttachBaseRestrictionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeAttachBaseRestrictionThm) DepName() string { return th.entry.Name }
+
+func (th probeAttachBaseRestrictionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeAttachBaseRestrictionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th probeAttachDefThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
-	return th.Inst[Type0]().At(K, C, F, f)
+func (th probeAttachBaseRestrictionThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], C, D ext.Typed[ConeContext[Type0]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
+	return th.Inst[Type0]().At(K, ν, C, D, X, I, F, f, S)
 }
 
-type probeAttachExtensionThm struct{ entry *registry.ProofEntry }
+type probeAttachBaseRestrictionReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeAttachExtensionThm) Entry() *registry.ProofEntry { return th.entry }
+func (th probeAttachBaseRestrictionReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeAttachExtensionThm) DepName() string { return th.entry.Name }
+func (th probeAttachBaseRestrictionThm) Read[S interface {
+	proof.StructurePhantom
+	ultrametric_log_abs.UltrametricLogAbsStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeAttachBaseRestrictionReading[Car0] {
+	return probeAttachBaseRestrictionReading[Car0]{fact: Read(th.entry, instance)}
+}
 
-func (th probeAttachExtensionThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th probeAttachBaseRestrictionReading[Car0]) At[Type0 TypePhantom](C, D ext.Typed[ConeContext[Type0]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
+	return th.fact.At(C, D, X, I, F, f, S)
+}
 
-func (th probeAttachExtensionThm) Inst[Type0 TypePhantom]() Fact {
+type probeAttachLiftThm struct{ entry *registry.ProofEntry }
+
+func (th probeAttachLiftThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeAttachLiftThm) DepName() string { return th.entry.Name }
+
+func (th probeAttachLiftThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeAttachLiftThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th probeAttachExtensionThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
-	return th.Inst[Type0]().At(K, ν, p, X, I, C, F, f)
+func (th probeAttachLiftThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], C, D ext.Typed[ConeContext[Type0]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.Inst[Type0]().At(K, ν, C, D, X, I, F, f)
 }
 
-type probeAttachExtensionReading struct{ fact Fact }
+type probeAttachLiftReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeAttachExtensionReading) AsFact() Fact { return th.fact }
+func (th probeAttachLiftReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeAttachExtensionThm) Read(instance any) probeAttachExtensionReading {
-	return probeAttachExtensionReading{fact: Read(th.entry, instance)}
+func (th probeAttachLiftThm) Read[S interface {
+	proof.StructurePhantom
+	ultrametric_log_abs.UltrametricLogAbsStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeAttachLiftReading[Car0] {
+	return probeAttachLiftReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeAttachExtensionReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
-	return th.fact.At(X, I, C, F, f)
+func (th probeAttachLiftReading[Car0]) At[Type0 TypePhantom](C, D ext.Typed[ConeContext[Type0]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.fact.At(C, D, X, I, F, f)
+}
+
+type probeAttachParallelThm struct{ entry *registry.ProofEntry }
+
+func (th probeAttachParallelThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeAttachParallelThm) DepName() string { return th.entry.Name }
+
+func (th probeAttachParallelThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeAttachParallelThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeAttachParallelThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], C, D ext.Typed[ConeContext[Type0]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.Inst[Type0]().At(K, ν, C, D, X, I, F, f)
+}
+
+type probeAttachParallelReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeAttachParallelReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeAttachParallelThm) Read[S interface {
+	proof.StructurePhantom
+	ultrametric_log_abs.UltrametricLogAbsStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeAttachParallelReading[Car0] {
+	return probeAttachParallelReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeAttachParallelReading[Car0]) At[Type0 TypePhantom](C, D ext.Typed[ConeContext[Type0]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.fact.At(C, D, X, I, F, f)
+}
+
+type probeAttachTapDataThm struct{ entry *registry.ProofEntry }
+
+func (th probeAttachTapDataThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeAttachTapDataThm) DepName() string { return th.entry.Name }
+
+func (th probeAttachTapDataThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeAttachTapDataThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeAttachTapDataThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], C, E ext.Typed[ConeContext[Type0]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], h ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(K, C, E, X, I, f, h)
+}
+
+type probeBaseActiveThm struct{ entry *registry.ProofEntry }
+
+func (th probeBaseActiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeBaseActiveThm) DepName() string { return th.entry.Name }
+
+func (th probeBaseActiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeBaseActiveThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeBaseActiveThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], C, D, V, W ext.Typed[ConeContext[Type0]]) Fact {
+	return th.Inst[Type0]().At(K, ν, C, D, V, W)
+}
+
+type probeBaseActiveReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeBaseActiveReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeBaseActiveThm) Read[S interface {
+	proof.StructurePhantom
+	cone_context.ConeContextStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeBaseActiveReading[Car0] {
+	return probeBaseActiveReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeBaseActiveReading[Car0]) At[Type0 TypePhantom](C, D, W ext.Typed[ConeContext[Type0]]) Fact {
+	return th.fact.At(C, D, W)
+}
+
+type probeBaseValueThm struct{ entry *registry.ProofEntry }
+
+func (th probeBaseValueThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeBaseValueThm) DepName() string { return th.entry.Name }
+
+func (th probeBaseValueThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeBaseValueThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeBaseValueThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], C, D ext.Typed[ConeContext[Type0]]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, C, D)
+}
+
+type probeBaseValueReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeBaseValueReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeBaseValueThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeBaseValueReading[Car0] {
+	return probeBaseValueReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeBaseValueReading[Car0]) At[Type0 TypePhantom](C, D ext.Typed[ConeContext[Type0]]) Fact {
+	return th.fact.At(C, D)
 }
 
 type probeBelowDefThm struct{ entry *registry.ProofEntry }
@@ -233,15 +291,18 @@ func (th probeBetweenTapsThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]]
 	return th.Inst[Type0]().At(K, ν, p, X, I, F)
 }
 
-type probeBetweenTapsReading struct{ fact Fact }
+type probeBetweenTapsReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeBetweenTapsReading) AsFact() Fact { return th.fact }
+func (th probeBetweenTapsReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeBetweenTapsThm) Read(instance any) probeBetweenTapsReading {
-	return probeBetweenTapsReading{fact: Read(th.entry, instance)}
+func (th probeBetweenTapsThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeBetweenTapsReading[Car0] {
+	return probeBetweenTapsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeBetweenTapsReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F ext.Typed[ConeProbe[Type0]]) Fact {
+func (th probeBetweenTapsReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F ext.Typed[ConeProbe[Type0]]) Fact {
 	return th.fact.At(X, I, F)
 }
 
@@ -261,15 +322,18 @@ func (th probeCapacityBoundThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0
 	return th.Inst[Type0]().At(K, ν, p, X, I, C, F, f, a)
 }
 
-type probeCapacityBoundReading struct{ fact Fact }
+type probeCapacityBoundReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeCapacityBoundReading) AsFact() Fact { return th.fact }
+func (th probeCapacityBoundReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeCapacityBoundThm) Read(instance any) probeCapacityBoundReading {
-	return probeCapacityBoundReading{fact: Read(th.entry, instance)}
+func (th probeCapacityBoundThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeCapacityBoundReading[Car0] {
+	return probeCapacityBoundReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeCapacityBoundReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], a ext.Typed[ext.Fun[Nat, Real]]) Fact {
+func (th probeCapacityBoundReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], a ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(X, I, C, F, f, a)
 }
 
@@ -309,15 +373,18 @@ func (th probeCapacityDefectThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type
 	return th.Inst[Type0]().At(K, ν, p, X, I, F, a)
 }
 
-type probeCapacityDefectReading struct{ fact Fact }
+type probeCapacityDefectReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeCapacityDefectReading) AsFact() Fact { return th.fact }
+func (th probeCapacityDefectReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeCapacityDefectThm) Read(instance any) probeCapacityDefectReading {
-	return probeCapacityDefectReading{fact: Read(th.entry, instance)}
+func (th probeCapacityDefectThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeCapacityDefectReading[Car0] {
+	return probeCapacityDefectReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeCapacityDefectReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F ext.Typed[ConeProbe[Type0]], a ext.Typed[ext.Fun[Nat, Real]]) Fact {
+func (th probeCapacityDefectReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F ext.Typed[ConeProbe[Type0]], a ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(X, I, F, a)
 }
 
@@ -337,16 +404,50 @@ func (th probeCapacityFreshThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0
 	return th.Inst[Type0]().At(K, ν, p, X, I, C, F, a)
 }
 
-type probeCapacityFreshReading struct{ fact Fact }
+type probeCapacityFreshReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeCapacityFreshReading) AsFact() Fact { return th.fact }
+func (th probeCapacityFreshReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeCapacityFreshThm) Read(instance any) probeCapacityFreshReading {
-	return probeCapacityFreshReading{fact: Read(th.entry, instance)}
+func (th probeCapacityFreshThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeCapacityFreshReading[Car0] {
+	return probeCapacityFreshReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeCapacityFreshReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], a ext.Typed[ext.Fun[Nat, Real]]) Fact {
+func (th probeCapacityFreshReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], a ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(X, I, C, F, a)
+}
+
+type probeCapacityValuationThm struct{ entry *registry.ProofEntry }
+
+func (th probeCapacityValuationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeCapacityValuationThm) DepName() string { return th.entry.Name }
+
+func (th probeCapacityValuationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeCapacityValuationThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeCapacityValuationThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F, G ext.Typed[ConeProbe[Type0]], a ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, X, I, F, G, a)
+}
+
+type probeCapacityValuationReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeCapacityValuationReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeCapacityValuationThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeCapacityValuationReading[Car0] {
+	return probeCapacityValuationReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeCapacityValuationReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F, G ext.Typed[ConeProbe[Type0]], a ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return th.fact.At(X, I, F, G, a)
 }
 
 type probeConstantSuppliedThm struct{ entry *registry.ProofEntry }
@@ -365,36 +466,19 @@ func (th probeConstantSuppliedThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Ty
 	return th.Inst[Type0]().At(K, ν, p, X, I, C, F, c)
 }
 
-type probeConstantSuppliedReading struct{ fact Fact }
+type probeConstantSuppliedReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeConstantSuppliedReading) AsFact() Fact { return th.fact }
+func (th probeConstantSuppliedReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeConstantSuppliedThm) Read(instance any) probeConstantSuppliedReading {
-	return probeConstantSuppliedReading{fact: Read(th.entry, instance)}
+func (th probeConstantSuppliedThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeConstantSuppliedReading[Car0] {
+	return probeConstantSuppliedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeConstantSuppliedReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], c ext.Typed[Nat]) Fact {
+func (th probeConstantSuppliedReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], c ext.Typed[Nat]) Fact {
 	return th.fact.At(X, I, C, F, c)
-}
-
-type probeContextDefThm struct{ entry *registry.ProofEntry }
-
-func (th probeContextDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th probeContextDefThm) DepName() string { return th.entry.Name }
-
-func (th probeContextDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th probeContextDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th probeContextDefThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th probeContextDefThm) At[Type0 TypePhantom](a ext.Typed[ConeContext[Type0]], b ext.Typed[ext.Fun[Nat, GroupOps[Nat]]]) Fact {
-	return th.Inst[Type0]().At(a, b)
 }
 
 type probeContractionThm struct{ entry *registry.ProofEntry }
@@ -413,15 +497,18 @@ func (th probeContractionThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]]
 	return th.Inst[Type0]().At(K, ν, p, X, I, U, V, W)
 }
 
-type probeContractionReading struct{ fact Fact }
+type probeContractionReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeContractionReading) AsFact() Fact { return th.fact }
+func (th probeContractionReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeContractionThm) Read(instance any) probeContractionReading {
-	return probeContractionReading{fact: Read(th.entry, instance)}
+func (th probeContractionThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeContractionReading[Car0] {
+	return probeContractionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeContractionReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], U, V, W ext.Typed[ConeProbe[Type0]]) Fact {
+func (th probeContractionReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], U, V, W ext.Typed[ConeProbe[Type0]]) Fact {
 	return th.fact.At(X, I, U, V, W)
 }
 
@@ -445,26 +532,6 @@ func (th probeCorrectionDefThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0
 	return th.Inst[Type0]().At(K, α, Z, I, a, F)
 }
 
-type probeCostDefThm struct{ entry *registry.ProofEntry }
-
-func (th probeCostDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th probeCostDefThm) DepName() string { return th.entry.Name }
-
-func (th probeCostDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th probeCostDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th probeCostDefThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th probeCostDefThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
-	return th.Inst[Type0]().At(K, p, C, F, f)
-}
-
 type probeCostInverseThm struct{ entry *registry.ProofEntry }
 
 func (th probeCostInverseThm) Entry() *registry.ProofEntry { return th.entry }
@@ -481,15 +548,18 @@ func (th probeCostInverseThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]]
 	return th.Inst[Type0]().At(K, ν, p, X, I, C, F, g)
 }
 
-type probeCostInverseReading struct{ fact Fact }
+type probeCostInverseReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeCostInverseReading) AsFact() Fact { return th.fact }
+func (th probeCostInverseReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeCostInverseThm) Read(instance any) probeCostInverseReading {
-	return probeCostInverseReading{fact: Read(th.entry, instance)}
+func (th probeCostInverseThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeCostInverseReading[Car0] {
+	return probeCostInverseReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeCostInverseReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], g ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+func (th probeCostInverseReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], g ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
 	return th.fact.At(X, I, C, F, g)
 }
 
@@ -509,15 +579,18 @@ func (th probeCostNonnegThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]],
 	return th.Inst[Type0]().At(K, ν, p, X, I, C, F, f)
 }
 
-type probeCostNonnegReading struct{ fact Fact }
+type probeCostNonnegReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeCostNonnegReading) AsFact() Fact { return th.fact }
+func (th probeCostNonnegReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeCostNonnegThm) Read(instance any) probeCostNonnegReading {
-	return probeCostNonnegReading{fact: Read(th.entry, instance)}
+func (th probeCostNonnegThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeCostNonnegReading[Car0] {
+	return probeCostNonnegReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeCostNonnegReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+func (th probeCostNonnegReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
 	return th.fact.At(X, I, C, F, f)
 }
 
@@ -537,15 +610,18 @@ func (th probeCutRuleThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν
 	return th.Inst[Type0]().At(K, ν, p, X, Y, I, J, C, F, G, f, g)
 }
 
-type probeCutRuleReading struct{ fact Fact }
+type probeCutRuleReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeCutRuleReading) AsFact() Fact { return th.fact }
+func (th probeCutRuleReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeCutRuleThm) Read(instance any) probeCutRuleReading {
-	return probeCutRuleReading{fact: Read(th.entry, instance)}
+func (th probeCutRuleThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeCutRuleReading[Car0] {
+	return probeCutRuleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeCutRuleReading) At[Type0 TypePhantom](X, Y ext.Typed[GroupOps[Nat]], I, J ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F, G ext.Typed[ConeProbe[Type0]], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+func (th probeCutRuleReading[Car0]) At[Type0 TypePhantom](X, Y ext.Typed[GroupOps[Nat]], I, J ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F, G ext.Typed[ConeProbe[Type0]], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
 	return th.fact.At(X, Y, I, J, C, F, G, f, g)
 }
 
@@ -565,15 +641,18 @@ func (th probeDecouplingThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]],
 	return th.Inst[Type0]().At(K, ν, p, X, I, C, D, G, f, g)
 }
 
-type probeDecouplingReading struct{ fact Fact }
+type probeDecouplingReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeDecouplingReading) AsFact() Fact { return th.fact }
+func (th probeDecouplingReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeDecouplingThm) Read(instance any) probeDecouplingReading {
-	return probeDecouplingReading{fact: Read(th.entry, instance)}
+func (th probeDecouplingThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeDecouplingReading[Car0] {
+	return probeDecouplingReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeDecouplingReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C, D ext.Typed[ConeContext[Type0]], G ext.Typed[ConeProbe[Type0]], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+func (th probeDecouplingReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C, D ext.Typed[ConeContext[Type0]], G ext.Typed[ConeProbe[Type0]], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
 	return th.fact.At(X, I, C, D, G, f, g)
 }
 
@@ -593,15 +672,18 @@ func (th probeDefectAttainedThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type
 	return th.Inst[Type0]().At(K, ν, p, X, I, F, G)
 }
 
-type probeDefectAttainedReading struct{ fact Fact }
+type probeDefectAttainedReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeDefectAttainedReading) AsFact() Fact { return th.fact }
+func (th probeDefectAttainedReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeDefectAttainedThm) Read(instance any) probeDefectAttainedReading {
-	return probeDefectAttainedReading{fact: Read(th.entry, instance)}
+func (th probeDefectAttainedThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeDefectAttainedReading[Car0] {
+	return probeDefectAttainedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeDefectAttainedReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F, G ext.Typed[ConeProbe[Type0]]) Fact {
+func (th probeDefectAttainedReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F, G ext.Typed[ConeProbe[Type0]]) Fact {
 	return th.fact.At(X, I, F, G)
 }
 
@@ -621,15 +703,18 @@ func (th probeDefectBoundThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]]
 	return th.Inst[Type0]().At(K, ν, p, X, I, C, F, G, f)
 }
 
-type probeDefectBoundReading struct{ fact Fact }
+type probeDefectBoundReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeDefectBoundReading) AsFact() Fact { return th.fact }
+func (th probeDefectBoundReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeDefectBoundThm) Read(instance any) probeDefectBoundReading {
-	return probeDefectBoundReading{fact: Read(th.entry, instance)}
+func (th probeDefectBoundThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeDefectBoundReading[Car0] {
+	return probeDefectBoundReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeDefectBoundReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F, G ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+func (th probeDefectBoundReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F, G ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
 	return th.fact.At(X, I, C, F, G, f)
 }
 
@@ -653,6 +738,37 @@ func (th probeDefectDefThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], 
 	return th.Inst[Type0]().At(K, p, G, F)
 }
 
+type probeDefectTranslationThm struct{ entry *registry.ProofEntry }
+
+func (th probeDefectTranslationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeDefectTranslationThm) DepName() string { return th.entry.Name }
+
+func (th probeDefectTranslationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeDefectTranslationThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeDefectTranslationThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F, G ext.Typed[ConeProbe[Type0]], v ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, X, I, F, G, v)
+}
+
+type probeDefectTranslationReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeDefectTranslationReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeDefectTranslationThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeDefectTranslationReading[Car0] {
+	return probeDefectTranslationReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeDefectTranslationReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F, G ext.Typed[ConeProbe[Type0]], v ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return th.fact.At(X, I, F, G, v)
+}
+
 type probeDefectTriangleThm struct{ entry *registry.ProofEntry }
 
 func (th probeDefectTriangleThm) Entry() *registry.ProofEntry { return th.entry }
@@ -669,16 +785,163 @@ func (th probeDefectTriangleThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type
 	return th.Inst[Type0]().At(K, ν, p, X, I, F, G, H)
 }
 
-type probeDefectTriangleReading struct{ fact Fact }
+type probeDefectTriangleReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeDefectTriangleReading) AsFact() Fact { return th.fact }
+func (th probeDefectTriangleReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeDefectTriangleThm) Read(instance any) probeDefectTriangleReading {
-	return probeDefectTriangleReading{fact: Read(th.entry, instance)}
+func (th probeDefectTriangleThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeDefectTriangleReading[Car0] {
+	return probeDefectTriangleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeDefectTriangleReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F, G, H ext.Typed[ConeProbe[Type0]]) Fact {
+func (th probeDefectTriangleReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F, G, H ext.Typed[ConeProbe[Type0]]) Fact {
 	return th.fact.At(X, I, F, G, H)
+}
+
+type probeDepthCapacityThm struct{ entry *registry.ProofEntry }
+
+func (th probeDepthCapacityThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeDepthCapacityThm) DepName() string { return th.entry.Name }
+
+func (th probeDepthCapacityThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeDepthCapacityThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeDepthCapacityThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], a, b ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, X, I, a, b)
+}
+
+type probeDepthCapacityReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeDepthCapacityReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeDepthCapacityThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeDepthCapacityReading[Car0] {
+	return probeDepthCapacityReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeDepthCapacityReading[Car0]) At(X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], a, b ext.Typed[Real]) Fact {
+	return th.fact.At(X, I, a, b)
+}
+
+type probeEqualLengthEquivalentThm struct{ entry *registry.ProofEntry }
+
+func (th probeEqualLengthEquivalentThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeEqualLengthEquivalentThm) DepName() string { return th.entry.Name }
+
+func (th probeEqualLengthEquivalentThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeEqualLengthEquivalentThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeEqualLengthEquivalentThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F, G ext.Typed[ConeProbe[Type0]]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, X, I, F, G)
+}
+
+type probeEqualLengthEquivalentReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeEqualLengthEquivalentReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeEqualLengthEquivalentThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeEqualLengthEquivalentReading[Car0] {
+	return probeEqualLengthEquivalentReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeEqualLengthEquivalentReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F, G ext.Typed[ConeProbe[Type0]]) Fact {
+	return th.fact.At(X, I, F, G)
+}
+
+type probeEquivalentDefThm struct{ entry *registry.ProofEntry }
+
+func (th probeEquivalentDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeEquivalentDefThm) DepName() string { return th.entry.Name }
+
+func (th probeEquivalentDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeEquivalentDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th probeEquivalentDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeEquivalentDefThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], F, G ext.Typed[ConeProbe[Type0]]) Fact {
+	return th.Inst[Type0]().At(K, p, F, G)
+}
+
+type probeExplicitTapControlsThm struct{ entry *registry.ProofEntry }
+
+func (th probeExplicitTapControlsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeExplicitTapControlsThm) DepName() string { return th.entry.Name }
+
+func (th probeExplicitTapControlsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeExplicitTapControlsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeExplicitTapControlsThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F ext.Typed[ConeProbe[Type0]]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, X, I, F)
+}
+
+type probeExplicitTapControlsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeExplicitTapControlsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeExplicitTapControlsThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeExplicitTapControlsReading[Car0] {
+	return probeExplicitTapControlsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeExplicitTapControlsReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F ext.Typed[ConeProbe[Type0]]) Fact {
+	return th.fact.At(X, I, F)
+}
+
+type probeExplicitTapShiftThm struct{ entry *registry.ProofEntry }
+
+func (th probeExplicitTapShiftThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeExplicitTapShiftThm) DepName() string { return th.entry.Name }
+
+func (th probeExplicitTapShiftThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeExplicitTapShiftThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeExplicitTapShiftThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], G ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], Z ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, X, I, C, G, f, Z)
+}
+
+type probeExplicitTapShiftReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeExplicitTapShiftReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeExplicitTapShiftThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeExplicitTapShiftReading[Car0] {
+	return probeExplicitTapShiftReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeExplicitTapShiftReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], G ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], Z ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
+	return th.fact.At(X, I, C, G, f, Z)
 }
 
 type probeExplicitTapSuppliedThm struct{ entry *registry.ProofEntry }
@@ -697,36 +960,19 @@ func (th probeExplicitTapSuppliedThm) At[Type0 TypePhantom](K ext.Typed[FieldOps
 	return th.Inst[Type0]().At(K, ν, p, X, I, C, f, a)
 }
 
-type probeExplicitTapSuppliedReading struct{ fact Fact }
+type probeExplicitTapSuppliedReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeExplicitTapSuppliedReading) AsFact() Fact { return th.fact }
+func (th probeExplicitTapSuppliedReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeExplicitTapSuppliedThm) Read(instance any) probeExplicitTapSuppliedReading {
-	return probeExplicitTapSuppliedReading{fact: Read(th.entry, instance)}
+func (th probeExplicitTapSuppliedThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeExplicitTapSuppliedReading[Car0] {
+	return probeExplicitTapSuppliedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeExplicitTapSuppliedReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], a ext.Typed[ext.Fun[Nat, Real]]) Fact {
+func (th probeExplicitTapSuppliedReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], a ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(X, I, C, f, a)
-}
-
-type probeGroupDefThm struct{ entry *registry.ProofEntry }
-
-func (th probeGroupDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th probeGroupDefThm) DepName() string { return th.entry.Name }
-
-func (th probeGroupDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th probeGroupDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th probeGroupDefThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th probeGroupDefThm) At[Type0 TypePhantom](a ext.Typed[ConeContext[Type0]], b ext.Typed[ext.Fun[Nat, GroupOps[Nat]]]) Fact {
-	return th.Inst[Type0]().At(a, b)
 }
 
 type probeHighTapSuppliesThm struct{ entry *registry.ProofEntry }
@@ -745,16 +991,35 @@ func (th probeHighTapSuppliesThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Typ
 	return th.Inst[Type0]().At(K, ν, p, X, I, F)
 }
 
-type probeHighTapSuppliesReading struct{ fact Fact }
+type probeHighTapSuppliesReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeHighTapSuppliesReading) AsFact() Fact { return th.fact }
+func (th probeHighTapSuppliesReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeHighTapSuppliesThm) Read(instance any) probeHighTapSuppliesReading {
-	return probeHighTapSuppliesReading{fact: Read(th.entry, instance)}
+func (th probeHighTapSuppliesThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeHighTapSuppliesReading[Car0] {
+	return probeHighTapSuppliesReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeHighTapSuppliesReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F ext.Typed[ConeProbe[Type0]]) Fact {
+func (th probeHighTapSuppliesReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F ext.Typed[ConeProbe[Type0]]) Fact {
 	return th.fact.At(X, I, F)
+}
+
+type probeJoinDataThm struct{ entry *registry.ProofEntry }
+
+func (th probeJoinDataThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeJoinDataThm) DepName() string { return th.entry.Name }
+
+func (th probeJoinDataThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeJoinDataThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeJoinDataThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], F, G ext.Typed[ConeProbe[Type0]]) Fact {
+	return th.Inst[Type0]().At(K, F, G)
 }
 
 type probeJoinDefThm struct{ entry *registry.ProofEntry }
@@ -793,16 +1058,66 @@ func (th probeJoinOnThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν 
 	return th.Inst[Type0]().At(K, ν, p, X, I, F, G)
 }
 
-type probeJoinOnReading struct{ fact Fact }
+type probeJoinOnReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeJoinOnReading) AsFact() Fact { return th.fact }
+func (th probeJoinOnReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeJoinOnThm) Read(instance any) probeJoinOnReading {
-	return probeJoinOnReading{fact: Read(th.entry, instance)}
+func (th probeJoinOnThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeJoinOnReading[Car0] {
+	return probeJoinOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeJoinOnReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F, G ext.Typed[ConeProbe[Type0]]) Fact {
+func (th probeJoinOnReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F, G ext.Typed[ConeProbe[Type0]]) Fact {
 	return th.fact.At(X, I, F, G)
+}
+
+type probeJoinPartsThm struct{ entry *registry.ProofEntry }
+
+func (th probeJoinPartsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeJoinPartsThm) DepName() string { return th.entry.Name }
+
+func (th probeJoinPartsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeJoinPartsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeJoinPartsThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F, G ext.Typed[ConeProbe[Type0]], x ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.Inst[Type0]().At(K, ν, X, I, F, G, x)
+}
+
+type probeJoinPartsReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th probeJoinPartsReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th probeJoinPartsThm) Read[S interface {
+	proof.StructurePhantom
+	cone_probe.ProbeStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) probeJoinPartsReading[Car0, Car1] {
+	return probeJoinPartsReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th probeJoinPartsReading[Car0, Car1]) At[Type0 TypePhantom](G ext.Typed[ConeProbe[Type0]], x ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.fact.At(G, x)
+}
+
+type probeJoinSeedsThm struct{ entry *registry.ProofEntry }
+
+func (th probeJoinSeedsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeJoinSeedsThm) DepName() string { return th.entry.Name }
+
+func (th probeJoinSeedsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeJoinSeedsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeJoinSeedsThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], F, G ext.Typed[ConeProbe[Type0]]) Fact {
+	return th.Inst[Type0]().At(K, F, G)
 }
 
 type probeJoinSupplyThm struct{ entry *registry.ProofEntry }
@@ -821,36 +1136,50 @@ func (th probeJoinSupplyThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]],
 	return th.Inst[Type0]().At(K, ν, p, X, I, C, F, G, f)
 }
 
-type probeJoinSupplyReading struct{ fact Fact }
+type probeJoinSupplyReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeJoinSupplyReading) AsFact() Fact { return th.fact }
+func (th probeJoinSupplyReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeJoinSupplyThm) Read(instance any) probeJoinSupplyReading {
-	return probeJoinSupplyReading{fact: Read(th.entry, instance)}
+func (th probeJoinSupplyThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeJoinSupplyReading[Car0] {
+	return probeJoinSupplyReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeJoinSupplyReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F, G ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+func (th probeJoinSupplyReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F, G ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
 	return th.fact.At(X, I, C, F, G, f)
 }
 
-type probeLengthDefThm struct{ entry *registry.ProofEntry }
+type probeJoinSwapValueThm struct{ entry *registry.ProofEntry }
 
-func (th probeLengthDefThm) Entry() *registry.ProofEntry { return th.entry }
+func (th probeJoinSwapValueThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th probeLengthDefThm) DepName() string { return th.entry.Name }
+func (th probeJoinSwapValueThm) DepName() string { return th.entry.Name }
 
-func (th probeLengthDefThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th probeJoinSwapValueThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th probeLengthDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th probeLengthDefThm) Inst[Type0 TypePhantom]() Fact {
+func (th probeJoinSwapValueThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th probeLengthDefThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], F ext.Typed[ConeProbe[Type0]]) Fact {
-	return th.Inst[Type0]().At(K, p, F)
+func (th probeJoinSwapValueThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F, G ext.Typed[ConeProbe[Type0]]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, X, I, F, G)
+}
+
+type probeJoinSwapValueReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeJoinSwapValueReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeJoinSwapValueThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeJoinSwapValueReading[Car0] {
+	return probeJoinSwapValueReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeJoinSwapValueReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F, G ext.Typed[ConeProbe[Type0]]) Fact {
+	return th.fact.At(X, I, F, G)
 }
 
 type probeLengthIncreasingThm struct{ entry *registry.ProofEntry }
@@ -869,15 +1198,18 @@ func (th probeLengthIncreasingThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Ty
 	return th.Inst[Type0]().At(K, ν, p, X, I, F, G)
 }
 
-type probeLengthIncreasingReading struct{ fact Fact }
+type probeLengthIncreasingReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeLengthIncreasingReading) AsFact() Fact { return th.fact }
+func (th probeLengthIncreasingReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeLengthIncreasingThm) Read(instance any) probeLengthIncreasingReading {
-	return probeLengthIncreasingReading{fact: Read(th.entry, instance)}
+func (th probeLengthIncreasingThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeLengthIncreasingReading[Car0] {
+	return probeLengthIncreasingReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeLengthIncreasingReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F, G ext.Typed[ConeProbe[Type0]]) Fact {
+func (th probeLengthIncreasingReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F, G ext.Typed[ConeProbe[Type0]]) Fact {
 	return th.fact.At(X, I, F, G)
 }
 
@@ -893,20 +1225,133 @@ func (th probeLengthTranslationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th probeLengthTranslationThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F, G ext.Typed[ConeProbe[Type0]], v ext.Typed[ext.Fun[Nat, Real]]) Fact {
-	return th.Inst[Type0]().At(K, ν, p, X, I, F, G, v)
+func (th probeLengthTranslationThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F ext.Typed[ConeProbe[Type0]], v ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, X, I, F, v)
 }
 
-type probeLengthTranslationReading struct{ fact Fact }
+type probeLengthTranslationReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeLengthTranslationReading) AsFact() Fact { return th.fact }
+func (th probeLengthTranslationReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeLengthTranslationThm) Read(instance any) probeLengthTranslationReading {
-	return probeLengthTranslationReading{fact: Read(th.entry, instance)}
+func (th probeLengthTranslationThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeLengthTranslationReading[Car0] {
+	return probeLengthTranslationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeLengthTranslationReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F, G ext.Typed[ConeProbe[Type0]], v ext.Typed[ext.Fun[Nat, Real]]) Fact {
-	return th.fact.At(X, I, F, G, v)
+func (th probeLengthTranslationReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F ext.Typed[ConeProbe[Type0]], v ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return th.fact.At(X, I, F, v)
+}
+
+type probeListAttachAfterThm struct{ entry *registry.ProofEntry }
+
+func (th probeListAttachAfterThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeListAttachAfterThm) DepName() string { return th.entry.Name }
+
+func (th probeListAttachAfterThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeListAttachAfterThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeListAttachAfterThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], C ext.Typed[ConeContext[Type0]], G, H ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], g, h ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X, Y ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I, J ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], n, k ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, C, G, H, g, h, X, Y, I, J, n, k)
+}
+
+type probeListAttachAfterReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeListAttachAfterReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeListAttachAfterThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeListAttachAfterReading[Car0] {
+	return probeListAttachAfterReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeListAttachAfterReading[Car0]) At[Type0 TypePhantom](C ext.Typed[ConeContext[Type0]], G, H ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], g, h ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X, Y ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I, J ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], n, k ext.Typed[Nat]) Fact {
+	return th.fact.At(C, G, H, g, h, X, Y, I, J, n, k)
+}
+
+type probeListAttachAppendThm struct{ entry *registry.ProofEntry }
+
+func (th probeListAttachAppendThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeListAttachAppendThm) DepName() string { return th.entry.Name }
+
+func (th probeListAttachAppendThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeListAttachAppendThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeListAttachAppendThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], C ext.Typed[ConeContext[Type0]], F, G ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f, g ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], n, k ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(K, C, F, G, f, g, n, k)
+}
+
+type probeListAttachArityThm struct{ entry *registry.ProofEntry }
+
+func (th probeListAttachArityThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeListAttachArityThm) DepName() string { return th.entry.Name }
+
+func (th probeListAttachArityThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeListAttachArityThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeListAttachArityThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], n ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(K, C, F, f, n)
+}
+
+type probeListAttachBaseRestrictionThm struct{ entry *registry.ProofEntry }
+
+func (th probeListAttachBaseRestrictionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeListAttachBaseRestrictionThm) DepName() string { return th.entry.Name }
+
+func (th probeListAttachBaseRestrictionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeListAttachBaseRestrictionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeListAttachBaseRestrictionThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], C, D ext.Typed[ConeContext[Type0]], F ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], k ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(K, ν, C, D, F, f, X, I, S, k)
+}
+
+type probeListAttachBaseRestrictionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeListAttachBaseRestrictionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeListAttachBaseRestrictionThm) Read[S interface {
+	proof.StructurePhantom
+	ultrametric_log_abs.UltrametricLogAbsStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeListAttachBaseRestrictionReading[Car0] {
+	return probeListAttachBaseRestrictionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeListAttachBaseRestrictionReading[Car0]) At[Type0 TypePhantom](C, D ext.Typed[ConeContext[Type0]], F ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], k ext.Typed[Nat]) Fact {
+	return th.fact.At(C, D, F, f, X, I, S, k)
+}
+
+type probeListAttachCongruenceThm struct{ entry *registry.ProofEntry }
+
+func (th probeListAttachCongruenceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeListAttachCongruenceThm) DepName() string { return th.entry.Name }
+
+func (th probeListAttachCongruenceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeListAttachCongruenceThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeListAttachCongruenceThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], C ext.Typed[ConeContext[Type0]], F, G ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f, g ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], n ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(K, C, F, G, f, g, n)
 }
 
 type probeListAttachDefThm struct{ entry *registry.ProofEntry }
@@ -923,6 +1368,163 @@ func (th probeListAttachDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th probeListAttachDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
+}
+
+type probeListAttachExtensionThm struct{ entry *registry.ProofEntry }
+
+func (th probeListAttachExtensionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeListAttachExtensionThm) DepName() string { return th.entry.Name }
+
+func (th probeListAttachExtensionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeListAttachExtensionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeListAttachExtensionThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], k ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(K, ν, C, F, f, X, I, k)
+}
+
+type probeListAttachExtensionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeListAttachExtensionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeListAttachExtensionThm) Read[S interface {
+	proof.StructurePhantom
+	ultrametric_log_abs.UltrametricLogAbsStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeListAttachExtensionReading[Car0] {
+	return probeListAttachExtensionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeListAttachExtensionReading[Car0]) At[Type0 TypePhantom](C ext.Typed[ConeContext[Type0]], F ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], k ext.Typed[Nat]) Fact {
+	return th.fact.At(C, F, f, X, I, k)
+}
+
+type probeListAttachOccursThm struct{ entry *registry.ProofEntry }
+
+func (th probeListAttachOccursThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeListAttachOccursThm) DepName() string { return th.entry.Name }
+
+func (th probeListAttachOccursThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeListAttachOccursThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeListAttachOccursThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], n, k ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(K, ν, C, F, f, X, I, n, k)
+}
+
+type probeListAttachOccursReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeListAttachOccursReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeListAttachOccursThm) Read[S interface {
+	proof.StructurePhantom
+	ultrametric_log_abs.UltrametricLogAbsStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeListAttachOccursReading[Car0] {
+	return probeListAttachOccursReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeListAttachOccursReading[Car0]) At[Type0 TypePhantom](C ext.Typed[ConeContext[Type0]], F ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], n, k ext.Typed[Nat]) Fact {
+	return th.fact.At(C, F, f, X, I, n, k)
+}
+
+type probeListAttachOldVariablesThm struct{ entry *registry.ProofEntry }
+
+func (th probeListAttachOldVariablesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeListAttachOldVariablesThm) DepName() string { return th.entry.Name }
+
+func (th probeListAttachOldVariablesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeListAttachOldVariablesThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeListAttachOldVariablesThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], n ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(K, C, F, f, n)
+}
+
+type probeListAttachReadsOldThm struct{ entry *registry.ProofEntry }
+
+func (th probeListAttachReadsOldThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeListAttachReadsOldThm) DepName() string { return th.entry.Name }
+
+func (th probeListAttachReadsOldThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeListAttachReadsOldThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeListAttachReadsOldThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f, g ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], k ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(K, C, F, f, g, k)
+}
+
+type probeListBaseChangeThm struct{ entry *registry.ProofEntry }
+
+func (th probeListBaseChangeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeListBaseChangeThm) DepName() string { return th.entry.Name }
+
+func (th probeListBaseChangeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeListBaseChangeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeListBaseChangeThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], C, D ext.Typed[ConeContext[Type0]], F ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], k ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, C, D, F, f, X, I, k)
+}
+
+type probeListBaseChangeReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeListBaseChangeReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeListBaseChangeThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeListBaseChangeReading[Car0] {
+	return probeListBaseChangeReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeListBaseChangeReading[Car0]) At[Type0 TypePhantom](C, D ext.Typed[ConeContext[Type0]], F ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], k ext.Typed[Nat]) Fact {
+	return th.fact.At(C, D, F, f, X, I, k)
+}
+
+type probeListCostAppendThm struct{ entry *registry.ProofEntry }
+
+func (th probeListCostAppendThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeListCostAppendThm) DepName() string { return th.entry.Name }
+
+func (th probeListCostAppendThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeListCostAppendThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeListCostAppendThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], C ext.Typed[ConeContext[Type0]], F, G ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f, g ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], n, k ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(K, p, C, F, G, f, g, n, k)
+}
+
+type probeListCostCongruenceThm struct{ entry *registry.ProofEntry }
+
+func (th probeListCostCongruenceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeListCostCongruenceThm) DepName() string { return th.entry.Name }
+
+func (th probeListCostCongruenceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeListCostCongruenceThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeListCostCongruenceThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], C ext.Typed[ConeContext[Type0]], F, G ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f, g ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], k ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(K, p, C, F, G, f, g, k)
 }
 
 type probeListCostDefThm struct{ entry *registry.ProofEntry }
@@ -945,6 +1547,37 @@ func (th probeListCostDefThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]]
 	return th.Inst[Type0]().At(K, p, C, F, f, k)
 }
 
+type probeListCostOneThm struct{ entry *registry.ProofEntry }
+
+func (th probeListCostOneThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeListCostOneThm) DepName() string { return th.entry.Name }
+
+func (th probeListCostOneThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeListCostOneThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeListCostOneThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, X, I, C, F, f)
+}
+
+type probeListCostOneReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeListCostOneReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeListCostOneThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeListCostOneReading[Car0] {
+	return probeListCostOneReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeListCostOneReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.fact.At(X, I, C, F, f)
+}
+
 type probeListCostOrderThm struct{ entry *registry.ProofEntry }
 
 func (th probeListCostOrderThm) Entry() *registry.ProofEntry { return th.entry }
@@ -961,16 +1594,97 @@ func (th probeListCostOrderThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0
 	return th.Inst[Type0]().At(K, ν, p, C, F, f, X, I, k, σ, j)
 }
 
-type probeListCostOrderReading struct{ fact Fact }
+type probeListCostOrderReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeListCostOrderReading) AsFact() Fact { return th.fact }
+func (th probeListCostOrderReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeListCostOrderThm) Read(instance any) probeListCostOrderReading {
-	return probeListCostOrderReading{fact: Read(th.entry, instance)}
+func (th probeListCostOrderThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeListCostOrderReading[Car0] {
+	return probeListCostOrderReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeListCostOrderReading) At[Type0 TypePhantom](C ext.Typed[ConeContext[Type0]], F ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], k ext.Typed[Nat], σ ext.Typed[ext.Fun[Nat, Nat]], j ext.Typed[Nat]) Fact {
+func (th probeListCostOrderReading[Car0]) At[Type0 TypePhantom](C ext.Typed[ConeContext[Type0]], F ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], k ext.Typed[Nat], σ ext.Typed[ext.Fun[Nat, Nat]], j ext.Typed[Nat]) Fact {
 	return th.fact.At(C, F, f, X, I, k, σ, j)
+}
+
+type probeListCostProductLeftThm struct{ entry *registry.ProofEntry }
+
+func (th probeListCostProductLeftThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeListCostProductLeftThm) DepName() string { return th.entry.Name }
+
+func (th probeListCostProductLeftThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeListCostProductLeftThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeListCostProductLeftThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], C, D, E ext.Typed[ConeContext[Type0]], F ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f, g ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], k ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, C, D, E, F, f, g, X, I, k)
+}
+
+type probeListCostProductLeftReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeListCostProductLeftReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeListCostProductLeftThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeListCostProductLeftReading[Car0] {
+	return probeListCostProductLeftReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeListCostProductLeftReading[Car0]) At[Type0 TypePhantom](C, D, E ext.Typed[ConeContext[Type0]], F ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f, g ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], k ext.Typed[Nat]) Fact {
+	return th.fact.At(C, D, E, F, f, g, X, I, k)
+}
+
+type probeListCostProductRightThm struct{ entry *registry.ProofEntry }
+
+func (th probeListCostProductRightThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeListCostProductRightThm) DepName() string { return th.entry.Name }
+
+func (th probeListCostProductRightThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeListCostProductRightThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeListCostProductRightThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], C, D ext.Typed[ConeContext[Type0]], F ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f, g ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], k ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, C, D, F, f, g, X, I, k)
+}
+
+type probeListCostProductRightReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeListCostProductRightReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeListCostProductRightThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeListCostProductRightReading[Car0] {
+	return probeListCostProductRightReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeListCostProductRightReading[Car0]) At[Type0 TypePhantom](C, D ext.Typed[ConeContext[Type0]], F ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f, g ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], k ext.Typed[Nat]) Fact {
+	return th.fact.At(C, D, F, f, g, X, I, k)
+}
+
+type probeListCostSplitThm struct{ entry *registry.ProofEntry }
+
+func (th probeListCostSplitThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeListCostSplitThm) DepName() string { return th.entry.Name }
+
+func (th probeListCostSplitThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeListCostSplitThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeListCostSplitThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], k, l ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(K, p, C, F, f, k, l)
 }
 
 type probeListDeficitThm struct{ entry *registry.ProofEntry }
@@ -989,15 +1703,18 @@ func (th probeListDeficitThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]]
 	return th.Inst[Type0]().At(K, ν, p, C, F, f, X, I, k, a, j)
 }
 
-type probeListDeficitReading struct{ fact Fact }
+type probeListDeficitReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeListDeficitReading) AsFact() Fact { return th.fact }
+func (th probeListDeficitReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeListDeficitThm) Read(instance any) probeListDeficitReading {
-	return probeListDeficitReading{fact: Read(th.entry, instance)}
+func (th probeListDeficitThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeListDeficitReading[Car0] {
+	return probeListDeficitReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeListDeficitReading) At[Type0 TypePhantom](C ext.Typed[ConeContext[Type0]], F ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], k ext.Typed[Nat], a ext.Typed[ext.Fun2[Nat, Nat, Real]], j ext.Typed[Nat]) Fact {
+func (th probeListDeficitReading[Car0]) At[Type0 TypePhantom](C ext.Typed[ConeContext[Type0]], F ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], k ext.Typed[Nat], a ext.Typed[ext.Fun2[Nat, Nat, Real]], j ext.Typed[Nat]) Fact {
 	return th.fact.At(C, F, f, X, I, k, a, j)
 }
 
@@ -1021,6 +1738,37 @@ func (th probeListDeficitDefThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type
 	return th.Inst[Type0]().At(K, p, C, F, f, a, k)
 }
 
+type probeListExtensionThm struct{ entry *registry.ProofEntry }
+
+func (th probeListExtensionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeListExtensionThm) DepName() string { return th.entry.Name }
+
+func (th probeListExtensionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeListExtensionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeListExtensionThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], k ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(K, ν, C, F, f, X, I, k)
+}
+
+type probeListExtensionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeListExtensionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeListExtensionThm) Read[S interface {
+	proof.StructurePhantom
+	ultrametric_log_abs.UltrametricLogAbsStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeListExtensionReading[Car0] {
+	return probeListExtensionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeListExtensionReading[Car0]) At[Type0 TypePhantom](C ext.Typed[ConeContext[Type0]], F ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], k ext.Typed[Nat]) Fact {
+	return th.fact.At(C, F, f, X, I, k)
+}
+
 type probeListJoinDefThm struct{ entry *registry.ProofEntry }
 
 func (th probeListJoinDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1035,6 +1783,99 @@ func (th probeListJoinDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th probeListJoinDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
+}
+
+type probeListProductCostThm struct{ entry *registry.ProofEntry }
+
+func (th probeListProductCostThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeListProductCostThm) DepName() string { return th.entry.Name }
+
+func (th probeListProductCostThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeListProductCostThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeListProductCostThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], C, D, E ext.Typed[ConeContext[Type0]], F, G, B ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f, g, b ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X, Y, Z ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I, J, H ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], k, l, n ext.Typed[Nat], σ ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, C, D, E, F, G, B, f, g, b, X, Y, Z, I, J, H, k, l, n, σ)
+}
+
+type probeListProductCostReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeListProductCostReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeListProductCostThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeListProductCostReading[Car0] {
+	return probeListProductCostReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeListProductCostReading[Car0]) At[Type0 TypePhantom](C, D, E ext.Typed[ConeContext[Type0]], F, G, B ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f, g, b ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X, Y, Z ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I, J, H ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], k, l, n ext.Typed[Nat], σ ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.fact.At(C, D, E, F, G, B, f, g, b, X, Y, Z, I, J, H, k, l, n, σ)
+}
+
+type probeListProductRightThm struct{ entry *registry.ProofEntry }
+
+func (th probeListProductRightThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeListProductRightThm) DepName() string { return th.entry.Name }
+
+func (th probeListProductRightThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeListProductRightThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeListProductRightThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], C, D ext.Typed[ConeContext[Type0]], F ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f, g ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], k ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(K, ν, C, D, F, f, g, X, I, k)
+}
+
+type probeListProductRightReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeListProductRightReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeListProductRightThm) Read[S interface {
+	proof.StructurePhantom
+	ultrametric_log_abs.UltrametricLogAbsStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeListProductRightReading[Car0] {
+	return probeListProductRightReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeListProductRightReading[Car0]) At[Type0 TypePhantom](C, D ext.Typed[ConeContext[Type0]], F ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f, g ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], k ext.Typed[Nat]) Fact {
+	return th.fact.At(C, D, F, f, g, X, I, k)
+}
+
+type probeListReplaceBoundThm struct{ entry *registry.ProofEntry }
+
+func (th probeListReplaceBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeListReplaceBoundThm) DepName() string { return th.entry.Name }
+
+func (th probeListReplaceBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeListReplaceBoundThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeListReplaceBoundThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], C ext.Typed[ConeContext[Type0]], F, G ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], k ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, C, F, G, f, X, I, k)
+}
+
+type probeListReplaceBoundReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeListReplaceBoundReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeListReplaceBoundThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeListReplaceBoundReading[Car0] {
+	return probeListReplaceBoundReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeListReplaceBoundReading[Car0]) At[Type0 TypePhantom](C ext.Typed[ConeContext[Type0]], F, G ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], k ext.Typed[Nat]) Fact {
+	return th.fact.At(C, F, G, f, X, I, k)
 }
 
 type probeListSubprobesThm struct{ entry *registry.ProofEntry }
@@ -1053,16 +1894,81 @@ func (th probeListSubprobesThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0
 	return th.Inst[Type0]().At(K, ν, p, C, F, f, X, I, k, G, a)
 }
 
-type probeListSubprobesReading struct{ fact Fact }
+type probeListSubprobesReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeListSubprobesReading) AsFact() Fact { return th.fact }
+func (th probeListSubprobesReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeListSubprobesThm) Read(instance any) probeListSubprobesReading {
-	return probeListSubprobesReading{fact: Read(th.entry, instance)}
+func (th probeListSubprobesThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeListSubprobesReading[Car0] {
+	return probeListSubprobesReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeListSubprobesReading) At[Type0 TypePhantom](C ext.Typed[ConeContext[Type0]], F ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], k ext.Typed[Nat], G ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], a ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
+func (th probeListSubprobesReading[Car0]) At[Type0 TypePhantom](C ext.Typed[ConeContext[Type0]], F ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], k ext.Typed[Nat], G ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], a ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.fact.At(C, F, f, X, I, k, G, a)
+}
+
+type probeListTranslateCostConvexThm struct{ entry *registry.ProofEntry }
+
+func (th probeListTranslateCostConvexThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeListTranslateCostConvexThm) DepName() string { return th.entry.Name }
+
+func (th probeListTranslateCostConvexThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeListTranslateCostConvexThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeListTranslateCostConvexThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], k ext.Typed[Nat], y, z ext.Typed[ext.Fun[Nat, Real]], a ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, C, F, f, X, I, k, y, z, a)
+}
+
+type probeListTranslateCostConvexReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeListTranslateCostConvexReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeListTranslateCostConvexThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeListTranslateCostConvexReading[Car0] {
+	return probeListTranslateCostConvexReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeListTranslateCostConvexReading[Car0]) At[Type0 TypePhantom](C ext.Typed[ConeContext[Type0]], F ext.Typed[ext.Fun[Nat, ConeProbe[Type0]]], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], k ext.Typed[Nat], y, z ext.Typed[ext.Fun[Nat, Real]], a ext.Typed[Real]) Fact {
+	return th.fact.At(C, F, f, X, I, k, y, z, a)
+}
+
+type probeLowCostZeroThm struct{ entry *registry.ProofEntry }
+
+func (th probeLowCostZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeLowCostZeroThm) DepName() string { return th.entry.Name }
+
+func (th probeLowCostZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeLowCostZeroThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeLowCostZeroThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, X, I, C, F, f)
+}
+
+type probeLowCostZeroReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeLowCostZeroReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeLowCostZeroThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeLowCostZeroReading[Car0] {
+	return probeLowCostZeroReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeLowCostZeroReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.fact.At(X, I, C, F, f)
 }
 
 type probeLowTapSuppliedThm struct{ entry *registry.ProofEntry }
@@ -1081,15 +1987,18 @@ func (th probeLowTapSuppliedThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type
 	return th.Inst[Type0]().At(K, ν, p, X, I, C, f)
 }
 
-type probeLowTapSuppliedReading struct{ fact Fact }
+type probeLowTapSuppliedReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeLowTapSuppliedReading) AsFact() Fact { return th.fact }
+func (th probeLowTapSuppliedReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeLowTapSuppliedThm) Read(instance any) probeLowTapSuppliedReading {
-	return probeLowTapSuppliedReading{fact: Read(th.entry, instance)}
+func (th probeLowTapSuppliedThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeLowTapSuppliedReading[Car0] {
+	return probeLowTapSuppliedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeLowTapSuppliedReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+func (th probeLowTapSuppliedReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
 	return th.fact.At(X, I, C, f)
 }
 
@@ -1129,15 +2038,18 @@ func (th probeMeetLatticeThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]]
 	return th.Inst[Type0]().At(K, ν, p, X, I, F, G)
 }
 
-type probeMeetLatticeReading struct{ fact Fact }
+type probeMeetLatticeReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeMeetLatticeReading) AsFact() Fact { return th.fact }
+func (th probeMeetLatticeReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeMeetLatticeThm) Read(instance any) probeMeetLatticeReading {
-	return probeMeetLatticeReading{fact: Read(th.entry, instance)}
+func (th probeMeetLatticeThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeMeetLatticeReading[Car0] {
+	return probeMeetLatticeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeMeetLatticeReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F, G ext.Typed[ConeProbe[Type0]]) Fact {
+func (th probeMeetLatticeReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F, G ext.Typed[ConeProbe[Type0]]) Fact {
 	return th.fact.At(X, I, F, G)
 }
 
@@ -1157,36 +2069,81 @@ func (th probeModularLawThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]],
 	return th.Inst[Type0]().At(K, ν, p, X, I, U, V, W)
 }
 
-type probeModularLawReading struct{ fact Fact }
+type probeModularLawReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeModularLawReading) AsFact() Fact { return th.fact }
+func (th probeModularLawReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeModularLawThm) Read(instance any) probeModularLawReading {
-	return probeModularLawReading{fact: Read(th.entry, instance)}
+func (th probeModularLawThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeModularLawReading[Car0] {
+	return probeModularLawReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeModularLawReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], U, V, W ext.Typed[ConeProbe[Type0]]) Fact {
+func (th probeModularLawReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], U, V, W ext.Typed[ConeProbe[Type0]]) Fact {
 	return th.fact.At(X, I, U, V, W)
 }
 
-type probeNegDefThm struct{ entry *registry.ProofEntry }
+type probeOccurrencePullThm struct{ entry *registry.ProofEntry }
 
-func (th probeNegDefThm) Entry() *registry.ProofEntry { return th.entry }
+func (th probeOccurrencePullThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th probeNegDefThm) DepName() string { return th.entry.Name }
+func (th probeOccurrencePullThm) DepName() string { return th.entry.Name }
 
-func (th probeNegDefThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th probeOccurrencePullThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th probeNegDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th probeNegDefThm) Inst[Type0 TypePhantom]() Fact {
+func (th probeOccurrencePullThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th probeNegDefThm) At[Type0 TypePhantom](F ext.Typed[ConeProbe[Type0]], z ext.Typed[ext.Fun[Nat, Nat]]) Fact {
-	return th.Inst[Type0]().At(F, z)
+func (th probeOccurrencePullThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], E ext.Typed[ConeContext[Type0]], u ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.Inst[Type0]().At(K, ν, X, I, C, F, f, E, u)
+}
+
+type probeOccurrencePullReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeOccurrencePullReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeOccurrencePullThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeOccurrencePullReading[Car0] {
+	return probeOccurrencePullReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeOccurrencePullReading[Car0]) At[Type0 TypePhantom](ν ext.Typed[ext.Fun[Type0, Real]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], E ext.Typed[ConeContext[Type0]], u ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.fact.At(ν, X, I, C, F, f, E, u)
+}
+
+type probeOccurrenceShearThm struct{ entry *registry.ProofEntry }
+
+func (th probeOccurrenceShearThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeOccurrenceShearThm) DepName() string { return th.entry.Name }
+
+func (th probeOccurrenceShearThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeOccurrenceShearThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeOccurrenceShearThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], w ext.Typed[ext.Fun[Nat, Nat]], h ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], e ext.Typed[ext.Fun2[ext.Fun[Nat, Nat], ext.Op[Nat], Type0]]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, X, I, C, F, f, g, w, h, e)
+}
+
+type probeOccurrenceShearReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeOccurrenceShearReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeOccurrenceShearThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeOccurrenceShearReading[Car0] {
+	return probeOccurrenceShearReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeOccurrenceShearReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], w ext.Typed[ext.Fun[Nat, Nat]], h ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], e ext.Typed[ext.Fun2[ext.Fun[Nat, Nat], ext.Op[Nat], Type0]]) Fact {
+	return th.fact.At(X, I, C, F, f, g, w, h, e)
 }
 
 type probeOccurrenceShiftThm struct{ entry *registry.ProofEntry }
@@ -1205,15 +2162,18 @@ func (th probeOccurrenceShiftThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Typ
 	return th.Inst[Type0]().At(K, ν, p, X, I, C, F, f, g)
 }
 
-type probeOccurrenceShiftReading struct{ fact Fact }
+type probeOccurrenceShiftReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeOccurrenceShiftReading) AsFact() Fact { return th.fact }
+func (th probeOccurrenceShiftReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeOccurrenceShiftThm) Read(instance any) probeOccurrenceShiftReading {
-	return probeOccurrenceShiftReading{fact: Read(th.entry, instance)}
+func (th probeOccurrenceShiftThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeOccurrenceShiftReading[Car0] {
+	return probeOccurrenceShiftReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeOccurrenceShiftReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+func (th probeOccurrenceShiftReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
 	return th.fact.At(X, I, C, F, f, g)
 }
 
@@ -1233,56 +2193,19 @@ func (th probeOccurrenceSuppliedThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[
 	return th.Inst[Type0]().At(K, ν, p, X, I, C, F, f)
 }
 
-type probeOccurrenceSuppliedReading struct{ fact Fact }
+type probeOccurrenceSuppliedReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeOccurrenceSuppliedReading) AsFact() Fact { return th.fact }
+func (th probeOccurrenceSuppliedReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeOccurrenceSuppliedThm) Read(instance any) probeOccurrenceSuppliedReading {
-	return probeOccurrenceSuppliedReading{fact: Read(th.entry, instance)}
+func (th probeOccurrenceSuppliedThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeOccurrenceSuppliedReading[Car0] {
+	return probeOccurrenceSuppliedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeOccurrenceSuppliedReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+func (th probeOccurrenceSuppliedReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
 	return th.fact.At(X, I, C, F, f)
-}
-
-type probeOccursDefThm struct{ entry *registry.ProofEntry }
-
-func (th probeOccursDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th probeOccursDefThm) DepName() string { return th.entry.Name }
-
-func (th probeOccursDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th probeOccursDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th probeOccursDefThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th probeOccursDefThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
-	return th.Inst[Type0]().At(K, C, F, f)
-}
-
-type probeOnDefThm struct{ entry *registry.ProofEntry }
-
-func (th probeOnDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th probeOnDefThm) DepName() string { return th.entry.Name }
-
-func (th probeOnDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th probeOnDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th probeOnDefThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th probeOnDefThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F ext.Typed[ConeProbe[Type0]]) Fact {
-	return th.Inst[Type0]().At(K, ν, X, I, F)
 }
 
 type probeOrderSupplyThm struct{ entry *registry.ProofEntry }
@@ -1301,16 +2224,50 @@ func (th probeOrderSupplyThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]]
 	return th.Inst[Type0]().At(K, ν, p, X, I, F, G)
 }
 
-type probeOrderSupplyReading struct{ fact Fact }
+type probeOrderSupplyReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeOrderSupplyReading) AsFact() Fact { return th.fact }
+func (th probeOrderSupplyReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeOrderSupplyThm) Read(instance any) probeOrderSupplyReading {
-	return probeOrderSupplyReading{fact: Read(th.entry, instance)}
+func (th probeOrderSupplyThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeOrderSupplyReading[Car0] {
+	return probeOrderSupplyReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeOrderSupplyReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F, G ext.Typed[ConeProbe[Type0]]) Fact {
+func (th probeOrderSupplyReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F, G ext.Typed[ConeProbe[Type0]]) Fact {
 	return th.fact.At(X, I, F, G)
+}
+
+type probePullComposeThm struct{ entry *registry.ProofEntry }
+
+func (th probePullComposeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probePullComposeThm) DepName() string { return th.entry.Name }
+
+func (th probePullComposeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probePullComposeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probePullComposeThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], X, Y, Z ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α, β ext.Typed[ext.Fun[Nat, Nat]], a ext.Typed[ext.Fun[Nat, Real]], F ext.Typed[ConeProbe[Type0]]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, X, Y, Z, I, α, β, a, F)
+}
+
+type probePullComposeReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probePullComposeReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probePullComposeThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probePullComposeReading[Car0] {
+	return probePullComposeReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probePullComposeReading[Car0]) At[Type0 TypePhantom](X, Y, Z ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α, β ext.Typed[ext.Fun[Nat, Nat]], a ext.Typed[ext.Fun[Nat, Real]], F ext.Typed[ConeProbe[Type0]]) Fact {
+	return th.fact.At(X, Y, Z, I, α, β, a, F)
 }
 
 type probePullContractsThm struct{ entry *registry.ProofEntry }
@@ -1329,15 +2286,18 @@ func (th probePullContractsThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0
 	return th.Inst[Type0]().At(K, ν, p, X, Y, I, α, a, F, G)
 }
 
-type probePullContractsReading struct{ fact Fact }
+type probePullContractsReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probePullContractsReading) AsFact() Fact { return th.fact }
+func (th probePullContractsReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probePullContractsThm) Read(instance any) probePullContractsReading {
-	return probePullContractsReading{fact: Read(th.entry, instance)}
+func (th probePullContractsThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probePullContractsReading[Car0] {
+	return probePullContractsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probePullContractsReading) At[Type0 TypePhantom](X, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α ext.Typed[ext.Fun[Nat, Nat]], a ext.Typed[ext.Fun[Nat, Real]], F, G ext.Typed[ConeProbe[Type0]]) Fact {
+func (th probePullContractsReading[Car0]) At[Type0 TypePhantom](X, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α ext.Typed[ext.Fun[Nat, Nat]], a ext.Typed[ext.Fun[Nat, Real]], F, G ext.Typed[ConeProbe[Type0]]) Fact {
 	return th.fact.At(X, Y, I, α, a, F, G)
 }
 
@@ -1377,15 +2337,18 @@ func (th probePullIntervalThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]
 	return th.Inst[Type0]().At(K, ν, p, X, Y, I, α, a, F_0, F_1)
 }
 
-type probePullIntervalReading struct{ fact Fact }
+type probePullIntervalReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probePullIntervalReading) AsFact() Fact { return th.fact }
+func (th probePullIntervalReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probePullIntervalThm) Read(instance any) probePullIntervalReading {
-	return probePullIntervalReading{fact: Read(th.entry, instance)}
+func (th probePullIntervalThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probePullIntervalReading[Car0] {
+	return probePullIntervalReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probePullIntervalReading) At[Type0 TypePhantom](X, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α ext.Typed[ext.Fun[Nat, Nat]], a ext.Typed[ext.Fun[Nat, Real]], F_0, F_1 ext.Typed[ConeProbe[Type0]]) Fact {
+func (th probePullIntervalReading[Car0]) At[Type0 TypePhantom](X, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α ext.Typed[ext.Fun[Nat, Nat]], a ext.Typed[ext.Fun[Nat, Real]], F_0, F_1 ext.Typed[ConeProbe[Type0]]) Fact {
 	return th.fact.At(X, Y, I, α, a, F_0, F_1)
 }
 
@@ -1405,15 +2368,18 @@ func (th probePullJoinThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], �
 	return th.Inst[Type0]().At(K, ν, p, X, Y, I, α, a, F, G)
 }
 
-type probePullJoinReading struct{ fact Fact }
+type probePullJoinReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probePullJoinReading) AsFact() Fact { return th.fact }
+func (th probePullJoinReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probePullJoinThm) Read(instance any) probePullJoinReading {
-	return probePullJoinReading{fact: Read(th.entry, instance)}
+func (th probePullJoinThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probePullJoinReading[Car0] {
+	return probePullJoinReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probePullJoinReading) At[Type0 TypePhantom](X, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α ext.Typed[ext.Fun[Nat, Nat]], a ext.Typed[ext.Fun[Nat, Real]], F, G ext.Typed[ConeProbe[Type0]]) Fact {
+func (th probePullJoinReading[Car0]) At[Type0 TypePhantom](X, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α ext.Typed[ext.Fun[Nat, Nat]], a ext.Typed[ext.Fun[Nat, Real]], F, G ext.Typed[ConeProbe[Type0]]) Fact {
 	return th.fact.At(X, Y, I, α, a, F, G)
 }
 
@@ -1433,15 +2399,18 @@ func (th probePullOnThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν 
 	return th.Inst[Type0]().At(K, ν, p, X, Y, I, α, a, F)
 }
 
-type probePullOnReading struct{ fact Fact }
+type probePullOnReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probePullOnReading) AsFact() Fact { return th.fact }
+func (th probePullOnReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probePullOnThm) Read(instance any) probePullOnReading {
-	return probePullOnReading{fact: Read(th.entry, instance)}
+func (th probePullOnThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probePullOnReading[Car0] {
+	return probePullOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probePullOnReading) At[Type0 TypePhantom](X, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α ext.Typed[ext.Fun[Nat, Nat]], a ext.Typed[ext.Fun[Nat, Real]], F ext.Typed[ConeProbe[Type0]]) Fact {
+func (th probePullOnReading[Car0]) At[Type0 TypePhantom](X, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α ext.Typed[ext.Fun[Nat, Nat]], a ext.Typed[ext.Fun[Nat, Real]], F ext.Typed[ConeProbe[Type0]]) Fact {
 	return th.fact.At(X, Y, I, α, a, F)
 }
 
@@ -1461,15 +2430,18 @@ func (th probePullReadingThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]]
 	return th.Inst[Type0]().At(K, ν, p, X, Y, I, α, a, C, F, f)
 }
 
-type probePullReadingReading struct{ fact Fact }
+type probePullReadingReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probePullReadingReading) AsFact() Fact { return th.fact }
+func (th probePullReadingReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probePullReadingThm) Read(instance any) probePullReadingReading {
-	return probePullReadingReading{fact: Read(th.entry, instance)}
+func (th probePullReadingThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probePullReadingReading[Car0] {
+	return probePullReadingReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probePullReadingReading) At[Type0 TypePhantom](X, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α ext.Typed[ext.Fun[Nat, Nat]], a ext.Typed[ext.Fun[Nat, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+func (th probePullReadingReading[Car0]) At[Type0 TypePhantom](X, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α ext.Typed[ext.Fun[Nat, Nat]], a ext.Typed[ext.Fun[Nat, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
 	return th.fact.At(X, Y, I, α, a, C, F, f)
 }
 
@@ -1489,15 +2461,18 @@ func (th probePullSurjectiveThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type
 	return th.Inst[Type0]().At(K, ν, p, X, Y, I, α, a, F, G)
 }
 
-type probePullSurjectiveReading struct{ fact Fact }
+type probePullSurjectiveReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probePullSurjectiveReading) AsFact() Fact { return th.fact }
+func (th probePullSurjectiveReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probePullSurjectiveThm) Read(instance any) probePullSurjectiveReading {
-	return probePullSurjectiveReading{fact: Read(th.entry, instance)}
+func (th probePullSurjectiveThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probePullSurjectiveReading[Car0] {
+	return probePullSurjectiveReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probePullSurjectiveReading) At[Type0 TypePhantom](X, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α ext.Typed[ext.Fun[Nat, Nat]], a ext.Typed[ext.Fun[Nat, Real]], F, G ext.Typed[ConeProbe[Type0]]) Fact {
+func (th probePullSurjectiveReading[Car0]) At[Type0 TypePhantom](X, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α ext.Typed[ext.Fun[Nat, Nat]], a ext.Typed[ext.Fun[Nat, Real]], F, G ext.Typed[ConeProbe[Type0]]) Fact {
 	return th.fact.At(X, Y, I, α, a, F, G)
 }
 
@@ -1517,56 +2492,139 @@ func (th probeReplaceBoundThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]
 	return th.Inst[Type0]().At(K, ν, p, X, I, C, F, G, f)
 }
 
-type probeReplaceBoundReading struct{ fact Fact }
+type probeReplaceBoundReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeReplaceBoundReading) AsFact() Fact { return th.fact }
+func (th probeReplaceBoundReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeReplaceBoundThm) Read(instance any) probeReplaceBoundReading {
-	return probeReplaceBoundReading{fact: Read(th.entry, instance)}
+func (th probeReplaceBoundThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeReplaceBoundReading[Car0] {
+	return probeReplaceBoundReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeReplaceBoundReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F, G ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+func (th probeReplaceBoundReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F, G ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
 	return th.fact.At(X, I, C, F, G, f)
 }
 
-type probeSeedValueDefThm struct{ entry *registry.ProofEntry }
+type probeSeedChangeThm struct{ entry *registry.ProofEntry }
 
-func (th probeSeedValueDefThm) Entry() *registry.ProofEntry { return th.entry }
+func (th probeSeedChangeThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th probeSeedValueDefThm) DepName() string { return th.entry.Name }
+func (th probeSeedChangeThm) DepName() string { return th.entry.Name }
 
-func (th probeSeedValueDefThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th probeSeedChangeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th probeSeedValueDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th probeSeedValueDefThm) Inst[Type0 TypePhantom]() Fact {
+func (th probeSeedChangeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th probeSeedValueDefThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], F ext.Typed[ConeProbe[Type0]]) Fact {
-	return th.Inst[Type0]().At(K, p, F)
+func (th probeSeedChangeThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], σ ext.Typed[ext.Fun3[Nat, ext.Fun[Nat, Nat], Nat, Nat]]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, X, I, C, F, f, σ)
 }
 
-type probeSeedsDefThm struct{ entry *registry.ProofEntry }
+type probeSeedChangeReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeSeedsDefThm) Entry() *registry.ProofEntry { return th.entry }
+func (th probeSeedChangeReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeSeedsDefThm) DepName() string { return th.entry.Name }
-
-func (th probeSeedsDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th probeSeedsDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
+func (th probeSeedChangeThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeSeedChangeReading[Car0] {
+	return probeSeedChangeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeSeedsDefThm) Inst[Type0 TypePhantom]() Fact {
+func (th probeSeedChangeReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], σ ext.Typed[ext.Fun3[Nat, ext.Fun[Nat, Nat], Nat, Nat]]) Fact {
+	return th.fact.At(X, I, C, F, f, σ)
+}
+
+type probeSeedInverseThm struct{ entry *registry.ProofEntry }
+
+func (th probeSeedInverseThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeSeedInverseThm) DepName() string { return th.entry.Name }
+
+func (th probeSeedInverseThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeSeedInverseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th probeSeedsDefThm) At[Type0 TypePhantom](F ext.Typed[ConeProbe[Type0]]) Fact {
-	return th.Inst[Type0]().At(F)
+func (th probeSeedInverseThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, X, I, C, F, f)
+}
+
+type probeSeedInverseReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeSeedInverseReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeSeedInverseThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeSeedInverseReading[Car0] {
+	return probeSeedInverseReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeSeedInverseReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.fact.At(X, I, C, F, f)
+}
+
+type probeSeedShiftThm struct{ entry *registry.ProofEntry }
+
+func (th probeSeedShiftThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeSeedShiftThm) DepName() string { return th.entry.Name }
+
+func (th probeSeedShiftThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeSeedShiftThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeSeedShiftThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], h ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, X, I, C, F, f, h)
+}
+
+type probeSeedShiftReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeSeedShiftReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeSeedShiftThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeSeedShiftReading[Car0] {
+	return probeSeedShiftReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeSeedShiftReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], h ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.fact.At(X, I, C, F, f, h)
+}
+
+type probeShiftSitesThm struct{ entry *registry.ProofEntry }
+
+func (th probeShiftSitesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeShiftSitesThm) DepName() string { return th.entry.Name }
+
+func (th probeShiftSitesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeShiftSitesThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeShiftSitesThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F ext.Typed[ConeProbe[Type0]]) Fact {
+	return th.Inst[Type0]().At(K, ν, X, I, F)
+}
+
+type probeShiftSitesReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th probeShiftSitesReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th probeShiftSitesThm) Read[S interface {
+	proof.StructurePhantom
+	cone_probe.ProbeStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) probeShiftSitesReading[Car0, Car1] {
+	return probeShiftSitesReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
 type probeSuppliedDefThm struct{ entry *registry.ProofEntry }
@@ -1605,15 +2663,18 @@ func (th probeSuppliedShiftThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0
 	return th.Inst[Type0]().At(K, ν, p, X, I, C, F, f, g)
 }
 
-type probeSuppliedShiftReading struct{ fact Fact }
+type probeSuppliedShiftReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeSuppliedShiftReading) AsFact() Fact { return th.fact }
+func (th probeSuppliedShiftReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeSuppliedShiftThm) Read(instance any) probeSuppliedShiftReading {
-	return probeSuppliedShiftReading{fact: Read(th.entry, instance)}
+func (th probeSuppliedShiftThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeSuppliedShiftReading[Car0] {
+	return probeSuppliedShiftReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeSuppliedShiftReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+func (th probeSuppliedShiftReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
 	return th.fact.At(X, I, C, F, f, g)
 }
 
@@ -1633,16 +2694,81 @@ func (th probeSuppliedSubgroupThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Ty
 	return th.Inst[Type0]().At(K, ν, p, X, I, C, F, f, g)
 }
 
-type probeSuppliedSubgroupReading struct{ fact Fact }
+type probeSuppliedSubgroupReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeSuppliedSubgroupReading) AsFact() Fact { return th.fact }
+func (th probeSuppliedSubgroupReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeSuppliedSubgroupThm) Read(instance any) probeSuppliedSubgroupReading {
-	return probeSuppliedSubgroupReading{fact: Read(th.entry, instance)}
+func (th probeSuppliedSubgroupThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeSuppliedSubgroupReading[Car0] {
+	return probeSuppliedSubgroupReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeSuppliedSubgroupReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+func (th probeSuppliedSubgroupReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
 	return th.fact.At(X, I, C, F, f, g)
+}
+
+type probeTapCopiesThm struct{ entry *registry.ProofEntry }
+
+func (th probeTapCopiesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeTapCopiesThm) DepName() string { return th.entry.Name }
+
+func (th probeTapCopiesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeTapCopiesThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeTapCopiesThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], a ext.Typed[ext.Fun[Nat, Real]], Z ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, X, I, C, F, f, a, Z)
+}
+
+type probeTapCopiesReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeTapCopiesReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeTapCopiesThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeTapCopiesReading[Car0] {
+	return probeTapCopiesReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeTapCopiesReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], a ext.Typed[ext.Fun[Nat, Real]], Z ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
+	return th.fact.At(X, I, C, F, f, a, Z)
+}
+
+type probeTapCopyFreeThm struct{ entry *registry.ProofEntry }
+
+func (th probeTapCopyFreeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeTapCopyFreeThm) DepName() string { return th.entry.Name }
+
+func (th probeTapCopyFreeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeTapCopyFreeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeTapCopyFreeThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], a, b ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, X, I, C, F, f, a, b)
+}
+
+type probeTapCopyFreeReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeTapCopyFreeReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeTapCopyFreeThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeTapCopyFreeReading[Car0] {
+	return probeTapCopyFreeReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeTapCopyFreeReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], a, b ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return th.fact.At(X, I, C, F, f, a, b)
 }
 
 type probeTapCopySuppliedThm struct{ entry *registry.ProofEntry }
@@ -1661,36 +2787,19 @@ func (th probeTapCopySuppliedThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Typ
 	return th.Inst[Type0]().At(K, ν, p, X, I, C, f, a, b)
 }
 
-type probeTapCopySuppliedReading struct{ fact Fact }
+type probeTapCopySuppliedReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeTapCopySuppliedReading) AsFact() Fact { return th.fact }
+func (th probeTapCopySuppliedReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeTapCopySuppliedThm) Read(instance any) probeTapCopySuppliedReading {
-	return probeTapCopySuppliedReading{fact: Read(th.entry, instance)}
+func (th probeTapCopySuppliedThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeTapCopySuppliedReading[Car0] {
+	return probeTapCopySuppliedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeTapCopySuppliedReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], a, b ext.Typed[ext.Fun[Nat, Real]]) Fact {
+func (th probeTapCopySuppliedReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], a, b ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(X, I, C, f, a, b)
-}
-
-type probeTapDefThm struct{ entry *registry.ProofEntry }
-
-func (th probeTapDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th probeTapDefThm) DepName() string { return th.entry.Name }
-
-func (th probeTapDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th probeTapDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th probeTapDefThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th probeTapDefThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], a ext.Typed[ext.Fun[Nat, Real]]) Fact {
-	return th.Inst[Type0]().At(K, X, I, a)
 }
 
 type probeTapDefectThm struct{ entry *registry.ProofEntry }
@@ -1709,44 +2818,159 @@ func (th probeTapDefectThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], 
 	return th.Inst[Type0]().At(K, ν, p, X, I, a, b)
 }
 
-type probeTapDefectReading struct{ fact Fact }
+type probeTapDefectReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeTapDefectReading) AsFact() Fact { return th.fact }
+func (th probeTapDefectReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeTapDefectThm) Read(instance any) probeTapDefectReading {
-	return probeTapDefectReading{fact: Read(th.entry, instance)}
+func (th probeTapDefectThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeTapDefectReading[Car0] {
+	return probeTapDefectReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeTapDefectReading) At(X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], a, b ext.Typed[ext.Fun[Nat, Real]]) Fact {
+func (th probeTapDefectReading[Car0]) At(X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], a, b ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(X, I, a, b)
 }
 
-type probeTapOnThm struct{ entry *registry.ProofEntry }
+type probeTapDeterminedCostThm struct{ entry *registry.ProofEntry }
 
-func (th probeTapOnThm) Entry() *registry.ProofEntry { return th.entry }
+func (th probeTapDeterminedCostThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th probeTapOnThm) DepName() string { return th.entry.Name }
+func (th probeTapDeterminedCostThm) DepName() string { return th.entry.Name }
 
-func (th probeTapOnThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th probeTapDeterminedCostThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th probeTapOnThm) Inst[Type0 TypePhantom]() Fact {
+func (th probeTapDeterminedCostThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th probeTapOnThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], a ext.Typed[ext.Fun[Nat, Real]]) Fact {
-	return th.Inst[Type0]().At(K, ν, p, X, I, a)
+func (th probeTapDeterminedCostThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], b ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, X, I, C, f, g, b)
 }
 
-type probeTapOnReading struct{ fact Fact }
+type probeTapDeterminedCostReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeTapOnReading) AsFact() Fact { return th.fact }
+func (th probeTapDeterminedCostReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeTapOnThm) Read(instance any) probeTapOnReading {
-	return probeTapOnReading{fact: Read(th.entry, instance)}
+func (th probeTapDeterminedCostThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeTapDeterminedCostReading[Car0] {
+	return probeTapDeterminedCostReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeTapOnReading) At(X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], a ext.Typed[ext.Fun[Nat, Real]]) Fact {
-	return th.fact.At(X, I, a)
+func (th probeTapDeterminedCostReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], b ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return th.fact.At(X, I, C, f, g, b)
+}
+
+type probeTapListBodyThm struct{ entry *registry.ProofEntry }
+
+func (th probeTapListBodyThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeTapListBodyThm) DepName() string { return th.entry.Name }
+
+func (th probeTapListBodyThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeTapListBodyThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeTapListBodyThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], C ext.Typed[ConeContext[Type0]], L ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Bool]], w ext.Typed[ext.Fun3[ext.Fun[Nat, Nat], Nat, Nat, Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], a ext.Typed[ext.Fun2[Nat, Nat, Real]], g ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], k ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(K, C, L, w, X, I, a, g, k)
+}
+
+type probeTapListBodyReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeTapListBodyReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeTapListBodyThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeTapListBodyReading[Car0] {
+	return probeTapListBodyReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeTapListBodyReading[Car0]) At[Type0 TypePhantom](C ext.Typed[ConeContext[Type0]], L ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Bool]], w ext.Typed[ext.Fun3[ext.Fun[Nat, Nat], Nat, Nat, Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], a ext.Typed[ext.Fun2[Nat, Nat, Real]], g ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], k ext.Typed[Nat]) Fact {
+	return th.fact.At(C, L, w, X, I, a, g, k)
+}
+
+type probeTapListFormatThm struct{ entry *registry.ProofEntry }
+
+func (th probeTapListFormatThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeTapListFormatThm) DepName() string { return th.entry.Name }
+
+func (th probeTapListFormatThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeTapListFormatThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeTapListFormatThm) At[Type0 TypePhantom](C ext.Typed[ConeContext[Type0]], L ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Bool]], w ext.Typed[ext.Fun3[ext.Fun[Nat, Nat], Nat, Nat, Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], g ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], k ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(C, L, w, X, g, k)
+}
+
+type probeTapSuppliedHomomorphismThm struct{ entry *registry.ProofEntry }
+
+func (th probeTapSuppliedHomomorphismThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeTapSuppliedHomomorphismThm) DepName() string { return th.entry.Name }
+
+func (th probeTapSuppliedHomomorphismThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeTapSuppliedHomomorphismThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeTapSuppliedHomomorphismThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], X, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α ext.Typed[ext.Fun[Nat, Nat]], a ext.Typed[ext.Fun[Nat, Real]], C ext.Typed[ConeContext[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, X, Y, I, α, a, C, f)
+}
+
+type probeTapSuppliedHomomorphismReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeTapSuppliedHomomorphismReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeTapSuppliedHomomorphismThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeTapSuppliedHomomorphismReading[Car0] {
+	return probeTapSuppliedHomomorphismReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeTapSuppliedHomomorphismReading[Car0]) At[Type0 TypePhantom](X, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α ext.Typed[ext.Fun[Nat, Nat]], a ext.Typed[ext.Fun[Nat, Real]], C ext.Typed[ConeContext[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.fact.At(X, Y, I, α, a, C, f)
+}
+
+type probeTransferAlongThm struct{ entry *registry.ProofEntry }
+
+func (th probeTransferAlongThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeTransferAlongThm) DepName() string { return th.entry.Name }
+
+func (th probeTransferAlongThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeTransferAlongThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeTransferAlongThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], X, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α ext.Typed[ext.Fun[Nat, Nat]], B, F ext.Typed[ConeProbe[Type0]], S_1, S_2 ext.Typed[ext.Set[ext.Fun[Nat, Real]]], Φ, M, N ext.Typed[ext.Fun2[ext.Fun[Nat, Nat], Nat, Nat]]) Fact {
+	return th.Inst[Type0]().At(K, ν, X, Y, I, α, B, F, S_1, S_2, Φ, M, N)
+}
+
+type probeTransferAlongReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeTransferAlongReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeTransferAlongThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeTransferAlongReading[Car0] {
+	return probeTransferAlongReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeTransferAlongReading[Car0]) At[Type0 TypePhantom](ν ext.Typed[ext.Fun[Type0, Real]], X, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α ext.Typed[ext.Fun[Nat, Nat]], B, F ext.Typed[ConeProbe[Type0]], S_1, S_2 ext.Typed[ext.Set[ext.Fun[Nat, Real]]], Φ, M, N ext.Typed[ext.Fun2[ext.Fun[Nat, Nat], Nat, Nat]]) Fact {
+	return th.fact.At(ν, X, Y, I, α, B, F, S_1, S_2, Φ, M, N)
 }
 
 type probeTransferAttachedThm struct{ entry *registry.ProofEntry }
@@ -1765,16 +2989,66 @@ func (th probeTransferAttachedThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Ty
 	return th.Inst[Type0]().At(K, ν, p, X, Y, I, α, C, B, F, f)
 }
 
-type probeTransferAttachedReading struct{ fact Fact }
+type probeTransferAttachedReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeTransferAttachedReading) AsFact() Fact { return th.fact }
+func (th probeTransferAttachedReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeTransferAttachedThm) Read(instance any) probeTransferAttachedReading {
-	return probeTransferAttachedReading{fact: Read(th.entry, instance)}
+func (th probeTransferAttachedThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeTransferAttachedReading[Car0] {
+	return probeTransferAttachedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeTransferAttachedReading) At[Type0 TypePhantom](X, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α ext.Typed[ext.Fun[Nat, Nat]], C ext.Typed[ConeContext[Type0]], B, F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+func (th probeTransferAttachedReading[Car0]) At[Type0 TypePhantom](X, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α ext.Typed[ext.Fun[Nat, Nat]], C ext.Typed[ConeContext[Type0]], B, F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
 	return th.fact.At(X, Y, I, α, C, B, F, f)
+}
+
+type probeTransferContextThm struct{ entry *registry.ProofEntry }
+
+func (th probeTransferContextThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeTransferContextThm) DepName() string { return th.entry.Name }
+
+func (th probeTransferContextThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeTransferContextThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeTransferContextThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], X, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α ext.Typed[ext.Fun[Nat, Nat]], B, F ext.Typed[ConeProbe[Type0]]) Fact {
+	return th.Inst[Type0]().At(K, ν, X, Y, I, α, B, F)
+}
+
+type probeTransferContextReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeTransferContextReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeTransferContextThm) Read[S interface {
+	proof.StructurePhantom
+	ultrametric_log_abs.UltrametricLogAbsStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeTransferContextReading[Car0] {
+	return probeTransferContextReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeTransferContextReading[Car0]) At[Type0 TypePhantom](X, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α ext.Typed[ext.Fun[Nat, Nat]], B, F ext.Typed[ConeProbe[Type0]]) Fact {
+	return th.fact.At(X, Y, I, α, B, F)
+}
+
+type probeTransferDataThm struct{ entry *registry.ProofEntry }
+
+func (th probeTransferDataThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeTransferDataThm) DepName() string { return th.entry.Name }
+
+func (th probeTransferDataThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeTransferDataThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeTransferDataThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], α ext.Typed[ext.Fun[Nat, Nat]], B, F ext.Typed[ConeProbe[Type0]]) Fact {
+	return th.Inst[Type0]().At(K, α, B, F)
 }
 
 type probeTransferDefThm struct{ entry *registry.ProofEntry }
@@ -1813,15 +3087,18 @@ func (th probeTransferGreatestThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Ty
 	return th.Inst[Type0]().At(K, ν, p, X, Y, I, α, a, B, F)
 }
 
-type probeTransferGreatestReading struct{ fact Fact }
+type probeTransferGreatestReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeTransferGreatestReading) AsFact() Fact { return th.fact }
+func (th probeTransferGreatestReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeTransferGreatestThm) Read(instance any) probeTransferGreatestReading {
-	return probeTransferGreatestReading{fact: Read(th.entry, instance)}
+func (th probeTransferGreatestThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeTransferGreatestReading[Car0] {
+	return probeTransferGreatestReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeTransferGreatestReading) At[Type0 TypePhantom](X, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α ext.Typed[ext.Fun[Nat, Nat]], a ext.Typed[ext.Fun[Nat, Real]], B, F ext.Typed[ConeProbe[Type0]]) Fact {
+func (th probeTransferGreatestReading[Car0]) At[Type0 TypePhantom](X, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α ext.Typed[ext.Fun[Nat, Nat]], a ext.Typed[ext.Fun[Nat, Real]], B, F ext.Typed[ConeProbe[Type0]]) Fact {
 	return th.fact.At(X, Y, I, α, a, B, F)
 }
 
@@ -1837,20 +3114,85 @@ func (th probeTransferOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th probeTransferOnThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], X, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α ext.Typed[ext.Fun[Nat, Nat]], B, F ext.Typed[ConeProbe[Type0]]) Fact {
-	return th.Inst[Type0]().At(K, ν, p, X, Y, I, α, B, F)
+func (th probeTransferOnThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], X, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α ext.Typed[ext.Fun[Nat, Nat]], B, F ext.Typed[ConeProbe[Type0]]) Fact {
+	return th.Inst[Type0]().At(K, ν, X, Y, I, α, B, F)
 }
 
-type probeTransferOnReading struct{ fact Fact }
+type probeTransferOnReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeTransferOnReading) AsFact() Fact { return th.fact }
+func (th probeTransferOnReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeTransferOnThm) Read(instance any) probeTransferOnReading {
-	return probeTransferOnReading{fact: Read(th.entry, instance)}
+func (th probeTransferOnThm) Read[S interface {
+	proof.StructurePhantom
+	ultrametric_log_abs.UltrametricLogAbsStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeTransferOnReading[Car0] {
+	return probeTransferOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeTransferOnReading) At[Type0 TypePhantom](X, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α ext.Typed[ext.Fun[Nat, Nat]], B, F ext.Typed[ConeProbe[Type0]]) Fact {
+func (th probeTransferOnReading[Car0]) At[Type0 TypePhantom](X, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α ext.Typed[ext.Fun[Nat, Nat]], B, F ext.Typed[ConeProbe[Type0]]) Fact {
 	return th.fact.At(X, Y, I, α, B, F)
+}
+
+type probeTransferPartsThm struct{ entry *registry.ProofEntry }
+
+func (th probeTransferPartsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeTransferPartsThm) DepName() string { return th.entry.Name }
+
+func (th probeTransferPartsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeTransferPartsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeTransferPartsThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], X, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α ext.Typed[ext.Fun[Nat, Nat]], B, F ext.Typed[ConeProbe[Type0]], z ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.Inst[Type0]().At(K, ν, X, Y, I, α, B, F, z)
+}
+
+type probeTransferPartsReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th probeTransferPartsReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th probeTransferPartsThm) Read[S interface {
+	proof.StructurePhantom
+	cone_probe.ProbeStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) probeTransferPartsReading[Car0, Car1] {
+	return probeTransferPartsReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th probeTransferPartsReading[Car0, Car1]) At[Type0 TypePhantom](Y ext.Typed[GroupOps[Nat]], α ext.Typed[ext.Fun[Nat, Nat]], F ext.Typed[ConeProbe[Type0]], z ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.fact.At(Y, α, F, z)
+}
+
+type probeTransferPartsHomThm struct{ entry *registry.ProofEntry }
+
+func (th probeTransferPartsHomThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeTransferPartsHomThm) DepName() string { return th.entry.Name }
+
+func (th probeTransferPartsHomThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeTransferPartsHomThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeTransferPartsHomThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], X, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α ext.Typed[ext.Fun[Nat, Nat]], B, F ext.Typed[ConeProbe[Type0]], z, d ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.Inst[Type0]().At(K, ν, X, Y, I, α, B, F, z, d)
+}
+
+type probeTransferPartsHomReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th probeTransferPartsHomReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th probeTransferPartsHomThm) Read[S interface {
+	proof.StructurePhantom
+	cone_probe.ProbeStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) probeTransferPartsHomReading[Car0, Car1] {
+	return probeTransferPartsHomReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th probeTransferPartsHomReading[Car0, Car1]) At[Type0 TypePhantom](Y ext.Typed[GroupOps[Nat]], α ext.Typed[ext.Fun[Nat, Nat]], F ext.Typed[ConeProbe[Type0]], z, d ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.fact.At(Y, α, F, z, d)
 }
 
 type probeTransferWitnessThm struct{ entry *registry.ProofEntry }
@@ -1869,34 +3211,80 @@ func (th probeTransferWitnessThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Typ
 	return th.Inst[Type0]().At(K, ν, p, X, Y, I, α, C, B, F, f, g)
 }
 
-type probeTransferWitnessReading struct{ fact Fact }
+type probeTransferWitnessReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th probeTransferWitnessReading) AsFact() Fact { return th.fact }
+func (th probeTransferWitnessReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th probeTransferWitnessThm) Read(instance any) probeTransferWitnessReading {
-	return probeTransferWitnessReading{fact: Read(th.entry, instance)}
+func (th probeTransferWitnessThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeTransferWitnessReading[Car0] {
+	return probeTransferWitnessReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th probeTransferWitnessReading) At[Type0 TypePhantom](X, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α ext.Typed[ext.Fun[Nat, Nat]], C ext.Typed[ConeContext[Type0]], B, F ext.Typed[ConeProbe[Type0]], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+func (th probeTransferWitnessReading[Car0]) At[Type0 TypePhantom](X, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], α ext.Typed[ext.Fun[Nat, Nat]], C ext.Typed[ConeContext[Type0]], B, F ext.Typed[ConeProbe[Type0]], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
 	return th.fact.At(X, Y, I, α, C, B, F, f, g)
 }
 
-type probeTranslateDefThm struct{ entry *registry.ProofEntry }
+type probeTranslateCostConvexThm struct{ entry *registry.ProofEntry }
 
-func (th probeTranslateDefThm) Entry() *registry.ProofEntry { return th.entry }
+func (th probeTranslateCostConvexThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th probeTranslateDefThm) DepName() string { return th.entry.Name }
+func (th probeTranslateCostConvexThm) DepName() string { return th.entry.Name }
 
-func (th probeTranslateDefThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th probeTranslateCostConvexThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th probeTranslateDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th probeTranslateDefThm) Inst[Type0 TypePhantom]() Fact {
+func (th probeTranslateCostConvexThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th probeTranslateDefThm) At[Type0 TypePhantom](F ext.Typed[ConeProbe[Type0]], v ext.Typed[ext.Fun[Nat, Real]]) Fact {
-	return th.Inst[Type0]().At(F, v)
+func (th probeTranslateCostConvexThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, X, I, C, F, f)
+}
+
+type probeTranslateCostConvexReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th probeTranslateCostConvexReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th probeTranslateCostConvexThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) probeTranslateCostConvexReading[Car0] {
+	return probeTranslateCostConvexReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th probeTranslateCostConvexReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ConeContext[Type0]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.fact.At(X, I, C, F, f)
+}
+
+type probeTranslateOriginThm struct{ entry *registry.ProofEntry }
+
+func (th probeTranslateOriginThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeTranslateOriginThm) DepName() string { return th.entry.Name }
+
+func (th probeTranslateOriginThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeTranslateOriginThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeTranslateOriginThm) At[Type0 TypePhantom](F ext.Typed[ConeProbe[Type0]]) Fact {
+	return th.Inst[Type0]().At(F)
+}
+
+type probeTranslateShiftSitesThm struct{ entry *registry.ProofEntry }
+
+func (th probeTranslateShiftSitesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probeTranslateShiftSitesThm) DepName() string { return th.entry.Name }
+
+func (th probeTranslateShiftSitesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probeTranslateShiftSitesThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probeTranslateShiftSitesThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], F ext.Typed[ConeProbe[Type0]], Z ext.Typed[ext.Set[ext.Fun[Nat, Real]]], v ext.Typed[ext.Fun[Nat, Real]], d ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.Inst[Type0]().At(K, ν, F, Z, v, d)
 }

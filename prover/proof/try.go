@@ -56,7 +56,8 @@ func TryLemmaTactic(goal Prop, lemma Prop) (childGoals []Prop, ok bool) {
 // commits (proto tag 51; computeDefExpandSubGoals in step_composite.go)
 // on a throwaway node, so the surfaced applicability agrees with a
 // commit by construction — one driver, not a mirrored pair. Used by
-// inspect / Recommendations.
+// Recommendations, which reads the residual; inspect, which reads
+// applicability alone, asks DefExpandApplies.
 //
 // This is the predicate to consult when answering "would `apply
 // def_expand` succeed here?" — a positive answer here matches a
@@ -77,6 +78,18 @@ func TryDefTacticRewrite(goal Prop, c ext.ConstTerm) (residual Prop, ok bool) {
 	}
 	// computeDefExpandSubGoals emits at most one residual child.
 	panic(fmt.Sprintf("TryDefTacticRewrite: def_expand composite produced %d residuals", len(leaves)))
+}
+
+// DefExpandApplies reports whether `apply def_expand` of c commits on
+// goal, by the unfold stage of the composite that commit runs
+// (defExpandUnfold): the composite applies exactly where its unfold
+// does. The residual's tidy, which follows the unfold and is most of the
+// step on a large goal, decides nothing of it and is not run. Used by
+// inspect, which asks this of every definable constant of the goal;
+// TryDefTacticRewrite is for a caller that reads the residual.
+func DefExpandApplies(goal Prop, c ext.ConstTerm) bool {
+	_, direct, inner, _ := defExpandUnfold(c, goal, nil)
+	return direct != nil || inner != nil
 }
 
 // getDefThm returns the Thm to unfold for a given const:

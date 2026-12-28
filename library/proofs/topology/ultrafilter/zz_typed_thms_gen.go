@@ -9,6 +9,7 @@ package ultrafilter
 import (
 	"github.com/euc-ai/xugo/core"
 	"github.com/euc-ai/xugo/ext"
+	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -65,6 +66,34 @@ func (th filterExtensionThm) At[Type0 TypePhantom](F ext.Typed[ext.Set[ext.Set[T
 	return th.Inst[Type0]().At(F)
 }
 
+type ultraCommonIndexThm struct{ entry *registry.ProofEntry }
+
+func (th ultraCommonIndexThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th ultraCommonIndexThm) DepName() string { return th.entry.Name }
+
+func (th ultraCommonIndexThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th ultraCommonIndexThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th ultraCommonIndexThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], A, B, C ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(U, A, B, C)
+}
+
+type ultraCommonIndexReading struct{ fact Fact }
+
+func (th ultraCommonIndexReading) AsFact() Fact { return th.fact }
+
+func (th ultraCommonIndexThm) Read(instance any) ultraCommonIndexReading {
+	return ultraCommonIndexReading{fact: Read(th.entry, instance)}
+}
+
+func (th ultraCommonIndexReading) At[Type0 TypePhantom](A, B, C *proof.Member[ext.Set[Type0], on.Any]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(A, B, C), A, B, C)
+}
+
 type ultraFiniteMeetThm struct{ entry *registry.ProofEntry }
 
 func (th ultraFiniteMeetThm) Entry() *registry.ProofEntry { return th.entry }
@@ -91,6 +120,90 @@ func (th ultraFiniteMeetThm) Read(instance any) ultraFiniteMeetReading {
 
 func (th ultraFiniteMeetReading) At[Type0, Type1 TypePhantom](G ext.Typed[ext.Set[Type1]], P ext.Typed[ext.Fun2[Type1, Type0, Bool]]) Fact {
 	return th.fact.At(G, P)
+}
+
+type ultraInhabitedThm struct{ entry *registry.ProofEntry }
+
+func (th ultraInhabitedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th ultraInhabitedThm) DepName() string { return th.entry.Name }
+
+func (th ultraInhabitedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th ultraInhabitedThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th ultraInhabitedThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], A ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(U, A)
+}
+
+type ultraInhabitedReading struct{ fact Fact }
+
+func (th ultraInhabitedReading) AsFact() Fact { return th.fact }
+
+func (th ultraInhabitedThm) Read(instance any) ultraInhabitedReading {
+	return ultraInhabitedReading{fact: Read(th.entry, instance)}
+}
+
+func (th ultraInhabitedReading) At[Type0 TypePhantom](A *proof.Member[ext.Set[Type0], on.Any]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(A), A)
+}
+
+type ultraLargeOfThreeThm struct{ entry *registry.ProofEntry }
+
+func (th ultraLargeOfThreeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th ultraLargeOfThreeThm) DepName() string { return th.entry.Name }
+
+func (th ultraLargeOfThreeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th ultraLargeOfThreeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th ultraLargeOfThreeThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], A, B, C, E ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(U, A, B, C, E)
+}
+
+type ultraLargeOfThreeReading struct{ fact Fact }
+
+func (th ultraLargeOfThreeReading) AsFact() Fact { return th.fact }
+
+func (th ultraLargeOfThreeThm) Read(instance any) ultraLargeOfThreeReading {
+	return ultraLargeOfThreeReading{fact: Read(th.entry, instance)}
+}
+
+func (th ultraLargeOfThreeReading) At[Type0 TypePhantom](A, B, C *proof.Member[ext.Set[Type0], on.Any], E ext.Typed[ext.Set[Type0]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(A, B, C, E), A, B, C)
+}
+
+type ultraLargeOfTwoThm struct{ entry *registry.ProofEntry }
+
+func (th ultraLargeOfTwoThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th ultraLargeOfTwoThm) DepName() string { return th.entry.Name }
+
+func (th ultraLargeOfTwoThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th ultraLargeOfTwoThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th ultraLargeOfTwoThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], A, B, C ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(U, A, B, C)
+}
+
+type ultraLargeOfTwoReading struct{ fact Fact }
+
+func (th ultraLargeOfTwoReading) AsFact() Fact { return th.fact }
+
+func (th ultraLargeOfTwoThm) Read(instance any) ultraLargeOfTwoReading {
+	return ultraLargeOfTwoReading{fact: Read(th.entry, instance)}
+}
+
+func (th ultraLargeOfTwoReading) At[Type0 TypePhantom](A, B *proof.Member[ext.Set[Type0], on.Any], C ext.Typed[ext.Set[Type0]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(A, B, C), A, B)
 }
 
 type ultraLimitDefThm struct{ entry *registry.ProofEntry }
@@ -131,4 +244,56 @@ func (th ultraOnDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th ultraOnDefThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(U)
+}
+
+type ultraSupersetThm struct{ entry *registry.ProofEntry }
+
+func (th ultraSupersetThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th ultraSupersetThm) DepName() string { return th.entry.Name }
+
+func (th ultraSupersetThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th ultraSupersetThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th ultraSupersetThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], A, B ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(U, A, B)
+}
+
+type ultraSupersetReading struct{ fact Fact }
+
+func (th ultraSupersetReading) AsFact() Fact { return th.fact }
+
+func (th ultraSupersetThm) Read(instance any) ultraSupersetReading {
+	return ultraSupersetReading{fact: Read(th.entry, instance)}
+}
+
+func (th ultraSupersetReading) At[Type0 TypePhantom](A *proof.Member[ext.Set[Type0], on.Any], B ext.Typed[ext.Set[Type0]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(A, B), A)
+}
+
+type ultraUniverseThm struct{ entry *registry.ProofEntry }
+
+func (th ultraUniverseThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th ultraUniverseThm) DepName() string { return th.entry.Name }
+
+func (th ultraUniverseThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th ultraUniverseThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th ultraUniverseThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(U)
+}
+
+type ultraUniverseReading struct{ fact Fact }
+
+func (th ultraUniverseReading) AsFact() Fact { return th.fact }
+
+func (th ultraUniverseThm) Read(instance any) ultraUniverseReading {
+	return ultraUniverseReading{fact: Read(th.entry, instance)}
 }

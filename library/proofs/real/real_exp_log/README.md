@@ -70,6 +70,7 @@ has derivative `exp(log y) = y ≠ 0` at `log y`, log is continuous at
 
 | entry | statement |
 |---|---|
+| `LogMeshSum` | A uniform subdivision of a positive band [l, u] with step d/q below any prescribed e and one full step clear of each end: the sum of the weighted reciprocal differences r_j(1/r_j − 1/r_{j+1}) over its mesh comes within e of log(u/l) from below. |
 | `RealExpDef` | `real_exp(x) = εs. real_sums(λn. real_pow(x, n) / &factorial(n), s)` |
 | `RealLogDef` | `real_log(y) = εx. real_exp(x) = y` |
 | `ExpSums` | `real_sums(λn. real_pow(x, n) / &factorial(n), real_exp(x))` |
@@ -101,6 +102,7 @@ has derivative `exp(log y) = y ≠ 0` at `log y`, log is continuous at
 | `LogDiv` | `&0 < x ∧ &0 < y ⇒ real_log(x / y) = real_log(x) − real_log(y)` |
 | `LogPow` | `&0 < x ⇒ real_log(real_pow(x, n)) = &n · real_log(x)` |
 | `LogProduct` | `finite(k) ∧ (∀i. i ∈ k ⇒ &0 < x(i)) ⇒ &0 < Π_{i∈k} x(i) ∧ real_log(Π_{i∈k} x(i)) = Σ_{i∈k} real_log(x(i))` |
+| `LogWordCount` | The words over a finite set of places S, each place P carrying L(P) letters from a finite nonempty alphabet R(P), are finitely many, and the logarithm of their number is Σ_P L(P)·log\|R(P)\|. |
 | `LogLessIff` | `&0 < x ∧ &0 < y ⇒ (real_log(x) < real_log(y) ⇔ x < y)` |
 | `LogNonneg` | `&1 ≤ x ⇒ &0 ≤ real_log(x)` |
 | `LogPos` | `&1 < x ⇒ &0 < real_log(x)` |

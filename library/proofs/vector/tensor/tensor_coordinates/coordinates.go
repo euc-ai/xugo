@@ -86,7 +86,6 @@ var BoxSplit = boxSplitThm{family.Add(registry.ProofEntry{
 		},
 	}, func(a *Argument, J, S *Expr[Set[B]], L *Expr[Fun[B, Set[Fun[Nat, Nat]]]], inside Fact) {
 		zero := a.TermAs[Fun[Nat, Nat]]("λk:num. 0")
-		blank := a.TermAs[labelChoice]("λs:B. λk:num. 0")
 		rest := a.TermAs[Set[B]]("J ∖ S")
 		restInside := set_order.SubsetDiff.At(J, S)
 		oneToOne := a.Have(
@@ -120,7 +119,7 @@ var BoxSplit = boxSplitThm{family.Add(registry.ProofEntry{
 					BySets(onS, onRest))
 				b.Show(
 					"two choices over J that agree on J are equal",
-					By(given[0], given[1], onJ, indexed_functions.IndexedFunctionsExtensional))
+					ByIndex(given[0], given[1], onJ))
 			}))
 		onto := a.Have(
 			"the cuts of the choices over J are exactly the pairs of choices over S and over J ∖ S",
@@ -151,7 +150,7 @@ var BoxSplit = boxSplitThm{family.Add(registry.ProofEntry{
 				b.Backward(
 					"a choice u over S and a choice v over J ∖ S are the parts of u on S and v elsewhere",
 					func(c *Argument, pairOfChoices Fact) {
-						u, v, pair := c.Unpack2As[labelChoice, labelChoice](
+						_, _, pair := c.Unpack2As[labelChoice, labelChoice](
 							c.Unfolded(pairOfChoices, set_product.SetCrossDef), "u", "v")
 						given := c.Conjuncts(
 							pair,
@@ -181,33 +180,11 @@ var BoxSplit = boxSplitThm{family.Add(registry.ProofEntry{
 						partS := c.Have(
 							"so its part on S is u",
 							"normalize_on(S, λk:num. 0, override_on(S, u, v)) = u",
-							By(
-								inside,
-								gluedIn,
-								uIn,
-								onS,
-								At(BoxRestrict, J, S, L, glued),
-								indexed_functions.IndexedFunctionsExtensional.At(
-									S,
-									blank,
-									L,
-									c.TermAs[labelChoice]("normalize_on(S, λk:num. 0, override_on(S, u, v))"),
-									u)))
+							ByIndex(inside, gluedIn, uIn, onS, At(BoxRestrict, J, S, L, glued)))
 						partRest := c.Have(
 							"and its part on J ∖ S is v",
 							"normalize_on(J ∖ S, λk:num. 0, override_on(S, u, v)) = v",
-							By(
-								restInside,
-								gluedIn,
-								vIn,
-								onRest,
-								At(BoxRestrict, J, rest, L, glued),
-								indexed_functions.IndexedFunctionsExtensional.At(
-									rest,
-									blank,
-									L,
-									c.TermAs[labelChoice]("normalize_on(J ∖ S, λk:num. 0, override_on(S, u, v))"),
-									v)))
+							ByIndex(restInside, gluedIn, vIn, onRest, At(BoxRestrict, J, rest, L, glued)))
 						c.Show(
 							"p is the cut of that choice over J",
 							Simp(Fwd(set_basic.InImage)),

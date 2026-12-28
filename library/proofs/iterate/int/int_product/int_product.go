@@ -5,7 +5,8 @@
 // mechanism there beside ℤ's fold facts, as the recursion
 // (IntProductClauses) does; what sets these apart is the fact of integer arithmetic each law is
 // met with. A product does not see points added to its index set at which
-// the factor is 1, the neutral element. A product of one integer c is c to
+// the factor is 1, the neutral element, and reindexes along a map one-to-one
+// on the index set. A product of one integer c is c to
 // the number of factors, powers of c adding their exponents. And a product
 // of signs is −1 to the number of minus signs: it splits over the points
 // with a minus sign and the rest, and the rest contribute 1. And a product
@@ -22,6 +23,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_product"
 	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_sum"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
+	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -60,6 +62,23 @@ var IntProductSuperset = intProductSupersetThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "product(u, f) = product(v, f)",
 	}, Opening(Unfold(IntProductDef), By(monoidal.Superset, int_ring.NeutralMul))),
+})}
+
+// IntProductImage — a product over the image of a map one-to-one on the index set is the product
+// over the index set of the factor read after the map: no two indices land on one point, so the
+// fold at ℤ's multiplication meets each value once.
+var IntProductImage = intProductImageThm{family.Add(registry.ProofEntry{
+	Name: "IntProductImage",
+	Key:  "prop_7264b026f9e54036",
+	Build: family.Theorem(Statement{
+		Binders:    "∀s:set(A). ∀f:(A → B). ∀g:(B → int).",
+		Hypotheses: []string{"injective_on(s, f)"},
+		Conclusion: "Π_{y∈image(f, s)} g(y) = Π_{x∈s} g(f(x))",
+	}, func(a *Argument) {
+		a.Do(
+			Unfold(IntProductDef),
+			By(Normalized, monoidal.Image, int_ring.MonoidalMul, functions.ComposeApply))
+	}),
 })}
 
 // IntProductConst — a finite product of one integer c is c raised to the

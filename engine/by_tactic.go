@@ -33,7 +33,9 @@ package engine
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/euc-ai/xugo/core"
@@ -167,7 +169,30 @@ func (e *Engine) applyByOnClone(
 	req TacticReq,
 ) error {
 	goal := clone.Goal
-	if len(req.WithLemmas) == 0 && len(req.ByHyps) == 0 && !req.Arith && !req.Settac {
+	mode := ""
+	for _, m := range []struct {
+		enabled bool
+		name    string
+	}{
+		{req.ModuleSum, "ByModuleSum"}, {req.Structure, "ByStructure"},
+		{req.Index, "ByIndex"},
+	} {
+		if !m.enabled {
+			continue
+		}
+		if mode != "" || req.Chase != nil || req.Arith || req.Settac || req.Broadcast {
+			return fmt.Errorf("by: module_sum, structure and index each require a single goal and are mutually exclusive with other closers")
+		}
+		mode = m.name
+	}
+	if len(req.LawGroups) > 0 && (mode != "" || req.Chase != nil || req.Broadcast) {
+		return fmt.Errorf("by: law_groups require a single by, arith or settac")
+	}
+	args, err := proof.LawArguments(req.LawGroups, len(req.ByHyps)+len(req.WithLemmas))
+	if err != nil {
+		return err
+	}
+	if len(args) == 0 && len(req.WithLemmas) == 0 && len(req.ByHyps) == 0 && !req.Arith && !req.Settac && !proof.ByInferenceAllowsEmpty(mode) {
 		// A premise-free by{settac} or by{arith} is a legal bare form —
 		// the closer's own procedure is its content (BySets, ByArith,
 		// fact.go).
@@ -200,6 +225,53 @@ func (e *Engine) applyByOnClone(
 		return err
 	}
 
+	if mode != "" || len(args) > 0 {
+		if len(args) > 0 {
+			mode = proof.GroupedLaws
+		}
+		inputs := make([]core.Term, len(premises))
+		for i, p := range premises {
+			if len(args) > 0 {
+				if p.Slot == 0 {
+					continue
+				}
+				i = p.Slot - 1
+			}
+			inputs[i] = proof.ByInferenceInput(mode, p.Install.Conclusion(), p.Witnesses)
+		}
+		var laws []proof.InferredLaw
+		if len(args) > 0 {
+			laws, err = proof.InferLawGroups(args, goal.Conclusion(), inputs, s.env.ProofService.LoadConstMeta)
+			premises = proof.OrderLawInputs(args, premises)
+		} else {
+			laws, err = proof.InferByLaws(mode, goal.Conclusion(), inputs, s.env.ProofService.LoadConstMeta)
+		}
+		if err != nil {
+			return err
+		}
+		for _, law := range laws {
+			ps, sources, certificates, err := e.byPremiseSpecs(s, goal, TacticReq{WithLemmas: []LemmaWithSpec{{Key: law.Name}}})
+			if err != nil {
+				return err
+			}
+			// Match the Go macro's NormalizedThm. A polymorphic clause
+			// installed at a function type need not be the normalization
+			// of the specialized statement. Certify both orientations.
+			source, err := e.resolveLemmaThm(s, TacticReq{Type: "lemma", LemmaKey: law.Name}, goal)
+			if err != nil {
+				return err
+			}
+			ps[0].Clause = proof.NormalizedForm(source)
+			ps[0].Witnesses = law.Witnesses
+			ps[0].Slot = 0
+			ps[0].InferredBy = mode
+			premises = append(premises, ps...)
+			srcs = append(srcs, sources...)
+			certs = append(certs, certificates...)
+			certs = append(certs, source, ps[0].Clause)
+		}
+	}
+
 	// Execute the composite. ApplyByStep panics with the By diagnostics
 	// (premise economy, cleared-hyp list, the CNF-MISS split); recover
 	// them into the error channel — the agent reads the same text a
@@ -226,11 +298,12 @@ func (e *Engine) applyByOnClone(
 			}
 		}()
 		if !proof.ApplyByStep(clone, s.env, ctx, proof.BySpec{
-			Premises: premises,
-			Shapes:   shapes,
-			Arith:    req.Arith,
-			Settac:   req.Settac,
-			Chase:    req.Chase != nil,
+			Premises:  premises,
+			Arguments: args,
+			Shapes:    shapes,
+			Arith:     req.Arith,
+			Settac:    req.Settac,
+			Chase:     req.Chase != nil,
 			ChaseDepth: func() int {
 				if req.Chase == nil {
 					return 0
@@ -335,18 +408,13 @@ func (e *Engine) byPremiseSpecs(s *Session, goal core.Prop, req TacticReq) (
 		hypTerm := goal.Hyp(idx)
 		var witnesses []core.Term
 		if len(h.Terms) > 0 {
-			if nextStatedBinder(hypTerm).IsZero() {
-				return nil, nil, nil, fmt.Errorf("by: by_hyps[%d] (hyp %d: %s) is not ∀-headed and binds no ∀ behind an antecedent — witnesses need a ∀-hyp",
-					i, idx, ext.PrintTerm(hypTerm))
-			}
-			ws, adapt, werr := e.resolveInstantiateWitnesses(goal, hypTerm, h.Terms, false, nil, s.familyScope())
-			if werr != nil {
+			ws, werr := e.byHypWitnesses(s, goal, idx, h.Terms)
+			var unbound notForAllHypError
+			switch {
+			case errors.As(werr, &unbound):
+				return nil, nil, nil, fmt.Errorf("by: by_hyps[%d] %w", i, werr)
+			case werr != nil:
 				return nil, nil, nil, fmt.Errorf("by: by_hyps[%d]: %w", i, werr)
-			}
-			if adapt != nil {
-				return nil, nil, nil, fmt.Errorf("by: by_hyps[%d]: the witnesses need a type-adapted instance of hyp %d — "+
-					"ground it with `instantiate` (which re-derives the hyp from the entry stating it) before the by",
-					i, idx)
 			}
 			witnesses = ws
 		}
@@ -359,6 +427,7 @@ func (e *Engine) byPremiseSpecs(s *Session, goal core.Prop, req TacticReq) (
 			coefficient = c
 		}
 		premises = append(premises, proof.ByPremiseSpec{
+			Slot:        i + 1,
 			Install:     extprop.MakeProp(hypTerm),
 			Witnesses:   witnesses,
 			Resident:    true,
@@ -367,16 +436,10 @@ func (e *Engine) byPremiseSpecs(s *Session, goal core.Prop, req TacticReq) (
 		})
 	}
 
-	// Named premises: resolve exactly as `lemma` would, then hand the
-	// resolved install form to the composite. An explicit type_specialize
-	// σ applies BEFORE term_specialize (binder types lose their free
-	// type-vars before term-level unification sees them — `lemma`'s
-	// order) and marks the premise EXACT, so the composite installs the
-	// instantiated form verbatim instead of letting the speculative
-	// goal-side adaptation override the agent's σ (the `lemma` dispatch's
-	// explicit-σ fork, on the premise path).
-	// certs are the readings among the premises: derived theorems no
-	// entry states, which certify their own claim children.
+	// Named premises (byNamedPremise) and laws read at an instance
+	// (byReadingPremises). brought says, of each premise, whether a
+	// reading at a ground instance brought it with it, and as what.
+	brought := make([]broughtPremise, len(premises))
 	for i, l := range req.WithLemmas {
 		if l.Flip {
 			return nil, nil, nil, fmt.Errorf("by: with_lemmas[%d]: flip is a simp_with orientation — a by premise has none", i)
@@ -390,156 +453,268 @@ func (e *Engine) byPremiseSpecs(s *Session, goal core.Prop, req TacticReq) (
 		}
 		if l.ReadAt != nil {
 			// A structure law read at an instance (reading.go).
-			specs, cert, src, rerr := e.byReadingPremises(s, goal, l, premises)
+			read, rerr := e.byReadingPremises(s, goal, l, premises)
 			if rerr != nil {
 				return nil, nil, nil, fmt.Errorf("by: with_lemmas[%d]: %w", i, rerr)
 			}
-			premises = append(premises, specs...)
-			if cert != nil {
-				certs = append(certs, cert)
-			}
-			for _, spec := range specs {
+			read.specs[read.standing].Slot = len(req.ByHyps) + i + 1
+			premises = append(premises, read.specs...)
+			brought = append(brought, read.brought...)
+			certs = append(certs, read.certs...)
+			for _, spec := range read.specs {
 				if spec.Clause != nil {
 					certs = append(certs, spec.Clause)
 				}
 			}
-			if src != nil {
-				srcs = append(srcs, *src)
-			}
+			srcs = append(srcs, read.sources...)
 			continue
 		}
-		// The agent's own spelling names the premise in diagnostics.
-		cited := l.Key
-		lemmaReq := TacticReq{
-			Type:      "lemma",
-			LemmaKey:  l.Key,
-			LemmaText: l.Text,
+		spec, named, cited, nerr := e.byNamedPremise(s, goal, l)
+		if nerr != nil {
+			return nil, nil, nil, fmt.Errorf("by: with_lemmas[%d]: %w", i, nerr)
 		}
-		lemmaProp, lerr := e.resolveLemma(s, lemmaReq, goal)
-		if lerr != nil {
-			return nil, nil, nil, fmt.Errorf("by: with_lemmas[%d]: %w", i, lerr)
-		}
-		if lemmaProp == nil {
-			return nil, nil, nil, fmt.Errorf("by: with_lemmas[%d]: missing key or text", i)
-		}
-		describe := cited
-		if describe == "" {
-			// Rune-safe clip: this label lands in RPC diagnostics, whose
-			// marshal is strict-UTF-8 (see abbreviateString).
-			describe = abbreviateTerm(lemmaProp.Conclusion(), 60)
-		}
-		// rowProp keeps the PRE-σ resolution for the post-close
-		// type-instance auto-match: the claim child of a σ-instantiated
-		// premise is an instance of the ENTRY, not of the σ'd form.
-		rowProp := lemmaProp
-		// An explicitly named local statement has the same certificate
-		// channel as a structure reading. Keep its proved, stated form
-		// so a type instance can certify after the close; localSource is
-		// that theorem, the source an explicit instance's clause is
-		// formed from.
-		var localSource core.Thm
-		if l.Key == "" {
-			for _, section := range s.sections {
-				if !section.root.Proved() || !section.root.Goal.AlphaEquals(rowProp) {
-					continue
-				}
-				if stated := extprop.WeakenTo(section.root.PromisedThm(), rowProp); stated != nil {
-					localSource = core.AsThm(stated)
-					certs = append(certs, stated)
-					break
-				}
+		spec.Slot = len(req.ByHyps) + i + 1
+		premises = append(premises, spec)
+		brought = append(brought, authoredPremise)
+		srcs = append(srcs, named...)
+		certs = append(certs, cited...)
+	}
+	return withoutHeldPremises(premises, brought), srcs, certs, nil
+}
+
+// broughtPremise says how a premise of a `by` came into its list.
+type broughtPremise int8
+
+const (
+	// authoredPremise is a premise the request lists, a reading's law
+	// among them.
+	authoredPremise broughtPremise = iota
+	// broughtInstance is the fact a reading at a ground instance is read
+	// at, which the reading brought with it.
+	broughtInstance
+	// broughtLaw is a law of the chain between a ground instance and the
+	// reading the request lists.
+	broughtLaw
+)
+
+// withoutHeldPremises drops each premise a reading at a ground instance
+// brought with it that the list holds already: an instance the author
+// listed, wherever it stands, or one an earlier reading brought; a law
+// of a chain an earlier reading brought. It is the rule the Go macro
+// applies to the premises of `law.Read(inst.At(w…))` (proof,
+// expandCitedReadings), so one ground instance is one premise on both
+// surfaces.
+func withoutHeldPremises(premises []proof.ByPremiseSpec, brought []broughtPremise) []proof.ByPremiseSpec {
+	var kept []proof.ByPremiseSpec
+	for i, p := range premises {
+		same := func(q proof.ByPremiseSpec) bool { return sameGroundPremise(p, q) }
+		switch brought[i] {
+		case broughtInstance:
+			authored := false
+			for j, q := range premises {
+				authored = authored || (brought[j] == authoredPremise && same(q))
+			}
+			if authored || slices.ContainsFunc(kept, same) {
+				continue
+			}
+		case broughtLaw:
+			if slices.ContainsFunc(kept, same) {
+				continue
 			}
 		}
-		exact := false
-		var fixed core.VarTypePredicate = utils.EmptyPredicate[core.VarType]
-		if len(l.TypeSpecialize) > 0 {
-			specialized, goalLetters, sErr := buildSpecializedLemma(lemmaProp, l.TypeSpecialize, goal)
-			if sErr != nil {
-				return nil, nil, nil, fmt.Errorf("by: with_lemmas[%d]: %w", i, sErr)
+		kept = append(kept, p)
+	}
+	return kept
+}
+
+// sameGroundPremise reports two premises that name one fact at one
+// tuple: the same hypothesis or the same install, at witnesses equal up
+// to bound names. A scaled or pinned premise is the same as no other.
+func sameGroundPremise(p, q proof.ByPremiseSpec) bool {
+	if p.Resident != q.Resident || p.ReadingUnder != q.ReadingUnder || len(p.Witnesses) != len(q.Witnesses) ||
+		len(p.Named) > 0 || len(q.Named) > 0 || p.Coefficient != nil || q.Coefficient != nil {
+		return false
+	}
+	for i, w := range p.Witnesses {
+		if !w.AlphaEquals(q.Witnesses[i]) {
+			return false
+		}
+	}
+	return p.Install.AlphaEquals(q.Install)
+}
+
+// notForAllHypError is the refusal of witnesses for a hypothesis that
+// binds no ∀: by_hyps words it after the premise's index, with no colon.
+type notForAllHypError struct{ error }
+
+// byHypWitnesses reads the witnesses a resident ∀-hypothesis of goal is
+// grounded at, in the hypothesis's own binder order: the `terms` of a
+// by_hyps premise, and of a `read_at` at a ground instance of a
+// hypothesis. A tuple that needs a type-adapted instance of the
+// hypothesis is refused, naming `instantiate`.
+func (e *Engine) byHypWitnesses(s *Session, goal core.Prop, idx int, terms []string) ([]core.Term, error) {
+	hypTerm := goal.Hyp(idx)
+	if nextStatedBinder(hypTerm).IsZero() {
+		return nil, notForAllHypError{fmt.Errorf("(hyp %d: %s) is not ∀-headed and binds no ∀ behind an antecedent — witnesses need a ∀-hyp",
+			idx, ext.PrintTerm(hypTerm))}
+	}
+	ws, adapt, err := e.resolveInstantiateWitnesses(goal, hypTerm, terms, false, nil, s.familyScope())
+	if err != nil {
+		return nil, err
+	}
+	if adapt != nil {
+		return nil, fmt.Errorf("the witnesses need a type-adapted instance of hyp %d — "+
+			"ground it with `instantiate` (which re-derives the hyp from the entry stating it) before the by", idx)
+	}
+	return ws, nil
+}
+
+// byNamedPremise resolves one named `by` premise — an entry by its key
+// or a statement by its text, with its specializations — into the
+// composite's premise, exactly as `lemma` would resolve it, then hands
+// the resolved install form to the composite. An explicit
+// type_specialize σ applies BEFORE term_specialize (binder types lose
+// their free type-vars before term-level unification sees them —
+// `lemma`'s order) and marks the premise EXACT, so the composite
+// installs the instantiated form verbatim instead of letting the
+// speculative goal-side adaptation override the agent's σ (the `lemma`
+// dispatch's explicit-σ fork, on the premise path). srcs is the entry a
+// key premise was loaded from, certs the theorems that certify its
+// claim children where no entry does. The ground instance a reading is
+// read at is resolved through here too (byReadingPremises).
+func (e *Engine) byNamedPremise(s *Session, goal core.Prop, l LemmaWithSpec) (
+	premise proof.ByPremiseSpec, srcs []byInstallSource, certs []core.Prop, err error,
+) {
+	// The agent's own spelling names the premise in diagnostics.
+	cited := l.Key
+	lemmaReq := TacticReq{
+		Type:      "lemma",
+		LemmaKey:  l.Key,
+		LemmaText: l.Text,
+	}
+	lemmaProp, lerr := e.resolveLemma(s, lemmaReq, goal)
+	if lerr != nil {
+		return proof.ByPremiseSpec{}, nil, nil, lerr
+	}
+	if lemmaProp == nil {
+		return proof.ByPremiseSpec{}, nil, nil, fmt.Errorf("missing key or text")
+	}
+	describe := cited
+	if describe == "" {
+		// Rune-safe clip: this label lands in RPC diagnostics, whose
+		// marshal is strict-UTF-8 (see abbreviateString).
+		describe = abbreviateTerm(lemmaProp.Conclusion(), 60)
+	}
+	// rowProp keeps the PRE-σ resolution for the post-close
+	// type-instance auto-match: the claim child of a σ-instantiated
+	// premise is an instance of the ENTRY, not of the σ'd form.
+	rowProp := lemmaProp
+	// An explicitly named local statement has the same certificate
+	// channel as a structure reading. Keep its proved, stated form
+	// so a type instance can certify after the close; localSource is
+	// that theorem, the source an explicit instance's clause is
+	// formed from.
+	var localSource core.Thm
+	if l.Key == "" {
+		for _, section := range s.sections {
+			if !section.root.Proved() || !section.root.Goal.AlphaEquals(rowProp) {
+				continue
 			}
-			lemmaProp, fixed = specialized, goalLetters
+			if stated := extprop.WeakenTo(section.root.PromisedThm(), rowProp); stated != nil {
+				localSource = core.AsThm(stated)
+				certs = append(certs, stated)
+				break
+			}
+		}
+	}
+	exact := false
+	var fixed core.VarTypePredicate = utils.EmptyPredicate[core.VarType]
+	if len(l.TypeSpecialize) > 0 {
+		specialized, goalLetters, sErr := buildSpecializedLemma(lemmaProp, l.TypeSpecialize, goal)
+		if sErr != nil {
+			return proof.ByPremiseSpec{}, nil, nil, sErr
+		}
+		lemmaProp, fixed = specialized, goalLetters
+		exact = true
+	}
+	// The term_specialize table: a PREFIX grounds the premise
+	// positionally, a SPARSE one seeds the apply rung
+	// (byPremiseTable). Witnesses that bind every type variable of
+	// a polymorphic law ARE an explicit instance: Go's typed `.At`
+	// installs exactly the instance its witnesses infer, and this
+	// is its session twin — so the premise is EXACT, as under
+	// type_specialize. The instance may be stated over the goal's
+	// own type letters (the law's `B` read at `set(A)`, its two
+	// letters swapped); what makes it explicit is that the tuple
+	// left none of the LAW's variables free. Left inexact, the law
+	// took its clause form at the inferred instance, whose claim
+	// child the type-instance auto-match does not read back to the
+	// entry (Normalize and type instantiation do not commute): a
+	// close that succeeded and a premise that "did not certify".
+	install := lemmaProp
+	witnesses, named, adapted, typesPinned, terr := e.byPremiseTable(s, goal, lemmaProp, l.TermSpecialize, fixed, nil)
+	if terr != nil {
+		return proof.ByPremiseSpec{}, nil, nil, terr
+	}
+	if len(witnesses) > 0 {
+		install = adapted
+		if !exact && typesPinned {
 			exact = true
 		}
-		// The term_specialize table: a PREFIX grounds the premise
-		// positionally, a SPARSE one seeds the apply rung
-		// (byPremiseTable). Witnesses that bind every type variable of
-		// a polymorphic law ARE an explicit instance: Go's typed `.At`
-		// installs exactly the instance its witnesses infer, and this
-		// is its session twin — so the premise is EXACT, as under
-		// type_specialize. The instance may be stated over the goal's
-		// own type letters (the law's `B` read at `set(A)`, its two
-		// letters swapped); what makes it explicit is that the tuple
-		// left none of the LAW's variables free. Left inexact, the law
-		// took its clause form at the inferred instance, whose claim
-		// child the type-instance auto-match does not read back to the
-		// entry (Normalize and type instantiation do not commute): a
-		// close that succeeded and a premise that "did not certify".
-		install := lemmaProp
-		witnesses, named, adapted, typesPinned, terr := e.byPremiseTable(s, goal, lemmaProp, l.TermSpecialize, fixed, nil)
-		if terr != nil {
-			return nil, nil, nil, fmt.Errorf("by: with_lemmas[%d]: %w", i, terr)
-		}
-		if len(witnesses) > 0 {
-			install = adapted
-			if !exact && typesPinned {
-				exact = true
-			}
-		}
-		// The install is the served form — the entry's statement —
-		// exactly as the Go twin installs a named dep
-		// (prover/proof/action.go resolveLemmaTarget: normalize LAST).
-		// Install and statement coincide, so no reference form is set.
-		var reference core.Prop
-		if l.Key != "" {
-			srcs = append(srcs, byInstallSource{key: core.PropKey(l.Key), prop: rowProp})
-		}
-		var coefficient core.Term
-		if l.Coefficient != "" {
-			if len(named) > 0 {
-				return nil, nil, nil, fmt.Errorf("by: with_lemmas[%d]: coefficient on a premise pinned by name (a sparse term_specialize) — "+
-					"ground it positionally and scale the instance", i)
-			}
-			c, cerr := e.resolveCoefficient(l.Coefficient, goal, coefficientType(install.Conclusion(), exact, fixed), s.familyScope())
-			if cerr != nil {
-				return nil, nil, nil, fmt.Errorf("by: with_lemmas[%d]: %w", i, cerr)
-			}
-			coefficient = c
-		}
-		// An explicit instance of a key premise, or of a text premise a
-		// proved section of the session states, carries the clause form
-		// Go's typed instance of the entry or of the section's local
-		// installs, Normalize first and the types after
-		// (proof.ExplicitInstanceClause): the session's close installs
-		// what the Go spelling of the premise installs, and the clause
-		// obligation certifies from that derived form. A text premise no
-		// section states has no source to form it from.
-		var clause core.Prop
-		if exact {
-			source := localSource
-			if l.Key != "" {
-				var serr error
-				if source, serr = e.resolveLemmaThm(s, lemmaReq, goal); serr != nil {
-					return nil, nil, nil, fmt.Errorf("by: with_lemmas[%d]: %w", i, serr)
-				}
-			}
-			if source != nil {
-				clause = proof.ExplicitInstanceClause(source, install)
-				certs = append(certs, clause)
-			}
-		}
-		premises = append(premises, proof.ByPremiseSpec{
-			Install:     install,
-			Reference:   reference,
-			Witnesses:   witnesses,
-			Named:       named,
-			Exact:       exact,
-			Clause:      clause,
-			Coefficient: coefficient,
-			Describe:    describe,
-			SourceKey:   core.PropKey(l.Key),
-		})
 	}
-	return premises, srcs, certs, nil
+	// The install is the served form — the entry's statement —
+	// exactly as the Go twin installs a named dep
+	// (prover/proof/action.go resolveLemmaTarget: normalize LAST).
+	// Install and statement coincide, so no reference form is set.
+	var reference core.Prop
+	if l.Key != "" {
+		srcs = append(srcs, byInstallSource{key: core.PropKey(l.Key), prop: rowProp})
+	}
+	var coefficient core.Term
+	if l.Coefficient != "" {
+		if len(named) > 0 {
+			return proof.ByPremiseSpec{}, nil, nil, fmt.Errorf("coefficient on a premise pinned by name (a sparse term_specialize) — " +
+				"ground it positionally and scale the instance")
+		}
+		c, cerr := e.resolveCoefficient(l.Coefficient, goal, coefficientType(install.Conclusion(), exact, fixed), s.familyScope())
+		if cerr != nil {
+			return proof.ByPremiseSpec{}, nil, nil, cerr
+		}
+		coefficient = c
+	}
+	// An explicit instance of a key premise, or of a text premise a
+	// proved section of the session states, carries the clause form
+	// Go's typed instance of the entry or of the section's local
+	// installs, Normalize first and the types after
+	// (proof.ExplicitInstanceClause): the session's close installs
+	// what the Go spelling of the premise installs, and the clause
+	// obligation certifies from that derived form. A text premise no
+	// section states has no source to form it from.
+	var clause core.Prop
+	if exact {
+		source := localSource
+		if l.Key != "" {
+			var serr error
+			if source, serr = e.resolveLemmaThm(s, lemmaReq, goal); serr != nil {
+				return proof.ByPremiseSpec{}, nil, nil, serr
+			}
+		}
+		if source != nil {
+			clause = proof.ExplicitInstanceClause(source, install)
+			certs = append(certs, clause)
+		}
+	}
+	return proof.ByPremiseSpec{
+		Install:     install,
+		Reference:   reference,
+		Witnesses:   witnesses,
+		Named:       named,
+		Exact:       exact,
+		Clause:      clause,
+		Coefficient: coefficient,
+		Describe:    describe,
+		SourceKey:   core.PropKey(l.Key),
+	}, srcs, certs, nil
 }
 
 // coefficientType is the type a scaled premise's coefficient is read
@@ -677,13 +852,34 @@ func (e *Engine) byPremiseTable(
 	return nil, named, nil, false, nil
 }
 
+// readingPremises is one `by` premise that is a law read at an instance,
+// resolved (byReadingPremises): the composite's premises for it, how
+// each came into the list (the ground instance a reading brings with it
+// the lists may name themselves, withoutHeldPremises), the one that
+// stands for the authored entry, the derived theorems that certify
+// claim children no entry states, and the entries that certify the
+// others by key.
+type readingPremises struct {
+	specs    []proof.ByPremiseSpec
+	brought  []broughtPremise
+	standing int
+	certs    []core.Prop
+	sources  []byInstallSource
+}
+
+// authoredReading is the premises of a reading that brings nothing with
+// it.
+func authoredReading(specs []proof.ByPremiseSpec, certs []core.Prop, sources []byInstallSource) *readingPremises {
+	return &readingPremises{specs: specs, brought: make([]broughtPremise, len(specs)), certs: certs, sources: sources}
+}
+
 // byReadingPremises resolves one `by` premise that is a law read at an
 // instance (LemmaWithSpec.ReadAt) into the composite's premises, as the
 // Go macro resolves `law.Read(instance)` (prover/proof/fact.go):
 //
 //   - at an instance ENTRY the reading is a named premise like any
 //     other — bare in the closer's clause form, witnessed in its stated
-//     form — whose claim child the derived theorem certifies (cert);
+//     form — whose claim child the derived theorem certifies;
 //   - under a RESIDENT hypothesis it is that hypothesis's consequence,
 //     kept beside it (proof.ByPremiseSpec.ReadingUnder);
 //   - under a resident hypothesis, where the law carries a type letter
@@ -691,24 +887,24 @@ func (e *Engine) byPremiseTable(
 //     hypothesis's type variables are rigid in the leaf — so the
 //     premise is the law itself cited beside the hypothesis, a tuple
 //     grounding the law at the components and the witnesses, each at
-//     the binder the law states it at (proof.LooseCiteTuple; source
-//     certifies the law's claim child by its key).
+//     the binder the law states it at (proof.LooseCiteTuple; the law's
+//     claim child certified by its key);
+//   - at a GROUND instance, or at a reading rooted at one, it is the
+//     premises it stands for (byGroundReadingPremises).
 //
 // listed are the premises resolved so far: a hypothesis already named
 // in by_hyps is not added a second time.
-func (e *Engine) byReadingPremises(s *Session, goal core.Prop, l LemmaWithSpec, listed []proof.ByPremiseSpec) (
-	specs []proof.ByPremiseSpec, cert core.Prop, source *byInstallSource, err error,
-) {
+func (e *Engine) byReadingPremises(s *Session, goal core.Prop, l LemmaWithSpec, listed []proof.ByPremiseSpec) (*readingPremises, error) {
 	if l.Text != "" {
-		return nil, nil, nil, fmt.Errorf("read_at reads a law at an instance — name the law by its key, or a proved section of this session by its id, not by text")
+		return nil, fmt.Errorf("read_at reads a law at an instance — name the law by its key, or a proved section of this session by its id, not by text")
 	}
 	if len(l.TypeSpecialize) > 0 {
-		return nil, nil, nil, fmt.Errorf("read_at with type_specialize: the reading's type letters are the instance's, " +
+		return nil, fmt.Errorf("read_at with type_specialize: the reading's type letters are the instance's, " +
 			"fixed by its components or pinned off the goal or the tuple — drop type_specialize")
 	}
 	reading, err := e.resolveReading(s, goal, l.Key, l.ReadAt)
 	if err != nil {
-		return nil, nil, nil, err
+		return nil, err
 	}
 	stated := reading.statement()
 	// The reading's hypothesis letters are the goal's own, fixed in every
@@ -717,12 +913,12 @@ func (e *Engine) byReadingPremises(s *Session, goal core.Prop, l LemmaWithSpec, 
 	witnesses, named, adapted, typesPinned, err := e.byPremiseTable(
 		s, goal, stated, l.TermSpecialize, proof.ReadingFixedLetters(reading.theorem), reading.renamedBinders())
 	if err != nil {
-		return nil, nil, nil, err
+		return nil, err
 	}
 	var coefficient core.Term
 	if l.Coefficient != "" {
 		if len(named) > 0 {
-			return nil, nil, nil, fmt.Errorf("coefficient on a premise pinned by name (a sparse term_specialize) — " +
+			return nil, fmt.Errorf("coefficient on a premise pinned by name (a sparse term_specialize) — " +
 				"ground it positionally and scale the instance")
 		}
 		scaled, pinned := stated, false
@@ -731,8 +927,16 @@ func (e *Engine) byReadingPremises(s *Session, goal core.Prop, l LemmaWithSpec, 
 		}
 		carrier := coefficientType(scaled.Conclusion(), pinned, proof.ReadingFixedLetters(reading.theorem))
 		if coefficient, err = e.resolveCoefficient(l.Coefficient, goal, carrier, s.familyScope()); err != nil {
-			return nil, nil, nil, err
+			return nil, err
 		}
+	}
+
+	if l.ReadAt.groundRooted() {
+		if len(named) > 0 {
+			return nil, fmt.Errorf("%s is read at a ground instance, so it is cited as the law at the instance's "+
+				"components, a positional tuple — give term_specialize as a prefix of the reading's binders", reading.describe)
+		}
+		return e.byGroundReadingPremises(s, goal, reading, witnesses, coefficient, listed)
 	}
 
 	under := reading.hypothesis()
@@ -749,7 +953,7 @@ func (e *Engine) byReadingPremises(s *Session, goal core.Prop, l LemmaWithSpec, 
 		if exact {
 			clause = proof.ExplicitReadingClause(core.AsThm(reading.theorem), install)
 		}
-		return []proof.ByPremiseSpec{{
+		return authoredReading([]proof.ByPremiseSpec{{
 			Install:     install,
 			Witnesses:   witnesses,
 			Named:       named,
@@ -758,17 +962,17 @@ func (e *Engine) byReadingPremises(s *Session, goal core.Prop, l LemmaWithSpec, 
 			Coefficient: coefficient,
 			Reading:     reading.record,
 			Describe:    reading.describe,
-		}}, reading.theorem, nil, nil
+		}}, []core.Prop{reading.theorem}, nil), nil
 	}
 
 	if reading.record.Inner == nil || len(witnesses) == 0 {
 		loose, lerr := proof.ReadingIsLoose(reading.law, reading.instance.Conclusion())
 		if lerr != nil {
-			return nil, nil, nil, lerr
+			return nil, lerr
 		}
 		if loose {
 			if len(named) > 0 {
-				return nil, nil, nil, fmt.Errorf("%s carries a type letter its instance does not fix, so it is cited as "+
+				return nil, fmt.Errorf("%s carries a type letter its instance does not fix, so it is cited as "+
 					"the law beside the hypothesis, grounded positionally — give term_specialize as a prefix of the "+
 					"reading's binders", reading.describe)
 			}
@@ -780,15 +984,16 @@ func (e *Engine) byReadingPremises(s *Session, goal core.Prop, l LemmaWithSpec, 
 			if len(witnesses) > 0 {
 				tuple, terr := proof.LooseCiteTuple(reading.law, reading.instance.Conclusion(), witnesses)
 				if terr != nil {
-					return nil, nil, nil, fmt.Errorf("%s carries a type letter its instance does not fix, so it is cited as "+
+					return nil, fmt.Errorf("%s carries a type letter its instance does not fix, so it is cited as "+
 						"the law beside the hypothesis: %w", reading.describe, terr)
 				}
 				cited.Witnesses = tuple
 			}
-			specs = append(specs, cited)
+			specs := []proof.ByPremiseSpec{cited}
+			sources := []byInstallSource{*reading.lawSource(lawStatement)}
 			if reading.record.Inner != nil {
 				if err := proof.CheckLooseReadingCompanion(reading.inner.law, reading.inner.instance.Conclusion()); err != nil {
-					return nil, nil, nil, err
+					return nil, err
 				}
 				// The outer law reads the inner structure theorem, not
 				// the bottom hypothesis from which it was derived.
@@ -797,7 +1002,7 @@ func (e *Engine) byReadingPremises(s *Session, goal core.Prop, l LemmaWithSpec, 
 					Reading:  reading.record.Inner,
 					Describe: "the structure instance of " + reading.describe,
 				})
-				return specs, reading.instance, reading.lawSource(lawStatement), nil
+				return authoredReading(specs, []core.Prop{reading.instance}, sources), nil
 			}
 			hypothesisListed := false
 			for _, p := range listed {
@@ -812,15 +1017,15 @@ func (e *Engine) byReadingPremises(s *Session, goal core.Prop, l LemmaWithSpec, 
 					Describe: "the hypothesis " + reading.describe + " is under",
 				})
 			}
-			return specs, nil, reading.lawSource(lawStatement), nil
+			return authoredReading(specs, nil, sources), nil
 		}
 	}
 
 	install, witnesses, err := proof.ReadingAtWitnessTypes(reading.theorem, witnesses)
 	if err != nil {
-		return nil, nil, nil, fmt.Errorf("%s: %w", reading.describe, err)
+		return nil, fmt.Errorf("%s: %w", reading.describe, err)
 	}
-	return []proof.ByPremiseSpec{{
+	return authoredReading([]proof.ByPremiseSpec{{
 		Install:      install,
 		Witnesses:    witnesses,
 		Named:        named,
@@ -828,7 +1033,81 @@ func (e *Engine) byReadingPremises(s *Session, goal core.Prop, l LemmaWithSpec, 
 		Coefficient:  coefficient,
 		Reading:      reading.record,
 		Describe:     reading.describe,
-	}}, install, nil, nil
+	}}, []core.Prop{install}, nil), nil
+}
+
+// byGroundReadingPremises is byReadingPremises for a law read at a
+// ground instance, or at a reading rooted at one — the premises the Go
+// macro reads `law.Read(inst.At(w…))` as (proof, expandCitedReadings):
+//
+//   - the fact the law is read at, resolved as the lists resolve it
+//     written out: a hypothesis at its `terms` as by_hyps does, an
+//     entry at its table as with_lemmas does, a reading in turn;
+//   - the law at a tuple: the components the instance states, each at
+//     the binder the law states it at, and the reading's own witnesses
+//     in turn (proof.LooseCiteTuple), its claim child certified by its
+//     key. The reading rides on this premise, for emit.
+//
+// A guard of the instance stays on the grounded instance, where the
+// composite discharges it from its list.
+func (e *Engine) byGroundReadingPremises(
+	s *Session, goal core.Prop, reading *sessionReading, witnesses []core.Term, coefficient core.Term, listed []proof.ByPremiseSpec,
+) (*readingPremises, error) {
+	out := &readingPremises{}
+	at := reading.at
+	switch {
+	case at.HypIndex != nil:
+		out.specs = append(out.specs, proof.ByPremiseSpec{
+			Install:   extprop.MakeProp(goal.Hyp(*at.HypIndex)),
+			Witnesses: reading.record.Ground,
+			Resident:  true,
+			Describe:  fmt.Sprintf("hyp %d", *at.HypIndex),
+		})
+		out.brought = append(out.brought, broughtInstance)
+	case at.ReadAt != nil:
+		inner, err := e.byReadingPremises(s, goal,
+			LemmaWithSpec{Key: at.Key, ReadAt: at.ReadAt, TermSpecialize: at.TermSpecialize}, listed)
+		if err != nil {
+			return nil, err
+		}
+		out.specs, out.certs, out.sources = inner.specs, inner.certs, inner.sources
+		// The inner reading's premises are this reading's instance; where
+		// it is rooted at a ground instance itself, the one that stood
+		// for it is a law of the chain.
+		for i, how := range inner.brought {
+			switch {
+			case !at.ReadAt.groundRooted():
+				how = broughtInstance
+			case i == inner.standing:
+				how = broughtLaw
+			}
+			out.brought = append(out.brought, how)
+		}
+	default:
+		instance, sources, certs, err := e.byNamedPremise(s, goal, LemmaWithSpec{Key: at.Key, TermSpecialize: at.TermSpecialize})
+		if err != nil {
+			return nil, err
+		}
+		out.specs, out.certs, out.sources = []proof.ByPremiseSpec{instance}, certs, sources
+		out.brought = append(out.brought, broughtInstance)
+	}
+
+	lawStatement := core.MakeProp(reading.law.Conclusion())
+	tuple, err := proof.LooseCiteTuple(reading.law, reading.instance.Conclusion(), witnesses)
+	if err != nil {
+		return nil, fmt.Errorf("%s is cited as its law at the components of the instance it is read at: %w", reading.describe, err)
+	}
+	out.standing = len(out.specs)
+	out.specs = append(out.specs, proof.ByPremiseSpec{
+		Install:     lawStatement,
+		Witnesses:   tuple,
+		Coefficient: coefficient,
+		Reading:     reading.record,
+		Describe:    reading.describe,
+	})
+	out.brought = append(out.brought, authoredPremise)
+	out.sources = append(out.sources, *reading.lawSource(lawStatement))
+	return out, nil
 }
 
 // formatByRecords renders the rows the recorder would write for a close —

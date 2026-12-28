@@ -30,12 +30,13 @@ func TestRingNf_PrettyForms(t *testing.T) {
 		want Term
 	}{
 		{"a sum is sorted and merged", nb("b + a + a"), nb("2 * a + b")},
-		{"a product distributes", nb("(a + b) * (a + b)"), nb("a * a + 2 * (a * b) + b * b")},
+		{"a product distributes, a square under its exponent", nb("(a + b) * (a + b)"),
+			plus(plus(nb("2 * (a * b)"), expT(nb("a"), Numeral(2))), expT(nb("b"), Numeral(2)))},
 		{"a constant comes last", nb("3 + a + 1"), nb("a + 4")},
 		{"a unit coefficient and a zero constant are elided", nb("1 * a + 0"), nb("a")},
 		{"real: the same spelling", rr("(x + y) * &2"), rr("&2 * x + &2 * y")},
-		{"real: a power of a difference is its product, the difference one atom",
-			realPowT(rr("x - a"), Numeral(2)), rr("(x - a) * (x - a)")},
+		{"real: the square of a difference is its power, the difference one atom",
+			rr("(x - a) * (x - a)"), realPowT(rr("x - a"), Numeral(2))},
 	}
 	for _, r := range rows {
 		t.Run(r.name, func(t *testing.T) {

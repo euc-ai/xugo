@@ -1,6 +1,6 @@
 // finite_places.go — the order at a prime: the exponent of the principal
 // fractional ideal, additive on products and bounded below by the smaller
-// order on sums.
+// order on sums; the order of an inverse is the negative of the order.
 
 package number_field_places
 
@@ -955,4 +955,81 @@ var FinitePlaceData = finitePlaceDataThm{family.Add(registry.ProofEntry{
 				By(given, ResidueDegree.At(K, P), PositiveRamification.At(K, P), FinitePlaceValuation.At(K, P)))
 
 		}),
+})}
+
+// OrderInverse — inversion keeps a nonzero element of a host nonzero and
+// negates its order: the order at P is a valuation of the field K, and K
+// inverts as ℂ does.
+var OrderInverse = orderInverseThm{family.Add(registry.ProofEntry{
+	Name: "OrderInverse",
+	Key:  "prop_91dcd5d808d472ee",
+	Build: family.Theorem(Statement{
+		Binders: "∀K:field_ops(complex). ∀P:set(complex). ∀x:complex.",
+		Hypotheses: []string{
+			"nf_host(K)",
+			"x ∈ K.carrier",
+			"x ≠ K.zero",
+		},
+		Conclusion: "complex_inv(x) ∈ K.carrier ∧ " +
+			"complex_inv(x) ≠ K.zero ∧ " +
+			"nf_order(K, P, complex_inv(x)) = -nf_order(K, P, x)",
+	}, func(
+		a *Argument,
+		K *Expr[FieldOps[Complex]],
+		P *Expr[Set[Complex]],
+		x *Expr[Complex],
+		given Fact,
+	) {
+		a.Show(
+			"the order at P is a valuation of the field K, whose inverse is ℂ's",
+			By(
+				Normalized,
+				given,
+				IntegersSubring.At(K),
+				HostRestriction.At(K),
+				FinitePlaceValuation.At(K, P),
+				field.InvIn.At(K, x),
+				field.InvEqZeroOn.At(K, x),
+				valuation_order.InverseOrder.At(K, a.TermAs[Fun[Complex, Int]]("nf_order(K, P)"))))
+	}),
+})}
+
+// OrderPower — a power xⁿ of a nonzero element x of a host is a nonzero element
+// of the host, of n times the order of x at P: the order at P is a valuation of
+// the field K, whose powers are ℂ's.
+var OrderPower = orderPowerThm{family.Add(registry.ProofEntry{
+	Name: "OrderPower",
+	Key:  "prop_dc5c205c23a051ef",
+	Build: family.Theorem(Statement{
+		Binders: "∀K:field_ops(complex). ∀P:set(complex). ∀x:complex. ∀n:num.",
+		Hypotheses: []string{
+			"nf_host(K)",
+			"x ∈ K.carrier",
+			"x ≠ K.zero",
+		},
+		Conclusion: "monoid_pow(complex_mul, &1, x, n) ∈ K.carrier ∧ " +
+			"monoid_pow(complex_mul, &1, x, n) ≠ K.zero ∧ " +
+			"nf_order(K, P, monoid_pow(complex_mul, &1, x, n)) = &n * nf_order(K, P, x)",
+	}, func(
+		a *Argument,
+		K *Expr[FieldOps[Complex]],
+		P *Expr[Set[Complex]],
+		x *Expr[Complex],
+		n *Expr[Nat],
+		given Fact,
+	) {
+		fieldK := a.Have(
+			"K is a field",
+			"field_on(K)",
+			By(given, IntegersSubring.At(K)))
+		a.Show(
+			"the order at P is a valuation of the field K, whose powers are ℂ's",
+			By(
+				given,
+				fieldK,
+				HostOperations.At(K),
+				FinitePlaceValuation.At(K, P),
+				valuation_order.PowerOrder.At(K, a.TermAs[Fun[Complex, Int]]("nf_order(K, P)"), x, n),
+				comm_monoid.PowIn.Read(comm_ring.MulMonoidOn.Read(field.RingOn.Read(fieldK)))))
+	}),
 })}

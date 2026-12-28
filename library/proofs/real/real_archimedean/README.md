@@ -57,7 +57,10 @@ condition, which is how sequences and level sets read it.
 multiples by the positive naturals all stay at or below one bound C is at
 most 0: were it positive, `Archimedean` carries some N·x past C, and
 (N + 1)·x is larger still. It is the discrete twin of
-`real_order_field.NonposOfSmallMultiples`.
+`real_order_field.NonposOfSmallMultiples`. Read at a gap it compares two
+reals: if n·a ≤ (n + 1)·b for every n ≥ 1 then a ≤ b
+(`ShiftedMultiplesBound`), the multiples of a − b all staying at or
+below b.
 
 **7. A bounded floor (`NaturalFloor`).** A nonnegative real below a
 natural number m lies in a unit interval [k, k + 1) with a natural left

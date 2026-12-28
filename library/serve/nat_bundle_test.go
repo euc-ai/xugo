@@ -71,6 +71,19 @@ func TestInstallNatBundleBindingRing(t *testing.T) {
 	}
 }
 
+// TestInstallNatBundleBindingBitClauses: every clause the numeral
+// recursions read once per bit is proved at variables from the corpus's
+// theorems. A member that states a clause only at a constructor's instances
+// (as NumeralLessEq states `0 ≤ n`) would fail here and not inside the
+// first proof whose numerals reach that clause.
+func TestInstallNatBundleBindingBitClauses(t *testing.T) {
+	InstallNatBundle()
+	t.Cleanup(func() {
+		omega.SetNatLemmaBundle(nil)
+	})
+	omega.ProveBitClauses()
+}
+
 // TestInstallNatBundleBindingLinarith: with the corpus-backed bundle installed,
 // real linear-arithmetic goals close through the populated linarith fields
 // (duality NotLessThan/NotLessEq, LessEqOfEq, the LessEqOfEqSwapped derivation, the curried

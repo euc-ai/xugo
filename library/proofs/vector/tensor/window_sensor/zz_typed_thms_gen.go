@@ -12,7 +12,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_context"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_window"
 	"github.com/euc-ai/xugo/library/registry"
@@ -27,7 +27,7 @@ import (
 // signature spells it. A proof file of this family names them bare.
 type (
 	Complex                      = complex_field.Complex
-	ConeContext[X TypePhantom]   = cone_value.ConeContext[X]
+	ConeContext[X TypePhantom]   = cone_context.ConeContext[X]
 	FieldOps[X TypePhantom]      = field.FieldOps[X]
 	SiteTensor[X, Y TypePhantom] = site_tensor.SiteTensor[X, Y]
 	WindowSystem[X TypePhantom]  = tensor_window.WindowSystem[X]
@@ -339,6 +339,62 @@ func (th linearReadingMatrixDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th linearReadingMatrixDefThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], m ext.Typed[Nat], c ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(K, m, c)
+}
+
+type localIntegersReduceThm struct{ entry *registry.ProofEntry }
+
+func (th localIntegersReduceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th localIntegersReduceThm) DepName() string { return th.entry.Name }
+
+func (th localIntegersReduceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th localIntegersReduceThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th localIntegersReduceThm) At[Type0 TypePhantom](H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], p ext.Typed[Nat], t ext.Typed[Real], S ext.Typed[WindowSystem[Type0]], K ext.Typed[FieldOps[Complex]], x ext.Typed[Complex]) Fact {
+	return th.Inst[Type0]().At(H, p, t, S, K, x)
+}
+
+type localIntegersReduceReading struct{ fact Fact }
+
+func (th localIntegersReduceReading) AsFact() Fact { return th.fact }
+
+func (th localIntegersReduceThm) Read(instance any) localIntegersReduceReading {
+	return localIntegersReduceReading{fact: Read(th.entry, instance)}
+}
+
+func (th localIntegersReduceReading) At(K ext.Typed[FieldOps[Complex]], x ext.Typed[Complex]) Fact {
+	return th.fact.At(K, x)
+}
+
+type rescaledIntegersReduceThm struct{ entry *registry.ProofEntry }
+
+func (th rescaledIntegersReduceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rescaledIntegersReduceThm) DepName() string { return th.entry.Name }
+
+func (th rescaledIntegersReduceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rescaledIntegersReduceThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th rescaledIntegersReduceThm) At[Type0 TypePhantom](H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], p ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Type0]]], K ext.Typed[FieldOps[Complex]], x ext.Typed[Complex]) Fact {
+	return th.Inst[Type0]().At(H, p, t, V, Z, K, x)
+}
+
+type rescaledIntegersReduceReading struct{ fact Fact }
+
+func (th rescaledIntegersReduceReading) AsFact() Fact { return th.fact }
+
+func (th rescaledIntegersReduceThm) Read(instance any) rescaledIntegersReduceReading {
+	return rescaledIntegersReduceReading{fact: Read(th.entry, instance)}
+}
+
+func (th rescaledIntegersReduceReading) At(K ext.Typed[FieldOps[Complex]], x ext.Typed[Complex]) Fact {
+	return th.fact.At(K, x)
 }
 
 type sensorBoundPotentialThm struct{ entry *registry.ProofEntry }

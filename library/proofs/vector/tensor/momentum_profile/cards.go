@@ -3,11 +3,16 @@ package momentum_profile
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/analysis/bose_measure"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_probe"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_tap"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_tap_bound"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_translation"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_value"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/gauss_extension"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/power_query"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/probe_lattice"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/probe_limit"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_functional"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_window"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -142,7 +147,8 @@ var QueryCircleSum = queryCircleSumThm{family.Add(registry.ProofEntry{
 		power_query.PowerQueryCorrectionCost,
 		power_query.PowerSendBoundVanishes,
 		probe_limit.ProbeAngularAdditivity,
-		cone_value.ConeTapBound,
+		cone_tap_bound.ConeTapBound,
+		cone_tap.ConeTapMonotone,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(A). " +
@@ -294,7 +300,7 @@ var QueryRawPowers = queryRawPowersThm{family.Add(registry.ProofEntry{
 		tensor_window.WindowSystemLimit,
 		probe_limit.ProbeLimitSupplyExtension,
 		probe_limit.ProbeLimitCutRule,
-		probe_lattice.ProbeAttachExtension,
+		cone_probe.ProbeAttachExtension,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀H:(site_tensor(complex, num → real) → real). " +
@@ -654,7 +660,7 @@ var QueryInterpolation = queryInterpolationThm{family.Add(registry.ProofEntry{
 		tensor_window.WindowSystemLimit,
 		gauss_extension.GaussExtensionAdjoin,
 		gauss_extension.GaussExtensionConvex,
-		cone_value.TensorFunctionalMotion,
+		tensor_functional.TensorFunctionalMotion,
 		cone_value.ConeFiniteLegsValue,
 		probe_lattice.ProbeDefectAttained,
 		probe_lattice.ProbeDefectTriangle,
@@ -831,17 +837,12 @@ var QueryBoseLaw = queryBoseLawThm{family.Add(registry.ProofEntry{
 		Conclusion: "ultra_equal(S.filter, " +
 			"    window_capacity(S, window_query(S, I, u, A, B), A), " +
 			"    λi:D. «hinge») ∧ " +
-			"«hinge» = " +
-			"capacity_integral(I, " +
-			"    λξ:(num → real). max((dot⟨2⟩(real_add, real_mul, ξ, λn:num. B(n) - A(n)) - s) / ξ(1), &0))",
+			"«hinge» = capacity_integral(I, λξ:(num → real). max((⟪ξ, λn:num. B(n) - A(n)⟫_2 - s) / ξ(1), &0))",
 		Abbrev: Abbrev{
 			{Name: "hinge", Text: "measure_integral(vec_plane ∖ {λn:num. &0}, " +
 				"    borel_sets(subtopology(euclidean_topology(2), vec_plane ∖ {λn:num. &0})), " +
 				"    bose_mass, " +
-				"    λξ:(num → real). " +
-				"        COND(ξ ∈ momentum_cone(I), " +
-				"            max(dot⟨2⟩(real_add, real_mul, ξ, λn:num. B(n) - A(n)) - s, &0), " +
-				"            &0))"},
+				"    λξ:(num → real). COND(ξ ∈ momentum_cone(I), max(⟪ξ, λn:num. B(n) - A(n)⟫_2 - s, &0), &0))"},
 		},
 	},
 		"Apply AngularCapacityUnique to two families, as functions of the displacement from the floor to "+
@@ -938,8 +939,9 @@ var QueryFixedAlphabet = queryFixedAlphabetThm{family.Add(registry.ProofEntry{
 		tensor_window.WindowReadingBound,
 		tensor_window.WindowQueryProbe,
 		power_query.PowerSendRecovery,
-		cone_value.ConeFreshTapRaise,
-		cone_value.ConeTapBound,
+		cone_translation.ConeLabelSecondTap,
+		cone_tap_bound.ConeTapBound,
+		cone_tap.ConeTapMonotone,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀H:(site_tensor(complex, num → real) → real). " +
@@ -987,7 +989,7 @@ var QueryFixedAlphabet = queryFixedAlphabetThm{family.Add(registry.ProofEntry{
 		},
 	},
 		"A tap of the variable at the depth one supplies the powers there, each a function of the "+
-			"letter, and by ConeFreshTapRaise it costs the angular mass times log q; an added tap lowers "+
+			"letter, and by ConeLabelSecondTap it costs the angular mass times log q; an added tap lowers "+
 			"no value, which is the first upper bound. By QueryRawPowers the increase is the increment of "+
 			"the query on the variable, which is tapped at the floor, and WindowReadingBound bounds that "+
 			"by the capacity. Beside the powers the tap at the depth one costs at most (q − 1)·s by "+
@@ -1097,7 +1099,8 @@ var VerticalExpressionMoves = verticalExpressionMovesThm{family.Add(registry.Pro
 		VerticalExpressionDefect,
 		QueryRestrictTranslate,
 		probe_limit.ProbeRestrictLattice,
-		probe_lattice.ProbeLengthTranslation,
+		cone_probe.ProbeTranslateOn,
+		probe_lattice.ProbeDefectTranslation,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀H:(site_tensor(complex, num → real) → real). " +
@@ -1293,7 +1296,7 @@ var MonotoneProfileRules = monotoneProfileRulesThm{family.Add(registry.ProofEntr
 		probe_limit.ProbeLimitAngular,
 		probe_lattice.ProbeContraction,
 		probe_lattice.ProbePullContracts,
-		probe_lattice.ProbeLengthTranslation,
+		cone_probe.ProbeTranslateOn,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀H:(site_tensor(complex, num → real) → real). " +
@@ -2388,7 +2391,7 @@ var WindowVerticalTranslation = windowVerticalTranslationThm{family.Add(registry
 		ProfileTheorem,
 		WindowProbeOn,
 		tensor_window.RescaledSystemOn,
-		probe_lattice.ProbeLengthTranslation,
+		cone_probe.ProbeTranslateOn,
 		probe_limit.UltraIterateClass,
 	},
 	Build: family.Card(Statement{

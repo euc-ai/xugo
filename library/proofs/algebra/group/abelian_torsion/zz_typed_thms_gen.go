@@ -220,6 +220,30 @@ func (th finiteKernelInTorsionLayerReading[Car0]) At[Type0 TypePhantom](l ext.Ty
 	return th.fact.At(l, D, ψ)
 }
 
+type finiteSetAbelianGroupThm struct{ entry *registry.ProofEntry }
+
+func (th finiteSetAbelianGroupThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteSetAbelianGroupThm) DepName() string { return th.entry.Name }
+
+func (th finiteSetAbelianGroupThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteSetAbelianGroupThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th finiteSetAbelianGroupThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(S)
+}
+
+type finiteSetAbelianGroupReading struct{ fact Fact }
+
+func (th finiteSetAbelianGroupReading) AsFact() Fact { return th.fact }
+
+func (th finiteSetAbelianGroupThm) Read(instance any) finiteSetAbelianGroupReading {
+	return finiteSetAbelianGroupReading{fact: Read(th.entry, instance)}
+}
+
 type finiteTorsionLayersThm struct{ entry *registry.ProofEntry }
 
 func (th finiteTorsionLayersThm) Entry() *registry.ProofEntry { return th.entry }

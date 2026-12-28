@@ -18,7 +18,7 @@ is a narrative. A file that holds a field not named here is refused.
   ]
  },
  "qa": [
-  {"question": "…", "answer": "…"}
+  {"question": "…", "answer": "…", "zh": {"question": "…", "answer": "…"}}
  ]
 }
 ```
@@ -61,9 +61,10 @@ one in another column shows the member once more beside that user.
 
 ## Questions and answers
 
-`qa` is an ordered list. Each entry is a `question`, one line, and its
-`answer`. A narrative may have none yet: the page then shows the
-watershed alone.
+`qa` is an ordered list. Each entry holds an English `question` and
+`answer` and the [Chinese pair](#chinese) in `zh`. Each question fits
+on one line. While drafting the watershed, an empty list shows the
+figure alone.
 
 ## Prose
 
@@ -94,24 +95,25 @@ not know is refused when the narrative is read, naming the formula.
 
 ## Chinese
 
-An item of `qa` may hold a third field, `zh`, the same `question` and
-`answer` in Chinese:
+Include a `zh` object in every item of `qa`. It holds the same question
+and answer in Chinese. Both language versions use the same prose markup.
 
 ```json
-{"question": "Why exactly 2g?", "answer": "…",
- "zh": {"question": "为什么恰好是 2g？", "answer": "…"}}
+{"question": "Why exactly $2g$?", "answer": "…",
+ "zh": {"question": "为什么恰好是 $2g$？", "answer": "…"}}
 ```
 
-A narrative gives `zh` to every question or to none. One that gives it
-has a second page, `zh/member/<family>/<Name>`, with the questions in
-Chinese under the same title and watershed, and the two pages link each
-other from the top bar. Nothing else of a narrative is translated.
+The page at `zh/member/<family>/<Name>` reads each item's `zh.question`
+and `zh.answer`. The two pages link to each other from the top bar and
+share the English title and watershed, including the stream titles and
+descriptions.
 
 ## What is checked
 
-`go test -run TestSiteNarratives ./library/visualize/`, and
-`xugo browse` as it starts, read every narrative against the corpus and
-refuse one where
+Integrity's gate `TestLintSiteNarratives` (`go test -run
+TestLintSiteNarratives ./library/integrity/gates/`), and `xugo browse`
+as it starts, read every narrative against the corpus and refuse one
+where
 
 - the file is not at its root's path, or holds an unknown field;
 - a node, or a member a link names, is no unit of the corpus — a member
@@ -121,4 +123,8 @@ refuse one where
 - a formula is one the pages do not typeset;
 - some questions have a `zh` and others none.
 
-No check reads the words against the mathematics. That is the writer's.
+`TestLintSiteNarratives` also requires a Chinese page for every narrative
+with questions. Every item must have a `zh` object with nonblank
+`question` and `answer` fields. A file with only English questions fails
+this test even though `xugo browse` can display it. Check that the two
+versions agree on the mathematics, formulas and link targets.

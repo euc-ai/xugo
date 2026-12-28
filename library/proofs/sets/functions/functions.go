@@ -383,6 +383,44 @@ var ChooseThreeOn = chooseThreeOnThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
+// ChooseFourOn — four choice functions at once: a relation met by some four values at each point
+// of a set is met by four functions.
+var ChooseFourOn = chooseFourOnThm{family.Add(registry.ProofEntry{
+	Name: "ChooseFourOn",
+	Key:  "prop_d5aa13bf18bb8c51",
+	Build: family.Theorem(Statement{
+		Binders: "∀P:(A → B → C → D → E → bool). ∀S:set(A).",
+		Hypotheses: []string{
+			"∀s:A. s ∈ S ⇒ ∃x:B. ∃y:C. ∃w:D. ∃u:E. P(s, x, y, w, u)",
+		},
+		Conclusion: "∃f:(A → B). ∃g:(A → C). ∃h:(A → D). ∃k:(A → E). ∀s:A. " +
+			"    s ∈ S ⇒ P(s, f(s), g(s), h(s), k(s))",
+	}, func(a *Argument, P, S Term, given Fact) {
+		a.Show(
+			"choose the four values at each point",
+			By(given))
+	}),
+})}
+
+// ChooseFiveOn — five choice functions at once: a relation met by some five values at each point
+// of a set is met by five functions.
+var ChooseFiveOn = chooseFiveOnThm{family.Add(registry.ProofEntry{
+	Name: "ChooseFiveOn",
+	Key:  "prop_1a34aa4133e47a3c",
+	Build: family.Theorem(Statement{
+		Binders: "∀P:(A → B → C → D → E → F → bool). ∀S:set(A).",
+		Hypotheses: []string{
+			"∀s:A. s ∈ S ⇒ ∃x:B. ∃y:C. ∃w:D. ∃u:E. ∃v:F. P(s, x, y, w, u, v)",
+		},
+		Conclusion: "∃f:(A → B). ∃g:(A → C). ∃h:(A → D). ∃k:(A → E). ∃m:(A → F). ∀s:A. " +
+			"    s ∈ S ⇒ P(s, f(s), g(s), h(s), k(s), m(s))",
+	}, func(a *Argument, P, S Term, given Fact) {
+		a.Show(
+			"choose the five values at each point",
+			By(given))
+	}),
+})}
+
 // ---------------------------------------------------------------------------
 // Being injective and surjective at once, and the one map that says so
 // ---------------------------------------------------------------------------

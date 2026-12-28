@@ -240,6 +240,34 @@ func (th reflexiveTransitiveClosureInvariantReading) At[Type0, Type1 TypePhantom
 	return th.fact.At(R, f, y)
 }
 
+type reflexiveTransitiveClosureMapThm struct{ entry *registry.ProofEntry }
+
+func (th reflexiveTransitiveClosureMapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th reflexiveTransitiveClosureMapThm) DepName() string { return th.entry.Name }
+
+func (th reflexiveTransitiveClosureMapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th reflexiveTransitiveClosureMapThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th reflexiveTransitiveClosureMapThm) At[Type0, Type1 TypePhantom](R ext.Typed[ext.Fun2[Type0, Type0, Bool]], Q ext.Typed[ext.Fun2[Type1, Type1, Bool]], f ext.Typed[ext.Fun[Type0, Type1]], x, y ext.Typed[Type0]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, Q, f, x, y)
+}
+
+type reflexiveTransitiveClosureMapReading struct{ fact Fact }
+
+func (th reflexiveTransitiveClosureMapReading) AsFact() Fact { return th.fact }
+
+func (th reflexiveTransitiveClosureMapThm) Read(instance any) reflexiveTransitiveClosureMapReading {
+	return reflexiveTransitiveClosureMapReading{fact: Read(th.entry, instance)}
+}
+
+func (th reflexiveTransitiveClosureMapReading) At[Type0, Type1 TypePhantom](Q ext.Typed[ext.Fun2[Type1, Type1, Bool]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
+	return th.fact.At(Q, f)
+}
+
 type reflexiveTransitiveClosureMonotoneThm struct{ entry *registry.ProofEntry }
 
 func (th reflexiveTransitiveClosureMonotoneThm) Entry() *registry.ProofEntry { return th.entry }

@@ -534,6 +534,13 @@ A relation R from an infinite set K to a set P whose fibres over the points of K
 |---|---|
 | `InfiniteDisjointFibres` | A set meeting the fibres of a relation over the points of an infinite set, fibres no two points share, is infinite. |
 
+## A numeric code on a finite set ([value_code.go](value_code.go))
+
+- **`FiniteValueCode`** — a function H on a finite set S factors through a
+  number: some code c, equal where H is, tells apart on S the points H
+  tells apart. By induction on S: the code 0 marks the value of H at the
+  point added, and the old code moved up by one every other value.
+
 ## What is not here
 
 Three subjects a reader may expect to find under "finiteness" and will

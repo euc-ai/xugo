@@ -19,6 +19,7 @@ The chapter carries the primes of a host F into an extension E ⊇ F of hosts (`
 | `LocalizationAtPrime` | The integers of a host localized at P are the subring localization of the integers at P |
 | `LocalizationSubring` | The integers of a host localized at a nonzero prime P form a subring of the host holding the integers and the inverse of every integer off P |
 | `LocalizationByOrder` | An element of a host lies in the localization of its integers at a nonzero prime P exactly when it is zero or has nonnegative order at P |
+| `LocalizationInExtension` | For hosts F ⊆ E and a prime W of E above a prime P of F, the localization of the integers of E at W meets F in the localization of the integers of F at P |
 | `LocalizationDomain` | The localization of the integers of a host at a nonzero prime is an integral domain inside the host, with the host's zero, one, addition and multiplication |
 | `LocalizationUnits` | An element of the localization at a nonzero prime is a unit of it exactly when it is nonzero of order zero |
 | `LocalizationLocalRing` | The localization of the integers of a host at a nonzero prime is a local ring |
@@ -27,6 +28,7 @@ The chapter carries the primes of a host F into an extension E ⊇ F of hosts (`
 | `LocalizationFractionField` | The host is the fraction field of the localization of its integers at a nonzero prime |
 | `LocalizedIntegersFree` | The integers of E localized at a nonzero prime P of F form a free module of rank [E:F] over the localization of the integers of F at P |
 | `LocalizedApproximation` | An element of the integers of E localized at a nonzero prime P of F is approximated by an integer of E to any order at all the primes of E above P |
+| `FiniteLogAbsLaws` | The logarithmic absolute value at a prime P of a host sends the rational prime p under P to −log p, and a nonzero element lies in the localization at P exactly when its value is at most zero |
 
 ### Extensions
 

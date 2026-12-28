@@ -13,6 +13,7 @@ package real_sum
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
+	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/iterate/monoidal"
 	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_sum"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
@@ -423,6 +424,40 @@ var Swap = swapThm{family.Add(registry.ProofEntry{
 		},
 		func(a *Argument) {
 			a.Do(Unfold(RealSumDef), By(monoidal.Swap, real_ring.MonoidalAdd))
+		}),
+})}
+
+// Fubini — a double sum whose inner index set depends on the outer index is
+// the sum over the pairs (x, y) with x ∈ s and y ∈ t(x), read through the
+// two projections: monoidal's Fubini at real addition.
+var Fubini = fubiniThm{family.Add(registry.ProofEntry{
+	Name: "Fubini",
+	Key:  "prop_bfb616b3cc4ab066",
+	Build: family.Theorem(
+		Statement{
+			Binders: "∀s:set(A). ∀t:(A → set(B)). ∀f:(A → B → real).",
+			Hypotheses: []string{
+				"finite(s)",
+				"∀x:A. x ∈ s ⇒ finite(t(x))",
+			},
+			Conclusion: "Σ_{x∈s} Σ_{y∈t(x)} f(x, y) = " +
+				"Σ_{p∈{(x, y) | x:A, y:B | x ∈ s ∧ y ∈ t(x)}} f(fst(p), snd(p))",
+		},
+		func(
+			a *Argument,
+			s *Expr[Set[A]],
+			t *Arrow[A, Set[B]],
+			f *Arrow2[A, B, Real],
+			finiteS, finiteT Fact,
+		) {
+			a.Do(
+				Unfold(RealSumDef),
+				By(
+					finiteS,
+					finiteT,
+					real_ring.MonoidalAdd,
+					monoidal.Fubini.At(a.TermAs[Op[Real]]("real_add"), s, t, f),
+					pairs.PairedLambda.At(f)))
 		}),
 })}
 

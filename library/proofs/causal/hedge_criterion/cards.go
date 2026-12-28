@@ -7,10 +7,10 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/causal/identifiability"
 	"github.com/euc-ai/xugo/library/proofs/causal/intervention"
 	"github.com/euc-ai/xugo/library/proofs/causal/structural_model"
+	"github.com/euc-ai/xugo/library/proofs/graph/latent_projection"
+	"github.com/euc-ai/xugo/library/proofs/graph/mixed_graph"
 	"github.com/euc-ai/xugo/library/proofs/iterate/monoidal"
 	"github.com/euc-ai/xugo/library/proofs/probability/independence"
-	"github.com/euc-ai/xugo/library/proofs/relations/graph/latent_projection"
-	"github.com/euc-ai/xugo/library/proofs/relations/graph/mixed_graph"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/registry"
 )

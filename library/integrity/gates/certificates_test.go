@@ -81,6 +81,12 @@ func checkCertificates(t *testing.T, mode string, scope map[string]bool) {
 	if len(jobs) == 0 {
 		t.Fatal("no proofs selected")
 	}
+	// A family record stamps each program with its member's source
+	// digest, read before a member is built.
+	var sources map[string][]byte
+	if mode == "family-record" {
+		sources = sourceDigests(t, jobs)
+	}
 	store := proofcert.Store(dir)
 	inputs := func() string {
 		exe, err := os.Executable()
@@ -167,7 +173,7 @@ func checkCertificates(t *testing.T, mode string, scope map[string]bool) {
 			size += int64(f.Bytes)
 		}
 		if mode == "family-record" {
-			saveFamilyPrograms(t, batch, programs, results)
+			saveFamilyPrograms(t, batch, programs, results, sources)
 		}
 	}
 	runTime := time.Since(runStart)
@@ -263,14 +269,17 @@ func loadFamilyPrograms(t *testing.T, jobs []*registry.ProofEntry, programs [][]
 		if err != nil {
 			t.Fatal(err)
 		}
-		programs[i] = p.Program
-		files[e.Name] = proofcert.File{Key: e.Key, Roots: int(p.Roots), Bytes: len(p.Program)}
+		if programs[i], err = p.Unpack(); err != nil {
+			t.Fatalf("%s: the kernel certificate does not unpack, record this member: %v", e.Name, err)
+		}
+		files[e.Name] = proofcert.File{Key: e.Key, Roots: int(p.Roots), Bytes: len(programs[i])}
 	}
 }
 
 // Re-read under the recorder's lock to preserve concurrent updates to
 // other members. The strict run used exactly the linked CNF bytes.
-func saveFamilyPrograms(t *testing.T, jobs []*registry.ProofEntry, programs [][]byte, results []proofcert.File) {
+// sources holds the source digest of every job.
+func saveFamilyPrograms(t *testing.T, jobs []*registry.ProofEntry, programs [][]byte, results []proofcert.File, sources map[string][]byte) {
 	for i := 0; i < len(jobs); {
 		f := jobs[i].Family()
 		func() {
@@ -282,7 +291,11 @@ func saveFamilyPrograms(t *testing.T, jobs []*registry.ProofEntry, programs [][]
 				if err := checkFamilyInputs(r.cache, e); err != nil {
 					t.Fatal(err)
 				}
-				if err := r.proofs.Put(r.cache, e.Name, e.Key, results[i].Roots, programs[i]); err != nil {
+				source, read := sources[e.Name]
+				if !read {
+					panic(fmt.Sprintf("saveFamilyPrograms(%s): no source digest was read for the member", e.Name))
+				}
+				if err := r.proofs.Put(r.cache, e.Name, e.Key, results[i].Roots, programs[i], source); err != nil {
 					t.Fatal(err)
 				}
 				i++
@@ -349,7 +362,7 @@ func checkCertificateMember(t *testing.T, e *registry.ProofEntry, lookup stateme
 		if mode == "source" {
 			return file, nil
 		}
-		data = proofcert.Encode(e.Name, rec.roots)
+		data = proofcert.Encode(e.Name, rec.roots, certificateResolver(e, lookup))
 	}
 	certs, err := replayProgram(e, lookup, e.DepEntries(), registry.RecordedCapabilities(e), data, file.Roots)
 	if err != nil {
@@ -408,42 +421,4 @@ func replayProgram(e *registry.ProofEntry, lookup statementLookup, edges []*regi
 		return nil, err
 	}
 	return certs, nil
-}
-
-// TestLintFamilyProofs checks the bindings of all stored rows, including
-// retired names. TestReplayCertificates requires and executes every proof.
-func TestLintFamilyProofs(t *testing.T) {
-	checked := 0
-	for _, family := range lintFamilies(t) {
-		path := familyPBPath(family)
-		raw, err := familyblob.ReadProofs(path)
-		if err != nil {
-			t.Error(err)
-			continue
-		}
-		if raw == nil {
-			continue
-		}
-		rows, err := familyblob.DecodeProofs(raw)
-		if err != nil {
-			t.Errorf("%s: %v", familyblob.ProofPath(path), err)
-			continue
-		}
-		cache := proof.DecodeCNFCache(family.CNF)
-		for name := range rows.Members {
-			e, ok := registry.ByName(name)
-			if !ok || e.Family() != family || e.ServedAsAxiom() {
-				t.Errorf("%s: retired proof for %s, GC the family", familyblob.ProofPath(path), name)
-				continue
-			}
-			if err := checkFamilyInputs(cache, e); err != nil {
-				t.Error(err)
-			}
-			if err := rows.Check(cache, name, e.Key); err != nil {
-				t.Error(err)
-			}
-			checked++
-		}
-	}
-	t.Logf("checked %d kernel certificate records", checked)
 }

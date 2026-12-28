@@ -91,13 +91,13 @@ var HostInclusion = hostInclusionThm{family.Add(registry.ProofEntry{
 // of algebraic elements.
 var HostElementsAlgebraic = hostElementsAlgebraicThm{family.Add(registry.ProofEntry{
 	Name: "HostElementsAlgebraic",
-	Key:  "prop_a7726cd76b4f0ef1",
+	Key:  "prop_9dec02a92670b229",
 	Build: family.Theorem(Statement{
 		Binders: "∀K:field_ops(complex).",
 		Hypotheses: []string{
 			"nf_host(K)",
 		},
-		Conclusion: "K.carrier ⊆ algebraic_elements(complex_field_ops, rational_image(complex_field_ops))",
+		Conclusion: "K.carrier ⊆ algebraic_numbers",
 	}, func(a *Argument, K *Expr[FieldOps[Complex]], host Fact) {
 		carrierK := a.TermAs[Set[Complex]]("K.carrier")
 		rationals := a.TermAs[Set[Complex]]("rational_image(complex_field_ops)")
@@ -151,13 +151,14 @@ var HostElementsAlgebraic = hostElementsAlgebraicThm{family.Add(registry.ProofEn
 				number_field.NumberFieldScalars.Read(fieldK),
 				field.SubfieldDef))
 		a.Show(
-			"a finite extension of ℚ consists of algebraic numbers",
+			"a finite extension of ℚ inside ℂ consists of elements algebraic over ℚ, the algebraic numbers",
 			By(
 				rationalsInside,
 				subfieldK,
 				finite,
 				algebraic_element.FiniteExtensionAlgebraicElements.Read(complex_field.FieldOn).At(
-					rationals, carrierK)))
+					rationals, carrierK),
+				AlgebraicNumbersDef))
 	}),
 })}
 

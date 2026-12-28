@@ -30,14 +30,15 @@ sh library/integrity/prooflink.sh source-check
 ```
 
 It builds a coordinator with the whole registry, then links batches of
-Go proof bodies. Each family gets a fresh process. The worker builds
+Go proof bodies. Each family gets a fresh process, a long one
+several. The worker builds
 every selected proof against its recorded CNF, checks the actual reads,
 unfolds and capabilities and forces all sections and the final theorem.
 It regenerates a proof program in memory and replays it through the
 kernel. Each root and its assumptions must agree with the source,
-including which door admitted each assumption. If a stored program has
-different bytes, the worker checks it against those same roots. This
-allows different derivations of the same result. Neither CI command
+including which door admitted each assumption. If the stored program,
+unpacked, has different bytes, the worker checks it against those same
+roots. This allows different derivations of the same result. Neither CI command
 rewrites the family files. Use the [member recorder](#family-certificate-files)
 to publish changes.
 
@@ -116,7 +117,7 @@ link. Keep the force and its checks intact.
    definitions, proof kinds, embedded family blobs and policy must agree.
    The omitted set must shrink by exactly the assigned proofs.
 4. [The source harness](gates/source_check_test.go) starts a fresh process for
-   each family, sharing the executable within a batch. The child checks
+   each chunk of a family, sharing the executable within a batch. The child checks
    the inventory digest against the parent’s verified digest and its own
    registrations before building a [statement index](gates/statement_index_test.go).
    Both the force boundary and certificate checks use the stated alpha
@@ -133,7 +134,7 @@ link. Keep the force and its checks intact.
 ## Source check timings and order
 
 The coordinator reports worker build and link time, inventory time and
-each family's estimate, queue wait and elapsed child time. The child
+each child's estimate, queue wait and elapsed time, under its family. The child
 reports launch through package initialization, statement lookup setup,
 verified record decoding, bundle installation including graph setup, and
 warm-up. For each proof it reports environment setup (including the
@@ -154,55 +155,18 @@ CPU count must match. A missing or incompatible file starts cold.
 A successful run atomically replaces the file. Concurrent writers can
 lose timing samples.
 
-The cost of a family is the sum of the selected proofs' median times
-over up to five recent samples, plus one median startup cost. Unknown
-members use the family median, then 100 ms if the family is new.
-Go filters the reporting subtests. The coordinator starts their
-processes in descending cost order within the parallelism limit.
-History affects only the order. The source-byte budget still sets
-link batches, and members within a family run in registration order.
-
-## Comparing edits
-
-Use a clean, passing baseline. Keep the snapshot outside the source tree.
-
-```sh
-work=$(mktemp -d)
-sh library/integrity/prooflink.sh snapshot "$work/base.json"
-# Edit the checkout and refresh any generated inputs.
-sh library/integrity/prooflink.sh plan "$work/base.json" "$work/plan.json"
-sh library/integrity/prooflink.sh differential "$work/base.json" -parallel 2
-```
-
-Both snapshots need a buildable checkout, verified statement keys, a
-valid complete graph and an up-to-date policy. The plan is advisory.
-`Selected` maps current proof names to reasons, `Removed` names old
-registrations and `Full` lists reasons for recommending every proof.
-`Total` includes cards and the postulate. The source check
-never reads a plan.
-
-The [selector](../internal/replayplan/plan.go) compares two registries
-and the source inputs tracked by prooflink. It isolates literal function
-bodies of top-level `family.Add` registrations with a unique source site
-and a `family.Theorem` or `family.Sections` builder. An isolated body
-edit selects its owner. Changed statements also select direct callers
-in either graph. Changed records, axiom status, capability roots and
-denials propagate through both graphs including capability consumers.
-A changed recording selects its whole family. Changes to shared source,
-including generated Go, helpers, unrecognized registrations or definition
-doors, can expand the plan to every proof. Source analysis cannot see
-every run-time input, such as environment settings or effects of Go
-initialization. CI runs both Integrity and the full source check.
-
-Differential mode runs the ordinary reference selection. Each family
-with selected proofs also gets a fresh child for that subset, using
-the same verified worker. Both runs must pass. The comparison checks
-coverage, keys and a diagnostic digest of the reads, opens, capabilities,
-section and final statements and assumptions with their doors. A failed
-reference proof outside the advice is reported as a missed failure.
-`XUGO_SOURCE_ONE` and `XUGO_SOURCE_SCOPE` narrow the reference and the
-comparison together for local experiments. Unset both for a corpus-wide
-comparison.
+The cost of a proof is its median time over up to five recent samples.
+Unknown members use the family median, then 100 ms if the family is
+new. The coordinator cuts each family's selected members, in
+registration order, into chunks, closing a chunk at 150 s of estimated
+cost or at 64 proofs, and runs one child process per chunk. A chunk
+costs its proofs plus one median startup. Go filters the reporting
+subtests, one per member under its family whichever child checked it.
+The coordinator starts the chunks' processes in descending cost order
+within the parallelism limit, whichever families they belong to.
+History affects only the cut and the order. The source-byte budget
+still sets link batches, and members within a chunk run in
+registration order.
 
 ## Local link measurements
 
@@ -261,6 +225,10 @@ from certificate payloads.
 A family owns two files. Its Go package embeds `<family>.cnf.pb` for
 strict source builds. The sibling `<family>.proof.pb` holds a
 deterministically encoded map of registered names to kernel programs.
+A row stores its program packed, as the program's length and a DEFLATE
+stream, and its checksum covers the packed bytes. Rows are compared by
+the programs they unpack to: a recording that produces the program a
+row already holds leaves the row's bytes alone.
 The default member recorder updates both under the family directory lock.
 Run from the module root and capture each command's complete log.
 
@@ -283,6 +251,8 @@ XUGO_REPLAY_ONE=datatypes/list sh library/integrity/certificates.sh family-verif
   root. Complete families are grouped into bounded batches. Each
   successful batch can be written before the next one starts. A changed
   on-disk CNF requires rebuilding. An unchanged companion is left alone.
+  A row it writes carries the member's source digest, as a member
+  recording's does, so a row that carried none is written with one.
 - `family-verify` requires every selected proof. It checks the member
   name, statement key, row checksum and CNF binding, then replays the
   instructions and checks the final theorem and allowed assumptions.
@@ -291,18 +261,81 @@ XUGO_REPLAY_ONE=datatypes/list sh library/integrity/certificates.sh family-verif
   A definition with declared edges may have no CNF rows. Its program
   records that absence. Unrelated rows and exact-key lookup aliases can
   change independently.
-- `TestLintFamilyProofs` checks the bindings of existing rows. The family GC removes retired rows. The blob
-  merge includes proof-only edits and reports conflicts. Re-keying or
-  renaming invalidates affected programs. Re-record the surviving
-  members named by these tools. A damaged file should be restored
-  from a known good copy before re-recording.
+- `TestLintFamilyProofs` checks the bindings of existing rows, and
+  holds each row that carries a source digest to the source in the
+  tree. A member whose digest differs is named: `<family>.<Name>: the
+  source changed after its recording, record this member`. The lint
+  logs how many rows carry a digest and how many carry none.
+- The family GC removes retired rows. The blob merge includes
+  proof-only edits and reports conflicts. Re-keying or renaming
+  invalidates affected programs. Re-record the surviving members named
+  by these tools. A row these tools keep is kept whole, source digest
+  included. A damaged file should be restored from a known good copy
+  before re-recording.
+
+### The source digest
+
+A row written from a source build, by the member recorder, by a family
+GC for a member it runs, or by `family-record`, carries the SHA-256
+digest of the member's source. The recorder reads the source when its
+run starts, before it builds a member. The row's checksum covers the
+digest. A row recorded before rows carried one has none, verifies as it
+did, and is not held to the source until its member is recorded again.
+
+The digest is taken over Go tokens, so a comment, the layout of the
+lines, a trailing comma and the cut of one string literal into
+`"a" + "b"` do not move it. It covers:
+
+- the declaration that registers the member: its statement, key and
+  proof;
+- every package-level declaration of the same package which that
+  declaration reaches by identifier, through any number of
+  declarations: the family handle, a string constant a claim splices, a
+  Go function a proof calls, the methods of a type it names.
+
+A name is resolved without its scope, so a local variable spelled as a
+package-level declaration takes that declaration in. The reach stops at
+a declaration that registers another entry: a dependency whose
+statement changed fails the replay of the stored program by name.
+
+Every member reaches the family handle, so the digest reads the handle
+by what a member reads of it:
+
+- The handle's tokens count for every member, without the argument of
+  `WithVocabSpec` and without the chapter's table where `WithAbbrev`
+  writes it out. The family's name, the coercion domain, an instance, a
+  type alias and the tables named by `WithOuterAbbrev` are among them: a
+  change to one of these moves the digest of every member of the
+  family.
+- Of the chapter's table a member takes the entries it reads, each by
+  its name and text, in table order. A member reads an entry when a
+  string of its declaration, or of a declaration it reaches, spells
+  `«Name»`, and when an entry it reads spells it. An entry added for a
+  new member, or one no text of the member leads to, leaves the
+  member's digest alone. A table is read this way where it is the
+  literal argument of `WithAbbrev`, or the literal value of a
+  package-level variable which `WithAbbrev` names. A table built any
+  other way counts whole, as the tokens and declarations that build it.
+- The chapter's vocabulary counts for no member. It is part of what
+  the registry reads every statement of the chapter under, like the
+  engine, and a change to it is checked from source.
+
+Generated files (`zz_*_gen.go`, `*.pb.go`), the chapter's vocabulary,
+declarations of other packages, such as the entries of an imported
+chapter's abbreviation table or a shared proof helper, and a package's
+`init` are outside the digest.
 
 The files are replaced individually. The CNF is published last and a
 failed CNF write rolls back the companion. After an interrupted write
 the binding check rejects mismatched rows. A checked program establishes
 its theorem under the registered assumptions. It supplies no evidence
-that the current Go proof still builds. CI verifies the Go source. Use
-the separate pinned audit below for build-specific evidence.
+that the current Go proof still builds. For a row with a source digest
+the lint says one thing more: whether the member's own declaration and
+the package-level declarations it reads are the ones its program was
+recorded from. A change to the engine, to the kernel, to the chapter's
+vocabulary or to another package's Go is outside the digest, and a
+member whose digest agrees may still fail to build after one. CI verifies the Go source. Use the
+separate pinned audit below for build-specific evidence.
 
 ## Shared-process build audit
 
@@ -338,15 +371,32 @@ XUGO_CERT_PIN="$digest" sh library/integrity/certificates.sh verify
   recorded dependency cone. Larger files start first. The proof files
   omit search, intermediate conclusions and unused branches.
 
-The v1 encoder shares identical instructions across all roots of one
-member. It uses the rule, ordered premise IDs and encoded arguments as
-the key, so reconstructing the same subproof twice costs one instruction.
-Two different proofs of the same statement can still have different
-encodings. The encoder sorts simultaneous substitutions before assigning
-term IDs, by variable name and then by type for term variables. Repeated
-bindings for one variable retain their order because the kernel takes
-the first match. The reader accepts v1 streams with repeated instructions
-and unsorted substitutions. The audit still binds the exact build.
+A program is a sequence of one-byte instructions for a machine with two
+stacks, one of types and terms and one of theorems. An instruction takes
+its operands off the stacks and leaves its result there: a type or a
+term takes its parts, a rule its premises and its terms. An operand used
+once is written where it is used and has no name. An operand used again
+is kept when it is first written and named afterwards by its distance
+from the latest one kept. The 192 types and terms a member uses most go
+to a table of their own and are named by one byte. Names of variables,
+constants and types are listed once, ahead of the instructions. The
+theorems on the stack when the program ends are the member's roots, in
+order.
+
+The encoder shares identical instructions across all roots of one
+member. It uses the rule, the premises and the arguments as the key, so
+reconstructing the same subproof twice costs one instruction. It then
+runs the instructions once through the kernel and keeps one for each
+theorem: an instruction that proves what an earlier one proved, from the
+same assumptions, gives way to the earlier one wherever it is a premise
+or a root, and what only it used is not written. The first derivation
+of a theorem stays whatever its length, so two different proofs of the
+same statement can still have different encodings. The encoder sorts
+simultaneous substitutions before it interns their terms, by variable
+name and then by type for term variables. Repeated bindings for one
+variable retain their order because the kernel takes the first match.
+The reader accepts a program that repeats an instruction or lists a
+substitution unsorted. The audit still binds the exact build.
 
 Keep the digest from a successful source audit separately from the
 object store. Use a trusted build of this checkout with ordinary

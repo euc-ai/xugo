@@ -82,7 +82,9 @@ var (
 //     structure LAW — is read at, as a `by` premise's or a `simp_with`
 //     rule's `{key, read_at}` names it (an entry `{key}`, a resident
 //     hypothesis `{hyp_index}`, or a reading `{key, read_at}`): the Go
-//     `Law.Read(instance)` cited.
+//     `Law.Read(instance)` cited. An instance taken at witnesses
+//     (`term_specialize` or `terms` inside it) is a `by` premise's or
+//     a `simp_with` rule's, and no cite.
 //
 // There is no proto / proto_hex ingress through JSON. Proto stays
 // inside in-process Go APIs and (future) gRPC.
@@ -212,6 +214,7 @@ type TacticJSON struct {
 	Lemma      *PropInput `json:"lemma,omitempty"`       // for lemma / lean_rw — `{"key": "<entry>"}` (a registry entry: its own key or registered name; preferred) or `{"text": "..."}` (ad hoc DSL); for lemma also `{"key": "<law>", "read_at": {…}}`, the law read at an instance (the Go `Law.Read(instance)`)
 	Claim      *PropInput `json:"claim,omitempty"`       // for assert — `{"text": "..."}` (ad hoc DSL); must resolve to a hyp-free Prop
 	HypIndex   *int       `json:"hyp_index,omitempty"`   // for subst / rw / congr_arg / congr_fun / instantiate (all required — instantiate lost its no-index first-match sugar to give agents ONE grounding action); optional for split_disj / split_hyp_iff / split_hyp_imply / strip_quant (target that hyp instead of the first of the shape), split_conj (split THAT conjunctive hypothesis instead of the conclusion) and def_expand (open const in THAT hypothesis alone); absence ≠ 0
+	Count      *int       `json:"count,omitempty"`       // for strip_quant with hyp_index — open that many leading ∃-binders of the hypothesis and leave the rest bound in it; absent opens the whole prefix
 	HypIndices []int      `json:"hyp_indices,omitempty"` // for clear (REQUIRED, its only hyp param) — the SET of 0-based indices to drop in one apply; a single drop is [i]; indices against the goal as shown
 	Terms      []string   `json:"terms,omitempty"`       // for instantiate — multi-witness form: ground the ∀-hyp at hyp_index by peeling one leading binder per entry (text-DSL terms, binder order); ONE composite `specialize` ministep, adds only the final instance, consumes the source unless keep. Mutually exclusive with const.
 	Keep       bool       `json:"keep,omitempty"`        // for instantiate terms form — keep the grounded source ∀-hyp resident (it will serve another witness tuple later)
@@ -235,6 +238,10 @@ type TacticJSON struct {
 	Arith          bool                     `json:"arith,omitempty"`            // for by — close with the gated arithmetic closer (the math layer's ByArith) instead of the CNF refuter. Scope-gated exactly as replay (omega circularity gate) — never taken silently.
 	Settac         bool                     `json:"settac,omitempty"`           // for by — close with the membership-mode set driver (the math layer's BySets) instead of the CNF refuter. Mutually exclusive with arith. A premise-free by{settac} is the one legal bare `by`. See engine.TacticReq.Settac.
 	Chase          *engine.ByChaseReq       `json:"chase,omitempty"`            // for by — close with the diagram-chase closer (the math layer's ByChase): {depth:<pull-back rounds>}. Mutually exclusive with arith and settac; premises required. See engine.TacticReq.Chase.
+	Index          bool                     `json:"index,omitempty"`            // for by — infer indexed function and projection laws.
+	LawGroups      []proof.LawGroupSpec     `json:"law_groups,omitempty"`       // for by — explicit input indices for each selector.
+	ModuleSum      bool                     `json:"module_sum,omitempty"`       // for by — infer finite fold laws.
+	Structure      bool                     `json:"structure,omitempty"`        // for by — infer the declared structural laws of the goal's judgments.
 	Broadcast      bool                     `json:"broadcast,omitempty"`        // for by — run the terminal closer over every leaf the shaping fanned out (the math layer's Broadcast option) instead of demanding a single one.
 	Source         *engine.ElementarityRef  `json:"source,omitempty"`           // for elementarity — the source: an entry ({"key"}) stating the property at a concrete structure or a family of models by prime, or a resident hypothesis ({"hyp_index"}); absent for the embedding mode. See engine.TacticReq.ElementaritySource.
 	Facts          []engine.ElementarityRef `json:"facts,omitempty"`            // for elementarity — the resident hypotheses and entries the step's obligations are read from (the structures, the homomorphism, each parameter's bound). See engine.TacticReq.ElementarityFacts.
@@ -626,6 +633,10 @@ func tacticReqFromInput(tactic TacticJSON) (engine.TacticReq, error) {
 			Arith:      tactic.Arith,
 			Settac:     tactic.Settac,
 			Chase:      tactic.Chase,
+			Index:      tactic.Index,
+			LawGroups:  tactic.LawGroups,
+			ModuleSum:  tactic.ModuleSum,
+			Structure:  tactic.Structure,
 			Broadcast:  tactic.Broadcast,
 			// auto_with's hypothesis lists reach the engine, which refuses
 			// them on a `by` by name (engine/by_tactic.go); left here, the
@@ -784,11 +795,13 @@ func tacticReqFromInput(tactic TacticJSON) (engine.TacticReq, error) {
 	default:
 		// Forward HypIndex as-is (pointer, so absence vs 0 is preserved).
 		// Other tactics ignore it; round-tripping keeps the wire-vs-engine
-		// mapping faithful.
+		// mapping faithful. Count is strip_quant's, and the engine refuses
+		// it on any other tactic of this arm.
 		return engine.TacticReq{
 			Type:     tType,
 			Const:    tactic.Const,
 			HypIndex: tactic.HypIndex,
+			Count:    tactic.Count,
 		}, nil
 	}
 }

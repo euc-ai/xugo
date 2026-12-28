@@ -41,18 +41,24 @@ type _EliminationLeaves struct {
 }
 
 // natEliminationLeaves rounds through the rank-1 cut (cutProv).
-var natEliminationLeaves = &_EliminationLeaves{
-	sum: sumRows,
-	rounded: func(tbl *atomTable, sum func() (scaledIneq, bool), nc []_Integer, nk, g, s _Integer) provRow {
-		lfL, lt2, lfR, rt := signedToLe(nc, nk, tbl)
-		return provRow{L: lt2, R: rt, build: func() (*prop.PropWrapper, bool) {
-			acc, ok := sum()
-			if !ok {
-				return nil, false
-			}
-			return cutProv(acc.ineq, acc.L, acc.R, lt2, rt, lfL, lfR, g, s)
-		}}
-	},
+var natEliminationLeaves = natEliminationLeavesUnder(natRing)
+
+// natEliminationLeavesUnder is natEliminationLeaves with the cut's normal
+// forms computed by ring (replay).
+func natEliminationLeavesUnder(ring *ringVocab) *_EliminationLeaves {
+	return &_EliminationLeaves{
+		sum: sumRows,
+		rounded: func(tbl *atomTable, sum func() (scaledIneq, bool), nc []_Integer, nk, g, s _Integer) provRow {
+			lfL, lt2, lfR, rt := signedToLe(nc, nk, tbl)
+			return provRow{L: lt2, R: rt, build: func() (*prop.PropWrapper, bool) {
+				acc, ok := sum()
+				if !ok {
+					return nil, false
+				}
+				return cutProv(ring, acc.ineq, acc.L, acc.R, lt2, rt, lfL, lfR, g, s)
+			}}
+		},
+	}
 }
 
 // intEliminationLeaves rounds through discreteness (intProveLe), as the rank-1
@@ -78,7 +84,48 @@ type _EliminatedRow struct {
 	coeffs []_Integer
 	konst  _Integer
 	cert   []_Integer
+	// line is the row read up to its sign, built once where the row is
+	// made (rounded): a row a substitution does not touch keeps it into the
+	// next round.
+	line _RowLine
 }
+
+// _RowLine is a row `Σ coeffs·x + konst ≤ 0` up to its sign: key is the
+// row's coefficients and constant, each negated where the row's first
+// nonzero entry is negative, and sign is that entry's sign (0 for the row
+// of zeros). Two rows are the two halves of one equation — opposite
+// coefficients and opposite constants — exactly where their keys are
+// equal and their signs opposite.
+type _RowLine struct {
+	key  string
+	sign int
+}
+
+// lineOf is the row `Σ coeffs·x + konst ≤ 0` up to its sign.
+func lineOf(coeffs []_Integer, konst _Integer) _RowLine {
+	sign := konst.sign()
+	for _, c := range coeffs {
+		if s := c.sign(); s != 0 {
+			sign = s
+			break
+		}
+	}
+	var b strings.Builder
+	for _, c := range coeffs {
+		if sign < 0 {
+			c = c.neg()
+		}
+		c.appendKey(&b)
+	}
+	if sign < 0 {
+		konst = konst.neg()
+	}
+	konst.appendKey(&b)
+	return _RowLine{key: b.String(), sign: sign}
+}
+
+// opposite is the line of the row's negation.
+func (l _RowLine) opposite() _RowLine { return _RowLine{key: l.key, sign: -l.sign} }
 
 // _EquationElimination is a system of non-strict rows with its equations
 // eliminated: the nodes its rows are combinations of, and the rows.
@@ -166,9 +213,11 @@ func (e *_EquationElimination) substitute(upper, lower, atom int) {
 func (e *_EquationElimination) rounded(r _EliminatedRow) (_EliminatedRow, bool) {
 	g := vecGCD(r.coeffs)
 	if g.isZero() {
+		r.line = lineOf(r.coeffs, r.konst)
 		return r, r.konst.sign() > 0
 	}
 	if g.isOne() {
+		r.line = lineOf(r.coeffs, r.konst)
 		return r, true
 	}
 	nc, nk, _ := tightenLe(r.coeffs, r.konst)
@@ -183,38 +232,25 @@ func (e *_EquationElimination) rounded(r _EliminatedRow) (_EliminatedRow, bool) 
 	e.nodes = append(e.nodes, memoizedRow(e.leaves.rounded(e.tbl, sum, nc, nk, g, g.mul(nk).sub(r.konst))))
 	unit := make([]_Integer, len(e.nodes))
 	unit[len(e.nodes)-1] = integerOne
-	return _EliminatedRow{coeffs: nc, konst: nk, cert: unit}, true
+	return _EliminatedRow{coeffs: nc, konst: nk, cert: unit, line: lineOf(nc, nk)}, true
 }
 
 // unitEquation finds two rows that state one equation — opposite
 // coefficients and opposite constants — with an atom of coefficient ±1, and
 // returns the row holding +1 at that atom, the row holding −1, and the atom.
 // Every row is divided by the gcd of its coefficients, so the two halves of
-// an equation are opposite as written.
+// an equation are opposite as written. The rows are compared by their
+// lines (_RowLine), each built once, when its row was made: a round reads
+// them and builds none.
 func (e *_EquationElimination) unitEquation() (upper, lower, atom int, found bool) {
-	key := func(r _EliminatedRow, negate bool) string {
-		var b strings.Builder
-		for _, c := range r.coeffs {
-			if negate {
-				c = c.neg()
-			}
-			c.appendKey(&b)
-		}
-		k := r.konst
-		if negate {
-			k = k.neg()
-		}
-		k.appendKey(&b)
-		return b.String()
-	}
-	at := make(map[string]int, len(e.rows))
+	at := make(map[_RowLine]int, len(e.rows))
 	for i, r := range e.rows {
-		if _, seen := at[key(r, false)]; !seen {
-			at[key(r, false)] = i
+		if _, seen := at[r.line]; !seen {
+			at[r.line] = i
 		}
 	}
 	for i, r := range e.rows {
-		o, ok := at[key(r, true)]
+		o, ok := at[r.line.opposite()]
 		if !ok || o == i {
 			continue
 		}

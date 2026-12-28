@@ -14,7 +14,6 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -77,6 +76,18 @@ func (th copyWidthThm) Read(instance any) copyWidthReading {
 
 func (th copyWidthReading) At[Type1 TypePhantom](S, T ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(S, T)
+}
+
+type distScaleThm struct{ entry *registry.ProofEntry }
+
+func (th distScaleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th distScaleThm) DepName() string { return th.entry.Name }
+
+func (th distScaleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th distScaleThm) At[DimN DimPhantom](r ext.Typed[Real], x, y *dimtypes.Vec[Real, DimN]) Fact {
+	return At(th.entry, proof.SameDimension(x.Dim(), y.Dim()), r, x, y)
 }
 
 type distTranslateThm struct{ entry *registry.ProofEntry }
@@ -183,44 +194,16 @@ func (th halfArcDefThm) At(h ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact 
 	return At(th.entry, h)
 }
 
-type numberLabelPairsThm struct{ entry *registry.ProofEntry }
+type planeDotScaleThm struct{ entry *registry.ProofEntry }
 
-func (th numberLabelPairsThm) Entry() *registry.ProofEntry { return th.entry }
+func (th planeDotScaleThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th numberLabelPairsThm) DepName() string { return th.entry.Name }
+func (th planeDotScaleThm) DepName() string { return th.entry.Name }
 
-func (th numberLabelPairsThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th planeDotScaleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th numberLabelPairsThm) At(m ext.Typed[Nat]) Fact {
-	return At(th.entry, m)
-}
-
-type pairDiagonalCoefficientThm struct{ entry *registry.ProofEntry }
-
-func (th pairDiagonalCoefficientThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th pairDiagonalCoefficientThm) DepName() string { return th.entry.Name }
-
-func (th pairDiagonalCoefficientThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th pairDiagonalCoefficientThm) Inst(bindA, bindB TypeBinding) Fact {
-	return Inst(th.entry, bindA, bindB)
-}
-
-func (th pairDiagonalCoefficientThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], x, y ext.Typed[Type1], L ext.Typed[ext.Set[ext.Fun[Nat, Nat]]], u, v ext.Typed[ext.Fun[Nat, Nat]]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, x, y, L, u, v)
-}
-
-type pairDiagonalCoefficientReading struct{ fact Fact }
-
-func (th pairDiagonalCoefficientReading) AsFact() Fact { return th.fact }
-
-func (th pairDiagonalCoefficientThm) Read(instance any) pairDiagonalCoefficientReading {
-	return pairDiagonalCoefficientReading{fact: Read(th.entry, instance)}
-}
-
-func (th pairDiagonalCoefficientReading) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], x, y ext.Typed[Type1], v ext.Typed[ext.Fun[Nat, Nat]]) Fact {
-	return th.fact.At(R, x, y, v)
+func (th planeDotScaleThm) At(r ext.Typed[Real], x, d ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, r, x, d)
 }
 
 type planeDotTranslateThm struct{ entry *registry.ProofEntry }
@@ -233,6 +216,130 @@ func (th planeDotTranslateThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th planeDotTranslateThm) At(x, v, d ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, x, v, d)
+}
+
+type planePairWidthThm struct{ entry *registry.ProofEntry }
+
+func (th planePairWidthThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planePairWidthThm) DepName() string { return th.entry.Name }
+
+func (th planePairWidthThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th planePairWidthThm) At(a, b ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, a, b)
+}
+
+type planeSupportContinuousThm struct{ entry *registry.ProofEntry }
+
+func (th planeSupportContinuousThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planeSupportContinuousThm) DepName() string { return th.entry.Name }
+
+func (th planeSupportContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th planeSupportContinuousThm) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
+	return At(th.entry, S)
+}
+
+type planeSupportContinuousReading struct{ fact Fact }
+
+func (th planeSupportContinuousReading) AsFact() Fact { return th.fact }
+
+func (th planeSupportContinuousThm) Read(instance any) planeSupportContinuousReading {
+	return planeSupportContinuousReading{fact: Read(th.entry, instance)}
+}
+
+type planeSupportDirectionScaleThm struct{ entry *registry.ProofEntry }
+
+func (th planeSupportDirectionScaleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planeSupportDirectionScaleThm) DepName() string { return th.entry.Name }
+
+func (th planeSupportDirectionScaleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th planeSupportDirectionScaleThm) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], c ext.Typed[Real], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, S, c, x)
+}
+
+type planeSupportDirectionScaleReading struct{ fact Fact }
+
+func (th planeSupportDirectionScaleReading) AsFact() Fact { return th.fact }
+
+func (th planeSupportDirectionScaleThm) Read(instance any) planeSupportDirectionScaleReading {
+	return planeSupportDirectionScaleReading{fact: Read(th.entry, instance)}
+}
+
+func (th planeSupportDirectionScaleReading) At(c ext.Typed[Real], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return th.fact.At(c, x)
+}
+
+type planeSupportIntegralThm struct{ entry *registry.ProofEntry }
+
+func (th planeSupportIntegralThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planeSupportIntegralThm) DepName() string { return th.entry.Name }
+
+func (th planeSupportIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th planeSupportIntegralThm) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
+	return At(th.entry, S)
+}
+
+type planeSupportIntegralReading struct{ fact Fact }
+
+func (th planeSupportIntegralReading) AsFact() Fact { return th.fact }
+
+func (th planeSupportIntegralThm) Read(instance any) planeSupportIntegralReading {
+	return planeSupportIntegralReading{fact: Read(th.entry, instance)}
+}
+
+type planeSupportMonoThm struct{ entry *registry.ProofEntry }
+
+func (th planeSupportMonoThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planeSupportMonoThm) DepName() string { return th.entry.Name }
+
+func (th planeSupportMonoThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th planeSupportMonoThm) At(A, B ext.Typed[ext.Set[ext.Fun[Nat, Real]]], u ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, A, B, u)
+}
+
+type planeSupportMonoReading struct{ fact Fact }
+
+func (th planeSupportMonoReading) AsFact() Fact { return th.fact }
+
+func (th planeSupportMonoThm) Read(instance any) planeSupportMonoReading {
+	return planeSupportMonoReading{fact: Read(th.entry, instance)}
+}
+
+func (th planeSupportMonoReading) At(A ext.Typed[ext.Set[ext.Fun[Nat, Real]]], u ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return th.fact.At(A, u)
+}
+
+type planeSupportScaleThm struct{ entry *registry.ProofEntry }
+
+func (th planeSupportScaleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planeSupportScaleThm) DepName() string { return th.entry.Name }
+
+func (th planeSupportScaleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th planeSupportScaleThm) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], r ext.Typed[Real], d ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, S, r, d)
+}
+
+type planeSupportScaleReading struct{ fact Fact }
+
+func (th planeSupportScaleReading) AsFact() Fact { return th.fact }
+
+func (th planeSupportScaleThm) Read(instance any) planeSupportScaleReading {
+	return planeSupportScaleReading{fact: Read(th.entry, instance)}
+}
+
+func (th planeSupportScaleReading) At(r ext.Typed[Real], d ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return th.fact.At(r, d)
 }
 
 type planeSupportTranslateThm struct{ entry *registry.ProofEntry }
@@ -257,6 +364,30 @@ func (th planeSupportTranslateThm) Read(instance any) planeSupportTranslateReadi
 
 func (th planeSupportTranslateReading) At(v, d ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(v, d)
+}
+
+type planeSupportUnionThm struct{ entry *registry.ProofEntry }
+
+func (th planeSupportUnionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planeSupportUnionThm) DepName() string { return th.entry.Name }
+
+func (th planeSupportUnionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th planeSupportUnionThm) At(S, T ext.Typed[ext.Set[ext.Fun[Nat, Real]]], u ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, S, T, u)
+}
+
+type planeSupportUnionReading struct{ fact Fact }
+
+func (th planeSupportUnionReading) AsFact() Fact { return th.fact }
+
+func (th planeSupportUnionThm) Read(instance any) planeSupportUnionReading {
+	return planeSupportUnionReading{fact: Read(th.entry, instance)}
+}
+
+func (th planeSupportUnionReading) At(T ext.Typed[ext.Set[ext.Fun[Nat, Real]]], u ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return th.fact.At(T, u)
 }
 
 type planeWidthThm struct{ entry *registry.ProofEntry }
@@ -297,6 +428,78 @@ func (th planeWidthDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th planeWidthDefThm) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, S)
+}
+
+type planeWidthMonotoneThm struct{ entry *registry.ProofEntry }
+
+func (th planeWidthMonotoneThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planeWidthMonotoneThm) DepName() string { return th.entry.Name }
+
+func (th planeWidthMonotoneThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th planeWidthMonotoneThm) At(S, T ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
+	return At(th.entry, S, T)
+}
+
+type planeWidthMonotoneReading struct{ fact Fact }
+
+func (th planeWidthMonotoneReading) AsFact() Fact { return th.fact }
+
+func (th planeWidthMonotoneThm) Read(instance any) planeWidthMonotoneReading {
+	return planeWidthMonotoneReading{fact: Read(th.entry, instance)}
+}
+
+func (th planeWidthMonotoneReading) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
+	return th.fact.At(S)
+}
+
+type planeWidthScaleThm struct{ entry *registry.ProofEntry }
+
+func (th planeWidthScaleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planeWidthScaleThm) DepName() string { return th.entry.Name }
+
+func (th planeWidthScaleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th planeWidthScaleThm) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], r ext.Typed[Real]) Fact {
+	return At(th.entry, S, r)
+}
+
+type planeWidthScaleReading struct{ fact Fact }
+
+func (th planeWidthScaleReading) AsFact() Fact { return th.fact }
+
+func (th planeWidthScaleThm) Read(instance any) planeWidthScaleReading {
+	return planeWidthScaleReading{fact: Read(th.entry, instance)}
+}
+
+func (th planeWidthScaleReading) At(r ext.Typed[Real]) Fact {
+	return th.fact.At(r)
+}
+
+type planeWidthSegmentPointsThm struct{ entry *registry.ProofEntry }
+
+func (th planeWidthSegmentPointsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planeWidthSegmentPointsThm) DepName() string { return th.entry.Name }
+
+func (th planeWidthSegmentPointsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th planeWidthSegmentPointsThm) At(S, T ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
+	return At(th.entry, S, T)
+}
+
+type planeWidthSegmentPointsReading struct{ fact Fact }
+
+func (th planeWidthSegmentPointsReading) AsFact() Fact { return th.fact }
+
+func (th planeWidthSegmentPointsThm) Read(instance any) planeWidthSegmentPointsReading {
+	return planeWidthSegmentPointsReading{fact: Read(th.entry, instance)}
+}
+
+func (th planeWidthSegmentPointsReading) At(T ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
+	return th.fact.At(T)
 }
 
 type planeWidthTranslateThm struct{ entry *registry.ProofEntry }
@@ -351,37 +554,6 @@ func (th polygonFanDefThm) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], n ext.Ty
 	return At(th.entry, S, n, a, v)
 }
 
-type priceFromSpectralOrderThm struct{ entry *registry.ProofEntry }
-
-func (th priceFromSpectralOrderThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th priceFromSpectralOrderThm) DepName() string { return th.entry.Name }
-
-func (th priceFromSpectralOrderThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th priceFromSpectralOrderThm) Inst(bindA, bindB TypeBinding) Fact {
-	return Inst(th.entry, bindA, bindB)
-}
-
-func (th priceFromSpectralOrderThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M, J ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, J, H, T, U)
-}
-
-type priceFromSpectralOrderReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th priceFromSpectralOrderReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th priceFromSpectralOrderThm) Read[S interface {
-	proof.StructurePhantom
-	comm_ring.CommRingStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) priceFromSpectralOrderReading[Car0] {
-	return priceFromSpectralOrderReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th priceFromSpectralOrderReading[Car0]) At[Type0, Type1 TypePhantom](M, J ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
-	return th.fact.At(M, J, H, T, U)
-}
-
 type productOverThreePointsThm struct{ entry *registry.ProofEntry }
 
 func (th productOverThreePointsThm) Entry() *registry.ProofEntry { return th.entry }
@@ -411,80 +583,6 @@ func (th productOverThreePointsThm) Read[S interface {
 
 func (th productOverThreePointsReading[Car0]) At[Type0, Type1 TypePhantom](x, y, z ext.Typed[Type1], g ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.fact.At(x, y, z, g)
-}
-
-type restrictionByWeightedLabelMapThm struct{ entry *registry.ProofEntry }
-
-func (th restrictionByWeightedLabelMapThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th restrictionByWeightedLabelMapThm) DepName() string { return th.entry.Name }
-
-func (th restrictionByWeightedLabelMapThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th restrictionByWeightedLabelMapThm) Inst(bindA, bindB TypeBinding) Fact {
-	return Inst(th.entry, bindA, bindB)
-}
-
-func (th restrictionByWeightedLabelMapThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]], φ ext.Typed[ext.Fun3[Type1, ext.Fun[Nat, Nat], Nat, Nat]], a ext.Typed[ext.Fun2[Type1, ext.Fun[Nat, Nat], Type0]]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T, U, φ, a)
-}
-
-type restrictionByWeightedLabelMapReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th restrictionByWeightedLabelMapReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th restrictionByWeightedLabelMapThm) Read[S interface {
-	proof.StructurePhantom
-	comm_ring.CommRingStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) restrictionByWeightedLabelMapReading[Car0] {
-	return restrictionByWeightedLabelMapReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th restrictionByWeightedLabelMapReading[Car0]) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]], φ ext.Typed[ext.Fun3[Type1, ext.Fun[Nat, Nat], Nat, Nat]], a ext.Typed[ext.Fun2[Type1, ext.Fun[Nat, Nat], Type0]]) Fact {
-	return th.fact.At(J, T, U, φ, a)
-}
-
-type shiftedMultiplesBoundThm struct{ entry *registry.ProofEntry }
-
-func (th shiftedMultiplesBoundThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th shiftedMultiplesBoundThm) DepName() string { return th.entry.Name }
-
-func (th shiftedMultiplesBoundThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th shiftedMultiplesBoundThm) At(a, b ext.Typed[Real]) Fact {
-	return At(th.entry, a, b)
-}
-
-type siteProductNonzeroThm struct{ entry *registry.ProofEntry }
-
-func (th siteProductNonzeroThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th siteProductNonzeroThm) DepName() string { return th.entry.Name }
-
-func (th siteProductNonzeroThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th siteProductNonzeroThm) Inst(bindA, bindB TypeBinding) Fact {
-	return Inst(th.entry, bindA, bindB)
-}
-
-func (th siteProductNonzeroThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T, U)
-}
-
-type siteProductNonzeroReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th siteProductNonzeroReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th siteProductNonzeroThm) Read[S interface {
-	proof.StructurePhantom
-	integral_domain.IntegralDomainStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) siteProductNonzeroReading[Car0] {
-	return siteProductNonzeroReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th siteProductNonzeroReading[Car0]) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
-	return th.fact.At(J, T, U)
 }
 
 type translateFiniteNonemptyThm struct{ entry *registry.ProofEntry }
@@ -553,4 +651,28 @@ func (th triangleWireBoundThm) Read(instance any) triangleWireBoundReading {
 
 func (th triangleWireBoundReading) At[Type1 TypePhantom](x, y, z *proof.Member[Type1, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, y, z), x, y, z)
+}
+
+type widthConvexPointThm struct{ entry *registry.ProofEntry }
+
+func (th widthConvexPointThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th widthConvexPointThm) DepName() string { return th.entry.Name }
+
+func (th widthConvexPointThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th widthConvexPointThm) At(Z ext.Typed[ext.Set[ext.Fun[Nat, Real]]], x, y ext.Typed[ext.Fun[Nat, Real]], t ext.Typed[Real]) Fact {
+	return At(th.entry, Z, x, y, t)
+}
+
+type widthConvexPointReading struct{ fact Fact }
+
+func (th widthConvexPointReading) AsFact() Fact { return th.fact }
+
+func (th widthConvexPointThm) Read(instance any) widthConvexPointReading {
+	return widthConvexPointReading{fact: Read(th.entry, instance)}
+}
+
+func (th widthConvexPointReading) At(x, y ext.Typed[ext.Fun[Nat, Real]], t ext.Typed[Real]) Fact {
+	return th.fact.At(x, y, t)
 }

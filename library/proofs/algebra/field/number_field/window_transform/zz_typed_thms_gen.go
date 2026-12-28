@@ -11,7 +11,6 @@ import (
 	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -24,129 +23,128 @@ import (
 // family reads it from there, so the Go type is ONE type wherever a
 // signature spells it. A proof file of this family names them bare.
 type (
-	Complex                    = complex_field.Complex
-	FieldOps[X TypePhantom]    = field.FieldOps[X]
-	Permutation[X TypePhantom] = symmetric_group.Permutation[X]
+	Complex                 = complex_field.Complex
+	FieldOps[X TypePhantom] = field.FieldOps[X]
 )
 
-type laplaceIntegrableDefThm struct{ entry *registry.ProofEntry }
+type budgetDeficitHolomorphyThm struct{ entry *registry.ProofEntry }
 
-func (th laplaceIntegrableDefThm) Entry() *registry.ProofEntry { return th.entry }
+func (th budgetDeficitHolomorphyThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th laplaceIntegrableDefThm) DepName() string { return th.entry.Name }
+func (th budgetDeficitHolomorphyThm) DepName() string { return th.entry.Name }
 
-func (th laplaceIntegrableDefThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th budgetDeficitHolomorphyThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th laplaceIntegrableDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
+func (th budgetDeficitHolomorphyThm) At(K ext.Typed[FieldOps[Complex]], b, a, C ext.Typed[Real], k, r ext.Typed[Nat]) Fact {
+	return At(th.entry, K, b, a, C, k, r)
 }
 
-func (th laplaceIntegrableDefThm) At(q ext.Typed[ext.Fun[Real, Real]], z ext.Typed[Complex]) Fact {
-	return At(th.entry, q, z)
+type budgetDeficitHolomorphyReading struct{ fact Fact }
+
+func (th budgetDeficitHolomorphyReading) AsFact() Fact { return th.fact }
+
+func (th budgetDeficitHolomorphyThm) Read(instance any) budgetDeficitHolomorphyReading {
+	return budgetDeficitHolomorphyReading{fact: Read(th.entry, instance)}
 }
 
-type laplaceTransformDefThm struct{ entry *registry.ProofEntry }
-
-func (th laplaceTransformDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th laplaceTransformDefThm) DepName() string { return th.entry.Name }
-
-func (th laplaceTransformDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th laplaceTransformDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
+func (th budgetDeficitHolomorphyReading) At(b, a, C ext.Typed[Real], k, r ext.Typed[Nat]) Fact {
+	return th.fact.At(b, a, C, k, r)
 }
 
-func (th laplaceTransformDefThm) At(q ext.Typed[ext.Fun[Real, Real]], z ext.Typed[Complex]) Fact {
-	return At(th.entry, q, z)
+type budgetRealZerosThm struct{ entry *registry.ProofEntry }
+
+func (th budgetRealZerosThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th budgetRealZerosThm) DepName() string { return th.entry.Name }
+
+func (th budgetRealZerosThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th budgetRealZerosThm) At(K ext.Typed[FieldOps[Complex]], b, a, C ext.Typed[Real], k, r ext.Typed[Nat], σ ext.Typed[Real]) Fact {
+	return At(th.entry, K, b, a, C, k, r, σ)
 }
 
-type logBucketComparisonThm struct{ entry *registry.ProofEntry }
+type budgetRealZerosReading struct{ fact Fact }
 
-func (th logBucketComparisonThm) Entry() *registry.ProofEntry { return th.entry }
+func (th budgetRealZerosReading) AsFact() Fact { return th.fact }
 
-func (th logBucketComparisonThm) DepName() string { return th.entry.Name }
-
-func (th logBucketComparisonThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th logBucketComparisonThm) At(R ext.Typed[ext.Fun[Real, Real]], u, v ext.Typed[Real]) Fact {
-	return At(th.entry, R, u, v)
+func (th budgetRealZerosThm) Read(instance any) budgetRealZerosReading {
+	return budgetRealZerosReading{fact: Read(th.entry, instance)}
 }
 
-type logBucketComparisonReading struct{ fact Fact }
-
-func (th logBucketComparisonReading) AsFact() Fact { return th.fact }
-
-func (th logBucketComparisonThm) Read(instance any) logBucketComparisonReading {
-	return logBucketComparisonReading{fact: Read(th.entry, instance)}
+func (th budgetRealZerosReading) At(b, a, C ext.Typed[Real], k, r ext.Typed[Nat], σ ext.Typed[Real]) Fact {
+	return th.fact.At(b, a, C, k, r, σ)
 }
 
-func (th logBucketComparisonReading) At(u, v ext.Typed[Real]) Fact {
-	return th.fact.At(u, v)
+type budgetSumTransformThm struct{ entry *registry.ProofEntry }
+
+func (th budgetSumTransformThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th budgetSumTransformThm) DepName() string { return th.entry.Name }
+
+func (th budgetSumTransformThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th budgetSumTransformThm) At(K ext.Typed[FieldOps[Complex]], b, a ext.Typed[Real], k ext.Typed[Nat]) Fact {
+	return At(th.entry, K, b, a, k)
 }
 
-type logBucketDefThm struct{ entry *registry.ProofEntry }
+type budgetSumTransformReading struct{ fact Fact }
 
-func (th logBucketDefThm) Entry() *registry.ProofEntry { return th.entry }
+func (th budgetSumTransformReading) AsFact() Fact { return th.fact }
 
-func (th logBucketDefThm) DepName() string { return th.entry.Name }
-
-func (th logBucketDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th logBucketDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
+func (th budgetSumTransformThm) Read(instance any) budgetSumTransformReading {
+	return budgetSumTransformReading{fact: Read(th.entry, instance)}
 }
 
-func (th logBucketDefThm) At(R ext.Typed[ext.Fun[Real, Real]], n ext.Typed[Nat]) Fact {
-	return At(th.entry, R, n)
+func (th budgetSumTransformReading) At(b, a ext.Typed[Real], k ext.Typed[Nat]) Fact {
+	return th.fact.At(b, a, k)
 }
 
-type windowCenteredSumTransformThm struct{ entry *registry.ProofEntry }
+type budgetZeroFreeThm struct{ entry *registry.ProofEntry }
 
-func (th windowCenteredSumTransformThm) Entry() *registry.ProofEntry { return th.entry }
+func (th budgetZeroFreeThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th windowCenteredSumTransformThm) DepName() string { return th.entry.Name }
+func (th budgetZeroFreeThm) DepName() string { return th.entry.Name }
 
-func (th windowCenteredSumTransformThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th budgetZeroFreeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th windowCenteredSumTransformThm) At(K ext.Typed[FieldOps[Complex]], b ext.Typed[Real], k ext.Typed[Nat], c ext.Typed[Permutation[Complex]], z ext.Typed[Complex]) Fact {
-	return At(th.entry, K, b, k, c, z)
+func (th budgetZeroFreeThm) At(K ext.Typed[FieldOps[Complex]], b, a, C ext.Typed[Real], k, r ext.Typed[Nat], z ext.Typed[Complex]) Fact {
+	return At(th.entry, K, b, a, C, k, r, z)
 }
 
-type windowCenteredSumTransformReading struct{ fact Fact }
+type budgetZeroFreeReading struct{ fact Fact }
 
-func (th windowCenteredSumTransformReading) AsFact() Fact { return th.fact }
+func (th budgetZeroFreeReading) AsFact() Fact { return th.fact }
 
-func (th windowCenteredSumTransformThm) Read(instance any) windowCenteredSumTransformReading {
-	return windowCenteredSumTransformReading{fact: Read(th.entry, instance)}
+func (th budgetZeroFreeThm) Read(instance any) budgetZeroFreeReading {
+	return budgetZeroFreeReading{fact: Read(th.entry, instance)}
 }
 
-func (th windowCenteredSumTransformReading) At(b ext.Typed[Real], k ext.Typed[Nat], c ext.Typed[Permutation[Complex]], z ext.Typed[Complex]) Fact {
-	return th.fact.At(b, k, c, z)
+func (th budgetZeroFreeReading) At(b, a, C ext.Typed[Real], k, r ext.Typed[Nat], z ext.Typed[Complex]) Fact {
+	return th.fact.At(b, a, C, k, r, z)
 }
 
-type windowErrorBoundHolomorphyThm struct{ entry *registry.ProofEntry }
+type nfMangoldtWeightedCoeffThm struct{ entry *registry.ProofEntry }
 
-func (th windowErrorBoundHolomorphyThm) Entry() *registry.ProofEntry { return th.entry }
+func (th nfMangoldtWeightedCoeffThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th windowErrorBoundHolomorphyThm) DepName() string { return th.entry.Name }
+func (th nfMangoldtWeightedCoeffThm) DepName() string { return th.entry.Name }
 
-func (th windowErrorBoundHolomorphyThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th nfMangoldtWeightedCoeffThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th windowErrorBoundHolomorphyThm) At(K ext.Typed[FieldOps[Complex]], b ext.Typed[Real], k ext.Typed[Nat], C ext.Typed[Real], c ext.Typed[Permutation[Complex]]) Fact {
-	return At(th.entry, K, b, k, C, c)
+func (th nfMangoldtWeightedCoeffThm) At(K ext.Typed[FieldOps[Complex]], n ext.Typed[Nat]) Fact {
+	return At(th.entry, K, n)
 }
 
-type windowErrorBoundHolomorphyReading struct{ fact Fact }
+type weightedWindowSumTransformThm struct{ entry *registry.ProofEntry }
 
-func (th windowErrorBoundHolomorphyReading) AsFact() Fact { return th.fact }
+func (th weightedWindowSumTransformThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th windowErrorBoundHolomorphyThm) Read(instance any) windowErrorBoundHolomorphyReading {
-	return windowErrorBoundHolomorphyReading{fact: Read(th.entry, instance)}
-}
+func (th weightedWindowSumTransformThm) DepName() string { return th.entry.Name }
 
-func (th windowErrorBoundHolomorphyReading) At(b ext.Typed[Real], k ext.Typed[Nat], C ext.Typed[Real], c ext.Typed[Permutation[Complex]]) Fact {
-	return th.fact.At(b, k, C, c)
+func (th weightedWindowSumTransformThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th weightedWindowSumTransformThm) At(w ext.Typed[ext.Fun2[Nat, Nat, Real]], M, b ext.Typed[Real], k ext.Typed[Nat], z ext.Typed[Complex]) Fact {
+	return At(th.entry, w, M, b, k, z)
 }
 
 type windowFactorDefThm struct{ entry *registry.ProofEntry }
@@ -163,54 +161,6 @@ func (th windowFactorDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th windowFactorDefThm) At(b ext.Typed[Real], w ext.Typed[Complex]) Fact {
 	return At(th.entry, b, w)
-}
-
-type windowGroupSumContinuationThm struct{ entry *registry.ProofEntry }
-
-func (th windowGroupSumContinuationThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th windowGroupSumContinuationThm) DepName() string { return th.entry.Name }
-
-func (th windowGroupSumContinuationThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th windowGroupSumContinuationThm) At(K ext.Typed[FieldOps[Complex]], b ext.Typed[Real], k ext.Typed[Nat]) Fact {
-	return At(th.entry, K, b, k)
-}
-
-type windowGroupSumContinuationReading struct{ fact Fact }
-
-func (th windowGroupSumContinuationReading) AsFact() Fact { return th.fact }
-
-func (th windowGroupSumContinuationThm) Read(instance any) windowGroupSumContinuationReading {
-	return windowGroupSumContinuationReading{fact: Read(th.entry, instance)}
-}
-
-func (th windowGroupSumContinuationReading) At(b ext.Typed[Real], k ext.Typed[Nat]) Fact {
-	return th.fact.At(b, k)
-}
-
-type windowGroupSumTransformThm struct{ entry *registry.ProofEntry }
-
-func (th windowGroupSumTransformThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th windowGroupSumTransformThm) DepName() string { return th.entry.Name }
-
-func (th windowGroupSumTransformThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th windowGroupSumTransformThm) At(K ext.Typed[FieldOps[Complex]], b ext.Typed[Real], k ext.Typed[Nat], z ext.Typed[Complex]) Fact {
-	return At(th.entry, K, b, k, z)
-}
-
-type windowGroupSumTransformReading struct{ fact Fact }
-
-func (th windowGroupSumTransformReading) AsFact() Fact { return th.fact }
-
-func (th windowGroupSumTransformThm) Read(instance any) windowGroupSumTransformReading {
-	return windowGroupSumTransformReading{fact: Read(th.entry, instance)}
-}
-
-func (th windowGroupSumTransformReading) At(b ext.Typed[Real], k ext.Typed[Nat], z ext.Typed[Complex]) Fact {
-	return th.fact.At(b, k, z)
 }
 
 type windowKernelTransformThm struct{ entry *registry.ProofEntry }
@@ -239,6 +189,18 @@ func (th windowTransformDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th windowTransformDefThm) At(b ext.Typed[Real], z ext.Typed[Complex]) Fact {
 	return At(th.entry, b, z)
+}
+
+type windowTransformPositiveThm struct{ entry *registry.ProofEntry }
+
+func (th windowTransformPositiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowTransformPositiveThm) DepName() string { return th.entry.Name }
+
+func (th windowTransformPositiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowTransformPositiveThm) At(b, σ ext.Typed[Real]) Fact {
+	return At(th.entry, b, σ)
 }
 
 type windowTransformStripThm struct{ entry *registry.ProofEntry }

@@ -2,7 +2,8 @@
 
 This chapter is Euclidean division on ℕ: both constants are minted
 here, with their ε-free specification, uniqueness, value laws, bounds
-and iteration laws developed in `nat_div_mod.go`.
+and iteration laws developed in `nat_div_mod.go`. The chapter also mints
+`nat_digit`, the digits of a number in a base ([digits.go](digits.go)).
 
 The chapter sits ABOVE the order: `Division`'s specification states
 the remainder bound `nat_mod(m, n) < n`, so the definitional layer already
@@ -20,7 +21,9 @@ The sections follow this reading order:
 - **Uniqueness**. A bounded remainder pins the
   representation: any pair meeting the three conditions IS (nat_div, nat_mod).
   The lemma form does the work; `DivModUniq` / `DivUniq` / `ModUniq`
-  are its projections.
+  are its projections. Read at a multiply-add, it decodes: u copies of N
+  with j < N added divide back into the quotient u and the remainder j
+  (`DivModMultAdd`).
 - **Values**. The ground table: dividing zero,
   dividing by self, the remainder's bound, and the `nat_mod = 0` ⇔
   exact-division bridge.
@@ -35,3 +38,17 @@ The sections follow this reading order:
   2 · div(n, d) and 2 · div(n, d) + 1 (FloorDoubleBound).
 - **Iteration**. Nested division: dividing twice is
   dividing by the product, and nat_mod is idempotent.
+- **Powers of two** ([powers_of_two.go](powers_of_two.go)). A residue
+  modulo 2^k lies below 2^k (`ModPowTwoLess`), and a power of a linear
+  function of w, doubled, is eventually below 2^w
+  (`PowTwoOvertakesPolynomial`): dividing w by d + 1 brings the bound
+  to `nat_order.PowTwoOvertakesLinear`.
+- **Digits** ([digits.go](digits.go)). `nat_digit(b, x, j)`, digit j
+  of x in base b, is the quotient of x by b^j reduced mod b (`DigitDef`).
+  The lowest digit is the remainder by b (`DigitZero`), a digit lies
+  below a nonzero base (`DigitLess`), and in a base b^w digit j is the
+  quotient by b^(wj) reduced mod b^w (`DigitPowBase`). Dividing by b^k
+  moves the digits down by k (`DigitShift`), reducing mod b^k keeps the
+  digits below k (`DigitMod`), the digits of digit k in base b^m are
+  digits mk + j in base b (`DigitOfDigit`), and a number below b^n is
+  determined by its first n digits (`DigitsDetermine`).

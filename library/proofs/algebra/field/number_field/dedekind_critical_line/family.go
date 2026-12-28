@@ -3,6 +3,7 @@ package dedekind_critical_line
 import (
 	_ "embed"
 	. "github.com/euc-ai/xugo/library/authoring"
+	_ "github.com/euc-ai/xugo/library/proofs/complex/prime_tauberian"
 	"github.com/euc-ai/xugo/library/registry"
 )
 

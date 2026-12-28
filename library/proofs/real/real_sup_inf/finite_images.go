@@ -1,7 +1,8 @@
 // finite_images.go — the extrema of a real function on a finite inhabited
-// set: they are attained and bound the function, a pointwise bound passes
-// to them, and on pairs of two such sets the extrema of a sum are the sums
-// of the extrema. A value bounding all others is the supremum or infimum.
+// set: they are attained and bound the function, so it takes a least value;
+// a pointwise bound passes to them, and on pairs of two such sets the
+// extrema of a sum are the sums of the extrema. A value bounding all others
+// is the supremum or infimum.
 
 package real_sup_inf
 
@@ -78,6 +79,28 @@ var FiniteImageExtrema = finiteImageExtremaThm{family.Add(registry.ProofEntry{
 							"so it is at least their infimum",
 							By(value, least))
 					}))))
+	}),
+})}
+
+// FiniteLeastValue — a real function on a finite inhabited set takes a least
+// value there: at a point where it attains its infimum.
+var FiniteLeastValue = finiteLeastValueThm{family.Add(registry.ProofEntry{
+	Name: "FiniteLeastValue",
+	Key:  "prop_abec47612e4de886",
+	Build: family.Theorem(Statement{
+		Binders:    "∀S:set(A). ∀F:(A → real).",
+		Hypotheses: []string{"finite(S)", "S ≠ ∅⟨A:A⟩"},
+		Conclusion: "∃m:A. m ∈ S ∧ (∀i:A. i ∈ S ⇒ F(m) ≤ F(i))",
+	}, func(a *Argument, S *Expr[Set[A]], F *Arrow[A, Real], finite, nonempty Fact) {
+		extrema := FiniteImageExtrema.At(S, F)
+		m, attains := a.ObtainAs[A](
+			"let F attain its infimum at m",
+			"∃m:A. m ∈ S ∧ F(m) = inf(image(F, S))",
+			By(finite, nonempty, extrema))
+		a.Take(m)
+		a.Show(
+			"m lies in S, and the infimum lies below F on S",
+			By(Normalized, attains, finite, nonempty, extrema))
 	}),
 })}
 

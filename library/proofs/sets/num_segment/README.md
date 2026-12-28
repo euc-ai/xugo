@@ -36,11 +36,14 @@ range and its recursion clauses, which peel one index off a fold;
 membership they cite nothing for, since the definition declares that
 the closers read `i ∈ m .. n` as the pair of inequalities their own
 statements are written with (`MembershipRead`), and `Membership` states
-that reading for a rewrite or an instance. Two members are cited for what
-they say about finite sets at large: a map of the numbers below k into
+that reading for a rewrite or an instance. What they cite about finite
+sets at large is here too: a map of the numbers below k into
 themselves that never repeats a value misses none of them
-(`BelowStrictInjectiveOnto`), and a set of anything at all is finite
-exactly when some interval indexes it injectively (`FiniteIndex`).
+(`BelowStrictInjectiveOnto`), a set of anything at all is finite
+exactly when some interval indexes it injectively (`FiniteIndex`), and a
+finite set is listed by the numbers below its size (`FiniteEnumeration`,
+`FiniteListing`, `FiniteListingFromPrefix`) or numbered from any offset
+on (`FiniteNumberingFrom`).
 
 ## The four movements
 
@@ -126,6 +129,9 @@ written with.
 |---|---|
 | `FiniteEnumeration` | A finite set is listed by the numbers below its size, each point once |
 | `FiniteListingFromPrefix` | A list of distinct points of a finite set extends to a listing of all of it by the numbers below its size, with an inverse giving each point's place. |
+| `FiniteBlockListing` | Number the entries of a finite family of blocks consecutively in either order of the blocks. Each block keeps its internal order, and the listing records its offset and an inverse for every position. |
+| `FiniteListing` | A finite set is listed by the numbers below its size, with an inverse giving each point's place. |
+| `PositionListing` | The positions (i, j) with i below a and j below m(i) are listed by the numbers below their count, with an inverse giving each position's place. |
 | `DigitRowSetCode` | Nonempty sets of at most m rows of k digits below W have a one-to-one code below W^(km). |
 | `FiniteNumberingFrom` | A finite set is numbered one-to-one by the card(s) numbers from any offset on. |
 | `RelabelIntoSegment` | A finite set E is numbered into the segment from n below n + card(E) so that a family of values on E with a property exists exactly when a tuple agreeing with a given one below n carries such a family on the segment. |
@@ -167,3 +173,27 @@ These number finitely many blocks of coordinates into one environment and pin so
 | `FiniteTupleAddresses` | A finite family of finite coordinate blocks has disjoint addresses below the number of its cells. Compatible entries paste into a single everywhere carrier-valued tuple by filling unused addresses. |
 | `ExtendPinnedWitness` | Representing a test by extension of a finite coordinate tuple preserves a pin and a legality condition that depend only on the original coordinates. |
 | `ChartPinCoordinates` | A distinguished coordinate and an indexed family of chart functions are one finite set of pinned addresses. The same lookup works for every point evaluation. |
+
+## König's lemma ([automorphism_konig.go](automorphism_konig.go))
+
+A tower of finite nonempty levels, every point of a level standing above some point of the level below, has a thread through all its levels. Only a relation between consecutive levels is asked, not a map from each level to the one below; the finiteness of the levels is what the lemma needs.
+
+| Member | Statement |
+|---|---|
+| `KonigLemma` | When every level S(n) is finite and nonempty and every point of level n + 1 stands in R(n) to some point of level n, one sequence picks a point of every level, each standing in R to the point it picks below. |
+
+## Induction up a binary tree of dyadic positions ([dyadic_tree_induct.go](dyadic_tree_induct.go))
+
+The positions below 2^d at depth d, each the parent of the positions 2j and 2j + 1 one level down, form a binary tree of height n over its leaves below 2^n; a property carried from the leaves through every pair of children to their parent holds at the root, with the orders at the leaves added up to the root.
+
+| Member | Statement |
+|---|---|
+| `DyadicTreeInduct` | For `A ⊆ {i \| i ≤ 2^n}` and a property `P(h, d, j, u)` of height, depth, position and order: if every leaf `j < 2^n` has `P(0, n, j, COND(j + 1 ∈ A, 1, 0))`, and `P(h, suc(d), 2j, u) ∧ P(h, suc(d), 2j + 1, v)` with `suc(h) + d = n`, `j < 2^d`, `u + v ≤ card(A)` gives `P(suc(h), d, j, u + v)`, then `P(n, 0, 0, card(delete(A, 0)))` and `card(A) = COND(0 ∈ A, 1, 0) + card(delete(A, 0))` |
+
+## The members of a set in increasing order ([nth_member.go](nth_member.go))
+
+`num_set_nth(F, i)` is the member of a set F of natural numbers with exactly i members of F below it. For a finite set it lists the members in increasing order as i runs below their number, which is how a statement carries one index for each member of a finite set of numbers; at an i that numbers no member nothing is said of its value.
+
+| Member | Statement |
+|---|---|
+| `NumSetNthDef` | `num_set_nth`: set(num) → num → num |

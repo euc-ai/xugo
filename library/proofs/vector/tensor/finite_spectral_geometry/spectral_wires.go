@@ -588,7 +588,7 @@ var ZeroWirePlacementInvariant = zeroWirePlacementInvariantThm{family.Add(regist
 		finite := a.Have(
 			"the tensor has finitely many indices",
 			"finite(I)",
-			By(onT, site_tensor.OnFinite.At(ring, I, T)))
+			ByStructure(onT))
 		outside := a.Have(
 			"the tensor has unit labels outside its indices",
 			"∀i:num. i ∉ I ⇒ T.labels(i) = {λk:num. 0}",

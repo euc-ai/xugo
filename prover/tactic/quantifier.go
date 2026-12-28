@@ -98,18 +98,28 @@ func StripQuantTactic(goal Prop) *SubGoals {
 // HypDisjTacticAt, so the wire layer reports a clean failure instead
 // of Skolemizing a different hypothesis.
 func StripQuantAtTactic(goal Prop, hypIdx int) *SubGoals {
-	return StripQuantAtTacticUnder(goal, hypIdx, nil)
+	return StripQuantAtTacticUnder(goal, hypIdx, 0, nil)
 }
 
-// StripQuantAtTacticUnder is StripQuantAtTactic under a scope wider
-// than the goal (freshenBinders): no witness it fixes is a variable
-// refused reports.
-func StripQuantAtTacticUnder(goal Prop, hypIdx int, refused func(VarTerm) bool) *SubGoals {
-	if hypIdx < 0 || hypIdx >= goal.NumHyps() {
+// StripQuantAtTacticUnder is StripQuantAtTactic for the first count
+// binders of the prefix, under a scope wider than the goal
+// (freshenBinders): no witness it fixes is a variable refused reports.
+//
+// A count of 0 opens the whole prefix. A positive count opens that many
+// binders from the front and leaves the rest bound in the hypothesis:
+//
+//	Goal:    ∃x y z. P(x, y, z), Γ ⊢ C         count 2
+//	Subgoal: ∃z. P(x₀, y₀, z), Γ ⊢ C
+//
+// The witnesses are the ones the whole strip fixes for those binders,
+// so a prefix opened in parts mints the names it mints opened at once.
+// nil where the prefix has fewer binders than count.
+func StripQuantAtTacticUnder(goal Prop, hypIdx, count int, refused func(VarTerm) bool) *SubGoals {
+	if hypIdx < 0 || hypIdx >= goal.NumHyps() || count < 0 {
 		return nil
 	}
 	return throughMembershipAt(goal, hypIdx, func(goal Prop, i int) *SubGoals {
-		return hypExistsTacticUnder(goal, i, refused)
+		return hypExistsTacticUnder(goal, i, count, refused)
 	})
 }
 
@@ -155,12 +165,13 @@ func freshenBinders(goal Prop, t Term, subscript func(prop.TermNamePredicate) pr
 // i. Callers guarantee the index is in range; the shape check lives
 // here so the pick-first loop and the at-index entry share exactly
 // one implementation.
-func hypExistsTacticAt(goal Prop, i int) *SubGoals { return hypExistsTacticUnder(goal, i, nil) }
+func hypExistsTacticAt(goal Prop, i int) *SubGoals { return hypExistsTacticUnder(goal, i, 0, nil) }
 
-// hypExistsTacticUnder is hypExistsTacticAt whose witnesses are none
-// of the variables refused reports (freshenBinders).
-func hypExistsTacticUnder(goal Prop, i int, refused func(VarTerm) bool) *SubGoals {
-	vars, body, ok := existsWitnesses(goal, i, refused)
+// hypExistsTacticUnder is hypExistsTacticAt for the first count binders
+// of the prefix, the whole of it at 0, whose witnesses are none of the
+// variables refused reports (freshenBinders).
+func hypExistsTacticUnder(goal Prop, i, count int, refused func(VarTerm) bool) *SubGoals {
+	vars, body, ok := existsWitnesses(goal, i, count, refused)
 	if !ok {
 		return nil
 	}
@@ -170,7 +181,7 @@ func hypExistsTacticUnder(goal Prop, i int, refused func(VarTerm) bool) *SubGoal
 		p := WrapProp(thms[0])
 		if p.HasHyp(body) {
 			_body := body
-			for _, v := range vars.Backward() {
+			for _, v := range slices.Backward(vars) {
 				p = p.HypExists(v, _body)
 				_body = Exists(v)(_body)
 			}
@@ -182,45 +193,72 @@ func hypExistsTacticUnder(goal Prop, i int, refused func(VarTerm) bool) *SubGoal
 }
 
 // existsWitnesses is the ∃-elimination's reading of the hypothesis at
-// i: the variables it fixes, one per binder of the leading ∃-prefix in
-// the prefix's order, each renamed apart from the goal's free names and
-// from what refused reports (freshenBinders), and the body under them.
-// ok is false where the hypothesis is no ∃.
-func existsWitnesses(goal Prop, i int, refused func(VarTerm) bool) (vars ext.VarList, body Term, ok bool) {
+// i: the variables it fixes, one per binder it opens in the prefix's
+// order, each renamed apart from the goal's free names and from what
+// refused reports (freshenBinders), and the body under them. It opens
+// the whole leading ∃-prefix at count 0, and its first count binders
+// otherwise, the body then the rest of the prefix over the prefix's
+// body. ok is false where the hypothesis is no ∃, and where its prefix
+// has fewer binders than count.
+func existsWitnesses(goal Prop, i, count int, refused func(VarTerm) bool) (vars []VarTerm, body Term, ok bool) {
 	h := goal.Hyp(i)
 	if ext.MatchesEXISTS(h).IsZero() {
-		return ext.VarList{}, nil, false
+		return nil, nil, false
 	}
 	h = freshenBinders(goal, h, prop.SubscriptExistsVars, func(t Term) []VarTerm {
-		witnesses, _ := ext.DecomposesEXISTS(t)
-		return slices.Collect(witnesses.Iter())
+		opened, _, _ := leadingExists(t, count)
+		return opened
 	}, refused)
-	vars, body = ext.DecomposesEXISTS(h)
-	return vars, body, true
+	return leadingExists(h, count)
+}
+
+// leadingExists reads t's leading ∃-prefix as the strip opens it: the
+// whole prefix and its body at count 0; at a positive count the first
+// count binders, and for the body the remaining binders bound again
+// over the prefix's body. The binders are the ones the whole prefix
+// decomposes into (ext.DecomposesEXISTS), so those of a part are those
+// of the whole. ok is false where the prefix has fewer than count.
+func leadingExists(t Term, count int) (vars []VarTerm, body Term, ok bool) {
+	prefix, body := ext.DecomposesEXISTS(t)
+	vars = slices.Collect(prefix.Iter())
+	if count == 0 || count == len(vars) {
+		return vars, body, true
+	}
+	if count > len(vars) {
+		return vars, body, false
+	}
+	for _, v := range slices.Backward(vars[count:]) {
+		body = Exists(v)(body)
+	}
+	return vars[:count], body, true
 }
 
 // ExistsWitnessesAt are the variables StripQuantAtTacticUnder fixes at
-// the hypothesis hypIdx, one per binder of its leading ∃-prefix, in the
-// prefix's order: witness k stands for binder k, whatever the two are
-// named. The hypothesis is read as that strip reads it, an ∃ as written
-// or a set-builder membership through its reading. nil where the strip
-// does not apply.
-func ExistsWitnessesAt(goal Prop, hypIdx int, refused func(VarTerm) bool) []VarTerm {
-	if hypIdx < 0 || hypIdx >= goal.NumHyps() {
+// the hypothesis hypIdx for the same count, one per binder it opens, in
+// the prefix's order: witness k stands for binder k, whatever the two
+// are named. The hypothesis is read as that strip reads it, an ∃ as
+// written or a set-builder membership through its reading. nil where
+// the strip does not apply.
+func ExistsWitnessesAt(goal Prop, hypIdx, count int, refused func(VarTerm) bool) []VarTerm {
+	if hypIdx < 0 || hypIdx >= goal.NumHyps() || count < 0 {
 		return nil
 	}
-	if vars, _, ok := existsWitnesses(goal, hypIdx, refused); ok {
-		return slices.Collect(vars.Iter())
+	if !ext.MatchesEXISTS(goal.Hyp(hypIdx)).IsZero() {
+		vars, _, ok := existsWitnesses(goal, hypIdx, count, refused)
+		if !ok {
+			return nil
+		}
+		return vars
 	}
 	read, at := membershipReadAt(goal, hypIdx)
 	if read == nil {
 		return nil
 	}
-	vars, _, ok := existsWitnesses(read.ChildGoal(0), at, refused)
+	vars, _, ok := existsWitnesses(read.ChildGoal(0), at, count, refused)
 	if !ok {
 		return nil
 	}
-	return slices.Collect(vars.Iter())
+	return vars
 }
 
 // StripQuant1Tactic is the bounded single-binder sibling of

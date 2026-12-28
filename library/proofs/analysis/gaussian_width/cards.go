@@ -44,8 +44,7 @@ var GaussianPlane = gaussianPlaneThm{family.Add(registry.ProofEntry{
 			"    measure_integral(vec_plane, " +
 			"        borel_sets(euclidean_topology(2)), " +
 			"        product_lebesgue(2), " +
-			"        λx:(num → real). " +
-			"            dot⟨2⟩(real_add, real_mul, v, x) ^ 2 * exp(-‖x‖_2 ^ 2 / &2) / (&2 * π)) = " +
+			"        λx:(num → real). ⟪v, x⟫_2 ^ 2 * exp(-‖x‖_2 ^ 2 / &2) / (&2 * π)) = " +
 			"    ‖v‖_2 ^ 2)",
 	},
 		"Use polar integration and change of variables to get a uniform angle and E‖g‖ "+

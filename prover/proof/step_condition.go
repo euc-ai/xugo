@@ -68,18 +68,30 @@ type conditioner struct {
 	// By's ladder runs with the numeral reading (_ByStep.numerals), and no
 	// other door's.
 	numerals bool
+	// universe is the door reading memberships in 𝕌 at the rung: the
+	// attempts a By's ladder runs with the universe reading
+	// (_ByStep.universe), and no other door's. sight is where the rung
+	// notes such a membership in a statement it reads (rungOpts.sight):
+	// the By ladder's, nil for the standalone doors.
+	universe bool
+	sight    *bool
 	// cut names the stage of the last conditionLeaf that ctx ended
 	// before it reached its end; empty where every stage ran to its end.
 	// A stage that was cut changed nothing, so the leaf is not the one
 	// a run with no deadline conditions, and the door does not go on to
 	// close it: the By raises its cut-off, the auto door declines.
 	cut string
+	// identity is the route by which the last conditionLeaf closed its
+	// leaf on an identity of its statements, and not at the apply rung:
+	// the choice identity's (conditionOpts.choice) or the stated-twice
+	// identity's (conditionOpts.twice). Empty where it closed none so.
+	identity string
 }
 
 // rung is the apply rung's reading for this door at the top depth.
 func (c *conditioner) rung() rungOpts {
 	return rungOpts{depth: antecedentApplies, arith: c.arith, scope: c.scope, ctx: c.ctx, discharge: context.Background(),
-		plain: !c.numerals}
+		plain: !c.numerals, universe: c.universe, sight: c.sight}
 }
 
 // conditionOpts is the closer applicability matrix: the split and the strip
@@ -112,6 +124,44 @@ type conditionOpts struct {
 	// it a stored plan is applied as recorded.
 	wide   bool
 	denote bool
+	// choice asks the choice identity of the leaf a round opens on, as
+	// the premises left it and before a stage touches it: a leaf that
+	// states the choice function of a hypothesis is closed by that
+	// hypothesis, read through the Skolem stage (choiceFunctionOf), with
+	// no key. The By's keyless probe asks. The closer asks the same of
+	// the leaf it is handed, but the stage has by then denoted a large
+	// body of that leaf and its Basic() has taken a conclusion `∃f. …`
+	// into the refute set, where the identity does not read it: the
+	// closer goes on to the CNF of the denoted leaf, whose cost the
+	// statement's size does not bound, and which a live run's refuter
+	// budget cuts where a strict replay's has no clock to cut it.
+	choice bool
+	// twice has the stage keep, for the closer, the leaf as its round
+	// opened on it and the leaf as the strips, the rung and the readings
+	// left it, before a denotation (byLadderState.before). A closer barred
+	// from refuting that is handed the leaf the stage made of them, finds
+	// no statement twice in it and would go on to its CNF asks the
+	// stated-twice identity of those two first (reopenOnAnEarlierIdentity)
+	// and, where one holds it, the probe runs once more and the stage
+	// closes that leaf on the identity: as its round opens on it, or here.
+	// The By's keyless probe sets it.
+	//
+	// What the stage does to a leaf can take the identity from it. A
+	// denotation names the body two spellings of one statement share, and
+	// what the goal states outside the body the fact then states inside
+	// the name's definition: the closer goes on to the CNF of that
+	// definition, whose cost the statement's size does not bound, and
+	// which a live run's refuter budget cuts where a strict replay's has
+	// no clock to cut it. The strips do the same to `∀x. P(x) ⇒ ∃ȳ. …`
+	// beside its restatement, once x is fixed and P(x) a hypothesis.
+	//
+	// The earlier leaves are asked after the By as written has failed to
+	// close without a refutation, and not before the stage: a leaf whose
+	// identity the denotation keeps is closed by the closer on the denoted
+	// leaf, where the body is an atom and the normal forms are small, and
+	// asked first of the leaf as it opened it would be closed there on
+	// the normal forms of the whole statements, by another proof.
+	twice bool
 	// recordParts is the record reading at the refuter's own
 	// instantiations (_RecordParts; CnfRefute only): the part equations
 	// of the record values the leaf spells, at the projections it
@@ -177,6 +227,10 @@ func (c *conditioner) claimLeaves() []*GoalStackNode {
 func (c *conditioner) conditionLeaf(root *GoalStackNode, opts conditionOpts) {
 	c.closed = false
 	c.cut = ""
+	c.identity = ""
+	if opts.twice {
+		forgetBeforeTheStage(c.ctx)
+	}
 	open := len(byWorkingLeaves(root, c.claimLeaves()))
 	// heldFirst is set where the stage closed the first conjunct of the
 	// goal by assumption and went no further: the conjuncts after it are
@@ -221,6 +275,22 @@ func (c *conditioner) conditionLeaf(root *GoalStackNode, opts conditionOpts) {
 			c.tryApplyClose(root)
 		}
 		return
+	}
+	if opts.choice {
+		if thm := choiceFunctionOf(c.ctx, bare.Goal); thm != nil {
+			c.closeOnIdentity(bare, thm, choiceFunctionRoute)
+			return
+		}
+	}
+	// A leaf an earlier run of the probe found to hold one statement
+	// twice, once its closer had found none in what the stage made of
+	// it, is closed on that identity as this round opens on it
+	// (reopenOnAnEarlierIdentity).
+	if opts.twice {
+		if thm := statedTwiceOf(c.ctx, bare.Goal); thm != nil {
+			c.closeOnIdentity(bare, thm, statedTwiceEarlierRoute)
+			return
+		}
 	}
 	// The BARE key — the plan table's key, snapshotted before any
 	// stage transforms the leaf. "Bare" means β-normal: the leaf
@@ -393,6 +463,22 @@ func (c *conditioner) conditionLeaf(root *GoalStackNode, opts conditionOpts) {
 	if !opts.denote {
 		return
 	}
+	// The leaf as the strips and the readings left it, before a
+	// denotation names what its statements share: closed on the identity
+	// an earlier run of the probe found it to hold, and otherwise kept,
+	// with the leaf the round opened on, for the closer to ask where it
+	// finds no statement twice in what it is handed. A By whose shape
+	// denotes is not denoted by the stage, and its leaves are not kept:
+	// the denotation that follows is its author's.
+	if opts.twice {
+		if leaf := byWorkingLeaf(root, c.claimLeaves()); leaf != nil {
+			if thm := statedTwiceOf(c.ctx, leaf.Goal); thm != nil {
+				c.closeOnIdentity(leaf, thm, statedTwiceEarlierRoute)
+				return
+			}
+			keepBeforeTheStage(c.ctx, bare.Goal, leaf.Goal)
+		}
+	}
 	fired := false
 	for {
 		leaf := byWorkingLeaf(root, c.claimLeaves())
@@ -417,6 +503,20 @@ func (c *conditioner) conditionLeaf(root *GoalStackNode, opts conditionOpts) {
 			}
 		}
 	}
+}
+
+// closeOnIdentity closes leaf by thm, the theorem an identity of its
+// statements gave, and records route as the way the stage closed it. The
+// close is the CNF closer's own step, holding the theorem: the node a
+// bare attempt leaves where its closer meets the same leaf.
+func (c *conditioner) closeOnIdentity(leaf *GoalStackNode, thm Thm, route string) {
+	identity := newProbedRefutes()
+	identity.keep(leaf.Goal, thm)
+	if !leaf.runStep(_CNFRefute{env: c.env, ctx: c.ctx, probed: identity}) {
+		panic(fmt.Sprintf("conditioning stage: the theorem of an identity (%s) does not close the leaf it was asked of (engine invariant): %s",
+			route, prop.PrintProp(leaf.Goal)))
+	}
+	c.identity = route
 }
 
 // closeHeldConjuncts closes by assumption every conjunct of leaf's
@@ -472,8 +572,10 @@ func holdsConjunct(read rungReader, goal Prop, t core.Term) bool {
 // closed.
 func settleConjuncts(read rungReader, n *GoalStackNode) (first bool) {
 	target := n.Goal.Conclusion()
+	// What read identifies is proved at a door that reads as it does.
+	door := rungOpts{plain: !read.readsNumerals(), universe: read.universe}
 	if n.Goal.AnyHyp(func(h core.Term) bool { return read.same(h, target) }) {
-		proveByAssumption(n)
+		proveByAssumptionAt(n, door)
 		return true
 	}
 	if holdsConjunct(read, n.Goal, target) {
@@ -492,7 +594,7 @@ func settleConjuncts(read rungReader, n *GoalStackNode) (first bool) {
 		n = readOn(n)
 	}
 	if n != nil && n.Goal.AnyHyp(func(h core.Term) bool { return read.same(h, target) }) {
-		proveByAssumption(n)
+		proveByAssumptionAt(n, door)
 		return true
 	}
 	return false

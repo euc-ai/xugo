@@ -73,25 +73,26 @@ to the quotient, and `RealComplete` carries it to all reals.
 ## Where things live
 
 - [family.go](family.go) — registry handle, `//go:embed real_completeness.cnf.pb`.
-- **[complete.go](complete.go)** — the whole chain, one part per
+- **[real_completeness.go](real_completeness.go)** — the whole chain, one part per
   movement; each theorem registers its statement and proof through
   `family.Add` and exposes a typed wrapper.
 - The completeness movement opens with the construction's
   **vocabulary**: text builders for the properties its section
-  statements are composed from:
+  statements spell:
   `isNumericalMaxText` (`r_fn` picks the max of the set at every
   scale), `isTightBoundText`, `isSlopeEstimateText`, `destComputesText`,
   `isUpperBoundText`. The maximum itself is spelled by
   `attainableText`, `maximalText` and `isMaxAtText`, which
-  `isNumericalMaxText` composes. `display.go` registers these properties
-  so the section statements display their mathematical structure.
-- [display.go](display.go) registers the same properties as DISPLAY
+  `isNumericalMaxText` composes. The section statements are literal
+  texts; the builders supply only the display patterns.
+- [display.go](display.go) registers these properties as DISPLAY
   abbreviations (ext/render.go): goals shown during
   construction and replay render `⟦isNumericalMax(P₀, r_fn₀)⟧`
   instead of the expanded formula. Display only — the ⟦⟧ marks a
   name that is NOT parseable syntax; terms, keys and recorded CNF
-  trajectories are untouched, and each pattern is parsed from the
-  builder it names, so the two cannot drift.
+  trajectories are untouched. A pattern and the lemma text it folds
+  are two texts: [display_test.go](display_test.go) builds
+  `NaddComplete`'s sections and checks that their goals display folded.
 
 ## Family posture
 

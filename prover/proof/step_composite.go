@@ -246,32 +246,12 @@ func (n *GoalStackNode) UnfoldedHypothesis(idx int, c ConstTerm) (core.Term, err
 // replay both run this function, so there is no other implementation to
 // stay in sync with.
 func computeDefExpandSubGoals(c ConstTerm, goal Prop, read tactic.LibraryRead) *SubGoals {
-	if !prop.ContainsConstName(goal, c.Name()) {
-		return nil
+	defThm, direct, inner, skipResidualPostprocess := defExpandUnfold(c, goal, read)
+	if direct != nil {
+		return direct
 	}
-	defThm := getDefThm(c)
-	if defThm.IsZero() {
-		return nil
-	}
-
-	// IsStronger fast path — defThm directly proves goal, no rewrite needed.
-	if IsStronger(defThm, goal) {
-		return tactic.MakeEmptySubGoals(goal, defThm)
-	}
-
-	inner, skipResidualPostprocess := dispatchDefExpandRewrite(defThm, goal, read)
 	if inner == nil {
 		return nil
-	}
-
-	// inner is a 2-subgoal shape [defThm_obligation, residual] — the
-	// LeanRw / TryDefExpand tactics uniformly produce this. The defThm
-	// obligation is closed inline by AxiomDef — the actual Thm is
-	// defThm itself (LeanRw's child(0) α-matches defThm's statement
-	// modulo the type instantiation getDefThm already performed).
-	if inner.Size() < 1 || inner.Size() > 2 {
-		panic(fmt.Sprintf("_DefExpandStep: unexpected dispatch subgoal shape size=%d for const %s",
-			inner.Size(), ext.PrintTerm(c)))
 	}
 	if inner.Size() == 1 {
 		// Degenerate: dispatch yielded only the defThm obligation — goal
@@ -311,6 +291,40 @@ func computeDefExpandSubGoals(c ConstTerm, goal Prop, read tactic.LibraryRead) *
 		}
 		return inner.Reconstruct(defThm, cur)
 	}, [][]int{successors}, finalResidual)
+}
+
+// defExpandUnfold is the composite's first stage, the unfold of c across
+// goal before the residual's tidy. direct is the SubGoals that close goal
+// by the definition theorem itself. inner is the dispatch's shape
+// [defThm obligation, residual], or the obligation alone where the goal
+// follows at once: the LeanRw / TryDefExpand tactics uniformly produce
+// it, and the obligation is closed inline by defThm (LeanRw's child(0)
+// α-matches defThm's statement modulo the type instantiation getDefThm
+// already performed). Both are nil where the composite does not apply:
+// c does not occur in goal, c has no definition theorem, or no dispatch
+// rewrote an occurrence. The composite applies exactly where one of the
+// two is not nil: the tidy after this stage turns no unfold into a
+// refusal (DefExpandApplies reads that).
+func defExpandUnfold(c ConstTerm, goal Prop, read tactic.LibraryRead) (defThm ThmCert, direct, inner *SubGoals, skipResidualPostprocess bool) {
+	if !prop.ContainsConstName(goal, c.Name()) {
+		return defThm, nil, nil, false
+	}
+	defThm = getDefThm(c)
+	if defThm.IsZero() {
+		return defThm, nil, nil, false
+	}
+
+	// IsStronger fast path — defThm directly proves goal, no rewrite needed.
+	if IsStronger(defThm, goal) {
+		return defThm, tactic.MakeEmptySubGoals(goal, defThm), nil, false
+	}
+
+	inner, skipResidualPostprocess = dispatchDefExpandRewrite(defThm, goal, read)
+	if inner != nil && (inner.Size() < 1 || inner.Size() > 2) {
+		panic(fmt.Sprintf("_DefExpandStep: unexpected dispatch subgoal shape size=%d for const %s",
+			inner.Size(), ext.PrintTerm(c)))
+	}
+	return defThm, nil, inner, skipResidualPostprocess
 }
 
 // dispatchDefExpandRewrite is the composite's rewrite dispatch:

@@ -452,7 +452,7 @@ func cloneNode(node astNode, pos int) astNode {
 	case *astField:
 		return &astField{receiver: cloneNode(n.receiver, pos), name: n.name, pos: pos}
 	case *astApp:
-		out := &astApp{fun: cloneNode(n.fun, pos), pos: pos, elided: n.elided, dims: n.dims, dimsPlaced: n.dimsPlaced}
+		out := &astApp{fun: cloneNode(n.fun, pos), pos: pos, elided: n.elided, behindRecord: n.behindRecord, dims: n.dims, dimsPlaced: n.dimsPlaced}
 		for _, a := range n.args {
 			out.args = append(out.args, cloneNode(a, pos))
 		}

@@ -17,18 +17,17 @@ import (
 	"github.com/euc-ai/xugo/library/registry"
 )
 
-// AlgebraicNumbersCountable — the complex numbers lying in some number field
-// form a countable set. Each is a root of a nonzero polynomial with rational
-// coefficients. Such a polynomial is a sequence of rationals that vanishes
+// AlgebraicNumbersCountable — the algebraic numbers form a countable set.
+// Each is a root of a nonzero polynomial with rational coefficients. Such a polynomial is a sequence of rationals that vanishes
 // past some index, so these polynomials are countably many; each has
 // finitely many roots, and the numbers lie in the union of these countably
 // many finite root sets.
 var AlgebraicNumbersCountable = algebraicNumbersCountableThm{family.Add(registry.ProofEntry{
 	Name:    "AlgebraicNumbersCountable",
-	Key:     "prop_9cadaf6620b3cd7",
-	Reading: "The complex numbers that lie in some number field form a countable set.",
+	Key:     "prop_e287875739e2cb58",
+	Reading: "The complex numbers algebraic over the rationals form a countable set.",
 	Build: family.Theorem(Statement{
-		Conclusion: "countable({x:complex | ∃K:field_ops(complex). nf_host(K) ∧ x ∈ K.carrier})",
+		Conclusion: "countable(algebraic_numbers)",
 		Abbrev: Abbrev{
 			{Name: "polynomials", Text: "{p:(num → complex) | " +
 				"    polynomial_over(&0, rational_image(complex_field_ops), p) ∧ " +
@@ -136,16 +135,16 @@ var AlgebraicNumbersCountable = algebraicNumbersCountableThm{family.Add(registry
 					By(Normalized, rootSet, finiteRoots, cardinal.FiniteCountable))
 			}))
 		cover := a.Have(
-			"every number of a number field in ℂ is a root of a nonzero rational polynomial",
-			"{x:complex | ∃K:field_ops(complex). nf_host(K) ∧ x ∈ K.carrier} ⊆ ⋃image(«roots», «polynomials»)",
+			"every algebraic number is a root of a nonzero rational polynomial",
+			"algebraic_numbers ⊆ ⋃image(«roots», «polynomials»)",
 			Derive(func(b *Argument) {
 				b.Do(Unfold(set_basic.SubsetDef))
 				x := b.FixAs[Complex]("x")
-				K, inK := b.UnpackAs[FieldOps[Complex]](b.Assume(), "K")
+				number := b.Assume()
 				algebraic := b.Have(
 					"x is algebraic over ℚ",
 					"algebraic_over(complex_field_ops, rational_image(complex_field_ops), x)",
-					BySets(inK, At(HostElementsAlgebraic, K), algebraic_element.AlgebraicElementsDef))
+					BySets(number, AlgebraicNumbersDef, algebraic_element.AlgebraicElementsDef))
 				_, root := b.ObtainAs[Fun[Nat, Complex]](
 					"x is a root of a nonzero polynomial p with rational coefficients",
 					"∃p:(num → complex). "+
@@ -161,7 +160,7 @@ var AlgebraicNumbersCountable = algebraicNumbersCountableThm{family.Add(registry
 						complex_field.ComplexFieldOpsDef))
 				b.Show(
 					"so x lies in the root set of p",
-					BySets(root, polynomial_roots.PolynomialRootsDef, set_basic.InUniv.Inst[Complex]()))
+					BySets(root, polynomial_roots.PolynomialRootsDef))
 			}))
 		union := a.Have(
 			"a countable union of countable sets is countable",
@@ -172,7 +171,7 @@ var AlgebraicNumbersCountable = algebraicNumbersCountableThm{family.Add(registry
 				cardinal.CountableImage.At(roots, polynomials),
 				cardinal.CountableUnions.At(rootSets)))
 		a.Show(
-			"the numbers of the number fields in ℂ lie in that union",
+			"the algebraic numbers lie in that union",
 			By(union, cover, cardinal.CountableSubset))
 	}),
 })}

@@ -183,6 +183,12 @@ func realReplay(prs []provRow, lambda []_Integer) (*prop.PropWrapper, bool) {
 // and, on success, returns `{h₁ … hₙ} ⊢ ⊥`. ok=false ⇒ nonlinear input or not
 // ℚ-Farkas refutable. Satisfies refuteFn, so realProveWith transports it.
 func RealLinRefuteProof(cs []LinConstraint) (*prop.PropWrapper, bool) {
+	// An equation between two monomials, at the monomials a side of it
+	// divides (monomial_congruence.go): before the sign rows, which then
+	// read the monomials these bring.
+	if extra := realRing.monomialCongruences(cs); len(extra) > 0 {
+		cs = append(slices.Clone(cs), extra...)
+	}
 	// The monomials' sign rows (real_sign_rows.go): over ℝ a product atom is
 	// an unknown with no sign, so a refutation that turns on `&0 ≤ a·b` — from
 	// the factors' stated signs, or because the monomial is a square — has no

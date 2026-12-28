@@ -57,3 +57,36 @@ var LowBitsSplit = lowBitsSplitThm{family.Add(registry.ProofEntry{
 					BitValueOfOdd.At(a.TermAs[Nat]("div(x, 2 ^ k)"))))
 		}),
 })}
+
+// ConcatenationBit — the bits of x + 2^m·z, for x below 2^m, are the m bits of x followed by
+// the bits of z: x is the remainder of the sum by 2^m and z its quotient.
+var ConcatenationBit = concatenationBitThm{family.Add(registry.ProofEntry{
+	Name: "ConcatenationBit",
+	Key:  "prop_916f177be99ab099",
+	Build: family.Theorem(Statement{
+		Binders:    "∀m x z t:num.",
+		Hypotheses: []string{"x < 2 ^ m"},
+		Conclusion: "word_bit(t, x + 2 ^ m * z) ⇔ COND(t < m, word_bit(t, x), word_bit(t - m, z))",
+	}, func(a *Argument, m, x, z, t *Expr[Nat], small Fact) {
+		joined := a.TermAs[Nat]("x + 2 ^ m * z")
+		parts := a.Have(
+			"z is the quotient of x + 2^m·z by 2^m and x the remainder",
+			"div(x + 2 ^ m * z, 2 ^ m) = z ∧ rem(x + 2 ^ m * z, 2 ^ m) = x",
+			ByArith(small, nat_div_mod.DivModUniq.At(joined, a.TermAs[Nat]("2 ^ m"), z, x)))
+		a.Cases(a.TermAs[Bool]("t < m"))
+		a.When(
+			"below m the bit is a bit of the remainder x",
+			func(b *Argument, low Fact) {
+				b.Show(
+					"bit t of x",
+					By(low, parts, LowWordBit.At(m, joined, t)))
+			})
+		a.Otherwise(
+			"from m on the bit is a bit of the quotient z",
+			func(b *Argument, high Fact) {
+				b.Show(
+					"bit t − m of z",
+					ByArith(high, parts, HighWordBit.At(m, joined, b.TermAs[Nat]("t - m"))))
+			})
+	}),
+})}

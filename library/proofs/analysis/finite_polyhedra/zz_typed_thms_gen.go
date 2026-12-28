@@ -251,6 +251,18 @@ func (th pointBelowSupportReading) At(v *proof.Member[ext.Fun[Nat, Real], on.Any
 	return WithMembers(th.fact.At(v, u), v)
 }
 
+type pointSupportThm struct{ entry *registry.ProofEntry }
+
+func (th pointSupportThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th pointSupportThm) DepName() string { return th.entry.Name }
+
+func (th pointSupportThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th pointSupportThm) At(u, d ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, u, d)
+}
+
 type polygonPresentationThm struct{ entry *registry.ProofEntry }
 
 func (th polygonPresentationThm) Entry() *registry.ProofEntry { return th.entry }

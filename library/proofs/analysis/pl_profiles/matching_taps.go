@@ -63,7 +63,7 @@ var MatchingTaps = matchingTapsThm{family.Add(registry.ProofEntry{
 			"            (∀i:num. i < 2 ⇒ w(i) = Σ_{u∈S} a(u) * u(i) ∧ w(i) = Σ_{u∈T} b(u) * u(i)) ∧ " +
 			"            w(2) = Σ_{u∈S} a(u) * u(2) + Σ_{u∈T} b(u) * u(2)))",
 		Abbrev: Abbrev{
-			{Name: "tap", Text: "λu x:(num → real). dot⟨2⟩(real_add, real_mul, u, x) + u(2)"},
+			{Name: "tap", Text: "λu x:(num → real). ⟪u, x⟫_2 + u(2)"},
 			// In the packed vector (x₀, x₁, h, y₀, y₁), a row evaluates
 			// the slope contribution of r(y) + q(x−y) − h. The bound
 			// moves the two intercepts to the right-hand side.
@@ -632,9 +632,7 @@ var MatchingTaps = matchingTapsThm{family.Add(registry.ProofEntry{
 					"&0 < «weight»(m, w)",
 				},
 				Conclusion: "«residual»(m, r, q, w, x, h) ≤ &0 ⇔ " +
-					"dot⟨2⟩(real_add, real_mul, λj:num. «normalTap»(m, r, q, w, j), x) + " +
-					"«normalTap»(m, r, q, w, 2) ≤ " +
-					"h",
+					"⟪λj:num. «normalTap»(m, r, q, w, j), x⟫_2 + «normalTap»(m, r, q, w, 2) ≤ h",
 			},
 				func(
 					a *Argument,

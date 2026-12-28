@@ -105,6 +105,10 @@ and a closed subspace of a locally compact space is. In a Hausdorff
 space the compact set can be taken inside any given neighbourhood: every
 open neighbourhood of a point holds an open one whose closure is compact
 and still inside — which makes an open subspace locally compact too.
+The open sets lying inside compact sets cover a locally compact space,
+and with no separation axiom a compact set lies in the interior of a
+compact set: finitely many of those open sets cover it, and the union of
+the compact sets around them is compact.
 
 | member | statement |
 |---|---|
@@ -112,6 +116,8 @@ and still inside — which makes an open subspace locally compact too.
 | `LocallyCompactClosedSubtopology` | `locally_compact_space(T) ∧ closed_in(T, c) ⇒ locally_compact_space(subtopology(T, c))` |
 | `LocallyCompactHausdorffNeighbourhood` | `hausdorff(T) ∧ locally_compact_space(T) ∧ w ∈ T ∧ x ∈ w ⇒ ∃v. v ∈ T ∧ x ∈ v ∧ compact_in(closure(v)) ∧ closure(v) ⊆ w` |
 | `LocallyCompactOpenSubtopology` | `hausdorff(T) ∧ locally_compact_space(T) ∧ u ∈ T ⇒ locally_compact_space(subtopology(u))` |
+| `LocallyCompactCover` | `locally_compact_space(T) ⇒ ⋃T ⊆ ⋃{u \| u ∈ T ∧ (∃k. compact_in(T, k) ∧ u ⊆ k)}` |
+| `LocallyCompactCompactNeighbourhood` | `locally_compact_space(T) ∧ compact_in(T, s) ⇒ ∃k. compact_in(T, k) ∧ s ⊆ interior(T, k)` |
 
 ## The Alexander subbase lemma (alexander.go)
 

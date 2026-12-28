@@ -261,7 +261,7 @@ func TestLift_ASkolemAnotherSectionMintsKeepsBothSignatures(t *testing.T) {
 	x, a := ext.Var("x", num), ext.Var("a", num)
 	x0, a0 := ext.Var("x_0", num), ext.Var("a_0", num)
 	strip := func() *proof.StepProto_StripQuant {
-		return &proof.StepProto_StripQuant{StripQuant: &proof.HypIndexProto{}}
+		return &proof.StepProto_StripQuant{StripQuant: &proof.StripQuantProto{}}
 	}
 	closed := func(pb *ext.PoolBuilder, goal core.Prop) *proof.StepProto {
 		return &proof.StepProto{Goal: pb.PropRef(goal), Step: &proof.StepProto_TrivialSimplify{}}

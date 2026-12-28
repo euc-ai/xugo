@@ -447,9 +447,29 @@ func (st *deepRewriteTraceState) finish() {
 	}
 }
 
+// DeepRewriteKeeping is DeepRewrite over memo, which the caller keeps
+// across the calls of the returned rewrite. The leaves are pure
+// functions of the term, so the answer the memo holds at a node is the
+// answer at that node in every later term that holds it: a call after a
+// change to the term costs the nodes the change made, and the nodes
+// above them, where a call of DeepRewrite walks the whole term again.
+// The memo is the caller's for one run of related terms, and dropped
+// after: it holds a result for every node it has answered.
+func DeepRewriteKeeping(memo *ext.PtrMemo[*PropWrapper], rewrites ...Rewrite) Rewrite {
+	Assert(memo != nil)
+	return deepRewriteOver(memo, "", rewrites...)
+}
+
 // deepRewriteImpl enters only subterms carrying name; the empty name
 // enters every subterm.
 func deepRewriteImpl(name core.TermName, rewrites ...Rewrite) Rewrite {
+	return deepRewriteOver(nil, name, rewrites...)
+}
+
+// deepRewriteOver is deepRewriteImpl over kept, a memo the caller keeps
+// (DeepRewriteKeeping); with no kept memo the walk takes a memo of its
+// own per call, above the shared-DAG gate.
+func deepRewriteOver(kept *ext.PtrMemo[*PropWrapper], name core.TermName, rewrites ...Rewrite) Rewrite {
 	// step is one uncached recursion level. The rewrite/subTermsRewrite
 	// params select the plain or memoized recursion.
 	step := func(t Term, rewrite, subTermsRewrite Rewrite) *PropWrapper {
@@ -484,6 +504,13 @@ func deepRewriteImpl(name core.TermName, rewrites ...Rewrite) Rewrite {
 			if cache == nil && ext.NaiveWalkNeedsMemo(t) {
 				return makeRewrite(ext.PtrMemoFor[*PropWrapper](t), step)(t)
 			}
+			// A variable or a constant is answered by the leaves' own
+			// matchers, which cost less than a memo's entry.
+			if _, ok := t.Core().(AppliedTerm); !ok {
+				if _, ok := t.Core().(AbsTerm); !ok {
+					return step(t, rewrite, subTermsRewrite)
+				}
+			}
 			if w, ok := cache.Load(t); ok {
 				return w
 			}
@@ -495,6 +522,9 @@ func deepRewriteImpl(name core.TermName, rewrites ...Rewrite) Rewrite {
 		return rewrite
 	}
 
+	if kept != nil {
+		return makeRewrite(kept, step)
+	}
 	// The plain closure pair is predefined so small-term calls (the
 	// overwhelming majority) allocate nothing; a call that meets a term
 	// above the memo gate builds its own memoized pair there, so the

@@ -286,7 +286,8 @@ family.go's header + the registry docs.
 ## Extrema on finite sets
 
 `FiniteImageExtrema`: a real function on a finite inhabited set attains its
-supremum and its infimum there and lies between them. `SupImageAttained` /
+supremum and its infimum there and lies between them. `FiniteLeastValue`:
+such a function takes a least value at a point of the set. `SupImageAttained` /
 `InfImageAttained`: a value of the function bounding every value from above
 (below) is the supremum (infimum) of its values. `FiniteImageExtremaBound`:
 a pointwise bound F ≤ G + d passes to the suprema and to the infima.

@@ -1418,11 +1418,16 @@ var FormAlternating = formAlternatingThm{family.Add(registry.ProofEntry{
 		arg.Otherwise(
 			"off U, ω(x, ·) is zero and the three properties hold trivially",
 			func(b *Argument, offU Fact) {
+				expansion := b.Conjuncts(
+					b.Unfolded(form, FormOnDef),
+					"U is open",
+					"the coefficients are smooth",
+					"ω is its expansion on U and zero off U")[2]
 				zero := b.Have(
 					"off U every value of ω at x is zero",
 					"∀P:(num → num → real). ω(x, P) = &0",
 					b.ForEach(func(P *Expr[Fun2[Nat, Nat, Real]]) Action {
-						return By(offU, form, FormOnDef)
+						return By(offU, expansion.At(x, P))
 					}))
 				b.Show(
 					"each property reads 0 = 0",

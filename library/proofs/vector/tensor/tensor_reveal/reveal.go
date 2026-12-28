@@ -14,7 +14,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/spectral_prices"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/tensor_restriction"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -193,7 +192,6 @@ func poweredFormats(ctx *Script) *GoalStackNode {
 			"∀X Y:site_tensor(A, num → real). " +
 			"∀n q N:num.",
 		Hypotheses: []string{
-			"finite(J)",
 			"S ⊆ J",
 			"T ⊆ J",
 			"site_tensor_on(R, J, X)",
@@ -218,110 +216,31 @@ func poweredFormats(ctx *Script) *GoalStackNode {
 		J, S, T *Expr[Set[Fun[Nat, Real]]],
 		X, Y *Expr[SiteTensor[A, Fun[Nat, Real]]],
 		n, q, N *Expr[Nat],
-		finiteSites, oldSites, copiedSites, sourceFormat, targetFormat, nonzeroTarget, positiveSize Fact,
+		oldSites, copiedSites, sourceFormat, targetFormat, nonzeroTarget, positiveSize Fact,
 	) {
-		ops := a.TermAs[RingOps[A]]("R")
-		commutative := integral_domain.Ring.Read(R)
-		oneNonzero := integral_domain.OneNotZero.Read(R)
+		finiteSites := site_tensor.OnFinite.Read(sourceFormat)
 		returnedLabels := a.TermAs[Set[Fun[Nat, Nat]]]("number_labels(q)")
-		borrowedLabels := a.TermAs[Set[Fun[Nat, Nat]]]("number_labels(N)")
-		poweredX := a.TermAs[SiteTensor[A, Fun[Nat, Real]]]("site_power(R, X, n)")
-		poweredY := a.TermAs[SiteTensor[A, Fun[Nat, Real]]]("site_power(R, Y, n)")
-		returned := a.TermAs[SiteTensor[A, Fun[Nat, Real]]]("site_diagonal(R, S, number_labels(q))")
-		borrowed := a.TermAs[SiteTensor[A, Fun[Nat, Real]]]("site_diagonal(R, T, number_labels(N))")
-		powerFormats := a.Have(
-			"both powers live on J",
-			"site_tensor_on(R, J, site_power(R, X, n)) ∧ site_tensor_on(R, J, site_power(R, Y, n))",
-			By(
-				Normalized,
-				commutative,
-				sourceFormat,
-				targetFormat,
-				tensor_restriction.SitePowerDef.At(ops, X, n),
-				tensor_restriction.SitePowerDef.At(ops, Y, n),
-				site_tensor.PowerOn.At(ops, J, X, n),
-				site_tensor.PowerOn.At(ops, J, Y, n)))
-		diagonalFormats := a.Have(
-			"both numbered diagonals live on J",
-			"site_tensor_on(R, J, site_diagonal(R, S, number_labels(q))) ∧ "+
-				"site_tensor_on(R, J, site_diagonal(R, T, number_labels(N)))",
-			By(
-				commutative,
+		alphabet := a.Have(
+			"the returned diagonal has a finite nonempty alphabet",
+			"finite(number_labels(q)) ∧ number_labels(q) ≠ ∅",
+			ByArith(
+				positiveSize,
+				site_tensor.NumberLabelsCard.At(q),
+				cardinality.CardEqZero.At(returnedLabels)))
+		a.Show(
+			"both products live on J and the returned product has two nonzero factors",
+			ByStructure(
+				R,
+				integral_domain.Ring.Read(R),
+				integral_domain.OneNotZero.Read(R),
 				finiteSites,
 				oldSites,
 				copiedSites,
-				site_tensor.NumberLabelsCard.At(q),
-				site_tensor.NumberLabelsCard.At(N),
-				site_tensor.DiagonalOn.At(ops, J, S, returnedLabels),
-				site_tensor.DiagonalOn.At(ops, J, T, borrowedLabels)))
-		formats := a.Have(
-			"the two products are tensors on J",
-			"site_tensor_on(R, J, «returnedProduct») ∧ site_tensor_on(R, J, «borrowedProduct»)",
-			By(
-				commutative,
-				powerFormats,
-				diagonalFormats,
-				site_tensor.ProductOn.At(ops, J, poweredY, returned),
-				site_tensor.ProductOn.At(ops, J, poweredX, borrowed)))
-		y, nonzeroY := a.ObtainAs[Fun2[Fun[Nat, Real], Nat, Nat]](
-			"choose a nonzero coefficient of Y",
-			"∃y:((num → real) → num → num). Y.coeff(y) ≠ R.zero",
-			By(nonzeroTarget, site_tensor.SiteNonzeroDef.At(ops, Y)))
-		powerNonzero := a.Have(
-			"the power of Y is nonzero",
-			"site_nonzero(R, site_power(R, Y, n))",
-			By(
-				Normalized,
-				R,
+				sourceFormat,
 				targetFormat,
-				nonzeroY,
-				tensor_restriction.SitePowerDef.At(ops, Y, n),
-				site_tensor.PowerNonzero.At(ops, J, Y, n, y)))
-		returnedNonzero := a.Have(
-			"the returned diagonal is nonzero since its alphabet is nonempty",
-			"site_nonzero(R, site_diagonal(R, S, number_labels(q)))",
-			ByArith(
-				oneNonzero,
-				positiveSize,
-				site_tensor.NumberLabelsCard.At(q),
-				cardinality.CardEqZero.At(returnedLabels),
-				site_tensor.DiagonalNonzero.At(ops, S, returnedLabels)))
-		w, nonzeroPowerWord := a.ObtainAs[Fun2[Fun[Nat, Real], Nat, Nat]](
-			"choose a nonzero coefficient of the power",
-			"∃w:((num → real) → num → num). site_power(R, Y, n).coeff(w) ≠ R.zero",
-			By(powerNonzero, site_tensor.SiteNonzeroDef.At(ops, poweredY)))
-		l, nonzeroDiagWord := a.ObtainAs[Fun2[Fun[Nat, Real], Nat, Nat]](
-			"choose a nonzero coefficient of the returned diagonal",
-			"∃l:((num → real) → num → num). site_diagonal(R, S, number_labels(q)).coeff(l) ≠ R.zero",
-			By(returnedNonzero, site_tensor.SiteNonzeroDef.At(ops, returned)))
-		pairedWord := a.TermAs[Fun2[Fun[Nat, Real], Nat, Nat]]("λs:(num → real). label_pair(w(s), l(s))")
-		powerFormat := a.Conjuncts(
-			powerFormats,
-			"the power of X is on J",
-			"the power of Y is on J")[1]
-		returnedFormat := a.Conjuncts(
-			diagonalFormats,
-			"the returned diagonal is on J",
-			"the borrowed diagonal is on J")[0]
-		productCoefficient := a.Have(
-			"the product has a nonzero coefficient at the paired word",
-			"«returnedProduct».coeff(λs:(num → real). label_pair(w(s), l(s))) ≠ R.zero",
-			By(
-				R,
-				powerFormat,
-				returnedFormat,
-				nonzeroPowerWord,
-				nonzeroDiagWord,
-				site_tensor.ProductNonzero.At(ops, J, poweredY, returned, w, l)))
-		nonzeroProduct := a.Have(
-			"the paired word witnesses that the first product is nonzero",
-			"site_nonzero(R, «returnedProduct»)",
-			Simp(Fwd(site_tensor.SiteNonzeroDef)),
-			Witness(pairedWord),
-			By(productCoefficient))
-		a.Show(
-			"both products are tensors on J and the first is nonzero",
-			By(formats, nonzeroProduct))
+				nonzeroTarget,
+				alphabet,
+				site_tensor.NumberLabelsCard.At(N)))
 	})
 }
 
@@ -329,7 +248,6 @@ func poweredFormats(ctx *Script) *GoalStackNode {
 // the padded copied power below the padded original power, so their prices are ordered, and each
 // price is n times the price of its label tensor plus the price of its numbered diagonal.
 func revealPowerPrices(ctx *Script) *GoalStackNode {
-	readPrice := spectralComparisonPrices(ctx)
 	return ctx.Lemma(Statement{
 		Binders: "∀R:integral_domain_on(A). " +
 			"∀H:(site_tensor(A, num → real) → real). " +
@@ -341,8 +259,7 @@ func revealPowerPrices(ctx *Script) *GoalStackNode {
 		Hypotheses: []string{
 			"spectral_prices(R, vec_plane, H)",
 			"1 < card(image(z, E))",
-			"finite(J) ∧ " +
-				"J ⊆ vec_plane ∧ " +
+			"J ⊆ vec_plane ∧ " +
 				"S ⊆ J ∧ " +
 				"T ⊆ J ∧ " +
 				"(∃x y:(num → real). x ∈ J ∧ y ∈ J ∧ x ≠ y) ∧ " +
@@ -382,23 +299,16 @@ func revealPowerPrices(ctx *Script) *GoalStackNode {
 		d := a.TermAs[Nat]("card(image(z, E))")
 		q := a.TermAs[Nat]("«poweredAlphabetSize»")
 		borrowedSize := a.TermAs[Nat]("«poweredAlphabetSize» * «borrowedOverhead»")
-		priceLaws := a.Conjuncts(
-			a.Unfolded(prices, spectral_prices.SpectralPricesDef),
-			"the pairwise prices define a metric",
-			"every finite set of at least two sites admits a price-reading spectrum")
-		f, spectrumReading := a.UnpackAs[Fun[SiteTensor[A, Fun[Nat, Real]], Real]](
-			GroupPremises(commonSites, priceLaws[1].At(J)), "f")
 		priceOrder := a.Have(
-			"spectral comparison bounds the two tensor prices",
+			"the spectral order of the two padded powers is the order of their prices",
 			"H(«paddedCopiedPower») ≤ H(«paddedOriginalPower»)",
 			By(
 				commutative,
 				prices,
 				commonSites,
 				formats,
-				spectrumReading,
-				comparison.At(f),
-				At(readPrice, ops, plane, J, H, f, U, Z)))
+				comparison,
+				spectral_prices.PriceFromSpectralOrder.At(ops, plane, J, H, U, Z)))
 		signalSize := a.Have(
 			"the nonconstant signal has positive alphabet size",
 			"0 < card(image(z, E)) ∧ "+

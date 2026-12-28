@@ -210,6 +210,12 @@ func intReplay(prs []provRow, lambda []_Integer) (*prop.PropWrapper, bool) {
 // incomplete) procedure. Satisfies refuteFn, so intProveWith transports it.
 func IntLinRefuteProof(cs []LinConstraint) (*prop.PropWrapper, bool) {
 	cs = intPositivizeConstraints(cs) // peel top-level sub/neg so the gcd test / cut see real coeffs
+	// An equation between two monomials, at the monomials a side of it
+	// divides (monomial_congruence.go): before the sign rows, which then
+	// read the monomials these bring.
+	if extra := intRing.monomialCongruences(cs); len(extra) > 0 {
+		cs = append(slices.Clone(cs), extra...)
+	}
 	// The monomials' sign rows (int_sign_rows.go): over ℤ a product atom is an
 	// unknown with no sign, so a refutation that turns on `&0 ≤ a·b` — from the
 	// factors' stated signs, or because the monomial is a square — has no row

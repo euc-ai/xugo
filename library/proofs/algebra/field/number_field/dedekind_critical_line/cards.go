@@ -2,37 +2,35 @@ package dedekind_critical_line
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_extension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_norm"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/galois_correspondence"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/cyclic_reciprocity"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/dedekind_euler"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/dedekind_zeta"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/discriminant"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/double_window"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/frobenius_primes"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/galois_double_window"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/galois_window"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/hecke_analysis"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/ideal_norm"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_lattice"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/galois_primes"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/relative_primes"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/phase_schedule"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/rational_double_window"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/rational_window"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/ring_of_integers"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/valuation_tilt"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/window_transform"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/rational_image"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
 	"github.com/euc-ai/xugo/library/proofs/complex/cauchy_integral"
-	"github.com/euc-ai/xugo/library/proofs/complex/dirichlet_series"
 	"github.com/euc-ai/xugo/library/proofs/complex/riemann_zeta"
+	"github.com/euc-ai/xugo/library/proofs/nat_num/prime_asymptotics"
+	"github.com/euc-ai/xugo/library/proofs/real/rational"
 	"github.com/euc-ai/xugo/library/proofs/real/real_exp_log"
 	"github.com/euc-ai/xugo/library/proofs/real/real_field"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/marked_system"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/scalar_comparison"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_adelic"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tree_calibration"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/window_product_formula"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/difference_comparison"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -64,243 +62,61 @@ var RationalIdealSeries = rationalIdealSeriesThm{family.Add(registry.ProofEntry{
 			"with remainder for generation and uniqueness. Compute the principal ideal index."),
 })}
 
-var ScalarCalibratedSystemExists = scalarCalibratedSystemExistsThm{family.Add(registry.ProofEntry{
-	Name: "ScalarCalibratedSystemExists",
-	Key:  "prop_ae1e01c888e2fdc0",
-	Reading: "Under the supply of completely split primes and of filler partitions, for a " +
-		"nonempty finite set of prefix primes above the truncation, a bound on the increments, a " +
-		"prefix extension and a tolerance, every large calibration integer has, for every " +
-		"zero-scale cost with its comparison systems at all scales and every gap, a batch ring and " +
-		"a system of packets of the double window that is calibrated for the scalar tests within " +
-		"the tolerance and whose old markers begin beyond the far band of its scale by the gap.",
-	Deps: []registry.EntryLike{
-		marked_system.PacketSystemTestOn,
-		marked_system.PacketOutputCalibration,
-		marked_system.PacketLevelExists,
-		marked_system.LevelAlphabetWidths,
-		marked_system.AuxiliaryPrimeFrame,
-		marked_system.LeafAlphabetsExist,
-		phase_schedule.PhaseScheduleExists,
-		phase_schedule.OldMarkerFrequencyGap,
-		double_window.WindowOrderWidthMass,
-		tree_calibration.TreeCalibration,
-		tree_calibration.SystemOldMarkerMeans,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀𝒲:double_window. ∀k:num. ∀F:set(num). ∀U:real. ∀a:num. ∀ε:real.",
-		Hypotheses: []string{
-			"nf_galois(𝒲.base)",
-			"nf_galois(𝒲.host)",
-			"𝒲.base.carrier ⊆ 𝒲.host.carrier",
-			"nf_real_places(𝒲.host) = ∅",
-			"&0 < 𝒲.width",
-			"𝒲.width ≤ &1 / &10",
-			"∀p:num. nat_prime(p) ∧ k < p ⇒ nf_unramified(𝒲.host, p)",
-			"𝒲.frobenius ∈ nf_group(𝒲.base).carrier",
-			"𝒲.width < 𝒲.offset",
-			"∃M:real. ∀X:real. " +
-				"    M ≤ X ⇒ " +
-				"    X ≤ " +
-				"    &2 * " +
-				"    &nf_degree(𝒲.host) * " +
-				"    log(&2 * X) * " +
-				"    &card({p:num | nf_split(𝒲.host, p) ∧ X < &p ∧ &p ≤ &2 * X})",
-			"filler_partition_supply(𝒲, k)",
-			"finite(F)",
-			"∀p:num. p ∈ F ⇒ nat_prime(p) ∧ k < p",
-			"F ≠ ∅",
-			"&0 < U",
-			"&0 < ε",
-		},
-		Conclusion: "∃G₀:num. " +
-			"∀G:num. " +
-			"∀Λ:real. " +
-			"∀H:(site_tensor(complex, num → real) → real). " +
-			"∀Θ:set(real). " +
-			"∀V:set(set(num)). " +
-			"∀C:(window_test → real). " +
-			"∀Ω:(real → set(complex) → set(num → window_system(num))). " +
-			"∀Ψ:(real → set(complex) → ((num → window_system(num)) → real) → real). " +
-			"    G₀ ≤ G ∧ " +
-			"    window_zero_cost(H, 𝒲.host, Θ, V, C) ∧ " +
-			"    (∀κ:real. &0 < κ ⇒ window_comparison(H, 𝒲.host, Θ, V, C, κ, Ω(κ), Ψ(κ))) ∧ " +
-			"    (∃δ₀:complex. ∃μ₀:(num → num → num → complex). " +
-			"        batch_ring_on(𝒲.host, Θ, 𝒲.offset, G, δ₀, μ₀)) ⇒ " +
-			"    ∃δ:complex. ∃μ:(num → num → num → complex). ∃Y:packet_system. " +
-			"        batch_ring_on(𝒲.host, Θ, 𝒲.offset, G, δ, μ) ∧ " +
-			"        packet_system_on(𝒲, G, Y) ∧ " +
-			"        (∀α j:num. " +
-			"            α < Y.count ∧ j < packet_markers(Y.packet(α, 2)) ⇒ " +
-			"            Y.scale * exp(𝒲.offset + 𝒲.width + Λ) ≤ fst(packet_band(Y.packet(α, 2), j))) ∧ " +
-			"        scalar_calibrated(C, V, Ψ(Y.scale), 𝒲, Θ, G, δ, μ, F, Y, U, a, ε)",
-	},
-		"Take a schedule with the gap for the prefix primes and the auxiliary prime, raw packets of "+
-			"the widths of the digit frame, and build the packets through the levels, the main packets "+
-			"x₁ and x₂ with the two symbols at the candidates and the packet y and the reserve with the "+
-			"blank symbol; the cost at equal depth with prefixes gives the saturation of both priors. "+
-			"Sweep the rows of the pure and of the mixed matrix through the tensor of the levels: a "+
-			"level at which every candidate keeps the predicted upper bound exists, the excess being "+
-			"sublinear, and at it one candidate is sharp for both matrices on the whole simplex of "+
-			"increments, the deficit being concave. The predictor is the sum of the logarithms of the "+
-			"Gram–Schmidt lengths of the rows scaled by the enlargements of the two marked alphabets, "+
-			"and the pivot of the one column is the whole width of the order profile. At the selected "+
-			"level the mean value of the reserve base at the scale of the candidate is its cost, and "+
-			"the extension of its prefix reaches its capacity in the prefix average."),
-})}
-
-var WindowScalarComparison = windowScalarComparisonThm{family.Add(registry.ProofEntry{
-	Name: "WindowScalarComparison",
-	Key:  "prop_6eb8591247df4396",
-	Reading: "The scalar comparison of the tree model. Let K be a Galois number field inside a " +
-		"Galois number field E with no real embedding, the width positive and at most 1/10, and the " +
-		"truncation at least 2 and at least every prime ramified in E. Assume the band estimate of " +
-		"every Frobenius class of E with the supply of its completely split primes, the supply of " +
-		"filler partitions and the supply of short rows. Then one constant κ ≥ 0, chosen before the " +
-		"element of the group of K and the height, serves at every element and every height above the " +
-		"width whose far band ends at or above a prime above the truncation: the degree of E over K " +
-		"times the rounding ratio times the prime sum is at most the width of the order profile times " +
-		"its mass over the degree of E, plus the mass times half a logarithm that lies between 0 and " +
-		"log 3, plus a multiple of κ in which the height enters through the rounding ratio alone.",
-	Deps: []registry.EntryLike{
-		scalar_comparison.WindowCrossTermSum,
-		double_window.WindowOrderWidthMass,
-		valuation_tilt.AlgebraicValuationExists,
-		ScalarCalibratedSystemExists,
-		scalar_comparison.ScalarLossLowerBound,
-		scalar_comparison.ScalarSubstitutionInequality,
-		scalar_comparison.ScalarBaselineDifference,
-		scalar_comparison.ScalarMarkerAccount,
-		window_product_formula.WindowProductFormula,
-		tensor_adelic.HomogeneousAdelicComparison,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀K E:field_ops(complex). ∀b:real. ∀k:num.",
-		Hypotheses: []string{
-			"nf_galois(K)",
-			"nf_galois(E)",
-			"K.carrier ⊆ E.carrier",
-			"nf_real_places(E) = ∅",
-			"&0 < b",
-			"b ≤ &1 / &10",
-			"2 ≤ k",
-			"∀p:num. nat_prime(p) ∧ k < p ⇒ nf_unramified(E, p)",
-			"∀g:permutation(complex). ∀δ:real. " +
-				"    g ∈ nf_group(E).carrier ∧ &0 < δ ⇒ " +
-				"    ∃M:real. " +
-				"        &0 < M ∧ " +
-				"        (∀A B:real. " +
-				"            M ≤ A ∧ A < B ⇒ " +
-				"            |(Σ_{p∈{p:num | nat_prime(p) ∧ A < &p ∧ &p ≤ B}} nf_frob_weight(E, g, p) * " +
-				"                    log(&p) / " +
-				"                    &p) - " +
-				"                log(B / A) / &nf_degree(E)| ≤ " +
-				"            δ * (&2 + log(B / A)))",
-			"∃M:real. ∀X:real. " +
-				"    M ≤ X ⇒ " +
-				"    X ≤ &2 * &nf_degree(E) * log(&2 * X) * &card({p:num | nf_split(E, p) ∧ X < &p ∧ &p ≤ &2 * X})",
-			"∀c:permutation(complex). ∀x:real. " +
-				"    c ∈ nf_group(K).carrier ∧ b < x ⇒ filler_partition_supply(double_window_of(K, E, b, c, x), k)",
-			"∀c:permutation(complex). ∀x:real. " +
-				"    c ∈ nf_group(K).carrier ∧ b < x ⇒ short_row_supply(double_window_of(K, E, b, c, x))",
-		},
-		Conclusion: "∃κ:real. " +
-			"    &0 ≤ κ ∧ " +
-			"    (∀c:permutation(complex). ∀x:real. " +
-			"        c ∈ nf_group(K).carrier ∧ b < x ∧ (∃p:num. nat_prime(p) ∧ k < p ∧ &p ≤ exp(x + b)) ⇒ " +
-			"        &extension_degree(E, K.carrier, E.carrier) * " +
-			"        window_rounding(x) * " +
-			"        window_prime_sum(K, b, k, c, x) ≤ " +
-			"        «width»(x) * «mass»(x) / &(nf_degree(K) * extension_degree(E, K.carrier, E.carrier)) + " +
-			"        «mass»(x) * " +
-			"        (log(&1 + " +
-			"                exp(-(&2 * b / &nf_degree(K))) + " +
-			"                exp(-(&2 * &window_far_leaves(x) * b / &nf_degree(K)))) / " +
-			"            &2) + " +
-			"        &2 * " +
-			"        &extension_degree(E, K.carrier, E.carrier) * " +
-			"        (&1 - exp(-b)) * " +
-			"        κ * " +
-			"        (&1 + window_rounding(x) ^ 2))",
-		Abbrev: Abbrev{
-			{Name: "width", Text: "λx:real. " +
-				"    &extension_degree(E, K.carrier, E.carrier) * b * (&1 + &window_far_leaves(x))"},
-			{Name: "mass", Text: "λx:real. " +
-				"    &extension_degree(E, K.carrier, E.carrier) * " +
-				"    (&1 - exp(-b)) * " +
-				"    (&1 + &window_far_leaves(x) * exp(-x))"},
-		},
-	},
-		"Fix c and x, write s for the degree of E over K and r for the rounding ratio, and select the "+
-			"primes above the truncation up to exp(x + b), a nonempty finite set of primes unramified in "+
-			"E, with a valuation ring above each prime of E over them. For every large calibration "+
-			"integer one calibrated system carries three estimates of averages over its levels, each up "+
-			"to o(1). The cost difference at the selected places and at the large primes of the old "+
-			"markers is at least the prefix term plus the old-marker term plus the sum of the cross "+
-			"terms. The baseline difference of the two pure tests is minus the residual width times the "+
-			"mass, plus the prefix term, plus the width times the mass over the degree of E, plus the "+
-			"mass times half the logarithm. The archimedean fee is at most the residual width times the "+
-			"mass plus the old-marker term plus 2·s·(1 − exp(−b))·κ·(1 + r²), κ a constant of the fields "+
-			"and the width. The substitution inequality, read after the auxiliary prime of the short rows "+
-			"has gone to infinity in the fixed system, puts the first below the sum of the other two; the "+
-			"prefix, old-marker and residual-width terms cancel, and the calibration integer goes to "+
-			"infinity. By the field descent the cross terms add up to s·r times the prime sum."),
-})}
-
 var WindowErrorUniformBound = windowErrorUniformBoundThm{family.Add(registry.ProofEntry{
 	Name: "WindowErrorUniformBound",
-	Key:  "prop_1c1de928026fc1f6",
-	Reading: "Under the hypotheses of the scalar comparison, one constant bounds the " +
-		"double-window error of K from above at every element of the group of K and every height " +
-		"above the width. The hypotheses are on the fields, the width and the truncation alone, so " +
-		"the constant does not depend on the element or the height; nothing is claimed below the width.",
+	Key:  "prop_c4feda55e75fdda9",
+	Reading: "Let K be a Galois number field inside a Galois number field E with no real " +
+		"embedding, the width positive and at most 1/10, and the truncation at least every prime " +
+		"ramified in E. Assume that the primes splitting completely in E are dense enough in every " +
+		"interval (X, 2X], that the primes splitting completely in K have the band density one over " +
+		"the degree of K and all primes the band density one, and the supply of block partitions of " +
+		"fillers at every element of the group of K and every height above the width. Then one " +
+		"constant bounds the double-window error of K from above at every element of the group of K " +
+		"and every height above the width. The hypotheses are those of the comparison of the first " +
+		"prime sum, on the fields, the width and the truncation alone, so the constant does not " +
+		"depend on the element or the height; nothing is claimed below the width. It is a formal " +
+		"consequence of that comparison, whose constant κ gives the bound (1 − exp(−b))·(log 2 + " +
+		"5·κ) + 10·(exp(b) − 1): a height at which no prime above the truncation is at most exp(x + " +
+		"b), where the comparison says nothing, has an empty prime sum and a negative error.",
 	Deps: []registry.EntryLike{
-		WindowScalarComparison,
+		difference_comparison.DifferenceComparison,
 		double_window.WindowErrorFromComparison,
 		double_window.WindowPrimeSumEmpty,
+		double_window.WindowErrorBoundDef,
 		field_extension.ExtensionDegreePositive,
 		relative_primes.ExtensionFinite,
+		relative_primes.ExtensionSubfield,
+		field.CarrierSubfield,
 		real_exp_log.ExpLog,
 		real_exp_log.ExpLessIff,
+		real_exp_log.LogPos,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K E:field_ops(complex). ∀b:real. ∀k:num.",
 		Hypotheses: []string{
-			"nf_galois(K)",
-			"nf_galois(E)",
-			"K.carrier ⊆ E.carrier",
+			"nf_galois_tower(K, E)",
 			"nf_real_places(E) = ∅",
 			"&0 < b",
 			"b ≤ &1 / &10",
-			"2 ≤ k",
 			"∀p:num. nat_prime(p) ∧ k < p ⇒ nf_unramified(E, p)",
-			"∀g:permutation(complex). ∀δ:real. " +
-				"    g ∈ nf_group(E).carrier ∧ &0 < δ ⇒ " +
-				"    ∃M:real. " +
-				"        &0 < M ∧ " +
-				"        (∀A B:real. " +
-				"            M ≤ A ∧ A < B ⇒ " +
-				"            |(Σ_{p∈{p:num | nat_prime(p) ∧ A < &p ∧ &p ≤ B}} nf_frob_weight(E, g, p) * " +
-				"                    log(&p) / " +
-				"                    &p) - " +
-				"                log(B / A) / &nf_degree(E)| ≤ " +
-				"            δ * (&2 + log(B / A)))",
-			"∃M:real. ∀X:real. " +
-				"    M ≤ X ⇒ " +
-				"    X ≤ &2 * &nf_degree(E) * log(&2 * X) * &card({p:num | nf_split(E, p) ∧ X < &p ∧ &p ≤ &2 * X})",
+			"split_prime_supply(E)",
+			"prime_band_density(λp:num. COND(nf_split(K, p), &1, &0), &1 / &nf_degree(K))",
+			"prime_band_density(λp:num. &1, &1)",
 			"∀c:permutation(complex). ∀x:real. " +
-				"    c ∈ nf_group(K).carrier ∧ b < x ⇒ filler_partition_supply(double_window_of(K, E, b, c, x), k)",
-			"∀c:permutation(complex). ∀x:real. " +
-				"    c ∈ nf_group(K).carrier ∧ b < x ⇒ short_row_supply(double_window_of(K, E, b, c, x))",
+				"    c ∈ nf_group(K).carrier ∧ b < x ⇒ " +
+				"    block_filler_partition_supply(double_window_of(K, E, b, c, x), k)",
 		},
 		Conclusion: "∃C:real. window_error_bound(K, b, k, C)",
 	},
-		"Take κ from the scalar comparison and let C be b·(1 − exp(−b))/(2·m) + (1 − "+
-			"exp(−b))·log 3 + 5·(1 − exp(−b))·κ, m the degree of K. At an element c and a height x "+
-			"above b, either every prime p above the truncation has log p ≥ x + b, and then the "+
-			"prime sum is empty and the error negative; or some prime above the truncation is "+
-			"below exp(x + b), and then the comparison holds at c and x and bounds the error by C, "+
-			"the degree of E over K being positive. Comparing exp(x + b) with the truncation does "+
-			"not decide between the two cases: an interval above the truncation may hold no prime."),
+		"Take κ from the comparison of the first prime sum and let C be (1 − exp(−b))·log 2 + 5·(1 "+
+			"− exp(−b))·κ + 10·(exp(b) − 1), which is not negative. At an element c and a height x "+
+			"above b, either no prime above the truncation is at most exp(x + b), and then every such "+
+			"prime p has log p ≥ x + b, the prime sum is empty and the error negative; or some prime "+
+			"above the truncation is at most exp(x + b), and then the comparison holds at c and x. It "+
+			"is there the hypothesis of the passage from the comparison to the error, read at s the "+
+			"degree of E over K, which is positive, and at the height x, which is positive because the "+
+			"width is: the error is at most C. Comparing exp(x + b) with the truncation does not "+
+			"decide between the two cases: an interval above the truncation may hold no prime."),
 })}
 
 var GaloisWindowErrorBound = galoisWindowErrorBoundThm{family.Add(registry.ProofEntry{
@@ -310,17 +126,28 @@ var GaloisWindowErrorBound = galoisWindowErrorBoundThm{family.Add(registry.Proof
 		"which every prime is unramified in L, and one constant that bounds the double-window error " +
 		"of L at that width and truncation from above, at every element of the group of L and every " +
 		"height above the width. The width and the truncation depend on L alone: the width is read " +
-		"off two principal split primes of L with i adjoined, and the truncation lies above them.",
+		"off two primes that split completely in a Galois field with no real embedding in which the " +
+		"ideals of L become principal, and the truncation lies above them. The truncation taken is " +
+		"at least the greater of the two primes and at least the absolute values of the " +
+		"discriminants of that field and of L, which are not zero, so that a prime above it is " +
+		"unramified in both fields; the statement keeps of this that it is unramified in L.",
 	Deps: []registry.EntryLike{
 		WindowErrorUniformBound,
-		galois_double_window.GaloisFillerPartitionSupply,
-		galois_double_window.GaloisShortRowSupply,
-		galois_window.AdjoinImaginaryUnitGalois,
-		galois_window.PrincipalSplitPrimePair,
-		galois_window.FrobeniusWeightBands,
+		galois_window.PrincipalizingHost,
+		galois_window.SplitPrimePair,
 		galois_window.SplitPrimeSupply,
-		galois_window.GaloisTowerFrobeniusWeights,
+		dedekind_euler.SplitPrimeBands,
+		prime_asymptotics.PrimeBands,
+		galois_double_window.GaloisFillerPartitionSupply,
 		number_field_lattice.DiscriminantRamification,
+		number_field_places.HostIntegralBasis,
+		discriminant.IntegralBasisDiscriminantIndependent,
+		number_field_places.DegreePositive,
+		real_exp_log.LogPos,
+		number_field_places.NfGaloisDef,
+		number_field_places.NfAboveDef,
+		number_field_places.NfPrimeDef,
+		ring_ideal.PrimeIdealDef,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀L:field_ops(complex).",
@@ -333,64 +160,86 @@ var GaloisWindowErrorBound = galoisWindowErrorBoundThm{family.Add(registry.Proof
 			"    (∀p:num. nat_prime(p) ∧ k < p ⇒ nf_unramified(L, p)) ∧ " +
 			"    window_error_bound(L, b, k, C)",
 	},
-		"Let E be L with i adjoined, a Galois field of degree e that contains L and has no real "+
-			"embedding. Take completely split primes p < q of E with every prime above them principal and "+
-			"e·log(q/p) ≤ 1/10, put b = e·log(q/p), which is positive, and take k at least q, at least 2 and "+
-			"at least every prime ramified in E, of which there are finitely many. The band estimates of the "+
-			"Frobenius classes of E and the supply of its split primes, the supply of filler partitions at "+
-			"this width, which holds from the truncation q on, and the supply of short rows are the "+
-			"hypotheses of the uniform bound for L inside E. A prime unramified in E is unramified in L."),
+		"Let E be a Galois number field with no real embedding that contains L and in which every "+
+			"ideal of the integers of L generates a principal ideal, and e its degree, which is "+
+			"positive. Take primes p < q that split completely in E with e·log(q/p) ≤ 1/10 and put b = "+
+			"e·log(q/p), positive because q/p exceeds 1. The discriminants of E and of L are nonzero "+
+			"integers: take k at least q and at least their absolute values, so that a prime above k "+
+			"divides neither discriminant and is unramified in E and in L. The uniform bound for L "+
+			"inside E at b and k asks four more things, each as a member concludes it: the count of "+
+			"the split primes of E in the intervals (X, 2X]; the band density of the primes that split "+
+			"completely in L; the band density of all primes; and the supply of block partitions at "+
+			"every element and height, which holds at the width e·log(q/p) and the truncation k ≥ q "+
+			"because a prime of L above p or q is an ideal of the integers of L, hence principal in E."),
 })}
 
-var FrobeniusResiduesVanish = frobeniusResiduesVanishThm{family.Add(registry.ProofEntry{
-	Name: "FrobeniusResiduesVanish",
-	Key:  "prop_8d966e121c74ebe3",
-	Reading: "In a Galois number field the Frobenius residue of every element of the " +
-		"group is zero at every point whose real part lies strictly between 1/2 and 1: " +
-		"the Frobenius series of the element has no pole in the right half of the strip.",
+var GaloisBudget = galoisBudgetThm{family.Add(registry.ProofEntry{
+	Name: "GaloisBudget",
+	Key:  "prop_f6dda8808240cd12",
+	Reading: "For a number field F inside a Galois field K, a uniform bound C of the " +
+		"double-window error of K, at a width b and a truncation above which every prime is " +
+		"unramified in K, gives the budget of the weight of F at a, 1 + a − a·nf_power_count(F), with " +
+		"the constant [K:ℚ]·C + 3·b·(1 − exp(−b)) and the exponent 0, for every a with 0 < a and " +
+		"a·[F:ℚ] < 1. The bound of a makes the weight a combination of the Frobenius power weights of " +
+		"K with positive coefficients, 1 + a − a·[F:ℚ] on the group of K over F and 1 + a off it, " +
+		"which is what lets the upper bounds of the single elements be added; irrationality of a is " +
+		"not asked. For F the rational field the weight is 1, and for F = K the group of K over F is " +
+		"the identity alone. The constant C may have either sign, the coefficients being positive and " +
+		"adding up to the degree of K, and of the width positivity alone is asked, no upper bound.",
 	Deps: []registry.EntryLike{
-		GaloisWindowErrorBound,
-		galois_double_window.WindowCoefficientFrobeniusSeries,
-		window_transform.WindowErrorBoundHolomorphy,
-		window_transform.WindowCenteredSumTransform,
-		window_transform.WindowTransformStrip,
-		frobenius_primes.CyclicPrimeSeries,
-		dirichlet_series.DirichletSeriesValue,
-		cauchy_integral.IdentityTheorem,
+		dedekind_euler.NfBudgetWeightDef,
+		galois_window.FrobeniusPowerCount,
+		double_window.WindowBudgetDef,
+		double_window.WindowErrorBoundDef,
+		double_window.WeightedWindowSumLinear,
+		double_window.WindowPrimeSumWeighted,
+		double_window.FrobPowerWeightTotal,
+		galois_window.GaloisSubfieldEmbeddings,
+		galois_primes.RelativeGaloisGroup,
+		galois_correspondence.GaloisTower,
+		field_extension.TowerLaw,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀K:field_ops(complex). ∀g:permutation(complex). ∀z:complex.",
+		Binders: "∀F K:field_ops(complex). ∀b a C:real. ∀k:num.",
 		Hypotheses: []string{
+			"nf_host(F)",
 			"nf_galois(K)",
-			"g ∈ nf_group(K).carrier",
-			"&1 / &2 < re(z)",
-			"re(z) < &1",
+			"F.carrier ⊆ K.carrier",
+			"&0 < b",
+			"∀p:num. nat_prime(p) ∧ k < p ⇒ nf_unramified(K, p)",
+			"window_error_bound(K, b, k, C)",
+			"&0 < a",
+			"a * &nf_degree(F) < &1",
 		},
-		Conclusion: "frob_residue(K, g, z) = complex_of_real(&0)",
+		Conclusion: "window_budget(nf_budget_weight(F, a), " +
+			"    b, " +
+			"    k, " +
+			"    &nf_degree(K) * C + &3 * (b * (&1 - exp(-b))), " +
+			"    0)",
 	},
-		"Take a width b, a truncation and a uniform bound of the double-window error of K. The Laplace "+
-			"transform T of the centered prime sum at g is then holomorphic on Re w > 0, and on Re w > 1/2 "+
-			"it is W(w)·(D(w + 1/2) + h(w + 1/2)) − B/(m·(w − 1/2)), where W is the window transform, D the "+
-			"Frobenius series of g, h the excess series, holomorphic on the half-plane to the right of 1/2, "+
-			"B = b·(1 − exp(−b)) and m the degree of K. The series D is meromorphic on that half-plane with "+
-			"at most simple poles, so the identity continues to the points w + 1/2 of it away from 1 and "+
-			"from the poles of D. At a point z = w + 1/2 of the open right half of the strip where D had a "+
-			"nonzero residue ρ, the right side would have a simple pole of residue W(w)·ρ, which is not "+
-			"zero because the window transform has no zero in the open strip, while T is holomorphic at w."),
+		"At a prime p above the truncation and j ≥ 1 the count of F is [F:ℚ] times the sum over the "+
+			"group H of K over F of the Frobenius power weights of K, and the weights sum to one over the "+
+			"group of K. So the weight is the sum over the group of ω(g) times the power weight at g, with "+
+			"ω(g) = 1 + a − a·[F:ℚ] on H and 1 + a off it. The ω(g) are positive and add up to the degree "+
+			"of K, the order of H being [K:ℚ]/[F:ℚ]. By linearity the centered sum of the weight is the "+
+			"sum of ω(g) times the centered prime sum at g, and above the width each of these is at most C "+
+			"+ 3·b·(1 − exp(−b))/[K:ℚ], the centered sum exceeding the error by at most the second term."),
 })}
 
-var DedekindRightHalfStrip = dedekindRightHalfStripThm{family.Add(registry.ProofEntry{
-	Name: "DedekindRightHalfStrip",
-	Key:  "prop_87d0de5bfda4f956",
-	Reading: "The Dedekind zeta function of a number field has " +
-		"no zero whose real part lies strictly between 1/2 and 1.",
+var RightHalfStripZeroFree = rightHalfStripZeroFreeThm{family.Add(registry.ProofEntry{
+	Name: "RightHalfStripZeroFree",
+	Key:  "prop_5178bcb32b83d4f3",
+	Reading: "For every number field F, neither the Riemann zeta function nor the " +
+		"Dedekind zeta function of F has a zero whose real part lies strictly between 1/2 " +
+		"and 1. The field may stand in any type: its zeta function is that of a host in ℂ.",
 	Deps: []registry.EntryLike{
 		number_field_places.FieldHost,
+		number_field_places.DegreePositive,
 		dedekind_zeta.DedekindContinuation,
-		frobenius_primes.CyclicPrimeSeries,
-		frobenius_primes.SubfieldResidues,
-		galois_window.GaloisSubfieldEmbeddings,
-		FrobeniusResiduesVanish,
+		rational.IrrationalBetween,
+		GaloisWindowErrorBound,
+		GaloisBudget,
+		window_transform.BudgetZeroFree,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀F:field_ops(A). ∀z:complex.",
@@ -399,12 +248,12 @@ var DedekindRightHalfStrip = dedekindRightHalfStripThm{family.Add(registry.Proof
 			"&1 / &2 < re(z)",
 			"re(z) < &1",
 		},
-		Conclusion: "dedekind_zeta(F, z) ≠ complex_of_real(&0)",
+		Conclusion: "riemann_zeta(z) ≠ complex_of_real(&0) ∧ dedekind_zeta(F, z) ≠ complex_of_real(&0)",
 	},
-		"Transfer F to a complex host inside a Galois field K. A zero of its zeta "+
-			"function in the right half of the strip gives an element of the relative "+
-			"group whose Frobenius residue there is nonzero. The uniform double-window "+
-			"bound for K(i) makes every Frobenius residue of K vanish there."),
+		"Transfer F to a complex host K inside a Galois field L. The uniform double-window "+
+			"bound of L, at its width and truncation, gives the budget of the weight of K at an "+
+			"irrational a between 0 and 1/[K:ℚ], and the criterion of one budget excludes the zeros "+
+			"of both functions in the right half of the strip. The zeta function of F is that of K."),
 })}
 
 var DedekindCriticalLine = dedekindCriticalLineThm{family.Add(registry.ProofEntry{
@@ -413,7 +262,7 @@ var DedekindCriticalLine = dedekindCriticalLineThm{family.Add(registry.ProofEntr
 	Reading: "For every number field F, every zero s of its " +
 		"Dedekind zeta function with 0 < Re s < 1 satisfies Re s = 1/2.",
 	Deps: []registry.EntryLike{
-		DedekindRightHalfStrip,
+		RightHalfStripZeroFree,
 		dedekind_zeta.DedekindContinuation,
 	},
 	Build: family.Card(Statement{
@@ -458,80 +307,14 @@ var ZetaZeroReflection = zetaZeroReflectionThm{family.Add(registry.ProofEntry{
 			"and at 1 − z, and reflect the zero by the Dedekind continuation of the rational host."),
 })}
 
-var RationalWindowErrorBound = rationalWindowErrorBoundThm{family.Add(registry.ProofEntry{
-	Name: "RationalWindowErrorBound",
-	Key:  "prop_4fdcde911efd5524",
-	Reading: "The double-window error of the rational field at the width 1/10 is bounded " +
-		"above by one constant at every height above the width, at each truncation k ≥ 2. The " +
-		"coefficient field is the Gaussian field, which ramifies at 2 alone: that is why the " +
-		"truncation starts at 2. The group of the rational field is the identity alone, so the " +
-		"bound reads at that one element, and a bound at one truncation gives one at every other.",
-	Deps: []registry.EntryLike{
-		WindowErrorUniformBound,
-		rational_double_window.RationalFillerPartitionSupply,
-		rational_double_window.RationalShortRowSupply,
-		rational_window.RationalBaseGalois,
-		rational_window.GaussianFieldHost,
-		rational_window.GaussianFieldAutomorphisms,
-		rational_window.GaussianPrimeSplitting,
-		rational_window.GaussianFrobeniusWeights,
-		rational_window.ModFourPrimeBands,
-		rational_window.ModFourSplitPrimeSupply,
-		number_field_lattice.ArchPlaces,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀k:num.",
-		Hypotheses: []string{
-			"2 ≤ k",
-		},
-		Conclusion: "∃C:real. window_error_bound(modular_base, &1 / &10, k, C)",
-	},
-		"Apply the uniform bound to the rational field inside the Gaussian field at the width "+
-			"1/10. The Gaussian field is a Galois field of degree 2 that contains the rationals; its "+
-			"two embeddings send i to i and to −i, so none is real, and every prime above 2 is "+
-			"unramified in it. Its group is the identity and conjugation, whose Frobenius weights at a "+
-			"prime are the indicators of the classes 1 and 3 modulo 4, so the band estimate of the two "+
-			"classes is the band estimate of the two Frobenius classes, and the count of the primes "+
-			"congruent to 1 modulo 4, the primes that split completely, is the supply of split primes "+
-			"with the constant 2·2. The group of the rational field is the identity alone, where the "+
-			"supplies of filler partitions and of short rows hold at every truncation and every height."),
-})}
-
-var ZetaRightHalfStrip = zetaRightHalfStripThm{family.Add(registry.ProofEntry{
-	Name:    "ZetaRightHalfStrip",
-	Key:     "prop_86e6ca4f0514ae42",
-	Reading: "The Riemann zeta function has no zero whose real part lies strictly between 1/2 and 1.",
-	Deps: []registry.EntryLike{
-		RationalWindowErrorBound,
-		window_transform.WindowErrorBoundHolomorphy,
-		window_transform.WindowGroupSumTransform,
-		window_transform.WindowTransformStrip,
-		riemann_zeta.ZetaMangoldt,
-		riemann_zeta.ZetaContinuation,
-		cauchy_integral.IdentityTheorem,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀z:complex.",
-		Hypotheses: []string{
-			"&1 / &2 < re(z)",
-			"re(z) < &1",
-		},
-		Conclusion: "riemann_zeta(z) ≠ complex_of_real(&0)",
-	},
-		"The uniform double-window bound over the rational field makes the Laplace transform "+
-			"of the kernel error holomorphic on Re z > 0. On Re z > 1/2 that transform is the "+
-			"transform of the window kernel, which has no zero in the open strip, times the "+
-			"logarithmic derivative of the zeta function, up to terms holomorphic there. Continue "+
-			"the identity: the logarithmic derivative has no pole with real part between 1/2 and 1."),
-})}
-
 var RiemannHypothesis = riemannHypothesisThm{family.Add(registry.ProofEntry{
 	Name:    "RiemannHypothesis",
 	Key:     "prop_3e7a4c449deee6c6",
 	Reading: "Every zero of the Riemann zeta function in the open critical strip has real part 1/2.",
 	Deps: []registry.EntryLike{
 		ZetaZeroReflection,
-		ZetaRightHalfStrip,
+		RightHalfStripZeroFree,
+		RationalIdealSeries,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀z:complex.",
@@ -542,8 +325,9 @@ var RiemannHypothesis = riemannHypothesisThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "re(z) = &1 / &2",
 	},
-		"A zero with real part above 1/2 contradicts the zero-free right half of the strip. A "+
-			"zero z with real part below 1/2 reflects to the zero 1 − z, whose real part is above 1/2."),
+		"A zero with real part above 1/2 contradicts the zero-free right half of the strip, the "+
+			"first half of the joint statement read at the rational image in ℝ, which is a number field. "+
+			"A zero z with real part below 1/2 reflects to the zero 1 − z, whose real part is above 1/2."),
 })}
 
 var CyclicHeckeCriticalLine = cyclicHeckeCriticalLineThm{family.Add(registry.ProofEntry{

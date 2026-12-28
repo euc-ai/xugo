@@ -180,6 +180,11 @@ and starts doing arithmetic.
   from below holds a number and wants a point. Three members of the
   image group take that step, and they take it here.
 
+- **`CardNonzeroHasPoint`** — a set whose count is not 0 has a point.
+  It asks no finiteness, since a set with no point is ∅ and card's zero
+  clause counts ∅ 0: the one direction of `countsAtLeastOne` that holds
+  of every set.
+
 - **`CardUnion`** — two finite sets sharing no element are counted by
   adding their counts. This is where counting becomes ARITHMETIC: the
   count of a construction as an expression in the counts of its parts,
@@ -410,8 +415,8 @@ union is still a product, and needs no Σ.
 
 ### Counting under a map
 
-`card` is a lossy summary and a map is a second source of loss. Seven of
-these eleven say how much: a count can only fall under a map, and it falls
+`card` is a lossy summary and a map is a second source of loss. Nine of
+these thirteen say how much: a count can only fall under a map, and it falls
 exactly where the map identifies two points. The last four ask a
 different question and form a strand of their own at the end of the
 group.
@@ -438,6 +443,9 @@ group.
   counts no more than what remains when a point is removed; but a subset
   of a finite set whose count does not fall short IS that set, and the
   dropped point is then a point the set both has and does not.
+- **`BijectiveOnCard`** — the same equation read at a bijection: a map
+  carrying a finite set `X` one-to-one onto `Y` (`bijective_on(X, Y, f)`)
+  makes `Y` finite, of the size of `X`, since `Y` is the image of `X`.
 - **`CardOfUniquePreimages`** — the same equation from a hypothesis about
   a TARGET set instead of about the map: every point of `t` has exactly
   one preimage in `s`. The condition does double duty and separating its
@@ -447,6 +455,9 @@ group.
 - **`CardImageSameFibres`** — two maps with the same fibres on a set have
   images of one size, once the image of one of them is finite: each image
   is in one-to-one correspondence with the fibres.
+- **`CardFibreInj`** — a map one-to-one on a set takes each value at most
+  once there: the points of `s` sent to `y` lie inside one singleton, and
+  `AtMostOneIffInSingleton` counts a set inside a singleton.
 - **`HasSizeImageInj`** and **`HasSizeImageInjEq`** — the same question
   at `has_size`, in one direction and as the equivalence. Both take the
   chapter's cheapest move: a size unfolds into a finiteness and a count,
@@ -456,7 +467,7 @@ group.
   no case split at all, because an equation between counts has no
   direction: one instance answers both halves.
 
-- **`ExistsSmallSubsetImageInj`** — the seventh, and it asks about
+- **`ExistsSmallSubsetImageInj`** — the first of those four, and it asks about
   EXCHANGE rather than about loss. The parent chapter already trades a
   finite subset of an image for a finite subset of the source, carrying
   an arbitrary property of the image-side set across with it. Add a size
@@ -699,6 +710,15 @@ pairs.
   pair's two coordinates, which separates the rectangle's pairs; it is
   the step that counts the permutations of a finite set
   (`algebra/group/symmetric_group`).
+
+One row of a set of pairs is counted on its own: the pairs of a finite
+set with a given first component are as many as the elements paired with
+that component.
+
+- **`PairFibreCard`** — `card({q ∈ P | fst(q) = x}) = card({j | (x, j) ∈ P})`
+  for a finite set P of pairs. The second projection is one-to-one on the
+  pairs over x, a pair being its two components, and maps them onto the
+  elements j with (x, j) in P (`CardImageInj`).
 
 ### How many maps a finite domain admits into a finite codomain
 

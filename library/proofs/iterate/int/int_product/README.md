@@ -18,6 +18,8 @@ over ℤ are the sibling chapter `int_sum`.
 | Member | Statement |
 |---|---|
 | `IntProductSuperset` | Adding indices whose factors are 1 leaves the product unchanged |
+| `IntProductImage` | A product over the image of a map one-to-one on the index set is the product over the index set of the factor read after the map |
 | `IntProductConst` | A finite product of c is c to the number of factors |
 | `IntProductSigns` | A product of signs is −1 to the number of negative signs |
 | `IntOfNatProduct` | A finite product of naturals cast into ℤ is the product of the casts |
+| `IntProductSing` | A product over a single index is its one factor |

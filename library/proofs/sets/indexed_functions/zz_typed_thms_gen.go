@@ -21,6 +21,38 @@ type I struct{}
 
 func (I) Reify() HolType { return MakeVarType("I") }
 
+type coordinatewiseFibreThm struct{ entry *registry.ProofEntry }
+
+func (th coordinatewiseFibreThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coordinatewiseFibreThm) DepName() string { return th.entry.Name }
+
+func (th coordinatewiseFibreThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coordinatewiseFibreThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th coordinatewiseFibreThm) At[Type0, Type1, Type2 TypePhantom](J ext.Typed[ext.Set[Type0]], z ext.Typed[ext.Fun[Type0, Type1]], X ext.Typed[ext.Fun2[Type0, Type1, Bool]], w ext.Typed[ext.Fun[Type0, Type2]], Φ ext.Typed[ext.Fun2[Type0, Type1, Type2]], Y ext.Typed[ext.Fun[Type0, Type2]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(J, z, X, w, Φ, Y)
+}
+
+type curriedChoicesThm struct{ entry *registry.ProofEntry }
+
+func (th curriedChoicesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th curriedChoicesThm) DepName() string { return th.entry.Name }
+
+func (th curriedChoicesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th curriedChoicesThm) Inst(bindA, bindC, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindC, bindB)
+}
+
+func (th curriedChoicesThm) At[Type0, Type1, Type2 TypePhantom](J ext.Typed[ext.Set[Type0]], P ext.Typed[ext.Fun2[Type0, Type1, Bool]], r ext.Typed[ext.Fun2[Type0, Type1, Nat]], F ext.Typed[ext.Fun2[Type0, Type2, Bool]], ξ ext.Typed[ext.Fun2[Type0, ext.Fun[Type1, Nat], Type2]], d ext.Typed[ext.Fun[Type0, Type2]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(J, P, r, F, ξ, d)
+}
+
 type finiteCoordinateDependenceDefThm struct{ entry *registry.ProofEntry }
 
 func (th finiteCoordinateDependenceDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -137,6 +169,22 @@ func (th indexedFunctionsDefThm) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Se
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindA[Type1]()).At(J, z, X)
 }
 
+type indexedFunctionsEmptyThm struct{ entry *registry.ProofEntry }
+
+func (th indexedFunctionsEmptyThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th indexedFunctionsEmptyThm) DepName() string { return th.entry.Name }
+
+func (th indexedFunctionsEmptyThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th indexedFunctionsEmptyThm) Inst(bindI, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindI, bindA)
+}
+
+func (th indexedFunctionsEmptyThm) At[Type0, Type1 TypePhantom](z ext.Typed[ext.Fun[Type0, Type1]], X ext.Typed[ext.Fun2[Type0, Type1, Bool]]) Fact {
+	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindA[Type1]()).At(z, X)
+}
+
 type indexedFunctionsExtensionalThm struct{ entry *registry.ProofEntry }
 
 func (th indexedFunctionsExtensionalThm) Entry() *registry.ProofEntry { return th.entry }
@@ -241,6 +289,34 @@ func (th indexedFunctionsSingletonFactorsReading) At[Type0, Type1 TypePhantom](z
 	return th.fact.At(z, X)
 }
 
+type jointChoiceRowThm struct{ entry *registry.ProofEntry }
+
+func (th jointChoiceRowThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th jointChoiceRowThm) DepName() string { return th.entry.Name }
+
+func (th jointChoiceRowThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th jointChoiceRowThm) Inst(bindA, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindC)
+}
+
+func (th jointChoiceRowThm) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type0]], P ext.Typed[ext.Fun2[Type0, Type1, Bool]], r ext.Typed[ext.Fun2[Type0, Type1, Nat]], z ext.Typed[ext.Fun[ext.Prod[Type0, Type1], Nat]], i ext.Typed[Type0]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1]()).At(J, P, r, z, i)
+}
+
+type jointChoiceRowReading struct{ fact Fact }
+
+func (th jointChoiceRowReading) AsFact() Fact { return th.fact }
+
+func (th jointChoiceRowThm) Read(instance any) jointChoiceRowReading {
+	return jointChoiceRowReading{fact: Read(th.entry, instance)}
+}
+
+func (th jointChoiceRowReading) At[Type0, Type1 TypePhantom](P ext.Typed[ext.Fun2[Type0, Type1, Bool]], r ext.Typed[ext.Fun2[Type0, Type1, Nat]], z ext.Typed[ext.Fun[ext.Prod[Type0, Type1], Nat]]) Fact {
+	return th.fact.At(P, r, z)
+}
+
 type overrideIndexedFunctionsThm struct{ entry *registry.ProofEntry }
 
 func (th overrideIndexedFunctionsThm) Entry() *registry.ProofEntry { return th.entry }
@@ -255,6 +331,22 @@ func (th overrideIndexedFunctionsThm) Inst(bindI, bindA TypeBinding) Fact {
 
 func (th overrideIndexedFunctionsThm) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type0]], v, z ext.Typed[ext.Fun[Type0, Type1]], X ext.Typed[ext.Fun2[Type0, Type1, Bool]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindA[Type1]()).At(J, v, z, X)
+}
+
+type paddedWordEncodingThm struct{ entry *registry.ProofEntry }
+
+func (th paddedWordEncodingThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th paddedWordEncodingThm) DepName() string { return th.entry.Name }
+
+func (th paddedWordEncodingThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th paddedWordEncodingThm) Inst(bindB, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA)
+}
+
+func (th paddedWordEncodingThm) At[Type0, Type1 TypePhantom](S ext.Typed[ext.Set[Type0]], R ext.Typed[ext.Fun2[Type0, Type1, Bool]], L ext.Typed[ext.Fun[Type0, Nat]], z ext.Typed[Type1], T ext.Typed[ext.Set[Nat]], f ext.Typed[ext.Fun2[Nat, ext.Fun2[Type0, Nat, Type1], Bool]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1]()).At(S, R, L, z, T, f)
 }
 
 type splicedWordThm struct{ entry *registry.ProofEntry }

@@ -1,4 +1,6 @@
 // grouping.go — the laws of placing a tensor's indices at sites.
+//
+// A nonzero coefficient of a grouping is read at the unpacked choice of labels.
 
 package index_placement
 
@@ -28,8 +30,9 @@ import (
 // a choice of the grouped tensor's labels over the image, so off those the
 // coefficient is zero.
 var GroupOn = groupOnThm{family.Add(registry.ProofEntry{
-	Name: "GroupOn",
-	Key:  "prop_5e165356850dc253",
+	Name:       "GroupOn",
+	Key:        "prop_5e165356850dc253",
+	Structural: true,
 	Build: family.Theorem(Statement{
 		Binders:    "∀R:comm_ring_on(A). ∀I:set(num). ∀T:site_tensor(A, num). ∀x:(num → B).",
 		Hypotheses: []string{"site_tensor_on(R, I, T)"},
@@ -88,12 +91,8 @@ var GroupOn = groupOnThm{family.Add(registry.ProofEntry{
 						At(indexed_functions.IndexedFunctionsSingletonFactors, placedInI, placed, zero, labelsOfT)))
 				a.Show(
 					"the indices of I placed at b are finitely many, each with finitely many labels",
-					By(
-						shrink,
-						finiteI,
-						finiteLabels,
-						indexed_functions.IndexedFunctionsFinite.At(placedInI, zero, labelsOfT),
-						finite_set.FiniteInter.At(I, placed)))
+					Simp(Rev(shrink)),
+					ByIndex(finiteI, finiteLabels, finite_set.FiniteInter.At(I, placed)))
 			}))
 		unpackedChoice := a.Have(
 			"a choice packing T's labels unpacks to a choice of T's labels",
@@ -118,7 +117,7 @@ var GroupOn = groupOnThm{family.Add(registry.ProofEntry{
 							By(chosen, At(LabelPackEval, y, i)))
 						a.Show(
 							"i is placed at x(i), so y(i) is a label of T at i",
-							By(unpacked, chosen, indexed_functions.IndexedFunctionsCoordinate))
+							ByIndex(unpacked, chosen))
 					}))
 				a.Show(
 					"on I the unpacked labels are T's, and off I T's one label is λk. 0",
@@ -199,6 +198,60 @@ var GroupUnit = groupUnitThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// SiteGroupLabel — the labels at the site b of a tensor with its numbered legs grouped by x are
+// exactly the packs of the choices of the tensor's labels on the legs x sends to b, with the empty
+// label λk. 0 elsewhere.
+var SiteGroupLabel = siteGroupLabelThm{family.Add(registry.ProofEntry{
+	Name: "SiteGroupLabel",
+	Key:  "prop_2cf283b6f881fb76",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). ∀T:site_tensor(A, num). ∀x:(num → B). ∀b:B. ∀w:(num → num).",
+		Conclusion: "w ∈ site_group(R, T, x).labels(b) ⇔ " +
+			"∃y:(num → num → num). y ∈ «fibreChoices»(x, T.labels, b) ∧ w = label_pack(y)",
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[A]],
+		T *Expr[SiteTensor[A, Nat]],
+		x *Arrow[Nat, B],
+		b *Expr[B],
+		w *Expr[Fun[Nat, Nat]],
+	) {
+		a.Show(
+			"the labels at b are the packs of those choices",
+			Simp(Fwd(SiteGroupDef), Fwd(site_tensor.SiteLabelsDef)),
+			BySets())
+	}),
+})}
+
+// SiteGroupLabelPack — the pack of a choice of a tensor's labels on the legs x sends to the site b,
+// with the empty label λk. 0 elsewhere, is a label at b of the tensor with its legs grouped by x: the
+// labels there are the packs of such choices (SiteGroupLabel), and this one is the pack of the
+// choice in hand.
+var SiteGroupLabelPack = siteGroupLabelPackThm{family.Add(registry.ProofEntry{
+	Name: "SiteGroupLabelPack",
+	Key:  "prop_9ae9d3742a181814",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). ∀T:site_tensor(A, num). ∀x:(num → B). ∀b:B. ∀y:(num → num → num).",
+		Hypotheses: []string{
+			"y ∈ «fibreChoices»(x, T.labels, b)",
+		},
+		Conclusion: "label_pack(y) ∈ site_group(R, T, x).labels(b)",
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[A]],
+		T *Expr[SiteTensor[A, Nat]],
+		x *Arrow[Nat, B],
+		b *Expr[B],
+		y *Arrow2[Nat, Nat, Nat],
+		choice Fact,
+	) {
+		a.Show(
+			"the labels at b are the packs of those choices, y's among them",
+			Simp(Fwd(SiteGroupDef), Fwd(site_tensor.SiteLabelsDef)),
+			BySets(choice))
+	}),
+})}
+
 // GroupCoeffPacking — at the packs of a choice Y(b) of T's labels over the
 // indices placed at each site b, the grouped coefficient is T's at the choice
 // read off in the fibres, Y(x(i), i) at the index i: the packs pass the
@@ -276,24 +329,15 @@ var GroupNonzero = groupNonzeroThm{family.Add(registry.ProofEntry{
 		fibres := a.Have(
 			"at each site b the labels y gives the indices placed at b, with "+
 				"λk. 0 at the others, are a choice of T's labels over those indices",
-			"∀b:B. "+
-				"    (λi:num. COND(x(i) = b, y(i), λk:num. 0)) ∈ "+
-				"    indexed_functions({i:num | x(i) = b}, λi:num. λk:num. 0, T.labels)",
+			"∀b:B. «at»(x, y, b) ∈ «fibreChoices»(x, T.labels, b)",
 			Simp(Fwd(indexed_functions.IndexedFunctionsDef)),
 			BySets(labelled))
 		a.Do(Simp(Fwd(site_tensor.SiteNonzeroDef)))
-		a.Take(a.TermAs[Fun2[B, Nat, Nat]]("λb:B. label_pack(λi:num. COND(x(i) = b, y(i), λk:num. 0))"))
+		a.Take(a.TermAs[Fun2[B, Nat, Nat]]("«pack»(x, y)"))
 		a.Show(
 			"at the packs of these choices the grouped coefficient "+
 				"is T's at the choice read off in the fibres, which is y",
-			By(
-				nonzero,
-				fibres,
-				GroupCoeffPacking.At(
-					R,
-					T,
-					x,
-					a.TermAs[Fun3[B, Nat, Nat, Nat]]("λb:B. λi:num. COND(x(i) = b, y(i), λk:num. 0)"))))
+			By(nonzero, fibres, GroupCoeffPacking.At(R, T, x, a.TermAs[Fun3[B, Nat, Nat, Nat]]("«at»(x, y)"))))
 	}),
 })}
 
@@ -382,6 +426,24 @@ var GroupSiteNonzeroConverse = groupSiteNonzeroConverseThm{family.Add(registry.P
 	}),
 })}
 
+// SameZeroGroupNonzero — two rings with the same zero give the same test for a nonzero tensor
+// and the same placing of a tensor's indices at sites: of the ring, each reads its zero alone.
+var SameZeroGroupNonzero = sameZeroGroupNonzeroThm{family.Add(registry.ProofEntry{
+	Name: "SameZeroGroupNonzero",
+	Key:  "prop_8b6c81a71578f61d",
+	Build: family.Theorem(Statement{
+		Binders:    "∀R Q:ring_ops(A).",
+		Hypotheses: []string{"R.zero = Q.zero"},
+		Conclusion: "(∀T:site_tensor(A, D). site_nonzero(R, T) ⇔ site_nonzero(Q, T)) ∧ " +
+			"(∀T:site_tensor(A, num). ∀x:(num → B). site_group(R, T, x) = site_group(Q, T, x))",
+	}, func(a *Argument, R, Q *Expr[RingOps[A]], sameZero Fact) {
+		a.Show(
+			"the nonzero test and the grouped coefficient off the packed choices read the zero alone",
+			Simp(Fwd(site_tensor.SiteNonzeroDef), Fwd(SiteGroupDef), Fwd(sameZero)),
+			Basic())
+	}),
+})}
+
 // GroupSum — placing indices at sites is additive: the sum of two tensors
 // with the same labels, its indices placed at sites, is the sum of the two
 // grouped tensors. The sum has T's labels, so it groups to T's grouped
@@ -422,9 +484,7 @@ var GroupSum = groupSumThm{family.Add(registry.ProofEntry{
 						Fwd(function_module.FunAddDef)),
 					sameLabels.RwRev())
 				a.Cases(a.Term(
-					"∀b:B. ∃y:(num → num → num). " +
-						"    y ∈ indexed_functions({i:num | x(i) = b}, λi:num. λk:num. 0, T.labels) ∧ " +
-						"    z(b) = label_pack(y)"))
+					"∀b:B. ∃y:(num → num → num). y ∈ «fibreChoices»(x, T.labels, b) ∧ z(b) = label_pack(y)"))
 				a.When(
 					"z packs a choice of T's labels at every site",
 					func(b *Argument, packs Fact) {
@@ -448,6 +508,55 @@ var GroupSum = groupSumThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
+// GroupScaling — placing indices at sites commutes with scaling: T scaled by
+// c, its indices placed at sites, is the placed T scaled by c. Scaling keeps
+// the labels, so both sides have the placed T's labels and test one condition
+// at a choice z of packed labels, whether z packs a choice of T's labels at
+// every site: where z passes it, both coefficients are c times T's at the
+// choice z unpacks to; where it fails, the left one is zero and the right one
+// c times zero.
+var GroupScaling = groupScalingThm{family.Add(registry.ProofEntry{
+	Name: "GroupScaling",
+	Key:  "prop_bce61e7008c47c3b",
+	Build: family.Theorem(Statement{
+		Binders:    "∀R:comm_ring_on(A). ∀T:site_tensor(A, num). ∀x:(num → B). ∀c:A.",
+		Hypotheses: []string{"c ∈ R.carrier"},
+		Conclusion: "site_group(R, site_scale(R, c, T), x) = site_scale(R, c, site_group(R, T, x))",
+	}, func(
+		a *Argument,
+		R comm_ring.CommRingFact[on.R],
+		T *Expr[SiteTensor[A, Nat]],
+		x *Arrow[Nat, B],
+		c *Member[A, on.R],
+	) {
+		a.Do(
+			Simp(
+				Fwd(site_tensor.SiteScaleDef),
+				Fwd(SiteGroupDef),
+				Fwd(site_tensor.SiteLabelsDef),
+				Fwd(site_tensor.SiteCoeffDef)),
+			Congr(),
+			Funext())
+		a.FixAs[Fun2[B, Nat, Nat]]("z")
+		a.Cases(a.Term(
+			"∀b:B. ∃y:(num → num → num). y ∈ «fibreChoices»(x, T.labels, b) ∧ z(b) = label_pack(y)"))
+		a.When(
+			"z packs a choice of T's labels at every site",
+			func(b *Argument, packs Fact) {
+				b.Show(
+					"both coefficients are c times T's at the choice z unpacks to",
+					By(packs))
+			})
+		a.Otherwise(
+			"at some site z packs no choice of T's labels",
+			func(b *Argument, fails Fact) {
+				b.Show(
+					"the left coefficient is zero, the right one c times zero",
+					By(fails, c, comm_ring.MulRightZeroOn.Read(R)))
+			})
+	}),
+})}
+
 // GroupCongruence — where a tensor whose indices outside I carry the one label
 // λk. 0 is placed depends only on the places of the indices in I: λk. 0 is
 // also the label a choice takes at an index not placed at its site, so over
@@ -468,11 +577,6 @@ var GroupCongruence = groupCongruenceThm{family.Add(registry.ProofEntry{
 			"∀i:num. i ∈ I ⇒ x(i) = y(i)",
 		},
 		Conclusion: "site_group(R, T, x) = site_group(R, T, y)",
-		Abbrev: Abbrev{
-			// The choices of T's labels over the indices the placement p puts at the site b.
-			{Name: "choices", Text: "λp:(num → B). λb:B. " +
-				"    indexed_functions({i:num | p(i) = b}, λi:num. λk:num. 0, T.labels)"},
-		},
 	}, func(
 		a *Argument,
 		R *Expr[RingOps[A]],
@@ -487,7 +591,8 @@ var GroupCongruence = groupCongruenceThm{family.Add(registry.ProofEntry{
 			"over the indices a placement puts at a site only those of I matter: "+
 				"off I T's one label is λk. 0, the label a choice takes anyway",
 			"∀p:(num → B). ∀b:B. "+
-				"    «choices»(p, b) = indexed_functions(I ∩ {i:num | p(i) = b}, λi:num. λk:num. 0, T.labels)",
+				"    «fibreChoices»(p, T.labels, b) = "+
+				"    indexed_functions(I ∩ {i:num | p(i) = b}, λi:num. λk:num. 0, T.labels)",
 			Derive(func(a *Argument) {
 				a.FixAs[Fun[Nat, B]]()
 				a.FixAs[B]()
@@ -504,7 +609,7 @@ var GroupCongruence = groupCongruenceThm{family.Add(registry.ProofEntry{
 			}))
 		choices := a.Have(
 			"x and y offer the same choices at every site",
-			"∀b:B. «choices»(x, b) = «choices»(y, b)",
+			"∀b:B. «fibreChoices»(x, T.labels, b) = «fibreChoices»(y, T.labels, b)",
 			Derive(func(a *Argument) {
 				b := a.FixAs[B]()
 				parts := a.Have(
@@ -518,7 +623,7 @@ var GroupCongruence = groupCongruenceThm{family.Add(registry.ProofEntry{
 		offI := a.Have(
 			"a choice at a site is λk. 0 at every index outside I: that is "+
 				"T's one label there, and the label a choice takes off the site",
-			"∀b:B. ∀w:(num → num → num). ∀i:num. w ∈ «choices»(y, b) ∧ i ∉ I ⇒ w(i) = λk:num. 0",
+			"∀b:B. ∀w:(num → num → num). ∀i:num. w ∈ «fibreChoices»(y, T.labels, b) ∧ i ∉ I ⇒ w(i) = λk:num. 0",
 			Derive(func(a *Argument) {
 				a.FixAs[B]()
 				a.FixAs[Fun2[Nat, Nat, Nat]]()
@@ -539,7 +644,8 @@ var GroupCongruence = groupCongruenceThm{family.Add(registry.ProofEntry{
 				a.Do(Funext())
 				a.FixAs[Fun2[B, Nat, Nat]]("z")
 				a.Do(Simp(Fwd(SiteGroupDef), Fwd(site_tensor.SiteCoeffDef), Fwd(choices)))
-				a.Cases(a.Term("∀b:B. ∃w:(num → num → num). w ∈ «choices»(y, b) ∧ z(b) = label_pack(w)"))
+				a.Cases(
+					a.Term("∀b:B. ∃w:(num → num → num). w ∈ «fibreChoices»(y, T.labels, b) ∧ z(b) = label_pack(w)"))
 				a.When(
 					"z packs a choice of T's labels at every site",
 					func(b *Argument, packs Fact) {
@@ -567,5 +673,66 @@ var GroupCongruence = groupCongruenceThm{family.Add(registry.ProofEntry{
 		a.Show(
 			"the grouped labels read x only through its choices, and the coefficients agree",
 			By(choices, coefficients, site_tensor.SiteTensorData.Ext))
+	}),
+})}
+
+// GroupCoeffUnpacked — a nonzero coefficient of a tensor with its legs grouped at sites sits at
+// the pack of a choice of the tensor's labels: at each site b, u(b) packs a choice of labels of
+// the legs placed at b, zero at the others, so reading u at the places of each leg unpacks it to
+// a choice whose pack is u again, and the grouped coefficient is the tensor's there.
+var GroupCoeffUnpacked = groupCoeffUnpackedThm{family.Add(registry.ProofEntry{
+	Name: "GroupCoeffUnpacked",
+	Key:  "prop_295e188987923a8c",
+	Build: family.Theorem(Statement{
+		Binders:    "∀R:ring_ops(A). ∀T:site_tensor(A, num). ∀x:(num → B). ∀u:(B → num → num).",
+		Hypotheses: []string{"site_group(R, T, x).coeff(u) ≠ R.zero"},
+		Conclusion: "u = «pack»(x, «unpacked») ∧ site_group(R, T, x).coeff(u) = T.coeff(«unpacked»)",
+		Abbrev: Abbrev{
+			{Name: "unpacked", Text: "λi:num. λj:num. u(x(i), num_pair(i, j))"},
+		},
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[A]],
+		T *Expr[SiteTensor[A, Nat]],
+		x *Arrow[Nat, B],
+		u *Arrow2[B, Nat, Nat],
+		nonzero Fact,
+	) {
+		packed := a.Have(
+			"at each site b, u(b) packs a choice of T's labels over the legs placed at b",
+			"∀b:B. ∃y:num → num → num. y ∈ «fibreChoices»(x, T.labels, b) ∧ u(b) = label_pack(y)",
+			By(a.Simplified(
+				nonzero,
+				Fwd(SiteGroupDef),
+				Fwd(site_tensor.SiteCoeffDef),
+				Fwd(site_tensor.SiteLabelsDef))))
+		a.Show(
+			"so u is the pack of what it places at the legs, and the coefficient is T's there",
+			SplitConjAll(
+				Case(
+					"u is the pack of the choice it unpacks to",
+					Funext(),
+					Derive(func(b *Argument) {
+						site := b.FixAs[B]("b")
+						b.FixAs[Nat]("k")
+						_, choice := b.ObtainAs[Fun2[Nat, Nat, Nat]](
+							"the choice y that u(b) packs",
+							"∃y:num → num → num. y ∈ «fibreChoices»(x, T.labels, b) ∧ u(b) = label_pack(y)",
+							By(packed.At(site)))
+						off := b.Have(
+							"y is the empty label at the legs placed elsewhere",
+							"∀i:num. x(i) ≠ b ⇒ y(i) = (λk:num. 0)",
+							BySets(b.Simplified(choice, Fwd(indexed_functions.IndexedFunctionsDef))))
+						unpacked := b.Have(
+							"reading u(b) at the places of the legs at b gives y back",
+							"∀i j:num. «at»(x, «unpacked», b, i, j) = y(i, j)",
+							By(off, choice, LabelPackEval))
+						b.Show(
+							"so u(b) is the pack of the unpacked choice",
+							By(unpacked, choice))
+					})),
+				Case(
+					"the grouped coefficient at a pack is T's at what it packs",
+					By(packed, SiteGroupDef, site_tensor.SiteCoeffDef))))
 	}),
 })}

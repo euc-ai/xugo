@@ -2,7 +2,8 @@ package diagonal_host
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/diagonal_scale"
+	"github.com/euc-ai/xugo/library/proofs/nat_num/diagonal_scale"
+	"github.com/euc-ai/xugo/library/proofs/words/gate_program"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -79,7 +80,7 @@ var HypercubeTrace = hypercubeTraceThm{family.Add(registry.ProofEntry{
 		CubeCables,
 		BitonicNetwork,
 		diagonal_scale.DiagonalScale,
-		diagonal_scale.BitwiseArithmeticGates,
+		gate_program.BitwiseArithmeticGates,
 	},
 	Build: family.Card(
 		"∀b:num. ∃s:(num → num → bool). ∀i:num. "+
@@ -102,8 +103,8 @@ var CargoBalance = cargoBalanceThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		MessageCodec,
 		HypercubeTrace,
-		diagonal_scale.BitwiseArithmeticGates,
-		diagonal_scale.RecordArithmetic,
+		gate_program.BitwiseArithmeticGates,
+		gate_program.RecordArithmetic,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀n:num. ∀a:(num → num). ∀w:(num → int).",

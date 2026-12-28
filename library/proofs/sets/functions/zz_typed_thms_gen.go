@@ -15,6 +15,13 @@ import (
 	"github.com/euc-ai/xugo/prover/proof"
 )
 
+// F is the statement letter this family's statements bind beyond
+// the shared A–E: the phantom of the HOL type variable :F, declared
+// here for every proof file of the family.
+type F struct{}
+
+func (F) Reify() HolType { return MakeVarType("F") }
+
 type agreeOnDefThm struct{ entry *registry.ProofEntry }
 
 func (th agreeOnDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -79,6 +86,78 @@ func (th bijectiveOnComposeReading) At[Type0, Type1, Type2 TypePhantom](T ext.Ty
 	return th.fact.At(T, V, g, h)
 }
 
+type bijectiveOnCompositeThm struct{ entry *registry.ProofEntry }
+
+func (th bijectiveOnCompositeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th bijectiveOnCompositeThm) DepName() string { return th.entry.Name }
+
+func (th bijectiveOnCompositeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th bijectiveOnCompositeThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th bijectiveOnCompositeThm) At[Type0, Type1, Type2 TypePhantom](X ext.Typed[ext.Set[Type0]], Y ext.Typed[ext.Set[Type1]], Z ext.Typed[ext.Set[Type2]], f ext.Typed[ext.Fun[Type0, Type1]], g ext.Typed[ext.Fun[Type1, Type2]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(X, Y, Z, f, g)
+}
+
+type bijectiveOnCompositeReading struct{ fact Fact }
+
+func (th bijectiveOnCompositeReading) AsFact() Fact { return th.fact }
+
+func (th bijectiveOnCompositeThm) Read(instance any) bijectiveOnCompositeReading {
+	return bijectiveOnCompositeReading{fact: Read(th.entry, instance)}
+}
+
+func (th bijectiveOnCompositeReading) At[Type1, Type2 TypePhantom](Z ext.Typed[ext.Set[Type2]], g ext.Typed[ext.Fun[Type1, Type2]]) Fact {
+	return th.fact.At(Z, g)
+}
+
+type bijectiveOnDefThm struct{ entry *registry.ProofEntry }
+
+func (th bijectiveOnDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th bijectiveOnDefThm) DepName() string { return th.entry.Name }
+
+func (th bijectiveOnDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th bijectiveOnDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th bijectiveOnDefThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th bijectiveOnDefThm) At[Type0, Type1 TypePhantom](X ext.Typed[ext.Set[Type0]], Y ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, f)
+}
+
+type bijectiveOnInverseThm struct{ entry *registry.ProofEntry }
+
+func (th bijectiveOnInverseThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th bijectiveOnInverseThm) DepName() string { return th.entry.Name }
+
+func (th bijectiveOnInverseThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th bijectiveOnInverseThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th bijectiveOnInverseThm) At[Type0, Type1 TypePhantom](X ext.Typed[ext.Set[Type0]], Y ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, f)
+}
+
+type bijectiveOnInverseReading struct{ fact Fact }
+
+func (th bijectiveOnInverseReading) AsFact() Fact { return th.fact }
+
+func (th bijectiveOnInverseThm) Read(instance any) bijectiveOnInverseReading {
+	return bijectiveOnInverseReading{fact: Read(th.entry, instance)}
+}
+
 type bijectiveOnLeftRightInverseThm struct{ entry *registry.ProofEntry }
 
 func (th bijectiveOnLeftRightInverseThm) Entry() *registry.ProofEntry { return th.entry }
@@ -137,6 +216,38 @@ func (th cantorThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th cantorThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(s, f)
+}
+
+type chooseFiveOnThm struct{ entry *registry.ProofEntry }
+
+func (th chooseFiveOnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th chooseFiveOnThm) DepName() string { return th.entry.Name }
+
+func (th chooseFiveOnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th chooseFiveOnThm) Inst(bindA, bindB, bindC, bindD, bindE, bindF TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC, bindD, bindE, bindF)
+}
+
+func (th chooseFiveOnThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](P ext.Typed[ext.Fun[Type0, ext.Fun[Type1, ext.Fun[Type2, ext.Fun3[Type3, Type4, Type5, Bool]]]]], S ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4](), TypeBinder.BindF[Type5]()).At(P, S)
+}
+
+type chooseFourOnThm struct{ entry *registry.ProofEntry }
+
+func (th chooseFourOnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th chooseFourOnThm) DepName() string { return th.entry.Name }
+
+func (th chooseFourOnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th chooseFourOnThm) Inst(bindA, bindB, bindC, bindD, bindE TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC, bindD, bindE)
+}
+
+func (th chooseFourOnThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](P ext.Typed[ext.Fun[Type0, ext.Fun[Type1, ext.Fun3[Type2, Type3, Type4, Bool]]]], S ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4]()).At(P, S)
 }
 
 type chooseOnThm struct{ entry *registry.ProofEntry }

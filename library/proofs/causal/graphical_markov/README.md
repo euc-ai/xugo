@@ -11,7 +11,7 @@ conditional independence of the joined information σ-algebras, for any
 state spaces, with no kernels and no pointwise integration of
 mechanisms. The route is the local Markov property, proved by
 induction along the graph, and the semigraphoid local-to-global theorem
-of `relations/graph/d_separation`, into which the σ-algebra laws of
+of `graph/d_separation`, into which the σ-algebra laws of
 `probability/conditional_independence` are packed here.
 
 The bridge has two instances: a legal model with independent noise, on

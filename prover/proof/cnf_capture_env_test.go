@@ -31,6 +31,8 @@ func TestCNFCaptureEnv_EveryFieldAccountedFor(t *testing.T) {
 		LibraryThms:           map[string]Thm{"num_induction": core.NewAxiom(ext.T)},
 		LibraryResolver:       func(string) (Thm, bool) { return nil, false },
 		ByAuditReport:         func(string) {},
+		ByWatch:               func(string) func() { return func() {} },
+		StepTimes:             &StepTimes{},
 		CnfRefuterTimeout:     7 * time.Second,
 		CnfNormalizationCache: &normalization,
 		CnfNormalizeCache:     NewCNFNormalizeCache(),

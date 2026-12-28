@@ -7,7 +7,6 @@ Check wires, shared labels, local restrictions, finite sums and powers. Put all 
 | Member | Statement |
 |---|---|
 | `ModularSeedDef` | `modular_seed`: num → num → (num → num) → bool |
-| `ModularPieceDef` | `modular_piece`: (num → num) → num → num → (num → num) → (num → num) |
 | `ModularBlockWordDef` | `modular_block_word`: (num → num) → num → num → (num → num) → (num → num) |
 | `ModularBlockMapDef` | `modular_block_map`: set(B) → num → num → (num → num) → set((B → (num → num) → (num → num) → complex)) → (B → (num → num) → (num → num) → complex) → bool |
 | `BlockedPreorderDef` | `blocked_preorder`: field_ops(complex) → set(B) → site_tensor(complex, B) → site_tensor(complex, B) → bool |

@@ -15,6 +15,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_action"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -87,6 +88,81 @@ func (th automorphismRestrictsToIntegersThm) Read(instance any) automorphismRest
 
 func (th automorphismRestrictsToIntegersReading) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], g ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(K, g)
+}
+
+type conjugateCongruenceThm struct{ entry *registry.ProofEntry }
+
+func (th conjugateCongruenceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th conjugateCongruenceThm) DepName() string { return th.entry.Name }
+
+func (th conjugateCongruenceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th conjugateCongruenceThm) At(R ext.Typed[RingOps[Complex]], k, h ext.Typed[Permutation[Complex]], n ext.Typed[Nat], W ext.Typed[ext.Set[Complex]], x ext.Typed[Complex]) Fact {
+	return At(th.entry, R, k, h, n, W, x)
+}
+
+type conjugateCongruenceReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th conjugateCongruenceReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th conjugateCongruenceThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) conjugateCongruenceReading[Car0] {
+	return conjugateCongruenceReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th conjugateCongruenceReading[Car0]) At(k, h ext.Typed[Permutation[Complex]], n ext.Typed[Nat], W ext.Typed[ext.Set[Complex]], x *proof.Member[Complex, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(k, h, n, W, x), x)
+}
+
+type conjugateOrderThm struct{ entry *registry.ProofEntry }
+
+func (th conjugateOrderThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th conjugateOrderThm) DepName() string { return th.entry.Name }
+
+func (th conjugateOrderThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th conjugateOrderThm) At(E ext.Typed[FieldOps[Complex]], W, V ext.Typed[ext.Set[Complex]], g ext.Typed[Permutation[Complex]], x ext.Typed[Complex]) Fact {
+	return At(th.entry, E, W, V, g, x)
+}
+
+type conjugateOrderReading struct{ fact Fact }
+
+func (th conjugateOrderReading) AsFact() Fact { return th.fact }
+
+func (th conjugateOrderThm) Read(instance any) conjugateOrderReading {
+	return conjugateOrderReading{fact: Read(th.entry, instance)}
+}
+
+func (th conjugateOrderReading) At(W, V ext.Typed[ext.Set[Complex]], g ext.Typed[Permutation[Complex]], x *proof.Member[Complex, on.Any]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(W, V, g, x), x)
+}
+
+type conjugatePlaceThm struct{ entry *registry.ProofEntry }
+
+func (th conjugatePlaceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th conjugatePlaceThm) DepName() string { return th.entry.Name }
+
+func (th conjugatePlaceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th conjugatePlaceThm) At(F, E ext.Typed[FieldOps[Complex]], P, W, V ext.Typed[ext.Set[Complex]], g ext.Typed[Permutation[Complex]]) Fact {
+	return At(th.entry, F, E, P, W, V, g)
+}
+
+type conjugatePlaceReading struct{ fact Fact }
+
+func (th conjugatePlaceReading) AsFact() Fact { return th.fact }
+
+func (th conjugatePlaceThm) Read(instance any) conjugatePlaceReading {
+	return conjugatePlaceReading{fact: Read(th.entry, instance)}
+}
+
+func (th conjugatePlaceReading) At(P, W, V ext.Typed[ext.Set[Complex]], g ext.Typed[Permutation[Complex]]) Fact {
+	return th.fact.At(P, W, V, g)
 }
 
 type conjugatePrimeIndexAndDegreeThm struct{ entry *registry.ProofEntry }
@@ -277,4 +353,100 @@ func (th relativeGaloisGroupThm) Read[S interface {
 
 func (th relativeGaloisGroupReading[Car0]) At(F ext.Typed[FieldOps[Complex]]) Fact {
 	return th.fact.At(F)
+}
+
+type unramifiedCongruentEqualThm struct{ entry *registry.ProofEntry }
+
+func (th unramifiedCongruentEqualThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th unramifiedCongruentEqualThm) DepName() string { return th.entry.Name }
+
+func (th unramifiedCongruentEqualThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th unramifiedCongruentEqualThm) At(E ext.Typed[FieldOps[Complex]], p ext.Typed[Nat], W ext.Typed[ext.Set[Complex]], g, h ext.Typed[Permutation[Complex]]) Fact {
+	return At(th.entry, E, p, W, g, h)
+}
+
+type unramifiedCongruentEqualReading struct{ fact Fact }
+
+func (th unramifiedCongruentEqualReading) AsFact() Fact { return th.fact }
+
+func (th unramifiedCongruentEqualThm) Read(instance any) unramifiedCongruentEqualReading {
+	return unramifiedCongruentEqualReading{fact: Read(th.entry, instance)}
+}
+
+func (th unramifiedCongruentEqualReading) At(p ext.Typed[Nat], W ext.Typed[ext.Set[Complex]], g, h ext.Typed[Permutation[Complex]]) Fact {
+	return th.fact.At(p, W, g, h)
+}
+
+type unramifiedEmbeddingComponentsThm struct{ entry *registry.ProofEntry }
+
+func (th unramifiedEmbeddingComponentsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th unramifiedEmbeddingComponentsThm) DepName() string { return th.entry.Name }
+
+func (th unramifiedEmbeddingComponentsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th unramifiedEmbeddingComponentsThm) At(E ext.Typed[FieldOps[Complex]], p, L ext.Typed[Nat], W ext.Typed[ext.Set[Complex]], c ext.Typed[ext.Fun[Permutation[Complex], Complex]]) Fact {
+	return At(th.entry, E, p, L, W, c)
+}
+
+type unramifiedEmbeddingComponentsReading struct{ fact Fact }
+
+func (th unramifiedEmbeddingComponentsReading) AsFact() Fact { return th.fact }
+
+func (th unramifiedEmbeddingComponentsThm) Read(instance any) unramifiedEmbeddingComponentsReading {
+	return unramifiedEmbeddingComponentsReading{fact: Read(th.entry, instance)}
+}
+
+func (th unramifiedEmbeddingComponentsReading) At(p, L ext.Typed[Nat], W ext.Typed[ext.Set[Complex]], c ext.Typed[ext.Fun[Permutation[Complex], Complex]]) Fact {
+	return th.fact.At(p, L, W, c)
+}
+
+type unramifiedFrobeniusThm struct{ entry *registry.ProofEntry }
+
+func (th unramifiedFrobeniusThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th unramifiedFrobeniusThm) DepName() string { return th.entry.Name }
+
+func (th unramifiedFrobeniusThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th unramifiedFrobeniusThm) At(E ext.Typed[FieldOps[Complex]], p ext.Typed[Nat], W ext.Typed[ext.Set[Complex]]) Fact {
+	return At(th.entry, E, p, W)
+}
+
+type unramifiedFrobeniusReading struct{ fact Fact }
+
+func (th unramifiedFrobeniusReading) AsFact() Fact { return th.fact }
+
+func (th unramifiedFrobeniusThm) Read(instance any) unramifiedFrobeniusReading {
+	return unramifiedFrobeniusReading{fact: Read(th.entry, instance)}
+}
+
+func (th unramifiedFrobeniusReading) At(p ext.Typed[Nat], W ext.Typed[ext.Set[Complex]]) Fact {
+	return th.fact.At(p, W)
+}
+
+type unramifiedReductionInjectiveThm struct{ entry *registry.ProofEntry }
+
+func (th unramifiedReductionInjectiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th unramifiedReductionInjectiveThm) DepName() string { return th.entry.Name }
+
+func (th unramifiedReductionInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th unramifiedReductionInjectiveThm) At(F, E ext.Typed[FieldOps[Complex]], P, W ext.Typed[ext.Set[Complex]], g, h ext.Typed[Permutation[Complex]]) Fact {
+	return At(th.entry, F, E, P, W, g, h)
+}
+
+type unramifiedReductionInjectiveReading struct{ fact Fact }
+
+func (th unramifiedReductionInjectiveReading) AsFact() Fact { return th.fact }
+
+func (th unramifiedReductionInjectiveThm) Read(instance any) unramifiedReductionInjectiveReading {
+	return unramifiedReductionInjectiveReading{fact: Read(th.entry, instance)}
+}
+
+func (th unramifiedReductionInjectiveReading) At(P, W ext.Typed[ext.Set[Complex]], g, h ext.Typed[Permutation[Complex]]) Fact {
+	return th.fact.At(P, W, g, h)
 }

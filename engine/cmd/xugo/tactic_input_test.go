@@ -605,3 +605,27 @@ func TestTacticReqFromInput_Elementarity(t *testing.T) {
 	require.Len(t, req.ElementarityFacts, 1)
 	assert.Equal(t, two, *req.ElementarityFacts[0].HypIndex)
 }
+
+func TestTacticReqFromInput_ByInference(t *testing.T) {
+	for _, mode := range []string{"module_sum", "structure", "index"} {
+		var tactic TacticJSON
+		require.NoError(t, json.Unmarshal([]byte(`{"type":"by","`+mode+`":true,"by_hyps":[{"hyp_index":0}]}`), &tactic, json.RejectUnknownMembers(true)))
+		req, err := tacticReqFromInput(tactic)
+		require.NoError(t, err)
+		assert.Equal(t, mode == "module_sum", req.ModuleSum)
+		assert.Equal(t, mode == "structure", req.Structure)
+		assert.Equal(t, mode == "index", req.Index)
+	}
+}
+
+func TestTacticReqFromInput_LawGroups(t *testing.T) {
+	var wire TacticJSON
+	require.NoError(t, json.Unmarshal([]byte(`{"type":"by","settac":true,"by_hyps":[{"hyp_index":2},{"hyp_index":1},{"hyp_index":0}],"law_groups":[{"kind":"index","premise_indices":[0,1]},{"kind":"structure","premise_indices":[0,2],"position":1}]}`), &wire))
+	req, err := tacticReqFromInput(wire)
+	require.NoError(t, err)
+	require.True(t, req.Settac)
+	require.Len(t, req.LawGroups, 2)
+	require.Equal(t, "index", req.LawGroups[0].Kind)
+	require.Equal(t, []int{0, 2}, req.LawGroups[1].PremiseIndices)
+	require.Equal(t, 1, *req.LawGroups[1].Position)
+}

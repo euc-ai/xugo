@@ -346,6 +346,32 @@ func (x _NumeralRead) applyScoped(p Prop, scope *ProofScope) *SubGoals {
 
 func (x _NumeralRead) applyAction(s *Script, root *GoalStackNode) { s.Do(root, x) }
 
+// _UniverseRead reads the leaf at its memberships in the whole-type set
+// — the conclusion and the hypotheses — through the definitions of
+// set_member and universe (prover/tactic, UniverseReadTactic): `x ∈ 𝕌` is
+// ⊤, and the constant is folded out of what holds it. It is the apply
+// rung's move where the context holds a statement up to that reading, as
+// _MembershipRead, _RecordRead and _NumeralRead are for theirs; and it
+// closes a leaf whose conclusion reads ⊤ or one of whose hypotheses
+// reads ⊥. It rests on the two definitions alone, so it reads no library
+// theorem and is a use of no capability. One child, or none where it
+// closes; refused where the leaf spells no such membership.
+//
+// The rung takes it in the attempts a By's ladder runs with the reading
+// (_ByStep.universe) and nowhere else, on the composite's private tree:
+// the By records the call, and the step has no wire form.
+type _UniverseRead struct{}
+
+func (_UniverseRead) String() string { return "UniverseRead" }
+
+func (_UniverseRead) proto(b *ext.PoolBuilder) isStepProto_Step {
+	panic("_UniverseRead has no wire form: the By composite that runs it records the call")
+}
+
+func (_UniverseRead) apply(p Prop) *SubGoals { return tactic.UniverseReadTactic(p) }
+
+func (x _UniverseRead) applyAction(s *Script, root *GoalStackNode) { s.Do(root, x) }
+
 // _RecordParts installs, for every record value the leaf spells and
 // every projection of its type the leaf spells, the part equation the
 // record reading computes (prover/tactic, RecordPartsTactic): the
@@ -623,22 +649,42 @@ func makeHypIndexProto(hypIdx *int) *HypIndexProto {
 // is ∃-elimination on THAT hypothesis alone; the conclusion is not
 // touched.
 //
+// count, with a hyp index, is the number of leading ∃-binders of that
+// hypothesis the step opens, the rest left bound in it (StripQuantAtFirst;
+// tactic.StripQuantAtTacticUnder). 0 — every step written without one —
+// opens the whole prefix, and a step that opens the whole prefix is
+// written with 0, so one elimination has one record however its verb
+// counted.
+//
 // refused is RUNTIME-ONLY, and read by the hypothesis form alone: the
 // variables the scope of the Argument running the step cannot take as
 // witnesses (Script.declaredOtherwise). nil — every other caller —
 // fixes names fresh for the goal.
 type _StripQuant struct {
 	hypIndex *int
+	count    int
 	refused  func(core.VarTerm) bool
 }
 
 func (_StripQuant) String() string { return "StripQuant" }
 func (x _StripQuant) proto(b *ext.PoolBuilder) isStepProto_Step {
-	return &StepProto_StripQuant{StripQuant: makeHypIndexProto(x.hypIndex)}
+	payload := &StripQuantProto{}
+	if x.hypIndex != nil {
+		idx := int32(*x.hypIndex)
+		payload.HypIndex = &idx
+	}
+	if x.count != 0 {
+		count := int32(x.count)
+		payload.Count = &count
+	}
+	return &StepProto_StripQuant{StripQuant: payload}
 }
 func (x _StripQuant) apply(p Prop) *SubGoals {
 	if x.hypIndex != nil {
-		return tactic.StripQuantAtTacticUnder(p, *x.hypIndex, x.refused)
+		return tactic.StripQuantAtTacticUnder(p, *x.hypIndex, x.count, x.refused)
+	}
+	if x.count != 0 {
+		panic(fmt.Sprintf("StripQuant: a count of %d binders names no hypothesis to open them in", x.count))
 	}
 	return tactic.StripQuantTactic(p)
 }
@@ -1981,8 +2027,8 @@ func (env *ProverEnv) tryCNFRefute(parentCtx context.Context, goal Prop) Thm {
 	// hypothesis, read through the Skolem stage: closed on the two
 	// normalizations, before a refuter that would have to find the
 	// function is built.
-	if thm := choiceFunctionOfHypothesis(goal); thm != nil {
-		noteByClose(parentCtx, "choice function of a hypothesis (no key)")
+	if thm := choiceFunctionOf(parentCtx, goal); thm != nil {
+		noteByClose(parentCtx, choiceFunctionRoute)
 		return thm
 	}
 	// A leaf that holds one statement twice up to the normal form is
@@ -1991,6 +2037,13 @@ func (env *ProverEnv) tryCNFRefute(parentCtx context.Context, goal Prop) Thm {
 	if thm := env.statedTwice(preludeCtx, goal); thm != nil {
 		noteByClose(parentCtx, statedTwiceRoute)
 		return thm
+	}
+	// A closer barred from refuting has nothing left but the CNF maker's
+	// own refutation, at the cost of the leaf's whole CNF. Where the
+	// conditioning stage made this leaf of one that held a statement
+	// twice, the probe ends here and closes that leaf instead.
+	if noRefuteProbe(parentCtx) {
+		env.reopenOnAnEarlierIdentity(parentCtx, goal)
 	}
 
 	cnfNormalizeCache := env.cnfNormalizeCache()

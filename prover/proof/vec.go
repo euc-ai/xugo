@@ -99,7 +99,7 @@ func (a *Argument) VecAt[Elem ext.TypePhantom](dim ext.Typed[ext.Nat], raw strin
 //	x := a.VecFixAs[Real, M]()
 //	xM := proof.Inhabit(x, a.Assume())
 func (a *Argument) VecFixAs[Elem ext.TypePhantom, D dimtypes.DimPhantom](name ...string) *dimtypes.Vec[Elem, D] {
-	a.guard("VecFixAs")
+	defer a.guard("VecFixAs")()
 	surface := fixName("VecFixAs", name)
 	if surface != "" {
 		a.assertSpellingFree("VecFixAs", surface)
@@ -132,7 +132,7 @@ func (a *Argument) MatAt[Elem ext.TypePhantom](rows, cols ext.Typed[ext.Nat], ra
 //	A := a.MatFixAs[Real, N, M]()
 //	An := proof.InhabitMat(A, a.Assume())
 func (a *Argument) MatFixAs[Elem ext.TypePhantom, R, C dimtypes.DimPhantom](name ...string) *dimtypes.Mat[Elem, R, C] {
-	a.guard("MatFixAs")
+	defer a.guard("MatFixAs")()
 	surface := fixName("MatFixAs", name)
 	if surface != "" {
 		a.assertSpellingFree("MatFixAs", surface)
@@ -167,7 +167,7 @@ func (a *Argument) VecFunAt[Elem ext.TypePhantom](source, target ext.Typed[ext.N
 //
 //	L := a.VecFunFixAs[Real, DimN, DimM]()
 func (a *Argument) VecFunFixAs[Elem ext.TypePhantom, Source, Target dimtypes.DimPhantom](name ...string) *dimtypes.VecFun[Elem, Source, Target] {
-	a.guard("VecFunFixAs")
+	defer a.guard("VecFunFixAs")()
 	surface := fixName("VecFunFixAs", name)
 	if surface != "" {
 		a.assertSpellingFree("VecFunFixAs", surface)

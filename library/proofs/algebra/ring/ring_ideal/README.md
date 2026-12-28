@@ -107,6 +107,7 @@ product.
 | `IdealPowZero`, `IdealPowSuc` | `ideal_pow(R, I, 0) = c`; `ideal_pow(R, I, suc(n)) = ideal_mul(R, I, ideal_pow(R, I, n))` |
 | `IdealPowIdeal` | `ring_ideal(R, I) ⇒ ring_ideal(R, ideal_pow(R, I, n))` |
 | `IdealPowAdd` | `ring_ideal(R, I) ⇒ ideal_pow(R, I, m + n) = ideal_mul(R, ideal_pow(R, I, m), ideal_pow(R, I, n))` |
+| `IdealPowSubset` | `ring_ideal(R, I) ∧ n ≠ 0 ⇒ ideal_pow(R, I, n) ⊆ I` |
 
 ## Prime and maximal ideals
 
@@ -127,3 +128,13 @@ product.
 | `AvoidsTwoSubgroups` | an additive subgroup inside neither of two additive subgroups `J₁`, `J₂` has a member outside both: no primality, and ideals of different subrings qualify |
 | `LyingOverLinearMap` | an `S`-linear `r : B → T` fixing one, with `m ⊆ M` for an ideal `M` of `T` missing one: the maximal ideal `m` of `S` is `S ∩ n` for a maximal ideal `n` of `B` |
 | `LyingOverRetraction` | a ring `B` that retracts onto its subring `S` by an `S`-linear map fixing one: every maximal ideal `m` of `S` is `S ∩ n` for a maximal ideal `n` of `B` |
+
+## An ideal holding the coefficients of a convolution
+
+An ideal of a commutative ring that holds every coefficient of the convolution of two finite sequences holds a power of each product of a coefficient from one sequence and a coefficient from the other, one exponent serving every pair, and so holds every monomial in the two sequences of high enough degree in each.
+
+| member | statement |
+|---|---|
+| `ConvolutionProductPower` | `ring_ideal(R, I)`, `x(n), y(n) ∈ R.carrier` for `n < k`, and every convolution coefficient `Σ_{r<k, r≤m, m−r<k} x(r) * y(m − r)` with `m < 2k − 1` in `I` ⇒ for `i, j < k` some power of `x(i) * y(j)` lies in `I` |
+| `ConvolutionCommonPower` | under the same hypotheses one positive exponent `N` serves every pair: `monoid_pow(R.mul, R.one, x(i) * y(j), N) ∈ I` for all `i, j < k` |
+| `ConvolutionMonomialInIdeal` | under the same hypotheses some `B` such that `Π_{r<k} x(r)^{a(r)} * Π_{r<k} y(r)^{b(r)} ∈ I` whenever `B < Σ_{i<k} a(i)` and `B < Σ_{i<k} b(i)` |

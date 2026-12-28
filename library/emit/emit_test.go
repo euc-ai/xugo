@@ -2134,31 +2134,39 @@ func TestEmit_SeveralHypothesesBranchAddressesRewriteByContent(t *testing.T) {
 }
 
 // TestEmit_StripQuantHypIndexRoundTrips pins the flat renderer for
-// strip_quant's optional hyp_index: a record naming a hyp renders as
-// StripQuantAt(i) and a record without one as StripQuant() — the same
-// split emit makes for SplitDisj / SplitDisjAt, so a session's named
-// ∃-elimination is not silently widened to the pick-first form.
+// strip_quant's optional hyp_index and count: a record naming a hyp
+// renders as StripQuantAt(i), one that also counts the binders it opens
+// as StripQuantAtFirst(i, k), and a record without an index as
+// StripQuant() — the same split emit makes for SplitDisj / SplitDisjAt,
+// so a session's named ∃-elimination is not silently widened to the
+// pick-first form, nor one of a part of a prefix to the whole of it.
 func TestEmit_StripQuantHypIndexRoundTrips(t *testing.T) {
 	env := makeTestEnv(t)
-	x := ext.Var("x", core.TypeA())
+	x, y := ext.Var("x", core.TypeA()), ext.Var("y", core.TypeA())
 	x0 := ext.Var("x_0", core.TypeA())
 	P := ext.Var("P", core.MakeFun(core.TypeA(), core.TypeBool()))
+	R := ext.Var("R", core.MakeFun(core.TypeA(), core.TypeA(), core.TypeBool()))
 	g := ext.Var("g", core.TypeBool())
 	goal := prop.MakeProp(g.Core(), ext.Exists(x)(P.Apply(x)))
 	child := prop.MakeProp(g.Core(), P.Apply(x0).Core())
-	zero := int32(0)
+	pair := prop.MakeProp(g.Core(), ext.Exists(x)(ext.Exists(y)(R.Apply(x, y))))
+	first := prop.MakeProp(g.Core(), ext.Exists(y)(R.Apply(x0, y)))
+	zero, one := int32(0), int32(1)
 
 	for _, tc := range []struct {
-		name    string
-		payload *proof.HypIndexProto
-		want    string
-		bad     string
+		name        string
+		goal, child core.Prop
+		payload     *proof.StripQuantProto
+		want        string
+		bad         string
 	}{
-		{"indexed", &proof.HypIndexProto{HypIndex: &zero}, "StripQuantAt(0)", "StripQuant()"},
-		{"pick-first", &proof.HypIndexProto{}, "StripQuant()", "StripQuantAt("},
-		{"legacy-empty-payload", nil, "StripQuant()", "StripQuantAt("},
+		{"indexed", goal, child, &proof.StripQuantProto{HypIndex: &zero}, "StripQuantAt(0)", "StripQuant()"},
+		{"indexed, the first binder of two", pair, first, &proof.StripQuantProto{HypIndex: &zero, Count: &one}, "StripQuantAtFirst(0, 1)", "StripQuantAt(0)"},
+		{"pick-first", goal, child, &proof.StripQuantProto{}, "StripQuant()", "StripQuantAt("},
+		{"legacy-empty-payload", goal, child, nil, "StripQuant()", "StripQuantAt("},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			goal, child := tc.goal, tc.child
 			pb := ext.NewPoolBuilder()
 			steps := []*proof.StepProto{
 				{

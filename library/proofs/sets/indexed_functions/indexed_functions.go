@@ -251,6 +251,20 @@ var OverrideIndexedFunctions = overrideIndexedFunctionsThm{family.Add(registry.P
 	}),
 })}
 
+// IndexedFunctionsEmpty — with no active index every value is prescribed,
+// so the prescribed function is the one indexed function.
+var IndexedFunctionsEmpty = indexedFunctionsEmptyThm{family.Add(registry.ProofEntry{
+	Name: "IndexedFunctionsEmpty",
+	Key:  "prop_7af4a8d11a2dc455",
+	Build: family.Theorem(
+		"∀z:(I → A). ∀X:(I → set(A)). indexed_functions(∅, z, X) = {z}",
+		func(a *Argument, z *Arrow[I, A], X *Arrow[I, Set[A]]) {
+			a.Show(
+				"a function over no index takes the prescribed value everywhere, so it is z",
+				BySets(IndexedFunctionsDef.At(a.TermAs[Set[I]]("∅"), z, X)))
+		}),
+})}
+
 // IndexedFunctionsInsert — the indexed functions over insert(a, K) are the
 // functions over K with a value of X(a) laid at a. A function f over
 // insert(a, K) is laid from its own value f(a), which lies in X(a), over its
@@ -343,16 +357,8 @@ var IndexedFunctionsFinite = indexedFunctionsFiniteThm{family.Add(registry.Proof
 			"by induction on the finite set of active indices, each of whose factors is finite",
 			ByInduction(finite_set.FiniteInductFreshOn, finiteJ, finiteFactors,
 				Case(
-					"no active index",
-					Derive(func(b *Argument) {
-						single := b.Have(
-							"every value is then prescribed, so z is the only indexed function",
-							"indexed_functions(∅, z, X) = {z}",
-							BySets(IndexedFunctionsDef.At(b.TermAs[Set[I]]("∅"), z, X)))
-						b.Show(
-							"and a singleton is finite",
-							By(Normalized, single, finite_set.FiniteSing.At(z)))
-					})),
+					"with no active index z is the one indexed function, and a singleton is finite",
+					By(Normalized, IndexedFunctionsEmpty.At(z, X), finite_set.FiniteSing.At(z))),
 				Case(
 					"a new index x adds its finite factor to the finitely many functions over t",
 					Derive(func(b *Argument) {

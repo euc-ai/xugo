@@ -293,17 +293,7 @@ func TestBy_TheNumeralProbeHoldsItsUseOnATrial(t *testing.T) {
 func numeralLadder(t *testing.T, sequent Prop, spec BySpec, store *groundByStore, strict, audit bool,
 	target core.PropKey) (closed bool, routes string, used []string) {
 	t.Helper()
-	env := groundTestEnv(t)
-	// A stored certificate decodes its constants through the env's
-	// metas: the vocabulary's, a numeral's digits, and ℕ's order.
-	for _, m := range guardSupplyVocabulary() {
-		env.ProofService.LoadOrStoreConstMeta(m)
-	}
-	for _, m := range []core.ConstTermMeta{ext.ZeroMeta, ext.Bit0Meta, ext.Bit1Meta, dsl.NatLtMeta} {
-		env.ProofService.LoadOrStoreConstMeta(m)
-	}
-	store.wire(env, true)
-	env.RequireCNFCacheHit = strict
+	env := numeralLadderEnv(t, store, strict)
 	if audit {
 		env.ByAuditReport = func(string) {}
 	}
@@ -320,6 +310,40 @@ func numeralLadder(t *testing.T, sequent Prop, spec BySpec, store *groundByStore
 		closed = ApplyByStep(n, env, t.Context(), spec)
 	}()
 	return closed, routes, scope.Used()
+}
+
+// numeralLadderEnv is the env numeralLadder runs a By in: on store, live
+// or under a strict replay.
+func numeralLadderEnv(t *testing.T, store *groundByStore, strict bool) *ProverEnv {
+	t.Helper()
+	env := groundTestEnv(t)
+	// A stored certificate decodes its constants through the env's
+	// metas: the vocabulary's, a numeral's digits, and ℕ's order.
+	for _, m := range guardSupplyVocabulary() {
+		env.ProofService.LoadOrStoreConstMeta(m)
+	}
+	for _, m := range []core.ConstTermMeta{ext.ZeroMeta, ext.Bit0Meta, ext.Bit1Meta, dsl.NatLtMeta} {
+		env.ProofService.LoadOrStoreConstMeta(m)
+	}
+	store.wire(env, true)
+	env.RequireCNFCacheHit = strict
+	return env
+}
+
+// numeralAttemptUses is what the attempt of the rung reading numerals
+// notes on a scope of its own, for the By over sequent's hypotheses and
+// numeralLawAtTwo run strictly on store, which the attempt does not
+// close.
+func numeralAttemptUses(t *testing.T, sequent Prop, store *groundByStore) []string {
+	t.Helper()
+	step := residentByStep(numeralLadderEnv(t, store, true), t.Context(), sequent)
+	law := numeralLawAtTwo(t)
+	step.premises = append(step.premises, byPremise{install: law.Install, witnesses: law.Witnesses, describe: law.Describe})
+	step.scope = NewProofScope("prop_numeral_rung_attempt")
+	step.numerals, step.condition, step.s4 = true, true, &byS4State{}
+	sg, _ := step.attempt(sequent)
+	require.Nil(t, sg, "fixture: the attempt does not close")
+	return step.scope.Used()
 }
 
 // gsChain is a chain of three equations no shaping closes, so a By over
@@ -372,9 +396,11 @@ func TestBy_ARecordingsNumeralUseIsItsReplays(t *testing.T) {
 // The recorder's economy audit runs the By again after its close, once
 // without each shape element. The By below closes by its DenotedAs
 // shaping, keyless; the audit's run without it reads the law's guard at
-// its numerals and fails, as the same By run strictly on the same rows
-// shows. That run is no part of the proof: the recording uses nothing,
-// as its replay does.
+// its numerals and fails, as the attempt of the rung reading numerals
+// shows for the same By on the same rows. That run is no part of the
+// proof: the recording uses nothing, as its replay does. Nor does a
+// ladder's own rung reading numerals leave a use where it fails: its
+// attempt runs on a trial scope.
 func TestBy_AnAuditProbeLeavesNoUseOnTheProof(t *testing.T) {
 	installTestArith()
 	sequent := gsChain(t)
@@ -391,7 +417,9 @@ func TestBy_AnAuditProbeLeavesNoUseOnTheProof(t *testing.T) {
 
 	closed, _, probed := numeralLadder(t, sequent, unshaped, store, true, false, "prop_audit_probe")
 	require.False(t, closed, "fixture: without the shaping the By does not close on the recorded rows")
-	require.Equal(t, []string{CapabilityArithNat}, probed, "fixture: and it reads the law's guard at its numerals")
+	require.Equal(t, []string{CapabilityArithNat}, numeralAttemptUses(t, sequent, store),
+		"fixture: and its rung reading numerals reads the law's guard at its numerals")
+	require.Empty(t, probed, "a rung that fails leaves no use on the proof's record")
 
 	require.Empty(t, recorded, "the audit's run without the shaping leaves no use on the proof")
 	closed, _, replayed := numeralLadder(t, sequent, spec, store, true, false, "prop_audit_replay")

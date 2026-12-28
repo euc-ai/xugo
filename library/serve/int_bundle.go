@@ -398,6 +398,10 @@ func InstallIntBundle() {
 		// ── int_pow recursion (the definition's two equations) ───────────────
 		PowZero: intPowZero,
 		PowSuc:  intPowSuc,
+		// The exponent laws a monomial's factors multiply by (omega's
+		// monomial.go): a sum of exponents, and a power of a power.
+		PowAdd: fromEntryAsStated(int_pow.PowAdd),
+		PowPow: fromEntryAsStated(int_pow.PowPow),
 
 		// ── int order/disjunction for bounded enum ──────────────────────────
 		LessEqSplit: fromEntry(int_ring.LessEqSplit),

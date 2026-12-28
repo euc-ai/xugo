@@ -342,6 +342,30 @@ func (th logLessIffThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
+type logMeshSumThm struct{ entry *registry.ProofEntry }
+
+func (th logMeshSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th logMeshSumThm) DepName() string { return th.entry.Name }
+
+func (th logMeshSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th logMeshSumThm) At(l, u, d, e ext.Typed[Real]) Fact {
+	return At(th.entry, l, u, d, e)
+}
+
+type logMeshSumReading struct{ fact Fact }
+
+func (th logMeshSumReading) AsFact() Fact { return th.fact }
+
+func (th logMeshSumThm) Read(instance any) logMeshSumReading {
+	return logMeshSumReading{fact: Read(th.entry, instance)}
+}
+
+func (th logMeshSumReading) At(d, e ext.Typed[Real]) Fact {
+	return th.fact.At(d, e)
+}
+
 type logMulThm struct{ entry *registry.ProofEntry }
 
 func (th logMulThm) Entry() *registry.ProofEntry { return th.entry }
@@ -460,6 +484,34 @@ func (th logProductThm) Read(instance any) logProductReading {
 
 func (th logProductReading) At[Type0 TypePhantom](x ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(x)
+}
+
+type logWordCountThm struct{ entry *registry.ProofEntry }
+
+func (th logWordCountThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th logWordCountThm) DepName() string { return th.entry.Name }
+
+func (th logWordCountThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th logWordCountThm) Inst(bindB, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA)
+}
+
+func (th logWordCountThm) At[Type0, Type1 TypePhantom](S ext.Typed[ext.Set[Type0]], R ext.Typed[ext.Fun2[Type0, Type1, Bool]], L ext.Typed[ext.Fun[Type0, Nat]], z ext.Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1]()).At(S, R, L, z)
+}
+
+type logWordCountReading struct{ fact Fact }
+
+func (th logWordCountReading) AsFact() Fact { return th.fact }
+
+func (th logWordCountThm) Read(instance any) logWordCountReading {
+	return logWordCountReading{fact: Read(th.entry, instance)}
+}
+
+func (th logWordCountReading) At[Type0, Type1 TypePhantom](R ext.Typed[ext.Fun2[Type0, Type1, Bool]], L ext.Typed[ext.Fun[Type0, Nat]], z ext.Typed[Type1]) Fact {
+	return th.fact.At(R, L, z)
 }
 
 type polynomialFactorsKeepOrderThm struct{ entry *registry.ProofEntry }

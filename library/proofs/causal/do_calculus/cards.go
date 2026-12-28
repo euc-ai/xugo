@@ -5,9 +5,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/causal/graphical_markov"
 	"github.com/euc-ai/xugo/library/proofs/causal/intervention"
 	"github.com/euc-ai/xugo/library/proofs/causal/structural_model"
+	"github.com/euc-ai/xugo/library/proofs/graph/d_separation"
+	"github.com/euc-ai/xugo/library/proofs/graph/dag"
 	"github.com/euc-ai/xugo/library/proofs/probability/conditional_independence"
-	"github.com/euc-ai/xugo/library/proofs/relations/graph/d_separation"
-	"github.com/euc-ai/xugo/library/proofs/relations/graph/dag"
 	"github.com/euc-ai/xugo/library/proofs/sets/measurable_space"
 	"github.com/euc-ai/xugo/library/registry"
 )

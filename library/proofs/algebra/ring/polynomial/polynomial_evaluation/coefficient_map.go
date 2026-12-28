@@ -1,10 +1,11 @@
 // coefficient_map.go — moving the coefficients of a polynomial along a ring
-// homomorphism is a homomorphism of polynomial rings, which carries a scalar
-// multiple c • p to f(c) times the image of p, the derivative of p to the
-// derivative of the image, and a division identity
-// c • p = g q + r to the same identity between the images; evaluating at a
-// point of the target after it is a homomorphism out of the polynomials
-// over the source.
+// homomorphism is a homomorphism of polynomial rings. A polynomial over the
+// image is the image of one over the source, a monic one the image of a monic
+// one of the same degree. The map carries a scalar multiple c • p to f(c)
+// times the image of p, the derivative of p to the derivative of the image,
+// and a division identity c • p = g q + r to the same identity between the
+// images; evaluating at a point of the target after it is a homomorphism out
+// of the polynomials over the source.
 
 package polynomial_evaluation
 
@@ -443,6 +444,118 @@ var PolynomialLiftAlongHom = polynomialLiftAlongHomThm{family.Add(registry.Proof
 				chosen,
 				short,
 				polynomial.PolynomialOverDef.At(a.TermAs[A]("R.zero"), a.TermAs[Set[A]]("R.carrier"), q)))
+	}),
+})}
+
+// MonicLiftAlongHom — a monic polynomial p whose coefficients are images under
+// a ring homomorphism f, into a ring where one is not zero, is the image of a
+// monic polynomial over the source of the same degree. Each coefficient has a
+// preimage, taken to be zero where the coefficient is zero and one where it is
+// one. The chosen sequence vanishes past the degree n of p and is one at n,
+// and that one is not zero, since f carries one and zero to the one and the
+// zero of the target, which differ.
+var MonicLiftAlongHom = monicLiftAlongHomThm{family.Add(registry.ProofEntry{
+	Name: "MonicLiftAlongHom",
+	Key:  "prop_94f0667005258719",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀T:ring_ops(B). ∀f:(A → B). ∀p:(num → B).",
+		Hypotheses: []string{
+			"ring_homomorphism(R, T, f)",
+			"T.one ≠ T.zero",
+			"polynomial_over(image(f, R.carrier), p)",
+			"polynomial_monic(p)",
+		},
+		Conclusion: "∃q:(num → A). " +
+			"    polynomial_over(R.carrier, q) ∧ " +
+			"    polynomial_monic(q) ∧ " +
+			"    polynomial_degree(q) = polynomial_degree(p) ∧ " +
+			"    (λi:num. f(q(i))) = p",
+	}, func(
+		a *Argument,
+		R comm_ring.CommRingFact[on.R],
+		T *Expr[RingOps[B]],
+		f *Arrow[A, B],
+		p *Expr[Fun[Nat, B]],
+		hom, nontrivial, over, monic Fact,
+	) {
+		zeroT := a.TermAs[B]("T.zero")
+		zeroR := a.TermAs[A]("R.zero")
+		n := a.TermAs[Nat]("polynomial_degree(p)")
+		preimages := a.Have(
+			"each coefficient has a preimage, zero where the coefficient is zero and one where it is one",
+			"∀i:num. ∃c:A. "+
+				"    c ∈ R.carrier ∧ f(c) = p(i) ∧ (p(i) = T.zero ⇒ c = R.zero) ∧ (p(i) = T.one ⇒ c = R.one)",
+			Derive(func(b *Argument) {
+				i := b.FixAs[Nat]("i")
+				image := b.Have(
+					"p(i) is the image of an element of R",
+					"∃x:A. x ∈ R.carrier ∧ f(x) = p(i)",
+					By(
+						over,
+						polynomial.CoefficientIn.At(zeroT, b.TermAs[Set[B]]("image(f, R.carrier)"), p, i),
+						set_basic.InImage))
+				b.Show(
+					"f carries zero to zero and one to one, and the two differ",
+					By(
+						nontrivial,
+						image,
+						ring_homomorphism.MapZero.Read(hom),
+						ring_homomorphism.MapOne.Read(hom),
+						comm_ring.ZeroIn.Read(R),
+						comm_ring.OneIn.Read(R)))
+			}))
+		q, chosen := a.ObtainAs[Fun[Nat, A]](
+			"choose one at every index",
+			"∃q:(num → A). ∀i:num. "+
+				"    q(i) ∈ R.carrier ∧ "+
+				"    f(q(i)) = p(i) ∧ "+
+				"    (p(i) = T.zero ⇒ q(i) = R.zero) ∧ "+
+				"    (p(i) = T.one ⇒ q(i) = R.one)",
+			By(preimages))
+		vanishesP := a.Have(
+			"p vanishes past its degree n",
+			"vec⟨suc(polynomial_degree(p))⟩(p)",
+			By(over, polynomial.DegreeVec.At(zeroT, a.TermAs[Set[B]]("image(f, R.carrier)"), p)))
+		leadP := a.Unfolded(monic, polynomial.PolynomialMonicDef)
+		beyond := a.Unfolded(vanishesP, vec_space.VecDef)
+		vanishesQ := a.Have(
+			"so q vanishes past n",
+			"vec⟨suc(polynomial_degree(p))⟩(q)",
+			Unfold(vec_space.VecDef),
+			Derive(func(b *Argument) {
+				i := b.FixAs[Nat]("i")
+				past := b.Assume()
+				b.Show(
+					"past n the coefficient of p is zero, so the chosen preimage is",
+					By(past, beyond.At(i), chosen.At(i)))
+			}))
+		leadQ := a.Have(
+			"and q is one at n",
+			"q(polynomial_degree(p)) = R.one",
+			By(chosen.At(n), leadP))
+		overQ := a.Have(
+			"q is a polynomial over R",
+			"polynomial_over(R.carrier, q)",
+			By(
+				Normalized,
+				chosen,
+				vanishesQ,
+				polynomial.PolynomialOverDef.At(zeroR, a.TermAs[Set[A]]("R.carrier"), q)))
+		degree := a.Have(
+			"q has degree n: its coefficient at n is one, which is not zero",
+			"polynomial_degree(q) = polynomial_degree(p)",
+			By(
+				nontrivial,
+				vanishesQ,
+				leadQ,
+				overQ,
+				polynomial.DegreeExact.At(zeroR, a.TermAs[Set[A]]("R.carrier"), q, n),
+				ring_homomorphism.MapZero.Read(hom),
+				ring_homomorphism.MapOne.Read(hom)))
+		a.Take(q)
+		a.Show(
+			"q is monic of degree n, and f carries it to p coefficient by coefficient",
+			By(chosen, degree, leadQ, overQ, polynomial.PolynomialMonicDef.At(zeroR, a.TermAs[A]("R.one"), q)))
 	}),
 })}
 

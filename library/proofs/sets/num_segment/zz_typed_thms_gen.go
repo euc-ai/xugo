@@ -14,6 +14,13 @@ import (
 	"github.com/euc-ai/xugo/prover/proof"
 )
 
+// P is the statement letter this family's statements bind beyond
+// the shared A–E: the phantom of the HOL type variable :P, declared
+// here for every proof file of the family.
+type P struct{}
+
+func (P) Reify() HolType { return MakeVarType("P") }
+
 type addSplitThm struct{ entry *registry.ProofEntry }
 
 func (th addSplitThm) Entry() *registry.ProofEntry { return th.entry }
@@ -290,6 +297,18 @@ func (th disjointThm) At(m, n, p, q ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n, p, q)
 }
 
+type dyadicTreeInductThm struct{ entry *registry.ProofEntry }
+
+func (th dyadicTreeInductThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th dyadicTreeInductThm) DepName() string { return th.entry.Name }
+
+func (th dyadicTreeInductThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th dyadicTreeInductThm) At(A ext.Typed[ext.Set[Nat]], n ext.Typed[Nat], P ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Nat, Nat, Bool]]]) Fact {
+	return At(th.entry, A, n, P)
+}
+
 type emptyThm struct{ entry *registry.ProofEntry }
 
 func (th emptyThm) Entry() *registry.ProofEntry { return th.entry }
@@ -354,6 +373,22 @@ func (th finiteBelowStrictThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
+type finiteBlockListingThm struct{ entry *registry.ProofEntry }
+
+func (th finiteBlockListingThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteBlockListingThm) DepName() string { return th.entry.Name }
+
+func (th finiteBlockListingThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteBlockListingThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th finiteBlockListingThm) At[Type0 TypePhantom](B ext.Typed[ext.Set[Type0]], δ ext.Typed[ext.Fun[Nat, Type0]], r ext.Typed[Nat], m ext.Typed[ext.Fun[Type0, Nat]], k ext.Typed[ext.Fun[Nat, Nat]], b ext.Typed[Bool]) Fact {
+	return th.Inst[Type0]().At(B, δ, r, m, k, b)
+}
+
 type finiteEnumerationThm struct{ entry *registry.ProofEntry }
 
 func (th finiteEnumerationThm) Entry() *registry.ProofEntry { return th.entry }
@@ -404,6 +439,30 @@ func (th finiteIndexThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th finiteIndexThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s)
+}
+
+type finiteListingThm struct{ entry *registry.ProofEntry }
+
+func (th finiteListingThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteListingThm) DepName() string { return th.entry.Name }
+
+func (th finiteListingThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteListingThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th finiteListingThm) At[Type0 TypePhantom](D ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(D)
+}
+
+type finiteListingReading struct{ fact Fact }
+
+func (th finiteListingReading) AsFact() Fact { return th.fact }
+
+func (th finiteListingThm) Read(instance any) finiteListingReading {
+	return finiteListingReading{fact: Read(th.entry, instance)}
 }
 
 type finiteListingFromPrefixThm struct{ entry *registry.ProofEntry }
@@ -646,6 +705,22 @@ func (th intervalDefThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
+type konigLemmaThm struct{ entry *registry.ProofEntry }
+
+func (th konigLemmaThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th konigLemmaThm) DepName() string { return th.entry.Name }
+
+func (th konigLemmaThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th konigLemmaThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th konigLemmaThm) At[Type0 TypePhantom](S ext.Typed[ext.Fun2[Nat, Type0, Bool]], R ext.Typed[ext.Fun3[Nat, Type0, Type0, Bool]]) Fact {
+	return th.Inst[Type0]().At(S, R)
+}
+
 type membershipThm struct{ entry *registry.ProofEntry }
 
 func (th membershipThm) Entry() *registry.ProofEntry { return th.entry }
@@ -726,6 +801,22 @@ func (th normalizeOnSegmentOutReading) At[Type0 TypePhantom](z ext.Typed[Type0],
 	return th.fact.At(z, f)
 }
 
+type numSetNthDefThm struct{ entry *registry.ProofEntry }
+
+func (th numSetNthDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th numSetNthDefThm) DepName() string { return th.entry.Name }
+
+func (th numSetNthDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th numSetNthDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th numSetNthDefThm) At(F ext.Typed[ext.Set[Nat]], i ext.Typed[Nat]) Fact {
+	return At(th.entry, F, i)
+}
+
 type offsetImageThm struct{ entry *registry.ProofEntry }
 
 func (th offsetImageThm) Entry() *registry.ProofEntry { return th.entry }
@@ -736,6 +827,18 @@ func (th offsetImageThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th offsetImageThm) At(m, n, p ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n, p)
+}
+
+type positionListingThm struct{ entry *registry.ProofEntry }
+
+func (th positionListingThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th positionListingThm) DepName() string { return th.entry.Name }
+
+func (th positionListingThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th positionListingThm) At(a ext.Typed[Nat], m ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return At(th.entry, a, m)
 }
 
 type recThm struct{ entry *registry.ProofEntry }

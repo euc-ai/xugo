@@ -290,6 +290,82 @@ func TestArith_AFiringThatDoesNotEndIsCutOffAtItsBudget(t *testing.T) {
 	})
 }
 
+// divisionFieldsGoal is the leaf of a record's fields read off a word
+// packed in base 2^w: each field is `nat_mod(nat_div(z, 2 ^ (w * j)),
+// 2 ^ w)`, and the five a tree label names (size, root, depth, port,
+// total) are the same fields read through `nat_mod(z, 2 ^ (5 * w))`. The
+// antecedent states the two readings agree at the label b and at the label
+// h, at each separately or, with forall, for every z; the conclusion is a
+// test of b against h spelled in the fields on one side and in the names on
+// the other. Every divisor is a power of 2, or a product of such once the
+// decider has read it, and its integer refutations under the divisors'
+// positivity take seconds with the facts at b and h and longer with the ∀z
+// fact.
+func divisionFieldsGoal(forall bool) string {
+	field := func(z, j string) string { return "nat_mod(nat_div(" + z + ", 2 ^ (w * " + j + ")), 2 ^ w)" }
+	low := func(z string) string { return "nat_mod(" + z + ", 2 ^ (5 * w))" }
+	shifted := func(z string, k int) string {
+		s := low(z)
+		for range k {
+			s = "nat_div(" + s + ", 2 ^ w)"
+		}
+		return s
+	}
+	named := func(z string, k int) string { return "nat_mod(" + shifted(z, k) + ", 2 ^ w)" }
+	total := func(z string) string { return shifted(z, 4) }
+	fields := func(z string) string {
+		return "(" + named(z, 0) + " = " + field(z, "0") + " ∧ " + named(z, 2) + " = " + field(z, "2") + " ∧ " +
+			named(z, 3) + " = " + field(z, "3") + ") ∧ " +
+			"(" + named(z, 1) + " = " + field(z, "1") + " ∧ " + total(z) + " = " + field(z, "4") + ")"
+	}
+	edge := "(COND(k, n, a) ≠ a ⇔ k ∧ n ≠ a)"
+	readings := fields("b") + " ∧ " + fields("h")
+	if forall {
+		readings = "(∀z:num. " + fields("z") + ")"
+	}
+	return "∀w b h n a p:num. ∀k:bool. (" + edge + " ∧ " + readings + ") ⇒ " +
+		"COND((k ∧ n ≠ a) ∧ " + field("b", "2") + " = " + field("h", "2") + " + 1 ∧ " + field("b", "3") + " = p, " +
+		field("b", "4") + ", 0) = " +
+		"COND(COND(k, n, a) ≠ a ∧ " + named("b", 2) + " = " + named("h", 2) + " + 1 ∧ " + named("b", 3) + " = p, " +
+		total("b") + ", 0)"
+}
+
+// TestArith_DivisionFieldsAreCutOffAtTheBudget: a `by {arith}` over facts
+// that read fields off a word in base 2^w answers unknown(timeout) at its
+// budget, named by the facts at two labels and by the ∀ fact over every
+// label alike. Run to its end the first close takes seconds, all of it in
+// the decider's integer refutations under the divisors, which poll the
+// request's context before each case of a division: the cut comes at the
+// next one.
+func TestArith_DivisionFieldsAreCutOffAtTheBudget(t *testing.T) {
+	if testing.Short() {
+		t.Skip("needs the corpus and the production bundles")
+	}
+	e := byArithEngine(t)
+	const budget = time.Second
+	// The slack is for the unit in flight at the deadline and a loaded
+	// machine; the close run to its end takes far longer.
+	const slack = 10 * time.Second
+	for _, forall := range []bool{false, true} {
+		t.Run(fmt.Sprintf("forall=%v", forall), func(t *testing.T) {
+			sid, gid := byDeadlineGoal(t, e, divisionFieldsGoal(forall))
+			idx := 0
+			var res *ProbeResult
+			var err error
+			elapsed := answersWithin(t, budget+slack, func() {
+				res, err = e.Probe(t.Context(), sid, &ProbeRequest{GoalID: gid, BudgetMs: int(budget.Milliseconds()),
+					Tactic: TacticReq{Type: "by", Arith: true, ByHyps: []ByHypSpec{{HypIndex: &idx}}}})
+			})
+			require.NoError(t, err)
+			require.Equal(t, ProbeUnknown, res.Outcome, "diagnostic: %s", res.Diagnostic)
+			require.Equal(t, ProbeReasonTimeout, res.Reason, "diagnostic: %s", res.Diagnostic)
+			require.Contains(t, res.Diagnostic, "was cut off")
+			require.Nil(t, res.EngineFault)
+			t.Logf("probe returned after %v", elapsed)
+		})
+	}
+}
+
 // TestBy_SetBuilderSearchStopsAtTheDeadline: a `by` probe whose refuter
 // unifies over a finite set-builder stops at its budget. The leaf is
 // finite(S) ∧ S ⊆ M ⊢ finite({m | m ∈ S ∧ m(v) = k}) with

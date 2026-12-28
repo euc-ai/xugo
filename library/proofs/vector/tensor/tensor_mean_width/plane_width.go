@@ -1,3 +1,8 @@
+// plane_width.go — the width of a finite set of the plane read off a cyclic normal fan: twice the
+// width, the integral of the support over a turn, is the sum of the edge lengths of the fan
+// (PlaneWidth); the width of two points is their distance (PlanePairWidth); and the width of a
+// finite set with one more point is convex in the point (WidthConvexPoint).
+
 package tensor_mean_width
 
 import (
@@ -15,7 +20,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/real_sup_inf"
 	"github.com/euc-ai/xugo/library/proofs/real/real_trigonometry"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
-	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_algebra"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/proofs/vector/euclidean"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
@@ -36,14 +42,12 @@ var PlaneWidth = planeWidthThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "&2 * plane_width(S) = Σ_{i<n} dist⟨2⟩(v(i), v(i + 1))",
 		Abbrev: Abbrev{
-			{Name: "projection", Text: "λu:(num → real). λt:real. u(0) * cos(t) + u(1) * sin(t)"},
 			{Name: "primitive", Text: "λu:(num → real). λt:real. u(0) * sin(t) - u(1) * cos(t)"},
-			{Name: "angularSupport", Text: "λS:set(num → real). λt:real. plane_support(S, polar_direction(t))"},
 		},
 	},
 		func(ctx *Script, headline string) *GoalStackNode {
 			polarProjection := ctx.Lemma(
-				"∀u:(num → real). ∀t:real. dot⟨2⟩(real_add, real_mul, u, polar_direction(t)) = «projection»(u, t)",
+				"∀u:(num → real). ∀t:real. ⟪u, polar_direction(t)⟫_2 = «projection»(u, t)",
 				func(a *Argument, u *Arrow[Nat, Real], t *Expr[Real]) {
 					a.Show(
 						"read the two coordinates of the polar direction",
@@ -359,15 +363,6 @@ var PlaneWidth = planeWidthThm{family.Add(registry.ProofEntry{
 						At(
 							real_sqrt.SqrtUnique, a.TermAs[Real]("x * x + y * y"), a.TermAs[Real]("y * cos(b) - x * sin(b)"))))
 			})
-			supportImage := ctx.Lemma(
-				"∀S:set(num → real). ∀t:real. "+
-					"    «angularSupport»(S, t) = sup(image(λu:(num → real). «projection»(u, t), S))",
-				func(a *Argument, S *Expr[Set[Fun[Nat, Real]]], t *Expr[Real]) {
-					a.Show(
-						"the support is the supremum of the projected vertices",
-						Simp(Fwd(finite_polyhedra.PlaneSupportDef), Fwd(polarProjection), Fwd(set_image.SimpleImage)),
-						Basic())
-				})
 			seamLength := ctx.Lemma(Statement{
 				Binders: "∀S:set(num → real). ∀u w:(num → real). ∀b r:real.",
 				Hypotheses: []string{
@@ -555,200 +550,6 @@ var PlaneWidth = planeWidthThm{family.Add(registry.ProofEntry{
 							ByArith(suffix, data[0], At(addOriented, f, b, origin, T), At(addOriented, f, b, end, T)))
 					})
 			})
-			continuousMaximum := ctx.Lemma(Statement{
-				Binders:    "∀f g:(real → real). ∀I:set(real).",
-				Hypotheses: []string{"real_continuous_on(I, f)", "real_continuous_on(I, g)"},
-				Conclusion: "real_continuous_on(I, λt:real. max(f(t), g(t)))",
-			}, func(a *Argument, f, g *Arrow[Real, Real], I *Expr[Set[Real]], continuous Fact) {
-				difference := a.TermAs[Fun[Real, Real]]("λt:real. f(t) - g(t)")
-				sum := a.TermAs[Fun[Real, Real]]("λt:real. f(t) + g(t)")
-				absolute := a.TermAs[Fun[Real, Real]]("λt:real. |f(t) - g(t)|")
-				total := a.TermAs[Fun[Real, Real]]("λt:real. f(t) + g(t) + |f(t) - g(t)|")
-				half := a.TermAs[Real]("&1 / &2")
-				halfConstant := a.TermAs[Fun[Real, Real]]("λt:real. &1 / &2")
-				halfTotal := a.TermAs[Fun[Real, Real]]("λt:real. (f(t) + g(t) + |f(t) - g(t)|) * (&1 / &2)")
-				max := a.TermAs[Fun[Real, Real]]("λt:real. max(f(t), g(t))")
-				formula := a.Have(
-					"the larger value is half the sum plus the absolute difference",
-					"∀t:real. t ∈ I ⇒ (f(t) + g(t) + |f(t) - g(t)|) * (&1 / &2) = max(f(t), g(t))",
-					Derive(func(c *Argument) {
-						c.FixAs[Real]("t")
-						c.Assume()
-						c.Show(
-							"read the maximum and absolute value by the sign of the difference",
-							ByArith())
-					}))
-				differenceContinuous := a.Have(
-					"the difference of the two functions is continuous",
-					"real_continuous_on(I, λt:real. f(t) - g(t))",
-					By(continuous, At(real_continuous.ContinuousOnSub, f, g, I)))
-				totalContinuous := a.Have(
-					"add the continuous absolute difference to the sum",
-					"real_continuous_on(I, λt:real. f(t) + g(t) + |f(t) - g(t)|)",
-					By(
-						continuous,
-						differenceContinuous,
-						At(real_continuous.ContinuousOnAdd, f, g, I),
-						At(real_continuous.ContinuousOnAdd, sum, absolute, I),
-						At(real_continuous.ContinuousOnAbs, difference, I)))
-				halfContinuous := a.Have(
-					"multiplication by one half preserves continuity",
-					"real_continuous_on(I, λt:real. (f(t) + g(t) + |f(t) - g(t)|) * (&1 / &2))",
-					By(
-						totalContinuous,
-						At(real_continuous.ContinuousOnMul, total, halfConstant, I),
-						At(real_continuous.ContinuousOnConst, half, I)))
-				a.Show(
-					"use the pointwise formula for the maximum",
-					By(halfContinuous, formula, At(real_continuous.ContinuousOnCongruence, I, halfTotal, max)))
-			})
-			continuousProjection := ctx.Lemma(
-				"∀u:(num → real). real_continuous_on(𝕌, λt:real. «projection»(u, t))",
-				func(a *Argument, u *Arrow[Nat, Real]) {
-					line := a.TermAs[Set[Real]]("𝕌")
-					cosine := a.TermAs[Fun[Real, Real]]("real_cos")
-					sine := a.TermAs[Fun[Real, Real]]("real_sin")
-					xc := a.TermAs[Fun[Real, Real]]("λt:real. u(0) * cos(t)")
-					ys := a.TermAs[Fun[Real, Real]]("λt:real. u(1) * sin(t)")
-					first := a.Have(
-						"the first coordinate scales the continuous cosine",
-						"real_continuous_on(𝕌, λt:real. u(0) * cos(t))",
-						By(
-							At(real_continuous.ContinuousOnMul, a.TermAs[Fun[Real, Real]]("λt:real. u(0)"), cosine, line),
-							At(real_continuous.ContinuousOnConst, a.TermAs[Real]("u(0)"), line),
-							At(real_trigonometry.CosContinuousOn, line)))
-					second := a.Have(
-						"the second coordinate scales the continuous sine",
-						"real_continuous_on(𝕌, λt:real. u(1) * sin(t))",
-						By(
-							At(real_continuous.ContinuousOnMul, a.TermAs[Fun[Real, Real]]("λt:real. u(1)"), sine, line),
-							At(real_continuous.ContinuousOnConst, a.TermAs[Real]("u(1)"), line),
-							At(real_trigonometry.SinContinuousOn, line)))
-					a.Show(
-						"the sum of the two coordinate terms is continuous",
-						By(first, second, At(real_continuous.ContinuousOnAdd, xc, ys, line)))
-				})
-			insertSupport := ctx.Lemma(Statement{
-				Binders:    "∀S:set(num → real). ∀u:(num → real). ∀t:real.",
-				Hypotheses: []string{"finite(S)"},
-				Conclusion: "«angularSupport»(insert(u, S), t) = " +
-					"COND(S = ∅, «projection»(u, t), max(«projection»(u, t), «angularSupport»(S, t)))",
-			}, func(
-				a *Argument,
-				S *Expr[Set[Fun[Nat, Real]]],
-				u *Arrow[Nat, Real],
-				t *Expr[Real],
-				finite Fact,
-			) {
-				a.Do(Simp(Fwd(supportImage)))
-				a.LetAs[Fun[Fun[Nat, Real], Real]]("F", "λz:(num → real). «projection»(z, t)")
-				projection := a.TermAs[Fun[Fun[Nat, Real], Real]]("λz:(num → real). F(z)")
-				image := a.TermAs[Set[Real]]("image(λz:(num → real). F(z), S)")
-				insertion := a.Have(
-					"inserting a vertex contributes its projection to the image",
-					"image(λz:(num → real). F(z), insert(u, S)) = insert(F(u), image(λz:(num → real). F(z), S))",
-					By(set_image.ImageClauses.At(projection, u, S)))
-				finiteImage := a.Have(
-					"the old image is finite",
-					"finite(image(λz:(num → real). F(z), S))",
-					By(finite, finite_set.FiniteImage.At(projection, S)))
-				maximum := a.Have(
-					"the new supremum is the new projection or its maximum with the prior support",
-					"sup(insert(F(u), image(λz:(num → real). F(z), S))) = "+
-						"COND(image(λz:(num → real). F(z), S) = ∅, F(u), max(F(u), sup(image(λz:(num → real). F(z), S))))",
-					By(finiteImage, At(real_sup_inf.SupInsertFinite, a.TermAs[Real]("F(u)"), image)))
-				empty := a.Have(
-					"the image is empty precisely when the vertex set is empty",
-					"image(λz:(num → real). F(z), S) = ∅ ⇔ S = ∅",
-					By(set_image.ImageEqEmpty.At(projection, S)))
-				a.Show(
-					"read the inserted supremum and its emptiness test",
-					insertion.Rw(),
-					maximum.Rw(),
-					empty.Rw(),
-					Basic())
-			})
-			continuousSupport := ctx.Lemma(Statement{
-				Binders:    "∀S:set(num → real).",
-				Hypotheses: []string{"finite(S)", "S ≠ ∅"},
-				Conclusion: "real_continuous_on(𝕌, λt:real. «angularSupport»(S, t))",
-			}, func(a *Argument, S *Expr[Set[Fun[Nat, Real]]], given Fact) {
-				data := a.Conjuncts(
-					given,
-					"there are finitely many vertices",
-					"there is at least one vertex")
-				property := a.TermAs[Set[Set[Fun[Nat, Real]]]](
-					"λU:set(num → real). U ≠ ∅ ⇒ real_continuous_on(𝕌, λt:real. «angularSupport»(U, t))")
-				a.Show(
-					"build the finite support function by adding one vertex at a time",
-					ByInduction(At(finite_set.FiniteInductStrong.Inst[Fun[Nat, Real]](), property), data[0], data[1],
-						Case(
-							"the empty set has no nonempty support case",
-							Basic()),
-						Case(
-							"adding a vertex forms either a single projection or a pointwise maximum",
-							Derive(func(b *Argument) {
-								x := b.FixAs[Fun[Nat, Real]]("x")
-								s := b.FixAs[Set[Fun[Nat, Real]]]("s")
-								previous := b.Assume()
-								b.Assume()
-								line := b.TermAs[Set[Real]]("𝕌")
-								proj := b.TermAs[Fun[Real, Real]]("λt:real. «projection»(x, t)")
-								next := b.TermAs[Fun[Real, Real]]("λt:real. «angularSupport»(insert(x, s), t)")
-								b.Cases(b.TermAs[Bool]("s = ∅"))
-								b.When(
-									"a single vertex has its own projection as support",
-									func(c *Argument, empty Fact) {
-										agrees := c.Have(
-											"the inserted support equals the projection at each angle",
-											"∀t:real. t ∈ 𝕌 ⇒ «projection»(x, t) = «angularSupport»(insert(x, s), t)",
-											Derive(func(d *Argument) {
-												t := d.FixAs[Real]("t")
-												d.Assume()
-												d.Show(
-													"the empty-set branch gives the new vertex projection",
-													By(empty, previous, At(insertSupport, s, x, t)))
-											}))
-										c.Show(
-											"a single vertex projection is continuous",
-											By(
-												agrees,
-												At(continuousProjection, x),
-												At(real_continuous.ContinuousOnCongruence, line, proj, next)))
-									})
-								b.Otherwise(
-									"an additional vertex takes the maximum with the existing support",
-									func(c *Argument, nonempty Fact) {
-										agrees := c.Have(
-											"after insertion, each angle reads the larger support value",
-											Statement{
-												Binders: "∀t:real.", Hypotheses: []string{"t ∈ 𝕌"},
-												Conclusion: "max(«projection»(x, t), «angularSupport»(s, t)) = «angularSupport»(insert(x, s), t)",
-											},
-											Derive(func(d *Argument) {
-												t := d.FixAs[Real]("t")
-												d.Assume()
-												d.Show(
-													"read the nonempty-set branch of the support formula",
-													By(nonempty, previous, At(insertSupport, s, x, t)))
-											}))
-										oldContinuous := c.Have(
-											"the induction hypothesis gives continuity of the old support",
-											"real_continuous_on(𝕌, λt:real. «angularSupport»(s, t))",
-											By(nonempty, previous))
-										maximum := c.TermAs[Fun[Real, Real]]("λt:real. max(«projection»(x, t), «angularSupport»(s, t))")
-										old := c.TermAs[Fun[Real, Real]]("λt:real. «angularSupport»(s, t)")
-										maxContinuous := c.Have(
-											"the pointwise maximum is continuous",
-											"real_continuous_on(𝕌, λt:real. max(«projection»(x, t), «angularSupport»(s, t)))",
-											By(oldContinuous, At(continuousProjection, x), At(continuousMaximum, proj, old, line)))
-										c.Show(
-											"use the pointwise maximum as the new support",
-											By(maxContinuous, agrees, At(real_continuous.ContinuousOnCongruence, line, maximum, next)))
-									})
-							}))))
-			})
-
 			fanCoordinates := ctx.Lemma(Statement{
 				Binders:    "∀S:set(num → real). ∀n:num. ∀a:(num → real). ∀v:(num → num → real).",
 				Hypotheses: []string{"polygon_fan(S, n, a, v)"},
@@ -993,7 +794,7 @@ var PlaneWidth = planeWidthThm{family.Add(registry.ProofEntry{
 				continuous := arg.Have(
 					"a finite nonempty vertex set gives a continuous angular support",
 					"real_continuous_on(𝕌, λt:real. «angularSupport»(S, t))",
-					By(data[0], data[1], At(continuousSupport, S)))
+					By(data[0], data[1], PlaneSupportContinuous.At(S)))
 				fullTurn := arg.Have(
 					"a full turn integrates to the same value from the standard starting angle",
 					"real_integral(λt:real. «angularSupport»(S, t), a(0), a(n)) = "+
@@ -1010,4 +811,397 @@ var PlaneWidth = planeWidthThm{family.Add(registry.ProofEntry{
 			})
 
 		}),
+})}
+
+// PlanePairWidth — the mean width of two points is their distance: with b − a = r·(cos θ, sin θ),
+// r ≥ 0, the half-turn of directions centred on θ sees b at least as far out as a, since b
+// exceeds a there by r·cos(t − θ) ≥ 0, and the opposite half-turn sees a; so the two half-turns
+// are a fan of the pair with vertices b and a, whose perimeter, twice the width, runs from b to
+// a and back.
+var PlanePairWidth = planePairWidthThm{family.Add(registry.ProofEntry{
+	Name: "PlanePairWidth",
+	Key:  "prop_f1322395a35dee7e",
+	Build: family.Theorem("∀a b:(num → real). plane_width({a, b}) = dist⟨2⟩(a, b)",
+		func(arg *Argument, a, b *Arrow[Nat, Real]) {
+			_, θ, polar := arg.Obtain2As[Real, Real](
+				"the difference b − a has a length r and a direction θ",
+				"∃r θ:real. &0 ≤ r ∧ b(0) - a(0) = r * cos(θ) ∧ b(1) - a(1) = r * sin(θ)",
+				Derive(func(c *Argument) {
+					c.Cases(c.TermAs[Bool]("b(0) - a(0) ≠ &0 ∨ b(1) - a(1) ≠ &0"))
+					c.When(
+						"a nonzero difference has polar coordinates",
+						func(d *Argument, nonzero Fact) {
+							ρ, t, coordinates := d.Obtain2As[Real, Real](
+								"a positive radius and an angle",
+								"∃r t:real. &0 < r ∧ &0 ≤ t ∧ t < &2 * π ∧ b(0) - a(0) = r * cos(t) ∧ b(1) - a(1) = r * sin(t)",
+								By(
+									nonzero,
+									At(
+										real_trigonometry.PlanePolarCoordinates,
+										d.TermAs[Real]("b(0) - a(0)"),
+										d.TermAs[Real]("b(1) - a(1)"))))
+							d.Take(ρ)
+							d.Take(t)
+							d.Show(
+								"the radius is positive",
+								ByArith(coordinates))
+						})
+					c.Otherwise(
+						"a zero difference has length zero in any direction",
+						func(d *Argument, zero Fact) {
+							d.Take(d.TermAs[Real]("&0"))
+							d.Take(d.TermAs[Real]("&0"))
+							d.Show(
+								"both coordinates vanish",
+								ByArith(zero))
+						})
+				}))
+			length := arg.Conjuncts(
+				polar,
+				"the length is not negative",
+				"the first coordinate of b − a",
+				"the second coordinate of b − a")[0]
+			difference := arg.Have(
+				"in the direction t, b exceeds a by r·cos(t − θ)",
+				"∀t:real. ⟪b, polar_direction(t)⟫_2 - ⟪a, polar_direction(t)⟫_2 = r * cos(t - θ)",
+				Derive(func(c *Argument) {
+					t := c.FixAs[Real]("t")
+					direction := c.TermAs[Fun[Nat, Real]]("polar_direction(t)")
+					c.Show(
+						"expand the dot products and the cosine of the difference",
+						ByArith(
+							polar,
+							At(finite_polyhedra.PlaneDotCoordinates, b, direction),
+							At(finite_polyhedra.PlaneDotCoordinates, a, direction),
+							polar_coordinates.PolarDirectionDef,
+							At(real_trigonometry.CosSub, t, θ)))
+				}))
+			support := arg.Have(
+				"the support of the pair in a direction is the larger of the two values",
+				"∀u:(num → real). plane_support({a, b}, u) = max(⟪a, u⟫_2, ⟪b, u⟫_2)",
+				Derive(func(c *Argument) {
+					c.FixAs[Fun[Nat, Real]]("u")
+					values := c.Have(
+						"the pair takes the two values",
+						"{⟪w, u⟫_2:real | w:num → real | w ∈ {a, b}} = {⟪a, u⟫_2, ⟪b, u⟫_2}",
+						BySets())
+					c.Show(
+						"and the supremum of two values is the larger",
+						Simp(Fwd(finite_polyhedra.PlaneSupportDef)),
+						values.Rw(),
+						Cite(real_sup_inf.SupPairIsMax))
+				}))
+			fan := arg.Have(
+				"the half-turn centred on θ, where b supports, and the "+
+					"opposite half-turn, where a supports, are a fan of the pair",
+				"polygon_fan({a, b}, 2, λi:num. θ - π / &2 + &i * π, λi:num. COND(i = 1, a, b))",
+				Unfold(PolygonFanDef),
+				SplitConjAll(
+					Case(
+						"there are two arcs",
+						ByArith()),
+					Case(
+						"the last angle closes the turn",
+						ByArith()),
+					Case(
+						"the last vertex is the first",
+						ByArith()),
+					Case(
+						"on each arc its vertex is a point of the pair attaining the support",
+						Derive(func(c *Argument) {
+							c.FixAs[Nat]("i")
+							below := c.Assume()
+							c.Cases(c.TermAs[Bool]("i = 0"))
+							c.When(
+								"on the first half-turn cos(t − θ) ≥ 0, so b supports",
+								func(d *Argument, first Fact) {
+									d.Show(
+										"the arc from θ − π/2 to θ + π/2",
+										Simp(Fwd(first)),
+										SplitConjAll(
+											Case(
+												"b is a point of the pair",
+												BySets()),
+											Case(
+												"the arc has positive length",
+												ByArith(real_trigonometry.PiBounds)),
+											Case(
+												"at each of its directions b is at least as far out as a",
+												Derive(func(e *Argument) {
+													t := e.FixAs[Real]("t")
+													within := e.Assume()
+													e.Show(
+														"r and cos(t − θ) are not negative",
+														ByArith(
+															At(support, e.TermAs[Fun[Nat, Real]]("polar_direction(t)")),
+															At(difference, t),
+															length,
+															within,
+															At(real_trigonometry.CosNonnegHalfPi, e.TermAs[Real]("t - θ"))))
+												}))))
+								})
+							c.Otherwise(
+								"on the second half-turn cos(t − θ) ≤ 0, so a supports",
+								func(d *Argument, notFirst Fact) {
+									second := d.Have(
+										"it is the second arc",
+										"i = 1",
+										ByArith(notFirst, below))
+									d.Show(
+										"the arc from θ + π/2 to θ + 3π/2",
+										Simp(Fwd(second)),
+										SplitConjAll(
+											Case(
+												"a is a point of the pair",
+												BySets()),
+											Case(
+												"the arc has positive length",
+												ByArith(real_trigonometry.PiBounds)),
+											Case(
+												"at each of its directions a is at least as far out as b",
+												Derive(func(e *Argument) {
+													t := e.FixAs[Real]("t")
+													within := e.Assume()
+													turned := e.TermAs[Real]("t - θ - π")
+													e.Show(
+														"cos(t − θ) is minus the cosine of t − θ − π, which is not negative",
+														ByArith(
+															At(support, e.TermAs[Fun[Nat, Real]]("polar_direction(t)")),
+															At(difference, t),
+															length,
+															within,
+															At(real_trigonometry.CosNonnegHalfPi, turned),
+															At(real_trigonometry.CosAddPi, turned)))
+												}))))
+								})
+						}))))
+			pair := arg.Have(
+				"the pair is finite and not empty",
+				"finite({a, b}) ∧ {a, b} ≠ ∅",
+				SplitConj(
+					Case(
+						"two points are finitely many",
+						By(
+							At(finite_set.FiniteInsert.Inst[Fun[Nat, Real]](), a, arg.TermAs[Set[Fun[Nat, Real]]]("{b}")),
+							At(finite_set.FiniteSing.Inst[Fun[Nat, Real]](), b))),
+					Case(
+						"and a is one of them",
+						By(At(
+							set_algebra.InsertNotEmpty.Inst[Fun[Nat, Real]](), arg.TermAs[Set[Fun[Nat, Real]]]("{b}"), a)))))
+			perimeter := arg.Have(
+				"twice the width is the perimeter of the fan",
+				"&2 * plane_width({a, b}) = Σ_{i<2} dist⟨2⟩(COND(i = 1, a, b), COND(i + 1 = 1, a, b))",
+				By(
+					pair,
+					fan,
+					At(
+						PlaneWidth,
+						arg.TermAs[Set[Fun[Nat, Real]]]("{a, b}"),
+						arg.TermAs[Nat]("2"),
+						arg.TermAs[Fun[Nat, Real]]("λi:num. θ - π / &2 + &i * π"),
+						arg.TermAs[Fun2[Nat, Nat, Real]]("λi:num. COND(i = 1, a, b)"))))
+			arg.Show(
+				"which runs from b to a and back",
+				ByArith(
+					perimeter,
+					At(
+						real_sum.BelowClauses,
+						arg.TermAs[Fun[Nat, Real]]("λi:num. dist⟨2⟩(COND(i = 1, a, b), COND(i + 1 = 1, a, b))")),
+					At(euclidean.DistSym, arg.TermAs[Nat]("2"), a, b)))
+		}),
+})}
+
+// WidthConvexPoint — the width of a finite set with one more point is convex in the point: in
+// each direction every point of Z lies below the supports of Z with x and of Z with y, so below
+// their mixture, and the projection of the mixed point is the mixture of the projections of x and
+// y, so the support of Z with the mixed point is at most the mixture of the two supports; each
+// support integrates over a turn to twice its width, and integrating keeps the inequality.
+var WidthConvexPoint = widthConvexPointThm{family.Add(registry.ProofEntry{
+	Name: "WidthConvexPoint",
+	Key:  "prop_9384540fe3178100",
+	Reading: "The width of a finite set Z with one more point is convex in the point: at (1 - t)x " +
+		"+ ty it is at most (1 - t) times the width of Z with x plus t times the width of Z with y.",
+	Build: family.Sections(Statement{
+		Binders: "∀Z:set(num → real). ∀x y:(num → real). ∀t:real.",
+		Hypotheses: []string{
+			"finite(Z)",
+			"&0 ≤ t",
+			"t ≤ &1",
+		},
+		Conclusion: "plane_width(Z ∪ {«mixedPoint»}) ≤ " +
+			"(&1 - t) * plane_width(Z ∪ {x}) + t * plane_width(Z ∪ {y})",
+		Abbrev: Abbrev{
+			// The point (1 - t)x + ty.
+			{Name: "mixedPoint", Text: "λk:num. (&1 - t) * x(k) + t * y(k)"},
+		},
+	}, func(ctx *Script, headline string) *GoalStackNode {
+		supportConvex := ctx.Lemma(Statement{
+			Binders: "∀Z:set(num → real). ∀x y:(num → real). ∀t:real. ∀u:(num → real).",
+			Hypotheses: []string{
+				"finite(Z)",
+				"&0 ≤ t",
+				"t ≤ &1",
+			},
+			Conclusion: "plane_support(Z ∪ {«mixedPoint»}, u) ≤ «mixedSupport»",
+			Abbrev: Abbrev{
+				// The supports of Z with x and of Z with y in the direction u, mixed at the weight t.
+				{Name: "mixedSupport", Text: "(&1 - t) * plane_support(Z ∪ {x}, u) + " +
+					"t * plane_support(Z ∪ {y}, u)"},
+			},
+		}, func(
+			a *Argument,
+			Z *Expr[Set[Fun[Nat, Real]]],
+			x, y *Arrow[Nat, Real],
+			t *Expr[Real],
+			u *Arrow[Nat, Real],
+			finite, lower, upper Fact,
+		) {
+			withX := a.TermAs[Set[Fun[Nat, Real]]]("Z ∪ {x}")
+			withY := a.TermAs[Set[Fun[Nat, Real]]]("Z ∪ {y}")
+			pointX := a.TermAs[Set[Fun[Nat, Real]]]("{x}")
+			pointY := a.TermAs[Set[Fun[Nat, Real]]]("{y}")
+			mixed := a.TermAs[Fun[Nat, Real]]("«mixedPoint»")
+			withMixed := a.TermAs[Set[Fun[Nat, Real]]]("Z ∪ {«mixedPoint»}")
+			finiteWith := a.Have(
+				"Z with x and Z with y are finite",
+				"finite(Z ∪ {x}) ∧ finite(Z ∪ {y})",
+				By(
+					finite,
+					finite_set.FiniteUnion.At(Z, pointX),
+					finite_set.FiniteUnion.At(Z, pointY),
+					finite_set.FiniteSing.At(x),
+					finite_set.FiniteSing.At(y)))
+			oldBelow := a.Have(
+				"a point of Z lies below the support of Z with x and of Z with y, so below their mixture",
+				"∀v:(num → real). v ∈ Z ⇒ ⟪v, u⟫_2 ≤ «mixedSupport»",
+				Derive(func(b *Argument) {
+					v := b.FixAs[Fun[Nat, Real]]("v")
+					inZ := b.Assume()
+					b.Show(
+						"v lies in Z with x and in Z with y, below both supports, and t lies in [0, 1]",
+						ByArith(
+							inZ,
+							finiteWith,
+							lower,
+							upper,
+							set_basic.InUnion.At(Z, pointX, v),
+							set_basic.InUnion.At(Z, pointY, v),
+							finite_polyhedra.PointBelowSupport.At(withX, v, u),
+							finite_polyhedra.PointBelowSupport.At(withY, v, u)))
+				}))
+			mixedBelow := a.Have(
+				"the projection of the mixed point is the mixture of "+
+					"the projections of x and y, each below its support",
+				"⟪«mixedPoint», u⟫_2 ≤ «mixedSupport»",
+				ByArith(
+					finiteWith,
+					lower,
+					upper,
+					set_basic.InUnion.At(Z, pointX, x),
+					set_basic.InUnion.At(Z, pointY, y),
+					set_basic.InSing.At(x, x),
+					set_basic.InSing.At(y, y),
+					finite_polyhedra.PointBelowSupport.At(withX, x, u),
+					finite_polyhedra.PointBelowSupport.At(withY, y, u),
+					finite_polyhedra.PlaneDotCoordinates.At(mixed, u),
+					finite_polyhedra.PlaneDotCoordinates.At(x, u),
+					finite_polyhedra.PlaneDotCoordinates.At(y, u)))
+			unionBelow := a.Have(
+				"so every point of Z with the mixed point lies below the mixture",
+				"∀v:(num → real). v ∈ Z ∪ {«mixedPoint»} ⇒ ⟪v, u⟫_2 ≤ «mixedSupport»",
+				BySets(oldBelow, mixedBelow))
+			nonempty := a.Have(
+				"the mixed point lies in Z with it, which is therefore not empty",
+				"Z ∪ {«mixedPoint»} ≠ ∅",
+				By(
+					set_basic.MemberNotEmpty.At(withMixed),
+					set_basic.InUnion.At(Z, a.TermAs[Set[Fun[Nat, Real]]]("{«mixedPoint»}"), mixed),
+					set_basic.InSing.At(mixed, mixed)))
+			a.Show(
+				"so the mixture bounds the support of Z with the mixed point",
+				By(
+					nonempty,
+					unionBelow,
+					finite_polyhedra.SupportLeastBound.At(withMixed, u, a.TermAs[Real]("«mixedSupport»"))))
+		})
+
+		return ctx.Theorem(headline, func(
+			a *Argument,
+			Z *Expr[Set[Fun[Nat, Real]]],
+			x, y *Arrow[Nat, Real],
+			t *Expr[Real],
+			finite, lower, upper Fact,
+		) {
+			zero := a.TermAs[Real]("&0")
+			turn := a.TermAs[Real]("&2 * π")
+			supportX := a.TermAs[Fun[Real, Real]]("λθ:real. plane_support(Z ∪ {x}, polar_direction(θ))")
+			supportY := a.TermAs[Fun[Real, Real]]("λθ:real. plane_support(Z ∪ {y}, polar_direction(θ))")
+			withPoint := a.Have(
+				"Z with any one point more is finite and nonempty, so "+
+					"its support integrates over a turn to twice its width",
+				"∀p:(num → real). "+
+					"    real_has_integral(λθ:real. plane_support(Z ∪ {p}, polar_direction(θ)), "+
+					"        &0, "+
+					"        &2 * π, "+
+					"        &2 * plane_width(Z ∪ {p}))",
+				Derive(func(b *Argument) {
+					p := b.FixAs[Fun[Nat, Real]]("p")
+					point := b.TermAs[Set[Fun[Nat, Real]]]("{p}")
+					with := b.TermAs[Set[Fun[Nat, Real]]]("Z ∪ {p}")
+					b.Show(
+						"Z with p is finite and holds p",
+						By(
+							finite,
+							At(PlaneSupportIntegral, with),
+							finite_set.FiniteUnion.At(Z, point),
+							finite_set.FiniteSing.At(p),
+							set_basic.MemberNotEmpty.At(with),
+							set_basic.InUnion.At(Z, point, p),
+							set_basic.InSing.At(p, p)))
+				}))
+			mixtureIntegral := a.Have(
+				"the mixture of the supports of Z with x and of Z "+
+					"with y integrates to the mixture of twice their widths",
+				"real_has_integral(λθ:real. "+
+					"        (&1 - t) * plane_support(Z ∪ {x}, polar_direction(θ)) + "+
+					"        t * plane_support(Z ∪ {y}, polar_direction(θ)), "+
+					"    &0, "+
+					"    &2 * π, "+
+					"    (&1 - t) * (&2 * plane_width(Z ∪ {x})) + t * (&2 * plane_width(Z ∪ {y})))",
+				By(
+					withPoint.At(x),
+					withPoint.At(y),
+					real_integral.HasIntegralScale.At(
+						supportX, zero, turn, a.TermAs[Real]("&2 * plane_width(Z ∪ {x})"), a.TermAs[Real]("&1 - t")),
+					real_integral.HasIntegralScale.At(
+						supportY, zero, turn, a.TermAs[Real]("&2 * plane_width(Z ∪ {y})"), t),
+					real_integral.HasIntegralAdd.At(
+						a.TermAs[Fun[Real, Real]]("λθ:real. (&1 - t) * plane_support(Z ∪ {x}, polar_direction(θ))"),
+						a.TermAs[Fun[Real, Real]]("λθ:real. t * plane_support(Z ∪ {y}, polar_direction(θ))"),
+						zero,
+						turn,
+						a.TermAs[Real]("(&1 - t) * (&2 * plane_width(Z ∪ {x}))"),
+						a.TermAs[Real]("t * (&2 * plane_width(Z ∪ {y}))"))))
+			a.Show(
+				"direction by direction the support with the mixed point lies below the "+
+					"mixture, so its integral over a turn lies below the mixture of theirs",
+				ByArith(
+					withPoint.At(a.TermAs[Fun[Nat, Real]]("«mixedPoint»")),
+					finite,
+					lower,
+					upper,
+					mixtureIntegral,
+					At(supportConvex, Z, x, y, t),
+					real_integral.HasIntegralLessEq.At(
+						a.TermAs[Fun[Real, Real]]("λθ:real. plane_support(Z ∪ {«mixedPoint»}, polar_direction(θ))"),
+						a.TermAs[Fun[Real, Real]](
+							"λθ:real. "+
+								"    (&1 - t) * plane_support(Z ∪ {x}, polar_direction(θ)) + "+
+								"    t * plane_support(Z ∪ {y}, polar_direction(θ))"),
+						zero,
+						turn,
+						a.TermAs[Real]("&2 * plane_width(Z ∪ {«mixedPoint»})"),
+						a.TermAs[Real]("(&1 - t) * (&2 * plane_width(Z ∪ {x})) + t * (&2 * plane_width(Z ∪ {y}))"))))
+		})
+	}),
 })}

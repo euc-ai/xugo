@@ -2,7 +2,6 @@ package tensor_rational_modular
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/indexed_functions"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -31,7 +30,7 @@ var CutRestriction = cutRestrictionThm{family.Add(registry.ProofEntry{
 				"normalizing to the cut preserves the label at each cut site",
 				"∀i:B. i ∈ U ⇒ normalize_on(U, z, x, i) ∈ L(i)",
 				Derive(func(b *Argument) {
-					i := b.FixAs[B]("i")
+					b.FixAs[B]("i")
 					inU := b.Assume()
 
 					inS := b.Have(
@@ -40,19 +39,7 @@ var CutRestriction = cutRestrictionThm{family.Add(registry.ProofEntry{
 						BySets(UInS, inU),
 					)
 					b.Do(
-						By(
-							Normalized,
-							word,
-							inS,
-							inU,
-							At(
-								indexed_functions.IndexedFunctionsCoordinate.Inst(TypeBinder.BindA[A](), TypeBinder.BindI[B]()),
-								S,
-								a.TermAs[Fun[B, A]]("λi:B. z"),
-								L,
-								i,
-								x),
-							At(functions.NormalizeOnIn.Inst(TypeBinder.BindA[B](), TypeBinder.BindB[A]()), U, z, x, i)),
+						ByIndex(Normalized, word, inS, inU),
 					)
 
 				}),
@@ -60,7 +47,7 @@ var CutRestriction = cutRestrictionThm{family.Add(registry.ProofEntry{
 			offCut := a.Have(
 				"the other coordinates take the default value",
 				"∀i:B. i ∉ U ⇒ normalize_on(U, z, x, i) = z",
-				By(functions.NormalizeOnOut),
+				ByIndex(),
 			)
 			a.Show(
 				"combine the cut labels with zero padding outside the cut",
@@ -96,7 +83,7 @@ var CutJoin = cutJoinThm{family.Add(registry.ProofEntry{
 				"the joined word has a permitted label at every active site",
 				"∀i:B. i ∈ S ⇒ COND(i ∈ U, p(i), q(i)) ∈ L(i)",
 				Derive(func(b *Argument) {
-					i := b.FixAs[B]("i")
+					b.FixAs[B]("i")
 					inS := b.Assume()
 
 					b.Cases(b.TermAs[Bool]("i ∈ U"))
@@ -104,16 +91,7 @@ var CutJoin = cutJoinThm{family.Add(registry.ProofEntry{
 						"take the label from the left word",
 						func(c *Argument, inU Fact) {
 							c.Do(
-								By(
-									inU,
-									left,
-									At(
-										indexed_functions.IndexedFunctionsCoordinate.Inst(TypeBinder.BindA[A](), TypeBinder.BindI[B]()),
-										U,
-										a.TermAs[Fun[B, A]]("λi:B. z"),
-										L,
-										i,
-										p)),
+								ByIndex(inU, left),
 							)
 						})
 					b.Otherwise(
@@ -126,17 +104,7 @@ var CutJoin = cutJoinThm{family.Add(registry.ProofEntry{
 								BySets(inS, notInU),
 							)
 							c.Do(
-								By(
-									notInU,
-									inComplement,
-									right,
-									At(
-										indexed_functions.IndexedFunctionsCoordinate.Inst(TypeBinder.BindA[A](), TypeBinder.BindI[B]()),
-										a.TermAs[Set[B]]("S ∖ U"),
-										a.TermAs[Fun[B, A]]("λi:B. z"),
-										L,
-										i,
-										q)),
+								ByIndex(notInU, inComplement, right),
 							)
 
 						})
@@ -147,7 +115,7 @@ var CutJoin = cutJoinThm{family.Add(registry.ProofEntry{
 				"the joined word is zero off the active sites",
 				"∀i:B. i ∉ S ⇒ COND(i ∈ U, p(i), q(i)) = z",
 				Derive(func(b *Argument) {
-					i := b.FixAs[B]("i")
+					b.FixAs[B]("i")
 					notInS := b.Assume()
 
 					neitherSide := b.Have(
@@ -156,16 +124,7 @@ var CutJoin = cutJoinThm{family.Add(registry.ProofEntry{
 						BySets(UInS, notInS),
 					)
 					b.Do(
-						By(
-							neitherSide,
-							right,
-							At(
-								indexed_functions.IndexedFunctionsInactive.Inst(TypeBinder.BindA[A](), TypeBinder.BindI[B]()),
-								a.TermAs[Set[B]]("S ∖ U"),
-								a.TermAs[Fun[B, A]]("λi:B. z"),
-								L,
-								i,
-								q)),
+						ByIndex(neitherSide, right),
 					)
 
 				}),
@@ -199,14 +158,14 @@ var CutRecombine = cutRecombineThm{family.Add(registry.ProofEntry{
 			UInS, word Fact,
 		) {
 			a.Do(Funext())
-			i := a.FixAs[B]("i")
+			a.FixAs[B]("i")
 
 			a.Cases(a.TermAs[Bool]("i ∈ U"))
 			a.When(
 				"the join reads the left projection at a site in the cut",
 				func(b *Argument, inU Fact) {
 					b.Do(
-						By(inU, At(functions.NormalizeOnIn.Inst(TypeBinder.BindA[B](), TypeBinder.BindB[A]()), U, z, x, i)),
+						ByIndex(inU),
 					)
 				})
 			a.Otherwise(
@@ -224,15 +183,7 @@ var CutRecombine = cutRecombineThm{family.Add(registry.ProofEntry{
 								BySets(inS, notInU),
 							)
 							c.Do(
-								By(
-									notInU,
-									inComplement,
-									At(
-										functions.NormalizeOnIn.Inst(TypeBinder.BindA[B](), TypeBinder.BindB[A]()),
-										a.TermAs[Set[B]]("S ∖ U"),
-										z,
-										x,
-										i)),
+								ByIndex(notInU, inComplement),
 							)
 
 						})
@@ -246,25 +197,7 @@ var CutRecombine = cutRecombineThm{family.Add(registry.ProofEntry{
 								BySets(notInS),
 							)
 							c.Do(
-								By(
-									Normalized,
-									notInS,
-									notInU,
-									notInComplement,
-									word,
-									At(
-										functions.NormalizeOnOut.Inst(TypeBinder.BindA[B](), TypeBinder.BindB[A]()),
-										a.TermAs[Set[B]]("S ∖ U"),
-										z,
-										x,
-										i),
-									At(
-										indexed_functions.IndexedFunctionsInactive.Inst(TypeBinder.BindA[A](), TypeBinder.BindI[B]()),
-										S,
-										a.TermAs[Fun[B, A]]("λi:B. z"),
-										L,
-										i,
-										x)),
+								ByIndex(Normalized, notInS, notInU, notInComplement, word),
 							)
 
 						})
@@ -294,7 +227,7 @@ var CutComplement = cutComplementThm{family.Add(registry.ProofEntry{
 			word Fact,
 		) {
 			a.Do(Funext())
-			i := a.FixAs[B]("i")
+			a.FixAs[B]("i")
 
 			a.Cases(a.TermAs[Bool]("i ∈ U"))
 			a.When(
@@ -307,15 +240,7 @@ var CutComplement = cutComplementThm{family.Add(registry.ProofEntry{
 						BySets(inU),
 					)
 					b.Do(
-						By(
-							inU,
-							notInComplement,
-							At(
-								functions.NormalizeOnOut.Inst(TypeBinder.BindA[B](), TypeBinder.BindB[A]()),
-								a.TermAs[Set[B]]("S ∖ U"),
-								z,
-								x,
-								i)),
+						ByIndex(inU, notInComplement),
 					)
 
 				})
@@ -334,15 +259,7 @@ var CutComplement = cutComplementThm{family.Add(registry.ProofEntry{
 								BySets(inS, notInU),
 							)
 							c.Do(
-								By(
-									notInU,
-									inComplement,
-									At(
-										functions.NormalizeOnIn.Inst(TypeBinder.BindA[B](), TypeBinder.BindB[A]()),
-										a.TermAs[Set[B]]("S ∖ U"),
-										z,
-										x,
-										i)),
+								ByIndex(notInU, inComplement),
 							)
 
 						})
@@ -356,25 +273,7 @@ var CutComplement = cutComplementThm{family.Add(registry.ProofEntry{
 								BySets(notInS),
 							)
 							c.Do(
-								By(
-									Normalized,
-									notInS,
-									notInU,
-									outsideComplement,
-									word,
-									At(
-										functions.NormalizeOnOut.Inst(TypeBinder.BindA[B](), TypeBinder.BindB[A]()),
-										a.TermAs[Set[B]]("S ∖ U"),
-										z,
-										x,
-										i),
-									At(
-										indexed_functions.IndexedFunctionsInactive.Inst(TypeBinder.BindA[A](), TypeBinder.BindI[B]()),
-										S,
-										a.TermAs[Fun[B, A]]("λi:B. z"),
-										L,
-										i,
-										x)),
+								ByIndex(Normalized, notInS, notInU, outsideComplement, word),
 							)
 
 						})
@@ -413,43 +312,20 @@ var CutJoinRestrictions = cutJoinRestrictionsThm{family.Add(registry.ProofEntry{
 						"the first projection recovers the left input word",
 						Funext(),
 						Derive(func(b *Argument) {
-							i := b.FixAs[B]("i")
+							b.FixAs[B]("i")
 							b.Cases(b.TermAs[Bool]("i ∈ U"))
 							b.When(
 								"use the left word at a site in the cut",
 								func(c *Argument, inU Fact) {
 									c.Do(
-										By(
-											inU,
-											At(
-												functions.NormalizeOnIn.Inst(TypeBinder.BindA[B](), TypeBinder.BindB[A]()),
-												U,
-												z,
-												a.TermAs[Fun[B, A]]("λi:B. COND(i ∈ U, p(i), q(i))"),
-												i)),
+										ByIndex(inU),
 									)
 								})
 							b.Otherwise(
 								"the left word defaults outside the cut",
 								func(c *Argument, notInU Fact) {
 									c.Do(
-										By(
-											Normalized,
-											notInU,
-											left,
-											At(
-												functions.NormalizeOnOut.Inst(TypeBinder.BindA[B](), TypeBinder.BindB[A]()),
-												U,
-												z,
-												a.TermAs[Fun[B, A]]("λi:B. COND(i ∈ U, p(i), q(i))"),
-												i),
-											At(
-												indexed_functions.IndexedFunctionsInactive.Inst(TypeBinder.BindA[A](), TypeBinder.BindI[B]()),
-												U,
-												a.TermAs[Fun[B, A]]("λi:B. z"),
-												L,
-												i,
-												p)),
+										ByIndex(Normalized, notInU, left),
 									)
 								})
 						}),
@@ -458,7 +334,7 @@ var CutJoinRestrictions = cutJoinRestrictionsThm{family.Add(registry.ProofEntry{
 						"the complementary projection recovers the right input word",
 						Funext(),
 						Derive(func(b *Argument) {
-							i := b.FixAs[B]("i")
+							b.FixAs[B]("i")
 							b.Cases(b.TermAs[Bool]("i ∈ S ∖ U"))
 							b.When(
 								"use the right word at a site in the complementary cut",
@@ -470,15 +346,7 @@ var CutJoinRestrictions = cutJoinRestrictionsThm{family.Add(registry.ProofEntry{
 										BySets(inComplement),
 									)
 									c.Do(
-										By(
-											inComplement,
-											notInU,
-											At(
-												functions.NormalizeOnIn.Inst(TypeBinder.BindA[B](), TypeBinder.BindB[A]()),
-												a.TermAs[Set[B]]("S ∖ U"),
-												z,
-												a.TermAs[Fun[B, A]]("λi:B. COND(i ∈ U, p(i), q(i))"),
-												i)),
+										ByIndex(inComplement, notInU),
 									)
 
 								})
@@ -486,23 +354,7 @@ var CutJoinRestrictions = cutJoinRestrictionsThm{family.Add(registry.ProofEntry{
 								"the right word defaults outside the complementary cut",
 								func(c *Argument, notInComplement Fact) {
 									c.Do(
-										By(
-											Normalized,
-											notInComplement,
-											right,
-											At(
-												functions.NormalizeOnOut.Inst(TypeBinder.BindA[B](), TypeBinder.BindB[A]()),
-												a.TermAs[Set[B]]("S ∖ U"),
-												z,
-												a.TermAs[Fun[B, A]]("λi:B. COND(i ∈ U, p(i), q(i))"),
-												i),
-											At(
-												indexed_functions.IndexedFunctionsInactive.Inst(TypeBinder.BindA[A](), TypeBinder.BindI[B]()),
-												a.TermAs[Set[B]]("S ∖ U"),
-												a.TermAs[Fun[B, A]]("λi:B. z"),
-												L,
-												i,
-												q)),
+										ByIndex(Normalized, notInComplement, right),
 									)
 								})
 						}),

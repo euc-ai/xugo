@@ -263,13 +263,15 @@ func numeralDecide(policy ArithPolicy) prop.Rewrite {
 // truthConstant reports whether t is ⊤ or ⊥.
 func truthConstant(t Term) bool { return t.Equals(prop.T) || t.Equals(prop.F) }
 
-// truthConstantFold folds a truth constant out of the connective, the
+// TruthConstantFold folds a truth constant out of the connective, the
 // COND or the quantifier it is an operand of: `¬⊤`, `⊤ ∧ A`, `A ∨ ⊥`,
 // `⊤ ⇒ A`, `A ⇔ ⊥`, `COND(⊥, a, b)`, `∀x. ⊤`. It is the boolean rewrite,
 // the COND clauses and the moot quantifier, taken only at a node one of
 // whose operands is a truth constant: a statement that holds none is
-// not touched.
-func truthConstantFold(t Term) *prop.PropWrapper {
+// not touched. A reading that leaves truth constants folds them with it:
+// the numeral reading here, the reading of a membership in the whole
+// type (prover/tactic, universe_reading.go).
+func TruthConstantFold(t Term) *prop.PropWrapper {
 	if abs := ext.MatchesFORALL(t); !abs.IsZero() {
 		if truthConstant(abs.Body()) {
 			return prop.MootForAll(abs.Var(), abs.Body())
@@ -336,7 +338,7 @@ func numeralRewrite(policy ArithPolicy) prop.Rewrite {
 	if r, ok := numeralRewrites.Load(key); ok {
 		return r.(prop.Rewrite)
 	}
-	r := prop.DeepRewrite(numeralFold(policy), numeralDecide(policy), truthConstantFold)
+	r := prop.DeepRewrite(numeralFold(policy), numeralDecide(policy), TruthConstantFold)
 	numeralRewrites.Store(key, r)
 	return r
 }

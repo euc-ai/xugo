@@ -1,0 +1,908 @@
+{
+ "watershed": {
+  "title": "The Weil conjectures for smooth projective curves over finite fields",
+  "root": "WeilConjecturesOverFiniteFields",
+  "direction": "premise_to_conclusion",
+  "outline": {
+   "steps": 90,
+   "landmarks": 18,
+   "streams": 9,
+   "add": [
+    "algebra/field/rational_function_field.FunctionFieldClosure",
+    "scheme/projective_transfer.CarriedPointCount",
+    "scheme/projective_transfer.CarriedHilbertFunction",
+    "scheme/weil_curve.WeilConjecturesOfAgreeingCounts",
+    "scheme/projective_generic_point.GenericPointExists",
+    "scheme/projective_presentation.PointsMatchCharts",
+    "complex/finite_spectrum.RootOfUnityRatiosKilledByPower",
+    "complex/finite_spectrum.ScaledProgressionModulusBound",
+    "scheme/twisted_count.GoodFibreTwistCounting",
+    "algebra/ring/polynomial/formal_series.PeriodicTailRationality",
+    "algebra/ring/polynomial/formal_series.FormalExpOfCounts",
+    "algebra/ring/polynomial/formal_series.SimplePolePowerSubstitution",
+    "algebra/ring/polynomial/formal_series.RiemannRochReciprocity",
+    "complex/finite_spectrum.ProductModulusAtBound"
+   ],
+   "drop": [
+    "real/real_sqrt.Works",
+    "algebra/field/finite_field.FiniteFieldSizePower",
+    "algebra/ring/integral_element.FinitelySpannedIntegral",
+    "algebra/field/algebraic_closure.AlgebraicClosureInHost"
+   ]
+  },
+  "nodes": {
+   "AffinePieceMaximalLocallyPrincipal": "scheme/projective_affine_piece.AffinePieceMaximalLocallyPrincipal",
+   "AffinePiecesIntegrallyClosed": "scheme/projective_affine_piece.AffinePiecesIntegrallyClosed",
+   "BombieriUpperRegularPoints": "scheme/rational_point_bound.BombieriUpperRegularPoints",
+   "CanonicalClassCountingSymmetry": "scheme/curve_zeta.CanonicalClassCountingSymmetry",
+   "CanonicalDivisorModel": "scheme/smooth_curve_riemann_roch.CanonicalDivisorModel",
+   "CarriedHilbertFunction": "scheme/projective_transfer.CarriedHilbertFunction",
+   "CarriedPointCount": "scheme/projective_transfer.CarriedPointCount",
+   "CarriedSmoothCurve": "scheme/projective_transfer.CarriedSmoothCurve",
+   "ChartIdealInvertible": "scheme/smooth_curve.ChartIdealInvertible",
+   "ChartModelFacts": "scheme/fixed_twist_models.ChartModelFacts",
+   "ClassComplementBijection": "scheme/curve_zeta.ClassComplementBijection",
+   "ClassHasOneDegree": "scheme/curve_zeta.ClassHasOneDegree",
+   "ClassOfDifference": "scheme/smooth_curve_riemann_roch.ClassOfDifference",
+   "CoarseBoundAfterAdmissibleBaseChange": "scheme/twist_quotient_bound.CoarseBoundAfterAdmissibleBaseChange",
+   "CoarseBoundAtExtendedConstants": "scheme/twist_quotient_bound.CoarseBoundAtExtendedConstants",
+   "ComplexPolynomialReciprocalFactorization": "complex/finite_spectrum.ComplexPolynomialReciprocalFactorization",
+   "ConstantAutomorphismLiftExists": "scheme/constant_twist.ConstantAutomorphismLiftExists",
+   "ConstantChartCurve": "scheme/curve_constant_extension.ConstantChartCurve",
+   "ConstantChartDimension": "algebra/field/constant_field_extension.ConstantChartDimension",
+   "ConstantChartGenus": "scheme/curve_constant_extension.ConstantChartGenus",
+   "ConstantChartIntegrallyClosed": "scheme/curve_constant_extension.ConstantChartIntegrallyClosed",
+   "ConstantChartLatticeDimensions": "scheme/curve_constant_extension.ConstantChartLatticeDimensions",
+   "ConstantChartLine": "scheme/curve_constant_extension.ConstantChartLine",
+   "ConstantChartOverLine": "scheme/curve_constant_extension.ConstantChartOverLine",
+   "ConstantChartPointCount": "algebra/field/constant_splitting.ConstantChartPointCount",
+   "ConstantChartPoints": "algebra/field/constant_splitting.ConstantChartPoints",
+   "ConstantChartQuotient": "algebra/field/constant_field_extension.ConstantChartQuotient",
+   "ConstantExtensionCurve": "scheme/curve_constant_extension.ConstantExtensionCurve",
+   "ConstantPointValues": "algebra/field/constant_splitting.ConstantPointValues",
+   "ConstantPointsInField": "algebra/field/constant_splitting.ConstantPointsInField",
+   "ConstantTraceDual": "algebra/field/constant_galois.ConstantTraceDual",
+   "ConstantTwistActs": "scheme/constant_twist.ConstantTwistActs",
+   "ConstantTwistFieldData": "scheme/constant_twist.ConstantTwistFieldData",
+   "CurveReciprocalRootsExist": "scheme/weil_curve.CurveReciprocalRootsExist",
+   "CurveReciprocalRootsProduct": "scheme/weil_curve.CurveReciprocalRootsProduct",
+   "CurveReciprocalRootsUpperModulus": "scheme/weil_curve.CurveReciprocalRootsUpperModulus",
+   "CurveZetaFunctionalEquation": "scheme/curve_zeta.CurveZetaFunctionalEquation",
+   "CyclicConstantTwistDescent": "scheme/constant_twist.CyclicConstantTwistDescent",
+   "DegreeOneDivisorExists": "scheme/curve_zeta.DegreeOneDivisorExists",
+   "DegreeZeroClassGroupFinite": "scheme/smooth_curve_riemann_roch.DegreeZeroClassGroupFinite",
+   "DivisorDegreeClasses": "scheme/curve_zeta.DivisorDegreeClasses",
+   "EffectiveCountOverClasses": "scheme/curve_zeta.EffectiveCountOverClasses",
+   "EffectiveCountTail": "scheme/curve_zeta.EffectiveCountTail",
+   "EffectiveDivisorsInClass": "scheme/curve_zeta.EffectiveDivisorsInClass",
+   "EmbeddingElementary": "algebra/field/algebraically_closed_field_transfer.EmbeddingElementary",
+   "EvaluationFibreSize": "scheme/curve_point_count.EvaluationFibreSize",
+   "EvaluationPointLiesOver": "scheme/curve_point_count.EvaluationPointLiesOver",
+   "ExactGaloisClosure": "scheme/twist_quotient_bound.ExactGaloisClosure",
+   "ExtendedConstantsData": "scheme/twist_quotient_bound.ExtendedConstantsData",
+   "ExtensionCountBaseChange": "scheme/curve_point_count.ExtensionCountBaseChange",
+   "ExtensionCountClosedPoints": "scheme/curve_point_count.ExtensionCountClosedPoints",
+   "FixedTwistActsOnChart": "scheme/fixed_twist_models.FixedTwistActsOnChart",
+   "FixedTwistChartData": "scheme/fixed_twist_models.FixedTwistChartData",
+   "FixedTwistModelUpperBound": "scheme/fixed_twist_models.FixedTwistModelUpperBound",
+   "FixedTwistPointCorrespondence": "scheme/fixed_twist_models.FixedTwistPointCorrespondence",
+   "FixedTwistPointsOfAway": "scheme/fixed_twist_models.FixedTwistPointsOfAway",
+   "FixedTwistPointsOfGoodOpen": "scheme/fixed_twist_models.FixedTwistPointsOfGoodOpen",
+   "FixedTwistedUpperBound": "scheme/fixed_twist_models.FixedTwistedUpperBound",
+   "FormChartIntegrallyClosed": "scheme/projective_form_chart.FormChartIntegrallyClosed",
+   "FormIdealPrimeDescent": "algebra/field/polynomial_system_descent.FormIdealPrimeDescent",
+   "FormalExpOfCounts": "algebra/ring/polynomial/formal_series.FormalExpOfCounts",
+   "FrobeniusSwapEvaluation": "scheme/rational_point_bound.FrobeniusSwapEvaluation",
+   "FrobeniusSwapKernel": "scheme/rational_point_bound.FrobeniusSwapKernel",
+   "FrobeniusTensorInjectivity": "scheme/rational_point_bound.FrobeniusTensorInjectivity",
+   "FullWeilConjecturesCurves": "scheme/weil_curve.FullWeilConjecturesCurves",
+   "FullWeilProjectiveEquationCurves": "scheme/weil_curve.FullWeilProjectiveEquationCurves",
+   "FunctionFieldClosure": "algebra/field/rational_function_field.FunctionFieldClosure",
+   "GaloisGoodFibresAreTorsors": "scheme/galois_good_fibres.GaloisGoodFibresAreTorsors",
+   "GenericPointExists": "scheme/projective_generic_point.GenericPointExists",
+   "GeometricCurveConstantExtension": "scheme/curve_constant_extension.GeometricCurveConstantExtension",
+   "GeometricGaloisBaseChange": "algebra/field/constant_galois.GeometricGaloisBaseChange",
+   "GoodFibreTwistCounting": "scheme/twisted_count.GoodFibreTwistCounting",
+   "HasseWeilAllExtensions": "scheme/weil_curve.HasseWeilAllExtensions",
+   "InDegreeClasses": "scheme/curve_zeta.InDegreeClasses",
+   "IndexBaseChangeZetaIdentity": "scheme/curve_zeta.IndexBaseChangeZetaIdentity",
+   "IntegralPlaneModelSquareFieldUpperBound": "scheme/rational_point_bound.IntegralPlaneModelSquareFieldUpperBound",
+   "InvariantChartCountAgrees": "scheme/twist_quotient_bound.InvariantChartCountAgrees",
+   "InvariantChartPointsNearPower": "scheme/twist_quotient_bound.InvariantChartPointsNearPower",
+   "NumeratorCountingSequence": "scheme/curve_zeta.NumeratorCountingSequence",
+   "PeriodicTailRationality": "algebra/ring/polynomial/formal_series.PeriodicTailRationality",
+   "PlaneGoodOpenUniformBadPointBound": "scheme/plane_model.PlaneGoodOpenUniformBadPointBound",
+   "PlaneModelBaseChange": "scheme/plane_model.PlaneModelBaseChange",
+   "PlaneModelChartBound": "scheme/rational_point_bound.PlaneModelChartBound",
+   "PlaneRegularPointsFromBezout": "scheme/plane_model.PlaneRegularPointsFromBezout",
+   "PointCountPowerSum": "scheme/weil_curve.PointCountPowerSum",
+   "PointsMatchCharts": "scheme/projective_presentation.PointsMatchCharts",
+   "PowerSumIsPointDefect": "scheme/weil_curve.PowerSumIsPointDefect",
+   "ProductModulusAtBound": "complex/finite_spectrum.ProductModulusAtBound",
+   "ProjectiveGenusIsCurveGenus": "scheme/projective_presentation.ProjectiveGenusIsCurveGenus",
+   "QuotientTwoSidedCoarseBound": "scheme/twist_quotient_bound.QuotientTwoSidedCoarseBound",
+   "RegularPointOrderAndFiltration": "scheme/regular_point.RegularPointOrderAndFiltration",
+   "RiemannHypothesisGeneralCurves": "scheme/weil_curve.RiemannHypothesisGeneralCurves",
+   "RiemannRochClosedDivisors": "scheme/smooth_curve_riemann_roch.RiemannRochClosedDivisors",
+   "RiemannRochReciprocity": "algebra/ring/polynomial/formal_series.RiemannRochReciprocity",
+   "RootOfUnityRatiosKilledByPower": "complex/finite_spectrum.RootOfUnityRatiosKilledByPower",
+   "ScaledProgressionModulusBound": "complex/finite_spectrum.ScaledProgressionModulusBound",
+   "SectionsByDivisorDegree": "scheme/smooth_curve_riemann_roch.SectionsByDivisorDegree",
+   "SeparatingModelCoarseBound": "scheme/twist_quotient_bound.SeparatingModelCoarseBound",
+   "SerreDuality": "scheme/serre_duality.SerreDuality",
+   "SimplePolePowerSubstitution": "algebra/ring/polynomial/formal_series.SimplePolePowerSubstitution",
+   "SmoothCurveConstantExtension": "scheme/curve_constant_extension.SmoothCurveConstantExtension",
+   "SmoothCurveDualizingInvertible": "scheme/smooth_curve_riemann_roch.SmoothCurveDualizingInvertible",
+   "SmoothProjectiveBiaffinePresentation": "scheme/projective_presentation.SmoothProjectiveBiaffinePresentation",
+   "TwistEquationSpreads": "scheme/fixed_twist_models.TwistEquationSpreads",
+   "TwistModelAgrees": "scheme/fixed_twist_models.TwistModelAgrees",
+   "TwistModelsOnRefinement": "scheme/fixed_twist_models.TwistModelsOnRefinement",
+   "TwistModelsRefineGoodOpen": "scheme/fixed_twist_models.TwistModelsRefineGoodOpen",
+   "TwistedFieldConstants": "scheme/constant_twist.TwistedFieldConstants",
+   "WeilConjecturesOfAgreeingCounts": "scheme/weil_curve.WeilConjecturesOfAgreeingCounts",
+   "WeilConjecturesOverFiniteFields": "scheme/weil_curve.WeilConjecturesOverFiniteFields",
+   "ZetaEulerProductAndLogDerivative": "scheme/curve_zeta.ZetaEulerProductAndLogDerivative",
+   "ZetaNumeratorRationality": "scheme/curve_zeta.ZetaNumeratorRationality",
+   "ZetaSimplePole": "scheme/curve_zeta.ZetaSimplePole"
+  },
+  "streams": [
+   {
+    "title": "One polynomial for all extensions",
+    "description": "Count the points of a smooth projective curve of genus $g$ over each extension of a field of $q$ elements. [One integer polynomial](xugo:scheme/weil_curve.WeilConjecturesOverFiniteFields) of degree $2g$ encodes every count. Divisors give its coefficients. Point estimates put its reciprocal roots on the circle of radius $\\sqrt q$. [Two affine charts](xugo:scheme/projective_presentation.SmoothProjectiveBiaffinePresentation) connect both arguments to the original equations.",
+    "edges": []
+   },
+   {
+    "title": "Room for the function field",
+    "description": "To put the function field inside an algebraically closed field $M$, the proof may first have to [adjoin a variable](xugo:algebra/field/rational_function_field.FunctionFieldClosure). The equations [still define a smooth curve](xugo:scheme/projective_transfer.CarriedSmoothCurve) there. The embedding preserves the [Hilbert function](xugo:scheme/projective_transfer.CarriedHilbertFunction) and [every finite extension count](xugo:scheme/projective_transfer.CarriedPointCount), so the numerator found in the larger field works over the original one.",
+    "edges": [
+     [
+      "WeilConjecturesOfAgreeingCounts",
+      "FullWeilProjectiveEquationCurves"
+     ],
+     [
+      "FormIdealPrimeDescent",
+      "CarriedSmoothCurve"
+     ],
+     [
+      "CarriedHilbertFunction",
+      "CarriedSmoothCurve"
+     ],
+     [
+      "EmbeddingElementary",
+      "FormIdealPrimeDescent"
+     ],
+     [
+      "FullWeilProjectiveEquationCurves",
+      "WeilConjecturesOverFiniteFields"
+     ],
+     [
+      "CarriedSmoothCurve",
+      "WeilConjecturesOverFiniteFields"
+     ],
+     [
+      "CarriedPointCount",
+      "WeilConjecturesOverFiniteFields"
+     ],
+     [
+      "FunctionFieldClosure",
+      "WeilConjecturesOverFiniteFields"
+     ],
+     [
+      "CarriedHilbertFunction",
+      "WeilConjecturesOverFiniteFields"
+     ],
+     [
+      "WeilConjecturesOfAgreeingCounts",
+      "WeilConjecturesOverFiniteFields"
+     ]
+    ]
+   },
+   {
+    "title": "From a disk to a circle",
+    "description": "The divisor series is the [formal exponential](xugo:algebra/ring/polynomial/formal_series.FormalExpOfCounts) built from the point counts. Its numerator [factors over the complex numbers](xugo:scheme/weil_curve.CurveReciprocalRootsExist). Each of the $2g$ reciprocal roots has modulus at most $\\sqrt q$, and their product is $q^g$. [Equality in the product bound](xugo:complex/finite_spectrum.ProductModulusAtBound) puts every one on the circle. Adding their powers gives the [Hasse–Weil bound](xugo:scheme/weil_curve.HasseWeilAllExtensions) in every extension.",
+    "edges": [
+     [
+      "HasseWeilAllExtensions",
+      "FullWeilConjecturesCurves"
+     ],
+     [
+      "FormalExpOfCounts",
+      "FullWeilConjecturesCurves"
+     ],
+     [
+      "RiemannHypothesisGeneralCurves",
+      "HasseWeilAllExtensions"
+     ],
+     [
+      "CurveReciprocalRootsExist",
+      "HasseWeilAllExtensions"
+     ],
+     [
+      "ProductModulusAtBound",
+      "RiemannHypothesisGeneralCurves"
+     ],
+     [
+      "ComplexPolynomialReciprocalFactorization",
+      "CurveReciprocalRootsExist"
+     ],
+     [
+      "FullWeilConjecturesCurves",
+      "FullWeilProjectiveEquationCurves"
+     ],
+     [
+      "CurveReciprocalRootsExist",
+      "FullWeilConjecturesCurves"
+     ],
+     [
+      "RiemannHypothesisGeneralCurves",
+      "FullWeilConjecturesCurves"
+     ]
+    ]
+   },
+   {
+    "title": "Two charts, one curve",
+    "description": "Choose two forms of the same positive degree with no common zero on the curve. Their nonvanishing sets give [two charts](xugo:scheme/projective_presentation.SmoothProjectiveBiaffinePresentation) whose rings are [integrally closed](xugo:scheme/projective_form_chart.FormChartIntegrallyClosed) by smoothness. The [chart evaluations](xugo:scheme/projective_presentation.PointsMatchCharts) count each projective point once. Comparing sections with forms identifies the [genus of the charts](xugo:scheme/projective_presentation.ProjectiveGenusIsCurveGenus) with the genus in the Hilbert polynomial.",
+    "edges": [
+     [
+      "FormChartIntegrallyClosed",
+      "SmoothProjectiveBiaffinePresentation"
+     ],
+     [
+      "GenericPointExists",
+      "SmoothProjectiveBiaffinePresentation"
+     ],
+     [
+      "PointsMatchCharts",
+      "SmoothProjectiveBiaffinePresentation"
+     ],
+     [
+      "ProjectiveGenusIsCurveGenus",
+      "SmoothProjectiveBiaffinePresentation"
+     ],
+     [
+      "AffinePiecesIntegrallyClosed",
+      "FormChartIntegrallyClosed"
+     ],
+     [
+      "AffinePieceMaximalLocallyPrincipal",
+      "AffinePiecesIntegrallyClosed"
+     ],
+     [
+      "SmoothProjectiveBiaffinePresentation",
+      "FullWeilProjectiveEquationCurves"
+     ]
+    ]
+   },
+   {
+    "title": "How large can one root be?",
+    "description": "A closed point of degree $d$ contributes [exactly $d$ points](xugo:scheme/curve_point_count.EvaluationFibreSize) in extension degrees divisible by $d$. The resulting Euler product expresses the difference between $q^m+1$ and the count as a [sum of powers](xugo:scheme/weil_curve.PointCountPowerSum). On a carefully chosen progression, [growth of that sum](xugo:complex/finite_spectrum.ScaledProgressionModulusBound) bounds the modulus of each reciprocal root by $\\sqrt q$.",
+    "edges": [
+     [
+      "PowerSumIsPointDefect",
+      "CurveReciprocalRootsUpperModulus"
+     ],
+     [
+      "RootOfUnityRatiosKilledByPower",
+      "CurveReciprocalRootsUpperModulus"
+     ],
+     [
+      "ScaledProgressionModulusBound",
+      "CurveReciprocalRootsUpperModulus"
+     ],
+     [
+      "PointCountPowerSum",
+      "PowerSumIsPointDefect"
+     ],
+     [
+      "NumeratorCountingSequence",
+      "PointCountPowerSum"
+     ],
+     [
+      "ZetaEulerProductAndLogDerivative",
+      "NumeratorCountingSequence"
+     ],
+     [
+      "ExtensionCountClosedPoints",
+      "ZetaEulerProductAndLogDerivative"
+     ],
+     [
+      "EvaluationFibreSize",
+      "ExtensionCountClosedPoints"
+     ],
+     [
+      "EvaluationPointLiesOver",
+      "ExtensionCountClosedPoints"
+     ],
+     [
+      "CurveReciprocalRootsUpperModulus",
+      "RiemannHypothesisGeneralCurves"
+     ],
+     [
+      "ZetaEulerProductAndLogDerivative",
+      "IndexBaseChangeZetaIdentity"
+     ],
+     [
+      "ExtensionCountClosedPoints",
+      "IndexBaseChangeZetaIdentity"
+     ]
+    ]
+   },
+   {
+    "title": "Why the degree is twice the genus",
+    "description": "[Comparing two simple poles](xugo:scheme/curve_zeta.DegreeOneDivisorExists) gives a divisor of degree one. The divisor counts then make the [zeta numerator](xugo:scheme/curve_zeta.ZetaNumeratorRationality) a polynomial of degree at most $2g$. Pairing each class with its [complement in the canonical class](xugo:scheme/curve_zeta.CanonicalClassCountingSymmetry) pairs the coefficients at $j$ and $2g-j$. The constant term one forces the leading coefficient $q^g$, also the [product of the reciprocal roots](xugo:scheme/weil_curve.CurveReciprocalRootsProduct).",
+    "edges": [
+     [
+      "CurveZetaFunctionalEquation",
+      "CurveReciprocalRootsProduct"
+     ],
+     [
+      "ZetaNumeratorRationality",
+      "CurveZetaFunctionalEquation"
+     ],
+     [
+      "CanonicalClassCountingSymmetry",
+      "CurveZetaFunctionalEquation"
+     ],
+     [
+      "RiemannRochReciprocity",
+      "CurveZetaFunctionalEquation"
+     ],
+     [
+      "ClassComplementBijection",
+      "CanonicalClassCountingSymmetry"
+     ],
+     [
+      "DegreeOneDivisorExists",
+      "ZetaNumeratorRationality"
+     ],
+     [
+      "IndexBaseChangeZetaIdentity",
+      "DegreeOneDivisorExists"
+     ],
+     [
+      "SimplePolePowerSubstitution",
+      "DegreeOneDivisorExists"
+     ],
+     [
+      "GeometricCurveConstantExtension",
+      "IndexBaseChangeZetaIdentity"
+     ],
+     [
+      "ExtensionCountBaseChange",
+      "IndexBaseChangeZetaIdentity"
+     ],
+     [
+      "InDegreeClasses",
+      "ClassComplementBijection"
+     ],
+     [
+      "ClassOfDifference",
+      "ClassComplementBijection"
+     ],
+     [
+      "CurveReciprocalRootsProduct",
+      "RiemannHypothesisGeneralCurves"
+     ],
+     [
+      "CurveZetaFunctionalEquation",
+      "CurveReciprocalRootsExist"
+     ],
+     [
+      "DegreeOneDivisorExists",
+      "CanonicalClassCountingSymmetry"
+     ],
+     [
+      "ExtensionCountBaseChange",
+      "CoarseBoundAtExtendedConstants"
+     ],
+     [
+      "InDegreeClasses",
+      "EffectiveCountOverClasses"
+     ],
+     [
+      "InDegreeClasses",
+      "DivisorDegreeClasses"
+     ],
+     [
+      "ClassOfDifference",
+      "CanonicalClassCountingSymmetry"
+     ]
+    ]
+   },
+   {
+    "title": "A lower bound from upper bounds",
+    "description": "On a Galois cover, count points where Frobenius acts like a given automorphism. Each such count has an [upper bound from a twist](xugo:scheme/fixed_twist_models.FixedTwistedUpperBound). Their [sum over the group](xugo:scheme/twisted_count.GoodFibreTwistCounting) is known. Subtracting the terms outside a subgroup gives a lower bound for its share, hence for the quotient curve. This gives a [two-sided estimate](xugo:scheme/twist_quotient_bound.CoarseBoundAfterAdmissibleBaseChange) along a progression of extension degrees.",
+    "edges": [
+     [
+      "CoarseBoundAtExtendedConstants",
+      "CoarseBoundAfterAdmissibleBaseChange"
+     ],
+     [
+      "ExactGaloisClosure",
+      "CoarseBoundAfterAdmissibleBaseChange"
+     ],
+     [
+      "SeparatingModelCoarseBound",
+      "CoarseBoundAtExtendedConstants"
+     ],
+     [
+      "ExtendedConstantsData",
+      "CoarseBoundAtExtendedConstants"
+     ],
+     [
+      "QuotientTwoSidedCoarseBound",
+      "SeparatingModelCoarseBound"
+     ],
+     [
+      "GaloisGoodFibresAreTorsors",
+      "SeparatingModelCoarseBound"
+     ],
+     [
+      "InvariantChartPointsNearPower",
+      "QuotientTwoSidedCoarseBound"
+     ],
+     [
+      "InvariantChartCountAgrees",
+      "QuotientTwoSidedCoarseBound"
+     ],
+     [
+      "FixedTwistedUpperBound",
+      "InvariantChartPointsNearPower"
+     ],
+     [
+      "GoodFibreTwistCounting",
+      "InvariantChartPointsNearPower"
+     ],
+     [
+      "FixedTwistModelUpperBound",
+      "FixedTwistedUpperBound"
+     ],
+     [
+      "TwistModelsRefineGoodOpen",
+      "FixedTwistedUpperBound"
+     ],
+     [
+      "FixedTwistPointCorrespondence",
+      "FixedTwistModelUpperBound"
+     ],
+     [
+      "TwistModelsOnRefinement",
+      "TwistModelsRefineGoodOpen"
+     ],
+     [
+      "TwistModelAgrees",
+      "TwistModelsOnRefinement"
+     ],
+     [
+      "FixedTwistPointsOfAway",
+      "FixedTwistPointCorrespondence"
+     ],
+     [
+      "FixedTwistPointsOfGoodOpen",
+      "FixedTwistPointCorrespondence"
+     ],
+     [
+      "ChartModelFacts",
+      "TwistModelAgrees"
+     ],
+     [
+      "ConstantPointValues",
+      "FixedTwistPointsOfGoodOpen"
+     ],
+     [
+      "TwistEquationSpreads",
+      "FixedTwistPointsOfAway"
+     ],
+     [
+      "FixedTwistActsOnChart",
+      "TwistEquationSpreads"
+     ],
+     [
+      "FixedTwistChartData",
+      "FixedTwistActsOnChart"
+     ],
+     [
+      "CyclicConstantTwistDescent",
+      "FixedTwistChartData"
+     ],
+     [
+      "TwistedFieldConstants",
+      "CyclicConstantTwistDescent"
+     ],
+     [
+      "ConstantTwistFieldData",
+      "TwistedFieldConstants"
+     ],
+     [
+      "ConstantTwistActs",
+      "ConstantTwistFieldData"
+     ],
+     [
+      "ConstantAutomorphismLiftExists",
+      "ConstantTwistActs"
+     ],
+     [
+      "GeometricGaloisBaseChange",
+      "ConstantAutomorphismLiftExists"
+     ],
+     [
+      "ConstantPointsInField",
+      "ConstantPointValues"
+     ],
+     [
+      "CoarseBoundAfterAdmissibleBaseChange",
+      "CurveReciprocalRootsUpperModulus"
+     ],
+     [
+      "TwistEquationSpreads",
+      "FixedTwistPointsOfGoodOpen"
+     ],
+     [
+      "CyclicConstantTwistDescent",
+      "TwistModelAgrees"
+     ],
+     [
+      "GeometricGaloisBaseChange",
+      "ExtendedConstantsData"
+     ],
+     [
+      "ConstantPointsInField",
+      "FixedTwistPointsOfAway"
+     ]
+    ]
+   },
+   {
+    "title": "Counting divisors by class",
+    "description": "The effective divisors in one class correspond to [lines of sections](xugo:scheme/curve_zeta.EffectiveDivisorsInClass). Above degree $2g-2$, [Riemann–Roch](xugo:scheme/smooth_curve_riemann_roch.RiemannRochClosedDivisors) gives the dimension of the section space from the degree alone. Summing over classes gives a [geometric tail](xugo:scheme/curve_zeta.EffectiveCountTail) in the degrees that occur and a [simple pole at one](xugo:scheme/curve_zeta.ZetaSimplePole), even before we know which degrees occur.",
+    "edges": [
+     [
+      "EffectiveCountTail",
+      "ZetaSimplePole"
+     ],
+     [
+      "PeriodicTailRationality",
+      "ZetaSimplePole"
+     ],
+     [
+      "SectionsByDivisorDegree",
+      "EffectiveCountTail"
+     ],
+     [
+      "DivisorDegreeClasses",
+      "EffectiveCountTail"
+     ],
+     [
+      "EffectiveCountOverClasses",
+      "EffectiveCountTail"
+     ],
+     [
+      "EffectiveDivisorsInClass",
+      "EffectiveCountTail"
+     ],
+     [
+      "RiemannRochClosedDivisors",
+      "SectionsByDivisorDegree"
+     ],
+     [
+      "CanonicalDivisorModel",
+      "RiemannRochClosedDivisors"
+     ],
+     [
+      "SmoothCurveDualizingInvertible",
+      "CanonicalDivisorModel"
+     ],
+     [
+      "SerreDuality",
+      "CanonicalDivisorModel"
+     ],
+     [
+      "DegreeZeroClassGroupFinite",
+      "DivisorDegreeClasses"
+     ],
+     [
+      "ClassHasOneDegree",
+      "EffectiveCountOverClasses"
+     ],
+     [
+      "ChartIdealInvertible",
+      "SmoothCurveDualizingInvertible"
+     ],
+     [
+      "ZetaSimplePole",
+      "DegreeOneDivisorExists"
+     ],
+     [
+      "ChartIdealInvertible",
+      "InDegreeClasses"
+     ],
+     [
+      "ChartIdealInvertible",
+      "ClassHasOneDegree"
+     ],
+     [
+      "ChartIdealInvertible",
+      "EffectiveDivisorsInClass"
+     ],
+     [
+      "ChartIdealInvertible",
+      "ClassOfDifference"
+     ],
+     [
+      "ChartIdealInvertible",
+      "DegreeZeroClassGroupFinite"
+     ],
+     [
+      "ChartIdealInvertible",
+      "IndexBaseChangeZetaIdentity"
+     ],
+     [
+      "DegreeZeroClassGroupFinite",
+      "ZetaSimplePole"
+     ]
+    ]
+   },
+   {
+    "title": "Enlarging the constants",
+    "description": "To compare zeta functions, the proof needs a smooth curve again over the field of $q^r$ elements. A [trace pairing](xugo:algebra/field/constant_galois.ConstantTraceDual) recovers the coordinates of an element in a basis of the larger constants. Applied to integral elements, it shows that the [extended charts remain integrally closed](xugo:scheme/curve_constant_extension.ConstantChartIntegrallyClosed). This gives [smoothness after extension](xugo:scheme/curve_constant_extension.SmoothCurveConstantExtension) for the pole comparison and for the point estimates.",
+    "edges": [
+     [
+      "SmoothCurveConstantExtension",
+      "ConstantExtensionCurve"
+     ],
+     [
+      "ConstantChartIntegrallyClosed",
+      "SmoothCurveConstantExtension"
+     ],
+     [
+      "ConstantTraceDual",
+      "ConstantChartIntegrallyClosed"
+     ],
+     [
+      "ConstantChartOverLine",
+      "ConstantChartIntegrallyClosed"
+     ],
+     [
+      "ConstantExtensionCurve",
+      "DegreeOneDivisorExists"
+     ],
+     [
+      "SmoothCurveConstantExtension",
+      "GeometricCurveConstantExtension"
+     ],
+     [
+      "SmoothCurveConstantExtension",
+      "CoarseBoundAtExtendedConstants"
+     ]
+    ]
+   },
+   {
+    "title": "A function vanishing at the points",
+    "description": "Over a field of $s^2$ elements, the map $u\\mapsto u^s$ is an involution. Bombieri uses this to [construct a nonzero function](xugo:scheme/rational_point_bound.FrobeniusSwapKernel) vanishing at all but one regular rational point. Its pole order bounds the number of zeros. The [genus stays fixed](xugo:scheme/curve_constant_extension.ConstantChartGenus) as the constants grow, and [exceptional fibres](xugo:scheme/plane_model.PlaneGoodOpenUniformBadPointBound) cost only a bounded number of points on the plane model.",
+    "edges": [
+     [
+      "PlaneModelChartBound",
+      "IntegralPlaneModelSquareFieldUpperBound"
+     ],
+     [
+      "PlaneRegularPointsFromBezout",
+      "PlaneModelChartBound"
+     ],
+     [
+      "BombieriUpperRegularPoints",
+      "PlaneModelChartBound"
+     ],
+     [
+      "PlaneGoodOpenUniformBadPointBound",
+      "PlaneModelChartBound"
+     ],
+     [
+      "PlaneModelBaseChange",
+      "PlaneRegularPointsFromBezout"
+     ],
+     [
+      "ConstantChartGenus",
+      "PlaneModelBaseChange"
+     ],
+     [
+      "ConstantChartCurve",
+      "PlaneModelBaseChange"
+     ],
+     [
+      "ConstantChartLatticeDimensions",
+      "ConstantChartGenus"
+     ],
+     [
+      "ConstantChartDimension",
+      "ConstantChartLatticeDimensions"
+     ],
+     [
+      "ConstantChartQuotient",
+      "ConstantChartLatticeDimensions"
+     ],
+     [
+      "FrobeniusSwapKernel",
+      "BombieriUpperRegularPoints"
+     ],
+     [
+      "ConstantChartPointCount",
+      "PlaneGoodOpenUniformBadPointBound"
+     ],
+     [
+      "FrobeniusSwapEvaluation",
+      "FrobeniusSwapKernel"
+     ],
+     [
+      "FrobeniusTensorInjectivity",
+      "FrobeniusSwapKernel"
+     ],
+     [
+      "RegularPointOrderAndFiltration",
+      "FrobeniusSwapEvaluation"
+     ],
+     [
+      "ConstantChartLine",
+      "ConstantChartCurve"
+     ],
+     [
+      "ConstantChartPoints",
+      "ConstantChartPointCount"
+     ],
+     [
+      "IntegralPlaneModelSquareFieldUpperBound",
+      "FixedTwistModelUpperBound"
+     ],
+     [
+      "ConstantChartCurve",
+      "SmoothCurveConstantExtension"
+     ],
+     [
+      "ConstantChartPointCount",
+      "ExtensionCountBaseChange"
+     ],
+     [
+      "ConstantChartPoints",
+      "ConstantPointsInField"
+     ],
+     [
+      "RegularPointOrderAndFiltration",
+      "FrobeniusTensorInjectivity"
+     ],
+     [
+      "PlaneModelBaseChange",
+      "PlaneModelChartBound"
+     ]
+    ]
+   }
+  ]
+ },
+ "qa": [
+  {
+   "question": "If a genus-one curve has six points over $\\mathbb{F}_5$, how many does it have over $\\mathbb{F}_{25}$?",
+   "answer": "The answer is 36. To see how the theorem works in this example, write $N_m$ for the number of points over the field of $5^m$ elements. There are [two reciprocal roots](xugo:scheme/weil_curve.CurveReciprocalRootsExist), say $\\alpha$ and $\\beta$, with [product five](xugo:scheme/weil_curve.CurveReciprocalRootsProduct). The [point count formula](xugo:scheme/weil_curve.PointCountPowerSum) gives $\\alpha+\\beta=5+1-N_1=0$. So $\\alpha^2+\\beta^2=(\\alpha+\\beta)^2-2\\alpha\\beta=-10$, and $N_2=25+1-(-10)=36$.\n\nThe same two numbers determine the count over every extension. In genus $g$ over a field of $q$ elements, [the theorem](xugo:scheme/weil_curve.WeilConjecturesOverFiniteFields) gives $2g$ numbers, counted with multiplicity. For every $m>0$ the count is $N_m=q^m+1-\\sum_{i=1}^{2g}\\alpha_i^m$. Each $\\alpha_i$ has modulus $\\sqrt q$, so even without knowing any of them we know how far the count can stray from $q^m+1$.",
+   "zh": {
+    "question": "如果一条亏格为一的曲线在 $\\mathbb{F}_5$ 上有六个点，在 $\\mathbb{F}_{25}$ 上会有几个点？",
+    "answer": "有 36 个。用这个例子看看定理怎样给出答案。记曲线在含 $5^m$ 个元素的域上的点数为 $N_m$。曲线的 ζ 函数有一个分子多项式，它的[两个零点的倒数](xugo:scheme/weil_curve.CurveReciprocalRootsExist)称为倒根，记作 $\\alpha$ 和 $\\beta$。它们的[乘积是五](xugo:scheme/weil_curve.CurveReciprocalRootsProduct)，而[点数公式](xugo:scheme/weil_curve.PointCountPowerSum)给出 $\\alpha+\\beta=5+1-N_1=0$。于是 $\\alpha^2+\\beta^2=(\\alpha+\\beta)^2-2\\alpha\\beta=-10$，所以 $N_2=25+1-(-10)=36$。\n\n这两个数还决定了曲线在所有有限扩域上的点数。一般地，对于含 $q$ 个元素的域上亏格为 $g$ 的曲线，[定理](xugo:scheme/weil_curve.WeilConjecturesOverFiniteFields)给出 $2g$ 个倒根，重根按重数计。对每个 $m>0$，都有 $N_m=q^m+1-\\sum_{i=1}^{2g}\\alpha_i^m$。每个 $\\alpha_i$ 的模都是 $\\sqrt q$，所以即便一个倒根也没算出来，我们也知道点数与 $q^m+1$ 最多能相差多少。"
+   }
+  },
+  {
+   "question": "What does the zeta function record?",
+   "answer": "For a curve of genus $g$ over a field of $q$ elements, put the counts $N_m$ into the formal series $Z(T)=\\exp(\\sum_{m\\ge 1}N_m T^m/m)$. The [Weil conjectures for curves](xugo:scheme/weil_curve.WeilConjecturesDef) say that $(1-T)(1-qT)Z(T)=P(T)$ for a polynomial with integer coefficients. Writing $P_j$ for its coefficient of $T^j$, we have $P_0=1$, degree $2g$ and $P_{2g}=q^g$. The functional equation reads $q^g P_j=q^j P_{2g-j}$ for $0\\le j\\le 2g$.\n\nOver the complex numbers $P(T)=\\prod_{i=1}^{2g}(1-\\alpha_i T)$. The [Riemann hypothesis for the curve](xugo:scheme/weil_curve.RiemannHypothesisGeneralCurves) puts the zeros of $P$ at distance $1/\\sqrt q$ from zero. The numbers in the point count formula are their reciprocals. The theorem also gives the [Hasse–Weil inequality](xugo:scheme/weil_curve.HasseWeilAllExtensions) $|N_m-(q^m+1)|\\le 2g\\sqrt{q^m}$ for every positive $m$.",
+   "zh": {
+    "question": "ζ 函数记录了什么？",
+    "answer": "设曲线的亏格为 $g$，基域有 $q$ 个元素。把各次扩域上的点数 $N_m$ 编成一个形式幂级数 $Z(T)=\\exp(\\sum_{m\\ge 1}N_m T^m/m)$。[曲线的韦伊猜想](xugo:scheme/weil_curve.WeilConjecturesDef)断言，存在整系数多项式使得 $(1-T)(1-qT)Z(T)=P(T)$。记 $T^j$ 的系数为 $P_j$，则 $P_0=1$，多项式的次数为 $2g$，最高次项系数为 $P_{2g}=q^g$。函数方程可以写成系数之间的关系，对 $0\\le j\\le 2g$ 都有 $q^g P_j=q^j P_{2g-j}$。\n\n在复数域上，$P(T)=\\prod_{i=1}^{2g}(1-\\alpha_i T)$。根据[这条曲线的黎曼猜想](xugo:scheme/weil_curve.RiemannHypothesisGeneralCurves)，$P$ 的每个零点到原点的距离都是 $1/\\sqrt q$。点数公式中的倒根正是这些零点的倒数。定理还给出[哈塞–韦伊不等式](xugo:scheme/weil_curve.HasseWeilAllExtensions)，即对每个正整数 $m$ 都有 $|N_m-(q^m+1)|\\le 2g\\sqrt{q^m}$。"
+   }
+  },
+  {
+   "question": "Which curves and which points enter the count?",
+   "answer": "Take a finite subfield $k$ of an algebraically closed field $M$. In projective $n$-space, $n>0$, take finitely many homogeneous equations over $k$. The [curve hypothesis](xugo:scheme/projective_curve.SmoothProjectiveEquationCurveDef) requires that over $M$ their ideal be prime, that a point exist, and that the gradients span $n-1$ dimensions at every point. Over $k$ the Hilbert function must eventually equal $ed+1-g$ in degree $d$, with $e>0$. This fixes the [genus](xugo:scheme/projective_curve.ProjectiveGenusDef). The point required here may have coordinates outside $k$.\n\nFor $m>0$, take coordinates fixed by [raising to the power $q^m$](xugo:algebra/field/finite_field.FiniteConstantsDef), with $q=|k|$. Scale the [first nonzero coordinate to one](xugo:scheme/projective_curve.ProjectiveEquationPointsDef). For instance, on the [line $X_2=0$](xugo:scheme/projective_curve.PlaneLineCurve) the points are $(1,u,0)$ for each of the $q^m$ possible values of $u$, and $(0,1,0)$. This line has genus zero. The numerator is one and the count is exactly $q^m+1$.",
+   "zh": {
+    "question": "定理适用于哪些曲线？数的是哪些点？",
+    "answer": "在代数闭域 $M$ 中取一个有限子域 $k$，在 $n$ 维射影空间中取有限多个系数在 $k$ 中的齐次方程，其中 $n>0$。[对曲线的要求](xugo:scheme/projective_curve.SmoothProjectiveEquationCurveDef)是，在 $M$ 上，这些方程生成素理想，有公共零点，并且在每个公共零点处，梯度张成的空间都是 $n-1$ 维的。在 $k$ 上，当次数 $d$ 充分大时，希尔伯特函数必须等于 $ed+1-g$，其中 $e>0$。这就确定了[亏格](xugo:scheme/projective_curve.ProjectiveGenusDef)。这里要求存在的那个点，坐标可以不全在 $k$ 中。\n\n令 $q=|k|$。对每个 $m>0$，只取各坐标在[取 $q^m$ 次幂](xugo:algebra/field/finite_field.FiniteConstantsDef)后都不变的点，再把齐次坐标按比例缩放，使[第一个非零坐标等于一](xugo:scheme/projective_curve.ProjectiveEquationPointsDef)。例如，[直线 $X_2=0$](xugo:scheme/projective_curve.PlaneLineCurve) 上的点包括所有形如 $(1,u,0)$ 的点，其中 $u$ 有 $q^m$ 种取值，此外还有一点 $(0,1,0)$。这条直线的亏格为零，ζ 函数的分子为一，点数恰好是 $q^m+1$。"
+   }
+  },
+  {
+   "question": "Why adjoin a transcendental element to an algebraically closed field?",
+   "answer": "The algebraic closure of a finite field contains every finite extension we want to count over. But every element of that closure is algebraic over the base field. The two-chart construction needs a [generic point](xugo:scheme/projective_generic_point.GenericPointExists) whose coordinates generate its function field inside the ambient field. The function field contains a transcendental parameter.\n\nSo [embed $M$ into an algebraic closure of $M(x)$](xugo:algebra/field/rational_function_field.FunctionFieldClosure). The variable $x$ is transcendental even over the image of $M$. We must still check the Jacobian condition at every point in the larger field, including points outside the image. An [embedding of algebraically closed fields is elementary](xugo:algebra/field/algebraically_closed_field_transfer.EmbeddingElementary). It preserves the truth of polynomial formulas with quantifiers. This carries the [rank condition](xugo:scheme/projective_transfer.CarriedSmoothness) across, and applying the same principle at each degree bound carries [primality of the ideal](xugo:algebra/field/polynomial_system_descent.FormIdealPrimeDescent) across too.",
+   "zh": {
+    "question": "域已经代数闭了，为什么还要添一个超越元？",
+    "answer": "有限域的代数闭包里已经有了数点所需的每一个有限扩域。可是，代数闭包里的每个元素都在基域上代数。要用两张仿射图来描述曲线，得先在所选的大域里找到一个[泛点](xugo:scheme/projective_generic_point.GenericPointExists)，让它的坐标生成曲线的函数域。这个函数域里有一个超越参数。\n\n为此，把 [$M$ 嵌入 $M(x)$ 的一个代数闭包](xugo:algebra/field/rational_function_field.FunctionFieldClosure)。即使在 $M$ 的像上，变量 $x$ 仍然是超越的。接下来要核实雅可比矩阵的秩条件在扩域后曲线的每个点处都成立，包括那些不在嵌入的像里的点。关键在于[代数闭域之间的嵌入是初等嵌入](xugo:algebra/field/algebraically_closed_field_transfer.EmbeddingElementary)，它保持含量词的多项式公式的真值。于是[秩条件](xugo:scheme/projective_transfer.CarriedSmoothness)在大域里依然成立。对每个次数上界分别运用这个原理，还能说明[扩张后的理想仍是素理想](xugo:algebra/field/polynomial_system_descent.FormIdealPrimeDescent)。"
+   }
+  },
+  {
+   "question": "How can two affine charts recover both the projective points and the genus?",
+   "answer": "The [presentation](xugo:scheme/projective_presentation.SmoothProjectiveBiaffinePresentation) uses forms $F,G$ of one positive degree $r$ with no common zero on the curve. Take $t=G/F$. Whenever $F$ is nonzero, [evaluate on the first chart](xugo:scheme/projective_presentation.PointsMatchCharts), even if $G$ is also nonzero. The second chart contributes just the points with $F/G=0$. This is why counting the two charts and [subtracting their overlap](xugo:scheme/curve_point_count.EvaluationPointsCount) counts each point once.\n\nWrite $A_0,A_1$ for the two chart rings. The [chart genus](xugo:scheme/algebraic_curve.CurveGenusDef) is the dimension of the first cohomology of this pair. To compare it with the Hilbert genus, look at functions in $A_0\\cap t^j A_1$ for large $j$. These are [forms of degree $rj$ divided by $F^j$](xugo:scheme/projective_sections.SectionsAreForms), so their dimension is the Hilbert function at $rj$. The [section count on the charts](xugo:scheme/algebraic_curve.PolePairSections) gives a linear function of $j$ with constant term one minus the chart genus. Agreement along these multiples [identifies the two genera](xugo:scheme/projective_presentation.ProjectiveGenusIsCurveGenus).",
+   "zh": {
+    "question": "两张仿射图怎样同时给出射影曲线的点数和亏格？",
+    "answer": "[构造这两张图](xugo:scheme/projective_presentation.SmoothProjectiveBiaffinePresentation)时，选取两个次数同为正整数 $r$ 的齐次式 $F,G$，使它们在曲线上没有公共零点。令 $t=G/F$。只要 $F$ 不为零，就[在第一张图上求值](xugo:scheme/projective_presentation.PointsMatchCharts)，即便 $G$ 也不为零。这样，第二张图只需补上满足 $F/G=0$ 的那些点。等价地，把两张图上的点数相加，再[减去交集中的点数](xugo:scheme/curve_point_count.EvaluationPointsCount)，每个点就恰好数了一次。\n\n记两张图的坐标环为 $A_0,A_1$。用这对环算出的一阶上同调的维数，就是[由仿射图定义的亏格](xugo:scheme/algebraic_curve.CurveGenusDef)。怎样把它和希尔伯特函数给出的亏格联系起来？取充分大的 $j$，考察 $A_0\\cap t^j A_1$ 中的函数。它们恰好是[次数为 $rj$ 的齐次式除以 $F^j$](xugo:scheme/projective_sections.SectionsAreForms) 所得的函数，所以这个空间的维数等于希尔伯特函数在 $rj$ 处的值。另一方面，[在两张图上计算截面空间的维数](xugo:scheme/algebraic_curve.PolePairSections)，得到一个关于 $j$ 的一次式，常数项是一减去由仿射图定义的亏格。两个一次式在无穷多个取值上相等，比较常数项就知道[两个亏格相等](xugo:scheme/projective_presentation.ProjectiveGenusIsCurveGenus)。"
+   }
+  },
+  {
+   "question": "Why does the proof check agreement of point counts twice?",
+   "answer": "Follow the numerator back to the original equations. First the [theorem for two charts](xugo:scheme/weil_curve.FullWeilConjecturesCurves) gives a numerator for counts of evaluation maps. The [projective version](xugo:scheme/weil_curve.FullWeilProjectiveEquationCurves) replaces those counts by numbers of projective points in the enlarged ambient field. Then the [final theorem](xugo:scheme/weil_curve.WeilConjecturesOverFiniteFields) returns to the original field. The embedding carries the field of $q^m$ elements [onto the entire field of that size](xugo:algebra/field/finite_field.FiniteConstantsImage) in the new ambient field. It therefore [preserves the counts](xugo:scheme/projective_transfer.CarriedPointCount), and equality of the Hilbert functions [preserves the genus](xugo:scheme/projective_transfer.CarriedHilbertFunction).\n\nBoth steps keep the very same polynomial. Both use [agreement in positive degrees](xugo:scheme/weil_curve.WeilConjecturesOfAgreeingCounts). The [chart count](xugo:scheme/curve_point_count.CurveExtensionCountDef) is defined to be zero at degree zero. The projective formula at $m=0$ would impose $u^1=u$ on each coordinate, so it would allow the whole ambient field. The [formal exponential](xugo:algebra/ring/polynomial/formal_series.FormalExpDef) here takes an exponent with zero constant term, and the point formulas only ask about $m>0$.",
+   "zh": {
+    "question": "为什么证明中要两次核对点数是否一致？",
+    "answer": "跟着分子多项式走一遍，就能看出两次核对各自的用处。首先，[两张仿射图上的定理](xugo:scheme/weil_curve.FullWeilConjecturesCurves)给出一个分子，这时数的是求值映射。接着，[射影曲线上的定理](xugo:scheme/weil_curve.FullWeilProjectiveEquationCurves)把求值映射的个数换成了在更大的代数闭域里数出的射影点数。最后，[原定理](xugo:scheme/weil_curve.WeilConjecturesOverFiniteFields)回到起初的域。嵌入把含 $q^m$ 个元素的子域[映满新域中同样大小的子域](xugo:algebra/field/finite_field.FiniteConstantsImage)，因此[点数不变](xugo:scheme/projective_transfer.CarriedPointCount)。两个希尔伯特函数也相同，因而[亏格不变](xugo:scheme/projective_transfer.CarriedHilbertFunction)。\n\n两次转换沿用的都是同一个多项式。关键是[只需在正次数上点数相等](xugo:scheme/weil_curve.WeilConjecturesOfAgreeingCounts)。按定义，[仿射图上的点数](xugo:scheme/curve_point_count.CurveExtensionCountDef)在次数为零时取零。射影点的公式在 $m=0$ 时却只要求每个坐标满足 $u^1=u$，大域里的任何元素都符合这个条件。两者在零次处的差别无关紧要，因为这里[形式指数](xugo:algebra/ring/polynomial/formal_series.FormalExpDef)的指数部分常数项为零，点数公式也只涉及 $m>0$。"
+   }
+  },
+  {
+   "question": "How do closed points turn a count into an exponential?",
+   "answer": "The [degree of a closed point](xugo:scheme/smooth_curve.ClosedPointDegreeDef) is the dimension of its residue field over the constants. For example, a point of degree three contributes three points over the cubic extension, none over the quadratic extension and three again over the extension of degree six. In general, [each evaluation lies over a unique closed point](xugo:scheme/curve_point_count.EvaluationPointLiesOver). A closed point of degree $d$ supplies [exactly $d$ evaluations](xugo:scheme/curve_point_count.EvaluationFibreSize) when $d\\mid m$, and none otherwise.\n\nThe same closed point may occur with any nonnegative multiplicity in an effective divisor. Its factor in the [divisor series](xugo:scheme/curve_zeta.ZetaEulerProductAndLogDerivative) is therefore $1+T^d+T^{2d}+\\cdots$. Let $A_n$ count effective divisors of degree $n$. Multiplying the factors and taking the logarithmic derivative gives the [recurrence](xugo:algebra/ring/polynomial/formal_series.SeriesRecurrenceDef) $n A_n=\\sum_{m=1}^n N_m A_{n-m}$, with $A_0=1$. Over the reals it identifies $\\sum_{n\\ge 0}A_nT^n$ with the [formal exponential](xugo:algebra/ring/polynomial/formal_series.FormalExpOfCounts) of $\\sum_{m\\ge 1}N_m T^m/m$. Every step concerns coefficients, so there is no convergence condition.",
+   "zh": {
+    "question": "怎样从闭点的计数得到指数形式的 ζ 函数？",
+    "answer": "[闭点的次数](xugo:scheme/smooth_curve.ClosedPointDegreeDef)是它的剩余域在常数域上的维数。例如，一个三次闭点在三次扩域上给出三个点，在二次扩域上一个也不给出，到了六次扩域上又给出三个点。一般地，[每个求值映射都落在唯一一个闭点上方](xugo:scheme/curve_point_count.EvaluationPointLiesOver)。次数为 $d$ 的闭点在 $d\\mid m$ 时给出[恰好 $d$ 个求值映射](xugo:scheme/curve_point_count.EvaluationFibreSize)，否则一个也没有。\n\n在有效除子里，同一个闭点可以出现任意非负整数次，因此它在[除子的生成级数](xugo:scheme/curve_zeta.ZetaEulerProductAndLogDerivative)中贡献的因子为 $1+T^d+T^{2d}+\\cdots$。记次数为 $n$ 的有效除子个数为 $A_n$。把各个因子相乘再取对数导数，就得到[递推式](xugo:algebra/ring/polynomial/formal_series.SeriesRecurrenceDef) $n A_n=\\sum_{m=1}^n N_m A_{n-m}$，其中 $A_0=1$。在实数域上，这条递推式确定了 $\\sum_{n\\ge 0}A_nT^n$ 正是 $\\sum_{m\\ge 1}N_m T^m/m$ 的[形式指数](xugo:algebra/ring/polynomial/formal_series.FormalExpOfCounts)。每一步都只涉及系数，无须考虑收敛性。"
+   }
+  },
+  {
+   "question": "Where do the two factors in the denominator come from?",
+   "answer": "Count effective divisors one class at a time. In the class of $D$, two nonzero sections give the same divisor exactly when one is a constant multiple of the other. If the space of sections has dimension $\\ell(D)$, the [number of lines](xugo:scheme/curve_zeta.EffectiveDivisorsInClass) is $(q^{\\ell(D)}-1)/(q-1)$. For degree $n>2g-2$, [Riemann–Roch](xugo:scheme/smooth_curve_riemann_roch.SectionsByDivisorDegree) gives $\\ell(D)=n+1-g$.\n\nWrite $h$ for the size of the degree-zero class group. In every degree that occurs there are [exactly $h$ classes](xugo:scheme/curve_zeta.DivisorDegreeClasses). Once we know all degrees occur, the [tail of the divisor count](xugo:scheme/curve_zeta.EffectiveCountTail) is $A_n=h(q^{n+1-g}-1)/(q-1)$. One term grows by a factor of $q$ per step and the other stays constant. Multiplication by $(1-qT)(1-T)$ cancels both tails. The [polynomial left over](xugo:scheme/curve_zeta.ZetaNumeratorRationality) has constant term one, vanishes in degrees above $2g$ and takes the value $h$ at $T=1$.",
+   "zh": {
+    "question": "分母中的两个因子是从哪里来的？",
+    "answer": "把有效除子按除子类分开数。在 $D$ 所在的类里，两个非零截面给出同一个除子，当且仅当它们彼此相差一个非零常数因子。若截面空间的维数为 $\\ell(D)$，这个类中的有效除子个数就是空间中[一维子空间的个数](xugo:scheme/curve_zeta.EffectiveDivisorsInClass)，即 $(q^{\\ell(D)}-1)/(q-1)$。当次数 $n>2g-2$ 时，[黎曼–罗赫定理](xugo:scheme/smooth_curve_riemann_roch.SectionsByDivisorDegree)给出 $\\ell(D)=n+1-g$。\n\n记零次除子类群的阶为 $h$。只要某个次数上存在除子，该次数上就[恰有 $h$ 个除子类](xugo:scheme/curve_zeta.DivisorDegreeClasses)。一旦知道每个次数上都有除子，就得到[有效除子个数在高次时的公式](xugo:scheme/curve_zeta.EffectiveCountTail) $A_n=h(q^{n+1-g}-1)/(q-1)$。次数每增加一，式中的一项变为原来的 $q$ 倍，另一项保持不变。给生成级数乘上 $(1-qT)(1-T)$，这两项形成的尾部便都消去了。[剩下的多项式](xugo:scheme/curve_zeta.ZetaNumeratorRationality)常数项为一，次数高于 $2g$ 的系数全为零，在 $T=1$ 处的值为 $h$。"
+   }
+  },
+  {
+   "question": "Why does a divisor of degree one exist even without assuming a rational point?",
+   "answer": "A [divisor](xugo:scheme/closed_divisor.ClosedDivisorDef) allows integer coefficients. For example, subtracting a closed point of degree two from one of degree three would give degree one. Let $d$ be the [positive generator of the divisor degrees](xugo:scheme/curve_zeta.divisorIndexDef). Before knowing $d$, we can count effective divisors along its multiples. In degrees outside those multiples the counts vanish. The formula for large degrees expresses the [tail of $Z(T)$](xugo:algebra/ring/polynomial/formal_series.PeriodicTailRationality) as the difference of two geometric series. Summing them gives denominators $1-q^d T^d$ and $1-T^d$. At $T=1$ the first term is regular and the second has a simple pole, so $Z(T)$ has a simple pole there.\n\nExtend the constants by degree $d$. The [extended curve is smooth](xugo:scheme/curve_constant_extension.ConstantExtensionCurve), so its series $Z_d$ also has a simple pole at one. Its count at $m$ is [the old count at $dm$](xugo:scheme/curve_point_count.ExtensionCountBaseChange). Since all closed point degrees are multiples of $d$, the original counts vanish off those multiples. The recurrence now gives [the identity $Z_d(T^d)=Z(T)^d$](xugo:scheme/curve_zeta.IndexBaseChangeZetaIdentity).\n\nAt one the left side has a simple pole and the right side a pole of order $d$. [Comparing orders](xugo:algebra/ring/polynomial/formal_series.SimplePolePowerSubstitution) forces $d=1$. The resulting [degree-one divisor](xugo:scheme/curve_zeta.DegreeOneDivisorExists) may have negative coefficients.",
+   "zh": {
+    "question": "没有假设曲线上有有理点，为什么也能找到一次除子？",
+    "answer": "[除子](xugo:scheme/closed_divisor.ClosedDivisorDef)的系数可以是任意整数。比如，假如曲线上有一个三次闭点和一个二次闭点，从前者减去后者，就得到一个一次除子。所有除子的次数构成整数加法群的一个子群，记它的[正生成元](xugo:scheme/curve_zeta.divisorIndexDef)为 $d$。即使还不知道 $d$ 等于多少，也能在它的各个倍数上计算有效除子的个数。其余次数上的个数都是零。代入高次有效除子的计数公式，就能把 [$Z(T)$ 的尾部](xugo:algebra/ring/polynomial/formal_series.PeriodicTailRationality)写成两个等比级数之差。求和后，两项的分母分别为 $1-q^d T^d$ 和 $1-T^d$。在 $T=1$ 处，前一项正则，后一项有一阶极点，所以 $Z(T)$ 在这里也有一阶极点。\n\n把常数域作 $d$ 次扩张。[扩张后的曲线仍然光滑](xugo:scheme/curve_constant_extension.ConstantExtensionCurve)，所以它的级数 $Z_d$ 在 1 处也有一阶极点。新曲线在 $m$ 次扩域上的点数等于[原曲线在 $dm$ 次扩域上的点数](xugo:scheme/curve_point_count.ExtensionCountBaseChange)。又因为每个闭点的次数都是 $d$ 的倍数，原曲线在其余次数的扩域上没有点。由点数的递推关系便得到[恒等式 $Z_d(T^d)=Z(T)^d$](xugo:scheme/curve_zeta.IndexBaseChangeZetaIdentity)。\n\n在 1 处，等式左边的极点是一阶的，右边的极点却是 $d$ 阶的。[比较极点的阶数](xugo:algebra/ring/polynomial/formal_series.SimplePolePowerSubstitution)就得到 $d=1$。由此得到的[一次除子](xugo:scheme/curve_zeta.DegreeOneDivisorExists)可以带有负系数。"
+   }
+  },
+  {
+   "question": "Why is the numerator of degree exactly $2g$?",
+   "answer": "The high-degree counts give an upper bound. To find the last coefficient, use Riemann–Roch again, this time retaining the contribution from the [canonical divisor $W$](xugo:scheme/smooth_curve_riemann_roch.CanonicalDivisorModel). Its degree is $2g-2$. The map $D\\mapsto W-D$ [pairs classes](xugo:scheme/curve_zeta.ClassComplementBijection) of degree $j-1$ with classes of degree $2g-1-j$. For each pair, [Riemann–Roch](xugo:scheme/smooth_curve_riemann_roch.RiemannRochClosedDivisors) says $\\ell(D)+g=j+\\ell(W-D)$.\n\nRaise $q$ to these exponents and sum over the paired classes. Each term $q^{\\ell(D)}$ counts all sections, including zero. Thus in degree $n$ the sum is $(q-1)A_n+h$, with $A_n$ the effective divisor count and $h$ the class number. This [symmetry of the class sums](xugo:scheme/curve_zeta.CanonicalClassCountingSymmetry) passes to the [coefficients of the numerator](xugo:algebra/ring/polynomial/formal_series.RiemannRochReciprocity) after multiplication by the two denominator factors. Thus $q^g P_j=q^j P_{2g-j}$ for $0\\le j\\le 2g$. At $j=0$, $P_0=1$ gives [the nonzero coefficient $P_{2g}=q^g$](xugo:scheme/curve_zeta.CurveZetaFunctionalEquation). In genus zero both ends of the pairing are the same coefficient.",
+   "zh": {
+    "question": "分子多项式的次数为什么恰好是 $2g$？",
+    "answer": "高次有效除子的计数给出了次数的上界。要算出最高次项的系数，再用一次黎曼–罗赫定理，这次要保留[典范除子 $W$](xugo:scheme/smooth_curve_riemann_roch.CanonicalDivisorModel) 的贡献。它的次数是 $2g-2$。映射 $D\\mapsto W-D$ 把次数为 $j-1$ 和 $2g-1-j$ 的[两组除子类一一配对](xugo:scheme/curve_zeta.ClassComplementBijection)。对每一对，[黎曼–罗赫定理](xugo:scheme/smooth_curve_riemann_roch.RiemannRochClosedDivisors)都给出 $\\ell(D)+g=j+\\ell(W-D)$。\n\n把等式两边分别作为 $q$ 的指数，再对配对的除子类求和。每一项 $q^{\\ell(D)}$ 数的是所有截面，连零截面也算在内。因此对次数为 $n$ 的除子类求和，得到 $(q-1)A_n+h$，其中 $A_n$ 是有效除子的个数，$h$ 是类数。给生成级数乘上分母的两个因子后，[对除子类求和得到的对称性](xugo:scheme/curve_zeta.CanonicalClassCountingSymmetry)就传给了[分子多项式的系数](xugo:algebra/ring/polynomial/formal_series.RiemannRochReciprocity)。于是对 $0\\le j\\le 2g$ 都有 $q^g P_j=q^j P_{2g-j}$。取 $j=0$，由 $P_0=1$ 得到[最高次项系数 $P_{2g}=q^g$，确实非零](xugo:scheme/curve_zeta.CurveZetaFunctionalEquation)。当亏格为零时，配对的两端就是同一个系数。"
+   }
+  },
+  {
+   "question": "Why does the error in the point count equal a sum of powers?",
+   "answer": "Consider a single factor $1-cT$. Its logarithmic derivative multiplied by $T$ is $-cT/(1-cT)$, whose coefficient at degree $m>0$ is $-c^m$. Logarithmic derivatives add under multiplication. Starting from the divisor series with counting sequence $N_m$, the factors $1-T$ and $1-qT$ therefore give the [numerator’s counting sequence](xugo:scheme/curve_zeta.NumeratorCountingSequence) $N_m-1-q^m$.\n\nNow read the same numerator as a [product of linear factors](xugo:complex/finite_spectrum.ComplexPolynomialReciprocalFactorization) $1-\\alpha_i T$, one for each reciprocal root, with repetitions. Its [counting sequence](xugo:complex/finite_spectrum.ReciprocalProductRecurrence) is $-\\sum_i\\alpha_i^m$. The [two expressions agree](xugo:scheme/weil_curve.PointCountPowerSum) because a series with constant term one [determines its counting sequence](xugo:algebra/ring/polynomial/formal_series.RecurrenceDeterminesCounts). In particular the [absolute error](xugo:scheme/weil_curve.PowerSumIsPointDefect) in approximating $N_m$ by $q^m+1$ measures the modulus of a single sum. Its terms can cancel, which makes bounding any one root a separate problem.",
+   "zh": {
+    "question": "点数的误差为什么能写成幂和？",
+    "answer": "先看一个因子 $1-cT$。取对数导数再乘以 $T$，得到 $-cT/(1-cT)$，其中次数为 $m>0$ 的项的系数为 $-c^m$。乘积的对数导数等于各因子的对数导数之和。除子生成级数对应的计数序列是 $N_m$，乘上 $1-T$ 和 $1-qT$ 之后，[分子对应的计数序列](xugo:scheme/curve_zeta.NumeratorCountingSequence)就是 $N_m-1-q^m$。\n\n再把这个分子写成[一次因子的乘积](xugo:complex/finite_spectrum.ComplexPolynomialReciprocalFactorization)，每个倒根对应一个因子 $1-\\alpha_i T$，重根按重数计。按这种写法算出的[计数序列](xugo:complex/finite_spectrum.ReciprocalProductRecurrence)是 $-\\sum_i\\alpha_i^m$。[这两个表达式相等](xugo:scheme/weil_curve.PointCountPowerSum)，因为常数项为一的幂级数[唯一确定了它的计数序列](xugo:algebra/ring/polynomial/formal_series.RecurrenceDeterminesCounts)。所以用 $q^m+1$ 近似 $N_m$ 时，[绝对误差](xugo:scheme/weil_curve.PowerSumIsPointDefect)就是整个幂和的模。求和时各项可能相互抵消，要估计单个倒根的模，还得另想办法。"
+   }
+  },
+  {
+   "question": "Why start the point estimates over a field of square size?",
+   "answer": "In a field of $s^2$ elements, applying $u\\mapsto u^s$ twice returns $u$. Bombieri exploits the difference between this rule for values at rational points and what happens to functions on the curve.\n\nLet $g$ here be the genus of the model being estimated. If it has a regular rational point $P$, take bases of the [spaces of functions](xugo:scheme/regular_point.SinglePointPoleFiltration) with poles only there, of orders at most $a=s-1$ and $b=s+2g$. Choose the first basis with [distinct orders](xugo:scheme/regular_point.PoleOrderAdaptedBasis). For $s>g^2+3g+1$ there are [enough products](xugo:scheme/rational_point_bound.TensorDimensionExcess) $x^s y$ of basis elements to force a linear relation. Raise its coefficients to the power $s$ and replace $x^s y$ by $xy^s$. At every other regular rational point, [raising the new value to the power $s$](xugo:scheme/rational_point_bound.FrobeniusSwapEvaluation) recovers the original relation. So the new function [vanishes there](xugo:scheme/rational_point_bound.FrobeniusSwapKernel). It [cannot vanish identically](xugo:scheme/rational_point_bound.FrobeniusTensorInjectivity), since the first basis has distinct orders in a range narrower than $s$.\n\nIts pole order is at most $a+sb$. Counting [zeros away from $P$](xugo:scheme/regular_point.NonzeroSectionZeroCount) and adding $P$ gives [at most $s^2+(2g+1)s$ regular points](xugo:scheme/rational_point_bound.BombieriUpperRegularPoints). On a plane model a [bounded number of exceptional points](xugo:scheme/plane_model.PlaneGoodOpenUniformBadPointBound) suffices to cover the remaining fibres.",
+   "zh": {
+    "question": "为什么先在元素个数为平方数的域上估计点数？",
+    "answer": "在含 $s^2$ 个元素的域中，连续两次施行 $u\\mapsto u^s$ 就回到了 $u$。曲线上的函数在有理点处的取值满足这个规律，函数本身却未必满足。邦别里正是利用了这个差别。\n\n这里用 $g$ 表示待估计的曲线模型的亏格。若有一个正则有理点 $P$，就取两个[函数空间](xugo:scheme/regular_point.SinglePointPoleFiltration)，都只允许函数在那里有极点，极点阶数分别不超过 $a=s-1$ 和 $b=s+2g$。给两个空间各选一组基，使第一组基的[极点阶数两两不同](xugo:scheme/regular_point.PoleOrderAdaptedBasis)。从两组基中各取一个元素，组成乘积 $x^s y$。当 $s>g^2+3g+1$ 时，这样的[乘积足够多](xugo:scheme/rational_point_bound.TensorDimensionExcess)，它们之间必有非平凡的线性关系。把关系式的系数都取 $s$ 次幂，并把 $x^s y$ 换成 $xy^s$，就得到一个新函数。在其他每个正则有理点处，把[新函数的值取 $s$ 次幂](xugo:scheme/rational_point_bound.FrobeniusSwapEvaluation)，就得到原线性组合在该点的值。因此新函数[在这些点处都为零](xugo:scheme/rational_point_bound.FrobeniusSwapKernel)。但它[不会恒为零](xugo:scheme/rational_point_bound.FrobeniusTensorInjectivity)，因为第一组基的极点阶数两两不同，最大值与最小值之差又小于 $s$。\n\n新函数的极点阶数至多为 $a+sb$。数一数 [$P$ 以外的零点](xugo:scheme/regular_point.NonzeroSectionZeroCount)，再加上 $P$ 本身，就知道[正则有理点至多有 $s^2+(2g+1)s$ 个](xugo:scheme/rational_point_bound.BombieriUpperRegularPoints)。在平面模型上，其余纤维只会带来[数目有统一上界的例外点](xugo:scheme/plane_model.PlaneGoodOpenUniformBadPointBound)。"
+   }
+  },
+  {
+   "question": "How can a collection of upper bounds give a lower bound?",
+   "answer": "On a [Galois cover of the line](xugo:scheme/galois_good_fibres.GaloisGoodFibresAreTorsors), omit finitely many bad fibres. For each automorphism $\\sigma$ in the group $G$, count evaluations $\\psi$ satisfying [the twisted equation](xugo:scheme/twisted_count.TwistedEvaluationsDef) $\\psi(x)^Q=\\psi(\\sigma x)$ on the chart. Call the count $T_\\sigma$. Here $Q$ is the size of the field over which we count.\n\nThe [two averaging identities](xugo:scheme/twisted_count.GoodFibreTwistCounting) have different uses. The average over $G$ counts good base points, of which there are [at least $Q$ minus a fixed constant](xugo:scheme/twist_quotient_bound.GoodBaseCountLower). The average over a subgroup $H$ counts points of the invariant chart. For sufficiently large square fields in the progression described below, each $T_\\sigma$ is [at most $Q+B\\sqrt Q$](xugo:scheme/fixed_twist_models.FixedTwistedUpperBound). This immediately bounds the average over $H$ from above.\n\nFor the lower bound, subtract the largest allowed contribution of the elements outside $H$ from the known total over $G$. The remaining sum must still be [within a constant times $\\sqrt Q$ of $|H|Q$](xugo:scheme/twist_quotient_bound.InvariantChartPointsNearPower). Passing from the chart to the quotient curve [costs only a bounded error](xugo:scheme/twist_quotient_bound.InvariantChartCountAgrees).",
+   "zh": {
+    "question": "一组上界怎么还能给出下界？",
+    "answer": "取[直线的一个伽罗瓦覆盖](xugo:scheme/galois_good_fibres.GaloisGoodFibresAreTorsors)，去掉有限多条坏纤维。对伽罗瓦群 $G$ 中的每个自同构 $\\sigma$，数一数仿射图上满足[扭曲方程](xugo:scheme/twisted_count.TwistedEvaluationsDef) $\\psi(x)^Q=\\psi(\\sigma x)$ 的求值映射 $\\psi$，把个数记作 $T_\\sigma$。这里 $Q$ 是数点所用的域的大小。\n\n[两个平均值公式](xugo:scheme/twisted_count.GoodFibreTwistCounting)各有用处。对整个群 $G$ 取平均，得到底空间上好纤维所对应的点数，它[至少为 $Q$ 减去一个固定常数](xugo:scheme/twist_quotient_bound.GoodBaseCountLower)。对一个子群 $H$ 取平均，得到的是该子群的不变子环所对应的仿射图上的点数。按下一问的方式选取扩域，使域的大小为充分大的平方数，这时每个 $T_\\sigma$ 都[不超过 $Q+B\\sqrt Q$](xugo:scheme/fixed_twist_models.FixedTwistedUpperBound)，所以在 $H$ 上的平均值也满足同一个上界。\n\n要得到下界，就从整个 $G$ 上的总和中，扣除 $H$ 以外的元素最多能贡献的数目。这样便能保证，子群上的和[与 $|H|Q$ 之差的绝对值至多为 $\\sqrt Q$ 的一个常数倍](xugo:scheme/twist_quotient_bound.InvariantChartPointsNearPower)。再从仿射图回到商曲线，[误差只增加一个有界量](xugo:scheme/twist_quotient_bound.InvariantChartCountAgrees)。"
+   }
+  },
+  {
+   "question": "Which extension degrees allow the twists to be counted on fixed curves?",
+   "answer": "Choose a separating parameter and a [Galois closure](xugo:scheme/twist_quotient_bound.ExactGaloisClosure) of the function field over its line. Suppose the closure’s exact constants have degree $r$ over the original field. Take $R>0$ with $r\\mid 2R$. The field of $q^{2R}$ elements contains these constants and has square size. [Extending to it](xugo:scheme/twist_quotient_bound.ExtendedConstantsData) keeps the geometric Galois group, of order $h_0$.\n\nThe curve’s extended function field is now the fixed field of a subgroup. For an automorphism of order $e$, [combine its action with Frobenius](xugo:scheme/constant_twist.ConstantTwistActs) on a further constant extension of degree $e$. The fixed field of this combination gives the twist. On these extra constants the $m$-fold iterate of Frobenius agrees with Frobenius itself when $e\\mid m-1$. The [twisted evaluations then correspond to ordinary points](xugo:scheme/fixed_twist_models.FixedTwistPointCorrespondence) on a fixed open part of a plane model. Taking $m=1+h_0 n$ works for every automorphism at once.\n\nChanging models [costs a bounded error](xugo:scheme/curve_point_count.ExtensionCountComparison). Back over the original field, [the estimate](xugo:scheme/twist_quotient_bound.CoarseBoundAfterAdmissibleBaseChange) holds at degrees $D=2R(1+h_0 n)$ for all sufficiently large $n$. It gives $|N_D-(q^D+1)|\\le Bq^{D/2}$. Both $B$ and the threshold may depend on $R$.",
+   "zh": {
+    "question": "选哪些扩域次数，才能在固定的曲线上计算扭曲点数？",
+    "answer": "选一个分离参数，取曲线的函数域在这个参数生成的有理函数域上的[伽罗瓦闭包](xugo:scheme/twist_quotient_bound.ExactGaloisClosure)。设闭包的全常数域在原基域上的次数为 $r$。取 $R>0$，使得 $r\\mid 2R$。含 $q^{2R}$ 个元素的域包含这个全常数域，元素个数又是平方数。[把常数域扩张到这里](xugo:scheme/twist_quotient_bound.ExtendedConstantsData)，几何伽罗瓦群保持不变，记它的阶为 $h_0$。\n\n扩张常数域后，曲线的函数域是某个子群的不动域。给定一个阶为 $e$ 的自同构，再取常数域的一个 $e$ 次扩域，把[该自同构的作用与弗罗贝尼乌斯作用复合](xugo:scheme/constant_twist.ConstantTwistActs)。这个复合的不动域就给出了扭曲曲线。若 $e\\mid m-1$，弗罗贝尼乌斯在新添的常数上迭代 $m$ 次与作用一次相同。于是[扭曲求值映射与普通有理点一一对应](xugo:scheme/fixed_twist_models.FixedTwistPointCorrespondence)，这些点都在某个平面模型的一个固定开集上。取 $m=1+h_0 n$，就能同时满足所有自同构的要求。\n\n更换模型[只带来有界的误差](xugo:scheme/curve_point_count.ExtensionCountComparison)。回到原来的基域，只要 $n$ 充分大，[点数估计](xugo:scheme/twist_quotient_bound.CoarseBoundAfterAdmissibleBaseChange)就对次数 $D=2R(1+h_0 n)$ 成立，即 $|N_D-(q^D+1)|\\le Bq^{D/2}$。常数 $B$ 和估计开始成立的门槛都可以依赖于 $R$。"
+   }
+  },
+  {
+   "question": "How can we keep a large reciprocal root from disappearing through cancellation?",
+   "answer": "For example, $z$ and $-z$ have power sum zero at every odd exponent, however large $|z|$ is. The point estimate holds along $2R(1+h_0 n)$, and we can choose $R$ after seeing the reciprocal roots.\n\nChoose [a multiple $R$ of the constant field degree $r$](xugo:complex/finite_spectrum.RootOfUnityRatiosKilledByPower) such that any two roots with equal powers at some positive exponent already agree after raising to $R$. Put $b_i=(\\alpha_i/\\sqrt q)^{2R}$. The estimate on the counts bounds $\\sum_i b_i(b_i^{h_0})^n$ for all large $n$. Equal bases $b_i^{h_0}$ now imply equal $b_i$. Each group therefore has a nonzero coefficient, its common $b_i$ times its multiplicity.\n\nA [bounded sum of exponentials](xugo:complex/finite_spectrum.BoundedFiniteExponentialSumGrowth) with distinct bases and nonzero coefficients has every base in the closed unit disk. Taking a shifted sum minus a multiple of the original eliminates one base at a time. [Undoing the scaling](xugo:complex/finite_spectrum.ScaledProgressionModulusBound) gives $|\\alpha_i|\\le\\sqrt q$ for every $i$.",
+   "zh": {
+    "question": "怎样避免模很大的倒根在幂和中被抵消？",
+    "answer": "例如，无论 $|z|$ 多大，$z$ 和 $-z$ 的奇次幂之和总是零。点数估计适用于形如 $2R(1+h_0 n)$ 且充分大的扩域次数。我们可以先看清各个倒根之间的关系，再选 $R$。\n\n选取[常数域扩张次数 $r$ 的一个正倍数 $R$](xugo:complex/finite_spectrum.RootOfUnityRatiosKilledByPower)，使得任意两个倒根只要在某个正整数次幂上相等，取 $R$ 次幂就已经相等。令 $b_i=(\\alpha_i/\\sqrt q)^{2R}$。点数估计说明，当 $n$ 充分大时，$\\sum_i b_i(b_i^{h_0})^n$ 有界。现在，凡是底数 $b_i^{h_0}$ 相同的项，$b_i$ 也相同。把它们合在一起，系数就是共同的 $b_i$ 乘以出现次数，必定非零。\n\n当底数两两不同、系数都非零时，如果[有限个指数项的和有界](xugo:complex/finite_spectrum.BoundedFiniteExponentialSumGrowth)，那么每个底数都在闭单位圆盘内。要看出这一点，可以用序列的后一项减去前一项的适当倍数，每次消去一个底数。[还原到原来的尺度](xugo:complex/finite_spectrum.ScaledProgressionModulusBound)，便得到对每个 $i$ 都有 $|\\alpha_i|\\le\\sqrt q$。"
+   }
+  },
+  {
+   "question": "Why does the bound with constant $2g$ hold in every extension?",
+   "answer": "The coarse estimate has done its job once [each reciprocal root lies in the disk](xugo:scheme/weil_curve.CurveReciprocalRootsUpperModulus). To see why every root reaches the boundary, compare the leading terms in $P(T)=\\prod_{i=1}^{2g}(1-\\alpha_i T)$. The degree is even, so [the product of the reciprocal roots](xugo:scheme/weil_curve.CurveReciprocalRootsProduct) is $q^g$. Its modulus is the largest possible for $2g$ numbers of modulus at most $\\sqrt q$. A single smaller factor would make [equality impossible](xugo:complex/finite_spectrum.ProductModulusAtBound).\n\nNow return to the [point count formula](xugo:scheme/weil_curve.PointCountPowerSum), which holds at every positive degree $m$. Each of its $2g$ terms has modulus $(\\sqrt q)^m$. The triangle inequality gives [the bound $2g\\sqrt{q^m}$](xugo:scheme/weil_curve.HasseWeilAllExtensions) for the absolute error. Neither the auxiliary progression nor its constant $B$ enters this last calculation.",
+   "zh": {
+    "question": "为什么对每个有限扩域，误差估计都能用同一个常数 $2g$？",
+    "answer": "粗略的点数估计已经说明[每个倒根都落在圆盘内或边界上](xugo:scheme/weil_curve.CurveReciprocalRootsUpperModulus)。要看出它们全在边界上，只需比较 $P(T)=\\prod_{i=1}^{2g}(1-\\alpha_i T)$ 两边的最高次项。次数是偶数，所以[所有倒根的乘积](xugo:scheme/weil_curve.CurveReciprocalRootsProduct)为 $q^g$。对 $2g$ 个模都不超过 $\\sqrt q$ 的数来说，乘积的模至多这么大。只要有一个因子的模稍小一点，[乘积就达不到这个值](xugo:complex/finite_spectrum.ProductModulusAtBound)。\n\n再回到对每个正整数 $m$ 都成立的[点数公式](xugo:scheme/weil_curve.PointCountPowerSum)。幂和共有 $2g$ 项，每一项的模都是 $(\\sqrt q)^m$。由三角不等式，绝对误差的[上界就是 $2g\\sqrt{q^m}$](xugo:scheme/weil_curve.HasseWeilAllExtensions)。这最后一步用不到先前选取的等差数列，也用不到粗略估计中的常数 $B$。"
+   }
+  }
+ ]
+}

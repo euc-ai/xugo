@@ -77,11 +77,11 @@ func TestByArith_StrictFromAPair(t *testing.T) {
 }
 
 // TestByArith_PairedComparisonsDecline: statements that do not follow fail
-// as a leaf the closer did not close, and so do two that follow and that
-// the pair's reading does not reach: an equation with no variable side
-// defines nothing, stated or denied. (A chain of three comparisons is no
-// pair either; its goal `f(x) = f(y)` closes by the arguments' equation,
-// TestByArith_ArgumentsDecideEqual.)
+// as a leaf the closer did not close. (A chain of three comparisons is no
+// pair; its goal `f(x) = f(y)` closes by the arguments' equation,
+// TestByArith_ArgumentsDecideEqual. An equation with no variable side
+// defines nothing, stated or denied, and over ℤ it is read at a cofactor
+// all the same: TestByArith_EquationAtACofactorInSight.)
 func TestByArith_PairedComparisonsDecline(t *testing.T) {
 	if testing.Short() {
 		t.Skip("needs the corpus and the production bundles")
@@ -100,8 +100,6 @@ func TestByArith_PairedComparisonsDecline(t *testing.T) {
 		{"∀t A:real. t ≤ &0 ⇒ &0 ≤ t + &1 ⇒ t * A = &0", 2, "false at t = -1"},
 		{"∀x y:real. ∀f:(real → real). x ≤ y ⇒ ¬(f(x) = f(y)) ⇒ y < x", 2, "false at x < y"},
 		{"∀x y:real. ∀f:(real → real). ¬(f(x) = f(y)) ⇒ x < y", 1, "false at y < x"},
-		{"∀u A:int. u * &2 = &0 ⇒ u * A = &0", 1, "an equation with no variable side"},
-		{"∀g u:int. ¬(g * u = &0) ⇒ ¬(u * &2 = &0)", 1, "the denial of an equation with no variable side"},
 	} {
 		strips := []string{"strip_quant"}
 		var hyps []ByHypSpec

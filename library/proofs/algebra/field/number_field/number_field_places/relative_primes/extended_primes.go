@@ -9,11 +9,9 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/valuation_order"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/fractional_ideal"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_div_mod"
@@ -214,8 +212,6 @@ var OrderInExtension = orderInExtensionThm{family.Add(registry.ProofEntry{
 			"W is a prime of E containing P",
 			"nf_prime(E, W) ∧ P ⊆ W",
 			By(extension, prime, above, PrimeAboveContraction.At(F, E, P, W)))
-		valuationF := GroupPremises(subfield, number_field_places.FinitePlaceValuation.At(F, P))
-		valuationE := GroupPremises(subfield, number_field_places.FinitePlaceValuation.At(E, W))
 		inE := a.Have(
 			"x and t are nonzero elements of E",
 			"x ∈ E.carrier ∧ x ≠ E.zero ∧ t ∈ E.carrier ∧ t ≠ E.zero",
@@ -224,56 +220,29 @@ var OrderInExtension = orderInExtensionThm{family.Add(registry.ProofEntry{
 			"the order of x at P is a natural number n",
 			"num_of_int(nf_order(F, P, x)) = nf_order(F, P, x)",
 			By(xNonnegative, int_embed.NumOfIntSection.At(a.TermAs[Int]("nf_order(F, P, x)"))))
-		powerInF := a.Have(
-			"tⁿ lies in F",
-			"monoid_pow(complex_mul, &1, t, num_of_int(nf_order(F, P, x))) ∈ F.carrier",
-			By(
-				Normalized,
-				fields,
-				operationsF,
-				tInF,
-				field.RingOn.At(F),
-				comm_ring.RingOn.At(a.TermAs[module_record.RingOps[Complex]]("field_ring(F)")),
-				ring.PowIn.At(a.TermAs[module_record.RingOps[Complex]]("field_ring(F)"), t, n)))
 		powerOrderF := a.Have(
-			"tⁿ is nonzero of order n at P",
-			"monoid_pow(complex_mul, &1, t, num_of_int(nf_order(F, P, x))) ≠ F.zero ∧ "+
+			"tⁿ is a nonzero element of F, of order n at P",
+			"monoid_pow(complex_mul, &1, t, num_of_int(nf_order(F, P, x))) ∈ F.carrier ∧ "+
+				"monoid_pow(complex_mul, &1, t, num_of_int(nf_order(F, P, x))) ≠ F.zero ∧ "+
 				"nf_order(F, P, monoid_pow(complex_mul, &1, t, num_of_int(nf_order(F, P, x)))) = nf_order(F, P, x)",
-			ByArith(
-				valuationF,
-				fields,
-				natural,
-				tInF,
-				tNonzero,
-				tOrder,
-				operationsF,
-				valuation_order.PowerOrder.At(F, a.TermAs[Fun[Complex, Int]]("nf_order(F, P)"), t, n)))
+			ByArith(subfield, natural, tInF, tNonzero, tOrder, number_field_places.OrderPower.At(F, P, t, n)))
 		powerOrderE := a.Have(
 			"tⁿ is nonzero of order n · ord_W(t) at W",
 			"monoid_pow(complex_mul, &1, t, num_of_int(nf_order(F, P, x))) ≠ E.zero ∧ "+
 				"nf_order(E, W, monoid_pow(complex_mul, &1, t, num_of_int(nf_order(F, P, x)))) = "+
 				"num_of_int(nf_order(F, P, x)) * nf_order(E, W, t)",
-			By(
-				valuationE,
-				fields,
-				inE,
-				operationsE,
-				valuation_order.PowerOrder.At(E, a.TermAs[Fun[Complex, Int]]("nf_order(E, W)"), t, n)))
+			By(subfield, inE, number_field_places.OrderPower.At(E, W, t, n)))
 		powerInE := a.Have(
 			"tⁿ lies in E",
 			"monoid_pow(complex_mul, &1, t, num_of_int(nf_order(F, P, x))) ∈ E.carrier",
-			BySets(powerInF, subfield))
+			BySets(powerOrderF, subfield))
 		inverseInF := a.Have(
-			"t⁻ⁿ is a nonzero element of F",
+			"t⁻ⁿ is a nonzero element of F, and inverting negates the order at P",
 			"complex_inv(monoid_pow(complex_mul, &1, t, num_of_int(nf_order(F, P, x)))) ∈ F.carrier ∧ "+
-				"complex_inv(monoid_pow(complex_mul, &1, t, num_of_int(nf_order(F, P, x)))) ≠ F.zero",
-			By(
-				operationsF,
-				fields,
-				powerInF,
-				powerOrderF,
-				field.InvIn.At(F, power),
-				field.InvEqZeroOn.At(F, power)))
+				"complex_inv(monoid_pow(complex_mul, &1, t, num_of_int(nf_order(F, P, x)))) ≠ F.zero ∧ "+
+				"nf_order(F, P, complex_inv(monoid_pow(complex_mul, &1, t, num_of_int(nf_order(F, P, x))))) = "+
+				"-nf_order(F, P, monoid_pow(complex_mul, &1, t, num_of_int(nf_order(F, P, x))))",
+			By(subfield, powerOrderF, number_field_places.OrderInverse.At(F, P, power)))
 		inverseInE := a.Have(
 			"and of E",
 			"complex_inv(monoid_pow(complex_mul, &1, t, num_of_int(nf_order(F, P, x)))) ∈ E.carrier ∧ "+
@@ -292,17 +261,6 @@ var OrderInExtension = orderInExtensionThm{family.Add(registry.ProofEntry{
 				field.RingOn.At(F),
 				comm_ring.MulIn.At(a.TermAs[module_record.RingOps[Complex]]("field_ring(F)"), x, inverse),
 				field.MulEqZeroOn.At(F, x, inverse)))
-		inverseOrderF := a.Have(
-			"inverting negates the order at P",
-			"nf_order(F, P, complex_inv(monoid_pow(complex_mul, &1, t, num_of_int(nf_order(F, P, x))))) = "+
-				"-nf_order(F, P, monoid_pow(complex_mul, &1, t, num_of_int(nf_order(F, P, x))))",
-			By(
-				operationsF,
-				valuationF,
-				fields,
-				powerInF,
-				powerOrderF,
-				valuation_order.InverseOrder.At(F, a.TermAs[Fun[Complex, Int]]("nf_order(F, P)"))))
 		quotientOrderF := a.Have(
 			"so x · t⁻ⁿ has order zero at P",
 			"nf_order(F, "+
@@ -316,7 +274,6 @@ var OrderInExtension = orderInExtensionThm{family.Add(registry.ProofEntry{
 				xNonzero,
 				inverseInF,
 				powerOrderF,
-				inverseOrderF,
 				number_field_places.OrderProduct.At(F, P, x, inverse)))
 		quotientOrderE := a.Have(
 			"and so order zero at W",
@@ -341,13 +298,7 @@ var OrderInExtension = orderInExtensionThm{family.Add(registry.ProofEntry{
 			"inverting negates the order at W",
 			"nf_order(E, W, complex_inv(monoid_pow(complex_mul, &1, t, num_of_int(nf_order(F, P, x))))) = "+
 				"-nf_order(E, W, monoid_pow(complex_mul, &1, t, num_of_int(nf_order(F, P, x))))",
-			By(
-				operationsE,
-				valuationE,
-				fields,
-				powerInE,
-				powerOrderE,
-				valuation_order.InverseOrder.At(E, a.TermAs[Fun[Complex, Int]]("nf_order(E, W)"))))
+			By(subfield, powerInE, powerOrderE, number_field_places.OrderInverse.At(E, W, power)))
 		a.Show(
 			"so ord_W(x) = ord_W(x · t⁻ⁿ) + ord_W(tⁿ) = n · ord_W(t)",
 			ByArith(
@@ -685,40 +636,12 @@ var ExtendedPrimeExponent = extendedPrimeExponentThm{family.Add(registry.ProofEn
 				"complex_of_real(&nf_below(F, P)) ∈ F.carrier ∧ "+
 				"complex_of_real(&nf_below(F, P)) ∈ nf_integers(E).carrier",
 			BySets(primeP, pInP, number_field_places.HostRingOperations.At(F)))
+		ramificationP := GroupPremises(subfield, prime, number_field_places.RationalPrimeOrder.At(F, P))
+		ramificationW := GroupPremises(subfield, primeW, number_field_places.RationalPrimeOrder.At(E, W))
 		pOrderP := a.Have(
-			"p is an integer, of nonnegative order at P",
+			"p has nonnegative order at P, the ramification index e(P)",
 			"0 ≤ nf_order(F, P, &nf_below(F, P))",
-			By(
-				subfield,
-				prime,
-				pIntegral,
-				pNonzeroF,
-				number_field_places.IntegralOrder.At(F, P, rationalPrime)))
-		ramificationP := a.Have(
-			"e(P) is the order of p at P",
-			"nf_e(F, P) = nf_order(F, P, &nf_below(F, P))",
-			By(
-				pOrderP,
-				int_embed.NumOfIntSection.At(a.TermAs[Int]("nf_order(F, P, &nf_below(F, P))")),
-				number_field_places.NfEDef.At(F, P)))
-		pOrderW := a.Have(
-			"and at W",
-			"0 ≤ nf_order(E, W, &nf_below(F, P))",
-			By(
-				subfield,
-				primeW,
-				pIntegral,
-				zeros,
-				pNonzeroF,
-				number_field_places.IntegralOrder.At(E, W, rationalPrime)))
-		ramificationW := a.Have(
-			"e(W) is the order of p at W",
-			"nf_e(E, W) = nf_order(E, W, &nf_below(F, P))",
-			By(
-				pOrderW,
-				sameRationalPrime,
-				int_embed.NumOfIntSection.At(a.TermAs[Int]("nf_order(E, W, &nf_below(F, P))")),
-				number_field_places.NfEDef.At(E, W)))
+			ByArith(ramificationP))
 		ordersRelated := a.Have(
 			"ord_W(p) = ord_P(p) · ord_W(t)",
 			"nf_order(E, W, &nf_below(F, P)) = nf_order(F, P, &nf_below(F, P)) * nf_order(E, W, t)",
@@ -742,6 +665,7 @@ var ExtendedPrimeExponent = extendedPrimeExponentThm{family.Add(registry.ProofEn
 			By(
 				ramificationP,
 				ramificationW,
+				sameRationalPrime,
 				ordersRelated,
 				natural,
 				int_embed.OfNumMul.At(a.TermAs[Nat]("nf_e(F, P)"), a.TermAs[Nat]("num_of_int(nf_order(E, W, t))")),

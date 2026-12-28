@@ -181,8 +181,9 @@ func TestByTactic_ReadingWithALooseLetterIsTheLawBesideTheHypothesis(t *testing.
 	zero := 0
 	loose := LemmaWithSpec{Key: "vec_space.SubspaceIterate", ReadAt: &ReadAtSpec{HypIndex: &zero}}
 
-	specs, cert, source, err := e.byReadingPremises(s, goal, loose, nil)
+	read, err := e.byReadingPremises(s, goal, loose, nil)
 	require.NoError(t, err)
+	specs := read.specs
 	require.Len(t, specs, 2, "the law, then the hypothesis it is read under")
 	entry, ok := registryEntry("vec_space.SubspaceIterate")
 	require.True(t, ok)
@@ -193,20 +194,20 @@ func TestByTactic_ReadingWithALooseLetterIsTheLawBesideTheHypothesis(t *testing.
 	assert.True(t, specs[0].Reading.Under.AlphaEquals(goal.Hyp(0)))
 	assert.True(t, specs[1].Resident)
 	assert.True(t, specs[1].Install.Conclusion().AlphaEquals(goal.Hyp(0)))
-	assert.Nil(t, cert, "the law's claim certifies against its entry")
-	require.NotNil(t, source)
+	assert.Empty(t, read.certs, "the law's claim certifies against its entry")
+	require.Len(t, read.sources, 1)
 
-	specs, _, _, err = e.byReadingPremises(s, goal, loose, []proof.ByPremiseSpec{specs[1]})
+	read, err = e.byReadingPremises(s, goal, loose, []proof.ByPremiseSpec{specs[1]})
 	require.NoError(t, err)
-	assert.Len(t, specs, 1, "the hypothesis is listed already")
+	assert.Len(t, read.specs, 1, "the hypothesis is listed already")
 
 	// The control: a law with no loose letter is read under the hypothesis.
-	specs, cert, _, err = e.byReadingPremises(s, goal,
+	read, err = e.byReadingPremises(s, goal,
 		LemmaWithSpec{Key: "comm_ring.MulLeftZero", ReadAt: &ReadAtSpec{HypIndex: &zero}}, nil)
 	require.NoError(t, err)
-	require.Len(t, specs, 1)
-	assert.True(t, specs[0].ReadingUnder)
-	assert.NotNil(t, cert)
+	require.Len(t, read.specs, 1)
+	assert.True(t, read.specs[0].ReadingUnder)
+	assert.Len(t, read.certs, 1)
 }
 
 // TestAutoWith_RefusesAReading: auto_with installs entries as stated.

@@ -9,6 +9,8 @@ The rational function field is the existing fraction-field record of the multiva
 | `rationalConstantDef` | A base coefficient as a constant rational function. |
 | `genericPointDef` | The variable fractions below n, zero above n. |
 | `RationalSOSDef` | A nonzero common denominator turns f into a finite sum of polynomial squares. |
+| `PolynomialFractionZero` | The fraction of the constant zero polynomial is zero in the rational function field. |
+| `ConstantFractionNonzero` | A nonzero coefficient maps to a nonzero constant in the rational function field. |
 | `RationalField` | The multivariate fraction-field record is a field with an injective coefficient embedding. — card |
 | `NonzeroPolynomialValue` | A nonzero multivariate polynomial over an ordered field is nonzero at some finite tuple. — card |
 | `RationalFormallyReal` | The rational function field over an ordered field is formally real. — card |

@@ -286,7 +286,7 @@ var DirectSumAssociativityUpToRestriction = directSumAssociativityUpToRestrictio
 							word,
 							first,
 							At(FirstSummandPayloads, ops, J, firstSum, H, y),
-							LabelledWordOnSites.At(ops, J, firstSum, payloads)))
+							site_tensor.LabelledWordOnSites.At(ops, J, firstSum, payloads)))
 					inner := b.Have(
 						"the inner sum reads its coefficient off the inner tags",
 						"site_direct_sum(R, J, T, V).coeff(«payloads»(y)) = "+
@@ -357,7 +357,7 @@ var DirectSumAssociativityUpToRestriction = directSumAssociativityUpToRestrictio
 							word,
 							second,
 							At(SecondSummandPayloads, ops, J, T, lastSum, y),
-							LabelledWordOnSites.At(ops, J, lastSum, payloads)))
+							site_tensor.LabelledWordOnSites.At(ops, J, lastSum, payloads)))
 					inner := b.Have(
 						"the inner sum reads its coefficient off the inner tags",
 						"site_direct_sum(R, J, V, H).coeff(«payloads»(y)) = "+
@@ -411,8 +411,6 @@ var DirectSumAssociativityUpToRestriction = directSumAssociativityUpToRestrictio
 			nonempty, onT, onV, onH Fact,
 		) {
 			ops := a.TermAs[RingOps[A]]("R")
-			firstSum := a.TermAs[SiteTensor[A, B]]("site_direct_sum(R, J, T, V)")
-			lastSum := a.TermAs[SiteTensor[A, B]]("site_direct_sum(R, J, V, H)")
 			leftSum := a.TermAs[SiteTensor[A, B]]("site_direct_sum(R, J, site_direct_sum(R, J, T, V), H)")
 			rightSum := a.TermAs[SiteTensor[A, B]]("site_direct_sum(R, J, T, site_direct_sum(R, J, V, H))")
 			coefficients := a.Have(
@@ -429,8 +427,6 @@ var DirectSumAssociativityUpToRestriction = directSumAssociativityUpToRestrictio
 					y := b.FixAs[Fun[B, Fun[Nat, Nat]]]("y")
 					word := b.Assume()
 					zero := b.TermAs[Fun2[B, Nat, Nat]]("λs:B. λk:num. 0")
-					leftLabels := b.TermAs[Fun2[B, Fun[Nat, Nat], Bool]](
-						"site_direct_sum(R, J, site_direct_sum(R, J, T, V), H).labels")
 					regrouped := b.TermAs[Fun2[B, Nat, Nat]]("«regroupedWord»(J, y)")
 					sites := b.Have(
 						"at each active site the word's label regroups",
@@ -457,11 +453,7 @@ var DirectSumAssociativityUpToRestriction = directSumAssociativityUpToRestrictio
 							active := c.Assume()
 							c.Show(
 								"read the word's label at the site and regroup it",
-								By(
-									active,
-									word,
-									At(regroupLabel, ops, J, T, V, H, s, c.TermAs[Fun[Nat, Nat]]("y(s)")),
-									indexed_functions.IndexedFunctionsCoordinate.At(J, zero, leftLabels, s, y)))
+								ByIndex(active, word, At(regroupLabel, ops, J, T, V, H, s, c.TermAs[Fun[Nat, Nat]]("y(s)"))))
 						}))
 					admissible := b.Have(
 						"the regrouped word is a word of the right bracketing",
@@ -580,7 +572,7 @@ var DirectSumAssociativityUpToRestriction = directSumAssociativityUpToRestrictio
 						}))
 					// In each block the regrouped word carries the word's innermost payloads: at an active
 					// site the block's tags select the matching case of the regrouped label, and off the
-					// sites both words read the zero label.
+					// sites both words read the empty label.
 					payloadsAgree := func(inBlock Fact) Action {
 						return Derive(func(d *Argument) {
 							t := d.FixAs[B]("t")
@@ -597,7 +589,7 @@ var DirectSumAssociativityUpToRestriction = directSumAssociativityUpToRestrictio
 								func(e *Argument, off Fact) {
 									e.Show(
 										"both payloads are zero",
-										By(off, word, indexed_functions.IndexedFunctionsInactive.At(J, zero, leftLabels, t, y)))
+										ByIndex(off, word))
 								})
 						})
 					}
@@ -681,19 +673,18 @@ var DirectSumAssociativityUpToRestriction = directSumAssociativityUpToRestrictio
 						regroupedCoefficient.Rw(),
 						By(matchingChoices, firstTest, secondTest, thirdTest, firstValue, secondValue, thirdValue))
 				}))
+			sumsOn := a.Have(
+				"both bracketings lie on the sites",
+				"site_tensor_on(R, J, site_direct_sum(R, J, site_direct_sum(R, J, T, V), H)) ∧ "+
+					"site_tensor_on(R, J, site_direct_sum(R, J, T, site_direct_sum(R, J, V, H)))",
+				ByStructure(R, onT, onV, onH))
 			a.Show(
 				"regroup the labels in both directions",
 				By(
 					At(regroupLabel, ops, J, T, V, H),
 					At(ungroupLabel, ops, J, T, V, H),
 					coefficients,
-					onT,
-					onV,
-					onH,
-					site_tensor.DirectSumOn.Read(R).At(J, T, V),
-					site_tensor.DirectSumOn.Read(R).At(J, firstSum, H),
-					site_tensor.DirectSumOn.Read(R).At(J, V, H),
-					site_tensor.DirectSumOn.Read(R).At(J, T, lastSum),
+					sumsOn,
 					site_tensor.RestrictionBothWays.Read(R).At(
 						J,
 						leftSum,

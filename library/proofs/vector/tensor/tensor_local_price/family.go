@@ -13,6 +13,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	_ "github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	_ "github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_mean_width"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/vec_space"
 	"github.com/euc-ai/xugo/library/registry"
 )

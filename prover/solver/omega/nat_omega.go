@@ -68,7 +68,7 @@ func eqGCDUnsat(coeffs []_Integer, konst _Integer) bool {
 // constraint pipeline with the proof path (buildIntProv + finalize +
 // eliminateEquations).
 func IntUnsat(cs []LinConstraint) (unsat bool, ok bool) {
-	p, built := buildIntProv(cs)
+	p, built := buildIntProv(natRing, cs)
 	if !built {
 		return false, false
 	}
@@ -122,7 +122,7 @@ func leCongr(eqL, eqR *prop.PropWrapper) *prop.PropWrapper {
 // data (divisor g ≥ 1, remainder s ∈ [0,g), and the canonical linForms of Lr/Rr).
 // ok=false ⇒ a needed bundle thm is absent or a ring/numeral step did not fit,
 // so the caller uses the placeholder.
-func roundedCut(leProof *prop.PropWrapper, oL, oR, Lr, Rr Term, lfLr, lfRr linForm, g, s _Integer) (*prop.PropWrapper, bool) {
+func roundedCut(ring *ringVocab, leProof *prop.PropWrapper, oL, oR, Lr, Rr Term, lfLr, lfRr linForm, g, s _Integer) (*prop.PropWrapper, bool) {
 	rdiv := lessEqRightDivEqThm()
 	uniq := divModUniqThm()
 	if rdiv == nil || uniq == nil {
@@ -139,7 +139,7 @@ func roundedCut(leProof *prop.PropWrapper, oL, oR, Lr, Rr Term, lfLr, lfRr linFo
 	// Lr/Rr are already-canonical .toTerm(lf) forms, and RingProveFull would
 	// re-walk their structure (~50% of the per-cut normalize cost). roundedCutIdL
 	// consumes the known lfLr/lfRr from signedToLe and skips the walk.
-	idL, ok1 := roundedCutIdL(oL, oR, Lr, Rr, lfLr, lfRr, g, s)
+	idL, ok1 := roundedCutIdL(ring, oL, oR, Lr, Rr, lfLr, lfRr, g, s)
 	idR := commuteADD(D, oR)
 	if !ok1 {
 		return nil, false
@@ -189,13 +189,13 @@ func roundedCut(leProof *prop.PropWrapper, oL, oR, Lr, Rr Term, lfLr, lfRr linFo
 //
 // The unavoidable cost is normalizing the hyp shapes oL, oR; nothing in the
 // cut data lets us skip those.
-func roundedCutIdL(oL, oR, Lr, Rr Term, lfLr, lfRr linForm, g, s _Integer) (*prop.PropWrapper, bool) {
+func roundedCutIdL(ring *ringVocab, oL, oR, Lr, Rr Term, lfLr, lfRr linForm, g, s _Integer) (*prop.PropWrapper, bool) {
 	// Normalize hyp shapes — unavoidable: oL/oR are arbitrary hyp terms.
-	lfL, wL, ok1 := natRing.normalizeProof(oL) // ⊢ oL = toTerm(lfL)
+	lfL, wL, ok1 := ring.normalizeProof(oL) // ⊢ oL = toTerm(lfL)
 	if !ok1 {
 		return nil, false
 	}
-	lfR, wR, ok2 := natRing.normalizeProof(oR) // ⊢ oR = toTerm(lfR)
+	lfR, wR, ok2 := ring.normalizeProof(oR) // ⊢ oR = toTerm(lfR)
 	if !ok2 {
 		return nil, false
 	}
@@ -204,26 +204,26 @@ func roundedCutIdL(oL, oR, Lr, Rr Term, lfLr, lfRr linForm, g, s _Integer) (*pro
 
 	// g·Rr, g·Lr — Lr/Rr are toTerm(lfLr)/toTerm(lfRr) by signedToLe, so
 	// scaleProof applies WITHOUT re-walking the term.
-	wGRr := natRing.scaleProof(g, lfRr) // ⊢ g·Rr = toTerm(linScale(g, lfRr))
-	wGLr := natRing.scaleProof(g, lfLr) // ⊢ g·Lr = toTerm(linScale(g, lfLr))
+	wGRr := ring.scaleProof(g, lfRr) // ⊢ g·Rr = toTerm(linScale(g, lfRr))
+	wGLr := ring.scaleProof(g, lfLr) // ⊢ g·Lr = toTerm(linScale(g, lfLr))
 	lfGRr := linScale(g, lfRr)
 	lfGLr := linScale(g, lfLr)
 
 	// D = g·Rr + s → toTerm(lfGRr) + s → toTerm(lfD).
 	// insertConstEq(lfGRr, s) handles both s=0 (the `+ 0 = _` fold) and s>0 paths.
 	wDCong := wGRr.LeftApply(natPlus).RightApply(sT) // ⊢ g·Rr + s = toTerm(lfGRr) + s
-	wDMerge := natRing.insertConstEq(lfGRr, s)       // ⊢ toTerm(lfGRr) + s = toTerm(lfD)
+	wDMerge := ring.insertConstEq(lfGRr, s)          // ⊢ toTerm(lfGRr) + s = toTerm(lfD)
 	wD := wDCong.EqTrans(wDMerge)
 	lfD := linAdd(lfGRr, linConst(s))
 
 	// LHS: D + oL = toTerm(lfD) + toTerm(lfL) = toTerm(linAdd(lfD, lfL))
 	wLhs := wD.LeftApply(natPlus).Apply(wL).
-		EqTrans(natRing.mergeProof(lfD, lfL))
+		EqTrans(ring.mergeProof(lfD, lfL))
 	lfLHS := linAdd(lfD, lfL)
 
 	// RHS: oR + g·Lr = toTerm(lfR) + toTerm(lfGLr) = toTerm(linAdd(lfR, lfGLr))
 	wRhs := wR.LeftApply(natPlus).Apply(wGLr).
-		EqTrans(natRing.mergeProof(lfR, lfGLr))
+		EqTrans(ring.mergeProof(lfR, lfGLr))
 	lfRHS := linAdd(lfR, lfGLr)
 
 	// Canonical forms MUST coincide. signedToLe + cut construction guarantee
@@ -325,11 +325,11 @@ func divUniqQuotient(uniq *prop.PropWrapper, m, n, q, r Term) (*prop.PropWrapper
 // supplies LessEqRightDivEq + DivModUniq. ok=false (no proof) when the rank-1 cut is
 // not supported for this row — the integer-frontier nil contract: buildIntProv
 // then declines the whole refutation rather than fabricating a row.
-func cutProv(leProof *prop.PropWrapper, oL, oR, Lr, Rr Term, lfLr, lfRr linForm, g, s _Integer) (*prop.PropWrapper, bool) {
+func cutProv(ring *ringVocab, leProof *prop.PropWrapper, oL, oR, Lr, Rr Term, lfLr, lfRr linForm, g, s _Integer) (*prop.PropWrapper, bool) {
 	if le(oL, oR).AlphaEquals(le(Lr, Rr)) {
 		return leProof, true
 	}
-	if w, ok := roundedCut(leProof, oL, oR, Lr, Rr, lfLr, lfRr, g, s); ok {
+	if w, ok := roundedCut(ring, leProof, oL, oR, Lr, Rr, lfLr, lfRr, g, s); ok {
 		return w, true
 	}
 	return nil, false
@@ -344,7 +344,7 @@ func cutProv(leProof *prop.PropWrapper, oL, oR, Lr, Rr Term, lfLr, lfRr linForm,
 // ¬-divides leaf (notDivides → ModEqZero + nat_mod evaluator) is supply-gated.
 // ok=false — a two-sided equality, or the leaf unsupplied — ⇒ IntRefuteProof
 // refutes through the equality's two ≤ rows and their rounding cuts instead.
-func groundedGcdEq(e intExt) (*prop.PropWrapper, bool) {
+func groundedGcdEq(ring *ringVocab, e intExt) (*prop.PropWrapper, bool) {
 	la, ok1 := linOf(e.lhs)
 	lb, ok2 := linOf(e.rhs)
 	if !ok1 || !ok2 {
@@ -391,7 +391,7 @@ func groundedGcdEq(e intExt) (*prop.PropWrapper, bool) {
 	// = v.monos[i]/g). Skips RingProveFull's normalize+compare; both sides are
 	// linOf-shaped, so normalizeProof matches the model linForm and scaleProof
 	// applies directly to the already-canonical mTerm = toTerm(redLf).
-	vNorm, wV, vok := natRing.normalizeProof(vTerm) // ⊢ V = toTerm(vNorm); vNorm == v
+	vNorm, wV, vok := ring.normalizeProof(vTerm) // ⊢ V = toTerm(vNorm); vNorm == v
 	if !vok {
 		return nil, false
 	}
@@ -399,9 +399,9 @@ func groundedGcdEq(e intExt) (*prop.PropWrapper, bool) {
 	if !natDomain.buildTerm(scaledRed).AlphaEquals(natDomain.buildTerm(vNorm)) {
 		return nil, false // scale(g, V/g) != V — linOf/linScale contract violation, surface as decline
 	}
-	scaleW := natRing.scaleProof(g, redLf) // ⊢ g·M = toTerm(scaledRed) (== toTerm(vNorm))
-	ringEq := wV.EqTrans(scaleW.EqSym())   // ⊢ V = g·M
-	asm := e.assumeEq()                    // {prov} ⊢ (e.lhs = e.rhs)
+	scaleW := ring.scaleProof(g, redLf)  // ⊢ g·M = toTerm(scaledRed) (== toTerm(vNorm))
+	ringEq := wV.EqTrans(scaleW.EqSym()) // ⊢ V = g·M
+	asm := e.assumeEq()                  // {prov} ⊢ (e.lhs = e.rhs)
 	// gMeqC : {prov} ⊢ g·M = c
 	var gMeqC *prop.PropWrapper
 	if vIsLhs { // et : V = c
@@ -492,8 +492,9 @@ type intProv struct {
 // buildIntProv extracts constraints, applies the gcd rounding cut to each row
 // whose coefficients share a divisor, and produces FM rows aligned with
 // provenance proofs. The bool is false only for nonlinear input (no model);
-// see intProv for the model/proof split.
-func buildIntProv(cs []LinConstraint) (intProv, bool) {
+// see intProv for the model/proof split. ring is the vocabulary the rows'
+// proofs normalize with (replay).
+func buildIntProv(ring *ringVocab, cs []LinConstraint) (intProv, bool) {
 	tbl := &atomTable{}
 	var exts []intExt
 	for _, c := range cs {
@@ -538,7 +539,7 @@ func buildIntProv(cs []LinConstraint) (intProv, bool) {
 		lfL, lt2, lfR, rt := signedToLe(nc, nk, tbl)
 		s := g.mul(nk).sub(konst) // = g·⌈konst/g⌉ − konst ∈ [0, g)
 		prs = append(prs, provRow{L: lt2, R: rt, build: func() (*prop.PropWrapper, bool) {
-			return cutProv(buildLe(), oL, oR, lt2, rt, lfL, lfR, g, s)
+			return cutProv(ring, buildLe(), oL, oR, lt2, rt, lfL, lfR, g, s)
 		}})
 		fm = append(fm, row{coeffs: vectorOf(nc), konst: nk})
 	}
@@ -568,7 +569,7 @@ func buildIntProv(cs []LinConstraint) (intProv, bool) {
 				// is the proof for the two-sided shapes the grounded route
 				// declines (m + m = n + n + 3).
 				gcdUnsat = true
-				gcdBuild = func() (*prop.PropWrapper, bool) { return groundedGcdEq(e) }
+				gcdBuild = func() (*prop.PropWrapper, bool) { return groundedGcdEq(ring, e) }
 			}
 			emit(e.coeffs, e.konst, e.lhs, e.rhs, func() *prop.PropWrapper {
 				return mp(lessEqOfEq(e.lhs, e.rhs), e.assumeEq())
@@ -608,10 +609,17 @@ func finalize(tbl *atomTable, fm []row, prs []provRow) ([]row, []provRow) {
 // own two ≤ rows. ok=false ⇒ nonlinear input or not refutable by this (sound,
 // incomplete) integer procedure.
 func IntRefuteProof(cs []LinConstraint) (*prop.PropWrapper, bool) {
-	p, ok := buildIntProv(cs)
+	return intRefuteProof(natRing, cs)
+}
+
+// intRefuteProof is IntRefuteProof with its rows' proofs and its replay
+// normalized with ring (replay).
+func intRefuteProof(ring *ringVocab, cs []LinConstraint) (*prop.PropWrapper, bool) {
+	p, ok := buildIntProv(ring, cs)
 	if !ok {
 		return nil, false
 	}
+	ring.poll()
 	if p.gcdUnsat && p.gcdBuild != nil {
 		if gcdProof, provable := p.gcdBuild(); provable {
 			return gcdProof, true
@@ -624,13 +632,15 @@ func IntRefuteProof(cs []LinConstraint) (*prop.PropWrapper, bool) {
 	// the two `≤` rows of an equation is the rational projection, and the
 	// rows the substitution leaves are the ones whose rounding the integers
 	// decide.
-	if e, eliminated := eliminateEquations(p.tbl, fm2, prs2, natEliminationLeaves); eliminated {
+	if e, eliminated := eliminateEquations(p.tbl, fm2, prs2, natEliminationLeavesUnder(ring)); eliminated {
+		ring.poll()
 		lambda, refuted := refute(p.tbl.n(), e.system())
 		if !refuted {
 			return nil, false
 		}
-		return replay(e.nodes, e.certificate(lambda))
+		return replay(ring, e.nodes, e.certificate(lambda))
 	}
+	ring.poll()
 	lambda, refuted := refute(p.tbl.n(), fm2)
 	if !refuted {
 		return nil, false
@@ -639,7 +649,7 @@ func IntRefuteProof(cs []LinConstraint) (*prop.PropWrapper, bool) {
 	// with an unavailable bundle leaf declines there — replay's per-row check,
 	// not an eager upfront one: the same external (nil, false) contract, paid
 	// only per used row.
-	return replay(prs2, lambda)
+	return replay(ring, prs2, lambda)
 }
 
 // Divisibility layer: an omega-INTERNAL `d divides n` predicate and a numeral

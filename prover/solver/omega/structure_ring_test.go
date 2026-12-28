@@ -392,15 +392,32 @@ func TestStructureRing_IntegerCombinations(t *testing.T) {
 	// (variable_subst.go).
 	h1, h2 := core.Eq(a, w.t(b, c)), core.Eq(d, w.t(c, e))
 	require.True(t, structureDecides(t, []Term{w.S, h1, h2}, core.Eq(w.t(a, e), w.t(b, d))))
-	// a + b = c·d ⊢ (a + b)·e = c·d·e needs the POLYNOMIAL coefficient e,
-	// and its equation defines no variable: declined …
+	// a + b = c·d ⊢ (a + b)·e = c·d·e: the equation's product c·d divides
+	// the goal's monomial c·d·e, and the equation is read there, both
+	// sides times e (equationsAtMultiples).
 	h3 := core.Eq(w.p(a, b), w.t(c, d))
-	scaled := core.Eq(w.t(w.p(a, b), e), w.t(w.t(c, d), e))
-	require.False(t, structureDecides(t, []Term{w.S, h3}, scaled))
+	require.True(t, structureDecides(t, []Term{w.S, h3}, core.Eq(w.t(w.p(a, b), e), w.t(w.t(c, d), e))))
+	// x·x = a + b ⊢ (x·u)·(x·v) = a·u·v + b·u·v: the cofactor is a product,
+	// and the goal's side is multiplied out before the product is met.
+	h4 := core.Eq(w.t(x, x), w.p(a, b))
+	require.True(t, structureDecides(t, []Term{w.S, h4},
+		core.Eq(w.t(w.t(x, u), w.t(x, v)), w.p(w.t(w.t(a, u), v), w.t(w.t(b, u), v)))))
+	// Two equations, the second read at a monomial the first brings:
+	// x·x = y·u, y·u·v = a ⊢ x·x·v = a.
+	h5, h6 := core.Eq(w.t(x, x), w.t(y, u)), core.Eq(w.t(w.t(y, u), v), a)
+	require.True(t, structureDecides(t, []Term{w.S, h5, h6}, core.Eq(w.t(w.t(x, x), v), a)))
+	// a + b = c + d ⊢ (a + b)·e = (c + d)·e: the equation holds no
+	// product, so it is read at no monomial and the coefficient e is the
+	// author's: declined …
+	h7 := core.Eq(w.p(a, b), w.p(c, d))
+	scaled := core.Eq(w.t(w.p(a, b), e), w.t(w.p(c, d), e))
+	require.False(t, structureDecides(t, []Term{w.S, h7}, scaled))
 	// … and closes once the context carries the scaled equation — what a
 	// Scaled(e, h) premise installs.
-	s3 := core.Eq(w.t(e, w.p(a, b)), w.t(e, w.t(c, d)))
-	require.True(t, structureDecides(t, []Term{w.S, s3}, scaled))
+	s7 := core.Eq(w.t(e, w.p(a, b)), w.t(e, w.p(c, d)))
+	require.True(t, structureDecides(t, []Term{w.S, s7}, scaled))
+	// x·x = a ⊢ x·u = a·u: the product x·x divides no monomial of the goal.
+	require.False(t, structureDecides(t, []Term{w.S, core.Eq(w.t(x, x), a)}, core.Eq(w.t(x, u), w.t(a, u))))
 	// x + x = y + y ⊢ x = y would need the coefficient ½: declined (false in characteristic 2).
 	require.False(t, structureDecides(t, []Term{w.S, core.Eq(twoX, w.p(y, y))}, core.Eq(x, y)))
 }
@@ -509,6 +526,10 @@ func TestStructureRing_CarrierSet(t *testing.T) {
 	u, v := w.x("u"), w.x("v")
 	require.True(t, structureDecides(t, []Term{w.SOn, w.in(x), w.in(y), w.in(u), w.in(v), core.Eq(x, y), core.Eq(u, v)},
 		core.Eq(w.p(x, u), w.p(y, v))))
+	// An equation is read at a multiple of its product on a carrier set as
+	// on 𝕌, the cofactor's membership held: x·x = y + u ⊢ x·v·x = y·v + u·v.
+	require.True(t, structureDecides(t, []Term{w.SOn, w.in(x), w.in(y), w.in(u), w.in(v), core.Eq(w.t(x, x), w.p(y, u))},
+		core.Eq(w.t(w.t(x, v), x), w.p(w.t(y, v), w.t(u, v)))))
 	// Two equations between variables are read into the goal whatever
 	// the memberships: the goal is then one term on both sides, and no
 	// law of the ring is asked for.

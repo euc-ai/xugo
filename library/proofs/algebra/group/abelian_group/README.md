@@ -20,6 +20,7 @@ the carrier and lets inversion preserve the order of a product.
 | `SubgroupAbelian` | every subgroup of an abelian group is an abelian group: `subgroup(G, h) ⇒ abelian_group_on(restrict_group(G, h))` |
 | `NegAddOn` | `x ∈ G.carrier ∧ y ∈ G.carrier ⇒ G.inv(x * y) = G.inv(x) * G.inv(y)` |
 | `ClearDenominators` | for quotients a = q/p, b = w/d and c = w/e of carrier points, a = b · cⁿ exactly when q · (d · eⁿ) = p · (w · wⁿ) |
+| `AbelianGroupTransport` | a map one-to-one on `G.carrier` carries the group to its image: some abelian group has the image for carrier |
 
 An additive group uses a record whose product, identity and inverse are
 its addition, zero and negation. Its subgroups are `subgroup(G, h)`, and
@@ -32,6 +33,11 @@ commutativity on all of `A`, independently of `G.carrier`.
 `AbelianGroupOnUniverse` proves
 `abelian_group(G) ⇔ abelian_group_on(restrict_group(G, 𝕌))`.
 `AbelianGroupAtUniverse` transports each carrier law to this interface.
+
+| member | statement |
+|---|---|
+| `AbelianGroup` | `abelian_group`: group_ops(A) → bool |
+| `AbelianGroupOnUniverse` | a record is an abelian group on the whole type exactly when, restricted to the whole type as its carrier, it is an abelian group on that carrier |
 
 | whole type | carrier law | statement |
 |---|---|---|

@@ -17,6 +17,31 @@ var TauberianSumDef = tauberianSumDefThm{family.Define(registry.DefEntry{
 	},
 })}
 
+var PrimeBandDensityDef = primeBandDensityDefThm{family.Define(registry.DefEntry{
+	Name:  "PrimeBandDensityDef",
+	Key:   "prop_79d1a896a83196ef",
+	Deps:  []registry.EntryLike{},
+	Const: "prime_band_density",
+	Type:  "(num → real) → real → bool",
+	Equations: []string{
+		"∀w:(num → real). ∀r:real. " +
+			"    prime_band_density(w, r) ⇔ " +
+			"    ∀δ:real. " +
+			"        &0 < δ ⇒ " +
+			"        ∃M:real. " +
+			"            &0 < M ∧ " +
+			"            (∀A B:real. " +
+			"                M ≤ A ∧ A < B ⇒ " +
+			"                |(Σ_{p∈{p:num | nat_prime(p) ∧ A < &p ∧ &p ≤ B}} w(p) * log(&p) / &p) - " +
+			"                    r * log(B / A)| ≤ " +
+			"                δ * (&2 + log(B / A)))",
+	},
+	Reading: "The prime weight w has the density r on bands: for every δ > 0, past " +
+		"some point the sum over the primes p of a band (A, B] of w(p) times log(p)/p " +
+		"differs from r times log(B/A) by at most δ·(2 + log(B/A)), uniformly in the length " +
+		"of the band. It reads w at the primes alone and asks nothing of its sign or size.",
+})}
+
 var TauberianCenterDef = tauberianCenterDefThm{family.Define(registry.DefEntry{
 	Name: "TauberianCenterDef",
 	Key:  "prop_eeb7e63795c9149c",

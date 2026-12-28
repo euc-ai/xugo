@@ -1,13 +1,18 @@
 // order.go — order, uniqueness and locality (README, "Order, uniqueness
 // and locality"): limits respect ≤ — and so a limit is one number —, the
 // squeeze, locality, and the sign a positive limit keeps near its point.
+// A limit at +∞ is one number too, and limits at +∞ keep the order two
+// functions have on a half-line.
 //
-// Its members share one hypothesis shape: a fact about the values on a
-// GIVEN punctured ball of radius d, and a limit whose own ball must be cut
-// down to it — the radius real_min(d, δ₀), a distance below which is below
-// both. Uniqueness is the order theorem read for a function against itself.
-// Sign preservation runs the other way: its ball is the limit's own, handed
-// out as the conclusion.
+// The members at a point share one hypothesis shape: a fact about the
+// values on a GIVEN punctured ball of radius d, and a limit whose own ball
+// must be cut down to it — the radius real_min(d, δ₀), a distance below
+// which is below both. Uniqueness is the order theorem read for a function
+// against itself. Sign preservation runs the other way: its ball is the
+// limit's own, handed out as the conclusion. At +∞ uniqueness is proved
+// directly: each of two limits answers half their distance with a bound,
+// and past both bounds the value would lie within half the distance of
+// each limit.
 
 package real_function_limits
 
@@ -137,6 +142,77 @@ var LimitAtUnique = limitAtUniqueThm{family.Add(registry.ProofEntry{
 				"each limit is at most the other, so they are equal",
 				By(below, above, real_construction.LessEqAntisym.At(l, m)))
 		}),
+})}
+
+// LimitAtPosInfinityUnique — a function has at most one limit at +∞.
+//
+// Were l ≠ m, half their distance would be positive, and each limit answers
+// it with a bound past which the values of f lie within that distance of it.
+// At a point past both bounds the value of f would lie within half the
+// distance of l and of m at once, so l and m would be closer than they are.
+var LimitAtPosInfinityUnique = limitAtPosInfinityUniqueThm{family.Add(registry.ProofEntry{
+	Name: "LimitAtPosInfinityUnique",
+	Key:  "prop_6b465c4dcb77e5a5",
+	Build: family.Theorem(Statement{
+		Binders: "∀f:(real → real). ∀l m:real.",
+		Hypotheses: []string{
+			"f ⟶ l (at +∞)",
+			"f ⟶ m (at +∞)",
+		},
+		Conclusion: "l = m",
+	},
+		func(a *Argument, f *Arrow[Real, Real], l, m *Expr[Real], toL, toM Fact) {
+			apart := a.SupposeNot()
+			half := a.Have(
+				"half the distance of l and m is positive",
+				"&0 < |l - m| / &2",
+				ByArith(apart))
+			_, nearL := a.ObtainAs[Real](
+				"past some M₁ the values of f lie within half that distance of l",
+				"∃M:real. ∀x:real. M < x ⇒ |f(x) - l| < |l - m| / &2",
+				By(toL, RealLimitAtPosInfinityDef, half),
+				Named("M₁"))
+			_, nearM := a.ObtainAs[Real](
+				"and past some M₂ within half that distance of m",
+				"∃M:real. ∀x:real. M < x ⇒ |f(x) - m| < |l - m| / &2",
+				By(toM, RealLimitAtPosInfinityDef, half),
+				Named("M₂"))
+			past := a.TermAs[Real]("|M₁| + |M₂| + &1")
+			a.Show(
+				"at a point past both bounds f would lie within half the distance of l and of m at once",
+				ByArith(nearL.At(past), nearM.At(past)))
+		}),
+})}
+
+// LimitAtPosInfinityLessEq — limits at +∞ keep the order of two functions on a half-line (a, ∞):
+// were the limit l of f above the limit m of g, past some point f would stay within half of l − m
+// of l and g within half of it of m, so g would lie below f at a point past a.
+var LimitAtPosInfinityLessEq = limitAtPosInfinityLessEqThm{family.Add(registry.ProofEntry{
+	Name: "LimitAtPosInfinityLessEq",
+	Key:  "prop_10ca28823486845e",
+	Build: family.Theorem(Statement{
+		Binders: "∀f g:(real → real). ∀a l m:real.",
+		Hypotheses: []string{
+			"∀x:real. a < x ⇒ f(x) ≤ g(x)",
+			"f ⟶ l (at +∞)",
+			"g ⟶ m (at +∞)",
+		},
+		Conclusion: "l ≤ m",
+	}, func(arg *Argument, f, g *Arrow[Real, Real], a, l, m *Expr[Real], below, limitF, limitG Fact) {
+		above := arg.SupposeNot()
+		_, nearF := arg.ObtainAs[Real](
+			"past some M the values of f lie within half of l − m of l",
+			"∃M:real. ∀x:real. M < x ⇒ |f(x) - l| < (l - m) / &2",
+			ByArith(above, limitF, RealLimitAtPosInfinityDef))
+		_, nearG := arg.ObtainAs[Real](
+			"past some N the values of g lie within half of l − m of m",
+			"∃N:real. ∀x:real. N < x ⇒ |g(x) - m| < (l - m) / &2",
+			ByArith(above, limitG, RealLimitAtPosInfinityDef))
+		past := arg.TermAs[Real]("|M| + |N| + |a| + &1")
+		arg.Show(
+			"at a point past M, N and a the value of g lies below that of f, yet not below it",
+			ByArith(above, nearF.At(past), nearG.At(past), below.At(past)))
+	}),
 })}
 
 // LimitAtSqueeze — a function pinned between two functions with one

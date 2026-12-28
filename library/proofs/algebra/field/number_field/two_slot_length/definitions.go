@@ -170,22 +170,37 @@ var SlotPairEnergyLengthDef = slotPairEnergyLengthDefThm{family.Define(registry.
 		"representatives have values at most x and at most y. It is meant for x ≥ 0 and y ≥ 0.",
 })}
 
-var WindowCrossTermDef = windowCrossTermDefThm{family.Define(registry.DefEntry{
-	Name:  "WindowCrossTermDef",
-	Key:   "prop_f3d210f8ab4db0f0",
-	Deps:  []registry.EntryLike{},
-	Const: "window_cross_term",
+// WindowContactDef — the contact of the two windows at the place of the
+// valuation ring O above the prime p, at the first power of p: the sum, over
+// the labels g, of the number M of far leaves times log p / p times the
+// integral against du/u² over the frequencies u at which the label g lies in
+// the near band and the label Fr∘g at the frequency p · u in the far band, Fr
+// the Frobenius of the place in the group of the host field.
+var WindowContactDef = windowContactDefThm{family.Define(registry.DefEntry{
+	Name:  "WindowContactDef",
+	Key:   "prop_48ef7f5734908665",
+	Const: "window_contact",
 	Type:  "double_window → num → set(complex) → real",
 	Equations: []string{
 		"∀𝒲:double_window. ∀p:num. ∀O:set(complex). " +
-			"    window_cross_term(𝒲, p, O) = " +
-			"    Σ_{j∈{j:num | 0 < j ∧ &p ^ j < exp(𝒲.offset + 𝒲.width)}} (Σ_{g∈nf_group(𝒲.host).carrier} &window_far_leaves(𝒲.offset) * log(&p) / &p ^ j * lebesgue_integral(λu:real. window_band(𝒲.base, 𝒲.width, permutation_identity, &0, g, u) * window_band(𝒲.base, 𝒲.width, 𝒲.frobenius, 𝒲.offset, permutation_pow(place_frobenius(p, O, 𝒲.host), j) * g, &p ^ j * u) / u ^ 2))",
+			"    window_contact(𝒲, p, O) = " +
+			"    Σ_{g∈nf_group(𝒲.host).carrier} &window_far_leaves(𝒲.offset) * " +
+			"    log(&p) / " +
+			"    &p * " +
+			"    lebesgue_integral(λu:real. " +
+			"            window_band(𝒲.base, 𝒲.width, permutation_identity, &0, g, u) * " +
+			"            window_band(𝒲.base, " +
+			"                𝒲.width, " +
+			"                𝒲.frobenius, " +
+			"                𝒲.offset, " +
+			"                place_frobenius(p, O, 𝒲.host) * g, " +
+			"                &p * u) / " +
+			"            u ^ 2)",
 	},
-	Reading: "The cross term of the two windows at the place of the valuation ring O above p. " +
-		"A base frequency u with the label g lies in the near band at shift 0, and the slot on the " +
-		"same component at shift j has the frequency p^j·u and the label Fr^j∘g, Fr the Frobenius of " +
-		"the place in the group of E. Where that slot lies in the far band the full contact of the " +
-		"two slots, the number M of far leaves times log p / p^j, is divided by u and integrated " +
-		"against du/u. The sum runs over the shifts j ≥ 1 and the labels g. It is meant for a prime " +
-		"p unramified in E and a width b below log 2, where each band meets at most one shift.",
+	Reading: "It is the term of the shift one of the cross term of the two windows at the place. " +
+		"With l < u the ends of the frequencies of the near band that p carries into the far band, it is " +
+		"M · log p / p · (1/l − 1/u) times the number of labels over the identity of the base field that " +
+		"the Frobenius of the place carries to labels over the Frobenius class of the window, and it " +
+		"vanishes unless exp(x − b) < p < exp(x + b). Tapping the difference of a near and a far output " +
+		"modulo a power of p, with the jets of both supplied, costs this much less than its capacity.",
 })}

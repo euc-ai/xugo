@@ -158,13 +158,11 @@ var SpectralFiniteSumBound = spectralFiniteSumBoundThm{family.Add(registry.Proof
 		finiteJ := arg.Have(
 			"there are finitely many sites",
 			"finite(J)",
-			By(onT, site_tensor.OnFinite.At(ringOps, J, T)))
+			ByStructure(onT))
 		finiteLabels := arg.Have(
 			"T has finitely many labels at each site",
 			"∀s:B. finite(T.labels(s))",
-			By(
-				onT,
-				At(site_tensor.OnLabelsFinite.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[B]()), ringOps, J, T)))
+			ByStructure(onT))
 		padded := arg.Have(
 			"off the sites the labels of T are the padding label",
 			"∀s:B. s ∉ J ⇒ T.labels(s) = {λk:num. 0}",
@@ -204,7 +202,8 @@ var SpectralFiniteSumBound = spectralFiniteSumBoundThm{family.Add(registry.Proof
 			"a finite partial sum of the summands is a tensor in the format of T",
 			"∀X:set(D). finite(X) ∧ X ⊆ S ⇒ site_tensor_on(R, J, «partialSum»(X))",
 			Derive(func(b *Argument) {
-				X := b.FixAs[Set[D]]("X")
+				b.FixAs[Set[D]]("X")
+				additive := comm_ring.AddMonoidOn.Read(R)
 				given := b.Conjuncts(
 					b.Assume(),
 					"X is finite",
@@ -221,12 +220,7 @@ var SpectralFiniteSumBound = spectralFiniteSumBoundThm{family.Add(registry.Proof
 							BySets(Normalized, inS, coefficientsIn))
 						c.Show(
 							"so does the finite sum",
-							By(
-								finiteX,
-								termsIn,
-								finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(R)).At(
-									X,
-									c.TermAs[Fun[D, A]]("λi:D. G(i).coeff(y)"))))
+							ByModuleSum(additive, finiteX, termsIn))
 					}))
 				sumVanishes := b.Have(
 					"and it vanishes off the words of T",
@@ -246,12 +240,7 @@ var SpectralFiniteSumBound = spectralFiniteSumBoundThm{family.Add(registry.Proof
 							BySets(Normalized, inS, offWords, off))
 						c.Show(
 							"so does the finite sum",
-							By(
-								finiteX,
-								termsVanish,
-								finite_sum.ModuleSumIdentity.Read(comm_ring.AddMonoidOn.Read(R)).At(
-									X,
-									c.TermAs[Fun[D, A]]("λi:D. G(i).coeff(y)"))))
+							ByModuleSum(additive, finiteX, termsVanish))
 					}))
 				b.Show(
 					"so the partial sum meets the conditions of a tensor on J",

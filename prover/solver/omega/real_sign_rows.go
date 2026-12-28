@@ -205,7 +205,7 @@ func realMulSigns(fa, fb realSignFact) (realSignFact, bool) {
 // polyMul fuse left as one opaque product may be nested some other way, and a
 // row about a differently-spelled term would be a row about a different atom.
 func realMonomialSign(m Term, signs []realSignFact) (realSignFact, bool) {
-	factors := realDecomposeStar(m)
+	factors := realDomain.flatFactors(m)
 	if len(factors) < 2 {
 		return realSignFact{}, false
 	}
@@ -243,7 +243,7 @@ func realMonomialFactors(t Term) ([]Term, bool) {
 	if !ok || !lf.konst.isZero() || len(lf.monos) != 1 || !lf.monos[0].coeff.isOne() {
 		return nil, false
 	}
-	factors := slices.Clone(realDecomposeStar(lf.monos[0].atom))
+	factors := realDomain.flatFactors(lf.monos[0].atom)
 	slices.SortStableFunc(factors, func(a, b Term) int { return a.Compare(b) })
 	return factors, true
 }
@@ -414,7 +414,7 @@ func realSignBridge(l, r Term) (*prop.PropWrapper, bool) {
 // m's atoms — and may spell a quotient where m spells the inverse — so the
 // full ring carries the sign across `⊢ product = m`.
 func realMonomialSignByPieces(m Term, signs []realSignFact) (realSignFact, bool) {
-	target := slices.Clone(realDecomposeStar(m))
+	target := realDomain.flatFactors(m)
 	if len(target) < 2 {
 		return realSignFact{}, false
 	}
@@ -456,7 +456,7 @@ func realMonomialSignByPieces(m Term, signs []realSignFact) (realSignFact, bool)
 // rows are built again from the same differences each time
 // (real_products.go).
 func realSquareSign(m Term) (*prop.PropWrapper, bool) {
-	factors := realDecomposeStar(m)
+	factors := realDomain.flatFactors(m)
 	if len(factors) < 2 {
 		return nil, false
 	}
@@ -519,18 +519,39 @@ func realOfNumNonneg(atom Term) (*prop.PropWrapper, bool) {
 	return bridge.EqSym().EqMP(zeroLe(n)), true
 }
 
+// realCastPowerNonneg proves `⊢ &0 ≤ &n ^ e` for a power over a cast: the
+// cast is nonnegative because its num is, and so is a power of it
+// (PowNonneg).
+func realCastPowerNonneg(factor Term) (*prop.PropWrapper, bool) {
+	x, e, ok := MatchesRealPow(factor)
+	if !ok || realPowNonnegThm() == nil {
+		return nil, false
+	}
+	base, ok := realOfNumNonneg(x)
+	if !ok {
+		return nil, false
+	}
+	zero := realLit(0)
+	imp := realImplyLeaf(realPowNonnegThm(), []Term{x, e}, imply(realLeT(zero, x), realLeT(zero, factor)))
+	return mp(imp, base), true
+}
+
 // realCastFactorSigns adds to signs the sign of every `&n` factor of the
-// monomials, where the set states none of its own: a cast is nonnegative
-// because its num is (realOfNumNonneg). A product of casts — what the
-// cast basis reads `&(a * b)` as — then has, by the fold, the sign the one
-// unknown `&(a * b)` has.
+// monomials and of every power over one, where the set states none of its
+// own: a cast is nonnegative because its num is (realOfNumNonneg), and a
+// power of it with it (realCastPowerNonneg). A product of casts and a
+// power over a cast — what the cast basis reads `&(a * b)` and `&(a ^ n)`
+// as — then have, by the fold, the sign the one unknown `&(a * b)` or
+// `&(a ^ n)` has.
 func realCastFactorSigns(signs []realSignFact, monos []Term) []realSignFact {
 	for _, m := range monos {
-		for _, factor := range realDecomposeStar(m) {
+		for _, factor := range realDomain.flatFactors(m) {
 			if _, stated := realLookupSign(signs, factor); stated {
 				continue
 			}
 			if w, ok := realOfNumNonneg(factor); ok {
+				signs = append(signs, realSignFact{term: factor, proof: w, nonneg: true})
+			} else if w, ok := realCastPowerNonneg(factor); ok {
 				signs = append(signs, realSignFact{term: factor, proof: w, nonneg: true})
 			}
 		}
@@ -544,10 +565,9 @@ func realCastFactorSigns(signs []realSignFact, monos []Term) []realSignFact {
 func realSignAtoms(atoms []Term) []Term {
 	var bearing []Term
 	for _, atom := range atoms {
-		_, _, isProduct := realDomain.matchStar(atom)
 		_, isOfNum := MatchesRealOfNum(atom)
 		_, isInv := MatchesRealInv(atom)
-		if isProduct || isOfNum || isInv {
+		if realDomain.isProductAtom(atom) || isOfNum || isInv {
 			bearing = append(bearing, atom)
 		}
 	}
@@ -569,7 +589,13 @@ func realMonomialSignConstraints(cs []LinConstraint) []LinConstraint {
 // sign is then a row of the model's refutation in its own name, never a
 // sign row's premise.
 func realMonomialSignRows(facts, over []LinConstraint) []LinConstraint {
-	monos := realSignAtoms(realDomain.atomsOf(over))
+	return realMonomialSignRowsAt(facts, realDomain.atomsOf(over))
+}
+
+// realMonomialSignRowsAt is realMonomialSignRows for the atoms given, the
+// atoms of a set of rows in the order the rows meet them.
+func realMonomialSignRowsAt(facts []LinConstraint, atoms []Term) []LinConstraint {
+	monos := realSignAtoms(atoms)
 	if len(monos) == 0 {
 		return nil
 	}
@@ -600,6 +626,11 @@ func realMonomialSignRows(facts, over []LinConstraint) []LinConstraint {
 		// here (subneg.go's guard); its expansion rides beside its sign.
 		if r, ok := realSubneg.expansionRow(m); ok {
 			extra = append(extra, r)
+		}
+		// A power over a cast standing alone is nonnegative as the cast it
+		// is the reading of is; a fold of stated signs may say more.
+		if w, ok := realCastPowerNonneg(m); ok {
+			extra = append(extra, LinConstraint{Lhs: realLit(0), Rhs: m, Op: opLE, HypProof: w})
 		}
 		// Both readings are emitted, never one instead of the other: an even
 		// monomial whose factors are all POSITIVE is strictly positive, and

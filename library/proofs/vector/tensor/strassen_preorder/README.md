@@ -72,6 +72,8 @@ When every Strassen character is strictly smaller at x than at y, one positive c
 | `MultiplicativeState` | A relation that holds at zero, adds, absorbs no copies of the unit, is carried by multiplication and bounds each point by copies of the unit has a multiplicative state normalized at the unit. |
 | `NonzeroCopiesDominate` | A nonzero y dominates any x after enough copies: x ≤ B·y for some positive B. |
 | `NormalizedState` | A relation that holds at zero, adds, absorbs no copies of the unit and bounds each point by copies of the unit has a state normalized at the unit. |
+| `OrderRefl` | Each element of the carrier lies below itself. |
+| `OrderTrans` | For carrier elements, x ≤ y and y ≤ t imply x ≤ t. |
 | `PowerIn` | Every power of an element of the carrier lies in the carrier. |
 | `PowerMonotone` | In a Strassen preorder, x ≤ y gives xⁿ ≤ yⁿ. |
 | `RowComparisonsFeasible` | A finite system of comparisons between combinations of finitely many elements, under a relation that holds at zero, adds and absorbs no copies of the unit, has a real solution. |

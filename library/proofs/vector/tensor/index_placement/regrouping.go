@@ -47,10 +47,7 @@ var GroupProduct = groupProductThm{family.Add(registry.ProofEntry{
 		Abbrev: Abbrev{
 			{Name: "placedProduct", Text: "site_group(R, site_product(R, T, U), x)"},
 			{Name: "productOfPlaced", Text: "site_product(R, site_group(R, T, x), site_group(R, U, x))"},
-			// The choices of V's labels over the indices placed at b, and the two
-			// readings of a label: a pack of pairs as a pair of packs, and back.
-			{Name: "choices", Text: "λV:site_tensor(A, num). λb:B. " +
-				"    indexed_functions({i:num | x(i) = b}, λi:num. λk:num. 0, V.labels)"},
+			// The two readings of a label: a pack of pairs as a pair of packs, and back.
 			{Name: "pairOfPacks", Text: "λw:(num → num). " +
 				"    label_pair(label_pack(λi:num. λk:num. w(num_pair(i, 2 * k))), " +
 				"        label_pack(λi:num. λk:num. w(num_pair(i, 2 * k + 1))))"},
@@ -116,11 +113,12 @@ var GroupProduct = groupProductThm{family.Add(registry.ProofEntry{
 									"u is a label of X at s",
 									"v is a label of Y at s",
 									"z(s) pairs u with v")
+								uInX, vInY, isPair := parts[0], parts[1], parts[2]
 								c.Show(
 									"the even places of the pair read u and the odd places v",
-									parts[2].Rw(),
+									isPair.Rw(),
 									Simp(Fwd(site_tensor.LabelPairEval)),
-									By(parts[0], parts[1]))
+									By(uInX, vInY))
 							}))
 						halves := b.Have(
 							"so the halves of z are a choice from X and one from Y over S, λk. 0 off S",
@@ -146,39 +144,20 @@ var GroupProduct = groupProductThm{family.Add(registry.ProofEntry{
 							"u is a choice from X over S",
 							"v is a choice from Y over S",
 							"z pairs u with v")
-						uSites := b.Unfolded(parts[0], indexed_functions.IndexedFunctionsDef)
-						vSites := b.Unfolded(parts[1], indexed_functions.IndexedFunctionsDef)
+						fromX, fromY, isPairing := parts[0], parts[1], parts[2]
+						uSites := b.Unfolded(fromX, indexed_functions.IndexedFunctionsDef)
+						vSites := b.Unfolded(fromY, indexed_functions.IndexedFunctionsDef)
 						offS := b.Have(
 							"off S both are λk. 0, and so is their pair",
 							"∀s:B. s ∉ S ⇒ label_pair(u(s), v(s)) = (λk:num. 0)",
 							By(uSites, vSites, site_tensor.LabelPairZero))
 						b.Show(
 							"on S the pairing takes the pair of a label of X and one of Y",
-							parts[2].Rw(),
+							isPairing.Rw(),
 							Simp(Fwd(indexed_functions.IndexedFunctionsDef)),
 							By(offS, uSites, vSites))
 					})
 			})
-		choiceLabels := ctx.Lemma(Statement{
-			Binders: "∀R:ring_ops(A). ∀J:set(B). ∀T:site_tensor(A, B). ∀y:(B → num → num). ∀s:B.",
-			Hypotheses: []string{
-				"site_tensor_on(R, J, T)",
-				"y ∈ indexed_functions(J, λt:B. λk:num. 0, T.labels)",
-			},
-			Conclusion: "y(s) ∈ T.labels(s)",
-		}, func(
-			a *Argument,
-			R *Expr[RingOps[A]],
-			J *Expr[Set[B]],
-			T *Expr[SiteTensor[A, B]],
-			y *Arrow2[B, Nat, Nat],
-			s *Expr[B],
-			onJ, choice Fact,
-		) {
-			a.Show(
-				"on J y takes T's labels, and off J the label λk. 0, T's one label there",
-				BySets(a.Unfolded(choice, indexed_functions.IndexedFunctionsDef), site_tensor.OnOutside.Read(onJ)))
-		})
 		return ctx.Theorem(headline, func(
 			a *Argument,
 			R comm_ring.CommRingFact[on.R],
@@ -215,7 +194,7 @@ var GroupProduct = groupProductThm{family.Add(registry.ProofEntry{
 					"    {label_pack(λi:num. label_pair(u(i), v(i))) | "+
 					"        u, "+
 					"        v | "+
-					"        u ∈ «choices»(T, b) ∧ v ∈ «choices»(U, b)}",
+					"        u ∈ «fibreChoices»(x, T.labels, b) ∧ v ∈ «fibreChoices»(x, U.labels, b)}",
 				Simp(Fwd(SiteGroupDef), Fwd(site_tensor.SiteLabelsDef), Fwd(pairChoices)),
 				BySets())
 			pairedLabels := a.Have(
@@ -223,7 +202,10 @@ var GroupProduct = groupProductThm{family.Add(registry.ProofEntry{
 					"the packs of a choice of T's labels and one of U's",
 				"∀b:B. "+
 					"    «productOfPlaced».labels(b) = "+
-					"    {label_pair(label_pack(u), label_pack(v)) | u, v | u ∈ «choices»(T, b) ∧ v ∈ «choices»(U, b)}",
+					"    {label_pair(label_pack(u), label_pack(v)) | "+
+					"        u, "+
+					"        v | "+
+					"        u ∈ «fibreChoices»(x, T.labels, b) ∧ v ∈ «fibreChoices»(x, U.labels, b)}",
 				Derive(func(b *Argument) {
 					b.FixAs[B]("b")
 					b.Do(Simp(
@@ -242,11 +224,12 @@ var GroupProduct = groupProductThm{family.Add(registry.ProofEntry{
 								"p packs a choice of T's labels",
 								"q packs a choice of U's labels",
 								"w pairs p with q")
-							_, packedT := c.Unpack(parts[0], "u")
-							_, packedU := c.Unpack(parts[1], "v")
+							packsT, packsU, pairsPQ := parts[0], parts[1], parts[2]
+							_, packedT := c.Unpack(packsT, "u")
+							_, packedU := c.Unpack(packsU, "v")
 							c.Show(
 								"w pairs the pack of u with the pack of v",
-								By(parts[2], packedT, packedU))
+								By(pairsPQ, packedT, packedU))
 						})
 					b.Backward(
 						"the pair of the packs of two choices pairs two packed choices",
@@ -257,10 +240,11 @@ var GroupProduct = groupProductThm{family.Add(registry.ProofEntry{
 								"u is a choice of T's labels",
 								"v is a choice of U's labels",
 								"w pairs the pack of u with the pack of v")
+							choiceU, choiceV, pairsPacks := parts[0], parts[1], parts[2]
 							c.Show(
 								"the packs of u and v are labels of the placed tensors",
-								parts[2].Rw(),
-								By(parts[0], parts[1]))
+								pairsPacks.Rw(),
+								By(choiceU, choiceV))
 						})
 				}))
 			packsToPair := a.Have(
@@ -278,7 +262,7 @@ var GroupProduct = groupProductThm{family.Add(registry.ProofEntry{
 				Simp(Fwd(LabelPackEval), Fwd(site_tensor.LabelPairEval)),
 				Basic())
 			zeros := a.Have(
-				"read as a pair of packs, λk. 0 is itself: the pair of the packs of zero labels",
+				"read as a pair of packs, λk. 0 is itself: the pair of the packs of empty labels",
 				"«pairOfPacks»(λk:num. 0) = (λk:num. 0)",
 				Simp(Fwd(LabelPackZero), Fwd(site_tensor.LabelPairZero)),
 				Basic())
@@ -286,8 +270,10 @@ var GroupProduct = groupProductThm{family.Add(registry.ProofEntry{
 				"at the packs of the pairings of Y(b) and Z(b) the placed product's "+
 					"coefficient is T's at Y times U's at Z, read in the fibres",
 				Statement{
-					Binders:    "∀Y Z:(B → num → num → num).",
-					Hypotheses: []string{"∀b:B. Y(b) ∈ «choices»(T, b) ∧ Z(b) ∈ «choices»(U, b)"},
+					Binders: "∀Y Z:(B → num → num → num).",
+					Hypotheses: []string{
+						"∀b:B. Y(b) ∈ «fibreChoices»(x, T.labels, b) ∧ Z(b) ∈ «fibreChoices»(x, U.labels, b)",
+					},
 					Conclusion: "«placedProduct».coeff(λb:B. label_pack(λi:num. label_pair(Y(b, i), Z(b, i)))) = " +
 						"T.coeff(λi:num. Y(x(i), i)) * U.coeff(λi:num. Z(x(i), i))",
 				},
@@ -297,7 +283,7 @@ var GroupProduct = groupProductThm{family.Add(registry.ProofEntry{
 					fibres := b.Assume()
 					pairings := b.Have(
 						"the pairing of Y(b) and Z(b) is a choice of the product's labels over the indices placed at b",
-						"∀b:B. (λi:num. label_pair(Y(b, i), Z(b, i))) ∈ «choices»(site_product(R, T, U), b)",
+						"∀b:B. (λi:num. label_pair(Y(b, i), Z(b, i))) ∈ «fibreChoices»(x, site_product(R, T, U).labels, b)",
 						Simp(Fwd(pairChoices)),
 						By(fibres))
 					indices := b.Have(
@@ -325,8 +311,10 @@ var GroupProduct = groupProductThm{family.Add(registry.ProofEntry{
 				"and at the pairs of the packs of Y(b) and Z(b) the "+
 					"coefficient of the product of the placed tensors is the same",
 				Statement{
-					Binders:    "∀Y Z:(B → num → num → num).",
-					Hypotheses: []string{"∀b:B. Y(b) ∈ «choices»(T, b) ∧ Z(b) ∈ «choices»(U, b)"},
+					Binders: "∀Y Z:(B → num → num → num).",
+					Hypotheses: []string{
+						"∀b:B. Y(b) ∈ «fibreChoices»(x, T.labels, b) ∧ Z(b) ∈ «fibreChoices»(x, U.labels, b)",
+					},
 					Conclusion: "«productOfPlaced».coeff(λb:B. label_pair(label_pack(Y(b)), label_pack(Z(b)))) = " +
 						"T.coeff(λi:num. Y(x(i), i)) * U.coeff(λi:num. Z(x(i), i))",
 				},
@@ -372,11 +360,12 @@ var GroupProduct = groupProductThm{family.Add(registry.ProofEntry{
 						"u is a choice of T's labels at b",
 						"v is a choice of U's labels at b",
 						"w packs the pairing of u and v")
+					choiceU, choiceV, packsPairing := parts[0], parts[1], parts[2]
 					b.Show(
 						"w goes to the pair of the packs of u and v",
-						parts[2].Rw(),
+						packsPairing.Rw(),
 						Simp(Fwd(packsToPair), Fwd(pairedLabels)),
-						By(parts[0], parts[1]))
+						By(choiceU, choiceV))
 				}))
 			labelsBack := a.Have(
 				"and back: each pair of packs reads as a pack of pairs, a label "+
@@ -395,11 +384,12 @@ var GroupProduct = groupProductThm{family.Add(registry.ProofEntry{
 						"u is a choice of T's labels at b",
 						"v is a choice of U's labels at b",
 						"w pairs the packs of u and v")
+					choiceU, choiceV, pairsPacks := parts[0], parts[1], parts[2]
 					b.Show(
 						"w goes to the pack of the pairing of u and v, which reads as the pair of their packs",
-						parts[2].Rw(),
+						pairsPacks.Rw(),
 						Simp(Fwd(pairToPacks), Fwd(packsToPair), Fwd(placedLabels)),
-						By(parts[0], parts[1]))
+						By(choiceU, choiceV))
 				}))
 			coefficients := a.Have(
 				"at a choice y of the placed product's labels its coefficient "+
@@ -416,21 +406,23 @@ var GroupProduct = groupProductThm{family.Add(registry.ProofEntry{
 					everywhere := b.Have(
 						"y takes a label of the placed product at every site",
 						"∀b:B. y(b) ∈ «placedProduct».labels(b)",
-						By(choice, onPlaced, At(choiceLabels, ring, J, placed, y)))
+						By(choice, onPlaced, At(site_tensor.WordLabelAtSite, ring, J, placed, y)))
 					off := b.Have(
 						"and off the image of I the label λk. 0",
 						"∀b:B. b ∉ image(x, I) ⇒ y(b) = (λk:num. 0)",
-						By(choice, indexed_functions.IndexedFunctionsInactive))
+						ByIndex(choice))
 					atSites := b.Have(
 						"at each site y packs the pairing of a choice of T's labels and one of U's",
 						"∀b:B. ∃u v:(num → num → num). "+
-							"    u ∈ «choices»(T, b) ∧ v ∈ «choices»(U, b) ∧ y(b) = label_pack(λi:num. label_pair(u(i), v(i)))",
+							"    u ∈ «fibreChoices»(x, T.labels, b) ∧ "+
+							"    v ∈ «fibreChoices»(x, U.labels, b) ∧ "+
+							"    y(b) = label_pack(λi:num. label_pair(u(i), v(i)))",
 						By(b.Simplified(everywhere, Fwd(placedLabels))))
 					Y, Z, chosen := b.Obtain2As[Fun3[B, Nat, Nat, Nat], Fun3[B, Nat, Nat, Nat]](
 						"choose the two choices at every site b, Y(b) and Z(b)",
 						"∃Y Z:(B → num → num → num). ∀b:B. "+
-							"    Y(b) ∈ «choices»(T, b) ∧ "+
-							"    Z(b) ∈ «choices»(U, b) ∧ "+
+							"    Y(b) ∈ «fibreChoices»(x, T.labels, b) ∧ "+
+							"    Z(b) ∈ «fibreChoices»(x, U.labels, b) ∧ "+
 							"    y(b) = label_pack(λi:num. label_pair(Y(b, i), Z(b, i)))",
 						By(atSites))
 					read := b.Have(
@@ -693,26 +685,28 @@ var GroupDiagonal = groupDiagonalThm{family.Add(registry.ProofEntry{
 						b.Assume(),
 						"Y is a choice of the placed diagonal's labels",
 						"Y packs no diagonal choice")
+					choiceY, packsNone := given[0], given[1]
 					t, unpacked := b.ObtainAs[Fun2[Nat, Nat, Nat]](
 						"Y is the pack of a choice t of the diagonal's labels on I",
 						"∃t:(num → num → num). Y = «pack»(x, t) ∧ t ∈ «indexChoices»",
-						By(given[0], onto, set_basic.InImage))
+						By(choiceY, onto, set_basic.InImage))
 					parts := b.Conjuncts(
 						unpacked,
 						"Y is the pack of t",
 						"t is a choice of the diagonal's labels on I")
+					packOfT, choiceT := parts[0], parts[1]
 					notDiagonal := b.Have(
 						"so t is no diagonal choice",
 						"¬(∃l:(num → num). l ∈ L ∧ t = «diagonalChoice»(l))",
-						By(parts[0], given[1]))
+						By(packOfT, packsNone))
 					b.Show(
 						"packing keeps the coefficient, and the diagonal vanishes off its diagonal choices",
-						parts[0].Rw(),
+						packOfT.Rw(),
 						CalcEq(
 							Leg(
 								b.TermAs[A]("site_diagonal(R, I, L).coeff(t)"),
 								"packing keeps the coefficient",
-								By(parts[1], keeps.At(t))),
+								By(choiceT, keeps.At(t))),
 							FinalLeg(
 								"t is no diagonal choice",
 								Simp(Fwd(site_tensor.SiteDiagonalDef), Fwd(site_tensor.SiteCoeffDef)),
@@ -773,9 +767,6 @@ var GroupDiagonal = groupDiagonalThm{family.Add(registry.ProofEntry{
 		) {
 			ring := a.TermAs[RingOps[A]]("R")
 			J := a.TermAs[Set[B]]("image(x, I)")
-			zero := a.TermAs[Fun2[B, Nat, Nat]]("λb:B. λk:num. 0")
-			placedLabels := a.TermAs[Fun[B, Set[Fun[Nat, Nat]]]]("«placedDiagonal».labels")
-			diagonalLabels := a.TermAs[Fun[B, Set[Fun[Nat, Nat]]]]("«imageDiagonal».labels")
 			imageChoices := a.TermAs[Set[Fun2[B, Nat, Nat]]]("«imageChoices»")
 			terms := a.TermAs[Fun[Fun2[B, Nat, Nat], A]]("«term»(Y)")
 			finiteJ := site_tensor.OnFinite.Read(onDiagonal)
@@ -784,10 +775,12 @@ var GroupDiagonal = groupDiagonalThm{family.Add(registry.ProofEntry{
 				"the packs of the diagonal choices are choices of the placed diagonal's labels",
 				"where it is one",
 				"and at its other choices it is zero")
+			packedIn, oneAtPacks, zeroElsewhere := placed[0], placed[1], placed[2]
 			image := a.Conjuncts(
 				At(imageIndicator, ring, I, L, x),
 				"the diagonal choices on the image are choices of the image diagonal's labels",
 				"where the image diagonal is one, and zero elsewhere")
+			diagonalIn, imageCoefficient := image[0], image[1]
 			productOne := a.Have(
 				"a product of indicators whose every factor is one is one",
 				Statement{
@@ -813,12 +806,13 @@ var GroupDiagonal = groupDiagonalThm{family.Add(registry.ProofEntry{
 						b.Assume(),
 						"s is a site of the image of I",
 						"Y(s) is not the pack of the diagonal choice of Z(s) at s")
+					inJ, notPack := given[0], given[1]
 					b.Show(
 						"the factor at s is zero, and zero absorbs the product of the factors, each one or zero",
 						By(
 							finiteJ,
-							given[0],
-							given[1],
+							inJ,
+							notPack,
 							comm_ring.MulLeftZeroOn.Read(R),
 							comm_ring.OneIn.Read(R),
 							comm_ring.ZeroIn.Read(R),
@@ -847,7 +841,7 @@ var GroupDiagonal = groupDiagonalThm{family.Add(registry.ProofEntry{
 			finiteChoices := a.Have(
 				"the image diagonal has finitely many choices of labels on the image of I",
 				"finite(«imageChoices»)",
-				By(finiteJ, site_tensor.OnLabelsFinite.Read(onDiagonal), indexed_functions.IndexedFunctionsFinite))
+				ByIndex(finiteJ, site_tensor.OnLabelsFinite.Read(onDiagonal)))
 			a.Cases(a.Term("∃l:(num → num). l ∈ L ∧ Y = «pack»(x, «diagonalChoice»(l))"))
 			a.When(
 				"Y packs the diagonal choice of a label l: the sum keeps its one term, at the diagonal choice of l",
@@ -880,25 +874,22 @@ var GroupDiagonal = groupDiagonalThm{family.Add(registry.ProofEntry{
 								c.Assume(),
 								"Z is a choice of the image diagonal's labels",
 								"other than the diagonal choice of l")
+							choiceZ, notDiagonalL := given[0], given[1]
 							s, differ := c.ObtainAs[B](
 								"a site s of the image where Z does not take l",
 								"∃s:B. s ∈ image(x, I) ∧ Z(s) ≠ «imageDiagonalChoice»(l, s)",
-								By(
-									given[0],
-									given[1],
-									inL,
-									image[0].At(l),
-									indexed_functions.IndexedFunctionsExtensional.At(J, zero, diagonalLabels, Z, diagonalL)))
+								ByIndex(choiceZ, notDiagonalL, inL, diagonalIn.At(l)))
 							at := c.Conjuncts(
 								differ,
 								"s is a site of the image",
 								"Z(s) is not l")
+							inJ, notL := at[0], at[1]
 							zeroProduct := c.Have(
 								"Y(s) packs the diagonal choice of l, not of Z(s), so the product of indicators at Z is zero",
 								"«indicatorProduct»(Y, Z) = R.zero",
 								By(
-									at[0],
-									at[1],
+									inJ,
+									notL,
 									aligned.At(s),
 									At(
 										separated,
@@ -919,7 +910,7 @@ var GroupDiagonal = groupDiagonalThm{family.Add(registry.ProofEntry{
 								b.TermAs[A]("R.one"),
 								"Y packs the diagonal choice of l",
 								isPacked.Rw(),
-								By(inL, placed[1].At(l))),
+								By(inL, oneAtPacks.At(l))),
 							Leg(
 								b.TermAs[A]("«term»(Y, «imageDiagonalChoice»(l))"),
 								"the term at the diagonal choice of l is one: every factor of its "+
@@ -928,7 +919,7 @@ var GroupDiagonal = groupDiagonalThm{family.Add(registry.ProofEntry{
 									aligned,
 									inL,
 									productOne.At(diagonalL),
-									image[1].At(diagonalL),
+									imageCoefficient.At(diagonalL),
 									comm_ring.OneIn.Read(R),
 									comm_monoid.LeftIdentityOn.Read(comm_ring.MulMonoidOn.Read(R)))),
 							FinalLeg(
@@ -936,7 +927,7 @@ var GroupDiagonal = groupDiagonalThm{family.Add(registry.ProofEntry{
 								By(
 									finiteChoices,
 									inL,
-									image[0].At(l),
+									diagonalIn.At(l),
 									termIn,
 									elsewhere,
 									finite_sum.ModuleSumAtOneIndex.Read(comm_ring.AddMonoidOn.Read(R)).At(
@@ -961,28 +952,20 @@ var GroupDiagonal = groupDiagonalThm{family.Add(registry.ProofEntry{
 										chosen,
 										"l is a label of L",
 										"Z is the diagonal choice of l")
+									inL, isDiagonal := parts[0], parts[1]
 									s, differ := d.ObtainAs[B](
 										"a site s of the image where Y is not the pack of the diagonal choice of l",
 										"∃s:B. s ∈ image(x, I) ∧ Y(s) ≠ «pack»(x, «diagonalChoice»(l), s)",
-										By(
-											choice,
-											parts[0],
-											notPacked,
-											placed[0].At(l),
-											indexed_functions.IndexedFunctionsExtensional.At(
-												J,
-												zero,
-												placedLabels,
-												Y,
-												d.TermAs[Fun2[B, Nat, Nat]]("«pack»(x, «diagonalChoice»(l))"))))
+										ByIndex(choice, inL, notPacked, packedIn.At(l)))
 									at := d.Conjuncts(
 										differ,
 										"s is a site of the image",
 										"Y(s) is not that pack")
+									inJ, notThatPack := at[0], at[1]
 									zeroProduct := d.Have(
 										"Z takes l at s, so the factor of its product of indicators at s is zero",
 										"«indicatorProduct»(Y, Z) = R.zero",
-										By(at[0], at[1], parts[1], productZero.At(Z, s)))
+										By(inJ, notThatPack, isDiagonal, productZero.At(Z, s)))
 									d.Show(
 										"zero times a coefficient in the carrier",
 										By(zeroProduct, coefficientIn.At(Z), comm_ring.MulLeftZeroOn.Read(R)))
@@ -992,7 +975,7 @@ var GroupDiagonal = groupDiagonalThm{family.Add(registry.ProofEntry{
 								func(d *Argument, notDiagonal Fact) {
 									d.Show(
 										"the image diagonal vanishes at Z, and a product in the carrier times zero is zero",
-										By(notDiagonal, image[1].At(Z), productIn.At(Z), comm_ring.MulRightZeroOn.Read(R)))
+										By(notDiagonal, imageCoefficient.At(Z), productIn.At(Z), comm_ring.MulRightZeroOn.Read(R)))
 								})
 						}))
 					b.Show(
@@ -1002,7 +985,7 @@ var GroupDiagonal = groupDiagonalThm{family.Add(registry.ProofEntry{
 							notPacked,
 							vanish,
 							finiteChoices,
-							placed[2].At(Y),
+							zeroElsewhere.At(Y),
 							finite_sum.ModuleSumIdentity.Read(comm_ring.AddMonoidOn.Read(R)).At(imageChoices, terms)))
 				})
 		})
@@ -1044,10 +1027,12 @@ var GroupDiagonal = groupDiagonalThm{family.Add(registry.ProofEntry{
 				"the packs of the diagonal choices are choices of the placed diagonal's labels",
 				"where it is one",
 				"and at its other choices it is zero")
+			packedIn, oneAtPacks, zeroElsewhere := placedSide[0], placedSide[1], placedSide[2]
 			imageSide := a.Conjuncts(
 				At(imageIndicator, ring, I, L, x),
 				"the diagonal choices on the image are choices of the image diagonal's labels",
 				"where the image diagonal is one, and zero elsewhere")
+			diagonalIn, imageCoefficient := imageSide[0], imageSide[1]
 			labels := a.Have(
 				"a label u of the image diagonal at a site s of the image goes to the "+
 					"pack of the diagonal choice of u at s, a label of the placed diagonal",
@@ -1066,16 +1051,17 @@ var GroupDiagonal = groupDiagonalThm{family.Add(registry.ProofEntry{
 						b.Assume(),
 						"s is a site of the image of I",
 						"u is a label of the image diagonal at s")
+					inJ, labelU := given[0], given[1]
 					inL := b.Have(
 						"at a site of the image the image diagonal's labels are L",
 						"u ∈ L",
-						By(given[0], given[1], site_tensor.SiteDiagonalDef, site_tensor.SiteLabelsDef))
+						By(inJ, labelU, site_tensor.SiteDiagonalDef, site_tensor.SiteLabelsDef))
 					b.Show(
 						"the pack of the diagonal choice of u is a choice of the placed diagonal's labels",
 						By(
-							given[0],
+							inJ,
 							inL,
-							placedSide[0].At(u),
+							packedIn.At(u),
 							indexed_functions.IndexedFunctionsCoordinate.At(
 								J,
 								zero,
@@ -1129,17 +1115,7 @@ var GroupDiagonal = groupDiagonalThm{family.Add(registry.ProofEntry{
 								}))
 							c.Show(
 								"two choices of the image diagonal's labels that agree on the image are equal",
-								By(
-									choice,
-									inL,
-									agree,
-									imageSide[0].At(l),
-									indexed_functions.IndexedFunctionsExtensional.At(
-										J,
-										zero,
-										diagonalLabels,
-										y,
-										c.TermAs[Fun2[B, Nat, Nat]]("«imageDiagonalChoice»(l)"))))
+								ByIndex(choice, inL, agree, diagonalIn.At(l)))
 						})
 					b.Backward(
 						"the copy of the diagonal choice of l packs the diagonal choice of l at every site of the image",
@@ -1157,18 +1133,7 @@ var GroupDiagonal = groupDiagonalThm{family.Add(registry.ProofEntry{
 								}))
 							c.Show(
 								"two choices of the placed diagonal's labels that agree on the image are equal",
-								By(
-									choice,
-									inL,
-									agree,
-									copied.At(y),
-									placedSide[0].At(l),
-									indexed_functions.IndexedFunctionsExtensional.At(
-										J,
-										zero,
-										placedLabels,
-										c.TermAs[Fun2[B, Nat, Nat]]("«copy»(y)"),
-										c.TermAs[Fun2[B, Nat, Nat]]("«pack»(x, «diagonalChoice»(l))"))))
+								ByIndex(choice, inL, agree, copied.At(y), packedIn.At(l)))
 						})
 				}))
 			coefficients := a.Have(
@@ -1189,20 +1154,21 @@ var GroupDiagonal = groupDiagonalThm{family.Add(registry.ProofEntry{
 							one := c.Have(
 								"the image diagonal is one at its diagonal choices",
 								"«imageDiagonal».coeff(y) = R.one",
-								By(diagonalChoice, imageSide[1].At(y)))
+								By(diagonalChoice, imageCoefficient.At(y)))
 							l, chosen := c.UnpackAs[Fun[Nat, Nat]](diagonalChoice, "l")
 							parts := c.Conjuncts(
 								chosen,
 								"l is a label of L",
 								"y is the diagonal choice of l")
+							inL, isDiagonal := parts[0], parts[1]
 							isPacked := c.Have(
 								"so the copy of y is the pack of the diagonal choice of l",
 								"«copy»(y) = «pack»(x, «diagonalChoice»(l))",
-								By(choice, parts[0], parts[1], copyDiagonal.At(y, l)))
+								By(choice, inL, isDiagonal, copyDiagonal.At(y, l)))
 							c.Show(
 								"where the placed diagonal is one",
 								isPacked.Rw(),
-								By(one, parts[0], placedSide[1].At(l)))
+								By(one, inL, oneAtPacks.At(l)))
 						})
 					b.Otherwise(
 						"y is no diagonal choice: both coefficients are zero",
@@ -1220,11 +1186,11 @@ var GroupDiagonal = groupDiagonalThm{family.Add(registry.ProofEntry{
 							zeroImage := c.Have(
 								"the image diagonal vanishes off its diagonal choices",
 								"«imageDiagonal».coeff(y) = R.zero",
-								By(notDiagonal, imageSide[1].At(y)))
+								By(notDiagonal, imageCoefficient.At(y)))
 							zeroPlaced := c.Have(
 								"and the placed diagonal at the copy of y, a choice that packs no diagonal choice",
 								"«placedDiagonal».coeff(«copy»(y)) = R.zero",
-								By(choice, notPacked, copied.At(y), placedSide[2].At(c.TermAs[Fun2[B, Nat, Nat]]("«copy»(y)"))))
+								By(choice, notPacked, copied.At(y), zeroElsewhere.At(c.TermAs[Fun2[B, Nat, Nat]]("«copy»(y)"))))
 							c.Show(
 								"both are zero",
 								By(zeroImage, zeroPlaced))

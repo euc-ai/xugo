@@ -147,49 +147,64 @@ func TestByArith_StructureRing_Abstract(t *testing.T) {
 // over ℝ (the twin's monomial basis) alike. The recorded step renders
 // back as Scaled(…). The equations scaled here define no variable — each
 // has a sum on its left; one that does is read at the definition and
-// needs no coefficient (TestByArith_EquationUnderAProduct).
+// needs no coefficient (TestByArith_EquationUnderAProduct). Over ℂ the
+// close needs the coefficients; over ℝ each equation is read at the
+// cofactor the goal's monomials give it and the unscaled premises close
+// too (TestByArith_EquationAtACofactorInSight), the coefficients read and
+// recorded where they are written.
 func TestByArith_ScaledPremise(t *testing.T) {
 	e := byArithEngine(t)
 	ctx := context.Background()
 	idx := func(i int) *int { return &i }
 	rows := []struct {
 		name, stmt, family string
+		// unscaled reports whether the premises close with no coefficient.
+		unscaled bool
 	}{
 		{"over ℂ", "∀p q u v b c e:complex. complex_add(p, q) = complex_mul(b, c) ⇒ complex_add(u, v) = complex_mul(c, e) ⇒ " +
-			"complex_mul(complex_add(p, q), e) = complex_mul(b, complex_add(u, v))", "complex/complex_field"},
-		{"over ℝ", "∀p q u v b c e:real. p + q = b * c ⇒ u + v = c * e ⇒ (p + q) * e = b * (u + v)", "real/real_field"},
+			"complex_mul(complex_add(p, q), e) = complex_mul(b, complex_add(u, v))", "complex/complex_field", false},
+		{"over ℝ", "∀p q u v b c e:real. p + q = b * c ⇒ u + v = c * e ⇒ (p + q) * e = b * (u + v)", "real/real_field", true},
 	}
 	for _, r := range rows {
 		t.Run(r.name, func(t *testing.T) {
-			info, err := e.CreateSession(ctx)
-			require.NoError(t, err)
-			s, err := e.getSession(info.ID)
-			require.NoError(t, err)
-			parsed := dsl.ParsePropTextInScope(r.stmt, &dsl.ParseScope{
-				ConstResolver: envConstResolver(s.env), StrictResolution: true, FreshenMetaLetters: true,
-			})
-			require.Empty(t, parsed.Errors, "add-goal %q", r.stmt)
-			s.mu.Lock()
-			gid := s.AddGoal(parsed.Prop)
-			s.mu.Unlock()
-			for _, typ := range []string{"strip_quant", "strip_imp", "strip_imp"} {
-				res, err := e.ApplyStep(ctx, info.ID, &ApplyStepRequest{GoalID: gid, Tactic: TacticReq{Type: typ}})
+			open := func() (sid, gid string) {
+				info, err := e.CreateSession(ctx)
 				require.NoError(t, err)
-				require.Len(t, res.Produced, 1)
-				gid = res.Produced[0].GoalID
+				s, err := e.getSession(info.ID)
+				require.NoError(t, err)
+				parsed := dsl.ParsePropTextInScope(r.stmt, &dsl.ParseScope{
+					ConstResolver: envConstResolver(s.env), StrictResolution: true, FreshenMetaLetters: true,
+				})
+				require.Empty(t, parsed.Errors, "add-goal %q", r.stmt)
+				s.mu.Lock()
+				gid = s.AddGoal(parsed.Prop)
+				s.mu.Unlock()
+				for _, typ := range []string{"strip_quant", "strip_imp", "strip_imp"} {
+					res, err := e.ApplyStep(ctx, info.ID, &ApplyStepRequest{GoalID: gid, Tactic: TacticReq{Type: typ}})
+					require.NoError(t, err)
+					require.Len(t, res.Produced, 1)
+					gid = res.Produced[0].GoalID
+				}
+				return info.ID, gid
 			}
-			// Without the coefficients the equations do not combine by integers.
-			bare, err := e.ApplyStep(ctx, info.ID, &ApplyStepRequest{GoalID: gid,
+			// Without the coefficients the equations do not combine by
+			// integers: over ℂ that is a decline, over ℝ each is read at
+			// its cofactor in sight.
+			sid, gid := open()
+			bare, err := e.ApplyStep(ctx, sid, &ApplyStepRequest{GoalID: gid,
 				Tactic: TacticReq{Type: "by", Arith: true, ByHyps: []ByHypSpec{{HypIndex: idx(0)}, {HypIndex: idx(1)}}}})
-			require.True(t, err != nil || bare.Effect != "close", "closed without the polynomial coefficients")
-			res, err := e.ApplyStep(ctx, info.ID, &ApplyStepRequest{GoalID: gid,
+			require.Equal(t, r.unscaled, err == nil && bare.Effect == "close", "the unscaled premises")
+			if r.unscaled {
+				sid, gid = open()
+			}
+			res, err := e.ApplyStep(ctx, sid, &ApplyStepRequest{GoalID: gid,
 				Tactic: TacticReq{Type: "by", Arith: true, ByHyps: []ByHypSpec{
 					{HypIndex: idx(0), Coefficient: "e"},
 					{HypIndex: idx(1), Coefficient: "b"},
 				}}})
 			require.NoError(t, err)
 			require.Equal(t, "close", res.Effect, "%s did not close with the scaled premises", r.name)
-			out, err := e.EmitSection(&EmitSectionRequest{SessionID: info.ID, Section: 0, FuncName: "Build_SCALED", Family: r.family})
+			out, err := e.EmitSection(&EmitSectionRequest{SessionID: sid, Section: 0, FuncName: "Build_SCALED", Family: r.family})
 			require.NoError(t, err)
 			// The coefficients and the premises are the closure's
 			// parameters, the opening strips lifted into its signature.
@@ -320,8 +335,7 @@ func byHypContaining(t *testing.T, e *Engine, sid, gid, sub string) *int {
 // exactly as a coefficient on a resident premise does: the reading is
 // the derived premise, asserted and resident before the scaling phase.
 // The law is the Weierstrass equation read at a curve's datum, y² = x³
-// + ax + b, and the goal is q times it; the equation's sides are
-// compound, so the closer cannot substitute it and needs the scaled row.
+// + ax + b, and the goal is q times it.
 func TestByArith_ScaledBareReading(t *testing.T) {
 	e := byArithEngine(t)
 	ctx := context.Background()
@@ -350,10 +364,6 @@ func TestByArith_ScaledBareReading(t *testing.T) {
 	datum := byHypContaining(t, e, info.ID, gid, "weierstrass(")
 	members := byHypContaining(t, e, info.ID, gid, "∈")
 	reading := LemmaWithSpec{Key: "elliptic_curve.WeierstrassEquation", ReadAt: &ReadAtSpec{HypIndex: datum}}
-	// Unscaled, the equation does not combine by integers with the goal.
-	bare, err := e.ApplyStep(ctx, info.ID, &ApplyStepRequest{GoalID: gid, Tactic: TacticReq{Type: "by", Arith: true,
-		ByHyps: []ByHypSpec{{HypIndex: field}, {HypIndex: members}}, WithLemmas: []LemmaWithSpec{reading}}})
-	require.True(t, err != nil || bare.Effect != "close", "closed without the coefficient on the reading")
 	reading.Coefficient = "q₀"
 	res, err := e.ApplyStep(ctx, info.ID, &ApplyStepRequest{GoalID: gid, Tactic: TacticReq{Type: "by", Arith: true,
 		ByHyps: []ByHypSpec{{HypIndex: field}, {HypIndex: members}}, WithLemmas: []LemmaWithSpec{reading}}})

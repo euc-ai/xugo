@@ -98,6 +98,34 @@ func (th congruenceThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], g, f 
 	return th.Inst[Type0]().At(s, g, f)
 }
 
+type constThm struct{ entry *registry.ProofEntry }
+
+func (th constThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th constThm) DepName() string { return th.entry.Name }
+
+func (th constThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th constThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th constThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], c ext.Typed[Int]) Fact {
+	return th.Inst[Type0]().At(s, c)
+}
+
+type constReading struct{ fact Fact }
+
+func (th constReading) AsFact() Fact { return th.fact }
+
+func (th constThm) Read(instance any) constReading {
+	return constReading{fact: Read(th.entry, instance)}
+}
+
+func (th constReading) At(c ext.Typed[Int]) Fact {
+	return th.fact.At(c)
+}
+
 type crossBlockSumThm struct{ entry *registry.ProofEntry }
 
 func (th crossBlockSumThm) Entry() *registry.ProofEntry { return th.entry }
@@ -168,6 +196,22 @@ func (th deltaThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th deltaThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Int]], a ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(s, f, a)
+}
+
+type enumerationFibreSumThm struct{ entry *registry.ProofEntry }
+
+func (th enumerationFibreSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th enumerationFibreSumThm) DepName() string { return th.entry.Name }
+
+func (th enumerationFibreSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th enumerationFibreSumThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th enumerationFibreSumThm) At[Type0 TypePhantom](R ext.Typed[ext.Set[Type0]], r ext.Typed[Nat], e ext.Typed[ext.Fun[Nat, Type0]], P ext.Typed[ext.Set[Type0]], G ext.Typed[ext.Fun[Type0, Int]], q ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(R, r, e, P, G, q)
 }
 
 type exchangeThm struct{ entry *registry.ProofEntry }
@@ -248,6 +292,34 @@ func (th finiteListingReading) AsFact() Fact { return th.fact }
 
 func (th finiteListingThm) Read(instance any) finiteListingReading {
 	return finiteListingReading{fact: Read(th.entry, instance)}
+}
+
+type imageThm struct{ entry *registry.ProofEntry }
+
+func (th imageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th imageThm) DepName() string { return th.entry.Name }
+
+func (th imageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th imageThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th imageThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Type1]], g ext.Typed[ext.Fun[Type1, Int]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, f, g)
+}
+
+type imageReading struct{ fact Fact }
+
+func (th imageReading) AsFact() Fact { return th.fact }
+
+func (th imageThm) Read(instance any) imageReading {
+	return imageReading{fact: Read(th.entry, instance)}
+}
+
+func (th imageReading) At[Type1 TypePhantom](g ext.Typed[ext.Fun[Type1, Int]]) Fact {
+	return th.fact.At(g)
 }
 
 type intDegreeAdditiveThm struct{ entry *registry.ProofEntry }
@@ -398,6 +470,34 @@ func (th matchScaledReading) At[Type0 TypePhantom](f, g ext.Typed[ext.Fun[Type0,
 	return th.fact.At(f, g, c, d)
 }
 
+type monotoneThm struct{ entry *registry.ProofEntry }
+
+func (th monotoneThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th monotoneThm) DepName() string { return th.entry.Name }
+
+func (th monotoneThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th monotoneThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th monotoneThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], f, g ext.Typed[ext.Fun[Type0, Int]]) Fact {
+	return th.Inst[Type0]().At(s, f, g)
+}
+
+type monotoneReading struct{ fact Fact }
+
+func (th monotoneReading) AsFact() Fact { return th.fact }
+
+func (th monotoneThm) Read(instance any) monotoneReading {
+	return monotoneReading{fact: Read(th.entry, instance)}
+}
+
+func (th monotoneReading) At[Type0 TypePhantom](f, g ext.Typed[ext.Fun[Type0, Int]]) Fact {
+	return th.fact.At(f, g)
+}
+
 type scalarLeftThm struct{ entry *registry.ProofEntry }
 
 func (th scalarLeftThm) Entry() *registry.ProofEntry { return th.entry }
@@ -452,6 +552,18 @@ func (th scaleTermwiseThm) Read(instance any) scaleTermwiseReading {
 
 func (th scaleTermwiseReading) At[Type0 TypePhantom](f, g ext.Typed[ext.Fun[Type0, Int]], c ext.Typed[Int]) Fact {
 	return th.fact.At(f, g, c)
+}
+
+type signCopiesThm struct{ entry *registry.ProofEntry }
+
+func (th signCopiesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th signCopiesThm) DepName() string { return th.entry.Name }
+
+func (th signCopiesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th signCopiesThm) At(r, G ext.Typed[Nat], g ext.Typed[ext.Fun[Nat, Int]]) Fact {
+	return At(th.entry, r, G, g)
 }
 
 type singThm struct{ entry *registry.ProofEntry }

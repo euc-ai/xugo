@@ -1303,6 +1303,37 @@ func (th mappedEvaluationHomomorphismReading[Car0, Car1]) At[Type1 TypePhantom](
 	return WithMembers(th.fact.At(y), y)
 }
 
+type monicLiftAlongHomThm struct{ entry *registry.ProofEntry }
+
+func (th monicLiftAlongHomThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th monicLiftAlongHomThm) DepName() string { return th.entry.Name }
+
+func (th monicLiftAlongHomThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th monicLiftAlongHomThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th monicLiftAlongHomThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], T ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], p ext.Typed[ext.Fun[Nat, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, T, f, p)
+}
+
+type monicLiftAlongHomReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th monicLiftAlongHomReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th monicLiftAlongHomThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) monicLiftAlongHomReading[Car0] {
+	return monicLiftAlongHomReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th monicLiftAlongHomReading[Car0]) At[Type0, Type1 TypePhantom](T ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], p ext.Typed[ext.Fun[Nat, Type1]]) Fact {
+	return th.fact.At(T, f, p)
+}
+
 type oddDegreeRootsDefThm struct{ entry *registry.ProofEntry }
 
 func (th oddDegreeRootsDefThm) Entry() *registry.ProofEntry { return th.entry }

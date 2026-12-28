@@ -128,7 +128,7 @@ var SpectralZero = spectralZeroThm{family.Add(registry.ProofEntry{
 		doubledOn := a.Have(
 			"T ⊕ T is a tensor on J",
 			"site_tensor_on(R, J, site_direct_sum(R, J, T, T))",
-			By(onT, Read(site_tensor.DirectSumOn, R).At(J, T, T)))
+			ByStructure(R, onT))
 		doubledVanishes := a.Have(
 			"its coefficients are T's or zero, so they all vanish",
 			"∀y:(B → num → num). site_direct_sum(R, J, T, T).coeff(y) = R.zero",

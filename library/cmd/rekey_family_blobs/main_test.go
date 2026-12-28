@@ -428,7 +428,7 @@ func TestRenameInvalidatesKernelProgram(t *testing.T) {
 	c := blobWithRecords()
 	writeBlob(path, c)
 	p := new(familyblob.FamilyProofs)
-	if err := p.Put(c, "fam.Old", "key", 1, []byte("program")); err != nil {
+	if err := p.Put(c, "fam.Old", "key", 1, []byte("program"), nil); err != nil {
 		t.Fatal(err)
 	}
 	raw, err := p.Encode()
@@ -458,7 +458,7 @@ func TestDropProgramWithoutCNFRows(t *testing.T) {
 	c := blobWithRecords()
 	writeBlob(path, c)
 	p := new(familyblob.FamilyProofs)
-	if err := p.Put(c, "fam.Def", "key", 1, []byte("program")); err != nil {
+	if err := p.Put(c, "fam.Def", "key", 1, []byte("program"), nil); err != nil {
 		t.Fatal(err)
 	}
 	raw, err := p.Encode()

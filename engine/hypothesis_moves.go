@@ -41,7 +41,9 @@ import (
 // and on one that rewrote the goal is refused naming the roads. Text, type_specialize
 // and a sparse table are refused by name: the law is an entry, the
 // reading's types are the instance's or pinned off the goal or the
-// tuple, and a binder pinned by name is a `by` premise's Where.
+// tuple, and a binder pinned by name is a `by` premise's Where. A
+// reading at a ground instance is refused as Go's Cite refuses it,
+// naming the `by` premise and the instance grounded first.
 func (e *Engine) applyLemmaReadingOnClone(ctx context.Context, s *Session, clone *proof.GoalStackNode, tactic TacticReq) error {
 	goal := clone.Goal
 	if tactic.LemmaText != "" || tactic.Lemma != nil {
@@ -50,6 +52,14 @@ func (e *Engine) applyLemmaReadingOnClone(ctx context.Context, s *Session, clone
 	if len(tactic.TypeSpecialize) > 0 {
 		return fmt.Errorf("lemma: read_at with type_specialize: the reading's type letters are the instance's, " +
 			"fixed by its components or pinned off the goal or the tuple — drop type_specialize")
+	}
+	if tactic.ReadAt.groundRooted() {
+		return fmt.Errorf("lemma: read_at at a ground instance (term_specialize or terms inside read_at) is no cite, " +
+			"as Go's Cite of Law.Read(inst.At(w…)) is none: the derived statement holds the witnesses free, and an " +
+			"install states a lemma at every instance — a `by` takes the reading as a premise " +
+			"(with_lemmas:[{key, read_at:{…}}]) and closes a goal it states; to have the law resident at the instance, " +
+			"ground the instance first (`instantiate` the hypothesis, or `lemma` the entry with term_specialize) and " +
+			"read the law at the hypothesis that leaves, read_at:{\"hyp_index\": i}")
 	}
 	reading, err := e.resolveReading(s, goal, tactic.LemmaKey, tactic.ReadAt)
 	if err != nil {

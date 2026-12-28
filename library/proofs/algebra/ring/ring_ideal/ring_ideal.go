@@ -17,6 +17,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/nat_num/peano"
 	"github.com/euc-ai/xugo/library/proofs/relations/order"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
@@ -2770,6 +2771,47 @@ var IdealPowAdd = idealPowAddThm{family.Add(registry.ProofEntry{
 				"the monoid of ideals adds exponents",
 				Simp(Fwd(IdealPowDef)),
 				BySets(ideal, comm_monoid.PowAddOn.Read(IdealsCommMonoid.Read(ring)).AsFact().At(I, m, n)))
+		}),
+})}
+
+// IdealPowSubset — a power of an ideal at a nonzero exponent lies in the ideal: I^(m+1) is the
+// product of I with the ideal I^m, and a product of two ideals lies in each of them.
+var IdealPowSubset = idealPowSubsetThm{family.Add(registry.ProofEntry{
+	Name: "IdealPowSubset",
+	Key:  "prop_88c635cf48a3825e",
+	Build: comm_ring.CommRingOn.Law(Statement{
+		Binders: "∀I:set(A). ∀n:num.",
+		Hypotheses: []string{
+			"ring_ideal(R, I)",
+			"n ≠ 0",
+		},
+		Conclusion: "ideal_pow(R, I, n) ⊆ I",
+	},
+		func(
+			a *Argument,
+			R *Expr[module_record.RingOps[A]],
+			ring comm_ring.CommRingFact[on.R],
+			I *Expr[Set[A]],
+			n *Expr[Nat],
+			given Fact,
+		) {
+			parts := a.Conjuncts(
+				given,
+				"I is an ideal",
+				"n is not zero")
+			m, predecessor := a.ObtainAs[Nat](
+				"a nonzero exponent is a successor",
+				"∃m:num. n = suc(m)",
+				By(Normalized, parts[1], peano.Cases.At(n)))
+			power := a.TermAs[Set[A]]("ideal_pow(R, I, m)")
+			a.Show(
+				"I^n is the product of I with the ideal I^m, which lies in I",
+				BySets(
+					predecessor,
+					parts[0],
+					IdealPowSuc.At(R, I, m),
+					IdealPowIdeal.Read(ring).At(I, m),
+					IdealMulSubsetInter.Read(ring).At(I, power)))
 		}),
 })}
 

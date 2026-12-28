@@ -49,6 +49,7 @@ var chapterRules = map[string]func(*chapterRule){
 	"TestLintClaimPartsByWidth":            lintClaimPartsByWidth,
 	"TestLintClaimTextIsData":              lintClaimTextIsData,
 	"TestLintClaimVarScope":                lintClaimVarScope,
+	"TestLintFamilyProofs":                 lintFamilyProofs,
 	"TestLintMintedTypePhantomInVocabFile": perPackage(lintMintedTypePhantomInVocabFile),
 	"TestLintNarrationEconomy":             perPackage(lintNarrationEconomy),
 	"TestLintNoAssertStaircase":            perPackage(lintNoAssertStaircase),

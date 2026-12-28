@@ -214,6 +214,74 @@ func (th pairSurjectiveThm) At[Type0, Type1 TypePhantom](p ext.Typed[ext.Prod[Ty
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(p)
 }
 
+type pairSwapDefThm struct{ entry *registry.ProofEntry }
+
+func (th pairSwapDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th pairSwapDefThm) DepName() string { return th.entry.Name }
+
+func (th pairSwapDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th pairSwapDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th pairSwapDefThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th pairSwapDefThm) At[Type0, Type1 TypePhantom](p ext.Typed[ext.Prod[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(p)
+}
+
+type pairSwapEqThm struct{ entry *registry.ProofEntry }
+
+func (th pairSwapEqThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th pairSwapEqThm) DepName() string { return th.entry.Name }
+
+func (th pairSwapEqThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th pairSwapEqThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th pairSwapEqThm) At[Type0, Type1 TypePhantom](p, q ext.Typed[ext.Prod[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(p, q)
+}
+
+type pairSwapFixedThm struct{ entry *registry.ProofEntry }
+
+func (th pairSwapFixedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th pairSwapFixedThm) DepName() string { return th.entry.Name }
+
+func (th pairSwapFixedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th pairSwapFixedThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th pairSwapFixedThm) At[Type0 TypePhantom](p ext.Typed[ext.Prod[Type0, Type0]]) Fact {
+	return th.Inst[Type0]().At(p)
+}
+
+type pairSwapSwapThm struct{ entry *registry.ProofEntry }
+
+func (th pairSwapSwapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th pairSwapSwapThm) DepName() string { return th.entry.Name }
+
+func (th pairSwapSwapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th pairSwapSwapThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th pairSwapSwapThm) At[Type0, Type1 TypePhantom](p ext.Typed[ext.Prod[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(p)
+}
+
 type pairedLambdaThm struct{ entry *registry.ProofEntry }
 
 func (th pairedLambdaThm) Entry() *registry.ProofEntry { return th.entry }

@@ -1371,6 +1371,37 @@ func (th subfieldFixedReading[Car0]) At[Type0 TypePhantom](K, M ext.Typed[ext.Se
 	return th.fact.At(K, M)
 }
 
+type towerUnionAutomorphismThm struct{ entry *registry.ProofEntry }
+
+func (th towerUnionAutomorphismThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th towerUnionAutomorphismThm) DepName() string { return th.entry.Name }
+
+func (th towerUnionAutomorphismThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th towerUnionAutomorphismThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th towerUnionAutomorphismThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], F, U ext.Typed[ext.Set[Type0]], K ext.Typed[ext.Fun2[Nat, Type0, Bool]], c ext.Typed[ext.Fun[Nat, Permutation[Type0]]]) Fact {
+	return th.Inst[Type0]().At(M, F, U, K, c)
+}
+
+type towerUnionAutomorphismReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th towerUnionAutomorphismReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th towerUnionAutomorphismThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) towerUnionAutomorphismReading[Car0] {
+	return towerUnionAutomorphismReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th towerUnionAutomorphismReading[Car0]) At[Type0 TypePhantom](F, U ext.Typed[ext.Set[Type0]], K ext.Typed[ext.Fun2[Nat, Type0, Bool]], c ext.Typed[ext.Fun[Nat, Permutation[Type0]]]) Fact {
+	return th.fact.At(F, U, K, c)
+}
+
 type twistedNormAgreesThm struct{ entry *registry.ProofEntry }
 
 func (th twistedNormAgreesThm) Entry() *registry.ProofEntry { return th.entry }

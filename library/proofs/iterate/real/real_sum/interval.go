@@ -1017,3 +1017,46 @@ var Antidiagonal = antidiagonalThm{family.Add(registry.ProofEntry{
 				})
 		}),
 })}
+
+// SumBelowFour — a sum below 4 is its four terms: peel the terms at 3, 2, 1 and 0 off in turn.
+var SumBelowFour = sumBelowFourThm{family.Add(registry.ProofEntry{
+	Name: "SumBelowFour",
+	Key:  "prop_3b6aa9466834bc3f",
+	Build: family.Theorem("∀h:(num → real). Σ_{i<4} h(i) = h(0) + h(1) + h(2) + h(3)",
+		func(a *Argument, h *Arrow[Nat, Real]) {
+			below := a.Have(
+				"a sum below suc(k) is the sum below k and the term at k",
+				"Σ_{i<0} h(i) = &0 ∧ ∀k:num. Σ_{i<suc(k)} h(i) = Σ_{i<k} h(i) + h(k)",
+				By(BelowClauses.At(h)))
+			peels := a.Have(
+				"peel the terms at 3, 2, 1 and 0 off in turn",
+				"Σ_{i<1} h(i) = Σ_{i<0} h(i) + h(0) ∧ "+
+					"Σ_{i<2} h(i) = Σ_{i<1} h(i) + h(1) ∧ "+
+					"Σ_{i<3} h(i) = Σ_{i<2} h(i) + h(2) ∧ "+
+					"Σ_{i<4} h(i) = Σ_{i<3} h(i) + h(3)",
+				By(below))
+			a.Show(
+				"down to the empty sum",
+				ByArith(below, peels))
+		}),
+})}
+
+// SumBelowTwo — a sum below 2 is its two terms.
+var SumBelowTwo = sumBelowTwoThm{family.Add(registry.ProofEntry{
+	Name: "SumBelowTwo",
+	Key:  "prop_6c1584f305a4d426",
+	Build: family.Theorem("∀h:(num → real). Σ_{i<2} h(i) = h(0) + h(1)",
+		func(a *Argument, h *Arrow[Nat, Real]) {
+			below := a.Have(
+				"a sum below suc(k) is the sum below k and the term at k",
+				"Σ_{i<0} h(i) = &0 ∧ ∀k:num. Σ_{i<suc(k)} h(i) = Σ_{i<k} h(i) + h(k)",
+				By(BelowClauses.At(h)))
+			peels := a.Have(
+				"peel the terms at 1 and 0 off in turn",
+				"Σ_{i<1} h(i) = Σ_{i<0} h(i) + h(0) ∧ Σ_{i<2} h(i) = Σ_{i<1} h(i) + h(1)",
+				By(below))
+			a.Show(
+				"down to the empty sum",
+				ByArith(below, peels))
+		}),
+})}

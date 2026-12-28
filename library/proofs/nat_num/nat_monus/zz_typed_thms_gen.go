@@ -218,6 +218,50 @@ func (th distTrianglesLessEqThm) At(m, n, p, q, r, s ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n, p, q, r, s)
 }
 
+type joinedBelowThm struct{ entry *registry.ProofEntry }
+
+func (th joinedBelowThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th joinedBelowThm) DepName() string { return th.entry.Name }
+
+func (th joinedBelowThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th joinedBelowThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th joinedBelowThm) At[Type0 TypePhantom](m, j ext.Typed[Nat], f, g ext.Typed[ext.Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(m, j, f, g)
+}
+
+type joinedBelowReading struct{ fact Fact }
+
+func (th joinedBelowReading) AsFact() Fact { return th.fact }
+
+func (th joinedBelowThm) Read(instance any) joinedBelowReading {
+	return joinedBelowReading{fact: Read(th.entry, instance)}
+}
+
+func (th joinedBelowReading) At[Type0 TypePhantom](f, g ext.Typed[ext.Fun[Nat, Type0]]) Fact {
+	return th.fact.At(f, g)
+}
+
+type joinedPastThm struct{ entry *registry.ProofEntry }
+
+func (th joinedPastThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th joinedPastThm) DepName() string { return th.entry.Name }
+
+func (th joinedPastThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th joinedPastThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th joinedPastThm) At[Type0 TypePhantom](m, j ext.Typed[Nat], f, g ext.Typed[ext.Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(m, j, f, g)
+}
+
 type leftSubDistribThm struct{ entry *registry.ProofEntry }
 
 func (th leftSubDistribThm) Entry() *registry.ProofEntry { return th.entry }

@@ -151,10 +151,16 @@ func dispatchCases(s *Script, leaf *GoalStackNode, step _Step, cases []Case) {
 		panic(msg)
 	}
 	for i, c := range cases {
-		sub := leaf.children[i]
-		for _, step := range c.Body {
-			step.applyAction(s, sub)
-		}
+		runCaseBody(s, c, leaf.children[i])
+	}
+}
+
+// runCaseBody applies a Case body to its goal, the body's steps timed
+// under the Case's label (step_time.go).
+func runCaseBody(s *Script, c Case, sub *GoalStackNode) {
+	defer s.pushLabel(c.Label)()
+	for _, step := range c.Body {
+		step.applyAction(s, sub)
 	}
 }
 
@@ -216,10 +222,7 @@ func (e _ExpectAction) applyAction(s *Script, root *GoalStackNode) {
 		panic(msg)
 	}
 	for i, c := range e.cases {
-		sub := leaves[i]
-		for _, step := range c.Body {
-			step.applyAction(s, sub)
-		}
+		runCaseBody(s, c, leaves[i])
 	}
 }
 
@@ -938,7 +941,15 @@ func resolveLemmaTarget(who string, s *Script, target any) Prop {
 		// script, stated form; closed at an entry, under the
 		// hypothesis at a resident fact — here at the content the fact
 		// was bound to, no leaf being in hand; a verb at a leaf derives
-		// it there (resolveTargetAt).
+		// it there (resolveTargetAt). One read at a ground instance is
+		// no cite: its statement holds the witnesses free, and an
+		// install would state it at every instance.
+		if t.groundRooted() {
+			panic(fmt.Sprintf("%s: %s is read at a ground instance, which a cite verb does not install — a By takes "+
+				"it as a premise (By(law.Read(inst.At(w…))) closes a goal it states), a Simp as a rule, and a verb on "+
+				"a fact in hand (a.Conjuncts, a.Simplified, a.Unpack, f.Rw()) materializes the instance and reads the "+
+				"law at it", who, t.describe()))
+		}
 		return t.resolve(s, nil)
 	case ThmCert:
 		return t

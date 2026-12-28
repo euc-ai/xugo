@@ -120,6 +120,24 @@ var WindowPrimeSumDef = windowPrimeSumDefThm{family.Define(registry.DefEntry{
 		"nonzero, so the sum over the infinite index set is that finite sum.",
 })}
 
+var WindowFirstSumDef = windowFirstSumDefThm{family.Define(registry.DefEntry{
+	Name: "WindowFirstSumDef",
+	Key:  "prop_8f2770f60062ac96",
+	Deps: []registry.EntryLike{
+		WindowTermDef,
+	},
+	Const: "window_first_sum",
+	Type:  "field_ops(complex) → real → num → permutation(complex) → real → real",
+	Equations: []string{
+		"∀K:field_ops(complex). ∀b:real. ∀k:num. ∀c:permutation(complex). ∀x:real. " +
+			"    window_first_sum(K, b, k, c, x) = " +
+			"    Σ_{p∈{p:num | nat_prime(p) ∧ k < p}} window_term(K, b, c, x, p, 1)",
+	},
+	Reading: "The terms of the prime sum at the first power alone: the sum over the primes " +
+		"p above the truncation k of the term at (p, 1), whose weight is the Frobenius weight of " +
+		"c at p when c lies in the group of K. For every x only finitely many terms are nonzero.",
+})}
+
 var WindowCoeffDef = windowCoeffDefThm{family.Define(registry.DefEntry{
 	Name: "WindowCoeffDef",
 	Key:  "prop_c97d26efc842b513",
@@ -138,6 +156,46 @@ var WindowCoeffDef = windowCoeffDefThm{family.Define(registry.DefEntry{
 		"one way of writing n as a power p^j of a prime above k, and is empty for every other n.",
 })}
 
+var WeightedWindowSumDef = weightedWindowSumDefThm{family.Define(registry.DefEntry{
+	Name: "WeightedWindowSumDef",
+	Key:  "prop_2bc782d31141c6ff",
+	Deps: []registry.EntryLike{
+		WindowKernelDef,
+	},
+	Const: "weighted_window_sum",
+	Type:  "(num → num → real) → real → num → real → real",
+	Equations: []string{
+		"∀w:(num → num → real). ∀b:real. ∀k:num. ∀x:real. " +
+			"    weighted_window_sum(w, b, k, x) = " +
+			"    Σ_{q∈{q:prod(num, num) | nat_prime(fst(q)) ∧ k < fst(q) ∧ 0 < snd(q)}} log(&fst(q)) / " +
+			"    real_sqrt(&fst(q) ^ snd(q)) * " +
+			"    w(fst(q), snd(q)) * " +
+			"    window_kernel(b, x - &snd(q) * log(&fst(q)))",
+	},
+	Reading: "The window sum of a weight w on the prime powers: the sum over the powers " +
+		"p^j, j ≥ 1, of the primes p above the truncation k of log p · p^(−j/2) · w(p, j) " +
+		"times the kernel at x − j·log p. The kernel vanishes at the shifts of absolute value " +
+		"b or more, so for every x only finitely many terms are nonzero, whatever w is. The " +
+		"prime sum of K at c is the case w = frob_power_weight(K, c), term by term.",
+})}
+
+var WeightedWindowCoeffDef = weightedWindowCoeffDefThm{family.Define(registry.DefEntry{
+	Name:  "WeightedWindowCoeffDef",
+	Key:   "prop_3deb1ad22e522609",
+	Deps:  []registry.EntryLike{},
+	Const: "weighted_window_coeff",
+	Type:  "(num → num → real) → num → num → real",
+	Equations: []string{
+		"∀w:(num → num → real). ∀k n:num. " +
+			"    weighted_window_coeff(w, k, n) = " +
+			"    Σ_{q∈{q:prod(num, num) | nat_prime(fst(q)) ∧ k < fst(q) ∧ 0 < snd(q) ∧ fst(q) ^ snd(q) = n}} w(fst(q), snd(q)) * " +
+			"    log(&fst(q))",
+	},
+	Reading: "The Dirichlet coefficient at n of the window sum of the weight w: w(p, j)·log " +
+		"p where n is the power p^j of a prime above k with j ≥ 1, and zero at every other n. The " +
+		"coefficient of the prime sum of K at c is the case w = frob_power_weight(K, c).",
+})}
+
 var WindowErrorDef = windowErrorDefThm{family.Define(registry.DefEntry{
 	Name: "WindowErrorDef",
 	Key:  "prop_4a29622b504fe73c",
@@ -151,21 +209,6 @@ var WindowErrorDef = windowErrorDefThm{family.Define(registry.DefEntry{
 			"    window_error(K, b, k, c, x) = " +
 			"    window_prime_sum(K, b, k, c, x) - " +
 			"    b * (&1 - exp(-b)) / &nf_degree(K) * (exp(x / &2) + &2 + exp(-(x / &2)))",
-	},
-})}
-
-var WindowCenteredSumDef = windowCenteredSumDefThm{family.Define(registry.DefEntry{
-	Name: "WindowCenteredSumDef",
-	Key:  "prop_119538371e7d3255",
-	Deps: []registry.EntryLike{
-		WindowPrimeSumDef,
-	},
-	Const: "window_centered_sum",
-	Type:  "field_ops(complex) → real → num → permutation(complex) → real → real",
-	Equations: []string{
-		"∀K:field_ops(complex). ∀b:real. ∀k:num. ∀c:permutation(complex). ∀x:real. " +
-			"    window_centered_sum(K, b, k, c, x) = " +
-			"    window_prime_sum(K, b, k, c, x) - b * (&1 - exp(-b)) / &nf_degree(K) * exp(x / &2)",
 	},
 })}
 
@@ -185,6 +228,27 @@ var WindowErrorBoundDef = windowErrorBoundDefThm{family.Define(registry.DefEntry
 	},
 	Reading: "C bounds the double-window error from above at every element of the group " +
 		"of K and every height above the width b. It asks nothing of K, b or k themselves.",
+})}
+
+var WindowBudgetDef = windowBudgetDefThm{family.Define(registry.DefEntry{
+	Name: "WindowBudgetDef",
+	Key:  "prop_887c19a6d7b879b7",
+	Deps: []registry.EntryLike{
+		WeightedWindowSumDef,
+	},
+	Const: "window_budget",
+	Type:  "(num → num → real) → real → num → real → num → bool",
+	Equations: []string{
+		"∀w:(num → num → real). ∀b:real. ∀k:num. ∀C:real. ∀r:num. " +
+			"    window_budget(w, b, k, C, r) ⇔ " +
+			"    ∀x:real. " +
+			"        b < x ⇒ " +
+			"        weighted_window_sum(w, b, k, x) - b * (&1 - exp(-b)) * exp(x / &2) ≤ C * (&1 + x) ^ r",
+	},
+	Reading: "The window sum of the weight w, less the main term b·(1 − exp(−b))·exp(x/2), " +
+		"is at most C·(1 + x)^r at every height x above the width b: a one-sided bound, polynomial " +
+		"in the height, and the constant C at r = 0. The main term has coefficient one, the mean " +
+		"of the weights a budget is stated for. It asks nothing of w, b or k themselves.",
 })}
 
 var WindowTreeDepthDef = windowTreeDepthDefThm{family.Define(registry.DefEntry{
@@ -292,6 +356,72 @@ var WindowMarkDef = windowMarkDefThm{family.Define(registry.DefEntry{
 	Reading: "Where leaf l of packet i is marked. The first packet " +
 		"marks leaf 0 on the near band, the second marks each of the far " +
 		"leaves on the far band, and every other mark is the zero profile.",
+})}
+
+var WindowLeafClassDef = windowLeafClassDefThm{family.Define(registry.DefEntry{
+	Name: "WindowLeafClassDef",
+	Key:  "prop_48ca787a88d54678",
+	Deps: []registry.EntryLike{
+		DoubleWindowData.Fields[3],
+	},
+	Const: "window_leaf_class",
+	Type:  "double_window → num → permutation(complex)",
+	Equations: []string{
+		"∀𝒲:double_window. ∀l:num. " +
+			"    window_leaf_class(𝒲, l) = COND(l = 0, permutation_identity, 𝒲.frobenius)",
+	},
+	Reading: "The element of the group of the base field a leaf is marked at: the identity " +
+		"on the leaf 0 and the Frobenius element of the window on every other leaf, the leaves " +
+		"beyond the far leaves included. Nothing says that the Frobenius element lies in the group.",
+})}
+
+var WindowLeafLabelsDef = windowLeafLabelsDefThm{family.Define(registry.DefEntry{
+	Name: "WindowLeafLabelsDef",
+	Key:  "prop_8d1b2dacb9d7fcdb",
+	Deps: []registry.EntryLike{
+		WindowLeafClassDef,
+		DoubleWindowData.Fields[0],
+		DoubleWindowData.Fields[1],
+	},
+	Const: "window_leaf_labels",
+	Type:  "double_window → num → set(permutation(complex))",
+	Equations: []string{
+		"∀𝒲:double_window. ∀l:num. " +
+			"    window_leaf_labels(𝒲, l) = nf_restriction_fibre(𝒲.base, 𝒲.host, window_leaf_class(𝒲, l))",
+	},
+	Reading: "The labels a leaf is marked at: the elements of the group of the host " +
+		"whose restriction to the base field is the identity on the leaf 0 and the " +
+		"Frobenius element of the window on every other leaf, a fibre of the restriction " +
+		"to the base. On the leaf 0 it is the group of the host over the base. It is empty " +
+		"at the other leaves when the Frobenius element is not in the group of the base, " +
+		"and the same set at every leaf above 0, the leaves beyond the far leaves included.",
+})}
+
+var DoubleWindowOnDef = doubleWindowOnDefThm{family.Define(registry.DefEntry{
+	Name: "DoubleWindowOnDef",
+	Key:  "prop_3f13c3988b5a62d0",
+	Deps: []registry.EntryLike{
+		DoubleWindowData.Fields[0],
+		DoubleWindowData.Fields[1],
+		DoubleWindowData.Fields[2],
+		DoubleWindowData.Fields[3],
+		DoubleWindowData.Fields[4],
+	},
+	Const: "double_window_on",
+	Type:  "double_window → bool",
+	Equations: []string{
+		"∀𝒲:double_window. " +
+			"    double_window_on(𝒲) ⇔ " +
+			"    nf_galois_tower(𝒲.base, 𝒲.host) ∧ " +
+			"    𝒲.frobenius ∈ nf_group(𝒲.base).carrier ∧ " +
+			"    &0 < 𝒲.width ∧ " +
+			"    𝒲.width ≤ &1 / &10 ∧ " +
+			"    𝒲.width < 𝒲.offset",
+	},
+	Reading: "What a double window is asked to be where a statement reads all of it: the " +
+		"base and the host are Galois number fields with the base inside the host, the Frobenius " +
+		"class is an element of the group of the base, the width is positive and at most 1/10, " +
+		"and the offset exceeds the width, so the near band and the far band are disjoint.",
 })}
 
 var WindowOrderDef = windowOrderDefThm{family.Define(registry.DefEntry{

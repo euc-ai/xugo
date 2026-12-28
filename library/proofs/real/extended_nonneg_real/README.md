@@ -134,10 +134,12 @@ holds (`LeOfScaledLe`); a finite summand cancels from both sides
 | `InfAntitone` | `s ⊆ t ⇒ extended_inf(t) ≤ extended_inf(s)` |
 | `SupApprox` | `x < extended_sup(s) ⇒ ∃y. y ∈ s ∧ x < y` |
 | `InfApprox` | `extended_inf(s) < x ⇒ ∃y. y ∈ s ∧ y < x` |
+| `InfApproxWithin` | `extended_inf(s) ≠ extended_infinity ∧ &0 < e ⇒ ∃y. y ∈ s ∧ y ≤ extended_inf(s) + extended_of_real(e)` |
 | `SupSequenceUpper` | `a(n) ≤ extended_sup(image(a, 𝕌))` |
 | `SupSequenceLeast` | `(∀n. a(n) ≤ z) ⇒ extended_sup(image(a, 𝕌)) ≤ z` |
 | `IncreasingLe` | `(∀k. a(k) ≤ a(k + 1)) ∧ m ≤ n ⇒ a(m) ≤ a(n)` |
 | `SupAddLe` | `s ≠ ∅ ∧ (∀x. x ∈ s ⇒ x + y ≤ z) ⇒ extended_sup(s) + y ≤ z` |
+| `SupAddLeWithBound` | `(∀x. x ∈ s ⇒ x + y ≤ z) ∧ y ≤ z ⇒ extended_sup(s) + y ≤ z`: `SupAddLe` with no nonempty hypothesis, y ≤ z covering the empty set |
 | `SupSequenceAdd` | `(∀n. a(n) ≤ a(n + 1)) ∧ (∀n. b(n) ≤ b(n + 1)) ⇒ extended_sup(image(λn. a(n) + b(n), 𝕌)) = extended_sup(image(a, 𝕌)) + extended_sup(image(b, 𝕌))` |
 | `SupSequenceOfReal` | `(∀n. &0 ≤ a(n)) ∧ (∀n. a(n) ≤ a(n + 1)) ∧ &0 ≤ l ⇒ (a ⟶ l ⇔ extended_sup(image(λn. extended_of_real(a(n)), 𝕌)) = extended_of_real(l))` |
 | `SupScale` | `c * extended_sup(T) = extended_sup(image(λx. c * x, T))` for every c ∈ ⟦0, ∞⟧ and every set T (0·∞ = 0; T = ∅ gives 0) |
@@ -146,6 +148,7 @@ holds (`LeOfScaledLe`); a finite summand cancels from both sides
 | `SupSequenceSum` | `finite(k) ∧ (∀i n. i ∈ k ⇒ a(i)(n) ≤ a(i)(n + 1)) ⇒ extended_sup(image(λn. Σ_{i∈k} a(i)(n), 𝕌)) = Σ_{i∈k} extended_sup(image(a(i), 𝕌))` |
 | `ExtendedSeriesDef` | `extended_series(a) = extended_sup(image(λn. Σ_{i∈0 .. n} a(i), 𝕌))` |
 | `SeriesPartialLe` | `Σ_{i∈0 .. n} a(i) ≤ extended_series(a)` |
+| `SeriesTermFinite` | `extended_series(a) ≠ extended_infinity ⇒ a(n) ≠ extended_infinity`: a series with a finite sum has finite terms |
 | `SeriesLeast` | `(∀n. Σ_{i∈0 .. n} a(i) ≤ z) ⇒ extended_series(a) ≤ z` |
 | `SeriesEventuallyZero` | `(∀n. N < n ⇒ a(n) = &0) ⇒ extended_series(a) = Σ_{i∈0 .. N} a(i)` |
 | `SeriesAddLe` | `(∀n. Σ_{i∈0 .. n} a(i) + y ≤ z) ⇒ extended_series(a) + y ≤ z` |

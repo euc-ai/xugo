@@ -30,7 +30,12 @@ the interval, arctan 0 = 0 and arctan 1 = π/4. The derivative of the inverse is
 increasing on the open interval, which holds a ball about arctan y.
 The arctangent is odd, the tangent being so, and arctan n tends to π/2:
 past tan x, for a point x of the interval within ε of π/2, the tangent's
-monotonicity keeps arctan n from falling below x.
+monotonicity keeps arctan n from falling below x. The arctangent rises
+strictly as the tangent does (`ArctanStrictlyIncreasing`), and at the
+angle arctan y, where the cosine is positive (`CosArctanPositive`) and
+the sine is y times the cosine (`SinArctanCos`), sin² + cos² = 1 gives
+the cosine $\frac{1}{\sqrt{1 + y^2}}$ and the sine
+$\frac{y}{\sqrt{1 + y^2}}$ (`CosArctan`, `SinArctan`).
 
 **The arcsine (arcsine.go).** The same choice argument on ⟦−π/2, π/2⟧
 gives the bounds, sin(arcsin y) = y for |y| ≤ 1, and arcsin(sin x) = x.
@@ -72,6 +77,11 @@ within $\frac{1}{2n+3}$ of π/4, and the series sums to π/4.
 | `ArctanDerivative` | `real_derivative_at(real_arctan, y, real_inv(&1 + real_pow(y, 2)))` |
 | `ArctanNeg` | `real_arctan(−y) = −real_arctan(y)` |
 | `ArctanTendsToHalfPi` | `(λn. real_arctan(&n)) ⟶ pi / &2` |
+| `ArctanStrictlyIncreasing` | `x < y ⇒ real_arctan(x) < real_arctan(y)`: the arctangent is strictly increasing |
+| `CosArctanPositive` | `&0 < real_cos(real_arctan(y))`: the cosine of arctan y is positive |
+| `SinArctanCos` | `real_sin(real_arctan(y)) = y · real_cos(real_arctan(y))`: the sine of arctan y is y times its cosine |
+| `CosArctan` | `real_cos(real_arctan(y)) = &1 / real_sqrt(&1 + real_pow(y, 2))`: the cosine of arctan y is $\frac{1}{\sqrt{1 + y^2}}$ |
+| `SinArctan` | `real_sin(real_arctan(y)) = y / real_sqrt(&1 + real_pow(y, 2))`: the sine of arctan y is $\frac{y}{\sqrt{1 + y^2}}$ |
 | `ArcsinSpec` | `real_abs(y) ≤ &1 ⇒ −(pi / &2) ≤ real_arcsin(y) ∧ real_arcsin(y) ≤ pi / &2 ∧ real_sin(real_arcsin(y)) = y` |
 | `ArcsinBounds` | `real_abs(y) ≤ &1 ⇒ −(pi / &2) ≤ real_arcsin(y) ∧ real_arcsin(y) ≤ pi / &2` |
 | `SinArcsin` | `real_abs(y) ≤ &1 ⇒ real_sin(real_arcsin(y)) = y` |

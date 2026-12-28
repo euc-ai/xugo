@@ -2,19 +2,21 @@
 // recurring concepts (ext.RegisterDisplayAbbrev; mechanism doc in
 // ext/render.go).
 //
-// NaddComplete's statements are composed from the named text builders
-// in complete.go; goals DISPLAYED during its construction and
-// replay (session inspect, panics, dump-section) carry the same
-// formulas as 100–200-character walls. The registrations here fold
-// them back to their names — `⟦isNumericalMax(P₀, r_fn₀)⟧` — in
-// DISPLAY output only: the terms, keys and recorded CNF trajectories
-// are untouched (the fold never fires in the parser round-trip
-// profiles), and the ⟦⟧ marking says the name is a display macro, not
-// parseable syntax.
+// NaddComplete's lemmas spell the properties of its construction as
+// literal texts; goals DISPLAYED during its construction and replay
+// (session inspect, panics, dump-section) carry them as
+// 100–200-character walls. The registrations here fold them back to
+// their names — `⟦isNumericalMax(P₀, r_fn₀)⟧` — in DISPLAY output only:
+// the terms, keys and recorded CNF trajectories are untouched (the fold
+// never fires in the parser round-trip profiles), and the ⟦⟧ marking
+// says the name is a display macro, not parseable syntax.
 //
-// Each pattern is PARSED FROM THE SAME BUILDER that generates the
-// statements, so pattern and statement cannot drift: an edit to a
-// builder either keeps both in sync or panics here at init.
+// Each pattern is parsed from the text builder of real_completeness.go
+// that names the property, and no statement is built from those
+// builders: a lemma text and its pattern are two texts.
+// display_test.go builds NaddComplete's sections and checks that their
+// goals display folded, so an edit to either text that breaks a fold
+// fails there.
 
 package real_completeness
 

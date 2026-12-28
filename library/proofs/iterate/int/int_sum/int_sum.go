@@ -17,6 +17,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_sum"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
+	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -251,6 +252,23 @@ var Congruence = congruenceThm{family.Add(registry.ProofEntry{
 		Conclusion: "Σ_{x∈s} g(x) = Σ_{x∈s} f(x)",
 	}, func(a *Argument) {
 		a.Do(Unfold(IntSumDef), By(monoidal.Congruence, int_ring.MonoidalAdd))
+	}),
+})}
+
+// Image — a sum over the image of a map one-to-one on the index set is the sum over the index set
+// of the summand read after the map: no two indices land on one point, so the fold at ℤ's
+// addition meets each value once.
+var Image = imageThm{family.Add(registry.ProofEntry{
+	Name: "Image",
+	Key:  "prop_8b7bbf0242bf6cd5",
+	Build: family.Theorem(Statement{
+		Binders:    "∀s:set(A). ∀f:(A → B). ∀g:(B → int).",
+		Hypotheses: []string{"injective_on(s, f)"},
+		Conclusion: "Σ_{y∈image(f, s)} g(y) = Σ_{x∈s} g(f(x))",
+	}, func(a *Argument) {
+		a.Do(
+			Unfold(IntSumDef),
+			By(Normalized, monoidal.Image, int_ring.MonoidalAdd, functions.ComposeApply))
 	}),
 })}
 

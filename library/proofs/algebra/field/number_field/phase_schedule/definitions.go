@@ -4,6 +4,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/datatypes/datatype_universe"
+	_ "github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
@@ -283,26 +284,57 @@ var FillerPartitionDef = fillerPartitionDefThm{family.Define(registry.DefEntry{
 		"on each leaf the multipliers of a group have a natural number as their product.",
 })}
 
-var FillerPartitionSupplyDef = fillerPartitionSupplyDefThm{family.Define(registry.DefEntry{
-	Name: "FillerPartitionSupplyDef",
-	Key:  "prop_3237ba60cf4db9c3",
+var FillerBlockDef = fillerBlockDefThm{family.Define(registry.DefEntry{
+	Name: "FillerBlockDef",
+	Key:  "prop_c27b9606c4333cb8",
+	Deps: []registry.EntryLike{
+		FillerTableData.Fields[0],
+		FillerTableData.Fields[4],
+	},
+	Const: "filler_block",
+	Type:  "double_window → filler_table → bool",
+	Equations: []string{
+		"∀𝒲:double_window. ∀T:filler_table. " +
+			"    filler_block(𝒲, T) ⇔ " +
+			"    ∀i j l:num. ∀g g':permutation(complex). " +
+			"        i ≤ 2 ∧ " +
+			"        j < T.steps(i) ∧ " +
+			"        l ≤ window_far_leaves(𝒲.offset) ∧ " +
+			"        g ∈ nf_group(𝒲.host).carrier ∧ " +
+			"        g' ∈ nf_group(𝒲.host).carrier ∧ " +
+			"        (g ∈ window_leaf_labels(𝒲, l) ⇔ g' ∈ window_leaf_labels(𝒲, l)) ⇒ " +
+			"        T.length(i, j, l, g) = T.length(i, j, l, g')",
+	},
+	Reading: "At every step of the three groups and on every leaf, the length of the " +
+		"filler at a label of the group of the host depends only on whether the label lies " +
+		"in the marked fibre of the leaf, window_leaf_labels: the labels whose restriction " +
+		"to the base field is the identity on the leaf 0, the Frobenius element of the " +
+		"window on every other leaf. Where that fibre is the whole group or empty, the " +
+		"lengths of the leaf do not depend on the label. It asks nothing else of T.",
+})}
+
+var BlockFillerPartitionSupplyDef = blockFillerPartitionSupplyDefThm{family.Define(registry.DefEntry{
+	Name: "BlockFillerPartitionSupplyDef",
+	Key:  "prop_b8fcedbbf4b27c24",
 	Deps: []registry.EntryLike{
 		CalibrationForbiddenDef,
 		CalibratedPeriodsDef,
 		FillerPartitionDef,
+		FillerBlockDef,
 	},
-	Const: "filler_partition_supply",
+	Const: "block_filler_partition_supply",
 	Type:  "double_window → num → bool",
 	Equations: []string{
 		"∀𝒲:double_window. ∀k:num. " +
-			"    filler_partition_supply(𝒲, k) ⇔ " +
+			"    block_filler_partition_supply(𝒲, k) ⇔ " +
 			"    ∃G₀:num. ∀G:num. ∀F:set(num). ∀P:(num → num). " +
 			"        G₀ ≤ G ∧ calibration_forbidden(k, G, F) ∧ calibrated_periods(𝒲.host, G, F, P) ⇒ " +
-			"        ∃T:filler_table. filler_partition(𝒲, G, P, F, T)",
+			"        ∃T:filler_table. filler_partition(𝒲, G, P, F, T) ∧ filler_block(𝒲, T)",
 	},
-	Reading: "For every large calibration integer, every admissible set of forbidden " +
-		"primes above the truncation k and every choice of calibrated periods, the level " +
-		"has a filler partition. It is a hypothesis on the arithmetic of E at the width b.",
+	Reading: "The supply of filler partitions with every partition a block: for every large " +
+		"calibration integer, every admissible set of forbidden primes above the truncation k and " +
+		"every choice of calibrated periods, the level has a filler partition whose lengths on a " +
+		"leaf depend only on whether the label lies in the marked fibre of the leaf.",
 })}
 
 var FillerBeforeDef = fillerBeforeDefThm{family.Define(registry.DefEntry{
@@ -494,4 +526,46 @@ var BandPlacementDef = bandPlacementDefThm{family.Define(registry.DefEntry{
 		"the slack, each candidate scale is at the cut of the leaf 0 modulo each completion period, " +
 		"and each filler of a group i ≤ s is at its tiling offset modulo the period of s. Modulo the " +
 		"auxiliary period all bands stay a half apart, a band from its own translates included.",
+})}
+
+var LeafRotationDef = leafRotationDefThm{family.Define(registry.DefEntry{
+	Name:  "LeafRotationDef",
+	Key:   "prop_128973ae958f9df9",
+	Deps:  []registry.EntryLike{},
+	Const: "leaf_rotation",
+	Type:  "double_window → (num → permutation(complex) → permutation(complex)) → bool",
+	Equations: []string{
+		"∀𝒲:double_window. ∀ρ:(num → permutation(complex) → permutation(complex)). " +
+			"    leaf_rotation(𝒲, ρ) ⇔ " +
+			"    ∀l:num. " +
+			"        l ≤ window_far_leaves(𝒲.offset) ⇒ " +
+			"        bijective_on(nf_group(𝒲.host).carrier, nf_group(𝒲.host).carrier, ρ(l)) ∧ " +
+			"        (∀g:permutation(complex). g ∈ window_leaf_labels(𝒲, l) ⇒ ρ(l, g) = g)",
+	},
+	Reading: "On every leaf, the leaf 0 and the far leaves, ρ(l) maps the group of the host " +
+		"one-to-one onto itself and fixes every label of the marked fibre of the leaf, the labels " +
+		"over the identity on the leaf 0 and over the Frobenius class of the window on the others; " +
+		"so it maps the complement of the fibre onto itself as well. Where the fibre is the whole " +
+		"group ρ(l) is the identity on it. Nothing is asked of ρ outside the group or at other leaves.",
+})}
+
+var RotatedPositionsDef = rotatedPositionsDefThm{family.Define(registry.DefEntry{
+	Name: "RotatedPositionsDef",
+	Key:  "prop_a36caf7f10b396a0",
+	Deps: []registry.EntryLike{
+		BandPositionsData.Inj,
+		BandPositionsData.Fields[0],
+		BandPositionsData.Fields[1],
+	},
+	Const: "rotated_positions",
+	Type:  "(num → permutation(complex) → permutation(complex)) → band_positions → band_positions",
+	Equations: []string{
+		"∀ρ:(num → permutation(complex) → permutation(complex)). ∀Y:band_positions. " +
+			"    rotated_positions(ρ, Y) = " +
+			"    band_positions_of(Y.candidate, " +
+			"        λa i j l:num. λg:permutation(complex). Y.segment(a, i, j, l, ρ(l, g)))",
+	},
+	Reading: "The positions Y with the labels of the fillers moved by ρ: the filler of a step on " +
+		"the leaf l at the label g stands where Y puts the filler of that step and leaf at the label " +
+		"ρ(l, g), and the candidates are those of Y. It is defined for every ρ, a leaf rotation or not.",
 })}

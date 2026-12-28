@@ -3,8 +3,6 @@ package tensor_restriction
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/peano"
 	"github.com/euc-ai/xugo/library/proofs/real/real_pow"
@@ -12,72 +10,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
 	"github.com/euc-ai/xugo/library/registry"
 )
-
-var SitePowerDef = sitePowerDefThm{family.Define(registry.DefEntry{
-	Name:  "SitePowerDef",
-	Key:   "prop_b5f2c2a45899ee86",
-	Deps:  []registry.EntryLike{},
-	Const: "site_power",
-	Type:  "ring_ops(A) → site_tensor(A, B) → num → site_tensor(A, B)",
-	Equations: []string{
-		"∀R:ring_ops(A). ∀T:site_tensor(A, B). ∀n:num. " +
-			"    site_power(R, T, n) = monoid_pow(site_product(R), site_unit(R), T, n)",
-	},
-})}
-
-// SitePowerClauses — the zeroth tensor power is the unit and each further power
-// multiplies by the tensor once more.
-var SitePowerClauses = sitePowerClausesThm{family.Add(registry.ProofEntry{
-	Name: "SitePowerClauses",
-	Key:  "prop_116ed65c4790c180",
-	Build: family.Theorem(
-		"∀R:ring_ops(A). ∀T:site_tensor(A, B). ∀n:num. "+
-			"    site_power(R, T, 0) = site_unit(R) ∧ "+
-			"    site_power(R, T, suc(n)) = site_product(R, T, site_power(R, T, n))",
-		func(a *Argument, R *Expr[RingOps[A]], T *Expr[SiteTensor[A, B]], n *Expr[Nat]) {
-			a.Show(
-				"a tensor power is the monoid power under the tensor product, whose two clauses these are",
-				Simp(Fwd(SitePowerDef), Fwd(comm_monoid.MonoidPowDef)),
-				ByArith(Normalized))
-		}),
-})}
-
-// SitePowerRestrictRing — restricting the scalar ring to a subset does not change
-// tensor powers: the tensor product and the unit read only the ring's operations,
-// which the restriction keeps.
-var SitePowerRestrictRing = sitePowerRestrictRingThm{family.Add(registry.ProofEntry{
-	Name: "SitePowerRestrictRing",
-	Key:  "prop_52efe0d5770db775",
-	Build: family.Theorem(
-		"∀R:ring_ops(A). ∀K:set(A). ∀T:site_tensor(A, B). ∀n:num. "+
-			"    site_power(restrict_ring(R, K), T, n) = site_power(R, T, n)",
-		func(a *Argument, R *Expr[RingOps[A]], K *Expr[Set[A]], T *Expr[SiteTensor[A, B]], n *Expr[Nat]) {
-			a.Do(Simp(Fwd(SitePowerDef)))
-			product := a.Have(
-				"the restricted ring has the same tensor product",
-				"site_product⟨A:A, B:B⟩(restrict_ring(R, K)) = site_product(R)",
-				Funext(),
-				Simp(
-					Fwd(site_tensor.SiteProductDef),
-					Fwd(module_record.RestrictRingDef),
-					Fwd(module_record.RingZeroDef),
-					Fwd(module_record.RingMulDef)),
-				StripQuant(),
-				Refl())
-			unit := a.Have(
-				"the restricted ring has the same tensor unit",
-				"site_unit⟨A:A, B:B⟩(restrict_ring(R, K)) = site_unit(R)",
-				Simp(
-					Fwd(site_tensor.SiteUnitDef),
-					Fwd(module_record.RestrictRingDef),
-					Fwd(module_record.RingZeroDef),
-					Fwd(module_record.RingOneDef)),
-				Refl())
-			a.Show(
-				"so the two monoid powers agree",
-				By(Normalized, product, unit))
-		}),
-})}
 
 // SpectralPowerValue — a spectral point is multiplicative on tensor powers: its
 // value at the n-th power of a tensor on the sites is the n-th power of its value.
@@ -112,7 +44,7 @@ var SpectralPowerValue = spectralPowerValueThm{family.Add(registry.ProofEntry{
 					By(
 						Normalized,
 						spectrum,
-						SitePowerClauses.At(ring, T, a.TermAs[Nat]("0")),
+						site_tensor.SitePowerClauses.At(ring, T, a.TermAs[Nat]("0")),
 						real_pow.Pow,
 						asymptotic_spectrum.SpectralUnit.At(ring, J, f))),
 				Case(
@@ -123,7 +55,7 @@ var SpectralPowerValue = spectralPowerValueThm{family.Add(registry.ProofEntry{
 						powerOn := b.Have(
 							"the previous power is a tensor on J",
 							"site_tensor_on(R, J, site_power(R, T, n))",
-							By(Normalized, R, onT, SitePowerDef.At(ring, T, n), site_tensor.PowerOn.At(ring, J, T, n)))
+							ByStructure(R, onT))
 						next := b.Have(
 							"f multiplies across the product with T",
 							"f(site_power(R, T, suc(n))) = f(T) * f(site_power(R, T, n))",
@@ -131,7 +63,7 @@ var SpectralPowerValue = spectralPowerValueThm{family.Add(registry.ProofEntry{
 								spectrum,
 								onT,
 								powerOn,
-								SitePowerClauses.At(ring, T, n),
+								site_tensor.SitePowerClauses.At(ring, T, n),
 								asymptotic_spectrum.SpectralProduct.At(
 									ring,
 									J,
@@ -148,8 +80,9 @@ var SpectralPowerValue = spectralPowerValueThm{family.Add(registry.ProofEntry{
 // PowerPreservesRestriction — on finitely many sites, a restriction between two
 // tensors gives a restriction between their n-th powers: restrictions multiply.
 var PowerPreservesRestriction = powerPreservesRestrictionThm{family.Add(registry.ProofEntry{
-	Name: "PowerPreservesRestriction",
-	Key:  "prop_4f658fd6d9cb6093",
+	Name:       "PowerPreservesRestriction",
+	Key:        "prop_4f658fd6d9cb6093",
+	Structural: true,
 	Build: family.Theorem(Statement{
 		Binders: "∀R:comm_ring_on(A). ∀J:set(B). ∀T U:site_tensor(A, B). ∀n:num.",
 		Hypotheses: []string{
@@ -174,18 +107,14 @@ var PowerPreservesRestriction = powerPreservesRestrictionThm{family.Add(registry
 						unit := b.Have(
 							"the unit is a tensor on J, so it restricts to itself",
 							"site_restriction(R, J, site_unit(R), site_unit(R))",
-							By(
-								R,
-								finiteJ,
-								site_tensor.UnitOn.Read(R).At(J),
-								site_tensor.RestrictionRefl.At(ring, J, b.TermAs[SiteTensor[A, B]]("site_unit(R)"))))
+							ByStructure(R, finiteJ, site_tensor.UnitOn.Read(R).At(J)))
 						b.Show(
 							"the zeroth powers are that unit",
 							By(
 								Normalized,
 								unit,
-								SitePowerClauses.At(ring, T, b.TermAs[Nat]("0")),
-								SitePowerClauses.At(ring, U, b.TermAs[Nat]("0"))))
+								site_tensor.SitePowerClauses.At(ring, T, b.TermAs[Nat]("0")),
+								site_tensor.SitePowerClauses.At(ring, U, b.TermAs[Nat]("0"))))
 					})),
 				Case(
 					"the next powers multiply the restriction by one more copy of it",
@@ -198,20 +127,14 @@ var PowerPreservesRestriction = powerPreservesRestrictionThm{family.Add(registry
 								"    J, "+
 								"    site_product(R, T, site_power(R, T, n)), "+
 								"    site_product(R, U, site_power(R, U, n)))",
-							By(
-								R,
-								restriction,
-								previous,
-								ProductPreservesBothRestrictions.At(
-									ring,
-									J,
-									T,
-									U,
-									b.TermAs[SiteTensor[A, B]]("site_power(R, T, n)"),
-									b.TermAs[SiteTensor[A, B]]("site_power(R, U, n)"))))
+							ByStructure(R, restriction, previous))
 						b.Show(
 							"the next powers are those products",
-							By(Normalized, product, SitePowerClauses.At(ring, T, n), SitePowerClauses.At(ring, U, n)))
+							By(
+								Normalized,
+								product,
+								site_tensor.SitePowerClauses.At(ring, T, n),
+								site_tensor.SitePowerClauses.At(ring, U, n)))
 					}))))
 	}),
 })}

@@ -663,7 +663,7 @@ func readSignature(p core.Prop, usedTypedefs map[string]bool) (letters []string,
 // constrains only the statements that actually pair.
 var bindAlphabet = map[string]bool{
 	"A": true, "B": true, "C": true, "D": true, "E": true, "F": true,
-	"G": true, "H": true, "I": true, "M": true, "N": true, "P": true, "R": true, "U": true, "Z": true,
+	"G": true, "H": true, "I": true, "M": true, "N": true, "P": true, "R": true, "U": true, "V": true, "Z": true,
 }
 
 // BindLetter reports whether proof's TypeBinder has a Bind method for

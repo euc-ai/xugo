@@ -95,30 +95,6 @@ func (th integralRestrictionDefThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[C
 	return th.Inst[Type0]().At(K, P, S, X, Y)
 }
 
-type localJointMotionThm struct{ entry *registry.ProofEntry }
-
-func (th localJointMotionThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th localJointMotionThm) DepName() string { return th.entry.Name }
-
-func (th localJointMotionThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th localJointMotionThm) At(K ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], t ext.Typed[Real], p ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], I ext.Typed[ext.Set[Nat]], X ext.Typed[SiteTensor[Complex, Nat]], x, y ext.Typed[ext.Fun2[Nat, Nat, Real]], a ext.Typed[Real]) Fact {
-	return At(th.entry, K, P, t, p, I, X, x, y, a)
-}
-
-type localJointMotionReading struct{ fact Fact }
-
-func (th localJointMotionReading) AsFact() Fact { return th.fact }
-
-func (th localJointMotionThm) Read(instance any) localJointMotionReading {
-	return localJointMotionReading{fact: Read(th.entry, instance)}
-}
-
-func (th localJointMotionReading) At(P ext.Typed[ext.Set[Complex]], t ext.Typed[Real], p ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], I ext.Typed[ext.Set[Nat]], X ext.Typed[SiteTensor[Complex, Nat]], x, y ext.Typed[ext.Fun2[Nat, Nat, Real]], a ext.Typed[Real]) Fact {
-	return th.fact.At(P, t, p, I, X, x, y, a)
-}
-
 type localPriceDefThm struct{ entry *registry.ProofEntry }
 
 func (th localPriceDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -164,6 +140,18 @@ func (th localTensorSoftDefThm) DefinedConstant() core.ConstTermMeta {
 }
 
 func (th localTensorSoftDefThm) At(w, x, y ext.Typed[Real]) Fact {
+	return At(th.entry, w, x, y)
+}
+
+type localTensorSoftUpperThm struct{ entry *registry.ProofEntry }
+
+func (th localTensorSoftUpperThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th localTensorSoftUpperThm) DepName() string { return th.entry.Name }
+
+func (th localTensorSoftUpperThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th localTensorSoftUpperThm) At(w, x, y ext.Typed[Real]) Fact {
 	return At(th.entry, w, x, y)
 }
 
@@ -233,30 +221,6 @@ func (th modularScaleDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th modularScaleDefThm) At[Type0 TypePhantom](a ext.Typed[Complex], T ext.Typed[SiteTensor[Complex, Type0]]) Fact {
 	return th.Inst[Type0]().At(a, T)
-}
-
-type residueSlopeThm struct{ entry *registry.ProofEntry }
-
-func (th residueSlopeThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th residueSlopeThm) DepName() string { return th.entry.Name }
-
-func (th residueSlopeThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th residueSlopeThm) At(K ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], t ext.Typed[Real], p ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]]) Fact {
-	return At(th.entry, K, P, t, p)
-}
-
-type residueSlopeReading struct{ fact Fact }
-
-func (th residueSlopeReading) AsFact() Fact { return th.fact }
-
-func (th residueSlopeThm) Read(instance any) residueSlopeReading {
-	return residueSlopeReading{fact: Read(th.entry, instance)}
-}
-
-func (th residueSlopeReading) At(P ext.Typed[ext.Set[Complex]], t ext.Typed[Real], p ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]]) Fact {
-	return th.fact.At(P, t, p)
 }
 
 type tensorArchCostDefThm struct{ entry *registry.ProofEntry }

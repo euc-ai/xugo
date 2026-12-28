@@ -68,12 +68,17 @@ func (x *FamilyProofs) GetMembers() map[string]*MemberProof {
 }
 
 type MemberProof struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Key           string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
-	Roots         uint32                 `protobuf:"varint,2,opt,name=roots,proto3" json:"roots,omitempty"`
-	Program       []byte                 `protobuf:"bytes,3,opt,name=program,proto3" json:"program,omitempty"`
-	CnfDigest     []byte                 `protobuf:"bytes,4,opt,name=cnf_digest,json=cnfDigest,proto3" json:"cnf_digest,omitempty"`
-	Checksum      []byte                 `protobuf:"bytes,5,opt,name=checksum,proto3" json:"checksum,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Key   string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	Roots uint32                 `protobuf:"varint,2,opt,name=roots,proto3" json:"roots,omitempty"`
+	// The kernel program, packed: its length as a varint, then its
+	// DEFLATE stream.
+	Program   []byte `protobuf:"bytes,3,opt,name=program,proto3" json:"program,omitempty"`
+	CnfDigest []byte `protobuf:"bytes,4,opt,name=cnf_digest,json=cnfDigest,proto3" json:"cnf_digest,omitempty"`
+	Checksum  []byte `protobuf:"bytes,5,opt,name=checksum,proto3" json:"checksum,omitempty"`
+	// The digest of the Go source the program was built from. Empty in a
+	// row no source build stamped.
+	SourceDigest  []byte `protobuf:"bytes,6,opt,name=source_digest,json=sourceDigest,proto3" json:"source_digest,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -143,6 +148,13 @@ func (x *MemberProof) GetChecksum() []byte {
 	return nil
 }
 
+func (x *MemberProof) GetSourceDigest() []byte {
+	if x != nil {
+		return x.SourceDigest
+	}
+	return nil
+}
+
 var File_library_familyblob_family_proto protoreflect.FileDescriptor
 
 const file_library_familyblob_family_proto_rawDesc = "" +
@@ -153,14 +165,15 @@ const file_library_familyblob_family_proto_rawDesc = "" +
 	"\amembers\x18\x01 \x03(\v2%.familyblob.FamilyProofs.MembersEntryR\amembers\x1aS\n" +
 	"\fMembersEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12-\n" +
-	"\x05value\x18\x02 \x01(\v2\x17.familyblob.MemberProofR\x05value:\x028\x01\"\x8a\x01\n" +
+	"\x05value\x18\x02 \x01(\v2\x17.familyblob.MemberProofR\x05value:\x028\x01\"\xaf\x01\n" +
 	"\vMemberProof\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05roots\x18\x02 \x01(\rR\x05roots\x12\x18\n" +
 	"\aprogram\x18\x03 \x01(\fR\aprogram\x12\x1d\n" +
 	"\n" +
 	"cnf_digest\x18\x04 \x01(\fR\tcnfDigest\x12\x1a\n" +
-	"\bchecksum\x18\x05 \x01(\fR\bchecksumB+Z)github.com/euc-ai/xugo/library/familyblobb\x06proto3"
+	"\bchecksum\x18\x05 \x01(\fR\bchecksum\x12#\n" +
+	"\rsource_digest\x18\x06 \x01(\fR\fsourceDigestB+Z)github.com/euc-ai/xugo/library/familyblobb\x06proto3"
 
 var (
 	file_library_familyblob_family_proto_rawDescOnce sync.Once

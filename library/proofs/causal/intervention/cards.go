@@ -3,8 +3,8 @@ package intervention
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/causal/structural_model"
+	"github.com/euc-ai/xugo/library/proofs/graph/dag"
 	"github.com/euc-ai/xugo/library/proofs/measure/measure_space"
-	"github.com/euc-ai/xugo/library/proofs/relations/graph/dag"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/measurable_space"
 	"github.com/euc-ai/xugo/library/registry"

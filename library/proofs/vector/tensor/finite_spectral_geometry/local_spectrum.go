@@ -91,16 +91,11 @@ var OneSiteDiagonalRestricts = oneSiteDiagonalRestrictsThm{family.Add(registry.P
 		diagonalOn := a.Have(
 			"the diagonal is a tensor on the site",
 			"site_tensor_on(R, {s}, site_diagonal(R, {s}, L))",
-			By(
-				R,
-				finiteSite,
-				finiteL,
-				site_tensor.DiagonalOn.At(ring, site, site, L),
-				set_order.SubsetRefl.At(site)))
+			ByStructure(R, finiteSite, finiteL, set_order.SubsetRefl.At(site)))
 		unitOn := a.Have(
 			"so is the unit",
 			"site_tensor_on(R, {s}, site_unit(R))",
-			By(R, finiteSite, site_tensor.UnitOn.At(ring, site)))
+			ByStructure(R, finiteSite))
 		zeroLabelled := a.Have(
 			"the zero label is a label of the unit at every site",
 			"∀t:B. (λk:num. 0) ∈ site_unit(R).labels(t)",
@@ -344,7 +339,7 @@ var LocalSpectralComparison = localSpectralComparisonThm{family.Add(registry.Pro
 					diagonalOn := a.Have(
 						"the copies form a tensor on J",
 						"site_tensor_on(R, J, site_diagonal(R, S, number_labels(k)))",
-						By(R, finiteJ, inside, labelCount, site_tensor.DiagonalOn.At(ring, J, S, labels)))
+						ByStructure(R, finiteJ, inside, labelCount))
 					firstOnJ := a.Have(
 						"T lies on J",
 						"site_tensor_on(R, J, T)",
@@ -356,12 +351,7 @@ var LocalSpectralComparison = localSpectralComparisonThm{family.Add(registry.Pro
 					secondPowerOn := a.Have(
 						"and so does Uⁿ",
 						"site_tensor_on(R, J, site_power(R, U, n))",
-						By(
-							Normalized,
-							R,
-							secondOnJ,
-							site_tensor.PowerOn.At(ring, J, U, n),
-							tensor_restriction.SitePowerDef.At(ring, U, n)))
+						ByStructure(R, secondOnJ))
 					restrictsOnS := a.Have(
 						"Tⁿ restricts from k copies of Uⁿ on S",
 						"site_restriction(R, "+

@@ -2168,10 +2168,9 @@ var IncreasingSelfMapIsIdentity = increasingSelfMapIsIdentityThm{family.Add(regi
 // index; and it misses nothing, since every point is the point at its
 // own rank.
 //
-// This is the chapter's one member whose set is not a set of numbers.
-// The interval is still at `num` — it is doing the indexing — but what
-// it indexes is arbitrary, so the element type here is a variable where
-// everywhere else in the chapter it is `num`.
+// The set s need not be a set of numbers. The interval is at `num` — it is
+// doing the indexing — but what it indexes is arbitrary, so the element
+// type of s is a variable.
 var FiniteIndex = finiteIndexThm{family.Add(registry.ProofEntry{
 	Name: "FiniteIndex",
 	Key:  "prop_3ca519e3b8682e30",

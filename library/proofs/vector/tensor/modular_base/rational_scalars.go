@@ -4,14 +4,12 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
-	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
-	"github.com/euc-ai/xugo/library/proofs/sets/indexed_functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_product"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
@@ -49,31 +47,17 @@ var ModularTermRational = modularTermRationalThm{family.Add(registry.ProofEntry{
 			finiteS := a.Have(
 				"the sites of Y are finitely many",
 				"finite(S)",
-				By(onY, site_tensor.OnFinite.At(a.TermAs[RingOps[Complex]]("field_ring(modular_base)"), S, Y)),
+				ByStructure(onY),
 			)
 			labelsFinite := a.Have(
 				"Y has finitely many labels at each site",
 				"∀s:B. finite(Y.labels(s))",
-				By(
-					onY,
-					At(
-						site_tensor.OnLabelsFinite.Inst(TypeBinder.BindA[Complex](), TypeBinder.BindB[B]()),
-						a.Term("field_ring(modular_base)"),
-						S,
-						Y)),
+				ByStructure(onY),
 			)
 			finiteIndices := a.Have(
 				"so Y has finitely many indices",
 				"finite(modular_indices(S, Y))",
-				By(
-					Normalized,
-					finiteS,
-					labelsFinite,
-					tensor_local_price.ModularIndicesDef.At(S, Y),
-					indexed_functions.IndexedFunctionsFinite.At(
-						S,
-						a.TermAs[Fun2[B, Nat, Nat]]("λs:B. λk:num. 0"),
-						a.TermAs[Fun2[B, Fun[Nat, Nat], Bool]]("Y.labels"))),
+				ByIndex(Normalized, finiteS, labelsFinite, tensor_local_price.ModularIndicesDef.At(S, Y)),
 			)
 			ring := a.Have(
 				"the modular scalars form a commutative ring",
@@ -140,17 +124,8 @@ var ModularTermRational = modularTermRationalThm{family.Add(registry.ProofEntry{
 						By(mapValues),
 					)
 					b.Show(
-						"a finite product of modular scalars is one",
-						By(
-							finiteS,
-							mulMonoid,
-							factors,
-							finite_sum.ModuleSumIn.Inst(TypeBinder.BindA[Complex](), TypeBinder.BindD[B]()).At(
-								b.TermAs[Set[Complex]]("field_ring(modular_base).carrier"),
-								b.TermAs[Op[Complex]]("field_ring(modular_base).mul"),
-								b.TermAs[Complex]("field_ring(modular_base).one"),
-								S,
-								b.TermAs[Fun[B, Complex]]("λi:B. L(i, x(i), y(i))"))),
+						"the product is a modular scalar",
+						ByModuleSum(mulMonoid, finiteS, factors),
 					)
 				}),
 			)
@@ -211,22 +186,7 @@ var ModularTermRational = modularTermRationalThm{family.Add(registry.ProofEntry{
 					"                S, "+
 					"                λi:B. L(i, x(i), y(i))))) ∈ "+
 					"field_ring(modular_base).carrier",
-				By(
-					finiteIndices,
-					addMonoid,
-					summands,
-					finite_sum.ModuleSumIn.Inst(TypeBinder.BindA[Complex](), TypeBinder.BindD[Fun2[B, Nat, Nat]]()).At(
-						a.TermAs[Set[Complex]]("field_ring(modular_base).carrier"),
-						a.TermAs[Op[Complex]]("field_ring(modular_base).add"),
-						a.TermAs[Complex]("field_ring(modular_base).zero"),
-						a.TermAs[Set[Fun2[B, Nat, Nat]]]("modular_indices(S, Y)"),
-						a.TermAs[Fun[Fun2[B, Nat, Nat], Complex]](
-							"λy:(B → num → num). "+
-								"    field_ring(modular_base).mul(Y.coeff(y), "+
-								"        module_sum(field_ring(modular_base).mul, "+
-								"            field_ring(modular_base).one, "+
-								"            S, "+
-								"            λi:B. L(i, x(i), y(i))))"))),
+				ByModuleSum(addMonoid, finiteIndices, summands),
 			)
 			term := a.Have(
 				"the modular term is that sum, the operations of the modular base being those of ℂ",
@@ -689,15 +649,7 @@ var ClearedMatrixInverse = clearedMatrixInverseThm{family.Add(registry.ProofEntr
 							"    K, "+
 							"    λv:D. complex_of_real(real_of_int(B₁(v, u))) * &real_of_int(B₀(w, v))) = "+
 							"module_sum(complex_add, &0, K, λv:D. &q * (N(v, u) * M(w, v)))",
-						By(
-							termwise,
-							At(
-								finite_sum.ModuleSumCongruence.Inst(TypeBinder.BindB[Complex](), TypeBinder.BindD[D]()),
-								b.TermAs[Op[Complex]]("complex_add"),
-								b.TermAs[Complex]("complex_of_real(&0)"),
-								K,
-								b.TermAs[Fun[D, Complex]]("λv:D. complex_of_real(real_of_int(B₁(v, u))) * &real_of_int(B₀(w, v))"),
-								b.TermAs[Fun[D, Complex]]("λv:D. &q * (N(v, u) * M(w, v))"))),
+						ByModuleSum(termwise),
 					)
 					pulled := b.Have(
 						"q comes out of the sum",

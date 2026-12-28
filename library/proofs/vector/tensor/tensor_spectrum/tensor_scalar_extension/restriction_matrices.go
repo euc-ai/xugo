@@ -10,7 +10,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/tensor_restriction"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -66,10 +65,7 @@ var RestrictionMatrices = restrictionMatricesThm{family.Add(registry.ProofEntry{
 							coefficients := b.Have(
 								"the coefficients of T lie in R",
 								"∀z:(B → num → num). T.coeff(z) ∈ R.carrier",
-								By(
-									R,
-									onT,
-									At(site_tensor.OnCoeffIn.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[B]()), ringOps, J, T)))
+								ByStructure(R, onT))
 							padded := b.Have(
 								"every word of T is the padding word off J",
 								"∀z:(B → num → num). z ∈ «Words»(J, T.labels) ⇒ ∀s:B. s ∉ J ⇒ z(s) = λk:num. 0",
@@ -180,11 +176,11 @@ var RestrictionMatrices = restrictionMatricesThm{family.Add(registry.ProofEntry{
 			finiteJ := a.Have(
 				"J is finite",
 				"finite(J)",
-				By(onT, site_tensor.OnFinite.At(ringOps, J, T)))
+				ByStructure(onT))
 			finiteLabels := a.Have(
 				"T has finitely many labels at s",
 				"finite(T.labels(s))",
-				By(onT, site_tensor.OnLabelsFinite.At(ringOps, J, T, s)))
+				ByStructure(onT))
 			isRing := a.Have(
 				"R is a ring",
 				"ring_on(R)",
@@ -192,10 +188,7 @@ var RestrictionMatrices = restrictionMatricesThm{family.Add(registry.ProofEntry{
 			uCoefficients := a.Have(
 				"the coefficients of U lie in R",
 				"∀z:(B → num → num). U.coeff(z) ∈ R.carrier",
-				By(
-					R,
-					onU,
-					At(site_tensor.OnCoeffIn.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[B]()), ringOps, J, U)))
+				ByStructure(R, onU))
 			composedIn := a.Have(
 				"each composed entry at s is a finite sum in R",
 				"∀v w:(num → num). "+
@@ -209,13 +202,7 @@ var RestrictionMatrices = restrictionMatricesThm{family.Add(registry.ProofEntry{
 						By(R, inRM, inRP, At(comm_ring.MulIn.Inst[A](), ringOps)))
 					b.Show(
 						"a finite sum of elements of R lies in R",
-						By(
-							finiteLabels,
-							terms,
-							At(
-								finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(R)),
-								labelsAtS,
-								b.TermAs[Fun[Fun[Nat, Nat], A]]("λr:(num → num). R.mul(M(v, r), P(s, r, w))"))))
+						ByModuleSum(comm_ring.AddMonoidOn.Read(R), finiteLabels, terms))
 				}))
 			N, NDef := a.LetAs[Fun3[B, Fun[Nat, Nat], Fun[Nat, Nat], A]](
 				"N",
@@ -239,7 +226,7 @@ var RestrictionMatrices = restrictionMatricesThm{family.Add(registry.ProofEntry{
 					yWord := b.Assume()
 					mapParts := b.Conjuncts(
 						GroupPremises(
-							onT, active, yWord, tensor_restriction.SiteMapCoefficient.At(ringOps, J, T, s, L, M, y)),
+							onT, active, yWord, site_tensor.SiteMapCoefficient.At(ringOps, J, T, s, L, M, y)),
 						"the coefficient formula of the map",
 						"the replaced words are words of T")
 					_, scaleDef := b.LetAs[Fun[Fun[Nat, Nat], A]]("scale", "λu:(num → num). M(y(s), u)")
@@ -264,14 +251,7 @@ var RestrictionMatrices = restrictionMatricesThm{family.Add(registry.ProofEntry{
 							c.FixAs[Fun2[B, Nat, Nat]]("z")
 							c.Show(
 								"a finite product of elements of R lies in R",
-								By(
-									finiteJ,
-									finite_set.FiniteDelete.At(J, s),
-									inRP,
-									At(
-										finite_sum.ModuleSumIn.Read(comm_ring.MulMonoidOn.Read(R)),
-										c.TermAs[Set[B]]("delete(J, s)"),
-										c.TermAs[Fun[B, A]]("λt:B. P(t, y(t), z(t))"))))
+								ByModuleSum(comm_ring.MulMonoidOn.Read(R), finiteJ, finite_set.FiniteDelete.At(J, s), inRP))
 						}))
 					tailIn := b.Have(
 						"the tails lie in R",
@@ -380,22 +360,7 @@ var RestrictionMatrices = restrictionMatricesThm{family.Add(registry.ProofEntry{
 							"            R.zero, "+
 							"            «Words»(J, U.labels), "+
 							"            λz:(B → num → num). entry(u, z) * tail(z)))",
-						By(
-							scaleDef,
-							replaced,
-							finite_sum.ModuleSumCongruence.At(
-								add,
-								zero,
-								labelsAtS,
-								b.TermAs[Fun[Fun[Nat, Nat], A]](
-									"λu:(num → num). R.mul(M(y(s), u), T.coeff(«updated»(y, s, u)))"),
-								b.TermAs[Fun[Fun[Nat, Nat], A]](
-									"λu:(num → num). "+
-										"    R.mul(scale(u), "+
-										"        module_sum(R.add, "+
-										"            R.zero, "+
-										"            «Words»(J, U.labels), "+
-										"            λz:(B → num → num). R.mul(entry(u, z), tail(z))))"))))
+						ByModuleSum(scaleDef, replaced))
 					expanded := b.Have(
 						"so the coefficient of the map at y is that double sum",
 						"site_map(R, s, L, M, T).coeff(y) = "+
@@ -469,15 +434,7 @@ var RestrictionMatrices = restrictionMatricesThm{family.Add(registry.ProofEntry{
 							others := c.Have(
 								"off s, N is P",
 								"«Weight»(R, delete(J, s), N, y, z) = «Weight»(R, delete(J, s), P, y, z)",
-								By(
-									NDef,
-									set_basic.InDelete,
-									finite_sum.ModuleSumCongruence.At(
-										c.TermAs[Op[A]]("R.mul"),
-										c.TermAs[A]("R.one"),
-										c.TermAs[Set[B]]("delete(J, s)"),
-										c.TermAs[Fun[B, A]]("λt:B. N(t, y(t), z(t))"),
-										c.TermAs[Fun[B, A]]("λt:B. P(t, y(t), z(t))"))))
+								ByModuleSum(NDef, set_basic.InDelete))
 							c.Show(
 								"split off the factor at s",
 								By(

@@ -42,8 +42,9 @@ func TestByTactic_LooseReadingUnderAHypothesisSpellingItsLetter(t *testing.T) {
 	loose := LemmaWithSpec{Key: "module.ModuleSumIn", ReadAt: &ReadAtSpec{HypIndex: &structure},
 		TermSpecialize: map[string]string{"s": "s", "F": "F"}}
 
-	specs, _, _, err := e.byReadingPremises(s, goal, loose, nil)
+	read, err := e.byReadingPremises(s, goal, loose, nil)
 	require.NoError(t, err)
+	specs := read.specs
 	require.Len(t, specs, 2, "the law grounded, then the hypothesis it is read under")
 	assert.Len(t, specs[0].Witnesses, 4, "the two records, then s and F")
 	assert.True(t, specs[1].Resident)

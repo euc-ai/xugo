@@ -148,6 +148,37 @@ func (th priceDiversityPositiveReading[Car0]) At[Type0, Type1 TypePhantom](M ext
 	return th.fact.At(M, H, S)
 }
 
+type priceFromSpectralOrderThm struct{ entry *registry.ProofEntry }
+
+func (th priceFromSpectralOrderThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th priceFromSpectralOrderThm) DepName() string { return th.entry.Name }
+
+func (th priceFromSpectralOrderThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th priceFromSpectralOrderThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th priceFromSpectralOrderThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M, J ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, J, H, T, U)
+}
+
+type priceFromSpectralOrderReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th priceFromSpectralOrderReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th priceFromSpectralOrderThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) priceFromSpectralOrderReading[Car0] {
+	return priceFromSpectralOrderReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th priceFromSpectralOrderReading[Car0]) At[Type0, Type1 TypePhantom](M, J ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
+	return th.fact.At(M, J, H, T, U)
+}
+
 type priceMetricThm struct{ entry *registry.ProofEntry }
 
 func (th priceMetricThm) Entry() *registry.ProofEntry { return th.entry }
@@ -300,6 +331,37 @@ func (th priceRingNonzeroReading[Car0]) At[Type0, Type1 TypePhantom](M ext.Typed
 	return th.fact.At(M, H)
 }
 
+type priceSharedLettersThm struct{ entry *registry.ProofEntry }
+
+func (th priceSharedLettersThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th priceSharedLettersThm) DepName() string { return th.entry.Name }
+
+func (th priceSharedLettersThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th priceSharedLettersThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th priceSharedLettersThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], J ext.Typed[ext.Set[Type1]], X ext.Typed[ext.Fun2[Nat, Nat, Bool]], Z ext.Typed[ext.Fun2[Nat, Type1, Bool]], n ext.Typed[Nat], W ext.Typed[ext.Fun3[ext.Fun[Nat, Nat], Type1, Nat, Nat]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, H, J, X, Z, n, W)
+}
+
+type priceSharedLettersReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th priceSharedLettersReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th priceSharedLettersThm) Read[S interface {
+	proof.StructurePhantom
+	integral_domain.IntegralDomainStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) priceSharedLettersReading[Car0] {
+	return priceSharedLettersReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th priceSharedLettersReading[Car0]) At[Type0, Type1 TypePhantom](M ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], J ext.Typed[ext.Set[Type1]], X ext.Typed[ext.Fun2[Nat, Nat, Bool]], Z ext.Typed[ext.Fun2[Nat, Type1, Bool]], n ext.Typed[Nat], W ext.Typed[ext.Fun3[ext.Fun[Nat, Nat], Type1, Nat, Nat]]) Fact {
+	return th.fact.At(M, H, J, X, Z, n, W)
+}
+
 type priceSumThm struct{ entry *registry.ProofEntry }
 
 func (th priceSumThm) Entry() *registry.ProofEntry { return th.entry }
@@ -380,6 +442,37 @@ func (th spectralPricesDefThm) Inst(bindA, bindB TypeBinding) Fact {
 
 func (th spectralPricesDefThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, H)
+}
+
+type tensorPowerPriceThm struct{ entry *registry.ProofEntry }
+
+func (th tensorPowerPriceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th tensorPowerPriceThm) DepName() string { return th.entry.Name }
+
+func (th tensorPowerPriceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th tensorPowerPriceThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th tensorPowerPriceThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M, J ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], U ext.Typed[SiteTensor[Type0, Type1]], n ext.Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, J, H, U, n)
+}
+
+type tensorPowerPriceReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th tensorPowerPriceReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th tensorPowerPriceThm) Read[S interface {
+	proof.StructurePhantom
+	integral_domain.IntegralDomainStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) tensorPowerPriceReading[Car0] {
+	return tensorPowerPriceReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th tensorPowerPriceReading[Car0]) At[Type0, Type1 TypePhantom](M, J ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], U ext.Typed[SiteTensor[Type0, Type1]], n ext.Typed[Nat]) Fact {
+	return th.fact.At(M, J, H, U, n)
 }
 
 type priceReadingThm struct{ entry *registry.ProofEntry }

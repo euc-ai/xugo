@@ -19,8 +19,9 @@ import (
 // realizes a row is padded off J, so a word outside the format realizes no
 // row and has coefficient zero.
 var LabelTensorOn = labelTensorOnThm{family.Add(registry.ProofEntry{
-	Name: "LabelTensorOn",
-	Key:  "prop_4d30342afc839a9d",
+	Name:       "LabelTensorOn",
+	Key:        "prop_4d30342afc839a9d",
+	Structural: true,
 	Build: family.Theorem(Statement{
 		Binders: "∀R:comm_ring_on(A). " +
 			"∀J:set(num → real). " +

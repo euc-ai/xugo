@@ -1,7 +1,8 @@
 // galois_prime_action.go — the Galois group of a finite Galois extension of
 // number fields acting on the primes above a prime: the relative group, its
 // transitive action, the decomposition group of order e·f, inertia of order
-// e, Frobenius, and the lift of residue automorphisms.
+// e, Frobenius, and the lift of residue automorphisms, which is unique where
+// the relative ramification index is one.
 
 package galois_primes
 
@@ -582,18 +583,18 @@ var GaloisPrimeSetting = galoisPrimeSettingThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
-// _galoisSetting is «galoisSetting»(F, E, P) read apart: the relative group
+// GaloisSettingParts is «galoisSetting»(F, E, P) read apart: the relative group
 // and its operations, the integers of E and theirs, the action on the integers
 // with its norms, and the primes above P with the action on them.
-type _galoisSetting struct {
-	group, finiteGroup, order, unit, inverse, composition, fixedField Fact
-	domain, inE, one, mul, sub, baseIntegers                          Fact
-	automorphisms, integerAction, norms                               Fact
-	finiteFibre, fibrePrimes, fibreAction                             Fact
+type GaloisSettingParts struct {
+	Group, FiniteGroup, Order, Unit, Inverse, Composition, FixedField Fact
+	Domain, InE, One, Mul, Sub, BaseIntegers                          Fact
+	Automorphisms, IntegerAction, Norms                               Fact
+	FiniteFibre, FibrePrimes, FibreAction                             Fact
 }
 
-// readGaloisSetting reads «galoisSetting»(F, E, P) as its parts.
-func readGaloisSetting(a *Argument, setting Fact) _galoisSetting {
+// ReadGaloisSetting reads «galoisSetting»(F, E, P) as its parts.
+func ReadGaloisSetting(a *Argument, setting Fact) GaloisSettingParts {
 	parts := a.Conjuncts(
 		setting,
 		"the relative group is a group",
@@ -615,26 +616,26 @@ func readGaloisSetting(a *Argument, setting Fact) _galoisSetting {
 		"finitely many primes lie above P",
 		"they are maximal ideals contracting to P",
 		"the group acts on them")
-	return _galoisSetting{
-		group:         parts[0],
-		finiteGroup:   parts[1],
-		order:         parts[2],
-		unit:          parts[3],
-		inverse:       parts[4],
-		composition:   parts[5],
-		fixedField:    parts[6],
-		domain:        parts[7],
-		inE:           parts[8],
-		one:           parts[9],
-		mul:           parts[10],
-		sub:           parts[11],
-		baseIntegers:  parts[12],
-		automorphisms: parts[13],
-		integerAction: parts[14],
-		norms:         parts[15],
-		finiteFibre:   parts[16],
-		fibrePrimes:   parts[17],
-		fibreAction:   parts[18],
+	return GaloisSettingParts{
+		Group:         parts[0],
+		FiniteGroup:   parts[1],
+		Order:         parts[2],
+		Unit:          parts[3],
+		Inverse:       parts[4],
+		Composition:   parts[5],
+		FixedField:    parts[6],
+		Domain:        parts[7],
+		InE:           parts[8],
+		One:           parts[9],
+		Mul:           parts[10],
+		Sub:           parts[11],
+		BaseIntegers:  parts[12],
+		Automorphisms: parts[13],
+		IntegerAction: parts[14],
+		Norms:         parts[15],
+		FiniteFibre:   parts[16],
+		FibrePrimes:   parts[17],
+		FibreAction:   parts[18],
 	}
 }
 
@@ -1037,11 +1038,11 @@ var GaloisPrimeAction = galoisPrimeActionThm{family.Add(registry.ProofEntry{
 					relative := a.TermAs[group.GroupOps[Permutation[Complex]]]("nf_relative_group(F, E)")
 					fibre := a.TermAs[Set[Set[Complex]]]("nf_fibre(F, E, P)")
 					integers := a.TermAs[RingOps[Complex]]("nf_integers(E)")
-					s := readGaloisSetting(a, setting)
+					s := ReadGaloisSetting(a, setting)
 					identityIn := a.Have(
 						"the identity lies in the group",
 						"permutation_identity ∈ nf_relative_group(F, E).carrier",
-						By(s.group, s.unit, group.OneIn.At(relative)))
+						By(s.Group, s.Unit, group.OneIn.At(relative)))
 					inversesIn := a.Have(
 						"the group holds the inverse of each element",
 						Statement{
@@ -1049,7 +1050,7 @@ var GaloisPrimeAction = galoisPrimeActionThm{family.Add(registry.ProofEntry{
 							Hypotheses: []string{"g ∈ nf_relative_group(F, E).carrier"},
 							Conclusion: "permutation_inverse(g) ∈ nf_relative_group(F, E).carrier",
 						},
-						By(s.group, s.inverse, At(group.InvIn.Inst[Permutation[Complex]](), relative)))
+						By(s.Group, s.Inverse, At(group.InvIn.Inst[Permutation[Complex]](), relative)))
 					fibreKept := a.Have(
 						"each element of the group keeps the primes above P",
 						Statement{
@@ -1058,7 +1059,7 @@ var GaloisPrimeAction = galoisPrimeActionThm{family.Add(registry.ProofEntry{
 							Conclusion: "image(permutation_map(g), V) ∈ nf_fibre(F, E, P)",
 						},
 						By(
-							s.fibreAction,
+							s.FibreAction,
 							At(
 								group_action.ActIn,
 								relative,
@@ -1072,7 +1073,7 @@ var GaloisPrimeAction = galoisPrimeActionThm{family.Add(registry.ProofEntry{
 							Conclusion: "permutation_map(g, x) ∈ nf_integers(E).carrier",
 						},
 						By(
-							s.integerAction,
+							s.IntegerAction,
 							At(
 								group_action.ActIn,
 								relative,
@@ -1081,16 +1082,16 @@ var GaloisPrimeAction = galoisPrimeActionThm{family.Add(registry.ProofEntry{
 					a.Show(
 						"conjugates of an integer of E multiply to an integer of F, so the group is transitive",
 						By(
-							s.domain,
-							s.finiteGroup,
-							s.finiteFibre,
+							s.Domain,
+							s.FiniteGroup,
+							s.FiniteFibre,
 							chosen,
 							identityIn,
 							inversesIn,
-							s.fibrePrimes,
+							s.FibrePrimes,
 							fibreKept,
 							integersKept,
-							s.norms,
+							s.Norms,
 							integral_domain.Ring.At(integers),
 							decomposition_group.ConjugatePrimesTransitive.At(
 								integers,
@@ -1128,7 +1129,7 @@ var GaloisPrimeAction = galoisPrimeActionThm{family.Add(registry.ProofEntry{
 					conjugation := a.TermAs[Fun3[Permutation[Complex], Set[Complex], Complex, Bool]](
 						"«primeAction»")
 					localDegree := a.TermAs[Nat]("nf_rel_e(F, E, P, W) * nf_rel_f(F, E, P, W)")
-					s := readGaloisSetting(a, setting)
+					s := ReadGaloisSetting(a, setting)
 					uniform := a.Have(
 						"every prime above P has the e·f of W",
 						Statement{
@@ -1160,7 +1161,7 @@ var GaloisPrimeAction = galoisPrimeActionThm{family.Add(registry.ProofEntry{
 						"card(nf_relative_group(F, E).carrier) = "+
 							"card(nf_fibre(F, E, P)) * (nf_rel_e(F, E, P, W) * nf_rel_f(F, E, P, W))",
 						By(
-							s.order,
+							s.Order,
 							extension,
 							basePrime,
 							chosen,
@@ -1177,8 +1178,8 @@ var GaloisPrimeAction = galoisPrimeActionThm{family.Add(registry.ProofEntry{
 						By(
 							group_action.GroupStabilizerDef.At(relative, conjugation, W),
 							number_field_places.NfStabilizerDef.At(F, E, W),
-							s.fibreAction,
-							s.finiteGroup,
+							s.FibreAction,
+							s.FiniteGroup,
 							chosen,
 							transitive,
 							group_action.GroupOrbitDef.At(relative, conjugation, W),
@@ -1242,36 +1243,36 @@ var GaloisPrimeAction = galoisPrimeActionThm{family.Add(registry.ProofEntry{
 					baseIntegerCarrier := a.TermAs[Set[Complex]]("nf_integers(F).carrier")
 					residueOps := a.TermAs[FieldOps[Set[Complex]]]("ideal_quotient_field(nf_integers(E), W)")
 					residueCarrier := a.TermAs[Set[Set[Complex]]]("ideal_quotient_field(nf_integers(E), W).carrier")
-					s := readGaloisSetting(a, setting)
+					s := ReadGaloisSetting(a, setting)
 					D, DDef := a.LetAs[group.GroupOps[Permutation[Complex]]](
 						"D", "restrict_group(nf_relative_group(F, E), nf_stabilizer(F, E, W))")
 					ring := a.Have(
 						"the integers of E form a commutative ring",
 						"comm_ring_on(nf_integers(E))",
-						By(s.domain, integral_domain.Ring.At(integers)))
+						By(s.Domain, integral_domain.Ring.At(integers)))
 					primeW := a.Have(
 						"W is a prime ideal",
 						"prime_ideal(nf_integers(E), W) ∧ ring_ideal(nf_integers(E), W)",
-						By(chosen, s.fibrePrimes.At(W), ring_ideal.PrimeIdealIdeal.At(integers, W)))
+						By(chosen, s.FibrePrimes.At(W), ring_ideal.PrimeIdealIdeal.At(integers, W)))
 					decompositionGroup := a.Have(
 						"D is a group on the decomposition group, which lies in the relative group",
 						"group_on(D) ∧ nf_stabilizer(F, E, W) ⊆ nf_relative_group(F, E).carrier",
 						By(
 							Normalized,
-							s.group,
+							s.Group,
 							DDef,
 							DecompositionSubgroup.At(F, E, W),
 							group.SubgroupGroupOn.At(relative, stabilizerSet)))
 					operations := a.Have(
 						"D has the decomposition group as carrier and composes as maps",
 						"D.carrier = nf_stabilizer(F, E, W) ∧ D.mul = permutation_compose",
-						By(Normalized, s.group, DDef, DecompositionSubgroup.At(F, E, W)))
+						By(Normalized, s.Group, DDef, DecompositionSubgroup.At(F, E, W)))
 					finiteD := a.Have(
 						"D is finite",
 						"finite(D.carrier)",
 						By(
 							Normalized,
-							s.finiteGroup,
+							s.FiniteGroup,
 							operations,
 							decompositionGroup,
 							finite_set.FiniteSubset.At(stabilizerSet, groupCarrier)))
@@ -1290,7 +1291,7 @@ var GaloisPrimeAction = galoisPrimeActionThm{family.Add(registry.ProofEntry{
 					baseInside := a.Have(
 						"the integers of F lie in those of E and in F",
 						"nf_integers(F).carrier ⊆ nf_integers(E).carrier ∧ nf_integers(F).carrier ⊆ F.carrier",
-						BySets(s.baseIntegers))
+						BySets(s.BaseIntegers))
 					stabilizing := a.Have(
 						"each element of D is an automorphism of the integers of E fixing W and the integers of F",
 						Statement{
@@ -1304,7 +1305,7 @@ var GaloisPrimeAction = galoisPrimeActionThm{family.Add(registry.ProofEntry{
 							g := b.FixAs[Permutation[Complex]]("g")
 							b.Show(
 								"g fixes F, which holds the integers of F",
-								BySets(b.Assume(), membership.At(g), s.automorphisms.At(g), baseInside))
+								BySets(b.Assume(), membership.At(g), s.Automorphisms.At(g), baseInside))
 						}))
 					inversesIn := a.Have(
 						"the relative group holds the inverse of each element",
@@ -1313,7 +1314,7 @@ var GaloisPrimeAction = galoisPrimeActionThm{family.Add(registry.ProofEntry{
 							Hypotheses: []string{"g ∈ nf_relative_group(F, E).carrier"},
 							Conclusion: "permutation_inverse(g) ∈ nf_relative_group(F, E).carrier",
 						},
-						By(s.group, s.inverse, At(group.InvIn.Inst[Permutation[Complex]](), relative)))
+						By(s.Group, s.Inverse, At(group.InvIn.Inst[Permutation[Complex]](), relative)))
 					movesW := a.Have(
 						"each element of the relative group is an automorphism of the integers moving W within the fibre",
 						Statement{
@@ -1323,8 +1324,8 @@ var GaloisPrimeAction = galoisPrimeActionThm{family.Add(registry.ProofEntry{
 								"image(permutation_map(permutation_inverse(g)), W) ∈ nf_fibre(F, E, P)",
 						},
 						By(
-							s.automorphisms,
-							s.fibreAction,
+							s.Automorphisms,
+							s.FibreAction,
 							inversesIn,
 							chosen,
 							At(
@@ -1365,16 +1366,16 @@ var GaloisPrimeAction = galoisPrimeActionThm{family.Add(registry.ProofEntry{
 									"        u(ideal_quotient_projection(nf_integers(E), W, y)) = "+
 									"        ideal_quotient_projection(nf_integers(E), W, permutation_map(g, y)))",
 								By(
-									s.domain,
-									s.finiteGroup,
-									s.finiteFibre,
+									s.Domain,
+									s.FiniteGroup,
+									s.FiniteFibre,
 									chosen,
-									s.fibrePrimes,
-									s.integerAction,
+									s.FibrePrimes,
+									s.IntegerAction,
 									movesW,
-									s.inE,
-									s.fixedField,
-									s.baseIntegers,
+									s.InE,
+									s.FixedField,
+									s.BaseIntegers,
 									residueField,
 									finiteResidues,
 									residueSubfield,
@@ -1539,7 +1540,7 @@ var GaloisPrimeAction = galoisPrimeActionThm{family.Add(registry.ProofEntry{
 					inertia := a.Have(
 						"the kernel of d is the inertia group, of order e",
 						"card(nf_inertia(F, E, W)) = nf_rel_e(F, E, P, W)",
-						By(inertiaAndFrobenius, operations, s.sub, number_field_places.NfInertiaDef.At(F, E, W)))
+						By(inertiaAndFrobenius, operations, s.Sub, number_field_places.NfInertiaDef.At(F, E, W)))
 					frobeniusElements := a.Have(
 						"the Frobenius elements at W are the lifts of Frobenius to D",
 						"∀g:permutation(complex). "+
@@ -1553,9 +1554,9 @@ var GaloisPrimeAction = galoisPrimeActionThm{family.Add(registry.ProofEntry{
 						a.ForEach(func(g *Expr[Permutation[Complex]]) Action {
 							return By(
 								operations,
-								s.sub,
-								s.mul,
-								s.one,
+								s.Sub,
+								s.Mul,
+								s.One,
 								baseResidueSize,
 								number_field_places.NfFrobeniusDef.At(F, E, P, W, g))
 						}))
@@ -1604,4 +1605,257 @@ var GaloisPrimeAction = galoisPrimeActionThm{family.Add(registry.ProofEntry{
 					By(transitive, decomposition, residueParts[0], residueParts[1], residueParts[2]))
 			})
 		}),
+})}
+
+// UnramifiedReductionInjective — at a prime W above P of relative
+// ramification index one, two elements g and h of the Galois group of E over
+// F that induce the same map from the integers of E to the residue ring at W
+// are equal. The quotient k = g h⁻¹ moves each integer y of E only within its
+// class modulo W, y being h(z) for the integer z = h⁻¹(y) and k(y) − y being
+// g(z) − h(z). So k carries W into W, onto a maximal ideal, which is W: k lies
+// in the inertia group of W. That group has e = 1 element, the identity, so
+// k is the identity and g = h.
+var UnramifiedReductionInjective = unramifiedReductionInjectiveThm{family.Add(registry.ProofEntry{
+	Name: "UnramifiedReductionInjective",
+	Key:  "prop_54bd6e6390c5e890",
+	Build: family.Theorem(Statement{
+		Binders: "∀F E:field_ops(complex). ∀P W:set(complex). ∀g h:permutation(complex).",
+		Hypotheses: []string{
+			"nf_extension(F, E)",
+			"nf_prime(F, P)",
+			"W ∈ nf_fibre(F, E, P)",
+			"galois_over(E, F.carrier, E.carrier)",
+			"nf_rel_e(F, E, P, W) = 1",
+			"g ∈ nf_relative_group(F, E).carrier",
+			"h ∈ nf_relative_group(F, E).carrier",
+			"∀y:complex. " +
+				"    y ∈ nf_integers(E).carrier ⇒ " +
+				"    ideal_quotient_projection(nf_integers(E), W, permutation_map(g, y)) = " +
+				"    ideal_quotient_projection(nf_integers(E), W, permutation_map(h, y))",
+		},
+		Conclusion: "g = h",
+	}, func(
+		a *Argument,
+		F, E *Expr[FieldOps[Complex]],
+		P, W *Expr[Set[Complex]],
+		g, h *Expr[Permutation[Complex]],
+		extension, basePrime, chosen, galois, unramified, gIn, hIn, sameResidues Fact,
+	) {
+		relative := a.TermAs[group.GroupOps[Permutation[Complex]]]("nf_relative_group(F, E)")
+		groupCarrier := a.TermAs[Set[Permutation[Complex]]]("nf_relative_group(F, E).carrier")
+		integers := a.TermAs[RingOps[Complex]]("nf_integers(E)")
+		integerCarrier := a.TermAs[Set[Complex]]("nf_integers(E).carrier")
+		hInverse := a.TermAs[Permutation[Complex]]("permutation_inverse(h)")
+		k, kDef := a.LetAs[Permutation[Complex]]("k", "g * permutation_inverse(h)")
+		kW := a.TermAs[Set[Complex]]("image(permutation_map(k), W)")
+		inertiaSet := a.TermAs[Set[Permutation[Complex]]]("nf_inertia(F, E, W)")
+		identity := a.TermAs[Permutation[Complex]]("permutation_identity")
+		act := a.TermAs[Fun2[Permutation[Complex], Complex, Complex]]("permutation_map")
+		s := ReadGaloisSetting(
+			a, GroupPremises(extension, basePrime, galois, GaloisPrimeSetting.At(F, E, P)))
+		ring := a.Have(
+			"the integers of E form a commutative ring",
+			"comm_ring_on(nf_integers(E))",
+			By(s.Domain, integral_domain.Ring.At(integers)))
+		atW := a.Conjuncts(
+			GroupPremises(chosen, s.FibrePrimes.At(W)),
+			"W is a prime ideal of the integers of E",
+			"a maximal one",
+			"lying over P")
+		maximal := atW[1]
+		ideal := a.Have(
+			"so W is an ideal",
+			"ring_ideal(nf_integers(E), W)",
+			By(maximal, ring_ideal.MaximalIdealIdeal.At(integers, W)))
+		inertia := a.Have(
+			"the inertia group of W has e = 1 element",
+			"card(nf_inertia(F, E, W)) = 1",
+			By(extension, basePrime, chosen, galois, unramified, GaloisPrimeAction.At(F, E, P, W)))
+		congruent := a.Have(
+			"g and h agree modulo W on the integers of E",
+			"∀y:complex. y ∈ nf_integers(E).carrier ⇒ permutation_map(g, y) - permutation_map(h, y) ∈ W",
+			Derive(func(b *Argument) {
+				y := b.FixAs[Complex]("y")
+				yIn := b.Assume()
+				images := b.Have(
+					"g(y) and h(y) are integers of E",
+					"permutation_map(g, y) ∈ nf_integers(E).carrier ∧ permutation_map(h, y) ∈ nf_integers(E).carrier",
+					By(
+						s.IntegerAction,
+						gIn,
+						hIn,
+						yIn,
+						group_action.ActIn.At(relative, integerCarrier, act, g, y),
+						group_action.ActIn.At(relative, integerCarrier, act, h, y)))
+				b.Show(
+					"their classes modulo W agree",
+					By(
+						s.Sub,
+						images,
+						ideal,
+						yIn,
+						sameResidues.At(y),
+						quotient_ring.CosetEqIff.Read(ring).AsFact().At(
+							W,
+							b.TermAs[Complex]("permutation_map(g, y)"),
+							b.TermAs[Complex]("permutation_map(h, y)")),
+						quotient_ring.IdealQuotientProjectionDef.At(
+							integers,
+							W,
+							b.TermAs[Complex]("permutation_map(g, y)")),
+						quotient_ring.IdealQuotientProjectionDef.At(
+							integers,
+							W,
+							b.TermAs[Complex]("permutation_map(h, y)"))))
+			}))
+		kIn := a.Have(
+			"k = g h⁻¹ lies in the group",
+			"k ∈ nf_relative_group(F, E).carrier",
+			By(
+				kDef,
+				s.Inverse,
+				s.Composition,
+				gIn,
+				hIn,
+				At(group.MulIn.Read(s.Group), g, hInverse),
+				At(group.InvIn.Read(s.Group), h)))
+		near := a.Have(
+			"k moves each integer of E only within its class modulo W",
+			"∀y:complex. y ∈ nf_integers(E).carrier ⇒ permutation_map(k, y) - y ∈ W",
+			Derive(func(b *Argument) {
+				y := b.FixAs[Complex]("y")
+				yIn := b.Assume()
+				z := b.TermAs[Complex]("permutation_map(permutation_inverse(h), y)")
+				zIn := b.Have(
+					"y is h(z) for the integer z = h⁻¹(y)",
+					"permutation_map(permutation_inverse(h), y) ∈ nf_integers(E).carrier",
+					By(
+						s.IntegerAction,
+						s.Inverse,
+						hIn,
+						yIn,
+						At(group.InvIn.Read(s.Group), h),
+						group_action.ActIn.At(relative, integerCarrier, act, hInverse, y)))
+				b.Show(
+					"so k(y) − y = g(z) − h(z)",
+					By(
+						kDef,
+						zIn,
+						congruent.At(z),
+						symmetric_group.MapCompose.At(g, hInverse, y),
+						symmetric_group.MapInverseRight.At(h, y)))
+			}))
+		automorphism := a.Have(
+			"k is a ring automorphism of the integers of E",
+			"ring_isomorphism(nf_integers(E), nf_integers(E), permutation_map(k))",
+			By(kIn, s.Automorphisms.At(k)))
+		operations := a.Have(
+			"the integers of E add as ℂ does, with zero 0",
+			"nf_integers(E).add = complex_add ∧ nf_integers(E).zero = &0",
+			By(
+				extension,
+				relative_primes.ExtensionSubfield.At(F, E),
+				number_field_places.HostComplexArithmetic.At(E)))
+		into := a.Have(
+			"k carries W into W",
+			"∀y:complex. y ∈ W ⇒ permutation_map(k, y) ∈ W",
+			Derive(func(b *Argument) {
+				y := b.FixAs[Complex]("y")
+				yW := b.Assume()
+				yIn := b.Have(
+					"y is an integer of E",
+					"y ∈ nf_integers(E).carrier",
+					BySets(yW, ideal, ring_ideal.IdealSubset.At(integers, W)))
+				b.Show(
+					"k(y) is the sum of k(y) − y and y, both in W",
+					ByArith(
+						yW,
+						yIn,
+						ideal,
+						operations,
+						near.At(y),
+						ring_ideal.IdealAdd.At(
+							integers,
+							W,
+							b.TermAs[Complex]("permutation_map(k, y) - y"),
+							y)))
+			}))
+		imageMaximal := a.Have(
+			"k(W) is a maximal ideal inside W",
+			"image(permutation_map(k), W) ⊆ W ∧ maximal_ideal(nf_integers(E), image(permutation_map(k), W))",
+			BySets(
+				into,
+				maximal,
+				automorphism,
+				ring_homomorphism.MaximalIdealImage.At(
+					integers,
+					integers,
+					a.TermAs[Fun[Complex, Complex]]("permutation_map(k)"),
+					W)))
+		fixesW := a.Have(
+			"so k(W) is W, which does not hold one",
+			"image(permutation_map(k), W) = W",
+			By(
+				imageMaximal,
+				ideal,
+				ring_ideal.MaximalIdealDef.At(integers, kW),
+				GroupPremises(maximal, ring_ideal.MaximalIdealProper.At(integers, W))))
+		inInertia := a.Have(
+			"k lies in the inertia group of W",
+			"k ∈ nf_inertia(F, E, W)",
+			BySets(
+				kIn,
+				fixesW,
+				near,
+				number_field_places.NfInertiaDef.At(F, E, W),
+				number_field_places.NfStabilizerDef.At(F, E, W)))
+		still := a.Have(
+			"the identity moves nothing",
+			"∀x:complex. permutation_map(permutation_identity, x) - x = complex_of_real(&0)",
+			ByArith(symmetric_group.MapIdentity))
+		identityInertia := a.Have(
+			"so the identity, which lies in the group, lies in the inertia group too",
+			"permutation_identity ∈ nf_inertia(F, E, W)",
+			BySets(
+				s.Group,
+				s.Unit,
+				group.OneIn.At(relative),
+				operations,
+				ideal,
+				ring_ideal.IdealZero.At(integers, W),
+				still,
+				number_field_places.NfInertiaDef.At(F, E, W),
+				number_field_places.NfStabilizerDef.At(F, E, W),
+				symmetric_group.MapIdentity))
+		finiteInertia := a.Have(
+			"the inertia group lies in the finite group",
+			"finite(nf_inertia(F, E, W))",
+			BySets(
+				s.FiniteGroup,
+				finite_set.FiniteSubset.At(inertiaSet, groupCarrier),
+				number_field_places.NfInertiaDef.At(F, E, W),
+				number_field_places.NfStabilizerDef.At(F, E, W)))
+		trivial := a.Have(
+			"the inertia group, of one element, holds k and the identity: k is the identity",
+			"k = permutation_identity",
+			BySets(
+				finiteInertia,
+				identityInertia,
+				inertia,
+				inInertia,
+				cardinality.CardOneSingleton.At(inertiaSet, identity)))
+		a.Show(
+			"so g = k h = h",
+			By(
+				Normalized,
+				kDef,
+				trivial,
+				s.Composition,
+				s.Inverse,
+				s.Unit,
+				gIn,
+				hIn,
+				At(group.InvMulCancelRightOn.Read(s.Group), h, g),
+				At(group.LeftIdentityOn.Read(s.Group), h)))
+	}),
 })}

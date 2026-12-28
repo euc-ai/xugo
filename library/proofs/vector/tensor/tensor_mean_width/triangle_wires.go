@@ -5,6 +5,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
+	"github.com/euc-ai/xugo/library/proofs/real/real_archimedean"
 	"github.com/euc-ai/xugo/library/proofs/real/real_exp_log"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
@@ -322,12 +323,7 @@ var TriangleWireBound = triangleWireBoundThm{family.Add(registry.ProofEntry{
 							firstOn := b.Have(
 								"the first wire lies on the triangle",
 								"site_tensor_on(R, {x, y, z}, site_diagonal(R, {x, y}, number_labels(2 * 2 ^ n)))",
-								By(
-									commutative,
-									finiteTriangle,
-									firstEdge,
-									wireAlphabet[0],
-									site_tensor.DiagonalOn.At(R, triangle, b.TermAs[Set[B]]("{x, y}"), wireLabels)))
+								ByStructure(commutative, finiteTriangle, firstEdge, wireAlphabet[0]))
 							firstNonzero := b.Have(
 								"and is nonzero",
 								"site_nonzero(R, site_diagonal(R, {x, y}, number_labels(2 * 2 ^ n)))",
@@ -338,12 +334,7 @@ var TriangleWireBound = triangleWireBoundThm{family.Add(registry.ProofEntry{
 							secondOn := b.Have(
 								"the second wire lies on the triangle",
 								"site_tensor_on(R, {x, y, z}, site_diagonal(R, {y, z}, number_labels(2 * 2 ^ n)))",
-								By(
-									commutative,
-									finiteTriangle,
-									secondEdge,
-									wireAlphabet[0],
-									site_tensor.DiagonalOn.At(R, triangle, b.TermAs[Set[B]]("{y, z}"), wireLabels)))
+								ByStructure(commutative, finiteTriangle, secondEdge, wireAlphabet[0]))
 							secondNonzero := b.Have(
 								"and is nonzero",
 								"site_nonzero(R, site_diagonal(R, {y, z}, number_labels(2 * 2 ^ n)))",
@@ -354,12 +345,7 @@ var TriangleWireBound = triangleWireBoundThm{family.Add(registry.ProofEntry{
 							thirdOn := b.Have(
 								"the third wire lies on the triangle",
 								"site_tensor_on(R, {x, y, z}, site_diagonal(R, {z, x}, number_labels(2 * 2 ^ n)))",
-								By(
-									commutative,
-									finiteTriangle,
-									thirdEdge,
-									wireAlphabet[0],
-									site_tensor.DiagonalOn.At(R, triangle, b.TermAs[Set[B]]("{z, x}"), wireLabels)))
+								ByStructure(commutative, finiteTriangle, thirdEdge, wireAlphabet[0]))
 							thirdNonzero := b.Have(
 								"and is nonzero",
 								"site_nonzero(R, site_diagonal(R, {z, x}, number_labels(2 * 2 ^ n)))",
@@ -374,7 +360,7 @@ var TriangleWireBound = triangleWireBoundThm{family.Add(registry.ProofEntry{
 									"    site_product(R, "+
 									"        site_diagonal(R, {y, z}, number_labels(2 * 2 ^ n)), "+
 									"        site_diagonal(R, {z, x}, number_labels(2 * 2 ^ n))))",
-								By(commutative, secondOn, thirdOn, site_tensor.ProductOn.At(R, triangle, second, third)))
+								ByStructure(commutative, secondOn, thirdOn))
 							innerNonzero := b.Have(
 								"and is nonzero, R being a domain",
 								"site_nonzero(R, "+
@@ -387,7 +373,7 @@ var TriangleWireBound = triangleWireBoundThm{family.Add(registry.ProofEntry{
 									thirdOn,
 									secondNonzero,
 									thirdNonzero,
-									At(SiteProductNonzero, R, triangle, second, third)))
+									At(site_tensor.SiteProductNonzero, R, triangle, second, third)))
 							wiresOn := b.Have(
 								"so the triangle of wires lies on the triangle",
 								"site_tensor_on(R, "+
@@ -397,31 +383,11 @@ var TriangleWireBound = triangleWireBoundThm{family.Add(registry.ProofEntry{
 									"        site_product(R, "+
 									"            site_diagonal(R, {y, z}, number_labels(2 * 2 ^ n)), "+
 									"            site_diagonal(R, {z, x}, number_labels(2 * 2 ^ n)))))",
-								By(commutative, firstOn, innerOn, site_tensor.ProductOn.At(R, triangle, first, inner)))
-							wiresNonzero := b.Have(
-								"and is nonzero",
-								"site_nonzero(R, "+
-									"    site_product(R, "+
-									"        site_diagonal(R, {x, y}, number_labels(2 * 2 ^ n)), "+
-									"        site_product(R, "+
-									"            site_diagonal(R, {y, z}, number_labels(2 * 2 ^ n)), "+
-									"            site_diagonal(R, {z, x}, number_labels(2 * 2 ^ n)))))",
-								By(
-									domain,
-									firstOn,
-									innerOn,
-									firstNonzero,
-									innerNonzero,
-									At(SiteProductNonzero, R, triangle, first, inner)))
+								ByStructure(commutative, firstOn, innerOn))
 							diagonalOn := b.Have(
 								"the diagonal lies on the triangle",
 								"site_tensor_on(R, {x, y, z}, site_diagonal(R, {x, y, z}, number_labels(2 ^ n * 2 ^ n)))",
-								By(
-									commutative,
-									finiteTriangle,
-									diagonalAlphabet[0],
-									set_order.SubsetRefl.At(triangle),
-									site_tensor.DiagonalOn.At(R, triangle, triangle, diagonalLabels)))
+								ByStructure(commutative, finiteTriangle, diagonalAlphabet[0], set_order.SubsetRefl.At(triangle)))
 							diagonalNonzero := b.Have(
 								"and is nonzero",
 								"site_nonzero(R, site_diagonal(R, {x, y, z}, number_labels(2 ^ n * 2 ^ n)))",
@@ -466,53 +432,13 @@ var TriangleWireBound = triangleWireBoundThm{family.Add(registry.ProofEntry{
 								By(
 									commutative,
 									prices,
-									finiteTriangle,
 									triangleInM,
 									twoInTriangle,
 									diagonalOn,
 									wiresOn,
 									diagonalNonzero,
-									wiresNonzero,
 									spectralOrder,
-									At(PriceFromSpectralOrder, R, M, triangle, H, diagonal, wires)))
-							innerPrice := b.Have(
-								"prices add over the product of the last two wires",
-								"H(site_product(R, "+
-									"        site_diagonal(R, {y, z}, number_labels(2 * 2 ^ n)), "+
-									"        site_diagonal(R, {z, x}, number_labels(2 * 2 ^ n)))) = "+
-									"H(site_diagonal(R, {y, z}, number_labels(2 * 2 ^ n))) + "+
-									"H(site_diagonal(R, {z, x}, number_labels(2 * 2 ^ n)))",
-								By(
-									domain,
-									prices,
-									triangleInM,
-									twoInM,
-									secondOn,
-									thirdOn,
-									secondNonzero,
-									thirdNonzero,
-									spectral_prices.PriceProduct.At(R, M, H, triangle, second, third)))
-							wiresPrice := b.Have(
-								"and over the triangle of wires",
-								"H(site_product(R, "+
-									"        site_diagonal(R, {x, y}, number_labels(2 * 2 ^ n)), "+
-									"        site_product(R, "+
-									"            site_diagonal(R, {y, z}, number_labels(2 * 2 ^ n)), "+
-									"            site_diagonal(R, {z, x}, number_labels(2 * 2 ^ n))))) = "+
-									"H(site_diagonal(R, {x, y}, number_labels(2 * 2 ^ n))) + "+
-									"H(site_product(R, "+
-									"        site_diagonal(R, {y, z}, number_labels(2 * 2 ^ n)), "+
-									"        site_diagonal(R, {z, x}, number_labels(2 * 2 ^ n))))",
-								By(
-									domain,
-									prices,
-									triangleInM,
-									twoInM,
-									firstOn,
-									innerOn,
-									firstNonzero,
-									innerNonzero,
-									spectral_prices.PriceProduct.At(R, M, H, triangle, first, inner)))
+									spectral_prices.PriceFromSpectralOrder.At(R, M, triangle, H, diagonal, wires)))
 							diagonalPrice := b.Have(
 								"the diagonal costs the bit price, in units of log 2, times log(2ⁿ·2ⁿ)",
 								"H(site_diagonal(R, {x, y, z}, number_labels(2 ^ n * 2 ^ n))) = "+
@@ -532,7 +458,7 @@ var TriangleWireBound = triangleWireBoundThm{family.Add(registry.ProofEntry{
 								"&0 < log(&2)",
 								By(real_exp_log.LogPos.At(b.TermAs[Real]("&2"))))
 							perimeterPrice := b.Have(
-								"the triangle of wires costs the perimeter, in units of log 2, times log(2·2ⁿ)",
+								"adding the three wire prices gives the perimeter times log(2·2ⁿ)/log 2",
 								"H(site_product(R, "+
 									"        site_diagonal(R, {x, y}, number_labels(2 * 2 ^ n)), "+
 									"        site_product(R, "+
@@ -541,7 +467,25 @@ var TriangleWireBound = triangleWireBoundThm{family.Add(registry.ProofEntry{
 									"(price_distance(R, H, x, y) + price_distance(R, H, y, z) + price_distance(R, H, z, x)) * "+
 									"log(&(2 * 2 ^ n)) / "+
 									"log(&2)",
-								ByArith(innerPrice, wiresPrice, firstPrice, secondPrice, thirdPrice, logTwo))
+								ByArith(
+									domain,
+									prices,
+									triangleInM,
+									twoInM,
+									firstOn,
+									secondOn,
+									thirdOn,
+									innerOn,
+									firstNonzero,
+									secondNonzero,
+									thirdNonzero,
+									innerNonzero,
+									firstPrice,
+									secondPrice,
+									thirdPrice,
+									logTwo,
+									spectral_prices.PriceProduct.At(R, M, H, triangle, second, third),
+									spectral_prices.PriceProduct.At(R, M, H, triangle, first, inner)))
 							scaled := b.Have(
 								"so the comparison reads, in units of log 2,",
 								"price_diversity(R, H, {x, y, z}) * log(&(2 ^ n * 2 ^ n)) / log(&2) ≤ "+
@@ -564,8 +508,7 @@ var TriangleWireBound = triangleWireBoundThm{family.Add(registry.ProofEntry{
 						"as n grows the extra copy of the perimeter becomes negligible",
 						By(
 							finiteBound,
-							At(
-								ShiftedMultiplesBound,
+							real_archimedean.ShiftedMultiplesBound.At(
 								arg.TermAs[Real]("&2 * price_diversity(R, H, {x, y, z})"),
 								arg.TermAs[Real](
 									"price_distance(R, H, x, y) + price_distance(R, H, y, z) + price_distance(R, H, z, x)"))))

@@ -44,3 +44,6 @@ reading order:
 - **Distance and multiplication**. `·` slides through
   dist on either side — the homogeneity the slope chapter scales
   estimates with.
+- **Joined sequences** ([joined_reads.go](joined_reads.go)). A sequence f
+  below m joined with g from m on, `j ↦ COND(j < m, f(j), g(j - m))`, reads
+  f below m (`JoinedBelow`) and g at j on the index m + j (`JoinedPast`).

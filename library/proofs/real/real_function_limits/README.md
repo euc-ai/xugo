@@ -102,7 +102,17 @@ ball is the one the two limits share, cut down to the smaller of its
 radius and `d`, and the point is the one halfway out along that
 smaller radius. Uniqueness is its corollary: a function lies below
 itself on every ball, so each of two limits of `f` at `c` is at most
-the other — a limit is one number. The squeeze pins a value between two: where
+the other — a limit is one number. At `+∞` a limit is one number too
+(`LimitAtPosInfinityUnique`): each of two limits answers half their
+distance with a bound, and past both bounds the value would lie within
+half the distance of each. The order passes to limits at `+∞` as well
+(`LimitAtPosInfinityLessEq`, order.go): where `f ≤ g`
+on a half-line `(a, ∞)`, a limit of `f` above a limit of `g` would put
+`g` below `f` at a point past `a`. And a constant, a sum and a constant
+multiple have at `+∞` the limits they have at a point
+(`LimitAtPosInfinityConst`, `LimitAtPosInfinityAdd`,
+`LimitAtPosInfinityScale`, algebra.go), the bound `M`
+standing where the radius `δ` does. The squeeze pins a value between two: where
 `f ≤ g ≤ h` at every point of the punctured ball of radius `d`, and `f`
 and `h` both tend to `l`, so does `g`. On the ball the two outer limits
 share at `ε`, cut down to the smaller of its radius and `d`, both `f`
@@ -170,6 +180,16 @@ slope `q(h)/h` of a function vanishing at 0 dilates with its argument
 (`RightDerivativeDilation`): where it tends to `l`, `q(k·h)/h` tends to
 `k·l` for every `k ≥ 0`, the radius for `e/k` shrinking by the factor `k`.
 
+**7. A function that does not increase, at +∞.** Two members read a
+function that does not increase on a half-line `(a, ∞)`
+(monotone_infinity.go). Bounded below there, it has a limit at `+∞`
+(`DecreasingLimitAtPosInfinity`): the infimum `l` of its values, since a
+value `f(M)` below `l + ε` keeps every `f(x)` with `x > M` between `l` and
+`l + ε`. And whatever its limit, the limit lies below every value it takes
+on the half-line (`DecreasingAboveLimitAtPosInfinity`): were `f(r)` below
+the limit, the values past `r` would stay at or below `f(r)` and never come
+within `l − f(r)` of `l`.
+
 ## Members
 
 | entry | statement |
@@ -190,6 +210,11 @@ slope `q(h)/h` of a function vanishing at 0 dilates with its argument
 | `LimitAtInv` | `f ⟶ l (at c) ∧ l ≠ &0 ⇒ (λx:real. real_inv(f(x))) ⟶ real_inv(l) (at c)` |
 | `LimitAtLessEq` | `&0 < d ∧ (∀x. &0 < real_abs(x − c) ∧ real_abs(x − c) < d ⇒ f(x) ≤ g(x)) ∧ f ⟶ l (at c) ∧ g ⟶ m (at c) ⇒ l ≤ m` |
 | `LimitAtUnique` | `f ⟶ l (at c) ∧ f ⟶ m (at c) ⇒ l = m` |
+| `LimitAtPosInfinityUnique` | `f ⟶ l (at +∞) ∧ f ⟶ m (at +∞) ⇒ l = m`: a function has at most one limit at `+∞` |
+| `LimitAtPosInfinityLessEq` | `(∀x. a < x ⇒ f(x) ≤ g(x)) ∧ f ⟶ l (at +∞) ∧ g ⟶ m (at +∞) ⇒ l ≤ m`: limits at `+∞` keep the order two functions have on a half-line |
+| `LimitAtPosInfinityConst` | `(λx:real. k) ⟶ k (at +∞)`: a constant function tends to its value at `+∞` |
+| `LimitAtPosInfinityAdd` | `f ⟶ l (at +∞) ∧ g ⟶ m (at +∞) ⇒ (λx:real. f(x) + g(x)) ⟶ l + m (at +∞)`: the sum of two functions with limits at `+∞` tends to the sum of the limits |
+| `LimitAtPosInfinityScale` | `f ⟶ l (at +∞) ⇒ (λx:real. k · f(x)) ⟶ k · l (at +∞)`: a constant multiple of a function with a limit at `+∞` tends to that multiple of the limit |
 | `LimitAtSqueeze` | `&0 < d ∧ (∀x. &0 < real_abs(x − c) ∧ real_abs(x − c) < d ⇒ f(x) ≤ g(x) ∧ g(x) ≤ h(x)) ∧ f ⟶ l (at c) ∧ h ⟶ l (at c) ⇒ g ⟶ l (at c)` |
 | `LimitAtLocal` | `&0 < d ∧ (∀x. &0 < real_abs(x − c) ∧ real_abs(x − c) < d ⇒ f(x) = g(x)) ⇒ real_limit_at(f, c) = real_limit_at(g, c)` |
 | `LimitAtPositive` | `f ⟶ l (at c) ∧ &0 < l ⇒ ∃d. &0 < d ∧ ∀x. &0 < real_abs(x − c) ∧ real_abs(x − c) < d ⇒ &0 < f(x)` |
@@ -204,6 +229,8 @@ slope `q(h)/h` of a function vanishing at 0 dilates with its argument
 | `MonotoneRightLimit` | `&0 < R ∧ (∀a b. &0 < a ∧ a ≤ b ∧ b ≤ R ⇒ g(a) ≤ g(b)) ∧ (∀h. &0 < h ∧ h ≤ R ⇒ &0 ≤ g(h)) ⇒ ∃l. (∀h. &0 < h ∧ h ≤ R ⇒ l ≤ g(h)) ∧ ∀e. &0 < e ⇒ ∃δ. &0 < δ ∧ δ ≤ R ∧ ∀h. &0 < h ∧ h ≤ δ ⇒ real_abs(g(h) − l) < e` |
 | `RightLimitUnique` | `(∀e. &0 < e ⇒ ∃δ. &0 < δ ∧ ∀h. &0 < h ∧ h ≤ δ ⇒ real_abs(f(h) − a) < e) ∧ (∀e. &0 < e ⇒ ∃δ. &0 < δ ∧ ∀h. &0 < h ∧ h ≤ δ ⇒ real_abs(f(h) − b) < e) ⇒ a = b` |
 | `RightDerivativeDilation` | `&0 ≤ k ∧ q(&0) = &0 ∧ (∀ε. &0 < ε ⇒ ∃δ. &0 < δ ∧ ∀h. &0 < h ∧ h ≤ δ ⇒ real_abs(q(h) / h − l) < ε) ∧ &0 < e ⇒ ∃δ. &0 < δ ∧ ∀h. &0 < h ∧ h ≤ δ ⇒ real_abs(q(k · h) / h − k · l) < e` |
+| `DecreasingLimitAtPosInfinity` | `(∀x y. a < x ∧ x ≤ y ⇒ f(y) ≤ f(x)) ∧ (∀x. a < x ⇒ b ≤ f(x)) ⇒ ∃l. f ⟶ l (at +∞)`: a function that does not increase on a half-line and is bounded below there has a limit at `+∞`, the infimum of its values |
+| `DecreasingAboveLimitAtPosInfinity` | `(∀x y. a < x ∧ x ≤ y ⇒ f(y) ≤ f(x)) ∧ f ⟶ l (at +∞) ∧ a < r ⇒ l ≤ f(r)`: a function that does not increase on a half-line stays above its limit at `+∞` |
 
 ## Mechanics
 

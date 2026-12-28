@@ -418,3 +418,63 @@ var CrossBlockSum = crossBlockSumThm{family.Add(registry.ProofEntry{
 					a.TermAs[Fun2[D, E, Int]]("λx:D. λw:E. f(w, x) * g(x, c(w))"))))
 	}),
 })}
+
+// EnumerationFibreSum — summing G over the places of a one-to-one enumeration e of R that lie over
+// q and satisfy P gives G(q) when q is in R and satisfies P, and 0 otherwise: the place of q is
+// then the only such place, and otherwise there is none.
+var EnumerationFibreSum = enumerationFibreSumThm{family.Add(registry.ProofEntry{
+	Name: "EnumerationFibreSum",
+	Key:  "prop_7e5d459cfc41771",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:set(B). ∀r:num. ∀e:(num → B). ∀P:(B → bool). ∀G:(B → int). ∀q:B.",
+		Hypotheses: []string{
+			"∀j:num. j < r ⇒ e(j) ∈ R",
+			"∀u:B. u ∈ R ⇒ ∃j:num. j < r ∧ e(j) = u",
+			"injective_on({j:num | j < r}, e)",
+		},
+		Conclusion: "Σ_{j∈{j:num | j < r ∧ e(j) = q ∧ P(e(j))}} G(e(j)) = " +
+			"COND(q ∈ R ∧ P(q), G(q), int_of_num(0))",
+	},
+		func(
+			a *Argument,
+			R *Expr[Set[B]],
+			r *Expr[Nat],
+			e *Arrow[Nat, B],
+			P *Expr[Set[B]],
+			G *Arrow[B, Int],
+			q *Expr[B],
+			inR, onto, oneToOne Fact,
+		) {
+			a.Cases(a.TermAs[Bool]("q ∈ R ∧ P(q)"))
+			a.When(
+				"q lies in R and satisfies P: its place is the only one",
+				func(b *Argument, listed Fact) {
+					_, place := b.ObtainAs[Nat](
+						"q has a place k",
+						"∃k:num. k < r ∧ e(k) = q",
+						By(onto.At(q), listed))
+					only := b.Have(
+						"no other place lies over q",
+						"{j:num | j < r ∧ e(j) = q ∧ P(e(j))} = {k}",
+						BySets(oneToOne, place, listed, functions.InjectiveOnDef))
+					b.Show(
+						"a sum over one place is its term",
+						By(only, place, listed, Sing))
+				})
+			a.Otherwise(
+				"otherwise no place lies over q",
+				func(b *Argument, missing Fact) {
+					none := b.Have(
+						"the enumeration stays in R, so no place lies over q",
+						"{j:num | j < r ∧ e(j) = q ∧ P(e(j))} = ∅",
+						BySets(inR, missing))
+					empty := b.Have(
+						"and the empty sum vanishes",
+						"Σ_{j∈{j:num | j < r ∧ e(j) = q ∧ P(e(j))}} G(e(j)) = int_of_num(0)",
+						By(none, IntSumClauses))
+					b.Show(
+						"as the condition's value does",
+						By(empty, missing))
+				})
+		}),
+})}

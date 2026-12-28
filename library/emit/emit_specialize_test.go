@@ -90,7 +90,7 @@ func TestEmit_SpecializeStepWithTypedWitnessCompiles(t *testing.T) {
 		&proof.StepProto{
 			Goal:     statement,
 			SubGoals: []*ext.HolPropProto{opened},
-			Step:     &proof.StepProto_StripQuant{StripQuant: &proof.HypIndexProto{}},
+			Step:     &proof.StepProto_StripQuant{StripQuant: &proof.StripQuantProto{}},
 		},
 		&proof.StepProto{
 			Goal:     opened,

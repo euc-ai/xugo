@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/euc-ai/xugo/core"
 	"github.com/euc-ai/xugo/ext/prop"
 )
 
@@ -29,16 +30,40 @@ const (
 	opEQ              // =
 )
 
-// atomTable assigns stable dense indices to atoms, deduping by AlphaEquals.
-type atomTable struct{ atoms []Term }
+// atomTable assigns stable dense indices to atoms, one to the atoms that
+// are α-equal. A short table is scanned; past atomTableScan atoms it is
+// looked up by α-key (keyed), which a table of the products model's
+// hundreds of monomials is read through at every monomial of every row.
+type atomTable struct {
+	atoms []Term
+	keyed map[core.TermKey]int
+}
+
+// atomTableScan is the length up to which an atomTable is scanned.
+const atomTableScan = 24
 
 func (t *atomTable) index(a Term) int {
+	if t.keyed != nil {
+		k := a.AlphaKey()
+		if i, ok := t.keyed[k]; ok {
+			return i
+		}
+		t.atoms = append(t.atoms, a)
+		t.keyed[k] = len(t.atoms) - 1
+		return len(t.atoms) - 1
+	}
 	for i, x := range t.atoms {
 		if x.AlphaEquals(a) {
 			return i
 		}
 	}
 	t.atoms = append(t.atoms, a)
+	if len(t.atoms) > atomTableScan {
+		t.keyed = make(map[core.TermKey]int, 2*len(t.atoms))
+		for i, x := range t.atoms {
+			t.keyed[x.AlphaKey()] = i
+		}
+	}
 	return len(t.atoms) - 1
 }
 
@@ -85,6 +110,37 @@ func signedDifference(tbl *atomTable, lf, rf linForm) (coeffs []_Integer, konst 
 		coeffs[i] = coeffs[i].sub(m.coeff)
 	}
 	return coeffs, lf.konst.sub(rf.konst)
+}
+
+// sparseDifference is lf − rf as a row over tbl's atoms, entering the atoms
+// tbl has not met: the atoms it holds in ascending order, its coefficient
+// at each, and its constant.
+func sparseDifference(tbl *atomTable, lf, rf linForm) lpRow {
+	type entry struct {
+		atom  int32
+		coeff _Integer
+	}
+	entries := make([]entry, 0, len(lf.monos)+len(rf.monos))
+	for _, m := range lf.monos {
+		entries = append(entries, entry{atom: int32(tbl.index(m.atom)), coeff: m.coeff})
+	}
+	for _, m := range rf.monos {
+		entries = append(entries, entry{atom: int32(tbl.index(m.atom)), coeff: m.coeff.neg()})
+	}
+	slices.SortStableFunc(entries, func(a, b entry) int { return int(a.atom) - int(b.atom) })
+	out := lpRow{konst: lf.konst.sub(rf.konst)}
+	for i := 0; i < len(entries); {
+		sum := entries[i].coeff
+		j := i + 1
+		for ; j < len(entries) && entries[j].atom == entries[i].atom; j++ {
+			sum = sum.add(entries[j].coeff)
+		}
+		if !sum.isZero() {
+			out.atoms, out.coeffs = append(out.atoms, entries[i].atom), append(out.coeffs, sum)
+		}
+		i = j
+	}
+	return out
 }
 
 // negated is the vector of −c for c in coeffs.

@@ -233,3 +233,31 @@ func (th neutralNatMulThm) Entry() *registry.ProofEntry { return th.entry }
 func (th neutralNatMulThm) DepName() string { return th.entry.Name }
 
 func (th neutralNatMulThm) AsFact() Fact { return proof.NamedFact(th) }
+
+type smallSubsetFamilyCountThm struct{ entry *registry.ProofEntry }
+
+func (th smallSubsetFamilyCountThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th smallSubsetFamilyCountThm) DepName() string { return th.entry.Name }
+
+func (th smallSubsetFamilyCountThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th smallSubsetFamilyCountThm) Inst(bindA, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindC)
+}
+
+func (th smallSubsetFamilyCountThm) At[Type0, Type1 TypePhantom](R ext.Typed[ext.Set[Type0]], X_0 ext.Typed[ext.Set[Type1]], rows ext.Typed[ext.Fun2[Type1, Type0, Bool]], m ext.Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1]()).At(R, X_0, rows, m)
+}
+
+type smallSubsetFamilyCountReading struct{ fact Fact }
+
+func (th smallSubsetFamilyCountReading) AsFact() Fact { return th.fact }
+
+func (th smallSubsetFamilyCountThm) Read(instance any) smallSubsetFamilyCountReading {
+	return smallSubsetFamilyCountReading{fact: Read(th.entry, instance)}
+}
+
+func (th smallSubsetFamilyCountReading) At[Type0, Type1 TypePhantom](X_0 ext.Typed[ext.Set[Type1]], rows ext.Typed[ext.Fun2[Type1, Type0, Bool]], m ext.Typed[Nat]) Fact {
+	return th.fact.At(X_0, rows, m)
+}

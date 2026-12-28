@@ -52,7 +52,7 @@ var PairLabelProjections = pairLabelProjectionsThm{family.Add(registry.ProofEntr
 			"x = label_pair(λk:num. x(2 * k), λk:num. x(2 * k + 1))",
 	},
 		func(a *Argument, L, K *Expr[Set[Fun[Nat, Nat]]], x *Arrow[Nat, Nat], pairLabel Fact) {
-			u, v, paired := a.Obtain2As[Fun[Nat, Nat], Fun[Nat, Nat]](
+			_, _, paired := a.Obtain2As[Fun[Nat, Nat], Fun[Nat, Nat]](
 				"x pairs a label u of L with a label v of K",
 				"∃u v:(num → num). u ∈ L ∧ v ∈ K ∧ x = label_pair(u, v)",
 				BySets(pairLabel),
@@ -65,12 +65,12 @@ var PairLabelProjections = pairLabelProjectionsThm{family.Add(registry.ProofEntr
 			evens := a.Have(
 				"the even coordinates of x are u",
 				"∀k:num. x(2 * k) = u(k)",
-				By(Normalized, pairedParts[2], At(LabelPairEval, u, v)),
+				By(Normalized, pairedParts[2], LabelPairEval),
 			)
 			odds := a.Have(
 				"the odd coordinates of x are v",
 				"∀k:num. x(2 * k + 1) = v(k)",
-				By(Normalized, pairedParts[2], At(LabelPairEval, u, v)),
+				By(Normalized, pairedParts[2], LabelPairEval),
 			)
 			a.Show(
 				"so the even and odd coordinates of x are u and v",
@@ -92,9 +92,7 @@ var LabelPairInjective = labelPairInjectiveThm{family.Add(registry.ProofEntry{
 			a.Forward(
 				"equal pairs hold equal labels at their even and at their odd places",
 				func(b *Argument, same Fact) {
-					places := b.ForEach(func(k *Expr[Nat]) Action {
-						return By(same, At(LabelPairEval, u, v, k), At(LabelPairEval, p, q, k))
-					})
+					places := By(same, LabelPairEval)
 					b.Show(
 						"both labels agree",
 						SplitConj(
@@ -117,8 +115,8 @@ var LabelPairInjective = labelPairInjectiveThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
-// LabelPairZero — the pair of the zero label with itself is the zero label:
-// at every place both branches of the pair's definition read the zero label,
+// LabelPairZero — the pair of the empty label with itself is the empty label:
+// at every place both branches of the pair's definition read the empty label,
 // so the place holds 0.
 var LabelPairZero = labelPairZeroThm{family.Add(registry.ProofEntry{
 	Name: "LabelPairZero",

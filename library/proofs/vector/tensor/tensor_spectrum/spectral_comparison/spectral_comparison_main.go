@@ -68,7 +68,7 @@ var SpectralComparison = spectralComparisonThm{family.Add(registry.ProofEntry{
 				a.Induct(n)
 				a.Base(
 					"the zeroth power of the class is the unit class, the class of the zeroth power",
-					Simp(Fwd(tensor_restriction.SitePowerDef), Fwd(comm_monoid.MonoidPowDef)),
+					Simp(Fwd(site_tensor.SitePowerDef), Fwd(comm_monoid.MonoidPowDef)),
 					Refl())
 				a.Step(
 					"one more factor of the class is the class of one more factor",
@@ -76,11 +76,7 @@ var SpectralComparison = spectralComparisonThm{family.Add(registry.ProofEntry{
 						powerOn := b.Have(
 							"the tensor power lies on the sites",
 							"site_tensor_on(R, J, site_power(R, T, n))",
-							By(
-								Normalized,
-								onT,
-								At(site_tensor.PowerOn.Read(R), J, T, n),
-								tensor_restriction.SitePowerDef.At(ops, T, n)))
+							ByStructure(R, onT))
 						classStep := b.Have(
 							"the next power of the class multiplies by the class",
 							"«powerClass»(R, J, T, suc(n)) = "+
@@ -90,7 +86,7 @@ var SpectralComparison = spectralComparisonThm{family.Add(registry.ProofEntry{
 						tensorStep := b.Have(
 							"the next tensor power multiplies by the tensor",
 							"site_power(R, T, suc(n)) = site_product(R, T, site_power(R, T, n))",
-							Simp(Fwd(tensor_restriction.SitePowerDef), Fwd(comm_monoid.MonoidPowDef)),
+							Simp(Fwd(site_tensor.SitePowerDef), Fwd(comm_monoid.MonoidPowDef)),
 							Refl())
 						productClass := b.Have(
 							"the product of the classes is the class of the product",
@@ -138,14 +134,7 @@ var SpectralComparison = spectralComparisonThm{family.Add(registry.ProofEntry{
 				powersOn := a.Have(
 					"the two tensor powers lie on the sites",
 					"site_tensor_on(R, J, site_power(R, T, n)) ∧ site_tensor_on(R, J, site_power(R, U, n))",
-					By(
-						Normalized,
-						onT,
-						onU,
-						At(site_tensor.PowerOn.Read(R), J, T, n),
-						At(site_tensor.PowerOn.Read(R), J, U, n),
-						tensor_restriction.SitePowerDef.At(ops, T, n),
-						tensor_restriction.SitePowerDef.At(ops, U, n)))
+					ByStructure(R, onT, onU))
 				sourcePower := a.Have(
 					"the power of the source class is the class of the source power",
 					"«powerClass»(R, J, T, n) = «restrictionClass»(R, J, site_power(R, T, n))",
@@ -161,7 +150,7 @@ var SpectralComparison = spectralComparisonThm{family.Add(registry.ProofEntry{
 				withCopiesOn := a.Have(
 					"the copies of the target power lie on the sites",
 					"site_tensor_on(R, J, site_product(R, site_diagonal(R, J, number_labels(k)), site_power(R, U, n)))",
-					By(copiesOn, powersOn, At(site_tensor.ProductOn.Read(R), J, copies, targetPower)))
+					ByStructure(R, copiesOn, powersOn))
 				withCopies := a.Have(
 					"the class of the copies times the target class is the class of the copies of the target power",
 					"«classProduct»(R, "+
@@ -212,14 +201,7 @@ var SpectralComparison = spectralComparisonThm{family.Add(registry.ProofEntry{
 				powersOn := a.Have(
 					"both powers lie on the sites",
 					"site_tensor_on(R, J, site_power(R, T, n)) ∧ site_tensor_on(R, J, site_power(R, U, k))",
-					By(
-						Normalized,
-						onT,
-						onU,
-						At(site_tensor.PowerOn.Read(R), J, T, n),
-						At(site_tensor.PowerOn.Read(R), J, U, k),
-						tensor_restriction.SitePowerDef.At(ops, T, n),
-						tensor_restriction.SitePowerDef.At(ops, U, k)))
+					ByStructure(R, onT, onU))
 				sourcePower := a.Have(
 					"the power of the source class is the class of the source power",
 					"«powerClass»(R, J, T, n) = «restrictionClass»(R, J, site_power(R, T, n))",
@@ -265,11 +247,7 @@ var SpectralComparison = spectralComparisonThm{family.Add(registry.ProofEntry{
 				blockOn := a.Have(
 					"the s-th power lies on the sites",
 					"site_tensor_on(R, J, site_power(R, U, s))",
-					By(
-						Normalized,
-						onU,
-						At(site_tensor.PowerOn.Read(R), J, U, s),
-						tensor_restriction.SitePowerDef.At(ops, U, s)))
+					ByStructure(R, onU))
 				blockClass := a.Have(
 					"its class is the s-th power of the class",
 					"«powerClass»(R, J, U, s) = «restrictionClass»(R, J, site_power(R, U, s))",
@@ -277,10 +255,7 @@ var SpectralComparison = spectralComparisonThm{family.Add(registry.ProofEntry{
 				repeatedOn := a.Have(
 					"so does its h-th power",
 					"site_tensor_on(R, J, site_power(R, site_power(R, U, s), h))",
-					By(
-						blockOn,
-						At(site_tensor.PowerOn.Read(R), J, block, h),
-						tensor_restriction.SitePowerDef.At(ops, block, h)))
+					ByStructure(R, blockOn))
 				repeatedClass := a.Have(
 					"whose class is the h-th power of the class of the s-th power",
 					"«powerClass»(R, J, site_power(R, U, s), h) = "+
@@ -1006,13 +981,7 @@ var SpectralComparison = spectralComparisonThm{family.Add(registry.ProofEntry{
 				blocksOn := a.Have(
 					"the two blocks lie on the sites",
 					"site_tensor_on(R, J, site_power(R, T, d + 1)) ∧ site_tensor_on(R, J, site_power(R, U, d))",
-					By(
-						onT,
-						onU,
-						At(site_tensor.PowerOn.Read(R), J, T, nextD),
-						At(site_tensor.PowerOn.Read(R), J, U, d),
-						tensor_restriction.SitePowerDef.At(ops, T, nextD),
-						tensor_restriction.SitePowerDef.At(ops, U, d)))
+					ByStructure(R, onT, onU))
 				k, copies := a.ObtainAs[Nat](
 					"the strict comparison of the blocks gives one copy count for all their positive powers",
 					"∃k:num. "+
@@ -1313,10 +1282,7 @@ var SpectralComparison = spectralComparisonThm{family.Add(registry.ProofEntry{
 						targetPowerOn := b.Have(
 							"the chosen target power lies on the sites",
 							"site_tensor_on(field_ring(F), J, site_power(field_ring(F), U, targetScale))",
-							By(
-								onU,
-								At(site_tensor.PowerOn.Read(commutativeRing), J, U, targetScale),
-								tensor_restriction.SitePowerDef.At(ops, U, targetScale)))
+							ByStructure(commutativeRing, onU))
 						diagonalCopies, uniformDiagonalCopies := b.ObtainAs[Nat](
 							"the strict comparison gives one copy count of the "+
 								"target power for all powers of the binary diagonal",

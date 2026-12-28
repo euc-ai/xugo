@@ -191,7 +191,8 @@ type (
 	CalcRel          = proof.CalcRel
 	CalcOrder        = proof.CalcOrder
 	Term             = proof.Term
-	TermLike         = proof.TermLike    // a core term or a typed wrapper: what a term-taking verb accepts
+	TermLike         = proof.TermLike // a core term or a typed wrapper: what a term-taking verb accepts
+	LawGroup         = proof.LawGroup
 	Fact             = proof.Fact        // the fact VALUE (noun); the verb is Cite
 	Argument         = proof.Argument    // Derive's deduction context
 	TypeBinding      = proof.TypeBinding // one letter of an explicit type instance

@@ -13,68 +13,85 @@ import (
 	"github.com/euc-ai/xugo/library/proofdata"
 )
 
-// The narratives the site's directory holds are read against the corpus:
-// each names units the corpus has and writes formulas the pages typeset.
-// A unit with one has a page of its own that is the narrative's, every
-// link to it leads there, and the site holds its narrative with the
-// formulas set; any other unit's page draws its graph.
-func TestSiteNarratives(t *testing.T) {
+// A unit with a narrative has a page of its own that is the narrative's:
+// it draws the narrative's river and no proof graph, every link to the
+// unit leads there, a page's script knows it, and the site holds the
+// narrative with its formulas set — a code span aside — beside its
+// proof's data, and a page for each tongue it gives its questions in.
+// The narratives the site's directory holds are held to the corpus by
+// Integrity (gates.TestLintSiteNarratives); this one is written here.
+func TestNarrativePages(t *testing.T) {
 	c, _ := load(t)
+	const id = "algebra/field/number_field/dedekind_critical_line.RiemannHypothesis"
+	written := &Narrative{
+		Watershed: NarrativeWatershed{
+			Title: "The zeros of $\\zeta$", Root: "R", Nodes: map[string]string{"R": id},
+			Streams: []NarrativeStream{{Title: "the root", Description: "It reads $s = 1/2$.", Edges: [][2]string{}}},
+		},
+		QA: []NarrativeAnswer{{
+			Question: "Where is $s$?",
+			Answer:   "On $s = 1/2$, written `$x$` in a code span.",
+			Zh:       &NarrativeSaid{Question: "$s$ 在哪里？", Answer: "在 $s = 1/2$ 上。"},
+		}},
+	}
+	dir := t.TempDir()
+	at := strings.TrimSuffix(strings.TrimPrefix(narrativeFile(id), siteNarrativeDir), narrativeEnding)
+	require.NoError(t, WriteNarrative(filepath.Join(dir, filepath.FromSlash(at)+narrativeEnding), written))
+
 	s := NewSite(c, "xugo browse --write")
-	dir := filepath.Join("..", "..", "site", NarrativeDir)
 	require.NoError(t, s.Narratives(dir))
-	require.NotEmpty(t, s.told, "the site's directory holds narratives")
+	require.Len(t, s.told, 1)
+	told := s.told[id]
+	require.NotNil(t, told)
 	paths := s.Paths()
-	for id, told := range s.told {
-		require.True(t, s.hasOwn(id), id)
-		require.Contains(t, paths, MemberPage(id))
-		require.Contains(t, paths, narrativeFile(id))
-		require.Contains(t, paths, narrativeDataFile(id))
-		require.Equal(t, pathEscape(pageAddress(MemberPage(id))), s.link(id))
+	require.True(t, s.hasOwn(id))
+	require.Contains(t, paths, MemberPage(id))
+	require.Contains(t, paths, narrativeFile(id))
+	require.Contains(t, paths, narrativeDataFile(id))
+	require.Equal(t, pathEscape(pageAddress(MemberPage(id))), s.link(id))
 
-		page, err := s.File(MemberPage(id))
-		require.NoError(t, err, id)
-		require.Contains(t, string(page), `id="river"`, id)
-		require.NotContains(t, string(page), `id="svg-proof"`, id)
-		require.Contains(t, string(page), `data-member="`+id+`"`, id)
-		require.NotContains(t, string(page), pageSideSlot, id)
+	page, err := s.File(MemberPage(id))
+	require.NoError(t, err)
+	require.Contains(t, string(page), `id="river"`)
+	require.NotContains(t, string(page), `id="svg-proof"`)
+	require.Contains(t, string(page), `data-member="`+id+`"`)
+	require.NotContains(t, string(page), pageSideSlot)
 
-		var held Narrative
-		siteFile(t, s, narrativeFile(id), &held)
-		t.Logf("%s: %d members in %d streams, %d questions", id, len(held.Watershed.Nodes), len(held.Watershed.Streams), len(held.QA))
-		require.Equal(t, *told.narrative, held, id)
-		require.Equal(t, id, held.Watershed.Nodes[held.Watershed.Root])
-		for _, stream := range held.Watershed.Streams {
-			require.NotContains(t, stream.Title+stream.Description, "$", id)
-		}
-		for _, qa := range held.QA {
-			require.NotContains(t, texCodeSpan.ReplaceAllString(qa.Question+qa.Answer, ""), "$", id)
-		}
-
-		at, part, ok := narrativeAt(narrativeFile(id))
-		require.True(t, ok)
-		require.Empty(t, part)
-		require.Equal(t, id, at)
-		at, part, ok = narrativeAt(narrativeDataFile(id))
-		require.True(t, ok)
-		require.Equal(t, narrativeDataPart, part)
-		require.Equal(t, id, at)
-		for _, tongue := range told.tongues {
-			require.Contains(t, paths, TonguePage(id, tongue))
-			for i, qa := range held.QA {
-				require.NotNil(t, qa.in(tongue), "%s: question %d in %s", id, i+1, tongue)
-			}
-			in, err := s.File(TonguePage(id, tongue))
-			require.NoError(t, err, id)
-			require.Contains(t, string(in), `data-tongue="`+tongue+`"`, id)
-			t.Logf("%s in %s: %d questions", id, tongue, len(held.QA))
-		}
+	var held Narrative
+	siteFile(t, s, narrativeFile(id), &held)
+	require.Equal(t, *told.narrative, held)
+	require.Equal(t, s.Told()[id], held)
+	require.Equal(t, id, held.Watershed.Nodes[held.Watershed.Root])
+	require.Contains(t, held.Watershed.Title, "<math>")
+	for _, stream := range held.Watershed.Streams {
+		require.NotContains(t, stream.Title+stream.Description, "$")
+		require.Contains(t, stream.Description, "<math>")
 	}
-	shared := string(s.page(proofGraphTemplate))
-	for id := range s.told {
-		require.Contains(t, shared, `"`+id+`"`, "a page's script knows %s has a page of its own", id)
+	for _, qa := range held.QA {
+		require.NotContains(t, texCodeSpan.ReplaceAllString(qa.Question+qa.Answer, ""), "$")
+		require.Contains(t, qa.Answer, "`$x$`", "a code span is left as written")
+		require.NotContains(t, qa.Zh.Question+qa.Zh.Answer, "$")
 	}
+	require.Equal(t, []string{"zh"}, told.tongues)
 
+	at, part, ok := narrativeAt(narrativeFile(id))
+	require.True(t, ok)
+	require.Empty(t, part)
+	require.Equal(t, id, at)
+	at, part, ok = narrativeAt(narrativeDataFile(id))
+	require.True(t, ok)
+	require.Equal(t, narrativeDataPart, part)
+	require.Equal(t, id, at)
+	for _, tongue := range told.tongues {
+		require.Contains(t, paths, TonguePage(id, tongue))
+		for i, qa := range held.QA {
+			require.NotNil(t, qa.in(tongue), "question %d in %s", i+1, tongue)
+		}
+		in, err := s.File(TonguePage(id, tongue))
+		require.NoError(t, err)
+		require.Contains(t, string(in), `data-tongue="`+tongue+`"`)
+	}
+	require.Contains(t, string(s.page(proofGraphTemplate)), `"`+id+`"`, "a page's script knows the unit has a page of its own")
 }
 
 // A narrative that a page could not show is refused, with what is wrong
@@ -82,7 +99,7 @@ func TestSiteNarratives(t *testing.T) {
 func TestNarrateRefuses(t *testing.T) {
 	c, _ := load(t)
 	const id = "algebra/field/number_field/dedekind_critical_line.RiemannHypothesis"
-	const other = "algebra/field/number_field/dedekind_critical_line.ZetaRightHalfStrip"
+	const other = "algebra/field/number_field/dedekind_critical_line.ZetaZeroReflection"
 	good := func() *Narrative {
 		return &Narrative{
 			Watershed: NarrativeWatershed{
@@ -252,7 +269,7 @@ func TestRedrawn(t *testing.T) {
 func TestNarrativeTongue(t *testing.T) {
 	c, _ := load(t)
 	const id = "algebra/field/number_field/dedekind_critical_line.RiemannHypothesis"
-	const other = "algebra/field/number_field/dedekind_critical_line.ZetaRightHalfStrip"
+	const other = "algebra/field/number_field/dedekind_critical_line.ZetaZeroReflection"
 	zh := func(question string) *NarrativeSaid {
 		return &NarrativeSaid{Question: question, Answer: "见 [这一步](xugo:" + other + ")，其中 $x^2$。"}
 	}

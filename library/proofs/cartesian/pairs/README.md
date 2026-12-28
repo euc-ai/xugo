@@ -7,7 +7,7 @@ argument pair — `mk_pair(x, y)` is the one picking out `(x, y)` — and
 via `mk_prod` / `dest_prod`. The pairing constructor `(x, y)` is
 nothing but `mk_prod(mk_pair(x, y))`.
 
-The chapter unfolds in five parts:
+The chapter unfolds in six parts:
 
 - **Construction.** Two facts pin
   the type down: pairing is injective (`PairEq` — components can be
@@ -17,7 +17,7 @@ The chapter unfolds in five parts:
   is transport. Both take their input from the two facts the type
   definition comes with — `ProdDef.Retraction` and `ProdDef.Membership`
   in [definitions.go](definitions.go), where the chapter mints the type
-  and every constant stated over it (`mk_pair`, `,`, `fst`, `snd`,
+  and the constants it is built from (`mk_pair`, `,`, `fst`, `snd`,
   `pattern_abstraction`) — so this chapter's floor is the kernel, not another theorem.
 - **Projections.** `Fst`
   and `Snd` turn the construction's existence claim into maps: the components a
@@ -54,10 +54,19 @@ The chapter unfolds in five parts:
   curry — which is the recursion principle from the structure part and is the only
   thing the ∀ half uses; the ∃ half is that same statement read at a
   complement. Nothing here opens `λ(x, y). body` at all.
+- **The swap.** `pair_swap(p)` is `(snd(p), fst(p))`, a map from
+  `prod(A, B)` to `prod(B, A)`, defined in [swap.go](swap.go) beside its
+  three laws. Swapping twice gives the pair back (`PairSwapSwap`), so two
+  pairs with one swap are one pair (`PairSwapEq`); and a pair whose two
+  components have one type is its own swap exactly when they agree
+  (`PairSwapFixed`). That the swap's first component is the pair's second
+  is the definition read through `Fst` and `Snd`, and has no entry of its
+  own.
 
 ## The definitional layer
 
-The chapter defines its own vocabulary, in [definitions.go](definitions.go):
+The chapter defines its own vocabulary, in [definitions.go](definitions.go)
+and, for the swap, in [swap.go](swap.go):
 
 | entry | defines |
 |---|---|
@@ -66,6 +75,7 @@ The chapter defines its own vocabulary, in [definitions.go](definitions.go):
 | `PairDef` | `(x, y) = mk_prod(mk_pair(x, y))` — the constructor `,`, minted from a Go payload since the DSL cannot spell `,` in head position |
 | `FstDef`, `SndDef` | the projections as choice terms |
 | `PatternAbstractionDef` | `pattern_abstraction(P) = εx. P(x)`, the abstraction a pair-pattern λ lowers to |
+| `PairSwapDef` | `pair_swap(p) = (snd(p), fst(p))`, the pair with its components exchanged |
 
 The inhabitation of `prod` is trivial — any `mk_pair(a, b)` has the
 shape — and is proved at the mint by normalization.
@@ -74,7 +84,8 @@ shape — and is proved at the mint by normalization.
 
 The exported members — `PairEq`, `PairSurjective`, `Fst`, `Snd`,
 `PairEta`, `PairInjectiveLeft`, `PairInjectiveRight`, `PairRecursion`,
-`ForallPair`, `ForallPairFun`, `PairedLambdaEta` and `PairedLambda` — are the
+`ForallPair`, `ForallPairFun`, `PairedLambdaEta`, `PairedLambda`, `PairSwapSwap`,
+`PairSwapEq` and `PairSwapFixed` — are the
 chapter's public API,
 not its full membership. Further theorems are proved and verified here
 without a public name,
@@ -85,7 +96,7 @@ forms of the uncurrying transport (`forallUncurry`, `existsUncurry`, in
 with currying). They are lowerCamel entry vars. A name is for
 the facts later chapters reach for, and these are not yet among them —
 which for the uncurrying pair is worth saying out loud, since currying
-is one of the five parts above and a reader could reasonably go looking
+is one of the six parts above and a reader could reasonably go looking
 for it among the exported names.
 
 ## What is not here

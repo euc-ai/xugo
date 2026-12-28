@@ -20,11 +20,19 @@ var familyCNF []byte
 // index_placement/index_placement.cnf.pb from the name's basename, and the registered entry
 // prefix is `index_placement.<Member>`.
 var family = registry.NewFamily("vector/tensor/index_placement", familyCNF).WithAbbrev(Abbrev{
-	// The family of labels t places at the site s along z, the zero label at
+	// The family of labels t places at the site s along z, the empty label at
 	// the indices z places elsewhere, and its pack: the label of the site s.
 	{Name: "at", Text: "λz:(num → B). λt:(num → num → num). λs:B. λi:num. " +
 		"    COND(z(i) = s, t(i), λk:num. 0)"},
 	{Name: "pack", Text: "λz:(num → B). λt:(num → num → num). λs:B. label_pack(«at»(z, t, s))"},
+	// A packed label read back index by index: the label of the index i it
+	// holds at the places num_pair(i, k).
+	{Name: "unpack", Text: "λp:(num → num). λi:num. λk:num. p(num_pair(i, k))"},
+	// The choices of labels from L over the indices z places at the site s,
+	// the empty label at the indices placed elsewhere: their packs are the
+	// labels of the site s.
+	{Name: "fibreChoices", Text: "λz:(num → B). λL:(num → set(num → num)). λs:B. " +
+		"    indexed_functions({i:num | z(i) = s}, λi:num. λk:num. 0, L)"},
 })
 
 // ChapterAbbrev is the chapter's table, which placed_networks reads under.

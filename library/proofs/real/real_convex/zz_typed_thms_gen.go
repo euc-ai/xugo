@@ -39,6 +39,54 @@ func (th convexBoundedAboveConstantThm) At(f ext.Typed[ext.Fun[Real, Real]], s, 
 	return At(th.entry, f, s, t)
 }
 
+type convexBoundedAboveDecreasingThm struct{ entry *registry.ProofEntry }
+
+func (th convexBoundedAboveDecreasingThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th convexBoundedAboveDecreasingThm) DepName() string { return th.entry.Name }
+
+func (th convexBoundedAboveDecreasingThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th convexBoundedAboveDecreasingThm) At(f ext.Typed[ext.Fun[Real, Real]], x, y ext.Typed[Real]) Fact {
+	return At(th.entry, f, x, y)
+}
+
+type convexBoundedAboveDecreasingReading struct{ fact Fact }
+
+func (th convexBoundedAboveDecreasingReading) AsFact() Fact { return th.fact }
+
+func (th convexBoundedAboveDecreasingThm) Read(instance any) convexBoundedAboveDecreasingReading {
+	return convexBoundedAboveDecreasingReading{fact: Read(th.entry, instance)}
+}
+
+func (th convexBoundedAboveDecreasingReading) At(f ext.Typed[ext.Fun[Real, Real]]) Fact {
+	return th.fact.At(f)
+}
+
+type convexBoundedAboveNoRiseThm struct{ entry *registry.ProofEntry }
+
+func (th convexBoundedAboveNoRiseThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th convexBoundedAboveNoRiseThm) DepName() string { return th.entry.Name }
+
+func (th convexBoundedAboveNoRiseThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th convexBoundedAboveNoRiseThm) At(f ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]], x, y ext.Typed[Real]) Fact {
+	return At(th.entry, f, s, x, y)
+}
+
+type convexBoundedAboveNoRiseReading struct{ fact Fact }
+
+func (th convexBoundedAboveNoRiseReading) AsFact() Fact { return th.fact }
+
+func (th convexBoundedAboveNoRiseThm) Read(instance any) convexBoundedAboveNoRiseReading {
+	return convexBoundedAboveNoRiseReading{fact: Read(th.entry, instance)}
+}
+
+func (th convexBoundedAboveNoRiseReading) At(x *proof.Member[Real, on.Any], y ext.Typed[Real]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, y), x)
+}
+
 type convexChordSlopesThm struct{ entry *registry.ProofEntry }
 
 func (th convexChordSlopesThm) Entry() *registry.ProofEntry { return th.entry }
@@ -129,6 +177,54 @@ func (th convexIffChordSlopesThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th convexIffChordSlopesThm) At(f ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, f, s)
+}
+
+type convexInteriorSecantThm struct{ entry *registry.ProofEntry }
+
+func (th convexInteriorSecantThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th convexInteriorSecantThm) DepName() string { return th.entry.Name }
+
+func (th convexInteriorSecantThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th convexInteriorSecantThm) At(f ext.Typed[ext.Fun[Real, Real]], b, B, x, y ext.Typed[Real]) Fact {
+	return At(th.entry, f, b, B, x, y)
+}
+
+type convexInteriorSecantReading struct{ fact Fact }
+
+func (th convexInteriorSecantReading) AsFact() Fact { return th.fact }
+
+func (th convexInteriorSecantThm) Read(instance any) convexInteriorSecantReading {
+	return convexInteriorSecantReading{fact: Read(th.entry, instance)}
+}
+
+func (th convexInteriorSecantReading) At(f ext.Typed[ext.Fun[Real, Real]], b, B ext.Typed[Real]) Fact {
+	return th.fact.At(f, b, B)
+}
+
+type convexNoFallAfterRiseThm struct{ entry *registry.ProofEntry }
+
+func (th convexNoFallAfterRiseThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th convexNoFallAfterRiseThm) DepName() string { return th.entry.Name }
+
+func (th convexNoFallAfterRiseThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th convexNoFallAfterRiseThm) At(f ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]], x, y, z ext.Typed[Real]) Fact {
+	return At(th.entry, f, s, x, y, z)
+}
+
+type convexNoFallAfterRiseReading struct{ fact Fact }
+
+func (th convexNoFallAfterRiseReading) AsFact() Fact { return th.fact }
+
+func (th convexNoFallAfterRiseThm) Read(instance any) convexNoFallAfterRiseReading {
+	return convexNoFallAfterRiseReading{fact: Read(th.entry, instance)}
+}
+
+func (th convexNoFallAfterRiseReading) At(x *proof.Member[Real, on.Any], y ext.Typed[Real], z *proof.Member[Real, on.Any]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, y, z), x, z)
 }
 
 type derivativeIncreasingConvexThm struct{ entry *registry.ProofEntry }

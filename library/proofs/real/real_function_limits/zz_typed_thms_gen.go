@@ -14,6 +14,42 @@ import (
 	"github.com/euc-ai/xugo/prover/proof"
 )
 
+type decreasingAboveLimitAtPosInfinityThm struct{ entry *registry.ProofEntry }
+
+func (th decreasingAboveLimitAtPosInfinityThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th decreasingAboveLimitAtPosInfinityThm) DepName() string { return th.entry.Name }
+
+func (th decreasingAboveLimitAtPosInfinityThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th decreasingAboveLimitAtPosInfinityThm) At(f ext.Typed[ext.Fun[Real, Real]], a, l, r ext.Typed[Real]) Fact {
+	return At(th.entry, f, a, l, r)
+}
+
+type decreasingAboveLimitAtPosInfinityReading struct{ fact Fact }
+
+func (th decreasingAboveLimitAtPosInfinityReading) AsFact() Fact { return th.fact }
+
+func (th decreasingAboveLimitAtPosInfinityThm) Read(instance any) decreasingAboveLimitAtPosInfinityReading {
+	return decreasingAboveLimitAtPosInfinityReading{fact: Read(th.entry, instance)}
+}
+
+func (th decreasingAboveLimitAtPosInfinityReading) At(a, r ext.Typed[Real]) Fact {
+	return th.fact.At(a, r)
+}
+
+type decreasingLimitAtPosInfinityThm struct{ entry *registry.ProofEntry }
+
+func (th decreasingLimitAtPosInfinityThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th decreasingLimitAtPosInfinityThm) DepName() string { return th.entry.Name }
+
+func (th decreasingLimitAtPosInfinityThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th decreasingLimitAtPosInfinityThm) At(f ext.Typed[ext.Fun[Real, Real]], a, b ext.Typed[Real]) Fact {
+	return At(th.entry, f, a, b)
+}
+
 type limitAtAddThm struct{ entry *registry.ProofEntry }
 
 func (th limitAtAddThm) Entry() *registry.ProofEntry { return th.entry }
@@ -234,6 +270,42 @@ func (th limitAtNegInfinityImpSequentialReading) At(a ext.Typed[ext.Fun[Nat, Rea
 	return th.fact.At(a)
 }
 
+type limitAtPosInfinityAddThm struct{ entry *registry.ProofEntry }
+
+func (th limitAtPosInfinityAddThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th limitAtPosInfinityAddThm) DepName() string { return th.entry.Name }
+
+func (th limitAtPosInfinityAddThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th limitAtPosInfinityAddThm) At(f, g ext.Typed[ext.Fun[Real, Real]], l, m ext.Typed[Real]) Fact {
+	return At(th.entry, f, g, l, m)
+}
+
+type limitAtPosInfinityAddReading struct{ fact Fact }
+
+func (th limitAtPosInfinityAddReading) AsFact() Fact { return th.fact }
+
+func (th limitAtPosInfinityAddThm) Read(instance any) limitAtPosInfinityAddReading {
+	return limitAtPosInfinityAddReading{fact: Read(th.entry, instance)}
+}
+
+func (th limitAtPosInfinityAddReading) At(g ext.Typed[ext.Fun[Real, Real]], m ext.Typed[Real]) Fact {
+	return th.fact.At(g, m)
+}
+
+type limitAtPosInfinityConstThm struct{ entry *registry.ProofEntry }
+
+func (th limitAtPosInfinityConstThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th limitAtPosInfinityConstThm) DepName() string { return th.entry.Name }
+
+func (th limitAtPosInfinityConstThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th limitAtPosInfinityConstThm) At(k ext.Typed[Real]) Fact {
+	return At(th.entry, k)
+}
+
 type limitAtPosInfinityImpSequentialThm struct{ entry *registry.ProofEntry }
 
 func (th limitAtPosInfinityImpSequentialThm) Entry() *registry.ProofEntry { return th.entry }
@@ -256,6 +328,78 @@ func (th limitAtPosInfinityImpSequentialThm) Read(instance any) limitAtPosInfini
 
 func (th limitAtPosInfinityImpSequentialReading) At(a ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(a)
+}
+
+type limitAtPosInfinityLessEqThm struct{ entry *registry.ProofEntry }
+
+func (th limitAtPosInfinityLessEqThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th limitAtPosInfinityLessEqThm) DepName() string { return th.entry.Name }
+
+func (th limitAtPosInfinityLessEqThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th limitAtPosInfinityLessEqThm) At(f, g ext.Typed[ext.Fun[Real, Real]], a, l, m ext.Typed[Real]) Fact {
+	return At(th.entry, f, g, a, l, m)
+}
+
+type limitAtPosInfinityLessEqReading struct{ fact Fact }
+
+func (th limitAtPosInfinityLessEqReading) AsFact() Fact { return th.fact }
+
+func (th limitAtPosInfinityLessEqThm) Read(instance any) limitAtPosInfinityLessEqReading {
+	return limitAtPosInfinityLessEqReading{fact: Read(th.entry, instance)}
+}
+
+func (th limitAtPosInfinityLessEqReading) At(g ext.Typed[ext.Fun[Real, Real]], a, m ext.Typed[Real]) Fact {
+	return th.fact.At(g, a, m)
+}
+
+type limitAtPosInfinityScaleThm struct{ entry *registry.ProofEntry }
+
+func (th limitAtPosInfinityScaleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th limitAtPosInfinityScaleThm) DepName() string { return th.entry.Name }
+
+func (th limitAtPosInfinityScaleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th limitAtPosInfinityScaleThm) At(f ext.Typed[ext.Fun[Real, Real]], l, k ext.Typed[Real]) Fact {
+	return At(th.entry, f, l, k)
+}
+
+type limitAtPosInfinityScaleReading struct{ fact Fact }
+
+func (th limitAtPosInfinityScaleReading) AsFact() Fact { return th.fact }
+
+func (th limitAtPosInfinityScaleThm) Read(instance any) limitAtPosInfinityScaleReading {
+	return limitAtPosInfinityScaleReading{fact: Read(th.entry, instance)}
+}
+
+func (th limitAtPosInfinityScaleReading) At(k ext.Typed[Real]) Fact {
+	return th.fact.At(k)
+}
+
+type limitAtPosInfinityUniqueThm struct{ entry *registry.ProofEntry }
+
+func (th limitAtPosInfinityUniqueThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th limitAtPosInfinityUniqueThm) DepName() string { return th.entry.Name }
+
+func (th limitAtPosInfinityUniqueThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th limitAtPosInfinityUniqueThm) At(f ext.Typed[ext.Fun[Real, Real]], l, m ext.Typed[Real]) Fact {
+	return At(th.entry, f, l, m)
+}
+
+type limitAtPosInfinityUniqueReading struct{ fact Fact }
+
+func (th limitAtPosInfinityUniqueReading) AsFact() Fact { return th.fact }
+
+func (th limitAtPosInfinityUniqueThm) Read(instance any) limitAtPosInfinityUniqueReading {
+	return limitAtPosInfinityUniqueReading{fact: Read(th.entry, instance)}
+}
+
+func (th limitAtPosInfinityUniqueReading) At(m ext.Typed[Real]) Fact {
+	return th.fact.At(m)
 }
 
 type limitAtPositiveThm struct{ entry *registry.ProofEntry }

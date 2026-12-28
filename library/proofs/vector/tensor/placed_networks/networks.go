@@ -12,7 +12,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
@@ -99,8 +98,6 @@ var ExteriorTermOneWire = exteriorTermOneWireThm{family.Add(registry.ProofEntry{
 		sites := a.TermAs[Set[Nat]]("I ∪ {α, β}")
 		gates := a.TermAs[Set[Nat]]("I ∪ {β}")
 		numbers := a.TermAs[Set[Nat]]("{j:num | j < Q}")
-		noLabel := a.TermAs[Fun2[Nat, Nat, Nat]]("λi:num. λk:num. 0")
-		wiredLabels := a.TermAs[Fun[Nat, Set[Fun[Nat, Nat]]]]("«wired»(V, α, β, L).labels")
 		choices := a.TermAs[Set[Fun2[Nat, Nat, Nat]]]("«choices»")
 		wiredSites := a.TermAs[Set[B]]("image(q, I ∪ {α, β})")
 		zero := a.TermAs[Nat]("0")
@@ -117,7 +114,7 @@ var ExteriorTermOneWire = exteriorTermOneWireThm{family.Add(registry.ProofEntry{
 		coefficientsIn := a.Have(
 			"every wired coefficient lies in the ring",
 			"∀u:(num → num → num). «wired»(V, α, β, L).coeff(u) ∈ R.carrier",
-			By(wiredOn, site_tensor.OnCoeffIn.Read(R)))
+			ByStructure(R, wiredOn))
 		finitely := a.Have(
 			"the indices with the wire's ends, the gates and the sites are finitely many",
 			"finite(I ∪ {α, β}) ∧ finite(I ∪ {β}) ∧ finite(image(q, I ∪ {α, β}))",
@@ -174,10 +171,7 @@ var ExteriorTermOneWire = exteriorTermOneWireThm{family.Add(registry.ProofEntry{
 		finiteChoices := a.Have(
 			"the wired tensor has finitely many choices of labels",
 			"finite(«choices»)",
-			By(
-				finitely,
-				site_tensor.OnLabelsFinite.Read(wiredOn),
-				indexed_functions.IndexedFunctionsFinite.At(sites, noLabel, wiredLabels)))
+			ByIndex(finitely, site_tensor.OnLabelsFinite.Read(wiredOn)))
 		labelsBelowQ := a.Have(
 			"the labels of the numbers below Q are V's labels at m",
 			"∀j:num. j < Q ⇒ number_label(j) ∈ V.labels(m)",
@@ -314,18 +308,7 @@ var ExteriorTermOneWire = exteriorTermOneWireThm{family.Add(registry.ProofEntry{
 											func(f *Argument, notα Fact) {
 												f.Show(
 													"t carries a wired label at each index of I and the wire's ends",
-													By(
-														notM,
-														notα,
-														elsewhere.At(j, i),
-														chosen,
-														inSites,
-														indexed_functions.IndexedFunctionsCoordinate.At(
-															sites,
-															noLabel,
-															wiredLabels,
-															i,
-															t)))
+													ByIndex(notM, notα, elsewhere.At(j, i), chosen, inSites))
 											})
 									})
 							}))
@@ -421,17 +404,7 @@ var ExteriorTermOneWire = exteriorTermOneWireThm{family.Add(registry.ProofEntry{
 										same := e.Have(
 											"two wired choices that agree on I and the wire's ends are one",
 											"u = w(j)",
-											By(
-												given[0],
-												jLabel,
-												putIn.At(j),
-												pointwise,
-												indexed_functions.IndexedFunctionsExtensional.At(
-													sites,
-													noLabel,
-													wiredLabels,
-													u,
-													e.TermAs[Fun2[Nat, Nat, Nat]]("w(j)"))))
+											ByIndex(given[0], jLabel, putIn.At(j), pointwise))
 										e.Show(
 											"so u is w(j) for j below Q",
 											By(same, jLabel, set_basic.InImage.At(w, numbers, u)))
@@ -485,7 +458,7 @@ var ExteriorTermOneWire = exteriorTermOneWireThm{family.Add(registry.ProofEntry{
 							b.TermAs[A]("module_sum(R.add, R.zero, {j:num | j < Q}, λj:num. «summand»(t, w(j)))"),
 							"term by term: the gates at w(j) give the entry, "+
 								"and the wired coefficient there is V's with j at m",
-							By(atPut, wiredAtPut, finite_sum.ModuleSumCongruence)),
+							ByModuleSum(atPut, wiredAtPut)),
 						Leg(
 							b.TermAs[A]("module_sum(R.add, R.zero, image(w, {j:num | j < Q}), «summand»(t))"),
 							"w is one-to-one below Q, so the sum runs over the w(j)",
@@ -680,12 +653,7 @@ var ExteriorTermTwoWires = exteriorTermTwoWiresThm{family.Add(registry.ProofEntr
 				b.FixAs[Nat]("j")
 				b.Show(
 					"a finite sum of products of members of the ring",
-					By(
-						finiteG,
-						factorsIn,
-						comm_ring.MulIn.Read(R),
-						finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(R)).At(
-							G, b.TermAs[Fun[Nat, A]]("λg:num. P(j, r, g) * C(i, g, s)"))))
+					ByModuleSum(comm_ring.AddMonoidOn.Read(R), finiteG, factorsIn, comm_ring.MulIn.Read(R)))
 			}))
 		termOn := a.Have(
 			"the term is a tensor on I and the wire's ends",
@@ -812,25 +780,19 @@ var ExteriorTermTwoWires = exteriorTermTwoWiresThm{family.Add(registry.ProofEntr
 				chosen := b.Assume()
 				products := comm_ring.MulMonoidOn.Read(R)
 				sums := comm_ring.AddMonoidOn.Read(R)
-				noLabel := b.TermAs[Fun2[Nat, Nat, Nat]]("λi:num. λk:num. 0")
 				numbers := b.TermAs[Set[Nat]]("{j:num | j < Q}")
 				pairSet := b.TermAs[Set[Prod[Nat, Nat]]]("«pairs»")
-				spreads := b.TermAs[Set[Fun2[Nat, Nat, Nat]]]("«spreads»(t)")
 				wiredChoices := b.TermAs[Set[Fun2[Nat, Nat, Nat]]]("«wiredChoices»")
-				wiredLabels := b.TermAs[Fun[Nat, Set[Fun[Nat, Nat]]]]("«wires».labels")
 				spreadOf := b.TermAs[Fun[Prod[Nat, Nat], Fun2[Nat, Nat, Nat]]](
 					"λq:prod(num, num). «spread»(t, fst(q), snd(q))")
-				summand := b.TermAs[Fun[Fun2[Nat, Nat, Nat], A]](
-					"λu:(num → num → num). «weight»(t, u) * «wires».coeff(u)")
-
 				coefficientsIn := b.Have(
 					"every coefficient of V lies in the ring",
 					"∀z:(num → num → num). V.coeff(z) ∈ R.carrier",
-					By(onI, site_tensor.OnCoeffIn.Read(R)))
+					ByStructure(R, onI))
 				wiresIn := b.Have(
 					"every wired coefficient lies in the ring",
 					"∀u:(num → num → num). «wires».coeff(u) ∈ R.carrier",
-					By(wiresOn, site_tensor.OnCoeffIn.Read(R)))
+					ByStructure(R, wiresOn))
 
 				mSite := b.Have(
 					"m is an index of the wired tensor",
@@ -1070,11 +1032,7 @@ var ExteriorTermTwoWires = exteriorTermTwoWiresThm{family.Add(registry.ProofEntr
 						ones := c.Have(
 							"the other gates multiply to one",
 							"module_sum(R.mul, R.one, «otherGates», λg:num. «gate»(g, t, «spread»(t, j, e))) = R.one",
-							By(
-								special,
-								otherGatesPass.At(j, e),
-								finite_set.FiniteDeleteImp,
-								finite_sum.ModuleSumIdentity.Read(products)))
+							ByModuleSum(products, special, otherGatesPass.At(j, e), finite_set.FiniteDeleteImp))
 						c.Show(
 							"C times P times one",
 							ByArith(
@@ -1113,15 +1071,14 @@ var ExteriorTermTwoWires = exteriorTermTwoWiresThm{family.Add(registry.ProofEntr
 				finiteRanges := b.Have(
 					"the numbers below Q, the middle values, their pairs and the wired choices are finiteRanges many",
 					"finite({j:num | j < Q}) ∧ finite(D) ∧ finite(«pairs») ∧ finite(«wiredChoices»)",
-					By(
+					ByIndex(
 						num_segment.FiniteBelowStrict.At(Q),
 						finiteG,
 						middle,
 						finite_set.FiniteSubset.At(D, G),
 						site_tensor.OnFinite.Read(wiresOn),
 						site_tensor.OnLabelsFinite.Read(wiresOn),
-						finite_set.FiniteProduct.At(numbers, D),
-						indexed_functions.IndexedFunctionsFinite.At(sites, noLabel, wiredLabels)))
+						finite_set.FiniteProduct.At(numbers, D)))
 
 				// Off the spread choices the network sum's terms vanish.
 				offSpread := b.Have(
@@ -1154,14 +1111,7 @@ var ExteriorTermTwoWires = exteriorTermTwoWiresThm{family.Add(registry.ProofEntr
 										atM := f.Have(
 											"u carries one of V's labels at m, an index of I",
 											"u(m) ∈ V.labels(m)",
-											By(
-												given[0],
-												mSite,
-												mInI,
-												fresh,
-												αOut,
-												βOut,
-												indexed_functions.IndexedFunctionsCoordinate.At(sites, noLabel, wiredLabels, m, u)))
+											ByIndex(given[0], mSite, mInI, fresh, αOut, βOut))
 										j, jLabel := f.UnpackAs[Nat](f.Simplified(atM, Fwd(mLabels)), "j")
 										e, eLabel := f.UnpackAs[Nat](
 											f.Have(
@@ -1190,17 +1140,7 @@ var ExteriorTermTwoWires = exteriorTermTwoWiresThm{family.Add(registry.ProofEntr
 										same := f.Have(
 											"so u is the spread choice of the pair",
 											"u = «spread»(t, j, e)",
-											By(
-												given[0],
-												pointwise,
-												inPairs,
-												spreadIn.At(j, e),
-												indexed_functions.IndexedFunctionsExtensional.At(
-													sites,
-													noLabel,
-													wiredLabels,
-													u,
-													f.TermAs[Fun2[Nat, Nat, Nat]]("«spread»(t, j, e)"))))
+											ByIndex(given[0], pointwise, inPairs, spreadIn.At(j, e)))
 										pairSpread := f.Have(
 											"the pair of j and e spreads to the spread choice of j and e",
 											"«spread»(t, fst((j, e)), snd((j, e))) = «spread»(t, j, e)",
@@ -1276,18 +1216,10 @@ var ExteriorTermTwoWires = exteriorTermTwoWiresThm{family.Add(registry.ProofEntr
 						"    module_sum(R.add, R.zero, G, λg:num. «entry»(t, j, g) * V.coeff(«relabelled»(t, j)))",
 					Derive(func(c *Argument) {
 						c.FixAs[Nat]("j")
-						coefficient := c.MemberOf[on.R](
-							c.TermAs[A]("V.coeff(«relabelled»(t, j))"),
-							coefficientsIn.At(c.TermAs[Fun2[Nat, Nat, Nat]]("«relabelled»(t, j)")))
+						coefficientIn := coefficientsIn.At(c.TermAs[Fun2[Nat, Nat, Nat]]("«relabelled»(t, j)"))
 						c.Show(
 							"a sum times a member of the ring is the sum of the multiples",
-							By(
-								finiteG,
-								entryProductsIn,
-								ring.RightDistribSumOn.Read(comm_ring.RingOn.Read(R)).At(
-									G,
-									coefficient,
-									c.TermAs[Fun[Nat, A]]("«entry»(t, j)"))))
+							ByModuleSum(comm_ring.RingOn.Read(R), finiteG, coefficientIn, entryProductsIn))
 					}))
 				offMiddle := b.Have(
 					"at a value of G that is no middle value the term vanishes, C being zero",
@@ -1316,15 +1248,7 @@ var ExteriorTermTwoWires = exteriorTermTwoWiresThm{family.Add(registry.ProofEntr
 						j := c.FixAs[Nat]("j")
 						c.Show(
 							"a value of G that is no middle value kills C",
-							By(
-								finiteG,
-								middle,
-								entryProductsIn,
-								offMiddle.At(j),
-								finite_sum.ModuleSumSupport.Read(comm_ring.AddMonoidOn.Read(R)).At(
-									G,
-									D,
-									c.TermAs[Fun[Nat, A]]("λg:num. «entry»(t, j, g) * V.coeff(«relabelled»(t, j))"))))
+							ByModuleSum(sums, finiteG, middle, entryProductsIn, offMiddle.At(j)))
 					}))
 				termwise := b.Have(
 					"each term over the middle values is the network sum's term at the spread choice",
@@ -1361,7 +1285,7 @@ var ExteriorTermTwoWires = exteriorTermTwoWiresThm{family.Add(registry.ProofEntr
 							}))
 						c.Show(
 							"term by term",
-							By(terms, finite_sum.ModuleSumCongruence))
+							ByModuleSum(terms))
 					}))
 				b.Show(
 					"the term's coefficient at t is the network sum",
@@ -1381,7 +1305,7 @@ var ExteriorTermTwoWires = exteriorTermTwoWiresThm{family.Add(registry.ProofEntr
 								"    λj:num. "+
 								"        module_sum(R.add, R.zero, G, λg:num. «entry»(t, j, g) * V.coeff(«relabelled»(t, j))))"),
 							"V's coefficient multiplies each term of the inner sum",
-							By(distribute, finite_sum.ModuleSumCongruence)),
+							ByModuleSum(distribute)),
 						Leg(
 							b.TermAs[A]("module_sum(R.add, "+
 								"    R.zero, "+
@@ -1389,7 +1313,7 @@ var ExteriorTermTwoWires = exteriorTermTwoWiresThm{family.Add(registry.ProofEntr
 								"    λj:num. "+
 								"        module_sum(R.add, R.zero, D, λe:num. «entry»(t, j, e) * V.coeff(«relabelled»(t, j))))"),
 							"only the middle values count",
-							By(support, finite_sum.ModuleSumCongruence)),
+							ByModuleSum(support)),
 						Leg(
 							b.TermAs[A]("module_sum(R.add, "+
 								"    R.zero, "+
@@ -1400,7 +1324,7 @@ var ExteriorTermTwoWires = exteriorTermTwoWiresThm{family.Add(registry.ProofEntr
 								"            D, "+
 								"            λe:num. «weight»(t, «spread»(t, j, e)) * «wires».coeff(«spread»(t, j, e))))"),
 							"each term is the network sum's term at a spread choice",
-							By(termwise, finite_sum.ModuleSumCongruence)),
+							ByModuleSum(termwise)),
 						Leg(
 							b.TermAs[A]("module_sum(R.add, "+
 								"    R.zero, "+
@@ -1408,31 +1332,10 @@ var ExteriorTermTwoWires = exteriorTermTwoWiresThm{family.Add(registry.ProofEntr
 								"    λq:prod(num, num). "+
 								"        «weight»(t, «spread»(t, fst(q), snd(q))) * «wires».coeff(«spread»(t, fst(q), snd(q))))"),
 							"the double sum is the sum over the pairs",
-							By(
-								finiteRanges,
-								spreadTermsIn,
-								Read(finite_sum.ModuleSumCross, sums).At(
-									numbers,
-									D,
-									b.TermAs[Fun2[Nat, Nat, A]](
-										"λj:num. λe:num. «weight»(t, «spread»(t, j, e)) * «wires».coeff(«spread»(t, j, e))")))),
-						Leg(
-							b.TermAs[A](
-								"module_sum(R.add, R.zero, «spreads»(t), λu:(num → num → num). «weight»(t, u) * «wires».coeff(u))"),
-							"spreading is one-to-one on the pairs",
-							By(
-								finiteRanges,
-								oneToOne,
-								spreadTermsIn,
-								finite_sum.ModuleSumImage.Read(sums).At(pairSet, spreadOf, summand))),
+							ByModuleSum(sums, finiteRanges, spreadTermsIn)),
 						FinalLeg(
-							"every other choice of the wired labels adds nothing",
-							By(
-								finiteRanges,
-								spreadsIn,
-								termsIn,
-								offSpread,
-								finite_sum.ModuleSumSupport.Read(sums).At(wiredChoices, spreads, summand)))))
+							"spread each pair to a distinct wired choice, with every other choice contributing zero",
+							ByModuleSum(sums, finiteRanges, spreadsIn, oneToOne, termsIn, offSpread))))
 			}))
 		a.Show(
 			"the gates at the indices of I, at α and at γ, each at its site, take the wired tensor to the term",

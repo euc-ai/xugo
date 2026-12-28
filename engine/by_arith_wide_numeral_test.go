@@ -63,6 +63,61 @@ func TestByArith_WideNumerals(t *testing.T) {
 	})
 }
 
+// TestByArith_LiteralPowers: a power of two literals is computed along the
+// bits of its exponent, so no exponent is too large in itself; what bounds
+// the computation is the length of the value (omega's literalPowBits). The
+// rows are powers past the 32 factors a symbolic base unfolds to, a value
+// of the full length, the same powers under ℝ's and ℤ's embeddings, and
+// powers met inside a larger arithmetic step.
+func TestByArith_LiteralPowers(t *testing.T) {
+	if testing.Short() {
+		t.Skip("needs the corpus and the production bundles")
+	}
+	strips := []string{"strip_quant", "strip_imp"}
+	runByArithRows(t, byArithEngine(t), []byArithRow{
+		{"2³²", "nat_pow(2, 32) = 4294967296", nil, nil},
+		{"2³³", "nat_pow(2, 33) = 8589934592", nil, nil},
+		{"2⁶⁴", "nat_pow(2, 64) = 18446744073709551616", nil, nil},
+		{"10⁴⁰", "nat_pow(10, 40) = 10000000000000000000000000000000000000000", nil, nil},
+		{"2²⁵⁵, a value of the full length",
+			"nat_pow(2, 255) = 57896044618658097711785492504343953926634992332820282019728792003956564819968", nil, nil},
+		{"a power as the product of two", "nat_pow(2, 100) = nat_pow(2, 60) * nat_pow(2, 40)", nil, nil},
+		{"an order between two powers", "nat_pow(2, 40) < nat_pow(2, 41)", nil, nil},
+		{"a power beside a variable",
+			"∀x:num. x = nat_pow(2, 64) ⇒ 2 * x = 36893488147419103232", strips, []int{0}},
+		{"a bound by a power",
+			"∀x:num. x < nat_pow(2, 64) ⇒ x ≤ 18446744073709551615", strips, []int{0}},
+		{"over ℝ", "real_pow(&2, 33) = &8589934592", nil, nil},
+		{"over ℤ", "int_pow(&2, 33) = &8589934592", nil, nil},
+	})
+}
+
+// TestByArith_LiteralPowersLeftAsWritten: a false value of a power fails as
+// a goal the closer did not close, and so does a power whose value is past
+// the bound, which is not computed at all.
+func TestByArith_LiteralPowersLeftAsWritten(t *testing.T) {
+	if testing.Short() {
+		t.Skip("needs the corpus and the production bundles")
+	}
+	e := byArithEngine(t)
+	for name, stmt := range map[string]string{
+		"2⁶⁴ off by one":             "nat_pow(2, 64) = 18446744073709551615",
+		"a power the wrong way":      "nat_pow(2, 41) < nat_pow(2, 40)",
+		"a value past the bound":     "nat_pow(2, 100000) = 7",
+		"past the bound, over ℝ":     "real_pow(&2, 100000) = &7",
+		"a wide base past the bound": "nat_pow(18446744073709551616, 5) = 7",
+	} {
+		t.Run(name, func(t *testing.T) {
+			res := byArithOutcome(t, e, stmt, nil, nil)
+			require.False(t, res.Success, "%s closed", name)
+			require.NotEmpty(t, res.Diagnostics)
+			for _, d := range res.Diagnostics {
+				require.NotContains(t, d.Message, "Should not happen", "the kernel refused a step the closer built")
+			}
+		})
+	}
+}
+
 // byArithOutcome states stmt, applies the strips given and then
 // `by {arith:true}` over the premises given, and returns that last step's
 // result — closed or not.

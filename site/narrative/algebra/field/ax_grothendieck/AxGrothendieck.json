@@ -1,0 +1,1090 @@
+{
+ "watershed": {
+  "title": "The Ax–Grothendieck theorem",
+  "root": "AxGrothendieck",
+  "direction": "premise_to_conclusion",
+  "outline": {
+   "steps": 65,
+   "landmarks": 18,
+   "streams": 10,
+   "add": [
+    "algebra/field/ax_grothendieck.AxPropertyDef",
+    "algebra/ring/polynomial/polynomial_encoding.CommonDegreeBound",
+    "algebra/ring/polynomial/polynomial_encoding.BoundedMonomialsFinite",
+    "algebra/ring/polynomial/polynomial_encoding.PolynomialBoundDef",
+    "algebra/ring/polynomial/polynomial_encoding.RingTuplesFinite",
+    "algebra/field/finite_field.LocallyFiniteFieldDef",
+    "sets/cardinality.SurjectiveIffInjective",
+    "algebra/ring/polynomial/polynomial_encoding.RingTupleEqual",
+    "algebra/ring/polynomial/polynomial_encoding.AllRangeFamilyBridge",
+    "algebra/ring/polynomial/polynomial_encoding.AllRangeTupleBridge",
+    "algebra/ring/polynomial/polynomial_encoding.ExistsRangeTupleBridge",
+    "algebra/ring/polynomial/polynomial_encoding.PolynomialMapInjectiveDef",
+    "algebra/ring/polynomial/polynomial_encoding.PolynomialMapSurjectiveDef",
+    "algebra/ring/polynomial/polynomial_encoding.DecodePolynomialsCongruence",
+    "algebra/ring/polynomial/polynomial_encoding.coefficientBlockRepresentation",
+    "algebra/ring/polynomial/polynomial_encoding.polynomialCodeDef",
+    "algebra/field/ring_formula_combinators.RingEqualityFormulaSupport",
+    "algebra/ring/polynomial/polynomial_formula.FormulaClosedDef",
+    "datatypes/first_order.QuantifierFreeEquivalent",
+    "datatypes/first_order.QuantifierEliminationFromOne",
+    "algebra/field/algebraically_closed_quantifier_elimination.ZeroPatternValue",
+    "algebra/field/finite_field.SameCharacteristicFromCharacteristic",
+    "algebra/field/ring_formula.QuantifierFreeSentenceTransfer",
+    "algebra/field/lefschetz.AtomStability",
+    "algebra/field/lefschetz.QuantifierFreeStability",
+    "algebra/field/finite_field.FiniteExtensionSize",
+    "algebra/ring/polynomial/polynomial_roots.RootFactorization",
+    "algebra/ring/polynomial/polynomial_roots.PseudoRemainderRoots",
+    "algebra/ring/polynomial/polynomial_roots.PseudoDivisionValueAtRoot",
+    "algebra/field/algebraic_closure.PositiveDegreeRoot",
+    "algebra/field/finite_field.IntegerPrimeIdealMaximal",
+    "algebra/field/finite_field.PrimePowerVanishes",
+    "algebra/field/finite_field.FiniteFieldCharacteristic",
+    "algebra/ring/polynomial/polynomial_encoding.RingTupleDef",
+    "algebra/field/algebraic_closure.NonzeroValue",
+    "algebra/field/ring_formula.RingFormulaAtomDef",
+    "algebra/ring/polynomial/polynomial_encoding.PolynomialMapDef",
+    "algebra/field/finite_field.IntegerPrincipalIdeal",
+    "int_num/int_congruence.ResidueInRange"
+   ],
+   "drop": [
+    "int_num/int_div_rem.DivModUnique",
+    "int_num/int_div_rem.divRemSpec",
+    "algebra/group/group.LeftCosetEqOn",
+    "sets/cardinality.FiniteRecursion",
+    "int_num/int_ring.CommRingOn",
+    "sets/cardinal.FiniteCountable"
+   ]
+  },
+  "nodes": {
+   "AdjoinDegree": "algebra/field/algebraic_element.AdjoinDegree",
+   "AdjoinEqImage": "algebra/field/algebraic_element.AdjoinEqImage",
+   "AdjoinPowerBasis": "algebra/field/algebraic_element.AdjoinPowerBasis",
+   "AdjoinTwoFinite": "algebra/field/algebraic_element.AdjoinTwoFinite",
+   "AlgebraicClosureFieldOn": "algebra/field/algebraic_closure.AlgebraicClosureFieldOn",
+   "AlgebraicClosureInHost": "algebra/field/algebraic_closure.AlgebraicClosureInHost",
+   "AlgebraicElementsSubfield": "algebra/field/algebraic_element.AlgebraicElementsSubfield",
+   "AlgebraicExtensionBound": "algebra/field/algebraic_closure.AlgebraicExtensionBound",
+   "AlgebraicExtensionRoom": "algebra/field/algebraic_closure.AlgebraicExtensionRoom",
+   "AlgebraicOverFiniteLocallyFinite": "algebra/field/finite_field.AlgebraicOverFiniteLocallyFinite",
+   "AlgebraicOverTrans": "algebra/field/algebraic_element.AlgebraicOverTrans",
+   "AlgebraicallyClosedAxProperty": "algebra/field/ax_grothendieck.AlgebraicallyClosedAxProperty",
+   "AllRangeFamilyBridge": "algebra/ring/polynomial/polynomial_encoding.AllRangeFamilyBridge",
+   "AllRangeTupleBridge": "algebra/ring/polynomial/polynomial_encoding.AllRangeTupleBridge",
+   "AtomStability": "algebra/field/lefschetz.AtomStability",
+   "AxGrothendieck": "algebra/field/ax_grothendieck.AxGrothendieck",
+   "AxPropertyDef": "algebra/field/ax_grothendieck.AxPropertyDef",
+   "BasisExists": "algebra/module/linear_independence.BasisExists",
+   "BoundedMonomialsFinite": "algebra/ring/polynomial/polynomial_encoding.BoundedMonomialsFinite",
+   "CodeSupportBelow": "algebra/ring/polynomial/polynomial_encoding.CodeSupportBelow",
+   "CommonDegreeBound": "algebra/ring/polynomial/polynomial_encoding.CommonDegreeBound",
+   "CommonElimination": "algebra/field/algebraically_closed_field_transfer.CommonElimination",
+   "DecodePolynomialsCongruence": "algebra/ring/polynomial/polynomial_encoding.DecodePolynomialsCongruence",
+   "EliminationAlongInjection": "algebra/field/ring_formula.EliminationAlongInjection",
+   "EuclidBound": "nat_num/nat_prime.EuclidBound",
+   "EvaluationDifference": "algebra/ring/polynomial/polynomial_formula.EvaluationDifference",
+   "EvaluationNatural": "algebra/ring/polynomial/polynomial_formula.EvaluationNatural",
+   "ExistsRangeTupleBridge": "algebra/ring/polynomial/polynomial_encoding.ExistsRangeTupleBridge",
+   "FiniteAdjoinStep": "algebra/field/algebraic_element.FiniteAdjoinStep",
+   "FiniteAlgebraicAdjoin": "algebra/field/algebraic_element.FiniteAlgebraicAdjoin",
+   "FiniteExtensionAlgebraic": "algebra/field/algebraic_element.FiniteExtensionAlgebraic",
+   "FiniteExtensionAlgebraicElements": "algebra/field/algebraic_element.FiniteExtensionAlgebraicElements",
+   "FiniteExtensionSize": "algebra/field/finite_field.FiniteExtensionSize",
+   "FiniteFieldCharacteristic": "algebra/field/finite_field.FiniteFieldCharacteristic",
+   "FiniteFieldSizePower": "algebra/field/finite_field.FiniteFieldSizePower",
+   "FormulaClosedDef": "algebra/ring/polynomial/polynomial_formula.FormulaClosedDef",
+   "IntegerMapKernel": "algebra/field/finite_field.IntegerMapKernel",
+   "IntegerPolynomialEvalHom": "algebra/ring/polynomial/polynomial_formula.IntegerPolynomialEvalHom",
+   "IntegerPrimeIdealMaximal": "algebra/field/finite_field.IntegerPrimeIdealMaximal",
+   "IntegerPrincipalIdeal": "algebra/field/finite_field.IntegerPrincipalIdeal",
+   "LargeCharacteristicStability": "algebra/field/lefschetz.LargeCharacteristicStability",
+   "LocallyFiniteFieldDef": "algebra/field/finite_field.LocallyFiniteFieldDef",
+   "LocallyFiniteSource": "algebra/field/ax_grothendieck.LocallyFiniteSource",
+   "MaximalAlgebraicExtension": "algebra/field/algebraic_closure.MaximalAlgebraicExtension",
+   "ModelSpecialization": "algebra/field/algebraically_closed_quantifier_elimination.ModelSpecialization",
+   "NoEquationDecision": "algebra/field/algebraically_closed_quantifier_elimination.NoEquationDecision",
+   "NonzeroValue": "algebra/field/algebraic_closure.NonzeroValue",
+   "OneVariableElimination": "algebra/field/algebraically_closed_quantifier_elimination.OneVariableElimination",
+   "PairReduction": "algebra/field/algebraically_closed_quantifier_elimination.PairReduction",
+   "ParameterPolynomialsSubring": "algebra/ring/polynomial/polynomial_formula.ParameterPolynomialsSubring",
+   "ParameterRingCommutative": "algebra/ring/polynomial/polynomial_formula.ParameterRingCommutative",
+   "ParameterizedSystemDecision": "algebra/field/algebraically_closed_quantifier_elimination.ParameterizedSystemDecision",
+   "ParameterizedZeroPatterns": "algebra/field/algebraically_closed_quantifier_elimination.ParameterizedZeroPatterns",
+   "PolynomialAlgebraCommRingOn": "algebra/ring/polynomial/polynomial_algebra.PolynomialAlgebraCommRingOn",
+   "PolynomialAlgebraEvalInSubring": "algebra/ring/polynomial/polynomial_algebra_evaluation.PolynomialAlgebraEvalInSubring",
+   "PolynomialAlgebraEvalNatural": "algebra/ring/polynomial/polynomial_algebra_evaluation.PolynomialAlgebraEvalNatural",
+   "PolynomialAlgebraEvalUnique": "algebra/ring/polynomial/polynomial_algebra_evaluation.PolynomialAlgebraEvalUnique",
+   "PolynomialAtomEmbedding": "algebra/ring/polynomial/polynomial_formula.PolynomialAtomEmbedding",
+   "PolynomialBoundDef": "algebra/ring/polynomial/polynomial_encoding.PolynomialBoundDef",
+   "PolynomialCodeSupport": "algebra/ring/polynomial/polynomial_encoding.PolynomialCodeSupport",
+   "PolynomialInduction": "algebra/ring/polynomial/polynomial_algebra.PolynomialInduction",
+   "PolynomialMapDef": "algebra/ring/polynomial/polynomial_encoding.PolynomialMapDef",
+   "PolynomialMapInjectiveDef": "algebra/ring/polynomial/polynomial_encoding.PolynomialMapInjectiveDef",
+   "PolynomialMapSubring": "algebra/ring/polynomial/polynomial_encoding.PolynomialMapSubring",
+   "PolynomialMapSurjectiveDef": "algebra/ring/polynomial/polynomial_encoding.PolynomialMapSurjectiveDef",
+   "PolynomialRingOn": "algebra/ring/polynomial/polynomial.PolynomialRingOn",
+   "PositiveDegreeRoot": "algebra/field/algebraic_closure.PositiveDegreeRoot",
+   "PrimeClosureLocallyFinite": "algebra/field/lefschetz.PrimeClosureLocallyFinite",
+   "PrimeFamilyTransfer": "algebra/field/lefschetz.PrimeFamilyTransfer",
+   "PrimeFieldOn": "algebra/field/finite_field.PrimeFieldOn",
+   "PrimePowerVanishes": "algebra/field/finite_field.PrimePowerVanishes",
+   "PrimeSubfield": "algebra/field/finite_field.PrimeSubfield",
+   "PseudoDivisionValueAtRoot": "algebra/ring/polynomial/polynomial_roots.PseudoDivisionValueAtRoot",
+   "PseudoRemainderDecision": "algebra/field/algebraic_closure.PseudoRemainderDecision",
+   "PseudoRemainderRoots": "algebra/ring/polynomial/polynomial_roots.PseudoRemainderRoots",
+   "QuantifierElimination": "algebra/field/algebraically_closed_quantifier_elimination.QuantifierElimination",
+   "QuantifierEliminationFromOne": "datatypes/first_order.QuantifierEliminationFromOne",
+   "QuantifierFreeEquivalent": "datatypes/first_order.QuantifierFreeEquivalent",
+   "QuantifierFreeSentenceTransfer": "algebra/field/ring_formula.QuantifierFreeSentenceTransfer",
+   "QuantifierFreeStability": "algebra/field/lefschetz.QuantifierFreeStability",
+   "QuotientAlgebraicExtension": "algebra/field/polynomial_quotient.QuotientAlgebraicExtension",
+   "QuotientClassIsEvaluation": "algebra/field/polynomial_quotient.QuotientClassIsEvaluation",
+   "QuotientConstantsEmbed": "algebra/field/polynomial_quotient.QuotientConstantsEmbed",
+   "QuotientFieldOn": "algebra/ring/quotient_ring.QuotientFieldOn",
+   "ResidueInRange": "int_num/int_congruence.ResidueInRange",
+   "RingAtomEmbedding": "algebra/field/ring_formula.RingAtomEmbedding",
+   "RingEqualityFormulaEval": "algebra/field/ring_formula_combinators.RingEqualityFormulaEval",
+   "RingEqualityFormulaSupport": "algebra/field/ring_formula_combinators.RingEqualityFormulaSupport",
+   "RingFormulaAtomDef": "algebra/field/ring_formula.RingFormulaAtomDef",
+   "RingTrueFormulaSupport": "algebra/field/ring_formula_combinators.RingTrueFormulaSupport",
+   "RingTupleDef": "algebra/ring/polynomial/polynomial_encoding.RingTupleDef",
+   "RingTupleEqual": "algebra/ring/polynomial/polynomial_encoding.RingTupleEqual",
+   "RingTuplesFinite": "algebra/ring/polynomial/polynomial_encoding.RingTuplesFinite",
+   "RootAdjunctionInHost": "algebra/field/algebraic_closure.RootAdjunctionInHost",
+   "RootAvoidance": "algebra/field/algebraic_closure.RootAvoidance",
+   "RootFactorization": "algebra/ring/polynomial/polynomial_roots.RootFactorization",
+   "RootsDivideDegreePower": "algebra/field/algebraic_closure.RootsDivideDegreePower",
+   "SameCharacteristicFromCharacteristic": "algebra/field/finite_field.SameCharacteristicFromCharacteristic",
+   "SentenceTransfer": "algebra/field/algebraically_closed_field_transfer.SentenceTransfer",
+   "SingleEquationDecision": "algebra/field/algebraically_closed_quantifier_elimination.SingleEquationDecision",
+   "SpecializedDegree": "algebra/ring/polynomial/polynomial_formula.SpecializedDegree",
+   "SpecializedPolynomial": "algebra/ring/polynomial/polynomial_formula.SpecializedPolynomial",
+   "SpecializedTruncation": "algebra/ring/polynomial/polynomial_formula.SpecializedTruncation",
+   "SurjectiveIffInjective": "sets/cardinality.SurjectiveIffInjective",
+   "TransportAlgebraicallyClosed": "algebra/field/ring_formula.TransportAlgebraicallyClosed",
+   "TwoStageEvaluation": "algebra/ring/polynomial/polynomial_encoding.TwoStageEvaluation",
+   "ZeroConditionFormula": "algebra/field/algebraically_closed_quantifier_elimination.ZeroConditionFormula",
+   "ZeroPatternValue": "algebra/field/algebraically_closed_quantifier_elimination.ZeroPatternValue",
+   "ZeroPolynomialValid": "algebra/ring/polynomial/polynomial_formula.ZeroPolynomialValid",
+   "ZornFamily": "relations/order.ZornFamily",
+   "codeTermsInSlots": "algebra/ring/polynomial/polynomial_encoding.codeTermsInSlots",
+   "coefficientBlockRepresentation": "algebra/ring/polynomial/polynomial_encoding.coefficientBlockRepresentation",
+   "monomialSlots": "algebra/ring/polynomial/polynomial_encoding.monomialSlots",
+   "polynomialCodeDef": "algebra/ring/polynomial/polynomial_encoding.polynomialCodeDef"
+  },
+  "streams": [
+   {
+    "title": "Every target is reached",
+    "edges": [],
+    "description": "Over an algebraically closed field $F$, a polynomial map from $F^n$ to itself that separates points reaches every point. The proof first establishes this [for each degree bound](xugo:algebra/field/ax_grothendieck.AlgebraicallyClosedAxProperty). The finitely many coordinates of any given map have a [common bound](xugo:algebra/ring/polynomial/polynomial_encoding.CommonDegreeBound), so the result covers them all."
+   },
+   {
+    "title": "One sentence for all maps",
+    "edges": [
+     [
+      "CodeSupportBelow",
+      "AlgebraicallyClosedAxProperty"
+     ],
+     [
+      "RingEqualityFormulaEval",
+      "AlgebraicallyClosedAxProperty"
+     ],
+     [
+      "RingTrueFormulaSupport",
+      "AlgebraicallyClosedAxProperty"
+     ],
+     [
+      "RingTupleEqual",
+      "AlgebraicallyClosedAxProperty"
+     ],
+     [
+      "RingEqualityFormulaSupport",
+      "AlgebraicallyClosedAxProperty"
+     ],
+     [
+      "AllRangeTupleBridge",
+      "AlgebraicallyClosedAxProperty"
+     ],
+     [
+      "ExistsRangeTupleBridge",
+      "AlgebraicallyClosedAxProperty"
+     ],
+     [
+      "TwoStageEvaluation",
+      "AlgebraicallyClosedAxProperty"
+     ],
+     [
+      "EvaluationDifference",
+      "RingEqualityFormulaEval"
+     ],
+     [
+      "PolynomialCodeSupport",
+      "CodeSupportBelow"
+     ],
+     [
+      "codeTermsInSlots",
+      "PolynomialCodeSupport"
+     ],
+     [
+      "polynomialCodeDef",
+      "PolynomialCodeSupport"
+     ],
+     [
+      "ZeroPolynomialValid",
+      "RingTrueFormulaSupport"
+     ],
+     [
+      "RingTupleDef",
+      "RingTupleEqual"
+     ],
+     [
+      "AlgebraicallyClosedAxProperty",
+      "AxGrothendieck"
+     ],
+     [
+      "CommonDegreeBound",
+      "AxGrothendieck"
+     ],
+     [
+      "codeTermsInSlots",
+      "TwoStageEvaluation"
+     ],
+     [
+      "ZeroPolynomialValid",
+      "ZeroConditionFormula"
+     ],
+     [
+      "polynomialCodeDef",
+      "TwoStageEvaluation"
+     ],
+     [
+      "RingTupleDef",
+      "PolynomialMapInjectiveDef"
+     ],
+     [
+      "RingTupleDef",
+      "PolynomialMapSurjectiveDef"
+     ],
+     [
+      "RingTupleDef",
+      "ExistsRangeTupleBridge"
+     ],
+     [
+      "RingTupleDef",
+      "AllRangeTupleBridge"
+     ],
+     [
+      "RingTupleDef",
+      "RingTuplesFinite"
+     ],
+     [
+      "RingTupleDef",
+      "PolynomialMapSubring"
+     ],
+     [
+      "PolynomialCodeSupport",
+      "AlgebraicallyClosedAxProperty"
+     ]
+    ],
+    "description": "Fix $n$ and $d$. Give the coefficients and the input coordinates separate variables. [Evaluating the resulting expression](xugo:algebra/ring/polynomial/polynomial_encoding.TwoStageEvaluation) recovers the polynomial map. Its [coordinate equations](xugo:algebra/field/ring_formula_combinators.RingEqualityFormulaEval) say that equal outputs imply equal inputs and, under that hypothesis, every target has a preimage. Binding the coefficients makes this a [sentence](xugo:algebra/ring/polynomial/polynomial_formula.FormulaClosedDef) that can pass from field to field."
+   },
+   {
+    "title": "Across characteristics",
+    "edges": [
+     [
+      "SentenceTransfer",
+      "PrimeFamilyTransfer"
+     ],
+     [
+      "LargeCharacteristicStability",
+      "PrimeFamilyTransfer"
+     ],
+     [
+      "SameCharacteristicFromCharacteristic",
+      "PrimeFamilyTransfer"
+     ],
+     [
+      "EuclidBound",
+      "PrimeFamilyTransfer"
+     ],
+     [
+      "QuantifierFreeStability",
+      "LargeCharacteristicStability"
+     ],
+     [
+      "CommonElimination",
+      "SentenceTransfer"
+     ],
+     [
+      "QuantifierFreeSentenceTransfer",
+      "SentenceTransfer"
+     ],
+     [
+      "AtomStability",
+      "QuantifierFreeStability"
+     ],
+     [
+      "FormulaClosedDef",
+      "QuantifierFreeSentenceTransfer"
+     ],
+     [
+      "IntegerMapKernel",
+      "SameCharacteristicFromCharacteristic"
+     ],
+     [
+      "PrimeFamilyTransfer",
+      "AlgebraicallyClosedAxProperty"
+     ],
+     [
+      "CommonElimination",
+      "LargeCharacteristicStability"
+     ],
+     [
+      "IntegerMapKernel",
+      "AtomStability"
+     ],
+     [
+      "FormulaClosedDef",
+      "QuantifierFreeStability"
+     ]
+    ],
+    "description": "[Eliminate the quantifiers](xugo:algebra/field/algebraically_closed_field_transfer.CommonElimination) in the same way for both fields. What remains of a sentence consists of tests on integers. In [equal characteristics](xugo:algebra/field/algebraically_closed_field_transfer.SentenceTransfer) the answers agree. In characteristic zero they agree with the answers for [all sufficiently large primes](xugo:algebra/field/lefschetz.LargeCharacteristicStability). Thus [one algebraically closed example per prime](xugo:algebra/field/lefschetz.PrimeFamilyTransfer) suffices."
+   },
+   {
+    "title": "Finite pieces of a closure",
+    "edges": [
+     [
+      "FiniteFieldSizePower",
+      "PrimeClosureLocallyFinite"
+     ],
+     [
+      "AlgebraicOverFiniteLocallyFinite",
+      "PrimeClosureLocallyFinite"
+     ],
+     [
+      "FiniteFieldCharacteristic",
+      "PrimeClosureLocallyFinite"
+     ],
+     [
+      "PrimePowerVanishes",
+      "PrimeClosureLocallyFinite"
+     ],
+     [
+      "BasisExists",
+      "FiniteFieldSizePower"
+     ],
+     [
+      "PrimeSubfield",
+      "FiniteFieldSizePower"
+     ],
+     [
+      "FiniteAlgebraicAdjoin",
+      "AlgebraicOverFiniteLocallyFinite"
+     ],
+     [
+      "FiniteExtensionSize",
+      "AlgebraicOverFiniteLocallyFinite"
+     ],
+     [
+      "ZornFamily",
+      "BasisExists"
+     ],
+     [
+      "PrimeClosureLocallyFinite",
+      "AlgebraicallyClosedAxProperty"
+     ],
+     [
+      "FiniteAlgebraicAdjoin",
+      "AlgebraicOverTrans"
+     ],
+     [
+      "ZornFamily",
+      "MaximalAlgebraicExtension"
+     ]
+    ],
+    "description": "Take an algebraic closure of the field with $p$ elements. Any finite list of elements generates a [finite extension](xugo:algebra/field/algebraic_element.FiniteAlgebraicAdjoin) over that field. A basis of length $e$ gives exactly [$p^e$ elements](xugo:algebra/field/finite_field.FiniteExtensionSize). The closure is therefore [locally finite](xugo:algebra/field/finite_field.AlgebraicOverFiniteLocallyFinite) and supplies the [model of characteristic $p$](xugo:algebra/field/lefschetz.PrimeClosureLocallyFinite) needed for transfer."
+   },
+   {
+    "title": "Count over a subfield",
+    "edges": [
+     [
+      "AxPropertyDef",
+      "LocallyFiniteSource"
+     ],
+     [
+      "PolynomialMapSubring",
+      "LocallyFiniteSource"
+     ],
+     [
+      "LocallyFiniteFieldDef",
+      "LocallyFiniteSource"
+     ],
+     [
+      "RingTuplesFinite",
+      "LocallyFiniteSource"
+     ],
+     [
+      "SurjectiveIffInjective",
+      "LocallyFiniteSource"
+     ],
+     [
+      "PolynomialAlgebraEvalInSubring",
+      "PolynomialMapSubring"
+     ],
+     [
+      "PolynomialMapInjectiveDef",
+      "AxPropertyDef"
+     ],
+     [
+      "PolynomialBoundDef",
+      "AxPropertyDef"
+     ],
+     [
+      "PolynomialMapSurjectiveDef",
+      "AxPropertyDef"
+     ],
+     [
+      "PolynomialMapDef",
+      "PolynomialMapInjectiveDef"
+     ],
+     [
+      "LocallyFiniteSource",
+      "AlgebraicallyClosedAxProperty"
+     ],
+     [
+      "LocallyFiniteFieldDef",
+      "AlgebraicOverFiniteLocallyFinite"
+     ],
+     [
+      "PolynomialBoundDef",
+      "CommonDegreeBound"
+     ],
+     [
+      "PolynomialBoundDef",
+      "coefficientBlockRepresentation"
+     ],
+     [
+      "PolynomialBoundDef",
+      "TwoStageEvaluation"
+     ],
+     [
+      "PolynomialMapDef",
+      "PolynomialMapSurjectiveDef"
+     ],
+     [
+      "PolynomialMapDef",
+      "PolynomialMapSubring"
+     ],
+     [
+      "SurjectiveIffInjective",
+      "PrimeSubfield"
+     ],
+     [
+      "PolynomialMapInjectiveDef",
+      "LocallyFiniteSource"
+     ],
+     [
+      "PolynomialMapSurjectiveDef",
+      "LocallyFiniteSource"
+     ]
+    ],
+    "description": "Put the coefficients and the coordinates of a chosen target in [one finite subfield](xugo:algebra/field/finite_field.LocallyFiniteFieldDef) $K$. The [tuples](xugo:algebra/ring/polynomial/polynomial_encoding.RingTuplesFinite) in $K^n$ form a finite set that the map [sends into itself](xugo:algebra/ring/polynomial/polynomial_encoding.PolynomialMapSubring). Injectivity still holds there, so [finite counting](xugo:sets/cardinality.SurjectiveIffInjective) supplies a preimage. The subfield can change with the target."
+   },
+   {
+    "title": "A place for each coefficient",
+    "edges": [
+     [
+      "DecodePolynomialsCongruence",
+      "AllRangeFamilyBridge"
+     ],
+     [
+      "coefficientBlockRepresentation",
+      "AllRangeFamilyBridge"
+     ],
+     [
+      "monomialSlots",
+      "DecodePolynomialsCongruence"
+     ],
+     [
+      "BoundedMonomialsFinite",
+      "monomialSlots"
+     ],
+     [
+      "AllRangeFamilyBridge",
+      "AlgebraicallyClosedAxProperty"
+     ],
+     [
+      "monomialSlots",
+      "coefficientBlockRepresentation"
+     ],
+     [
+      "monomialSlots",
+      "codeTermsInSlots"
+     ],
+     [
+      "BoundedMonomialsFinite",
+      "LocallyFiniteSource"
+     ],
+     [
+      "DecodePolynomialsCongruence",
+      "AlgebraicallyClosedAxProperty"
+     ]
+    ],
+    "description": "For given dimension and total degree bound there are [finitely many monomials](xugo:algebra/ring/polynomial/polynomial_encoding.BoundedMonomialsFinite). Give each [its own position](xugo:algebra/ring/polynomial/polynomial_encoding.monomialSlots) and each output coordinate its own copy of the list. Every bounded map [fits this format](xugo:algebra/ring/polynomial/polynomial_encoding.coefficientBlockRepresentation). Quantifying over these field elements ranges over [all the maps in question](xugo:algebra/ring/polynomial/polynomial_encoding.AllRangeFamilyBridge)."
+   },
+   {
+    "title": "Which equations can hold?",
+    "edges": [
+     [
+      "OneVariableElimination",
+      "QuantifierElimination"
+     ],
+     [
+      "QuantifierEliminationFromOne",
+      "QuantifierElimination"
+     ],
+     [
+      "ParameterizedZeroPatterns",
+      "OneVariableElimination"
+     ],
+     [
+      "ZeroPatternValue",
+      "OneVariableElimination"
+     ],
+     [
+      "ZeroConditionFormula",
+      "OneVariableElimination"
+     ],
+     [
+      "ParameterizedSystemDecision",
+      "ParameterizedZeroPatterns"
+     ],
+     [
+      "SingleEquationDecision",
+      "ParameterizedSystemDecision"
+     ],
+     [
+      "PseudoRemainderDecision",
+      "SingleEquationDecision"
+     ],
+     [
+      "NoEquationDecision",
+      "SingleEquationDecision"
+     ],
+     [
+      "NonzeroValue",
+      "NoEquationDecision"
+     ],
+     [
+      "ModelSpecialization",
+      "NoEquationDecision"
+     ],
+     [
+      "RootAvoidance",
+      "PseudoRemainderDecision"
+     ],
+     [
+      "RootsDivideDegreePower",
+      "RootAvoidance"
+     ],
+     [
+      "RootFactorization",
+      "RootsDivideDegreePower"
+     ],
+     [
+      "PolynomialRingOn",
+      "NonzeroValue"
+     ],
+     [
+      "RingFormulaAtomDef",
+      "ZeroPatternValue"
+     ],
+     [
+      "QuantifierFreeEquivalent",
+      "QuantifierEliminationFromOne"
+     ],
+     [
+      "QuantifierElimination",
+      "CommonElimination"
+     ],
+     [
+      "ModelSpecialization",
+      "PairReduction"
+     ],
+     [
+      "RootFactorization",
+      "AlgebraicExtensionBound"
+     ],
+     [
+      "PolynomialRingOn",
+      "RootFactorization"
+     ],
+     [
+      "PolynomialRingOn",
+      "PseudoDivisionValueAtRoot"
+     ],
+     [
+      "PolynomialRingOn",
+      "QuotientClassIsEvaluation"
+     ],
+     [
+      "PolynomialRingOn",
+      "MaximalAlgebraicExtension"
+     ],
+     [
+      "PolynomialRingOn",
+      "QuotientConstantsEmbed"
+     ],
+     [
+      "PolynomialRingOn",
+      "AdjoinEqImage"
+     ],
+     [
+      "PolynomialRingOn",
+      "FiniteExtensionAlgebraic"
+     ],
+     [
+      "RingFormulaAtomDef",
+      "QuantifierFreeSentenceTransfer"
+     ],
+     [
+      "RingFormulaAtomDef",
+      "AtomStability"
+     ],
+     [
+      "RingFormulaAtomDef",
+      "ZeroConditionFormula"
+     ],
+     [
+      "RingFormulaAtomDef",
+      "RingEqualityFormulaEval"
+     ],
+     [
+      "RingFormulaAtomDef",
+      "RingAtomEmbedding"
+     ],
+     [
+      "RingFormulaAtomDef",
+      "NoEquationDecision"
+     ],
+     [
+      "RingFormulaAtomDef",
+      "PairReduction"
+     ],
+     [
+      "QuantifierFreeEquivalent",
+      "EliminationAlongInjection"
+     ],
+     [
+      "QuantifierFreeEquivalent",
+      "OneVariableElimination"
+     ],
+     [
+      "NoEquationDecision",
+      "ParameterizedSystemDecision"
+     ],
+     [
+      "NonzeroValue",
+      "SingleEquationDecision"
+     ]
+    ],
+    "description": "An [atomic formula](xugo:algebra/field/ring_formula.RingFormulaAtomDef) asks whether a polynomial vanishes. To [eliminate one variable](xugo:algebra/field/algebraically_closed_quantifier_elimination.OneVariableElimination), determine which lists of yes and no answers can occur as it varies. Finitely many [tests on the remaining variables](xugo:algebra/field/algebraically_closed_quantifier_elimination.ParameterizedZeroPatterns) decide this. The last equation reduces to finding a [root avoiding another polynomial](xugo:algebra/field/algebraic_closure.RootAvoidance). Repeating the procedure [eliminates every quantifier](xugo:algebra/field/algebraically_closed_quantifier_elimination.QuantifierElimination)."
+   },
+   {
+    "title": "A field with all the roots",
+    "edges": [
+     [
+      "AlgebraicClosureInHost",
+      "AlgebraicClosureFieldOn"
+     ],
+     [
+      "RootAdjunctionInHost",
+      "AlgebraicClosureInHost"
+     ],
+     [
+      "AlgebraicExtensionRoom",
+      "AlgebraicClosureInHost"
+     ],
+     [
+      "MaximalAlgebraicExtension",
+      "AlgebraicClosureInHost"
+     ],
+     [
+      "AlgebraicOverTrans",
+      "AlgebraicClosureInHost"
+     ],
+     [
+      "QuotientAlgebraicExtension",
+      "RootAdjunctionInHost"
+     ],
+     [
+      "AlgebraicElementsSubfield",
+      "QuotientAlgebraicExtension"
+     ],
+     [
+      "QuotientClassIsEvaluation",
+      "QuotientAlgebraicExtension"
+     ],
+     [
+      "QuotientConstantsEmbed",
+      "QuotientAlgebraicExtension"
+     ],
+     [
+      "AdjoinTwoFinite",
+      "AlgebraicElementsSubfield"
+     ],
+     [
+      "FiniteExtensionAlgebraicElements",
+      "AlgebraicElementsSubfield"
+     ],
+     [
+      "FiniteAdjoinStep",
+      "AdjoinTwoFinite"
+     ],
+     [
+      "AdjoinDegree",
+      "FiniteAdjoinStep"
+     ],
+     [
+      "AdjoinPowerBasis",
+      "AdjoinDegree"
+     ],
+     [
+      "AdjoinEqImage",
+      "AdjoinPowerBasis"
+     ],
+     [
+      "FiniteExtensionAlgebraic",
+      "FiniteExtensionAlgebraicElements"
+     ],
+     [
+      "AlgebraicExtensionBound",
+      "AlgebraicExtensionRoom"
+     ],
+     [
+      "AlgebraicClosureFieldOn",
+      "PrimeClosureLocallyFinite"
+     ],
+     [
+      "FiniteAdjoinStep",
+      "FiniteAlgebraicAdjoin"
+     ],
+     [
+      "FiniteExtensionAlgebraic",
+      "AlgebraicOverTrans"
+     ],
+     [
+      "AdjoinDegree",
+      "AdjoinTwoFinite"
+     ]
+    ],
+    "description": "Take a [maximal algebraic extension](xugo:algebra/field/algebraic_closure.MaximalAlgebraicExtension) in a set [large enough](xugo:algebra/field/algebraic_closure.AlgebraicExtensionRoom) to adjoin roots. If an irreducible polynomial still lacked a root, taking the [polynomial ring modulo it](xugo:algebra/field/polynomial_quotient.QuotientAlgebraicExtension) would give a larger field. [Transitivity](xugo:algebra/field/algebraic_element.AlgebraicOverTrans) keeps it algebraic over the starting field, contradicting maximality. This produces the [algebraic closure](xugo:algebra/field/algebraic_closure.AlgebraicClosureFieldOn) used for each prime."
+   },
+   {
+    "title": "The same formula twice",
+    "edges": [
+     [
+      "RingAtomEmbedding",
+      "EliminationAlongInjection"
+     ],
+     [
+      "TransportAlgebraicallyClosed",
+      "EliminationAlongInjection"
+     ],
+     [
+      "PolynomialAtomEmbedding",
+      "RingAtomEmbedding"
+     ],
+     [
+      "EvaluationNatural",
+      "PolynomialAtomEmbedding"
+     ],
+     [
+      "PolynomialAlgebraEvalNatural",
+      "EvaluationNatural"
+     ],
+     [
+      "PolynomialAlgebraEvalUnique",
+      "PolynomialAlgebraEvalNatural"
+     ],
+     [
+      "PolynomialInduction",
+      "PolynomialAlgebraEvalUnique"
+     ],
+     [
+      "PolynomialAlgebraCommRingOn",
+      "PolynomialInduction"
+     ],
+     [
+      "PositiveDegreeRoot",
+      "TransportAlgebraicallyClosed"
+     ],
+     [
+      "EliminationAlongInjection",
+      "CommonElimination"
+     ],
+     [
+      "PolynomialAlgebraCommRingOn",
+      "PolynomialAlgebraEvalInSubring"
+     ],
+     [
+      "PolynomialAlgebraCommRingOn",
+      "ParameterRingCommutative"
+     ],
+     [
+      "PolynomialAlgebraCommRingOn",
+      "ZeroPolynomialValid"
+     ],
+     [
+      "PolynomialAlgebraCommRingOn",
+      "codeTermsInSlots"
+     ],
+     [
+      "PolynomialAlgebraCommRingOn",
+      "IntegerPolynomialEvalHom"
+     ],
+     [
+      "PositiveDegreeRoot",
+      "NonzeroValue"
+     ],
+     [
+      "PositiveDegreeRoot",
+      "RootsDivideDegreePower"
+     ]
+    ],
+    "description": "The two fields may have different underlying types. Copy each into a common type, preserving [algebraic closedness](xugo:algebra/field/ring_formula.TransportAlgebraicallyClosed). Polynomial [evaluation commutes with the copy](xugo:algebra/ring/polynomial/polynomial_formula.EvaluationNatural), and injectivity makes [vanishing equivalent](xugo:algebra/field/ring_formula.RingAtomEmbedding) in both directions. One quantifier elimination in the common type therefore [works for both original fields](xugo:algebra/field/ring_formula.EliminationAlongInjection)."
+   },
+   {
+    "title": "Start with residues",
+    "edges": [
+     [
+      "IntegerPrimeIdealMaximal",
+      "PrimeFieldOn"
+     ],
+     [
+      "QuotientFieldOn",
+      "PrimeFieldOn"
+     ],
+     [
+      "ResidueInRange",
+      "PrimeFieldOn"
+     ],
+     [
+      "IntegerPrincipalIdeal",
+      "IntegerPrimeIdealMaximal"
+     ],
+     [
+      "PrimeFieldOn",
+      "PrimeClosureLocallyFinite"
+     ],
+     [
+      "IntegerPrimeIdealMaximal",
+      "PrimeSubfield"
+     ],
+     [
+      "QuotientFieldOn",
+      "QuotientAlgebraicExtension"
+     ],
+     [
+      "ResidueInRange",
+      "PrimeSubfield"
+     ]
+    ],
+    "description": "For a prime $p$, its multiples form a [maximal ideal](xugo:algebra/field/finite_field.IntegerPrimeIdealMaximal) of the integers. The [quotient is a field](xugo:algebra/ring/quotient_ring.QuotientFieldOn). The residues from $0$ through $p-1$ represent its elements exactly once, giving a [field of size $p$](xugo:algebra/field/finite_field.PrimeFieldOn) from which to build the model."
+   },
+   {
+    "title": "Reduce two equations",
+    "edges": [
+     [
+      "SpecializedDegree",
+      "PairReduction"
+     ],
+     [
+      "ParameterPolynomialsSubring",
+      "PairReduction"
+     ],
+     [
+      "PseudoRemainderRoots",
+      "PairReduction"
+     ],
+     [
+      "SpecializedTruncation",
+      "PairReduction"
+     ],
+     [
+      "SpecializedPolynomial",
+      "SpecializedDegree"
+     ],
+     [
+      "IntegerPolynomialEvalHom",
+      "SpecializedPolynomial"
+     ],
+     [
+      "ParameterRingCommutative",
+      "ParameterPolynomialsSubring"
+     ],
+     [
+      "PseudoDivisionValueAtRoot",
+      "PseudoRemainderRoots"
+     ],
+     [
+      "PairReduction",
+      "ParameterizedSystemDecision"
+     ],
+     [
+      "SpecializedTruncation",
+      "SingleEquationDecision"
+     ],
+     [
+      "SpecializedPolynomial",
+      "NoEquationDecision"
+     ],
+     [
+      "IntegerPolynomialEvalHom",
+      "EvaluationDifference"
+     ],
+     [
+      "IntegerPolynomialEvalHom",
+      "SpecializedTruncation"
+     ],
+     [
+      "IntegerPolynomialEvalHom",
+      "ModelSpecialization"
+     ],
+     [
+      "IntegerPolynomialEvalHom",
+      "TwoStageEvaluation"
+     ],
+     [
+      "ParameterPolynomialsSubring",
+      "SingleEquationDecision"
+     ]
+    ],
+    "description": "Treat the other variables as parameters. If the leading coefficient of the divisor vanishes after substitution, [drop the leading term](xugo:algebra/ring/polynomial/polynomial_formula.SpecializedTruncation). Otherwise a [pseudo-remainder](xugo:algebra/ring/polynomial/polynomial_roots.PseudoRemainderRoots) preserves the common roots and lowers the degree when the divisor has positive degree. This [reduces a pair](xugo:algebra/field/algebraically_closed_quantifier_elimination.PairReduction) while keeping the tests polynomial in the parameters."
+   }
+  ]
+ },
+ "qa": [
+  {
+   "question": "How can ruling out collisions guarantee a solution to every system?",
+   "answer": "Imagine $n$ polynomial equations $P_j(x)=y_j$ in $n$ unknowns. You can prove that no right-hand side ever has two solutions. Do you now know that every right-hand side has one?\n\n[Ax–Grothendieck](xugo:algebra/field/ax_grothendieck.AxGrothendieck) says yes over an [algebraically closed field](xugo:algebra/field/algebraic_closure.AlgebraicallyClosedFieldOn) $F$. If the polynomial map $P$ from $F^n$ to itself satisfies [$P(x)=P(u)\\Rightarrow x=u$](xugo:algebra/ring/polynomial/polynomial_encoding.PolynomialMapInjectiveDef) for all inputs, then [every $y$ has a preimage](xugo:algebra/ring/polynomial/polynomial_encoding.PolynomialMapSurjectiveDef). Together these statements give exactly one solution for each target.\n\nOn a finite set, [counting](xugo:sets/cardinality.SurjectiveIffInjective) already does this. On an infinite set a simple shift like $k\\mapsto k+1$ on the nonnegative integers can miss a point. The proof finds finite sets where counting works, then carries the conclusion even to algebraically closed fields of characteristic zero.",
+   "zh": {
+    "question": "为什么只要不同的输入不会得到相同的输出，每个目标就都有解？",
+    "answer": "设有 $n$ 个未知数和 $n$ 个多项式方程 $P_j(x)=y_j$。你能证明，无论右端取什么值，方程组都不可能有两个不同的解。这就能断定每个右端都有解吗？\n\n[阿克斯–格罗滕迪克定理](xugo:algebra/field/ax_grothendieck.AxGrothendieck)给出了肯定回答，条件是系数所在的域 $F$ 是[代数闭域](xugo:algebra/field/algebraic_closure.AlgebraicallyClosedFieldOn)。设多项式映射 $P$ 从 $F^n$ 映到自身。若对任意输入都有 [$P(x)=P(u)\\Rightarrow x=u$](xugo:algebra/ring/polynomial/polynomial_encoding.PolynomialMapInjectiveDef)，那么[每个 $y$ 都有原像](xugo:algebra/ring/polynomial/polynomial_encoding.PolynomialMapSurjectiveDef)。合起来就是每个目标都恰好有一个解。\n\n在有限集上，[数一数](xugo:sets/cardinality.SurjectiveIffInjective)就能得到这个结论。无限集上却连非负整数的平移 $k\\mapsto k+1$ 都会漏掉一个点。证明先找出可以用计数法的有限集，再解释为什么这一结论连特征为零的代数闭域也适用。"
+   }
+  },
+  {
+   "question": "Does the theorem also give a polynomial inverse?",
+   "answer": "The conclusion asks for [a point above each target](xugo:algebra/ring/polynomial/polynomial_encoding.PolynomialMapSurjectiveDef). It imposes no formula for choosing that point. In positive characteristic the distinction matters.\n\nFor example, over an algebraically closed field of characteristic two, take $P(x)=x^2$. If $x^2=u^2$, then $(x-u)^2=0$, so $x=u$. Every $y$ has a square root because [$X^2-y$ has positive degree](xugo:algebra/field/algebraic_closure.PositiveDegreeRoot). Thus the squaring map is bijective.\n\nSuppose a polynomial $Q$ gave its inverse. Then $Q(X^2)-X$ would vanish at every field element. Yet its coefficient of $X$ is $-1$, since $Q(X^2)$ has only even powers. Over an algebraically closed field a [nonzero polynomial has a nonzero value somewhere](xugo:algebra/field/algebraic_closure.NonzeroValue). So this inverse cannot be polynomial.",
+   "zh": {
+    "question": "定理还保证逆映射也是多项式映射吗？",
+    "answer": "结论只要求[对每个目标找到一个原像](xugo:algebra/ring/polynomial/polynomial_encoding.PolynomialMapSurjectiveDef)，没有规定用什么公式找它。在正特征下，这个区别很重要。\n\n例如，在特征为二的代数闭域上取 $P(x)=x^2$。若 $x^2=u^2$，就有 $(x-u)^2=0$，于是 $x=u$。又因为 [$X^2-y$ 的次数为正](xugo:algebra/field/algebraic_closure.PositiveDegreeRoot)，每个 $y$ 都有平方根。因此平方映射是双射。\n\n假如逆映射能用多项式 $Q$ 表示，$Q(X^2)-X$ 就会在每个域元素处取零。可是其中 $X$ 的系数是 $-1$，因为来自 $Q(X^2)$ 的各项次数都是偶数。而在代数闭域上，[非零多项式总能在某处取到非零值](xugo:algebra/field/algebraic_closure.NonzeroValue)。所以这个逆映射无法用多项式表示。"
+   }
+  },
+  {
+   "question": "Which finite set should contain a preimage of $y$?",
+   "answer": "Suppose for now that $F$ is [locally finite](xugo:algebra/field/finite_field.LocallyFiniteFieldDef). Every finite list of its elements fits in a finite subfield. For a particular target $y$, put all its coordinates on the list together with all the nonzero coefficients of the map. Each coordinate polynomial has [finite support](xugo:algebra/ring/polynomial/polynomial_algebra.PolynomialAlgebraMember), so one finite subfield $K$ contains the whole list.\n\nNow $y\\in K^n$. Sums and products of elements of $K$ stay there, so [polynomial evaluation](xugo:algebra/ring/polynomial/polynomial_encoding.PolynomialMapSubring) sends $K^n$ into itself. Two points of $K^n$ with the same image would also collide in $F^n$. Thus the restriction is injective on a [finite set of tuples](xugo:algebra/ring/polynomial/polynomial_encoding.RingTuplesFinite) and [hits every one of them](xugo:sets/cardinality.SurjectiveIffInjective).\n\nIn particular it hits $y$. This [finite subfield argument](xugo:algebra/field/ax_grothendieck.LocallyFiniteSource) can use a different $K$ for each target. Choosing a subfield from the coefficients alone could leave the target outside it.",
+   "zh": {
+    "question": "要找 $y$ 的原像，应该在哪个有限集里找？",
+    "answer": "暂且假设 $F$ 是[局部有限域](xugo:algebra/field/finite_field.LocallyFiniteFieldDef)，即其中任意有限多个元素都能放进某个有限子域。给定目标 $y$，把它的全部坐标和映射的所有非零系数列在一起。每个坐标多项式都只有[有限多个非零项](xugo:algebra/ring/polynomial/polynomial_algebra.PolynomialAlgebraMember)，所以存在一个有限子域 $K$，能把这份清单全装下。\n\n现在 $y\\in K^n$。在 $K$ 中做加法和乘法，结果仍在其中，所以[多项式求值](xugo:algebra/ring/polynomial/polynomial_encoding.PolynomialMapSubring)把 $K^n$ 映到自身。如果 $K^n$ 中有两个不同的点映到同一点，它们在 $F^n$ 中也会如此。因此限制后的映射在这个[有限元组集合](xugo:algebra/ring/polynomial/polynomial_encoding.RingTuplesFinite)上仍是单射，从而[取遍其中每一个点](xugo:sets/cardinality.SurjectiveIffInjective)。\n\n特别地，它取到了 $y$。这个[有限子域论证](xugo:algebra/field/ax_grothendieck.LocallyFiniteSource)允许我们随目标更换 $K$。如果只根据系数来选子域，目标本身可能就落在外面。"
+   }
+  },
+  {
+   "question": "Where do we find a field that is both locally finite and algebraically closed?",
+   "answer": "Choose a prime $p$. The integers modulo $p$ form [a field with $p$ elements](xugo:algebra/field/finite_field.PrimeFieldOn). Take its [algebraic closure](xugo:algebra/field/algebraic_closure.AlgebraicClosureFieldOn). The copy of $\\mathbb{F}_p$ inside it retains the same zero and one, so the closure still has characteristic $p$.\n\nEvery element of the closure is a root of a [nonzero polynomial over the base](xugo:algebra/field/algebraic_element.AlgebraicOverDef). Adjoining one such element gives an extension of [finite degree](xugo:algebra/field/algebraic_element.AdjoinDegree), the degree of its minimal polynomial. Adjoin a finite list one at a time. The degrees multiply up the tower, so the [extension generated by the list](xugo:algebra/field/algebraic_element.FiniteAlgebraicAdjoin) still has finite degree, say $e$.\n\nEach element is now specified by $e$ coordinates in $\\mathbb{F}_p$. There are [$p^e$ possibilities](xugo:algebra/field/finite_field.FiniteExtensionSize). This proves [local finiteness](xugo:algebra/field/finite_field.AlgebraicOverFiniteLocallyFinite) and gives [one suitable field for every prime](xugo:algebra/field/lefschetz.PrimeClosureLocallyFinite).",
+   "zh": {
+    "question": "到哪里去找既局部有限又代数闭的域？",
+    "answer": "选一个素数 $p$。整数模 $p$ 构成[有 $p$ 个元素的域](xugo:algebra/field/finite_field.PrimeFieldOn)。取它的[代数闭包](xugo:algebra/field/algebraic_closure.AlgebraicClosureFieldOn)。其中那份 $\\mathbb{F}_p$ 与闭包有相同的零和一，所以闭包的特征仍是 $p$。\n\n闭包中的每个元素都满足某个[基域上的非零多项式方程](xugo:algebra/field/algebraic_element.AlgebraicOverDef)。添加一个这样的元素，所得扩张的[次数有限](xugo:algebra/field/algebraic_element.AdjoinDegree)，等于该元素最小多项式的次数。把清单里的元素逐个添加，沿域塔将各步的次数相乘，得到的[整个扩张](xugo:algebra/field/algebraic_element.FiniteAlgebraicAdjoin)仍有有限次数，记为 $e$。\n\n选定一组基后，每个元素都由 $\\mathbb{F}_p$ 中的 $e$ 个坐标确定，一共只有 [$p^e$ 种可能](xugo:algebra/field/finite_field.FiniteExtensionSize)。这就证明了[局部有限性](xugo:algebra/field/finite_field.AlgebraicOverFiniteLocallyFinite)，也为[每个素数都找到了一个合用的域](xugo:algebra/field/lefschetz.PrimeClosureLocallyFinite)。"
+   }
+  },
+  {
+   "question": "Why does a maximal algebraic extension contain every root we need?",
+   "answer": "Take a [maximal algebraic extension](xugo:algebra/field/algebraic_closure.MaximalAlgebraicExtension) $M$ of the starting field. If a positive-degree polynomial over $M$ had no root there, choose an irreducible factor $f$. The quotient $M[T]/(f)$ [is a field](xugo:algebra/field/polynomial_quotient.QuotientAlgebraicExtension) in which the class of $T$ is a root of $f$. The [constant classes](xugo:algebra/field/polynomial_quotient.QuotientConstantsEmbed) give a copy of $M$, and every element of the quotient is algebraic over it.\n\nThere is a detail about maximality. The construction compares extensions inside a single ambient set. A [size estimate](xugo:algebra/field/algebraic_closure.AlgebraicExtensionRoom) leaves enough room outside $M$ to [put this extension in the same set](xugo:algebra/field/algebraic_closure.RootAdjunctionInHost), keeping the old elements fixed.\n\nBy [transitivity of algebraicity](xugo:algebra/field/algebraic_element.AlgebraicOverTrans), this would be a larger algebraic extension of the starting field. Maximality rules that out. Hence [every polynomial of positive degree has a root in $M$](xugo:algebra/field/algebraic_closure.AlgebraicClosureInHost).",
+   "zh": {
+    "question": "为什么极大的代数扩张已经包含所需的根？",
+    "answer": "取起始域的一个[极大代数扩张](xugo:algebra/field/algebraic_closure.MaximalAlgebraicExtension) $M$。如果 $M$ 上有一个正次数多项式在其中没有根，就取它的一个不可约因子 $f$。多项式环取商后得到的 $M[T]/(f)$ [是一个域](xugo:algebra/field/polynomial_quotient.QuotientAlgebraicExtension)。在这个域里，$T$ 的剩余类就是 $f$ 的一个根。[常数的剩余类](xugo:algebra/field/polynomial_quotient.QuotientConstantsEmbed)给出一份 $M$，商中的每个元素都在它上面代数。\n\n这里要留意极大性的适用范围。构造只在同一个环境集合里比较各个扩张。[基数估计](xugo:algebra/field/algebraic_closure.AlgebraicExtensionRoom)保证 $M$ 外面还有足够的位置，可以把[这个扩张也放进同一集合](xugo:algebra/field/algebraic_closure.RootAdjunctionInHost)，并让原有元素保持不动。\n\n由[代数性的传递性](xugo:algebra/field/algebraic_element.AlgebraicOverTrans)，这样就得到了起始域的一个更大的代数扩张，与极大性矛盾。所以[每个正次数多项式都在 $M$ 中有根](xugo:algebra/field/algebraic_closure.AlgebraicClosureInHost)。"
+   }
+  },
+  {
+   "question": "How can one sentence cover polynomials with arbitrary coefficients?",
+   "answer": "Fix the dimension $n$ and a [total degree bound](xugo:algebra/ring/polynomial/polynomial_encoding.PolynomialBoundDef) $d$. For instance, in two variables with degree at most two, one coordinate has the form $a_0+a_1X+a_2Y+a_3X^2+a_4XY+a_5Y^2$. Two output coordinates take twelve coefficients. The map $(X,Y)\\mapsto(X,Y+aX^2)$ uses only three of the slots, for $X$ in the first coordinate and for $Y$ and $X^2$ in the second.\n\nIn general, an [allowed monomial](xugo:algebra/ring/polynomial/polynomial_encoding.BoundedMonomialsDef) has nonnegative exponents summing to at most $d$. Each exponent is at most $d$, so there are [finitely many possibilities](xugo:algebra/ring/polynomial/polynomial_encoding.BoundedMonomialsFinite). Give each one a [distinct slot](xugo:algebra/ring/polynomial/polynomial_encoding.monomialSlots) and repeat the list for each coordinate.\n\n[Every bounded family](xugo:algebra/ring/polynomial/polynomial_encoding.coefficientBlockRepresentation) can fill these slots, with zero for missing terms. Conversely, [every filling](xugo:algebra/ring/polynomial/polynomial_encoding.decodePolynomialBound) gives polynomials of the required degree. We can now quantify over [a finite list of field elements](xugo:algebra/ring/polynomial/polynomial_encoding.AllRangeFamilyBridge) to cover every such map.",
+   "zh": {
+    "question": "系数可以任意取，怎么用一句话涵盖所有这些多项式？",
+    "answer": "固定维数 $n$ 和[总次数上界](xugo:algebra/ring/polynomial/polynomial_encoding.PolynomialBoundDef) $d$。例如，两个变量、总次数至多为二时，一个坐标可以写成 $a_0+a_1X+a_2Y+a_3X^2+a_4XY+a_5Y^2$。两个输出坐标共需十二个系数。映射 $(X,Y)\\mapsto(X,Y+aX^2)$ 只用到其中三个位置，即第一个坐标的 $X$ 和第二个坐标的 $Y$、$X^2$。\n\n一般地，[允许出现的单项式](xugo:algebra/ring/polynomial/polynomial_encoding.BoundedMonomialsDef)的各个指数都是非负整数，总和不超过 $d$。每个指数自然也不超过 $d$，因此只有[有限种可能](xugo:algebra/ring/polynomial/polynomial_encoding.BoundedMonomialsFinite)。给每个单项式安排[独立的位置](xugo:algebra/ring/polynomial/polynomial_encoding.monomialSlots)，每个输出坐标各用一份这样的表。\n\n[每一组次数符合要求的多项式](xugo:algebra/ring/polynomial/polynomial_encoding.coefficientBlockRepresentation)都能填进表里，缺项就填零。反过来，[任意填写](xugo:algebra/ring/polynomial/polynomial_encoding.decodePolynomialBound)也都能得到次数符合要求的多项式。因此，只需对[有限多个域元素](xugo:algebra/ring/polynomial/polynomial_encoding.AllRangeFamilyBridge)作全称量化，就能涵盖所有这样的映射。"
+   }
+  },
+  {
+   "question": "What exactly travels from one field to another?",
+   "answer": "Let $c$ be the list of all coefficients and $P_c$ the map it specifies. For every choice of $c$ we assert one implication. Its hypothesis is $\\forall x \\forall u (P_c(x)=P_c(u)\\Rightarrow x=u)$. Its conclusion is $\\forall y \\exists z (P_c(z)=y)$.\n\nThe [universal tuple quantifiers](xugo:algebra/ring/polynomial/polynomial_encoding.AllRangeTupleBridge) range over all points of the space. The [existential quantifier](xugo:algebra/ring/polynomial/polynomial_encoding.ExistsRangeTupleBridge) comes after the target, so the preimage may depend on it. The [same coefficients](xugo:algebra/ring/polynomial/polynomial_encoding.DecodePolynomialsCongruence) remain in force on both sides of the implication.\n\nCrucially, the [outer quantifier over $c$](xugo:algebra/ring/polynomial/polynomial_encoding.AllRangeFamilyBridge) leaves no particular field elements named. The [resulting sentence](xugo:algebra/ring/polynomial/polynomial_formula.FormulaClosedDef) expresses the [bounded degree property](xugo:algebra/field/ax_grothendieck.AxPropertyDef). Each field supplies its own coefficients. We never need to send a given coefficient in characteristic zero to a finite field or lift a solution back.",
+   "zh": {
+    "question": "从一个域转移到另一个域的究竟是什么？",
+    "answer": "设 $c$ 是全体系数排成的表，$P_c$ 是它确定的映射。对每一种 $c$ 的取值，都断言一个蕴含式。前提是 $\\forall x \\forall u (P_c(x)=P_c(u)\\Rightarrow x=u)$，结论是 $\\forall y \\exists z (P_c(z)=y)$。\n\n[元组上的全称量词](xugo:algebra/ring/polynomial/polynomial_encoding.AllRangeTupleBridge)遍历空间中的所有点。[存在量词](xugo:algebra/ring/polynomial/polynomial_encoding.ExistsRangeTupleBridge)放在目标之后，因此原像可以随目标而变。蕴含式两边用的却始终是[同一组系数](xugo:algebra/ring/polynomial/polynomial_encoding.DecodePolynomialsCongruence)。\n\n关键在于，最外层还要[对 $c$ 作全称量化](xugo:algebra/ring/polynomial/polynomial_encoding.AllRangeFamilyBridge)，这样就没有指名任何特定的域元素。[所得的闭句](xugo:algebra/ring/polynomial/polynomial_formula.FormulaClosedDef)表达了[有次数上界时的命题](xugo:algebra/field/ax_grothendieck.AxPropertyDef)。每个域各自提供系数。整个过程无需把特征零域里的某个系数送到有限域，也无需把解提升回来。"
+   }
+  },
+  {
+   "question": "How do we check that the sentence really evaluates the given map?",
+   "answer": "There are two ways to read a term such as $aX^2$. In the [integer polynomial used in the formula](xugo:algebra/ring/polynomial/polynomial_encoding.polynomialCodeDef), both $a$ and $X$ are variables. Alternatively, first fill the coefficient slots to get a polynomial over the field, then insert a point. [Two-stage evaluation](xugo:algebra/ring/polynomial/polynomial_encoding.TwoStageEvaluation) proves that both readings give the same value. The matching [variable check](xugo:algebra/ring/polynomial/polynomial_encoding.PolynomialCodeSupport) shows that only the designated slots occur.\n\nAn [equation](xugo:algebra/field/ring_formula_combinators.RingEqualityFormulaEval) tests whether a difference vanishes. We combine the coordinate equations by a [finite conjunction](xugo:datatypes/first_order.ConjoinSemantics). Each [tuple](xugo:algebra/ring/polynomial/polynomial_encoding.RingTupleDef) is stored as a sequence padded with zeros from index $n$ onward. Thus [equality in the first $n$ coordinates](xugo:algebra/ring/polynomial/polynomial_encoding.RingTupleEqual) gives equality of the entire sequences.\n\nThis includes $n=0$. There is only one padded tuple. With no coordinate comparisons to make, the conjunction starts and ends with [a true formula](xugo:algebra/field/ring_formula_combinators.RingTrueFormulaHolds).",
+   "zh": {
+    "question": "怎样核实这个句子计算的确实是原来的映射？",
+    "answer": "以 $aX^2$ 为例，它有两种读法。在[公式里的整系数多项式](xugo:algebra/ring/polynomial/polynomial_encoding.polynomialCodeDef)中，$a$ 和 $X$ 都是变量。也可以先填入系数，得到域上的多项式，再代入一个点。[两阶段求值定理](xugo:algebra/ring/polynomial/polynomial_encoding.TwoStageEvaluation)说明两种读法的值相同。另一个[关于变量范围的结论](xugo:algebra/ring/polynomial/polynomial_encoding.PolynomialCodeSupport)则保证表达式只用到预留的位置。\n\n一个[等式](xugo:algebra/field/ring_formula_combinators.RingEqualityFormulaEval)检验两边的差是否为零。把各坐标的等式用[有限合取](xugo:datatypes/first_order.ConjoinSemantics)连起来，就能比较两个点。每个[元组](xugo:algebra/ring/polynomial/polynomial_encoding.RingTupleDef)都写成一个序列，从下标 $n$ 起一律补零。因此，[前 $n$ 个坐标相等](xugo:algebra/ring/polynomial/polynomial_encoding.RingTupleEqual)就意味着整个序列相等。\n\n这也包括 $n=0$ 的情形。此时补零后只有一个元组。没有坐标需要比较，空合取的值就是起始的[恒真公式](xugo:algebra/field/ring_formula_combinators.RingTrueFormulaHolds)。"
+   }
+  },
+  {
+   "question": "How can we remove a quantifier without finding a solution?",
+   "answer": "Consider the question whether there is a $T$ with $T^2=b$ and $T\\ne a$. Of the two polynomials $T^2-b$ and $T-a$, the first must vanish and the second must stay nonzero. That pair of answers is a [zero pattern](xugo:algebra/field/algebraically_closed_quantifier_elimination.zeroPatternDef). A formula without quantifiers depends only on [which of its polynomials vanish](xugo:algebra/field/algebraically_closed_quantifier_elimination.ZeroPatternValue). Each proposed pattern asks for a [system of equations and nonvanishing conditions](xugo:algebra/field/algebraically_closed_quantifier_elimination.ParameterizedSystemDecision) to have a solution.\n\nHold the other variables fixed as parameters. The key result produces a [finite list of polynomials in those parameters](xugo:algebra/field/algebraically_closed_quantifier_elimination.ParameterizedZeroPatterns). Which of them vanish determines the entire set of patterns possible as $T$ varies. Both the list and the rule for reading it work uniformly over algebraically closed fields.\n\nKeep the parameter patterns that allow at least one acceptable outcome. A [formula testing membership](xugo:algebra/field/algebraically_closed_quantifier_elimination.ZeroConditionFormula) in that collection now says exactly what the [existential quantifier](xugo:algebra/field/algebraically_closed_quantifier_elimination.OneVariableElimination) said, using only the parameters. This is what lets us eliminate the preimage variables one at a time.",
+   "zh": {
+    "question": "还没把解求出来，怎么就能消去一个量词？",
+    "answer": "例如，要判断是否存在 $T$ 使 $T^2=b$ 且 $T\\ne a$。在 $T^2-b$ 和 $T-a$ 这两个多项式中，第一个要为零，第二个要非零。这样的真假组合称为一种[零值模式](xugo:algebra/field/algebraically_closed_quantifier_elimination.zeroPatternDef)。一个无量词公式的真假，只取决于其中[哪些多项式为零](xugo:algebra/field/algebraically_closed_quantifier_elimination.ZeroPatternValue)。要判断一种模式能否出现，就是要判断[由等式和非零条件组成的方程组](xugo:algebra/field/algebraically_closed_quantifier_elimination.ParameterizedSystemDecision)有没有解。\n\n把其余变量固定下来当作参数。关键的定理给出[有限多个只含参数的多项式](xugo:algebra/field/algebraically_closed_quantifier_elimination.ParameterizedZeroPatterns)。知道其中哪些为零，就能确定当 $T$ 变化时，原来那组多项式可能出现的全部模式。这张表和判读规则对各个代数闭域都适用。\n\n只保留那些容许至少一种合格结果的参数模式。用一个[无量词公式检验是否属于这组模式](xugo:algebra/field/algebraically_closed_quantifier_elimination.ZeroConditionFormula)，就能只用参数表达原来那个[存在量词](xugo:algebra/field/algebraically_closed_quantifier_elimination.OneVariableElimination)的意思。这样便可以逐个消去原像的坐标变量。"
+   }
+  },
+  {
+   "question": "What if division by a leading coefficient becomes illegal?",
+   "answer": "For example, seek a common root of $T^2-c$ and $aT-b$. If $a\\ne0$, the only candidate is $b/a$ and the test is $b^2-a^2c=0$. If $a=0$, the second equation instead requires $b=0$. The first then has a root by algebraic closedness.\n\n[Reduction of a pair](xugo:algebra/field/algebraically_closed_quantifier_elimination.PairReduction) generalizes this split. Work over the [ring of parameter polynomials](xugo:algebra/ring/polynomial/polynomial_formula.ParameterRingCommutative). If the leading coefficient $u$ of the divisor $g$ vanishes after substitution, [truncate $g$](xugo:algebra/ring/polynomial/polynomial_formula.SpecializedTruncation) and reconsider its degree. A zero equation can be dropped. A nonzero constant rules out a solution.\n\nFor a positive-degree divisor whose leading coefficient survives, [pseudo-division](xugo:algebra/ring/polynomial/polynomial_division.PseudoDivision) gives $u^k f=gq+r$ with $r$ zero or of smaller degree than $g$. At every root of $g$, [the remainder vanishes exactly when $f$ does](xugo:algebra/ring/polynomial/polynomial_roots.PseudoRemainderRoots). The next pair is $g,r$, and every test still uses polynomial coefficients.",
+   "zh": {
+    "question": "如果代入参数后首项系数变成零，除法怎么办？",
+    "answer": "例如，要找 $T^2-c$ 与 $aT-b$ 的公共根。若 $a\\ne0$，唯一的候选是 $b/a$，只需检验 $b^2-a^2c=0$。若 $a=0$，第二个方程就要求 $b=0$。满足这个条件后，第一个方程由代数闭性保证有根。\n\n[两个方程的消元](xugo:algebra/field/algebraically_closed_quantifier_elimination.PairReduction)把这种分类推广到一般情形。先在[参数多项式环](xugo:algebra/ring/polynomial/polynomial_formula.ParameterRingCommutative)里运算。若除式 $g$ 的首项系数 $u$ 在代入后变成零，就[删掉 $g$ 的首项](xugo:algebra/ring/polynomial/polynomial_formula.SpecializedTruncation)，再看次数。恒为零的方程可以去掉，非零常数方程则意味着无解。\n\n若除式的次数为正，且首项系数代入后仍非零，[伪除法](xugo:algebra/ring/polynomial/polynomial_division.PseudoDivision)给出 $u^k f=gq+r$，其中 $r$ 为零或次数低于 $g$。在 $g$ 的每一个根处，[余式为零当且仅当 $f$ 为零](xugo:algebra/ring/polynomial/polynomial_roots.PseudoRemainderRoots)。下一步处理的就是 $g,r$，所有检验仍然只涉及参数的多项式。"
+   }
+  },
+  {
+   "question": "Why raise the polynomial that must stay nonzero to a power?",
+   "answer": "After reducing the equations, we may have just $g(T)=0$ and $h(T)\\ne0$. Several nonvanishing conditions can be [combined into one](xugo:algebra/field/algebraically_closed_quantifier_elimination.ParameterizedZeroPatterns) by multiplying their polynomials. Suppose $g$ has degree $m>0$. A [root avoiding the zeros of $h$](xugo:algebra/field/algebraic_closure.RootAvoidance) exists exactly when $g\\nmid h^m$.\n\nMultiplicity explains the exponent. For $g=(T-a)^2$ and $h=T-a$, the only root is forbidden, although $g$ does not divide $h$. Squaring $h$ detects this. In general, algebraic closedness lets us [split off linear factors](xugo:algebra/ring/polynomial/polynomial_roots.RootFactorization) until we have $m$ of them. If every root is forbidden, each factor divides $h$, so [one copy of $h$ per factor suffices](xugo:algebra/field/algebraic_closure.RootsDivideDegreePower).\n\nA [pseudo-remainder](xugo:algebra/field/algebraic_closure.PseudoRemainderDecision) tests divisibility when the leading coefficient survives. If no equation remains, a [different test](xugo:algebra/field/algebraically_closed_quantifier_elimination.NoEquationDecision) suffices. For nonzero $h$, a root of $Th(T)-1$ gives a point where [$h$ is nonzero](xugo:algebra/field/algebraic_closure.NonzeroValue).",
+   "zh": {
+    "question": "为什么要把要求非零的那个多项式乘方？",
+    "answer": "方程逐步消去后，可能只剩 $g(T)=0$ 和 $h(T)\\ne0$。若有多个非零条件，把相应的多项式相乘即可[合成一个条件](xugo:algebra/field/algebraically_closed_quantifier_elimination.ParameterizedZeroPatterns)。设 $g$ 的次数为 $m>0$。存在一个[避开 $h$ 的零点的根](xugo:algebra/field/algebraic_closure.RootAvoidance)，当且仅当 $g\\nmid h^m$。\n\n乘方是为了照顾重数。例如取 $g=(T-a)^2$ 和 $h=T-a$，唯一的根不合要求，可是 $g$ 并不整除 $h$。把 $h$ 平方就能检验出来。一般地，由代数闭性可以不断[分出一次因子](xugo:algebra/ring/polynomial/polynomial_roots.RootFactorization)，共得到 $m$ 个。若每个根都不合要求，那么每个一次因子都整除 $h$，[给每个因子分配一份 $h$ 就够了](xugo:algebra/field/algebraic_closure.RootsDivideDegreePower)。\n\n首项系数代入后仍非零时，用[伪余式](xugo:algebra/field/algebraic_closure.PseudoRemainderDecision)检验整除。若一个方程都没剩下，就用[更简单的检验](xugo:algebra/field/algebraically_closed_quantifier_elimination.NoEquationDecision)。只要 $h$ 不是零多项式，取 $Th(T)-1$ 的一个根，便得到一个使 [$h$ 取非零值](xugo:algebra/field/algebraic_closure.NonzeroValue)的点。"
+   }
+  },
+  {
+   "question": "What does the test for $T^2=b$ and $T\\ne a$ actually give?",
+   "answer": "Return to the example with $g=T^2-b$ and $h=T-a$. The divisor is monic, so its degree always [survives substitution](xugo:algebra/ring/polynomial/polynomial_formula.SpecializedDegree). Reduce $h^2=T^2-2aT+a^2$ modulo $g$. Replacing $T^2$ by $b$ leaves $-2aT+(a^2+b)$.\n\nOver an algebraically closed field, the [single equation test](xugo:algebra/field/algebraic_closure.PseudoRemainderDecision) shows that the desired root exists exactly when this remainder is a nonzero polynomial. All that is left is $2a\\ne0\\lor a^2+b\\ne0$. The variable $T$ has disappeared.\n\nFor example, set $a=b=1$. In characteristic two both coefficients vanish, and the only square root of one is one. In every other characteristic $-1$ works. This illustrates what [uniform elimination](xugo:datatypes/first_order.QuantifierFreeEquivalent) means. The same formula gives the right answer in every algebraically closed field, even when those answers differ.",
+   "zh": {
+    "question": "对 $T^2=b$ 且 $T\\ne a$，具体算出来的检验条件是什么？",
+    "answer": "回到刚才的例子，取 $g=T^2-b$ 和 $h=T-a$。除式首一，代入参数后[次数保持不变](xugo:algebra/ring/polynomial/polynomial_formula.SpecializedDegree)。把 $h^2=T^2-2aT+a^2$ 对 $g$ 取余。用 $b$ 替换 $T^2$，就剩下 $-2aT+(a^2+b)$。\n\n在代数闭域上，根据[单个方程的检验](xugo:algebra/field/algebraic_closure.PseudoRemainderDecision)，所求的根存在，当且仅当这个余式不是零多项式。现在只需判断 $2a\\ne0\\lor a^2+b\\ne0$。变量 $T$ 已经消失了。\n\n例如，令 $a=b=1$。在特征二时，两个系数都为零，一的平方根也只有一。在其他特征下，取 $-1$ 就行。这就说明了[一致消元](xugo:datatypes/first_order.QuantifierFreeEquivalent)的含义。同一个公式在每个代数闭域里都给出正确答案，即使这些答案彼此不同。"
+   }
+  },
+  {
+   "question": "Why does one example suffice for a given prime characteristic?",
+   "answer": "Eliminate quantifiers from the inside out. A universal statement says that no counterexample exists, so [eliminating one existential](xugo:datatypes/first_order.QuantifierEliminationFromOne) is enough to [handle the entire formula](xugo:algebra/field/algebraically_closed_quantifier_elimination.QuantifierElimination). No new free variables appear. Starting from a sentence, we end with a Boolean combination of [tests on integers](xugo:algebra/ring/polynomial/polynomial_formula.VariableFreeEvaluation).\n\nFor the comparison we need [one common formula](xugo:algebra/field/algebraically_closed_field_transfer.CommonElimination) for both fields. Even when their elements live in different underlying types, each field has an [isomorphic copy](xugo:algebra/field/ring_formula.TransportAlgebraicallyClosed) on a subset of the product of the two types. [Evaluation commutes with the embedding](xugo:algebra/ring/polynomial/polynomial_formula.EvaluationNatural), so an elimination performed there [works on both sides](xugo:algebra/field/ring_formula.EliminationAlongInjection).\n\nTwo fields of [the same characteristic](xugo:algebra/field/finite_field.SameCharacteristicFromCharacteristic) send exactly the same integers to zero. They therefore [agree on the tests](xugo:algebra/field/ring_formula.QuantifierFreeSentenceTransfer). For algebraically closed fields this gives [agreement on the original sentence](xugo:algebra/field/algebraically_closed_field_transfer.SentenceTransfer), even if only one field is locally finite.",
+   "zh": {
+    "question": "为什么每个素特征只需找一个例子？",
+    "answer": "从内往外消去量词。全称命题可以说成不存在反例，所以只要能[消去一个存在量词](xugo:datatypes/first_order.QuantifierEliminationFromOne)，就能[处理整个公式](xugo:algebra/field/algebraically_closed_quantifier_elimination.QuantifierElimination)。消元不会引入新的自由变量。从闭句出发，最后剩下的就是一些[整数是否为零的检验](xugo:algebra/ring/polynomial/polynomial_formula.VariableFreeEvaluation)及其布尔组合。\n\n比较两个域时，需要两边用[同一个等价公式](xugo:algebra/field/algebraically_closed_field_transfer.CommonElimination)。即使两个域的元素属于不同的底层类型，也可以在这两个类型的笛卡尔积中，分别取一个子集，放入各自的[同构副本](xugo:algebra/field/ring_formula.TransportAlgebraicallyClosed)。由于[求值与嵌入可交换](xugo:algebra/ring/polynomial/polynomial_formula.EvaluationNatural)，在那里做一次消元，[两边就都能用](xugo:algebra/field/ring_formula.EliminationAlongInjection)。\n\n[特征相同的两个域](xugo:algebra/field/finite_field.SameCharacteristicFromCharacteristic)把完全相同的整数映到零，所以[各项检验的结果一致](xugo:algebra/field/ring_formula.QuantifierFreeSentenceTransfer)。对于代数闭域，这就推出[原来的闭句在两边真假相同](xugo:algebra/field/algebraically_closed_field_transfer.SentenceTransfer)，即使只有一边具有局部有限性。"
+   }
+  },
+  {
+   "question": "How can finite fields tell us anything about characteristic zero?",
+   "answer": "Consider the test $6=0$. It fails in characteristic zero and succeeds in characteristics two and three. It fails again in every prime characteristic larger than six. This is the entire mechanism for comparing one atom.\n\nIn characteristic $p$, an integer $c$ [maps to zero](xugo:algebra/field/finite_field.IntegerMapKernel) exactly when $p\\mid c$. For a prime $p>|c|$ this means $c=0$, [just as in characteristic zero](xugo:algebra/field/lefschetz.AtomStability). There are only finitely many tests in the eliminated sentence, so [one threshold](xugo:algebra/field/lefschetz.QuantifierFreeStability) works for all of them.\n\nFor the original sentence, [stability](xugo:algebra/field/lefschetz.LargeCharacteristicStability) gives a bound $N$ before any prime is chosen. Now choose [a prime $p>N$](xugo:nat_num/nat_prime.EuclidBound) and use its locally finite algebraic closure. Its answer is the answer in characteristic zero. The bound may depend on the sentence, hence on the chosen dimension and degree.",
+   "zh": {
+    "question": "有限域怎么能告诉我们特征零的情形？",
+    "answer": "先看检验 $6=0$。在特征零时它不成立，在特征二和三时却成立。只要素特征大于六，它就又不成立了。比较单个原子公式靠的就是这个道理。\n\n在特征 $p$ 下，整数 $c$ [映到零](xugo:algebra/field/finite_field.IntegerMapKernel)当且仅当 $p\\mid c$。对于素数 $p>|c|$，这就等价于 $c=0$，[和特征零时一样](xugo:algebra/field/lefschetz.AtomStability)。消去量词后的闭句只包含有限多个检验，所以[一个共同的界](xugo:algebra/field/lefschetz.QuantifierFreeStability)就能管住全部检验。\n\n回到原来的闭句，[稳定性定理](xugo:algebra/field/lefschetz.LargeCharacteristicStability)允许先确定阈值 $N$，再选[一个素数 $p>N$](xugo:nat_num/nat_prime.EuclidBound)，取相应的素域的代数闭包。这个局部有限域给出的答案，就是特征零时的答案。界可以依赖于句子，因而也可以依赖于选定的维数和次数。"
+   }
+  },
+  {
+   "question": "Where does the degree bound go in the final theorem?",
+   "answer": "Start with the actual map $P$ over the given algebraically closed field $F$. Each of the $n$ coordinates has only finitely many nonzero terms. Add up the total degrees of all those monomials across all coordinates. Each individual degree is [at most the sum](xugo:iterate/nat/nat_sum.TermLeSum), so this gives [one bound $d$](xugo:algebra/ring/polynomial/polynomial_encoding.CommonDegreeBound) for the entire map. Even the empty family causes no problem.\n\nNow use the sentence for this $n$ and $d$. For every prime $p$, the [finite counting argument](xugo:algebra/field/ax_grothendieck.LocallyFiniteSource) gives the sentence in an algebraic closure of $\\mathbb{F}_p$. [Transfer from this family](xugo:algebra/field/lefschetz.PrimeFamilyTransfer) gives the [bounded statement over $F$](xugo:algebra/field/ax_grothendieck.AlgebraicallyClosedAxProperty).\n\nInsert the coefficients of $P$. Its assumed injectivity supplies the hypothesis of the implication. For every target we obtain a preimage, which is [exactly the conclusion](xugo:algebra/field/ax_grothendieck.AxGrothendieck). A different map may use a different bound.",
+   "zh": {
+    "question": "最后的定理为什么不再需要次数上界？",
+    "answer": "从给定代数闭域 $F$ 上的具体映射 $P$ 出发。它的 $n$ 个坐标都只有有限多个非零项。把各个坐标中这些单项式的总次数全部加起来。每一项的次数都[不超过这个和](xugo:iterate/nat/nat_sum.TermLeSum)，于是得到[适用于整个映射的上界 $d$](xugo:algebra/ring/polynomial/polynomial_encoding.CommonDegreeBound)。即便坐标族为空，取空和也能用。\n\n现在就用这个 $n$ 和 $d$ 对应的闭句。对每个素数 $p$，[有限集上的计数论证](xugo:algebra/field/ax_grothendieck.LocallyFiniteSource)保证它在 $\\mathbb{F}_p$ 的代数闭包中成立。[从这一族模型作转移](xugo:algebra/field/lefschetz.PrimeFamilyTransfer)，就得到 [$F$ 上有次数上界时的命题](xugo:algebra/field/ax_grothendieck.AlgebraicallyClosedAxProperty)。\n\n代入 $P$ 的各个系数。已知的单射性满足蕴含式的前提，于是每个目标都有原像，这恰好是[定理的结论](xugo:algebra/field/ax_grothendieck.AxGrothendieck)。换一个映射，完全可以另选一个上界。"
+   }
+  }
+ ]
+}

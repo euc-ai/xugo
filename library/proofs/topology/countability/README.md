@@ -61,14 +61,19 @@ subspaces is Lindelöf.
 ## Locally compact spaces
 
 A locally compact space with a countable base is the union of a
-sequence of compact sets, each inside the interior of the next: the
-countably many open sets with compact neighbourhoods that cover it are
-taken in, a finite batch at a time, around the compact set already
-built. No separation axiom is read.
+sequence of compact sets, each inside the interior of the next. The open
+sets lying inside compact sets cover the space
+(`compact.LocallyCompactCover`), and the space, having a countable base,
+is Lindelöf, so countably many of them do; listed as a sequence, the
+empty set among them, each is taken in at its turn: the next compact set
+is a compact set around the next open set of the list together with a
+compact set whose interior holds the one already built
+(`compact.LocallyCompactCompactNeighbourhood`). No separation axiom is
+read: the compact sets are chosen, never closures.
 
 | member | statement |
 |---|---|
-| `LocallyCompactExhaustion` | a locally compact space with a countable base is the union of a sequence of compact sets, each inside the interior of the next — card |
+| `LocallyCompactExhaustion` | a locally compact space with a countable base is the union of a sequence of compact sets, each inside the interior of the next |
 
 That a continuous image of a Lindelöf space is Lindelöf is
 `continuous.ImageLindelof`; that for the topology of a distance the

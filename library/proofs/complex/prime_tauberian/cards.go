@@ -5,7 +5,11 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/complex/dirichlet_series"
 	"github.com/euc-ai/xugo/library/proofs/complex/riemann_zeta"
 	"github.com/euc-ai/xugo/library/proofs/complex/tauberian"
+	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/prime_distribution"
+	"github.com/euc-ai/xugo/library/proofs/real/real_exp_log"
+	"github.com/euc-ai/xugo/library/proofs/real/real_function_limits"
+	"github.com/euc-ai/xugo/library/proofs/real/real_integral"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -83,4 +87,43 @@ var PrimeTauberian = primeTauberianThm{family.Add(registry.ProofEntry{
 	},
 		"Check the p^(1−s) normalization of the Frobenius series. Apply the centered series argument "+
 			"and the two monotone block estimates at integer cutoffs, then replace x by its integer part."),
+})}
+
+var TauberianBandDensity = tauberianBandDensityThm{family.Add(registry.ProofEntry{
+	Name: "TauberianBandDensity",
+	Key:  "prop_f0d29a7518db74dd",
+	Reading: "A prime weight w whose sum of w(p)·log p over the primes p ≤ x is r·x + o(x) " +
+		"has the density r on bands. Nothing is asked of the sign or the size of w, or of r: " +
+		"on a band the passage is a summation by parts over finitely many primes, and the " +
+		"limit bounds its three error terms. The weight is read at the primes alone on both " +
+		"sides. That the limit is taken along the real x is load-bearing, the error of the sum " +
+		"being bounded at every real point of the band. On a band with no prime the sum is 0 " +
+		"and the claim reads ∣r∣·log(B/A) ≤ δ·(2 + log(B/A)), which is why the 2 cannot be " +
+		"dropped: the three error terms are δ, δ and δ·log(B/A), with nothing to spare.",
+	Deps: []registry.EntryLike{
+		real_function_limits.RealLimitAtPosInfinityDef,
+		real_sum.SummationByParts,
+		real_integral.NewtonLeibniz,
+		real_integral.IntegralAdditive,
+		real_integral.HasIntegralBound,
+		real_integral.HasIntegralLessEq,
+		real_exp_log.LogDerivative,
+	},
+	Build: family.Card(Statement{
+		Binders: "∀w:(num → real). ∀r:real.",
+		Hypotheses: []string{
+			"(λx:real. tauberian_sum(w, x) / x) ⟶ r (at +∞)",
+		},
+		Conclusion: "prime_band_density(w, r)",
+	},
+		"Let Θ(y) be the sum of w(p)·log p over the primes p ≤ y and E(y) = Θ(y) − r·y. Given δ, take "+
+			"M at least 1 and beyond the point past which Θ(y)/y is within δ of r, so that ∣E(y)∣ ≤ δ·y "+
+			"for y ≥ M. On a band with M ≤ A < B, summation by parts over the finitely many primes of the "+
+			"band writes the band sum as Θ(B)/B − Θ(A)/A plus the integral of Θ(y)/y² over [A, B], which "+
+			"is taken piece by piece, as the finite sum of the integrals over the intervals between "+
+			"consecutive primes: Θ is constant on each and the integrand is not continuous on [A, B]. "+
+			"With Θ(y) = r·y + E(y) this is r·log(B/A) + E(B)/B − E(A)/A plus the sum over the pieces of "+
+			"the integrals of E(y)/y², and the three error terms are at most δ, δ and δ·log(B/A) in "+
+			"absolute value. The last comes from comparing ±E(y)/y² with δ/y on each piece, whose "+
+			"integral is δ times the increase of the logarithm, and not from a constant bound."),
 })}

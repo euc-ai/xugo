@@ -100,6 +100,61 @@ func (th borelSigmaAlgebraThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set
 	return th.Inst[Type0]().At(T)
 }
 
+type closedBorelThm struct{ entry *registry.ProofEntry }
+
+func (th closedBorelThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th closedBorelThm) DepName() string { return th.entry.Name }
+
+func (th closedBorelThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th closedBorelThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th closedBorelThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], c ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(T, c)
+}
+
+type closedBorelReading struct{ fact Fact }
+
+func (th closedBorelReading) AsFact() Fact { return th.fact }
+
+func (th closedBorelThm) Read(instance any) closedBorelReading {
+	return closedBorelReading{fact: Read(th.entry, instance)}
+}
+
+type compactBorelThm struct{ entry *registry.ProofEntry }
+
+func (th compactBorelThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th compactBorelThm) DepName() string { return th.entry.Name }
+
+func (th compactBorelThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th compactBorelThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th compactBorelThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], k ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(T, k)
+}
+
+type compactBorelReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th compactBorelReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th compactBorelThm) Read[S interface {
+	proof.StructurePhantom
+	topological_space.IsTopologyStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) compactBorelReading[Car0] {
+	return compactBorelReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th compactBorelReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]]) Fact {
+	return th.fact.At(k)
+}
+
 type continuousMapBorelThm struct{ entry *registry.ProofEntry }
 
 func (th continuousMapBorelThm) Entry() *registry.ProofEntry { return th.entry }

@@ -22,7 +22,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/characteristic_zero"
-	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
@@ -35,6 +35,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	_ "github.com/euc-ai/xugo/library/proofs/nat_num/nat_prime"
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_exp_log"
+	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_sgn_abs"
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_sup_inf"
 	_ "github.com/euc-ai/xugo/library/proofs/sets/cardinality"
@@ -44,7 +45,6 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/topology/ultrafilter"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/dot"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/euclidean"
-	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/probe_lattice"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/probe_limit"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
@@ -57,6 +57,9 @@ import (
 var familyCNF []byte
 
 // family is the family handle. Its statements write `&` for the embedding
-// of the natural numbers into the real line.
-var family = registry.NewFamily("vector/tensor/arithmetic_jet", familyCNF).WithCoerceDomain(
-	RealDomain)
+// of the natural numbers into the real line. The instance binds the
+// components of a commutative ring to the real ring's, so a statement writes
+// the dot product of two points of the plane as `⟪u, v⟫_2`.
+var family = registry.NewFamily("vector/tensor/arithmetic_jet", familyCNF).
+	WithInstance(comm_ring.CommRing, real_ring.CommRing).
+	WithCoerceDomain(RealDomain)

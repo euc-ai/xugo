@@ -288,6 +288,56 @@ var BatchVectorsDef = batchVectorsDefThm{family.Define(registry.DefEntry{
 		"of a packet: the coefficients, from the constant term, of an element of the batch ring.",
 })}
 
+// BatchProductDef — multiplication of polynomials modulo Tᴺ − δ, with
+// zero coordinates beyond the batch. A product of two terms of degree
+// below N crosses the cut at N at most once.
+var BatchProductDef = batchProductDefThm{family.Define(registry.DefEntry{
+	Name:  "BatchProductDef",
+	Key:   "prop_a0edefd1bfa98dba",
+	Const: "batch_product",
+	Type:  "num → complex → (num → complex) → (num → complex) → num → complex",
+	Equations: []string{
+		"∀N:num. ∀δ:complex. ∀v w:(num → complex). " +
+			"    batch_product(N, δ, v, w) = " +
+			"    λr:num. " +
+			"        COND(r < N, " +
+			"            module_sum(complex_add, " +
+			"                &0, " +
+			"                {i:num | i < N}, " +
+			"                λi:num. " +
+			"                    module_sum(complex_add, " +
+			"                        &0, " +
+			"                        {j:num | j < N}, " +
+			"                        λj:num. " +
+			"                            COND(i + j = r, " +
+			"                                v(i) * w(j), " +
+			"                                COND(i + j = r + N, δ * (v(i) * w(j)), &0)))), " +
+			"            &0)",
+	},
+	Reading: "The coefficient of degree r gathers the " +
+		"terms of degree r and δ times the terms of degree r + N.",
+})}
+
+// BatchDigitIdealDef — at a single prime P, the first j digits vanish
+// precisely when each nonzero coefficient has weight at least j.
+var BatchDigitIdealDef = batchDigitIdealDefThm{family.Define(registry.DefEntry{
+	Name:  "BatchDigitIdealDef",
+	Key:   "prop_cb43079643876fa",
+	Const: "batch_digit_ideal",
+	Type:  "field_ops(complex) → set(complex) → num → num → set(num → complex)",
+	Deps:  []registry.EntryLike{BatchVectorsDef},
+	Equations: []string{
+		"∀E:field_ops(complex). ∀P:set(complex). ∀N j:num. " +
+			"    batch_digit_ideal(E, P, N, j) = " +
+			"    {v:num → complex | " +
+			"        v ∈ batch_vectors(E, N) ∧ " +
+			"        (∀i:num. i < N ⇒ v(i) = &0 ∨ &j ≤ &N * real_of_int(nf_order(E, P, v(i))) + &i)}",
+	},
+	Reading: "At a shift of order one, a factor of the shift has weight " +
+		"N and a factor of the variable has weight one. This describes the " +
+		"filtration by those weights without choosing residue representatives.",
+})}
+
 // BatchCoordinatesDef — the integer coordinates of a vector of integers of
 // E: the coordinate number r is the coordinate, in the chosen basis and at
 // the index r mod the degree, of the entry number r div the degree.
@@ -1713,17 +1763,14 @@ var PacketRawDef = packetRawDefThm{family.Define(registry.DefEntry{
 	Reading: "Its residual width is raw_width(G, p, d, H), and stays so through every level.",
 })}
 
-// DigitFrameDef — the auxiliary prime p, the digit numbers d, a₁, a₂ and the
-// shift δ are a digit frame at the calibration integer G for the finite set F
-// of primes: p splits completely in E, lies outside F and has its logarithm
-// within log 2 above (log G)³; δ has order one at every prime of E above p or
-// above a prime of F; d, a₁ and a₂ are positive multiples of the common
-// denominator 2M of the shares; the batch size lies between 4 and 8 times
-// the degree times d; a₁ · log p lies between G¹⁰⁰ and three halves of it;
-// and a₂ between G⁹⁹ and its double.
+// DigitFrameDef — p splits completely outside F and log p lies within
+// log 2 above (log G)³. The nonzero shift δ has order one at every prime
+// over p or a prime of F. The digit counts d, a₁, a₂ are multiples of 2M.
+// The batch size is between 4 and 8 times the degree times d, a₁ log p
+// lies between G¹⁰⁰ and three halves of it, and a₂ between G⁹⁹ and twice that.
 var DigitFrameDef = digitFrameDefThm{family.Define(registry.DefEntry{
 	Name:  "DigitFrameDef",
-	Key:   "prop_7f3380d9d1d24e6f",
+	Key:   "prop_f09e842cf1163732",
 	Const: "digit_frame",
 	Type:  "field_ops(complex) → real → num → set(num) → num → num → num → num → complex → bool",
 	Deps:  []registry.EntryLike{CalibrationBatchDef},
@@ -1736,6 +1783,7 @@ var DigitFrameDef = digitFrameDefThm{family.Define(registry.DefEntry{
 			"    p ∉ F ∧ " +
 			"    log(&G) ^ 3 ≤ log(&p) ∧ " +
 			"    log(&p) ≤ log(&G) ^ 3 + log(&2) ∧ " +
+			"    ¬(δ = &0) ∧ " +
 			"    (∀P:set(complex). " +
 			"        nf_prime(E, P) ∧ " +
 			"        (complex_of_real(&p) ∈ P ∨ (∃q:num. q ∈ F ∧ complex_of_real(&q) ∈ P)) ⇒ " +
@@ -1794,6 +1842,24 @@ var LiteralCodeDef = literalCodeDefThm{family.Define(registry.DefEntry{
 	Reading: "A tap of the letter of a vector is a literal tap of the vector.",
 })}
 
+// LiteralVectorDef — the vector of n integers of E that a letter of the
+// chosen literal encoding stands for.
+var LiteralVectorDef = literalVectorDefThm{family.Define(registry.DefEntry{
+	Name:  "LiteralVectorDef",
+	Key:   "prop_673351066c1cdf42",
+	Const: "literal_vector",
+	Type:  "field_ops(complex) → num → num → num → complex",
+	Deps:  []registry.EntryLike{BatchVectorsDef, LiteralCodeDef},
+	Equations: []string{
+		"∀E:field_ops(complex). ∀n c:num. " +
+			"    literal_vector(E, n, c) = " +
+			"    εv:(num → complex). v ∈ batch_vectors(E, n) ∧ literal_code(E, n, v) = c",
+	},
+	Reading: "On the letter of a vector of n integers it is that vector, the encoding " +
+		"giving different vectors different letters; on a number that is the letter of no such " +
+		"vector nothing is said of it. It gives a window read on a literal tap its numerators.",
+})}
+
 // ResidueCodeDef — a chosen encoding by letters of the vectors of n integers
 // of E modulo the natural number m: two vectors have one letter exactly when
 // every entry of their difference is m times an integer of E.
@@ -1816,349 +1882,6 @@ var ResidueCodeDef = residueCodeDefThm{family.Define(registry.DefEntry{
 	Reading: "A tap of the letter of an output modulo the prefix modulus is a prefix tap.",
 })}
 
-// PacketSystemData — the record `packet_system`. A system of packets has the
-// indices α < count; at each index the packets packet(α, j), j < 6, the main
-// packets x₁, x₂, y for j = 0, 1, 2 and the reserve packets z₁, z₂, z₃ for j
-// = 3, 4, 5; the matrix prime(α, β) that mixes the indices; the basal depth
-// depth(α); the current scale; and the residual widths width(α) of the main
-// packets and reserve(α) of the reserve packets.
-var PacketSystemData = family.DefineData(registry.DataEntry{
-	Name: "PacketSystem",
-	Type: "packet_system",
-	Constructors: []proof.DataConstructorSpec{
-		{
-			Name: "packet_system_of",
-			Args: []string{
-				"num",
-				"num → num → tree_packet",
-				"num → num → complex",
-				"num → real",
-				"real",
-				"num → real",
-				"num → real",
-			},
-		},
-	},
-	Fields: []registry.DataField{
-		{Name: "SystemCountDef", Const: "system_count", Field: "count"},
-		{Name: "SystemPacketDef", Const: "system_packet", Field: "packet"},
-		{Name: "SystemPrimeDef", Const: "system_prime", Field: "prime"},
-		{Name: "SystemDepthDef", Const: "system_depth", Field: "depth"},
-		{Name: "SystemScaleDef", Const: "system_scale", Field: "scale"},
-		{Name: "SystemWidthDef", Const: "system_width", Field: "width"},
-		{Name: "SystemReserveDef", Const: "system_reserve", Field: "reserve"},
-	},
-	Principles: registry.DataPrinciples{
-		Induction:      "PacketSystemInduction",
-		Recursion:      "PacketSystemRecursion",
-		Injective:      "PacketSystemOfInjective",
-		Extensionality: "PacketSystemEq",
-	},
-	Deps: recordRows,
-})
-
-// PacketSystemOnDef — Y is a system of packets of the double window of the
-// field K with the coefficient field E, the width b, the element c and the
-// height x, at the calibration integer G: it has at least one index and its
-// current scale is positive; every packet is a packet of the tree whose
-// letters carry entries of absolute value at most exp(G¹⁰¹) at every
-// embedding and whose markers are pairwise different; at each index there is
-// a finite set of old markers, common to the six packets, such that the
-// markers of x₁ are the old ones and the current markers of the symbol 1 at
-// the current scale, those of x₂ the old ones and the current markers of the
-// symbol 2, and those of y and of the reserve packets the old ones alone;
-// every frequency of the leaf band of an old marker exceeds exp(G) times the
-// current scale, and its logarithmic length lies between b and (log G)⁹; the
-// old markers of all the indices are at most G · (log G)⁹ in number; the
-// widths lie between half of G¹⁰⁰ and its double, the reserve width at most
-// the main one; on every leaf of every packet the logarithm of the root mean
-// square of the alphabet is at most the share of the leaf times the width of
-// the packet, plus the length of its markers on the leaf over the degree,
-// plus half the logarithm of the root discriminant, less half of log(2πe),
-// plus twice the calibration error; the mixing matrix has integers of E for
-// entries and an inverse of the same kind; and every basal depth is within G²
-// of calibration_depth(G).
-var PacketSystemOnDef = packetSystemOnDefThm{family.Define(registry.DefEntry{
-	Name:  "PacketSystemOnDef",
-	Key:   "prop_b59cfd38ff9df4b8",
-	Const: "packet_system_on",
-	Type:  "double_window → num → packet_system → bool",
-	Deps: []registry.EntryLike{
-		CalibrationBatchDef,
-		CalibrationErrorDef,
-		CalibrationDepthDef,
-		AlphabetRmsDef,
-		TreePacketOnDef,
-		SymbolMarkersDef,
-		PacketLengthDef,
-		TreePacketData.Fields[0],
-		TreePacketData.Fields[1],
-		TreePacketData.Fields[2],
-		TreePacketData.Fields[3],
-		TreePacketData.Fields[4],
-		TreePacketData.Fields[5],
-		PacketSystemData.Fields[0],
-		PacketSystemData.Fields[1],
-		PacketSystemData.Fields[2],
-		PacketSystemData.Fields[3],
-		PacketSystemData.Fields[4],
-		PacketSystemData.Fields[5],
-		PacketSystemData.Fields[6],
-	},
-	Equations: []string{
-		"∀𝒲:double_window. ∀G:num. ∀Y:packet_system. " +
-			"    packet_system_on(𝒲, G, Y) ⇔ " +
-			"    1 ≤ Y.count ∧ " +
-			"    &0 < Y.scale ∧ " +
-			"    (∀α j:num. " +
-			"        α < Y.count ∧ j < 6 ⇒ " +
-			"        tree_packet_on(𝒲.host, 𝒲.offset, G, Y.packet(α, j)) ∧ " +
-			"        (∀l a i:num. ∀u:(complex → complex). " +
-			"            l ≤ window_far_leaves(𝒲.offset) ∧ " +
-			"            a ∈ packet_letters(Y.packet(α, j), l) ∧ " +
-			"            i < calibration_batch(G) ∧ " +
-			"            u ∈ nf_embeddings(𝒲.host) ⇒ " +
-			"            |u(packet_decode(Y.packet(α, j), l, a, i))| ≤ exp(&G ^ 101)) ∧ " +
-			"        (∀i n:num. " +
-			"            i < packet_markers(Y.packet(α, j)) ∧ " +
-			"            n < packet_markers(Y.packet(α, j)) ∧ " +
-			"            «marker»(α, j, i) = «marker»(α, j, n) ⇒ " +
-			"            i = n)) ∧ " +
-			"    (∃O:(num → set(prod(num, prod(permutation(complex), prod(real, real))))). " +
-			"        (∀α:num. " +
-			"            α < Y.count ⇒ " +
-			"            finite(O(α)) ∧ " +
-			"            (∀j:num. " +
-			"                j < 6 ⇒ " +
-			"                {«marker»(α, j, i):prod(num, prod(permutation(complex), prod(real, real))) | " +
-			"                    i:num | " +
-			"                    i < packet_markers(Y.packet(α, j))} = " +
-			"                O(α) ∪ COND(j < 2, symbol_markers(𝒲, j + 1, log(Y.scale)), ∅)) ∧ " +
-			"            (∀m:prod(num, prod(permutation(complex), prod(real, real))). " +
-			"                m ∈ O(α) ⇒ " +
-			"                Y.scale * exp(&G) < window_leaf_share(𝒲.offset, fst(m)) * fst(snd(snd(m))) ∧ " +
-			"                𝒲.width ≤ log(snd(snd(snd(m))) / fst(snd(snd(m)))) ∧ " +
-			"                log(snd(snd(snd(m))) / fst(snd(snd(m)))) ≤ log(&G) ^ 9)) ∧ " +
-			"        &card(⋃{O(α) | α | α < Y.count}) ≤ &G * log(&G) ^ 9) ∧ " +
-			"    (∀α:num. " +
-			"        α < Y.count ⇒ " +
-			"        &G ^ 100 / &2 ≤ Y.width(α) ∧ " +
-			"        Y.width(α) ≤ &2 * &G ^ 100 ∧ " +
-			"        Y.reserve(α) ≤ Y.width(α) ∧ " +
-			"        &G ^ 100 / &2 ≤ Y.reserve(α) ∧ " +
-			"        |Y.depth(α) - calibration_depth(G)| ≤ &G ^ 2) ∧ " +
-			"    (∀α j l:num. " +
-			"        α < Y.count ∧ j < 6 ∧ l ≤ window_far_leaves(𝒲.offset) ⇒ " +
-			"        log(alphabet_rms(𝒲.host, " +
-			"                calibration_batch(G), " +
-			"                image(packet_decode(Y.packet(α, j), l), packet_letters(Y.packet(α, j), l)))) ≤ " +
-			"        window_leaf_share(𝒲.offset, l) * COND(j < 3, Y.width(α), Y.reserve(α)) + " +
-			"        packet_length(Y.packet(α, j), l) / &nf_degree(𝒲.host) + " +
-			"        log(nf_discriminant(𝒲.host)) / (&2 * &nf_degree(𝒲.host)) - " +
-			"        log(&2 * π * exp(&1)) / &2 + " +
-			"        &2 * calibration_error(G)) ∧ " +
-			"    (∀α β:num. α < Y.count ∧ β < Y.count ⇒ Y.prime(α, β) ∈ nf_integers(𝒲.host).carrier) ∧ " +
-			"    (∃J:(num → num → complex). " +
-			"        (∀α β:num. α < Y.count ∧ β < Y.count ⇒ J(α, β) ∈ nf_integers(𝒲.host).carrier) ∧ " +
-			"        (∀α β:num. " +
-			"            α < Y.count ∧ β < Y.count ⇒ " +
-			"            module_sum(complex_add, " +
-			"                &0, " +
-			"                {γ:num | γ < Y.count}, " +
-			"                λγ:num. Y.prime(α, γ) * J(γ, β)) = " +
-			"            COND(α = β, complex_of_real(&1), complex_of_real(&0))))",
-	},
-	Abbrev: Abbrev{
-		{Name: "marker", Text: "λα:num. λj:num. λi:num. " +
-			"    (packet_leaf(Y.packet(α, j), i), " +
-			"        (packet_label(Y.packet(α, j), i), packet_band(Y.packet(α, j), i)))"},
-	},
-	Reading: "The nominal output band of a current marker is the band of the pattern times " +
-		"the current scale. The old markers are those kept from earlier stages and the auxiliary " +
-		"ones; the frequencies of their leaf bands lie far above the current scale. The widths " +
-		"are the logarithmic size parameters of the packets before the enlargement for markers.",
-})}
-
-// SystemTestDef — a test of a system of packets at the prefix level L. The
-// family f is the main packets for f = 0, the reserve packets for f = 1 and
-// both for f = 2. The test holds the packets of the family with their
-// markers; a prefix tap of every output modulo the prefix modulus of F at
-// the level L through the prefix top; for r ≥ 1 a literal tap of every primed
-// output through the basal depth of its index; and for r = 2 a literal tap,
-// at each index α and each row ρ < 3 of the matrix m, of the combination of
-// the primed outputs with the coefficients of the row, of the main packets or
-// for f = 2 of the sums of a main and a reserve packet, through the basal
-// depth of α plus the increment h(ρ).
-var SystemTestDef = systemTestDefThm{family.Define(registry.DefEntry{
-	Name:  "SystemTestDef",
-	Key:   "prop_107f5b90a5ca6630",
-	Const: "system_test",
-	Type: "field_ops(complex) → " +
-		"set(real) → " +
-		"real → " +
-		"num → " +
-		"complex → " +
-		"(num → num → num → complex) → " +
-		"set(num) → " +
-		"packet_system → " +
-		"num → " +
-		"num → " +
-		"num → " +
-		"(num → num → complex) → " +
-		"(num → real) → " +
-		"window_test",
-	Deps: []registry.EntryLike{
-		CalibrationBatchDef,
-		CalibrationMarkerTopDef,
-		CalibrationPrefixTopDef,
-		PrefixModulusDef,
-		PacketReadingDef,
-		LiteralCodeDef,
-		ResidueCodeDef,
-		PacketSystemData.Fields[0],
-		PacketSystemData.Fields[1],
-		PacketSystemData.Fields[2],
-		PacketSystemData.Fields[3],
-	},
-	Equations: []string{
-		"∀E:field_ops(complex). " +
-			"∀Θ:set(real). " +
-			"∀x:real. " +
-			"∀G:num. " +
-			"∀δ:complex. " +
-			"∀μ:(num → num → num → complex). " +
-			"∀F:set(num). " +
-			"∀Y:packet_system. " +
-			"∀f L r:num. " +
-			"∀m:(num → num → complex). " +
-			"∀h:(num → real). " +
-			"    system_test(E, Θ, x, G, δ, μ, F, Y, f, L, r, m, h) = " +
-			"    packet_reading(E, " +
-			"        Θ, " +
-			"        x, " +
-			"        G, " +
-			"        δ, " +
-			"        μ, " +
-			"        «slots» * Y.count, " +
-			"        λq:num. Y.packet(div(q, «slots»), COND(f = 1, 3, 0) + rem(q, «slots»)), " +
-			"        calibration_marker_top(G), " +
-			"        COND(r = 0, " +
-			"            «slots» * Y.count, " +
-			"            COND(r = 1, 2 * («slots» * Y.count), 2 * («slots» * Y.count) + 3 * Y.count)), " +
-			"        λj:num. λv:(num → num → complex). " +
-			"            COND(j < «slots» * Y.count, " +
-			"                residue_code(E, calibration_batch(G), prefix_modulus(F, L), v(j)), " +
-			"                COND(j < 2 * («slots» * Y.count), " +
-			"                    literal_code(E, " +
-			"                        calibration_batch(G), " +
-			"                        λi:num. " +
-			"                            module_sum(complex_add, " +
-			"                                &0, " +
-			"                                {β:num | β < Y.count}, " +
-			"                                λβ:num. " +
-			"                                    Y.prime(div(j - «slots» * Y.count, «slots»), β) * " +
-			"                                    v(«slots» * β + rem(j - «slots» * Y.count, «slots»), i))), " +
-			"                    literal_code(E, " +
-			"                        calibration_batch(G), " +
-			"                        λi:num. " +
-			"                            module_sum(complex_add, " +
-			"                                &0, " +
-			"                                {β:num | β < Y.count}, " +
-			"                                λβ:num. " +
-			"                                    module_sum(complex_add, " +
-			"                                        &0, " +
-			"                                        {s:num | s < 3}, " +
-			"                                        λs:num. " +
-			"                                            Y.prime(div(j - 2 * («slots» * Y.count), 3), β) * " +
-			"                                            m(rem(j - 2 * («slots» * Y.count), 3), s) * " +
-			"                                            (v(«slots» * β + s, i) + " +
-			"                                                COND(f = 2, " +
-			"                                                    v(«slots» * β + 3 + s, i), " +
-			"                                                    &0))))))), " +
-			"        λj:num. " +
-			"            COND(j < «slots» * Y.count, " +
-			"                calibration_prefix_top(G), " +
-			"                COND(j < 2 * («slots» * Y.count), " +
-			"                    Y.depth(div(j - «slots» * Y.count, «slots»)), " +
-			"                    Y.depth(div(j - 2 * («slots» * Y.count), 3)) + " +
-			"                    h(rem(j - 2 * («slots» * Y.count), 3)))))",
-	},
-	Abbrev: Abbrev{
-		{Name: "slots", Text: "COND(f = 2, 6, 3)"},
-	},
-	Reading: "With r = 0 it is the prior of the family, its markers and prefix taps; with r = " +
-		"1 the base, which adds the basal taps; with f = 0 and r = 2 a pure test and with f = 2 and " +
-		"r = 2 a mixed test, for the rows of m and the increments h. The primed outputs are the " +
-		"outputs mixed over the indices by the matrix of the system, at one slot and one coordinate.",
-})}
-
-// SystemCostDef — the normalized cost of a test of a system of packets under
-// the zero-scale cost C: the cost of the test less the cost of the background
-// of its family of packets, divided by the number of indices, the batch size
-// and the mass of the sector of the root.
-var SystemCostDef = systemCostDefThm{family.Define(registry.DefEntry{
-	Name:  "SystemCostDef",
-	Key:   "prop_d7100551bb04187d",
-	Const: "system_cost",
-	Type: "(window_test → real) → " +
-		"field_ops(complex) → " +
-		"set(real) → " +
-		"real → " +
-		"num → " +
-		"complex → " +
-		"(num → num → num → complex) → " +
-		"set(num) → " +
-		"packet_system → " +
-		"num → " +
-		"num → " +
-		"num → " +
-		"(num → num → complex) → " +
-		"(num → real) → " +
-		"real",
-	Deps: []registry.EntryLike{
-		CalibrationBatchDef,
-		CalibrationPitchDef,
-		RootSectorDef,
-		PacketFrameDef,
-		WindowTestPileDef,
-		SystemTestDef,
-		PacketSystemData.Fields[0],
-		PacketSystemData.Fields[1],
-	},
-	Equations: []string{
-		"∀C:(window_test → real). " +
-			"∀E:field_ops(complex). " +
-			"∀Θ:set(real). " +
-			"∀x:real. " +
-			"∀G:num. " +
-			"∀δ:complex. " +
-			"∀μ:(num → num → num → complex). " +
-			"∀F:set(num). " +
-			"∀Y:packet_system. " +
-			"∀f L r:num. " +
-			"∀m:(num → num → complex). " +
-			"∀h:(num → real). " +
-			"    system_cost(C, E, Θ, x, G, δ, μ, F, Y, f, L, r, m, h) = " +
-			"    (C(system_test(E, Θ, x, G, δ, μ, F, Y, f, L, r, m, h)) - " +
-			"        C(window_test_pile(COND(f = 2, 6, 3) * Y.count, " +
-			"                λq:num. " +
-			"                    packet_frame(E, " +
-			"                        Θ, " +
-			"                        x, " +
-			"                        G, " +
-			"                        δ, " +
-			"                        μ, " +
-			"                        Y.packet(div(q, COND(f = 2, 6, 3)), " +
-			"                            COND(f = 1, 3, 0) + rem(q, COND(f = 2, 6, 3))))))) / " +
-			"    (&Y.count * " +
-			"        &calibration_batch(G) * " +
-			"        sector_width(root_sector(calibration_pitch(G)), {depth_site(&1)}))",
-	},
-	Reading: "The value of the background of taps is subtracted, so the empty test costs zero. " +
-		"The increment of a test above its base is a difference of two normalized costs, and an " +
-		"estimate in the prefix average is an estimate of prefix_average(G, ·) of such a difference.",
-})}
-
 // LevelMultiplierDef — the multiplier of a whole level on the leaf l for the
 // symbol s: the completion prime R(s) times the multipliers of all the steps
 // of the groups above s.
@@ -2173,31 +1896,6 @@ var LevelMultiplierDef = levelMultiplierDefThm{family.Define(registry.DefEntry{
 			"    complex_of_real(&R(s)) * Π_{i∈{i:num | s < i ∧ i ≤ 2}} Π_{j<T.steps(i)} T.multiplier(i, j, l)",
 	},
 	Reading: "The vectors of a leaf after a level are the old ones times this number plus digits.",
-})}
-
-// FreshContextDef — the context of m fresh variables over the field K: the
-// variable i has the alphabet Q(i) and the sector S(i), and its only tap is
-// the leg i at the origin.
-var FreshContextDef = freshContextDefThm{family.Define(registry.DefEntry{
-	Name:  "FreshContextDef",
-	Key:   "prop_2ce04802dcb8cebc",
-	Const: "fresh_context",
-	Type:  "field_ops(A) → num → (num → set(num)) → (num → prod(real, real)) → cone_context(A)",
-	Equations: []string{
-		"∀K:field_ops(A). ∀m:num. ∀Q:(num → set(num)). ∀S:(num → prod(real, real)). " +
-			"    fresh_context(K, m, Q, S) = " +
-			"    cone_context_of(m, " +
-			"        Q, " +
-			"        S, " +
-			"        m, " +
-			"        λj:num. λk:num. &0, " +
-			"        λx:(num → num). " +
-			"            site_word(field_ring(K), " +
-			"                λj:num. COND(j < m, {number_label(a) | a | a ∈ Q(j)}, {λk:num. 0}), " +
-			"                λj:num. COND(j < m, number_label(x(j)), λk:num. 0)))",
-	},
-	Reading: "It is the body of the test with these variables and their taps at " +
-		"zero. The variables are independent, and each is tapped at zero and nowhere else.",
 })}
 
 // FieldConvolutionDef — the convolution of two vectors of N coefficients of
@@ -2246,6 +1944,37 @@ var VectorCodingDef = vectorCodingDefThm{family.Define(registry.DefEntry{
 	},
 })}
 
+// RawSlotCodingDef — a letter encodes two lists in the additive groups A(i).
+// The first list carries the chosen lifts below L. The second list carries
+// the remainders through L, including the last slot at a leaf. Only the
+// indicated coordinates matter, and each coordinate projection is additive.
+var RawSlotCodingDef = rawSlotCodingDefThm{family.Define(registry.DefEntry{
+	Name:  "RawSlotCodingDef",
+	Key:   "prop_9f4246e11810df93",
+	Const: "raw_slot_coding",
+	Type: "num → " +
+		"(num → group_ops(num)) → " +
+		"group_ops(num) → " +
+		"(num → num → num) → " +
+		"(num → num → num) → " +
+		"bool",
+	Equations: []string{
+		"∀L:num. ∀A:(num → group_ops(num)). ∀X:group_ops(num). ∀u r:(num → num → num). " +
+			"    raw_slot_coding(L, A, X, u, r) ⇔ " +
+			"    abelian_group_on(X) ∧ " +
+			"    finite(X.carrier) ∧ " +
+			"    (∀i:num. i ≤ L ⇒ abelian_group_on(A(i)) ∧ finite(A(i).carrier)) ∧ " +
+			"    (∀i:num. i < L ⇒ group_homomorphism(X, A(i), λa:num. u(a, i))) ∧ " +
+			"    (∀i:num. i ≤ L ⇒ group_homomorphism(X, A(i), λa:num. r(a, i))) ∧ " +
+			"    (∀v w:(num → num). " +
+			"        (∀i:num. i < L ⇒ v(i) ∈ A(i).carrier) ∧ (∀i:num. i ≤ L ⇒ w(i) ∈ A(i).carrier) ⇒ " +
+			"        ∃!a:num. " +
+			"            a ∈ X.carrier ∧ (∀i:num. i < L ⇒ u(a, i) = v(i)) ∧ (∀i:num. i ≤ L ⇒ r(a, i) = w(i)))",
+	},
+	Reading: "A product involving a remainder stays in the second list even at an index " +
+		"present in the first. Thus only products of chosen lifts reach the field convolution.",
+})}
+
 // FarGateDef — the term of gates of the subtree of height h under the node
 // number j at the depth d of the far side: the input j + 1 at the height
 // zero, and at a greater height the gate with the maps β(d, j) into the
@@ -2274,54 +2003,4 @@ var FarGateDef = farGateDefThm{family.Define(registry.DefEntry{
 			"        far_gate(η, β, X, h, suc(d), 2 * j), " +
 			"        far_gate(η, β, X, h, suc(d), 2 * j + 1))",
 	},
-})}
-
-// FreshQueriesDef — m fresh inputs in the group X, the input a on the sector
-// I(a), with the power queries of s lines from the origin: after the tap of
-// each input at the origin, the query of the input a on the line j, with the
-// multiplier u(a, j), from the origin to the depth t(j), the queries of one
-// input in a row.
-var FreshQueriesDef = freshQueriesDefThm{family.Define(registry.DefEntry{
-	Name:  "FreshQueriesDef",
-	Key:   "prop_ec8eebe033575bf9",
-	Const: "fresh_queries",
-	Type: "field_ops(A) → " +
-		"group_ops(num) → " +
-		"(num → prod(real, real)) → " +
-		"(num → A) → " +
-		"(num → num → A) → " +
-		"A → " +
-		"(num → real) → " +
-		"num → " +
-		"num → " +
-		"cone_context(A)",
-	Equations: []string{
-		"∀K:field_ops(A). " +
-			"∀X:group_ops(num). " +
-			"∀I:(num → prod(real, real)). " +
-			"∀τ:(num → A). " +
-			"∀u:(num → num → A). " +
-			"∀η:A. " +
-			"∀t:(num → real). " +
-			"∀m s:num. " +
-			"    fresh_queries(K, X, I, τ, u, η, t, m, s) = " +
-			"    probe_list_attach(K, " +
-			"        fresh_context(K, m, λa:num. X.carrier, I), " +
-			"        λq:num. " +
-			"            power_query(K, " +
-			"                X, " +
-			"                I(div(q, s)), " +
-			"                τ, " +
-			"                u(div(q, s), rem(q, s)), " +
-			"                η, " +
-			"                depth_site(&0), " +
-			"                depth_site(t(rem(q, s)))), " +
-			"        λq:num. λx:(num → num). x(div(q, s)), " +
-			"        m * s)",
-	},
-	Deps: []registry.EntryLike{FreshContextDef},
-	Reading: "The context has the m variables of the inputs and no other. Its legs are the " +
-		"m taps and, for the input a and the line j, the three legs m + 3 · (a · s + j) and the " +
-		"next two: the tap of the input at the origin, its power index at the depth t(j) and its " +
-		"coefficient index at the origin. All the queries use the lifts τ and the modulus η.",
 })}

@@ -1876,6 +1876,20 @@ func BinaryOpSortRewrite(
 		func(t0, t1 Term) int { return t0.Compare(t1) })
 }
 
+// BinaryOpSortRewriteBy is BinaryOpSortRewrite under an order of the
+// caller's: the components are sorted by compare, and two that compare
+// equal are left adjacent.
+func BinaryOpSortRewriteBy(
+	matcher ext.BinaryOpMatcher,
+	decompose ext.BinaryOpDecomposer,
+	chainArrangement ChainArrangement,
+	simplifyRewrite, assocRewrite Rewrite,
+	compare func(Term, Term) int,
+) Rewrite {
+	return binaryOpSortRewriteWithCompare(
+		matcher, decompose, chainArrangement, simplifyRewrite, assocRewrite, compare)
+}
+
 func binaryOpSortRewriteWithCompare(
 	matcher ext.BinaryOpMatcher,
 	decompose ext.BinaryOpDecomposer,
@@ -2188,21 +2202,48 @@ func freshBinderName(t AbsTerm, env []VarTerm, n TermName) TermName {
 // binderNameRewrite renames the binder old, wherever an abstraction binds
 // it, to the name that name picks for that abstraction under env, the
 // binders enclosing it. The result is α-equal to the input.
+//
+// A subterm in which no abstraction binds old is not entered: the walk
+// costs the paths to the binders it renames, and so does the rescan at
+// each node above one. A restoration renames a prefix one binder a call;
+// a walk of the whole term at every rescan would cost it the square of
+// the prefix times the term, and at every binder below that shadows one
+// above, a renaming the walk then drops.
 func binderNameRewrite(old VarTerm, name func(t AbsTerm, env []VarTerm) TermName) Rewrite {
-	// subTermsRewrite is predefined so it doesn't need allocation
-	// for every rewriteWithEnv calls.
+	// The pair for a term under the shared-DAG gate is predefined, so a
+	// call on a small term allocates nothing; a term past the gate gets a
+	// pair with a memo of its own, which never outlives the call.
+	plain := binderNameWalk(old, name, nil)
+	return func(t Term) *PropWrapper {
+		if memo := ext.PtrMemoFor[bool](t); memo != nil {
+			return binderNameWalk(old, name, memo)(t)
+		}
+		return plain(t)
+	}
+}
+
+// binderNameWalk is binderNameRewrite's recursion over one term, memo the
+// answers of bindsVar on it (nil under the shared-DAG gate).
+func binderNameWalk(
+	old VarTerm, name func(t AbsTerm, env []VarTerm) TermName, memo *ext.PtrMemo[bool],
+) Rewrite {
+	binds := bindsVar(old, memo)
 	var rewriteWithEnv, subTermsRewrite RewriteWithEnv
 	var rewrite Rewrite
 
 	// check whether the current level can be rewritten.
 	rewriteWithEnv = func(t Term, env ...VarTerm) *PropWrapper {
+		if !binds(t) {
+			return nil
+		}
 		if t, ok := t.AsAbsTerm(); ok {
 			if t.Var().Equals(old) {
 				return Refl(t.ChangeAbsVar(name(t, env)))
 			}
 		}
 
-		// the rewriteConclRhsRecur part guarantee that this is a recursive run.
+		// The rescan renames a binder of old under one this pass renamed,
+		// which the pass did not enter.
 		if s := subTermsRewrite(t, env...); s != nil {
 			return s.RewriteConclRhsRecur(rewrite)
 		}
@@ -2220,4 +2261,26 @@ func binderNameRewrite(old VarTerm, name func(t AbsTerm, env []VarTerm) TermName
 
 	// No verifyRewrite because it keeps the term α-equal.
 	return rewrite
+}
+
+// bindsVar answers, of a term, whether an abstraction in it binds v. With
+// a memo the term is read as the DAG it is, an applied node answered once
+// however many terms hold it.
+func bindsVar(v VarTerm, memo *ext.PtrMemo[bool]) func(Term) bool {
+	var binds func(t Term) bool
+	binds = func(t Term) bool {
+		switch t := t.Core().(type) {
+		case AppliedTerm:
+			if r, ok := memo.Load(t); ok {
+				return r
+			}
+			r := binds(t.Fun()) || binds(t.Arg())
+			memo.Store(t, r)
+			return r
+		case AbsTerm:
+			return t.Var().Equals(v) || binds(t.Body())
+		}
+		return false
+	}
+	return binds
 }

@@ -1,6 +1,6 @@
 ---
 name: narrate
-description: "Use /narrate to write the narrative of a XuGo theorem or landmark, the page the corpus browser shows in place of its proof graph. Compute the proof's data, draw the proof's outline as a watershed, title and describe each stream, and write the questions a reader would ask with their answers, every claim checked against the statements. Also handles a requested part of this workflow."
+description: "Use /narrate to write the narrative of a XuGo theorem or landmark, the page the corpus browser shows in place of its proof graph. Compute the proof's data, draw the watershed with English titles and descriptions, and write each question and answer in English and Chinese. Check every claim against the statements. Also handles a requested part of this workflow."
 ---
 
 # /narrate — tell the story of a XuGo proof
@@ -16,11 +16,12 @@ its proof graph. A narrative has two parts of equal standing.
 - The **questions and answers** take a reader from the statement to the
   ideas that make the proof work.
 
-Write the narrative **in English**: that is the theorem's page. Its
-questions and answers may be given again in Chinese, in the same file,
-where that is asked for (stage 7). Keep mathematical identifiers as the
-corpus spells them. By default complete stages 1 to 6; a request for one
-stage or one file narrows the work.
+Write **every question and answer in both English and Chinese** in the
+same file. Both pages share the English page title, stream titles and
+descriptions. Keep mathematical identifiers as the corpus spells them.
+By default complete all seven stages. A request for part of the work
+narrows the scope. When adding or revising a question or answer, keep
+both languages together.
 
 A narrative tells the proof's **outline**, not how far the proof has
 come. Which members are proved and which are cards changes from one week
@@ -267,26 +268,42 @@ and hypotheses to read the answer without opening the figure. Do not add
 a closing question on where to ask more: the page says that itself,
 beside every narrative.
 
-## 6. Check and look
+## 6. Write the Chinese questions and answers
+
+For each item of `qa`, keep the English `question` and `answer` and add
+`zh` with its own `question` and `answer`. Write idiomatic mathematical
+Chinese. A reader of either version should be able to follow the same
+argument, with the same examples, hypotheses and qualifications. Keep
+formulas and identifiers as written. Translate the words of each link
+and keep its `xugo:` target so both versions open the same member.
+The [file format](references/narrative-format.md#chinese) shows an example.
+
+## 7. Check both pages
+
+Compare each pair's mathematical claims, formulas and link targets.
+Run the site's narrative gate to check the files.
 
 ```sh
-go test -count=1 -run 'TestSiteNarratives' ./library/visualize/
+go test -count=1 -v -run '^TestLintSiteNarratives$' ./library/integrity/gates/
 ```
 
-reads every narrative under `site/narrative/` against the corpus: each
-node and each linked member is a unit of the corpus, each edge joins two
-nodes of which the second still stands on the first, each formula is one
-the pages typeset. With `-v` it names each narrative it read. Then look
-at the page:
+The gate is part of Integrity. It reads every narrative under
+`site/narrative/` against the corpus and checks the nodes, linked
+members, edges and formulas. It also requires nonblank `zh.question`
+and `zh.answer` in every item, even if the file omits `zh` throughout.
+Look for the theorem's line in the log and check that its count of
+questions in Chinese matches the English count. Start the browser
+from the module root.
 
 ```sh
 go build -o xugo ./engine/cmd/xugo/ && ./xugo browse
 ```
 
-and open `member/<family>/<Name>` at the address it prints. Read the
-figure column by column against your descriptions, and click a few of
-the linked words: the sidebar shows the member's own statement, which is
-the last check that an answer says what the member says.
+Open `member/<family>/<Name>` at the address it prints. Follow 中文
+to `zh/member/<family>/<Name>` and EN back. Check the questions and
+answers on both pages and read the shared English figure column by
+column against your descriptions. Click a few linked phrases in each
+language and compare the answers with the statements in the sidebar.
 
 Report the narrative's path, the outline's options where you corrected
 it and why, and any claim you could not carry to a statement.
@@ -304,18 +321,3 @@ member has lost its words, and a sentence may name a route that is no
 longer there. No check says that the outline is still the one the method
 would draw: a proof reorganised without breaking an edge keeps its old
 figure until someone redraws it.
-
-## 7. Translate
-
-A narrative may give its questions and answers again in Chinese. Each
-item of `qa` then holds, beside its `question` and `answer`, a `zh` with
-the same two fields in Chinese: every item, or none. The title, the
-streams' titles and descriptions and the watershed are written once, in
-English, and are not translated. The page with the Chinese questions is
-`zh/member/<family>/<Name>`, and the two pages link each other from the
-top bar.
-
-A link keeps its target and takes the translated words; formulas and
-identifiers stay as written. Translate the meaning, in the plain prose a
-Chinese reader of mathematics expects, not word for word. When an
-English answer is changed, change its `zh` with it.

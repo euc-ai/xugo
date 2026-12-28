@@ -60,6 +60,37 @@ func (th almostIntegralIsIntegralReading[Car0]) At[Type0 TypePhantom](S ext.Type
 	return WithMembers(th.fact.At(S, x, c), x)
 }
 
+type chineseRemainderThm struct{ entry *registry.ProofEntry }
+
+func (th chineseRemainderThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th chineseRemainderThm) DepName() string { return th.entry.Name }
+
+func (th chineseRemainderThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th chineseRemainderThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th chineseRemainderThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Set[Type1]], I ext.Typed[ext.Fun2[Type1, Type0, Bool]], c ext.Typed[ext.Fun[Type1, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, S, I, c)
+}
+
+type chineseRemainderReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th chineseRemainderReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th chineseRemainderThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) chineseRemainderReading[Car0] {
+	return chineseRemainderReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th chineseRemainderReading[Car0]) At[Type0, Type1 TypePhantom](S ext.Typed[ext.Set[Type1]], I ext.Typed[ext.Fun2[Type1, Type0, Bool]], c ext.Typed[ext.Fun[Type1, Type0]]) Fact {
+	return th.fact.At(S, I, c)
+}
+
 type comaximalDecompositionThm struct{ entry *registry.ProofEntry }
 
 func (th comaximalDecompositionThm) Entry() *registry.ProofEntry { return th.entry }

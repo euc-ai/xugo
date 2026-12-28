@@ -33,10 +33,13 @@ are the sibling chapter `real_sum`.
 | `ProductOfHalves` | the product of the f(v)/2 over a finite set is the product of the f(v) over 2 to the number of factors |
 | `ProductSquareOne` | a product of reals that each square to one squares to one |
 | `Nonneg` | a product of nonnegative reals is nonnegative |
+| `RealProductMonotone` | a finite product of nonnegative reals grows with its factors: f ≤ g pointwise, f nonnegative, gives Π f ≤ Π g |
 | `OneSubProductTelescope` | $\sum_{i<N} a(i) \cdot \prod_{j<i} (1 - a(j)) = 1 - \prod_{j<N} (1 - a(j))$ |
 | `ProductConst` | the product of one real c over a finite set is c to the set's size |
 | `SubsetProductsSum` | the sum over the subsets of a finite set of the products of b over them is the product of the 1 + b(u) |
 | `ProductOfBinomials` | a finite product of binomials a(v) + b(v) is the sum, over the subsets S that take b, of the product of a off S and of b on S — card |
 | `TwoFactors` | a product whose factors are 1 away from two distinct indices i, j is h(i) times h(j) |
 | `InterleavedProduct` | The same split for a product. |
-| `IndexedProductsSum` | Summing a product of coordinate weights over every assignment of values to a finite set of indices gives the product of the coordinate sums. |
+| `IndexedProductsSum` | Summing a product of coordinate weights over every assignment of values to a finite set of indices gives the product of the coordinate sums: `comm_ring.ProductOfSumsOn` read in the ring of reals. |
+| `IndexedProductsFibre` | In a product of finite sums whose terms a predicate P splits, the choices of one term from each factor whose indices with P are exactly those of S sum to the product of the factor sums that keep the terms with P at the indices of S and the terms without P elsewhere. |
+| `ProductOfIndicators` | Over a finite set the product of the indicators of P is 1 when P holds at every point of the set and 0 otherwise. |

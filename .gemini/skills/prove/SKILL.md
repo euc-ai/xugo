@@ -167,29 +167,42 @@ would cost real work.
 8. **Match verification to the edit.** For corpus additions the
    orchestrator runs `sh library/integrity/prooflink.sh check` on the
    assembled tree (Step 6). This includes all committed certificates.
-   Adding a proof alone needs no engine suite. If the work also changes
-   engine or kernel code, run the affected package tests described in
-   `CONTRIBUTING.md`, “Daily development”. CI groups Integrity and
-   package tests in `Tests`. The independent `Source check` job runs
-   `sh library/integrity/prooflink.sh source-check`, which regenerates
-   every program from Go in memory and checks it against the saved one.
-   Scope local source checks to the edit. A proof body reaches no
-   other entry; a statement change reaches its citers, one hop
-   (`XUGO_SOURCE_SCOPE`), however many families, lanes and re-keys
-   the change holds, and a change to the library alone is checked by
-   the scope over the families it touched. A local full source check runs
-   for a change to the kernel (`core/`) or to engine or framework
-   code in a way every member passes through — how a statement is
-   parsed, normalized or keyed, how replay or the recorder runs a
-   step — and for a statement whose consumers the scope does not
-   select: the induction principle's, a member's that a serve
-   bundle binds (its consumers reach it through a capability and
-   read no entry for it — read the bundle literals in
+   Adding a proof alone needs no engine suite and no source check. A
+   recording builds its member from Go and stores the certificate
+   that build produced; Integrity replays every stored certificate
+   under the tree's statements, in seconds. So a change to the
+   library is checked by what it invalidates. A restated member's
+   citers fail the replay by name (`invalid import`), however many
+   families they stand in: each is recorded again, and that recording
+   is its source check. A member whose own source moved after its
+   recording — its body, a claim, a table or helper it reads — is
+   named by `TestLintFamilyProofs`, which compares the source digest
+   its row carries with the source (a row recorded before the digest
+   existed carries none until its member is recorded again): it is
+   recorded again too. Whoever edits a recorded member, by hand or by
+   script, records it after the last edit; a sweep meant to leave the
+   builds alone is checked by a dry run of the members it touched
+   (`XUGO_RECORD_DRY_RUN=1`), never by a scope over their families.
+   If the work also changes engine or kernel code, run the affected
+   package tests described in `CONTRIBUTING.md`, “Daily development”.
+   CI groups Integrity and package tests in `Tests`. The independent
+   `Source check` job runs `sh library/integrity/prooflink.sh
+   source-check`, which regenerates every program from Go in memory
+   and checks it against the saved one. A local source check is for
+   what no recording covers, a change to how members are built: the
+   certificates all still replay, and only a build says whether the
+   Go still constructs them. An engine change that only adds — a
+   syntax, a rung, a gate — is checked by its own suites and
+   `XUGO_SOURCE_SCOPE` over the members it reaches, and the log says
+   what the scope did not cover. A local full source check runs for a
+   change to the kernel (`core/`) or to engine or framework code in a
+   way every member passes through — how a statement is parsed,
+   normalized or keyed, how replay or the recorder runs a step — and
+   for a restated member whose consumers reach it through a
+   capability and read no entry for it: the induction principle's, a
+   member's that a serve bundle binds (read the bundle literals in
    `library/serve` at scoping), or a policy-witness diff that leaves
-   the landing. It runs once, on the merged tree. An engine change
-   that only adds — a syntax, a rung, a gate — is checked by its
-   own suites and the scope over the members it reaches, and the log
-   says what the scope did not cover.
+   the landing. It runs once, on the merged tree.
 9. **Knowledge accumulates by tag.** Friction routes to the
    knowledge files below; promote on the second occurrence; a wall
    needs a repro. Never tighten the verification contract because a
@@ -932,9 +945,10 @@ it happens:
    READMEs are re-read, because a skeleton falsifies prose invariants
    silently ("no theorem here carries `is_topology`", "nothing here is
    stated about a particular space" — both fell to the first one).
-4. *Verify* as a landing: TestCards, the lint battery, the index gate
-   and the scoped source check — a card SKIPs ("served as its axiom"), so
-   the replay checks the proved members around it. The family graph
+4. *Verify* as a landing: Integrity (Step 6) — TestCards, the lint
+   battery, the index gate and the certificate replay; a card has no
+   certificate and is served as its axiom, so the replay checks the
+   proved members around it. The family graph
    takes an edge from every constant a statement spells, and
    `TestFamilyGraphAcyclic` refuses a card stated over a constant of a
    chapter that stands on the card's own chapter, naming it.
@@ -1168,7 +1182,10 @@ One preflight that costs one command:
   {text}`; a card written in parts enters as `add-goal {entry}`, its
   abbreviations with it); the landing REPLACES `family.Card(…)` in the
   card's own entry with `family.Theorem(<the same statement>, body)`
-  — same name, same Key, the members citing it untouched. A restated
+  — same name, same Key, the citers' source untouched, but every
+  theorem citing the card is re-recorded in the same run (its
+  certificate imported the card at the axiom door, which a proved
+  card no longer answers; the prover file's landing step says so). A restated
   statement re-keys: say so in the verdict, and the citers replay one
   hop. What a card's brief says of the corpus it reads off the corpus:
   a member it names as a proved model is one `query member` reports
@@ -1189,9 +1206,10 @@ One preflight that costs one command:
   it — only on the divisor's STRICT sign among the premises (out of an
   equation, on its being nonzero). A positive FACTOR cancels out of a
   hypothesis on its strict sign, with nothing cited. `real_pow(x, 2)` and
-  `x * x` are ONE unknown to the closer (a power with a literal exponent
-  is its monomial; measured on complex_abs.AbsSquare), so a brief
-  never prescribes `PowTwo` for arithmetic. The manual's Playbook
+  `x * x` are ONE unknown to the closer (a power is one factor of its
+  monomial, its base under its exponent, literal or symbolic; measured
+  on complex_abs.AbsSquare), so a brief never prescribes `PowTwo` or an
+  exponent law for arithmetic. The manual's Playbook
   section is the reference for all of these.
 - **A verb at a new shape.** A `Shape target:` that leans on a VERB at
   a shape the corpus has not used (`ByInduction` at a parameterized
@@ -1448,7 +1466,6 @@ each filler.
 cd "$(git rev-parse --show-toplevel)"
 N=<Name>; FAM=<path.Base of the family name>
 grep -rqE "Name:\s*\"$N\"" library/proofs/ --include='*.go' || echo "not registered"
-XUGO_SOURCE_ONE=$FAM.$N go test -count=1 -v -timeout=300s -run TestSourceCheck ./library/integrity/gates/
 sh library/integrity/prooflink.sh check >integrity.out 2>&1
 grep -rn TestThm library/proofs/ --include='*.go' | grep -v _test.go    # expect empty
 go build ./library/... && go vet ./library/... && go run ./library/cmd/xugo_fmt -l library/proofs/ && gofmt -l library/integrity/
@@ -1461,11 +1478,23 @@ is needed. A prover still editing one family can use
 `XUGO_LINT_SCOPE=<domain>/<family> go test -count=1 -run TestLint ./library/integrity/gates/`
 for quick feedback while other lanes work.
 
-The direct **source check** above verifies the changed Go body.
-`XUGO_SOURCE_ONE` takes the registered name (`<path.Base(family)>.<Name>`)
-and rejects a typo. Widen with `XUGO_SOURCE_SCOPE` to check the named
-families or members and their direct consumers across family boundaries
-when a statement or a row another family cites changes.
+No source check belongs here (rule 8). The prover's recording built
+the member from Go; Integrity verifies it without the verdict line: the
+member is registered, its key is its statement's, its certificate
+replays under the tree's statements, and the source digest in its row
+is the source's — a prover that edited after its last recording is
+named, and so is every citer a restatement left stale. Record what
+Integrity names and run it again. `XUGO_SOURCE_ONE` and
+`XUGO_SOURCE_SCOPE` are for a change to the engine.
+
+Read the recorder's log for its slow-build warning. CI's source check
+ends a member at 1200 s, on a runner about four times slower than this
+machine and under the check's own load, so a member the recorder warns
+about — a build past 167 s here — is not landed as it is: find the step (a sampler of
+the build goroutine's stack counted by proof source line, or a `by`
+probe of the leaf at a long budget) and restate how it is closed. The
+usual cause is a law cited where a guard is left to be read at its
+numerals, or one step handed several guarded laws to combine.
 
 **Evidence audit (every restructure verdict).** Pick one checkable
 engine claim the verdict makes and reproduce it in a fresh session
@@ -1523,8 +1552,10 @@ Keep the selector set for a scoped run. Verification requires a program
 for every selected proof. A missing or stale row after a rename, GC or
 merge calls for recording the surviving member under its current name.
 Use the ordinary member recorder for a changed proof or stale CNF.
-Keep Step 6's independent source check and Integrity. The certificate check
-alone cannot tell whether the current Go still builds the proof.
+Keep Step 6's Integrity. The certificate replay alone cannot tell
+whether the current Go still builds the proof; the source digest lint
+says whether the member's source is the one recorded, and an engine
+change is checked from source (rule 8).
 
 **Carry registered name changes into the family files.** Once the
 renamed source builds, run
@@ -1538,8 +1569,8 @@ recording only adds rows and a merge only unions them, so a blob
 holds rows no member reads until it is collected; nothing reads them,
 and no gate asks for their absence, so a landing, a merge and a review
 fix each leave the blob as it is. Collect once, at the session end
-(below): after the last merge and the last recording, before the
-scoped source check. Verify the collected blob with that check. Run
+(below): after the last merge and the last recording, before
+Integrity, whose row and binding lints verify the collected blob. Run
 `XUGO_FAMILY_GC=<domain>/<family> go test -count=1 -v -run
 '^TestRecordFamily$' ./library/integrity/gates/` for every family whose
 blob moved or that lost a member since the last commit (`git status
@@ -1587,9 +1618,10 @@ recorded it, including a proof-only change. Re-record any surviving
 member whose program the merge drops or reports as conflicting, once
 its final Go is in place. A member recorded in both trees — one
 card filled twice, one proof edited in both — keeps your rows and is
-named: the source check holds every member to its rows, and one it
-names is recorded again, alone. Then regenerate, and check the
-family's sources and direct consumers. Card-text constants
+named: its rows are one tree's and its merged source may be the
+other's, so it is recorded again, alone. Then regenerate, and run
+Integrity: the binding and source digest lints name any other member
+the merge left with rows or a program that are not its source's. Card-text constants
 collide when two agents each invented one: keep the family's one and
 point the others at it.
 
@@ -1736,14 +1768,16 @@ improve it.
 First bring the tree to the tip of the branch it will land on: the GC
 and every check below measure the tree that lands. Then GC every
 family whose blob moved or that lost a member (Step 6, one
-pass each), then check the source of every family this session touched
-(`XUGO_SOURCE_SCOPE`). Use the recorded family set and check it
+pass each), then run Integrity on the assembled tree (Step 6). Take the GC's
+families from the recorded family set and check it
 against the diff from the session's starting HEAD, including staged
 and unstaged changes, plus untracked files under `library/proofs/`.
 Include both families of a moved entry; distinguish pre-existing
 user changes using the initial status. A committed-only branch diff
-does not cover an uncommitted session. Run Integrity on the assembled
-tree (Step 6). Then rotate the log if it
+does not cover an uncommitted session. Integrity names every member
+the session left behind its statement, its imports, its rows or its
+source: record each and run it again. No source check runs here
+unless the session changed engine or kernel code (rule 8). Then rotate the log if it
 passed 1200 lines and this clone tracks it (§"Rotating the log").
 The landing is the user's to shape (rule 10): propose it — one commit
 of the chapter files and the policy witness, with the knowledge files

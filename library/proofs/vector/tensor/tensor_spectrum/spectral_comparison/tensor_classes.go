@@ -142,24 +142,16 @@ var TensorClassOrder = tensorClassOrderThm{family.Add(registry.ProofEntry{
 			a.Forward(
 				"change the source and target representatives",
 				func(b *Argument, tu Fact) {
-					xu := b.Have(
-						"compose the first comparison with the source change",
-						"site_restriction(R,J,X,U)",
-						By(xt, tu, site_tensor.RestrictionTrans.At(R, J, X, T, U)))
 					b.Show(
-						"compose with the target change",
-						By(xu, uy, site_tensor.RestrictionTrans.At(R, J, X, U, Y)))
+						"compose the three comparisons",
+						ByStructure(xt, tu, uy))
 				})
 			a.Backward(
 				"change back to the original representatives",
 				func(b *Argument, xy Fact) {
-					ty := b.Have(
-						"compose the comparison with the original source",
-						"site_restriction(R,J,T,Y)",
-						By(tx, xy, site_tensor.RestrictionTrans.At(R, J, T, X, Y)))
 					b.Show(
-						"compose with the original target",
-						By(ty, yu, site_tensor.RestrictionTrans.At(R, J, T, Y, U)))
+						"compose the three comparisons",
+						ByStructure(tx, xy, yu))
 				})
 		})
 		return ctx.Theorem(headline, func(
@@ -209,8 +201,6 @@ var TensorClassProduct = tensorClassProductThm{family.Add(registry.ProofEntry{
 		onT, onU Fact,
 	) {
 		ops := a.TermAs[RingOps[A]]("R")
-		repT := a.TermAs[SiteTensor[A, B]]("«representative»(«restrictionClass»(R, J, T))")
-		repU := a.TermAs[SiteTensor[A, B]]("«representative»(«restrictionClass»(R, J, U))")
 		nearT := a.Have(
 			"the representative of the first class restricts both ways with the tensor",
 			"site_tensor_on(R, J, «representative»(«restrictionClass»(R, J, T))) ∧ "+
@@ -230,7 +220,7 @@ var TensorClassProduct = tensorClassProductThm{family.Add(registry.ProofEntry{
 				"    site_product(R, "+
 				"        «representative»(«restrictionClass»(R, J, T)), "+
 				"        «representative»(«restrictionClass»(R, J, U))))",
-			By(nearT, nearU, At(site_tensor.ProductOn.Read(R), J, repT, repU)))
+			ByStructure(R, nearT, nearU))
 		down := a.Have(
 			"the product of the representatives restricts to the product of the tensors",
 			"site_restriction(R, "+
@@ -239,12 +229,7 @@ var TensorClassProduct = tensorClassProductThm{family.Add(registry.ProofEntry{
 				"        «representative»(«restrictionClass»(R, J, T)), "+
 				"        «representative»(«restrictionClass»(R, J, U))), "+
 				"    site_product(R, T, U))",
-			By(
-				R,
-				nearT,
-				nearU,
-				onRepresentatives,
-				tensor_restriction.ProductPreservesBothRestrictions.At(ops, J, repT, T, repU, U)))
+			ByStructure(R, nearT, nearU))
 		up := a.Have(
 			"the product of the tensors restricts to the product of the representatives",
 			"site_restriction(R, "+
@@ -253,12 +238,7 @@ var TensorClassProduct = tensorClassProductThm{family.Add(registry.ProofEntry{
 				"    site_product(R, "+
 				"        «representative»(«restrictionClass»(R, J, T)), "+
 				"        «representative»(«restrictionClass»(R, J, U))))",
-			By(
-				R,
-				nearT,
-				nearU,
-				onRepresentatives,
-				tensor_restriction.ProductPreservesBothRestrictions.At(ops, J, T, repT, U, repU)))
+			ByStructure(R, nearT, nearU))
 		a.Show(
 			"the two products lie on the sites and restrict to each other, so their classes agree",
 			By(
@@ -300,8 +280,6 @@ var TensorClassSum = tensorClassSumThm{family.Add(registry.ProofEntry{
 		nonempty, onT, onU Fact,
 	) {
 		ops := a.TermAs[RingOps[A]]("R")
-		repT := a.TermAs[SiteTensor[A, B]]("«representative»(«restrictionClass»(R, J, T))")
-		repU := a.TermAs[SiteTensor[A, B]]("«representative»(«restrictionClass»(R, J, U))")
 		nearT := a.Have(
 			"the representative of the first class restricts both ways with the tensor",
 			"site_tensor_on(R, J, «representative»(«restrictionClass»(R, J, T))) ∧ "+
@@ -317,7 +295,7 @@ var TensorClassSum = tensorClassSumThm{family.Add(registry.ProofEntry{
 		sumOn := a.Have(
 			"the direct sum of the tensors lies on the sites",
 			"site_tensor_on(R, J, site_direct_sum(R, J, T, U))",
-			By(onT, onU, At(site_tensor.DirectSumOn.Read(R), J, T, U)))
+			ByStructure(R, onT, onU))
 		representativesOn := a.Have(
 			"the direct sum of the representatives lies on the sites",
 			"site_tensor_on(R, "+
@@ -326,7 +304,7 @@ var TensorClassSum = tensorClassSumThm{family.Add(registry.ProofEntry{
 				"        J, "+
 				"        «representative»(«restrictionClass»(R, J, T)), "+
 				"        «representative»(«restrictionClass»(R, J, U))))",
-			By(nearT, nearU, At(site_tensor.DirectSumOn.Read(R), J, repT, repU)))
+			ByStructure(R, nearT, nearU))
 		down := a.Have(
 			"the sum of the representatives restricts to the sum of the tensors",
 			"site_restriction(R, "+
@@ -336,12 +314,7 @@ var TensorClassSum = tensorClassSumThm{family.Add(registry.ProofEntry{
 				"        «representative»(«restrictionClass»(R, J, T)), "+
 				"        «representative»(«restrictionClass»(R, J, U))), "+
 				"    site_direct_sum(R, J, T, U))",
-			By(
-				R,
-				nonempty,
-				nearT,
-				nearU,
-				tensor_restriction.DirectSumPreservesBothRestrictions.At(ops, J, repT, T, repU, U)))
+			ByStructure(R, nonempty, nearT, nearU))
 		up := a.Have(
 			"the sum of the tensors restricts to the sum of the representatives",
 			"site_restriction(R, "+
@@ -351,12 +324,7 @@ var TensorClassSum = tensorClassSumThm{family.Add(registry.ProofEntry{
 				"        J, "+
 				"        «representative»(«restrictionClass»(R, J, T)), "+
 				"        «representative»(«restrictionClass»(R, J, U))))",
-			By(
-				R,
-				nonempty,
-				nearT,
-				nearU,
-				tensor_restriction.DirectSumPreservesBothRestrictions.At(ops, J, T, repT, U, repU)))
+			ByStructure(R, nonempty, nearT, nearU))
 		a.Show(
 			"the two sums restrict to each other, so their classes agree",
 			By(
@@ -392,7 +360,7 @@ var TensorClassProductMonoid = tensorClassProductMonoidThm{family.Add(registry.P
 		unitOn := a.Have(
 			"the unit tensor lies on the sites",
 			"site_tensor_on(R, J, site_unit(R))",
-			By(finiteJ, At(site_tensor.UnitOn.Read(R), J)))
+			ByStructure(R, finiteJ))
 		unitClass := a.Have(
 			"so the unit class is a class",
 			"«unitClass»(R, J) ∈ «tensorClasses»(R, J)",
@@ -430,30 +398,19 @@ var TensorClassProductMonoid = tensorClassProductMonoidThm{family.Add(registry.P
 				T := b.FixAs[SiteTensor[A, B]]("T")
 				U := b.FixAs[SiteTensor[A, B]]("U")
 				onBoth := b.Assume()
-				productsOn := b.Have(
-					"both products lie on the sites",
-					"site_tensor_on(R, J, site_product(R, T, U)) ∧ site_tensor_on(R, J, site_product(R, U, T))",
-					By(onBoth, At(site_tensor.ProductOn.Read(R), J, T, U), At(site_tensor.ProductOn.Read(R), J, U, T)))
-				swapped := b.Have(
-					"the two products restrict to each other",
-					"site_restriction(R, J, site_product(R, T, U), site_product(R, U, T)) ∧ "+
-						"site_restriction(R, J, site_product(R, U, T), site_product(R, T, U))",
+				TU := b.TermAs[SiteTensor[A, B]]("site_product(R, T, U)")
+				UT := b.TermAs[SiteTensor[A, B]]("site_product(R, U, T)")
+				sameProducts := b.Have(
+					"swapping the factors gives restrictions both ways, hence equal classes",
+					"«restrictionClass»(R, J, site_product(R, T, U)) = «restrictionClass»(R, J, site_product(R, U, T))",
 					By(
 						R,
 						onBoth,
+						site_tensor.ProductOn.At(ops, J, T, U),
+						site_tensor.ProductOn.At(ops, J, U, T),
 						tensor_restriction.ProductCommutativeUpToRestriction.At(ops, J, T, U),
-						tensor_restriction.ProductCommutativeUpToRestriction.At(ops, J, U, T)))
-				sameProducts := b.Have(
-					"so they have the same class",
-					"«restrictionClass»(R, J, site_product(R, T, U)) = «restrictionClass»(R, J, site_product(R, U, T))",
-					By(
-						productsOn,
-						swapped,
-						TensorClassEquality.At(
-							ops,
-							J,
-							b.TermAs[SiteTensor[A, B]]("site_product(R, T, U)"),
-							b.TermAs[SiteTensor[A, B]]("site_product(R, U, T)"))))
+						tensor_restriction.ProductCommutativeUpToRestriction.At(ops, J, U, T),
+						TensorClassEquality.At(ops, J, TU, UT)))
 				b.Show(
 					"each product of classes is the class of a product",
 					By(
@@ -478,7 +435,7 @@ var TensorClassProductMonoid = tensorClassProductMonoidThm{family.Add(registry.P
 				withUnitOn := b.Have(
 					"the product with the unit lies on the sites",
 					"site_tensor_on(R, J, site_product(R, T, site_unit(R)))",
-					By(onT, unitOn, At(site_tensor.ProductOn.Read(R), J, T, unit)))
+					ByStructure(R, onT, unitOn))
 				unitDrops := b.Have(
 					"the product with the unit restricts both ways with the tensor",
 					"site_restriction(R, J, T, site_product(R, T, site_unit(R))) ∧ "+
@@ -517,36 +474,27 @@ var TensorClassProductMonoid = tensorClassProductMonoidThm{family.Add(registry.P
 				onAll := b.Assume()
 				TU := b.TermAs[SiteTensor[A, B]]("site_product(R, T, U)")
 				UV := b.TermAs[SiteTensor[A, B]]("site_product(R, U, V)")
-				rightFirst := b.TermAs[SiteTensor[A, B]]("site_product(R, T, site_product(R, U, V))")
-				leftFirst := b.TermAs[SiteTensor[A, B]]("site_product(R, site_product(R, T, U), V)")
 				productsOn := b.Have(
-					"the partial and the full products lie on the sites",
-					"site_tensor_on(R, J, site_product(R, T, U)) ∧ "+
-						"site_tensor_on(R, J, site_product(R, U, V)) ∧ "+
-						"site_tensor_on(R, J, site_product(R, T, site_product(R, U, V))) ∧ "+
-						"site_tensor_on(R, J, site_product(R, site_product(R, T, U), V))",
-					By(
-						onAll,
-						At(site_tensor.ProductOn.Read(R), J, T, U),
-						At(site_tensor.ProductOn.Read(R), J, U, V),
-						At(site_tensor.ProductOn.Read(R), J, T, UV),
-						At(site_tensor.ProductOn.Read(R), J, TU, V)))
-				regrouped := b.Have(
-					"the two bracketings restrict to each other",
-					"site_restriction(R, "+
-						"    J, "+
-						"    site_product(R, site_product(R, T, U), V), "+
-						"    site_product(R, T, site_product(R, U, V))) ∧ "+
-						"site_restriction(R, "+
-						"    J, "+
-						"    site_product(R, T, site_product(R, U, V)), "+
-						"    site_product(R, site_product(R, T, U), V))",
-					By(R, onAll, tensor_restriction.ProductAssociativeUpToRestriction.At(ops, J, T, U, V)))
+					"both partial products lie on the sites",
+					"site_tensor_on(R, J, site_product(R, T, U)) ∧ site_tensor_on(R, J, site_product(R, U, V))",
+					ByStructure(R, onAll))
 				sameProducts := b.Have(
-					"so they have the same class",
+					"regrouping the factors gives restrictions both ways, hence equal classes",
 					"«restrictionClass»(R, J, site_product(R, T, site_product(R, U, V))) = "+
 						"«restrictionClass»(R, J, site_product(R, site_product(R, T, U), V))",
-					By(productsOn, regrouped, TensorClassEquality.At(ops, J, rightFirst, leftFirst)))
+					By(
+						R,
+						onAll,
+						site_tensor.ProductOn.At(ops, J, U, V),
+						site_tensor.ProductOn.At(ops, J, T, UV),
+						site_tensor.ProductOn.At(ops, J, T, U),
+						site_tensor.ProductOn.At(ops, J, TU, V),
+						tensor_restriction.ProductAssociativeUpToRestriction.At(ops, J, T, U, V),
+						TensorClassEquality.At(
+							ops,
+							J,
+							b.TermAs[SiteTensor[A, B]]("site_product(R, T, site_product(R, U, V))"),
+							b.TermAs[SiteTensor[A, B]]("site_product(R, site_product(R, T, U), V)"))))
 				b.Show(
 					"each product of classes is the class of a product",
 					By(
@@ -885,12 +833,7 @@ var TensorNumeralClassDiagonal = tensorNumeralClassDiagonalThm{family.Add(regist
 			unitDiagonalOn := a.Have(
 				"the diagonal on the zero label lies on the sites",
 				"site_tensor_on(R, J, site_diagonal(R, J, {λk:num. 0}))",
-				By(
-					finiteJ,
-					oneLabel,
-					zeroLabelAlone,
-					set_order.SubsetRefl.Inst[B]().At(J),
-					At(site_tensor.DiagonalOn.Read(R), J, J, singleZero)))
+				ByStructure(R, finiteJ, zeroLabelAlone, set_order.SubsetRefl.Inst[B]().At(J)))
 			downToUnit := a.Have(
 				"the diagonal with one numbered label restricts to the diagonal on the zero label",
 				"site_restriction(R, J, site_diagonal(R, J, number_labels(1)), site_diagonal(R, J, {λk:num. 0}))",
@@ -951,7 +894,7 @@ var TensorNumeralClassDiagonal = tensorNumeralClassDiagonalThm{family.Add(regist
 							"        J, "+
 							"        site_diagonal(R, J, number_labels(1)), "+
 							"        site_diagonal(R, J, number_labels(n))))",
-						By(diagonalOneOn, diagonalNOn, At(site_tensor.DirectSumOn.Read(R), J, diagonalOne, diagonalN)))
+						ByStructure(R, diagonalOneOn, diagonalNOn))
 					sumClass := b.Have(
 						"the sum of their classes is the class of their sum",
 						"«classSum»(R, "+
@@ -1086,10 +1029,7 @@ var TensorClassesStrassenOrder = tensorClassesStrassenOrderThm{family.Add(regist
 						"both sums lie on the sites",
 						"site_tensor_on(R, J, site_direct_sum(R, J, T, U)) ∧ "+
 							"site_tensor_on(R, J, site_direct_sum(R, J, U, T))",
-						By(
-							onBoth,
-							At(site_tensor.DirectSumOn.Read(R), J, T, U),
-							At(site_tensor.DirectSumOn.Read(R), J, U, T)))
+						ByStructure(R, onBoth))
 					swapped := b.Have(
 						"the two sums restrict to each other",
 						"site_restriction(R, J, site_direct_sum(R, J, T, U), site_direct_sum(R, J, U, T)) ∧ "+
@@ -1126,7 +1066,7 @@ var TensorClassesStrassenOrder = tensorClassesStrassenOrderThm{family.Add(regist
 					withZeroOn := b.Have(
 						"the sum with the empty diagonal lies on the sites",
 						"site_tensor_on(R, J, site_direct_sum(R, J, T, site_diagonal(R, J, ∅)))",
-						By(onT, zeroOn, At(site_tensor.DirectSumOn.Read(R), J, T, zero)))
+						ByStructure(R, onT, zeroOn))
 					zeroDrops := b.Have(
 						"the sum with the empty diagonal restricts both ways with the tensor",
 						"site_restriction(R, J, T, site_direct_sum(R, J, T, site_diagonal(R, J, ∅))) ∧ "+
@@ -1174,12 +1114,7 @@ var TensorClassesStrassenOrder = tensorClassesStrassenOrderThm{family.Add(regist
 							"site_tensor_on(R, J, site_direct_sum(R, J, U, V)) ∧ "+
 							"site_tensor_on(R, J, site_direct_sum(R, J, T, site_direct_sum(R, J, U, V))) ∧ "+
 							"site_tensor_on(R, J, site_direct_sum(R, J, site_direct_sum(R, J, T, U), V))",
-						By(
-							onAll,
-							At(site_tensor.DirectSumOn.Read(R), J, T, U),
-							At(site_tensor.DirectSumOn.Read(R), J, U, V),
-							At(site_tensor.DirectSumOn.Read(R), J, T, UV),
-							At(site_tensor.DirectSumOn.Read(R), J, TU, V)))
+						ByStructure(R, onAll))
 					regrouped := b.Have(
 						"the two bracketings restrict to each other",
 						"site_restriction(R, "+
@@ -1542,23 +1477,17 @@ var TensorClassesStrassenOrder = tensorClassesStrassenOrderThm{family.Add(regist
 									UV := c.TermAs[SiteTensor[A, B]]("site_direct_sum(R, J, U, V)")
 									TU := c.TermAs[SiteTensor[A, B]]("site_product(R, T, U)")
 									TV := c.TermAs[SiteTensor[A, B]]("site_product(R, T, V)")
-									sumOn := c.Have(
-										"the sum of the last two lies on the sites",
-										"site_tensor_on(R, J, site_direct_sum(R, J, U, V))",
-										By(onU, onV, At(site_tensor.DirectSumOn.Read(R), J, U, V)))
-									productsOn := c.Have(
-										"the products with the first lie on the sites",
-										"site_tensor_on(R, J, site_product(R, T, U)) ∧ site_tensor_on(R, J, site_product(R, T, V))",
-										By(
-											onT,
-											onU,
-											onV,
-											At(site_tensor.ProductOn.Read(R), J, T, U),
-											At(site_tensor.ProductOn.Read(R), J, T, V)))
-									leftOn := c.Have(
-										"the product with the sum lies on the sites",
-										"site_tensor_on(R, J, site_product(R, T, site_direct_sum(R, J, U, V)))",
-										By(onT, sumOn, At(site_tensor.ProductOn.Read(R), J, T, UV)))
+									partsOn := c.Have(
+										"the sum and the two products lie on the sites",
+										"site_tensor_on(R, J, site_direct_sum(R, J, U, V)) ∧ "+
+											"site_tensor_on(R, J, site_product(R, T, U)) ∧ "+
+											"site_tensor_on(R, J, site_product(R, T, V))",
+										ByStructure(R, onAll))
+									bothOn := c.Have(
+										"both sides of the distributive law lie on the sites",
+										"site_tensor_on(R, J, site_product(R, T, site_direct_sum(R, J, U, V))) ∧ "+
+											"site_tensor_on(R, J, site_direct_sum(R, J, site_product(R, T, U), site_product(R, T, V)))",
+										ByStructure(R, onT, partsOn))
 									distributes := c.Have(
 										"the product distributes over the sum up to restriction",
 										"site_restriction(R, "+
@@ -1577,13 +1506,11 @@ var TensorClassesStrassenOrder = tensorClassesStrassenOrderThm{family.Add(regist
 											onV,
 											tensor_restriction.TensorDistributivityUpToRestriction.At(ops, J, T, U, V)))
 									sameClasses := c.Have(
-										"so both sides, the sum of the products lying on the sites too, have one class",
+										"so both sides have the same class",
 										"«restrictionClass»(R, J, site_product(R, T, site_direct_sum(R, J, U, V))) = "+
 											"«restrictionClass»(R, J, site_direct_sum(R, J, site_product(R, T, U), site_product(R, T, V)))",
 										By(
-											leftOn,
-											productsOn,
-											At(site_tensor.DirectSumOn.Read(R), J, TU, TV),
+											bothOn,
 											distributes,
 											TensorClassEquality.At(
 												ops,
@@ -1598,8 +1525,7 @@ var TensorClassesStrassenOrder = tensorClassesStrassenOrderThm{family.Add(regist
 											onT,
 											onU,
 											onV,
-											sumOn,
-											productsOn,
+											partsOn,
 											sameClasses,
 											TensorClassSum.At(ops, J, U, V),
 											TensorClassProduct.At(ops, J, T, UV),
@@ -1614,7 +1540,7 @@ var TensorClassesStrassenOrder = tensorClassesStrassenOrderThm{family.Add(regist
 									sumOn := c.Have(
 										"the sum lies on the sites",
 										"site_tensor_on(R, J, site_direct_sum(R, J, T, U))",
-										By(onT, onU, At(site_tensor.DirectSumOn.Read(R), J, T, U)))
+										ByStructure(R, onT, onU))
 									below := c.Have(
 										"a tensor restricts from its sum with another",
 										"site_restriction(R, J, T, site_direct_sum(R, J, T, U))",
@@ -1673,22 +1599,11 @@ var TensorClassesStrassenOrder = tensorClassesStrassenOrderThm{family.Add(regist
 														"both sums lie on the sites",
 														"site_tensor_on(R, J, site_direct_sum(R, J, T, V)) ∧ "+
 															"site_tensor_on(R, J, site_direct_sum(R, J, U, V))",
-														By(
-															onT,
-															onU,
-															onV,
-															At(site_tensor.DirectSumOn.Read(R), J, T, V),
-															At(site_tensor.DirectSumOn.Read(R), J, U, V)))
+														ByStructure(R, onAll))
 													sumsRestrict := d.Have(
 														"the restriction extends to the sums",
 														"site_restriction(R, J, site_direct_sum(R, J, T, V), site_direct_sum(R, J, U, V))",
-														By(
-															R,
-															nonempty,
-															onV,
-															restricts,
-															site_tensor.RestrictionRefl.At(ops, J, V),
-															tensor_restriction.DirectSumPreservesBothRestrictions.At(ops, J, T, U, V, V)))
+														ByStructure(R, nonempty, onV, restricts))
 													d.Show(
 														"the classes of the sums are the sums of the classes",
 														By(
@@ -1711,21 +1626,11 @@ var TensorClassesStrassenOrder = tensorClassesStrassenOrderThm{family.Add(regist
 													productsOn := d.Have(
 														"both products lie on the sites",
 														"site_tensor_on(R, J, site_product(R, T, V)) ∧ site_tensor_on(R, J, site_product(R, U, V))",
-														By(
-															onT,
-															onU,
-															onV,
-															At(site_tensor.ProductOn.Read(R), J, T, V),
-															At(site_tensor.ProductOn.Read(R), J, U, V)))
+														ByStructure(R, onAll))
 													productsRestrict := d.Have(
 														"the restriction extends to the products",
 														"site_restriction(R, J, site_product(R, T, V), site_product(R, U, V))",
-														By(
-															R,
-															onV,
-															restricts,
-															site_tensor.RestrictionRefl.At(ops, J, V),
-															tensor_restriction.ProductPreservesBothRestrictions.At(ops, J, T, U, V, V)))
+														ByStructure(R, onV, restricts))
 													d.Show(
 														"the classes of the products are the products of the classes",
 														By(

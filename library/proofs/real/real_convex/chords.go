@@ -1,13 +1,12 @@
 // chords.go — convexity read through the slopes of chords: the
-// three-chord lemma, its converse, and the constancy of a convex function
-// on the whole line that is bounded above.
+// three-chord lemma, its converse, no fall after a rise, and what a
+// bound above forces.
 
 package real_convex
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_field"
-	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -227,13 +226,129 @@ var ConvexIffChordSlopes = convexIffChordSlopesThm{family.Add(registry.ProofEntr
 		}),
 })}
 
+// ConvexNoFallAfterRise — a convex function does not fall after a rise:
+// for x < y < z with x and z in a set where f is convex, f(x) ≤ f(y)
+// gives f(y) ≤ f(z). By the three-chord lemma the chord from y to z is
+// at least as steep as the chord from x to y, which does not fall.
+var ConvexNoFallAfterRise = convexNoFallAfterRiseThm{family.Add(registry.ProofEntry{
+	Name: "ConvexNoFallAfterRise",
+	Key:  "prop_a845032e7107ab00",
+	Build: family.Theorem(Statement{
+		Binders: "∀f:real → real. ∀s:set(real). ∀x y z:real.",
+		Hypotheses: []string{
+			"real_convex_on(s, f)",
+			"x ∈ s",
+			"z ∈ s",
+			"x < y",
+			"y < z",
+			"f(x) ≤ f(y)",
+		},
+		Conclusion: "f(y) ≤ f(z)",
+	}, func(
+		a *Argument,
+		f *Arrow[Real, Real],
+		s *Expr[Set[Real]],
+		x, y, z *Expr[Real],
+		convex, xIn, zIn, xy, yz, rise Fact,
+	) {
+		a.Show(
+			"the chord from y to z is at least as steep as the chord from x to y, which does not fall",
+			ByArith(ConvexChordSlopes.At(f, s, x, y, z), convex, xIn, zIn, xy, yz, rise))
+	}),
+})}
+
+// ConvexBoundedAboveNoRise — a function convex on a set s that holds every
+// point above each of its points, and bounded above on s, does not increase
+// on s. Were f to rise from x to y, its chord slope m there would be
+// positive, and by the three-chord lemma the chord from y to y + h, a point
+// of s since it lies above x, is at least as steep, so
+// f(y + h) ≥ f(y) + m·h, which is B + 1 at h = (B − f(y) + 1)/m.
+var ConvexBoundedAboveNoRise = convexBoundedAboveNoRiseThm{family.Add(registry.ProofEntry{
+	Name: "ConvexBoundedAboveNoRise",
+	Key:  "prop_f178d3d60c41f18a",
+	Build: family.Theorem(Statement{
+		Binders: "∀f:real → real. ∀s:set(real). ∀x y:real.",
+		Hypotheses: []string{
+			"real_convex_on(s, f)",
+			"∃B:real. ∀t:real. t ∈ s ⇒ f(t) ≤ B",
+			"∀t u:real. t ∈ s ∧ t ≤ u ⇒ u ∈ s",
+			"x ∈ s",
+			"x ≤ y",
+		},
+		Conclusion: "f(y) ≤ f(x)",
+	}, func(
+		a *Argument,
+		f *Arrow[Real, Real],
+		s *Expr[Set[Real]],
+		x, y *Expr[Real],
+		convex, bounded, upward, xIn, order Fact,
+	) {
+		_, bound := a.UnpackAs[Real](bounded, "B")
+		rises := a.SupposeNot()
+		xy := a.Have(
+			"x lies strictly below y, since f differs at the two",
+			"x < y",
+			ByArith(rises, order))
+		_, mDef := a.LetAs[Real]("m", "(f(y) - f(x)) / (y - x)")
+		mPos := a.Have(
+			"the chord from x to y rises",
+			"&0 < m",
+			ByArith(rises, mDef, xy))
+		_, hDef := a.LetAs[Real]("h", "(B - f(y) + &1) / m")
+		hPos := a.Have(
+			"the step h is positive, since f(y) ≤ B",
+			"&0 < h",
+			ByArith(bound.At(y), upward.At(x, y), xIn, order, hDef, mPos))
+		z := a.TermAs[Real]("y + h")
+		zIn := a.Have(
+			"y + h lies in s, above x",
+			"y + h ∈ s",
+			ByArith(upward.At(x, z), xIn, xy, hPos))
+		chord := a.Have(
+			"the chord from y to y + h is at least as steep as the chord from x to y",
+			"m ≤ (f(y + h) - f(y)) / h",
+			ByArith(ConvexChordSlopes.At(f, s, x, y, z), convex, xIn, zIn, xy, hPos, mDef))
+		a.Show(
+			"so f(y + h) ≥ f(y) + m·h = B + 1, above the bound",
+			ByArith(bound.At(z), zIn, chord, hDef, hPos, mPos))
+	}),
+})}
+
+// ConvexBoundedAboveDecreasing — a function convex on the positive
+// half-line and bounded above there does not increase: the half-line holds
+// every point above each of its points, so ConvexBoundedAboveNoRise
+// applies.
+var ConvexBoundedAboveDecreasing = convexBoundedAboveDecreasingThm{family.Add(registry.ProofEntry{
+	Name: "ConvexBoundedAboveDecreasing",
+	Key:  "prop_e163e5d85a99c888",
+	Build: family.Theorem(Statement{
+		Binders: "∀f:real → real. ∀x y:real.",
+		Hypotheses: []string{
+			"real_convex_on({t:real | &0 < t}, f)",
+			"∃B:real. ∀t:real. &0 < t ⇒ f(t) ≤ B",
+			"&0 < x",
+			"x ≤ y",
+		},
+		Conclusion: "f(y) ≤ f(x)",
+	}, func(
+		a *Argument,
+		f *Arrow[Real, Real],
+		convex, bounded Fact,
+		x, y *Expr[Real],
+		positive, order Fact,
+	) {
+		half := a.TermAs[Set[Real]]("{t:real | &0 < t}")
+		a.Show(
+			"the positive half-line holds every point above each of its points, so f does not rise there",
+			ByArith(ConvexBoundedAboveNoRise.At(f, half, x, y), convex, bounded, positive, order))
+	}),
+})}
+
 // ConvexBoundedAboveConstant — a convex function on the whole real line
-// that is bounded above by B is constant. Were f to rise from x to y, its
-// chord slope m there would be positive, and by the three-chord lemma the
-// chord from y to y + h is at least as steep, so f(y + h) ≥ f(y) + m·h,
-// which is B + 1 at h = (B − f(y) + 1)/m. A fall from x to y is the mirror:
-// the chord from x − h to x falls at least as steeply, and f(x − h) passes
-// B the same way.
+// that is bounded above is constant. It does not rise, the whole line
+// holding every point above each of its points (ConvexBoundedAboveNoRise).
+// Nor does its reflection x ↦ f(−x), which is convex with the same bound, and
+// so f does not fall.
 var ConvexBoundedAboveConstant = convexBoundedAboveConstantThm{family.Add(registry.ProofEntry{
 	Name: "ConvexBoundedAboveConstant",
 	Key:  "prop_9cc360cf104ebcc9",
@@ -247,78 +362,38 @@ var ConvexBoundedAboveConstant = convexBoundedAboveConstantThm{family.Add(regist
 		},
 		Conclusion: "f(s) = f(t)",
 	}, func(a *Argument, f *Arrow[Real, Real], convex, bounded Fact, s, t *Expr[Real]) {
-		_, bound := a.UnpackAs[Real](bounded, "B")
 		line := a.TermAs[Set[Real]]("𝕌")
 		noRise := a.Have(
-			"f never rises: the chord beyond a rise would carry f past B",
-			"∀x y:real. x < y ⇒ f(y) ≤ f(x)",
+			"f never rises, the whole line holding every point above each of its points",
+			"∀x y:real. x ≤ y ⇒ f(y) ≤ f(x)",
+			BySets(convex, bounded, At(ConvexBoundedAboveNoRise, f, line)))
+		reflected := a.TermAs[Fun[Real, Real]]("λx:real. f(-x)")
+		reflectedConvex := a.Have(
+			"the reflection x ↦ f(−x) is convex too: −(c·x + (1 − c)·y) is −x and −y weighted alike",
+			"real_convex_on(𝕌, λx:real. f(-x))",
+			Unfold(RealConvexOnDef),
 			Derive(func(b *Argument) {
-				x := b.FixAs[Real]()
-				y := b.FixAs[Real]()
-				xy := b.Assume()
-				rises := b.SupposeNot()
-				_, mDef := b.LetAs[Real]("m", "(f(y) - f(x)) / (y - x)")
-				mPos := b.Have(
-					"the chord from x to y rises",
-					"&0 < m",
-					ByArith(rises, mDef, xy))
-				_, hDef := b.LetAs[Real]("h", "(B - f(y) + &1) / m")
-				hPos := b.Have(
-					"the step h is positive, since f(y) ≤ B",
-					"&0 < h",
-					ByArith(bound.At(y), hDef, mPos))
-				z := b.TermAs[Real]("y + h")
-				chord := b.Have(
-					"the chord from y to y + h is at least as steep as the chord from x to y",
-					"m ≤ (f(y + h) - f(y)) / h",
-					ByArith(
-						ConvexChordSlopes.At(f, line, x, y, z),
-						convex,
-						At(set_basic.InUniv.Inst[Real](), x),
-						At(set_basic.InUniv.Inst[Real](), z),
-						xy,
-						hPos,
-						mDef))
+				b.FixAs[Real]("x")
+				b.FixAs[Real]("y")
+				c := b.FixAs[Real]("c")
+				weight := b.Assume()
+				opposite := b.Have(
+					"the opposite of the weighted point is the weighted point of the opposites",
+					"-(c * x + (&1 - c) * y) = c * -x + (&1 - c) * -y",
+					ByArith())
 				b.Show(
-					"so f(y + h) ≥ f(y) + m·h = B + 1, above the bound",
-					ByArith(bound.At(z), chord, hDef, hPos, mPos))
+					"so the bound is that of f at −x and −y",
+					opposite.Rw(),
+					BySets(weight, convex.At(b.TermAs[Real]("-x"), b.TermAs[Real]("-y"), c)))
 			}))
 		noFall := a.Have(
-			"f never falls: the chord before a fall would carry f past B",
-			"∀x y:real. x < y ⇒ f(x) ≤ f(y)",
-			Derive(func(b *Argument) {
-				x := b.FixAs[Real]()
-				y := b.FixAs[Real]()
-				xy := b.Assume()
-				falls := b.SupposeNot()
-				_, mDef := b.LetAs[Real]("m", "(f(x) - f(y)) / (y - x)")
-				mPos := b.Have(
-					"the chord from x to y falls",
-					"&0 < m",
-					ByArith(falls, mDef, xy))
-				_, hDef := b.LetAs[Real]("h", "(B - f(x) + &1) / m")
-				hPos := b.Have(
-					"the step h is positive, since f(x) ≤ B",
-					"&0 < h",
-					ByArith(bound.At(x), hDef, mPos))
-				z := b.TermAs[Real]("x - h")
-				chord := b.Have(
-					"the chord from x − h to x falls at least as steeply as the chord from x to y",
-					"(f(x) - f(x - h)) / h ≤ -m",
-					ByArith(
-						ConvexChordSlopes.At(f, line, z, x, y),
-						convex,
-						At(set_basic.InUniv.Inst[Real](), z),
-						At(set_basic.InUniv.Inst[Real](), y),
-						xy,
-						hPos,
-						mDef))
-				b.Show(
-					"so f(x − h) ≥ f(x) + m·h = B + 1, above the bound",
-					ByArith(bound.At(z), chord, hDef, hPos, mPos))
-			}))
+			"so the reflection never rises, and f never falls",
+			"∀x y:real. x ≤ y ⇒ f(-y) ≤ f(-x)",
+			BySets(reflectedConvex, bounded, At(ConvexBoundedAboveNoRise, reflected, line)))
+		minusS := a.TermAs[Real]("-s")
+		minusT := a.TermAs[Real]("-t")
 		a.Show(
 			"neither rising nor falling between s and t, in either order, f takes one value at both",
-			ByArith(noRise.At(s, t), noRise.At(t, s), noFall.At(s, t), noFall.At(t, s)))
+			ByArith(noRise.At(s, t), noRise.At(t, s), noFall.At(minusS, minusT), noFall.At(minusT, minusS)))
 	}),
 })}

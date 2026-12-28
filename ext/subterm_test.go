@@ -251,3 +251,131 @@ func TestAdaptiveMemoSizeArm(t *testing.T) {
 		t.Fatal("ArmFor replaced a live memo")
 	}
 }
+
+// A λ-headed subterm that sits under a binder of another type than its
+// own: the enumeration wraps it with that binder, and the wrapped term
+// is a subterm of the whole by IsSub's reading as well.
+func TestIsSubAbsUnderBinderOfAnotherType(t *testing.T) {
+	s := Var("s", MakeFun(TypeInd, TypeBool))
+	g := Var("g", TypeInd)
+	k := Var("k", TypeInd)
+	F := Var("F", MakeFun(MakeFun(TypeInd, TypeBool), TypeBool))
+
+	inner := g.To(ForAll(k)(s.Apply(k)))
+	whole := ForAll(s)(F.Apply(inner))
+	wrapped := s.To(inner)
+
+	vars, body := MatchesAbs(wrapped)
+	sVar, _ := s.AsVar()
+	added, ok := ReverseAbsFreeVarsMatch(vars, body)(inner, sVar)
+	assert.True(t, ok)
+	assert.True(t, len(added) == 1 && added[0].EqualsVar(sVar))
+
+	assert.True(t, IsSub(wrapped, whole))
+	for sub := range SubTerms(whole) {
+		assert.True(t, IsSub(sub, whole), "%s", PrintTerm(sub))
+	}
+	assert.True(t, InsideQuantifierBoolOp(whole).AlphaEquals(wrapped))
+}
+
+// insideQuantifierBoolOpByEnumeration is InsideQuantifierBoolOp as its
+// contract states it: the first term SubTerms enumerates whose body under
+// its abstractions is a quantifier, and then, component by component, a
+// binary connective. The walk the function runs is held to it.
+func insideQuantifierBoolOpByEnumeration(t Term) Term {
+	_t := absQuantifier(t)
+	for s := range SubTerms(_t) {
+		if s.Equals(_t) {
+			continue
+		}
+		_, body := MatchesAbs(s)
+		if !MatchesFORALL(body).IsZero() || !MatchesEXISTS(body).IsZero() || !MatchesUNIQUE(body).IsZero() {
+			return s
+		}
+	}
+	absVars, body := MatchesAbs(_t)
+	for _, term := range decomposeBinaryOp(body) {
+		for s := range SubTerms(ReverseAbsFreeVars(term, absVars...)) {
+			if s.Equals(body) {
+				continue
+			}
+			_, inner := MatchesAbs(s)
+			if _, _, ok := BinaryBooleanOpMatchers(inner); ok {
+				return s
+			}
+		}
+	}
+	return nil
+}
+
+// TestInsideQuantifierBoolOpWalksAsTheEnumeration: the walk answers what
+// the enumeration answers, the same term and the same wrapping, on the
+// shapes the denoting stage meets — a quantifier under a function
+// argument beneath the prefix, one beneath binders of another type, a
+// prefix whose body is itself a quantifier (the enumeration's root is
+// skipped and its body, wrapped, is the root again), a connective inside
+// an atom, several candidates where the first in enumeration order is
+// the answer, a term with nothing inside, and a term past the shared-DAG
+// gate.
+func TestInsideQuantifierBoolOpWalksAsTheEnumeration(t *testing.T) {
+	ind := TypeInd
+	b := core.TypeBool()
+	fun := func(ts ...core.HolType) core.HolType {
+		r := ts[len(ts)-1]
+		for i := len(ts) - 2; i >= 0; i-- {
+			r = core.MakeFun(ts[i], r)
+		}
+		return r
+	}
+	x, y, z, u := Var("x", ind), Var("y", ind), Var("z", ind), Var("u", ind)
+	g := Var("g", fun(ind, b))
+	P := Var("P", fun(ind, b))
+	Q := Var("Q", fun(ind, ind, b))
+	R := Var("R", fun(ind, ind, ind, b))
+	S := Var("S", fun(fun(ind, b), ind))
+	F := Var("F", fun(fun(ind, b), b))
+
+	inner := y.To(Exists(z)(R.Apply(x, y, z)))
+	shapes := []*TermWrapper{
+		// ∀x. P(S(λy. ∃z. R(x, y, z))) ∧ Q(x, x)
+		ForAll(x)(P.Apply(S.Apply(inner)).And(Q.Apply(x, x))),
+		// ∀g. F(λu. ∀x. g(x)): the λ sits under a binder of another type.
+		ForAll(g)(F.Apply(u.To(ForAll(x)(g.Apply(x))))),
+		// ∀x. ∃y. Q(x, y): the body under the prefix is a quantifier of the
+		// other kind, and nothing is inside an atom.
+		ForAll(x)(Exists(y)(Q.Apply(x, y))),
+		// ∀x. ∃y. Q(x, y) ∧ P(S(λz. ∀u. R(x, z, u))).
+		ForAll(x)(Exists(y)(Q.Apply(x, y).And(P.Apply(S.Apply(z.To(ForAll(u)(R.Apply(x, z, u)))))))),
+		// ∀x. P(S(λy. Q(x, y) ∧ P(y))): a connective inside an atom.
+		ForAll(x)(P.Apply(S.Apply(y.To(Q.Apply(x, y).And(P.Apply(y)))))),
+		// Two candidates: the one in the left component first.
+		ForAll(x)(P.Apply(S.Apply(y.To(Exists(z)(Q.Apply(y, z))))).Or(P.Apply(S.Apply(y.To(ForAll(z)(Q.Apply(z, y))))))),
+		// Nothing inside.
+		ForAll(x, y)(Q.Apply(x, y).Or(P.Apply(x))),
+		// A connective at the top, under no prefix.
+		P.Apply(S.Apply(y.To(P.Apply(y).Or(P.Apply(S.Apply(z.To(P.Apply(z)))))))).And(P.Apply(x)),
+	}
+	// A conjunction past the shared-DAG gate whose components share one
+	// atom holding a quantifier.
+	shared := P.Apply(S.Apply(inner))
+	var wide *TermWrapper = shared
+	for range 2500 {
+		wide = wide.And(shared)
+	}
+	shapes = append(shapes, ForAll(x)(wide))
+
+	for i, shape := range shapes {
+		want := insideQuantifierBoolOpByEnumeration(shape)
+		got := InsideQuantifierBoolOp(shape)
+		if want == nil {
+			assert.Nil(t, got, "shape %d: the enumeration finds nothing", i)
+			continue
+		}
+		if assert.NotNil(t, got, "shape %d: the enumeration finds %s", i, PrintTerm(want)) {
+			assert.True(t, want.Equals(got), "shape %d: enumeration %s, walk %s", i, PrintTerm(want), PrintTerm(got))
+		}
+	}
+	// The first shape's answer, spelled: the λ wrapped with the prefix
+	// variable it mentions.
+	assert.True(t, InsideQuantifierBoolOp(shapes[0]).AlphaEquals(x.To(inner)))
+}

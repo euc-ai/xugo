@@ -40,7 +40,9 @@ func scaledGoal(t *testing.T, e *Engine, stmt string, strips ...string) (sid, gi
 // xIn, law.At(x)))` — scales the equation behind the guard: the guard
 // is discharged from the premises of the list, in whatever order they
 // stand, before the congruence is read off the instance. Over ℝ and at
-// a field on a carrier set alike.
+// a field on a carrier set alike. At the field the close needs the
+// coefficient; over ℝ the instance is read at the cofactor the goal's
+// monomials give it and the unscaled list closes too.
 func TestByArith_ScaledGuardedInstance(t *testing.T) {
 	e := byArithEngine(t)
 	ctx := context.Background()
@@ -50,19 +52,21 @@ func TestByArith_ScaledGuardedInstance(t *testing.T) {
 		law, guard string
 		others     []string
 		point, c   string
+		// unscaled reports whether the list closes with no coefficient.
+		unscaled bool
 	}{
 		{"over ℝ",
-			"∀s:set(real). ∀g:real→real. ∀q b c e x:real. (∀y:real. y ∈ s ⇒ g(y) + q = b * c) ⇒ x ∈ s ⇒ " +
-				"e * g(x) + e * q = e * (b * c)",
+			"∀s:set(real). ∀g:real→real. ∀q b c e x:real. (∀y:real. y ∈ s ⇒ g(y) + q = b + c) ⇒ x ∈ s ⇒ " +
+				"e * g(x) + e * q = e * (b + c)",
 			[]string{"strip_quant", "strip_imp", "strip_imp"},
-			"∀", "x₀ ∈ s₀", nil, "x₀", "e₀"},
+			"∀", "x₀ ∈ s₀", nil, "x₀", "e₀", true},
 		{"at a field on a carrier set",
 			"∀F:field_ops(A). ∀s:set(A). ∀g:A→A. ∀u e x:A. field_on(F) ⇒ " +
-				"(∀y:A. y ∈ s ⇒ F.mul(g(y), u) = F.add(u, e)) ⇒ x ∈ s ⇒ " +
+				"(∀y:A. y ∈ s ⇒ F.add(g(y), u) = F.add(e, e)) ⇒ x ∈ s ⇒ " +
 				"g(x) ∈ F.carrier ∧ u ∈ F.carrier ∧ e ∈ F.carrier ⇒ " +
-				"F.mul(F.mul(e, g(x)), u) = F.add(F.mul(u, e), F.mul(e, e))",
+				"F.add(F.mul(e, g(x)), F.mul(e, u)) = F.add(F.mul(e, e), F.mul(e, e))",
 			[]string{"strip_quant", "strip_imp", "strip_imp", "strip_imp", "strip_imp"},
-			"∀", "x₀ ∈ s₀", []string{"field_on(", "∈ field_carrier"}, "x₀", "e₀"},
+			"∀", "x₀ ∈ s₀", []string{"field_on(", "∈ field_carrier"}, "x₀", "e₀", false},
 	}
 	for _, r := range rows {
 		for _, guardFirst := range []bool{true, false} {
@@ -79,10 +83,15 @@ func TestByArith_ScaledGuardedInstance(t *testing.T) {
 				guard := ByHypSpec{HypIndex: byHypContaining(t, e, sid, gid, r.guard)}
 				law := ByHypSpec{HypIndex: byHypContaining(t, e, sid, gid, r.law), Terms: []string{r.point}}
 				// Unscaled, the instance does not combine by integers
-				// with the goal.
+				// with the goal, and it holds no product the goal's
+				// monomials are multiples of: at a field it is not
+				// read, over ℝ it is read at the cofactor they give it.
 				bare, err := e.ApplyStep(ctx, sid, &ApplyStepRequest{GoalID: gid,
 					Tactic: TacticReq{Type: "by", Arith: true, ByHyps: append(append([]ByHypSpec{}, hyps...), guard, law)}})
-				require.True(t, err != nil || bare.Effect != "close", "closed without the coefficient")
+				require.Equal(t, r.unscaled, err == nil && bare.Effect == "close", "the unscaled list")
+				if r.unscaled {
+					sid, gid = scaledGoal(t, e, r.stmt, r.strips...)
+				}
 				law.Coefficient = r.c
 				if guardFirst {
 					hyps = append(hyps, guard, law)

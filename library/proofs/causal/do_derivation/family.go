@@ -9,7 +9,7 @@ package do_derivation
 import (
 	_ "embed"
 
-	_ "github.com/euc-ai/xugo/library/proofs/relations/graph/d_separation"
+	_ "github.com/euc-ai/xugo/library/proofs/graph/d_separation"
 	"github.com/euc-ai/xugo/library/registry"
 )
 

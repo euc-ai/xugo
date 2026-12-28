@@ -637,7 +637,7 @@ func oddViaNotEven(n Term, evenEquiv *prop.PropWrapper) *prop.PropWrapper {
 // Returns (nil,false) when there is no parity hyp (or the bridge is unbundled, or
 // linarith still fails). Closes e.g. `nat_even n ⊢ 0 = nat_mod(n, 2)` and the
 // `nat_even n, nat_odd n ⊢ …` contradiction (0 = nat_mod(n, 2) ∧ 1 = nat_mod(n, 2) ⇒ 0 = 1).
-func proveLinParity(hyps []Term, goal Term) (*prop.PropWrapper, bool) {
+func proveLinParity(lin proveFn, hyps []Term, goal Term) (*prop.PropWrapper, bool) {
 	var facts []*prop.PropWrapper
 	for _, h := range hyps {
 		if n, ok := MatchesEven(h); ok {
@@ -654,7 +654,7 @@ func proveLinParity(hyps []Term, goal Term) (*prop.PropWrapper, bool) {
 		return nil, false
 	}
 	return enrichAndCut(
-		func(h []Term) (*prop.PropWrapper, bool) { return proveLinThenInt(slices.Values(h), goal) },
+		func(h []Term) (*prop.PropWrapper, bool) { return lin(slices.Values(h), goal) },
 		hyps, facts)
 }
 

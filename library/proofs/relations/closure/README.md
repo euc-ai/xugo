@@ -78,7 +78,9 @@ start (`ReflexiveTransitiveClosurePreserves`), and one that every step
 carries back holds at the start of a walk when it holds at the end
 (`ReflexiveTransitiveClosureReflects`); so a map that no step out
 of a set changes, when those steps stay in the set, takes one value along
-a walk that starts there (`ReflexiveTransitiveClosureInvariant`).
+a walk that starts there (`ReflexiveTransitiveClosureInvariant`). A map
+that carries every step of R to a walk of another relation carries every
+walk of R to a walk of that relation (`ReflexiveTransitiveClosureMap`).
 
 Restrict a relation symmetric on a carrier (`symmetric_on`) to that
 carrier and take its reflexive–transitive closure: the result is an

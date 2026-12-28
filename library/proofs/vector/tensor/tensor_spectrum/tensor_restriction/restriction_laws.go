@@ -28,11 +28,11 @@ var MutualRestrictionEquivalence = mutualRestrictionEquivalenceThm{family.Add(re
 					Case(
 						"each tensor restricts to itself",
 						Derive(func(b *Argument) {
-							T := b.FixAs[SiteTensor[A, B]]("T")
+							b.FixAs[SiteTensor[A, B]]("T")
 							onSites := b.Assume()
 							b.Show(
 								"restriction is reflexive",
-								By(onSites, site_tensor.RestrictionRefl.At(R, J, T)))
+								ByStructure(onSites))
 						})),
 					Case(
 						"the two directions exchange",
@@ -48,150 +48,16 @@ var MutualRestrictionEquivalence = mutualRestrictionEquivalenceThm{family.Add(re
 					Case(
 						"restrictions compose in both directions",
 						Derive(func(b *Argument) {
-							T := b.FixAs[SiteTensor[A, B]]("T")
-							U := b.FixAs[SiteTensor[A, B]]("U")
-							V := b.FixAs[SiteTensor[A, B]]("V")
+							b.FixAs[SiteTensor[A, B]]("T")
+							b.FixAs[SiteTensor[A, B]]("U")
+							b.FixAs[SiteTensor[A, B]]("V")
 							b.Assume()
 							both := b.Assume()
 							b.Show(
 								"restriction is transitive",
-								By(
-									both,
-									site_tensor.RestrictionTrans.At(R, J, T, U, V),
-									site_tensor.RestrictionTrans.At(R, J, V, U, T)))
+								ByStructure(both))
 						}))))
 		}),
-})}
-
-// SiteMapCoefficient — a local map at a site s, by a matrix M from the labels of the tensor at s to
-// new labels L, has at a word y the coefficient obtained by applying the row of M at y's label at s
-// to the tensor's coefficients at the words that put each label u of s in y's place; and each of
-// those words is a word of the tensor.
-var SiteMapCoefficient = siteMapCoefficientThm{family.Add(registry.ProofEntry{
-	Name: "SiteMapCoefficient",
-	Key:  "prop_6577af7013fab3dc",
-	Build: family.Theorem(Statement{
-		Binders: "∀R:ring_ops(A). " +
-			"∀J:set(B). " +
-			"∀T:site_tensor(A, B). " +
-			"∀s:B. " +
-			"∀L:set(num → num). " +
-			"∀M:((num → num) → (num → num) → A). " +
-			"∀y:(B → num → num).",
-		Hypotheses: []string{
-			"site_tensor_on(R, J, T)",
-			"s ∈ J",
-			"y ∈ «Words»(J, site_map(R, s, L, M, T).labels)",
-		},
-		Conclusion: "site_map(R, s, L, M, T).coeff(y) = " +
-			"module_sum(R.add, " +
-			"    R.zero, " +
-			"    T.labels(s), " +
-			"    λu:(num → num). M(y(s), u) * T.coeff(«updated»(y, s, u))) ∧ " +
-			"(∀u:(num → num). u ∈ T.labels(s) ⇒ «updated»(y, s, u) ∈ «Words»(J, T.labels))",
-	}, func(
-		a *Argument,
-		R *Expr[RingOps[A]],
-		J *Expr[Set[B]],
-		T *Expr[SiteTensor[A, B]],
-		s *Expr[B],
-		L *Expr[Set[Fun[Nat, Nat]]],
-		M *Arrow2[Fun[Nat, Nat], Fun[Nat, Nat], A],
-		y *Arrow2[B, Nat, Nat],
-		onT, active, word Fact,
-	) {
-		mapped := a.Simplified(
-			word,
-			Fwd(site_tensor.SiteMapDef),
-			Fwd(site_tensor.SiteLabelsDef),
-			Fwd(indexed_functions.IndexedFunctionsDef))
-		kept := a.Have(
-			"y reads a label of T at every other site",
-			"∀t:B. t ≠ s ⇒ y(t) ∈ T.labels(t)",
-			Derive(func(b *Argument) {
-				t := b.FixAs[B]("t")
-				other := b.Assume()
-				b.Show(
-					"read y at t, where off J T's only label is the default",
-					BySets(other, mapped, onT, site_tensor.OnOutside.At(R, J, T, t)))
-			}))
-		a.Show(
-			"read the local map's coefficient, and the words it sums over",
-			SplitConj(
-				Case(
-					"the local map applies the row of M at y(s) to T's coefficients",
-					Simp(Fwd(site_tensor.SiteMapDef), Fwd(site_tensor.SiteCoeffDef)),
-					By(active, mapped, kept)),
-				Case(
-					"putting a label u of T at s gives a word of T",
-					Derive(func(b *Argument) {
-						b.FixAs[Fun[Nat, Nat]]("u")
-						label := b.Assume()
-						b.Show(
-							"only the label at s changes",
-							Simp(Fwd(indexed_functions.IndexedFunctionsDef)),
-							BySets(active, kept, mapped, label))
-					}))))
-	}),
-})}
-
-// ProductWordComponents — a word of a tensor product splits, site by site, into a word of each
-// factor: the even and odd halves of its labels are labels of the two factors and pair back to the
-// word, and the product's coefficient there is the product of the factors' coefficients.
-var ProductWordComponents = productWordComponentsThm{family.Add(registry.ProofEntry{
-	Name: "ProductWordComponents",
-	Key:  "prop_692b547534f2dc9b",
-	Build: family.Theorem(Statement{
-		Binders:    "∀R:ring_ops(A). ∀T U:site_tensor(A, B). ∀y:(B → num → num).",
-		Hypotheses: []string{"∀s:B. y(s) ∈ site_product(R, T, U).labels(s)"},
-		Conclusion: "(∀s:B. (λk:num. y(s, 2 * k)) ∈ T.labels(s)) ∧ " +
-			"(∀s:B. (λk:num. y(s, 2 * k + 1)) ∈ U.labels(s)) ∧ " +
-			"(λs:B. label_pair(λk:num. y(s, 2 * k), λk:num. y(s, 2 * k + 1))) = y ∧ " +
-			"site_product(R, T, U).coeff(y) = " +
-			"T.coeff(λs:B. λk:num. y(s, 2 * k)) * U.coeff(λs:B. λk:num. y(s, 2 * k + 1))",
-	}, func(
-		a *Argument,
-		R *Expr[RingOps[A]],
-		T, U *Expr[SiteTensor[A, B]],
-		y *Arrow2[B, Nat, Nat],
-		labelled Fact,
-	) {
-		// At a site, the word's label lies in the product's labels, which split into halves.
-		halves := func(b *Argument) (Fact, Fact) {
-			s := b.FixAs[B]("s")
-			return labelled.At(s), ProductLabelHalves.At(R, T, U, s, b.TermAs[Fun[Nat, Nat]]("y(s)"))
-		}
-		a.Show(
-			"split each label of the word into its two halves",
-			SplitConjAll(
-				Case(
-					"the even halves are labels of the first factor",
-					Derive(func(b *Argument) {
-						b.Show(
-							"read the first half",
-							By(halves(b)))
-					})),
-				Case(
-					"the odd halves are labels of the second factor",
-					Derive(func(b *Argument) {
-						b.Show(
-							"read the second half",
-							By(halves(b)))
-					})),
-				Case(
-					"the halves pair back to the word",
-					Funext(),
-					Derive(func(b *Argument) {
-						b.Show(
-							"pair the halves at the site",
-							By(halves(b)))
-					})),
-				Case(
-					"the coefficient is the product of the factors' coefficients",
-					labelled.Simp(Fwd(site_tensor.SiteProductDef), Fwd(site_tensor.SiteLabelsDef)),
-					Simp(Fwd(site_tensor.SiteProductDef), Fwd(site_tensor.SiteCoeffDef)),
-					SetTacMembership())))
-	}),
 })}
 
 // ProductCommutativeUpToRestriction — over a commutative ring the tensor product of two tensors on a
@@ -226,7 +92,7 @@ var ProductCommutativeUpToRestriction = productCommutativeUpToRestrictionThm{fam
 			a.Show(
 				"the halves of the label are labels of the two factors, read in the other order",
 				Simp(Fwd(site_tensor.SiteProductDef), Fwd(site_tensor.SiteLabelsDef)),
-				BySets(labelled, ProductLabelHalves.At(R, T, U, s, w)))
+				BySets(labelled, site_tensor.ProductLabelHalves.At(R, T, U, s, w)))
 		})
 
 		return ctx.Theorem(headline, func(
@@ -250,11 +116,11 @@ var ProductCommutativeUpToRestriction = productCommutativeUpToRestrictionThm{fam
 					y := b.FixAs[Fun[B, Fun[Nat, Nat]]]("y")
 					word := b.Assume()
 					inactive := b.Have(
-						"inactive sites already carry the zero label",
+						"inactive sites already carry the empty label",
 						"(λs:B. COND(s ∈ J, «swapped»(y(s)), λk:num. 0)) = λs:B. «swapped»(y(s))",
 						Funext(),
 						Derive(func(c *Argument) {
-							s := c.FixAs[B]("s")
+							c.FixAs[B]("s")
 							c.Cases(c.TermAs[Bool]("s ∈ J"))
 							c.When(
 								"an active site keeps the swapped label",
@@ -264,21 +130,11 @@ var ProductCommutativeUpToRestriction = productCommutativeUpToRestrictionThm{fam
 										By(active))
 								})
 							c.Otherwise(
-								"an inactive site has the zero label, whose halves are zero",
+								"an inactive site has the empty label, whose halves are empty",
 								func(d *Argument, outside Fact) {
 									d.Show(
-										"the swapped zero label is zero",
-										By(
-											Normalized,
-											outside,
-											word,
-											site_tensor.LabelPairZero,
-											indexed_functions.IndexedFunctionsInactive.At(
-												J,
-												d.TermAs[Fun2[B, Nat, Nat]]("λs:B. λk:num. 0"),
-												d.TermAs[Fun2[B, Fun[Nat, Nat], Bool]]("site_product(R, T, U).labels"),
-												s,
-												y)))
+										"the empty label swapped is the empty label",
+										ByIndex(Normalized, outside, word, site_tensor.LabelPairZero))
 								})
 						}))
 					even := b.TermAs[Fun2[B, Nat, Nat]]("λs:B. λk:num. y(s, 2 * k)")
@@ -291,8 +147,8 @@ var ProductCommutativeUpToRestriction = productCommutativeUpToRestrictionThm{fam
 							onT,
 							onU,
 							At(site_tensor.ProductOn.Read(R), J, T, U),
-							At(WordLabelAtSite, ops, J, product, y),
-							ProductWordComponents.At(ops, T, U, y),
+							At(site_tensor.WordLabelAtSite, ops, J, product, y),
+							site_tensor.ProductWordComponents.At(ops, T, U, y),
 							site_tensor.ProductCoeffPairing.At(ops, U, T, odd, even),
 							At(
 								comm_ring.MulCommOn.Read(R),
@@ -343,12 +199,10 @@ var ProductAssociativeUpToRestriction = productAssociativeUpToRestrictionThm{fam
 			"    site_product(R, T, site_product(R, V, H)), " +
 			"    site_product(R, site_product(R, T, V), H))",
 		Abbrev: Abbrev{
-			{Name: "even", Text: "λw:(num → num). λk:num. w(2 * k)"},
-			{Name: "odd", Text: "λw:(num → num). λk:num. w(2 * k + 1)"},
 			{Name: "toRight", Text: "λw:(num → num). " +
-				"    label_pair(«even»(«even»(w)), label_pair(«odd»(«even»(w)), «odd»(w)))"},
+				"    label_pair(«tag»(«tag»(w)), label_pair(«payload»(«tag»(w)), «payload»(w)))"},
 			{Name: "toLeft", Text: "λw:(num → num). " +
-				"    label_pair(label_pair(«even»(w), «even»(«odd»(w))), «odd»(«odd»(w)))"},
+				"    label_pair(label_pair(«tag»(w), «tag»(«payload»(w))), «payload»(«payload»(w)))"},
 		},
 	}, func(ctx *Script, headline string) *GoalStackNode {
 		associateRight := ctx.Lemma(Statement{
@@ -364,31 +218,31 @@ var ProductAssociativeUpToRestriction = productAssociativeUpToRestrictionThm{fam
 			labelled Fact,
 		) {
 			paired := site_tensor.LabelPairEval
-			first := a.TermAs[Fun[Nat, Nat]]("«even»(w)")
-			middle := a.TermAs[Fun[Nat, Nat]]("«odd»(«even»(w))")
-			last := a.TermAs[Fun[Nat, Nat]]("«odd»(w)")
+			first := a.TermAs[Fun[Nat, Nat]]("«tag»(w)")
+			middle := a.TermAs[Fun[Nat, Nat]]("«payload»(«tag»(w))")
+			last := a.TermAs[Fun[Nat, Nat]]("«payload»(w)")
 			outer := a.Have(
 				"the label splits into a label of the inner product and one of the last factor",
-				"«even»(w) ∈ site_product(R, T, V).labels(s) ∧ "+
-					"«odd»(w) ∈ H.labels(s) ∧ "+
-					"label_pair(«even»(w), «odd»(w)) = w",
+				"«tag»(w) ∈ site_product(R, T, V).labels(s) ∧ "+
+					"«payload»(w) ∈ H.labels(s) ∧ "+
+					"label_pair(«tag»(w), «payload»(w)) = w",
 				By(
 					labelled,
-					ProductLabelHalves.At(R, a.TermAs[SiteTensor[A, B]]("site_product(R, T, V)"), H, s, w)))
+					site_tensor.ProductLabelHalves.At(R, a.TermAs[SiteTensor[A, B]]("site_product(R, T, V)"), H, s, w)))
 			inner := a.Have(
 				"the inner label splits into labels of the first two factors",
-				"«even»(«even»(w)) ∈ T.labels(s) ∧ "+
-					"«odd»(«even»(w)) ∈ V.labels(s) ∧ "+
-					"label_pair(«even»(«even»(w)), «odd»(«even»(w))) = «even»(w)",
-				By(outer, ProductLabelHalves.At(R, T, V, s, first)))
+				"«tag»(«tag»(w)) ∈ T.labels(s) ∧ "+
+					"«payload»(«tag»(w)) ∈ V.labels(s) ∧ "+
+					"label_pair(«tag»(«tag»(w)), «payload»(«tag»(w))) = «tag»(w)",
+				By(outer, site_tensor.ProductLabelHalves.At(R, T, V, s, first)))
 			rightPair := a.Have(
 				"the last two labels pair to a label of the right product",
-				"label_pair(«odd»(«even»(w)), «odd»(w)) ∈ site_product(R, V, H).labels(s)",
+				"label_pair(«payload»(«tag»(w)), «payload»(w)) ∈ site_product(R, V, H).labels(s)",
 				By(
 					outer,
 					inner,
-					ProductLabelHalves.At(
-						R, V, H, s, a.TermAs[Fun[Nat, Nat]]("label_pair(«odd»(«even»(w)), «odd»(w))")),
+					site_tensor.ProductLabelHalves.At(
+						R, V, H, s, a.TermAs[Fun[Nat, Nat]]("label_pair(«payload»(«tag»(w)), «payload»(w))")),
 					At(paired, middle, last)))
 			a.Show(
 				"pair the first label with the right pair",
@@ -396,14 +250,14 @@ var ProductAssociativeUpToRestriction = productAssociativeUpToRestrictionThm{fam
 					rightPair,
 					outer,
 					inner,
-					ProductLabelHalves.At(
+					site_tensor.ProductLabelHalves.At(
 						R,
 						T,
 						a.TermAs[SiteTensor[A, B]]("site_product(R, V, H)"),
 						s,
 						a.TermAs[Fun[Nat, Nat]]("«toRight»(w)")),
-					At(paired, a.TermAs[Fun[Nat, Nat]]("«even»(«even»(w))"),
-						a.TermAs[Fun[Nat, Nat]]("label_pair(«odd»(«even»(w)), «odd»(w))"))))
+					At(paired, a.TermAs[Fun[Nat, Nat]]("«tag»(«tag»(w))"),
+						a.TermAs[Fun[Nat, Nat]]("label_pair(«payload»(«tag»(w)), «payload»(w))"))))
 		})
 
 		associateLeft := ctx.Lemma(Statement{
@@ -420,28 +274,32 @@ var ProductAssociativeUpToRestriction = productAssociativeUpToRestrictionThm{fam
 			labelled Fact,
 		) {
 			paired := site_tensor.LabelPairEval
-			first := a.TermAs[Fun[Nat, Nat]]("«even»(w)")
-			middle := a.TermAs[Fun[Nat, Nat]]("«even»(«odd»(w))")
-			last := a.TermAs[Fun[Nat, Nat]]("«odd»(«odd»(w))")
-			leftPair := a.TermAs[Fun[Nat, Nat]]("label_pair(«even»(w), «even»(«odd»(w)))")
+			first := a.TermAs[Fun[Nat, Nat]]("«tag»(w)")
+			middle := a.TermAs[Fun[Nat, Nat]]("«tag»(«payload»(w))")
+			last := a.TermAs[Fun[Nat, Nat]]("«payload»(«payload»(w))")
+			leftPair := a.TermAs[Fun[Nat, Nat]]("label_pair(«tag»(w), «tag»(«payload»(w)))")
 			outer := a.Have(
 				"the label splits into a label of the first factor and one of the inner product",
-				"«even»(w) ∈ T.labels(s) ∧ "+
-					"«odd»(w) ∈ site_product(R, V, H).labels(s) ∧ "+
-					"label_pair(«even»(w), «odd»(w)) = w",
+				"«tag»(w) ∈ T.labels(s) ∧ "+
+					"«payload»(w) ∈ site_product(R, V, H).labels(s) ∧ "+
+					"label_pair(«tag»(w), «payload»(w)) = w",
 				By(
 					labelled,
-					ProductLabelHalves.At(R, T, a.TermAs[SiteTensor[A, B]]("site_product(R, V, H)"), s, w)))
+					site_tensor.ProductLabelHalves.At(R, T, a.TermAs[SiteTensor[A, B]]("site_product(R, V, H)"), s, w)))
 			inner := a.Have(
 				"the inner label splits into labels of the last two factors",
-				"«even»(«odd»(w)) ∈ V.labels(s) ∧ "+
-					"«odd»(«odd»(w)) ∈ H.labels(s) ∧ "+
-					"label_pair(«even»(«odd»(w)), «odd»(«odd»(w))) = «odd»(w)",
-				By(outer, ProductLabelHalves.At(R, V, H, s, a.TermAs[Fun[Nat, Nat]]("«odd»(w)"))))
+				"«tag»(«payload»(w)) ∈ V.labels(s) ∧ "+
+					"«payload»(«payload»(w)) ∈ H.labels(s) ∧ "+
+					"label_pair(«tag»(«payload»(w)), «payload»(«payload»(w))) = «payload»(w)",
+				By(outer, site_tensor.ProductLabelHalves.At(R, V, H, s, a.TermAs[Fun[Nat, Nat]]("«payload»(w)"))))
 			leftLabel := a.Have(
 				"the first two labels pair to a label of the left product",
-				"label_pair(«even»(w), «even»(«odd»(w))) ∈ site_product(R, T, V).labels(s)",
-				By(outer, inner, ProductLabelHalves.At(R, T, V, s, leftPair), At(paired, first, middle)))
+				"label_pair(«tag»(w), «tag»(«payload»(w))) ∈ site_product(R, T, V).labels(s)",
+				By(
+					outer,
+					inner,
+					site_tensor.ProductLabelHalves.At(R, T, V, s, leftPair),
+					At(paired, first, middle)))
 			a.Show(
 				"the regrouped label lies in the left product and regroups back",
 				SplitConj(
@@ -451,7 +309,7 @@ var ProductAssociativeUpToRestriction = productAssociativeUpToRestrictionThm{fam
 							leftLabel,
 							outer,
 							inner,
-							ProductLabelHalves.At(
+							site_tensor.ProductLabelHalves.At(
 								R,
 								a.TermAs[SiteTensor[A, B]]("site_product(R, T, V)"),
 								H,
@@ -463,7 +321,8 @@ var ProductAssociativeUpToRestriction = productAssociativeUpToRestrictionThm{fam
 						Derive(func(b *Argument) {
 							halves := b.Have(
 								"the halves of the regrouped label are the left pair and the last label",
-								"«toRight»(«toLeft»(w)) = label_pair(«even»(w), label_pair(«even»(«odd»(w)), «odd»(«odd»(w))))",
+								"«toRight»(«toLeft»(w)) = "+
+									"label_pair(«tag»(w), label_pair(«tag»(«payload»(w)), «payload»(«payload»(w))))",
 								By(At(paired, leftPair, last), At(paired, first, middle)))
 							b.Show(
 								"the inner and outer pairs rebuild the label",
@@ -483,22 +342,14 @@ var ProductAssociativeUpToRestriction = productAssociativeUpToRestrictionThm{fam
 			rightInner := a.TermAs[SiteTensor[A, B]]("site_product(R, V, H)")
 			leftProduct := a.TermAs[SiteTensor[A, B]]("site_product(R, site_product(R, T, V), H)")
 			rightProduct := a.TermAs[SiteTensor[A, B]]("site_product(R, T, site_product(R, V, H))")
-			onLeftInner := a.Have(
-				"the left inner product lies on the sites",
-				"site_tensor_on(R, J, site_product(R, T, V))",
-				By(onT, onV, At(site_tensor.ProductOn.Read(R), J, T, V)))
-			onRightInner := a.Have(
-				"the right inner product lies on the sites",
-				"site_tensor_on(R, J, site_product(R, V, H))",
-				By(onV, onH, At(site_tensor.ProductOn.Read(R), J, V, H)))
 			onLeft := a.Have(
 				"the left bracketing lies on the sites",
 				"site_tensor_on(R, J, site_product(R, site_product(R, T, V), H))",
-				By(onLeftInner, onH, At(site_tensor.ProductOn.Read(R), J, leftInner, H)))
+				ByStructure(R, onT, onV, onH))
 			onRight := a.Have(
 				"the right bracketing lies on the sites",
 				"site_tensor_on(R, J, site_product(R, T, site_product(R, V, H)))",
-				By(onT, onRightInner, At(site_tensor.ProductOn.Read(R), J, T, rightInner)))
+				ByStructure(R, onT, onV, onH))
 			coefficients := a.Have(
 				"regrouping keeps every coefficient",
 				Statement{
@@ -515,30 +366,30 @@ var ProductAssociativeUpToRestriction = productAssociativeUpToRestrictionThm{fam
 					firstWord := b.TermAs[Fun2[B, Nat, Nat]]("λt:B. λk:num. y(t, 2 * k)")
 					outer := b.Have(
 						"the word splits into a word of the inner product and one of the last factor",
-						"(∀s:B. «even»(y(s)) ∈ site_product(R, T, V).labels(s)) ∧ "+
-							"(∀s:B. «odd»(y(s)) ∈ H.labels(s)) ∧ "+
-							"(λt:B. label_pair(«even»(y(t)), «odd»(y(t)))) = y ∧ "+
+						"(∀s:B. «tag»(y(s)) ∈ site_product(R, T, V).labels(s)) ∧ "+
+							"(∀s:B. «payload»(y(s)) ∈ H.labels(s)) ∧ "+
+							"(λt:B. label_pair(«tag»(y(t)), «payload»(y(t)))) = y ∧ "+
 							"site_product(R, site_product(R, T, V), H).coeff(y) = "+
-							"site_product(R, T, V).coeff(λt:B. «even»(y(t))) * H.coeff(λt:B. «odd»(y(t)))",
+							"site_product(R, T, V).coeff(λt:B. «tag»(y(t))) * H.coeff(λt:B. «payload»(y(t)))",
 						By(
 							word,
 							onLeft,
-							At(WordLabelAtSite, ops, J, leftProduct, y),
-							ProductWordComponents.At(ops, leftInner, H, y)))
+							At(site_tensor.WordLabelAtSite, ops, J, leftProduct, y),
+							site_tensor.ProductWordComponents.At(ops, leftInner, H, y)))
 					inner := b.Have(
 						"the inner word splits into words of the first two factors",
-						"(∀s:B. «even»(«even»(y(s))) ∈ T.labels(s)) ∧ "+
-							"(∀s:B. «odd»(«even»(y(s))) ∈ V.labels(s)) ∧ "+
-							"(λt:B. label_pair(«even»(«even»(y(t))), «odd»(«even»(y(t))))) = (λt:B. «even»(y(t))) ∧ "+
-							"site_product(R, T, V).coeff(λt:B. «even»(y(t))) = "+
-							"T.coeff(λt:B. «even»(«even»(y(t)))) * V.coeff(λt:B. «odd»(«even»(y(t))))",
-						By(outer, ProductWordComponents.At(ops, T, V, firstWord)))
+						"(∀s:B. «tag»(«tag»(y(s))) ∈ T.labels(s)) ∧ "+
+							"(∀s:B. «payload»(«tag»(y(s))) ∈ V.labels(s)) ∧ "+
+							"(λt:B. label_pair(«tag»(«tag»(y(t))), «payload»(«tag»(y(t))))) = (λt:B. «tag»(y(t))) ∧ "+
+							"site_product(R, T, V).coeff(λt:B. «tag»(y(t))) = "+
+							"T.coeff(λt:B. «tag»(«tag»(y(t)))) * V.coeff(λt:B. «payload»(«tag»(y(t))))",
+						By(outer, site_tensor.ProductWordComponents.At(ops, T, V, firstWord)))
 					inactive := b.Have(
-						"inactive sites already carry the zero label",
+						"inactive sites already carry the empty label",
 						"(λs:B. COND(s ∈ J, «toRight»(y(s)), λk:num. 0)) = λs:B. «toRight»(y(s))",
 						Funext(),
 						Derive(func(c *Argument) {
-							s := c.FixAs[B]("s")
+							c.FixAs[B]("s")
 							c.Cases(c.TermAs[Bool]("s ∈ J"))
 							c.When(
 								"an active site keeps the regrouped label",
@@ -548,28 +399,20 @@ var ProductAssociativeUpToRestriction = productAssociativeUpToRestrictionThm{fam
 										By(active))
 								})
 							c.Otherwise(
-								"an inactive site has the zero label, whose regrouping is zero",
+								"an inactive site has the empty label, whose regrouping is empty",
 								func(d *Argument, outside Fact) {
 									d.Show(
-										"the regrouped zero label is zero",
-										By(
-											outside,
-											word,
-											site_tensor.LabelPairZero,
-											indexed_functions.IndexedFunctionsInactive.At(
-												J,
-												d.TermAs[Fun2[B, Nat, Nat]]("λs:B. λk:num. 0"),
-												d.TermAs[Fun2[B, Fun[Nat, Nat], Bool]]("site_product(R, site_product(R, T, V), H).labels"),
-												s,
-												y)))
+										"the empty label regrouped is the empty label",
+										ByIndex(outside, word, site_tensor.LabelPairZero))
 								})
 						}))
-					middleWord := b.TermAs[Fun2[B, Nat, Nat]]("λt:B. «odd»(«even»(y(t)))")
-					lastWord := b.TermAs[Fun2[B, Nat, Nat]]("λt:B. «odd»(y(t))")
-					rightWord := b.TermAs[Fun2[B, Nat, Nat]]("λt:B. label_pair(«odd»(«even»(y(t))), «odd»(y(t)))")
+					middleWord := b.TermAs[Fun2[B, Nat, Nat]]("λt:B. «payload»(«tag»(y(t)))")
+					lastWord := b.TermAs[Fun2[B, Nat, Nat]]("λt:B. «payload»(y(t))")
+					rightWord := b.TermAs[Fun2[B, Nat, Nat]](
+						"λt:B. label_pair(«payload»(«tag»(y(t))), «payload»(y(t)))")
 					rightLabelled := b.Have(
 						"the last two labels pair to a label of the right inner product at every site",
-						"∀s:B. label_pair(«odd»(«even»(y(s))), «odd»(y(s))) ∈ site_product(R, V, H).labels(s)",
+						"∀s:B. label_pair(«payload»(«tag»(y(s))), «payload»(y(s))) ∈ site_product(R, V, H).labels(s)",
 						Derive(func(c *Argument) {
 							s := c.FixAs[B]("s")
 							c.Show(
@@ -577,46 +420,46 @@ var ProductAssociativeUpToRestriction = productAssociativeUpToRestrictionThm{fam
 								By(
 									outer,
 									inner,
-									ProductLabelHalves.At(
-										ops, V, H, s, c.TermAs[Fun[Nat, Nat]]("label_pair(«odd»(«even»(y(s))), «odd»(y(s)))")),
-									At(site_tensor.LabelPairEval, c.TermAs[Fun[Nat, Nat]]("«odd»(«even»(y(s)))"),
-										c.TermAs[Fun[Nat, Nat]]("«odd»(y(s))"))))
+									site_tensor.ProductLabelHalves.At(
+										ops, V, H, s, c.TermAs[Fun[Nat, Nat]]("label_pair(«payload»(«tag»(y(s))), «payload»(y(s)))")),
+									At(site_tensor.LabelPairEval, c.TermAs[Fun[Nat, Nat]]("«payload»(«tag»(y(s)))"),
+										c.TermAs[Fun[Nat, Nat]]("«payload»(y(s))"))))
 						}))
 					rightInnerCoefficient := b.Have(
 						"the right inner product's coefficient is the product of the last two",
-						"site_product(R, V, H).coeff(λt:B. label_pair(«odd»(«even»(y(t))), «odd»(y(t)))) = "+
-							"V.coeff(λt:B. «odd»(«even»(y(t)))) * H.coeff(λt:B. «odd»(y(t)))",
+						"site_product(R, V, H).coeff(λt:B. label_pair(«payload»(«tag»(y(t))), «payload»(y(t)))) = "+
+							"V.coeff(λt:B. «payload»(«tag»(y(t)))) * H.coeff(λt:B. «payload»(y(t)))",
 						By(outer, inner, site_tensor.ProductCoeffPairing.At(ops, V, H, middleWord, lastWord)))
 					rightCoefficient := b.Have(
 						"the right bracketing's coefficient is the first factor's times the right inner one's",
 						"site_product(R, T, site_product(R, V, H)).coeff(λs:B. «toRight»(y(s))) = "+
-							"T.coeff(λt:B. «even»(«even»(y(t)))) * "+
-							"site_product(R, V, H).coeff(λt:B. label_pair(«odd»(«even»(y(t))), «odd»(y(t))))",
+							"T.coeff(λt:B. «tag»(«tag»(y(t)))) * "+
+							"site_product(R, V, H).coeff(λt:B. label_pair(«payload»(«tag»(y(t))), «payload»(y(t))))",
 						By(
 							outer,
 							inner,
 							rightLabelled,
 							site_tensor.ProductCoeffPairing.At(
-								ops, T, rightInner, b.TermAs[Fun2[B, Nat, Nat]]("λt:B. «even»(«even»(y(t)))"), rightWord)))
+								ops, T, rightInner, b.TermAs[Fun2[B, Nat, Nat]]("λt:B. «tag»(«tag»(y(t)))"), rightWord)))
 					regroup := b.Have(
 						"multiplication in the ring is associative",
-						"T.coeff(λt:B. «even»(«even»(y(t)))) * "+
-							"V.coeff(λt:B. «odd»(«even»(y(t)))) * "+
-							"H.coeff(λt:B. «odd»(y(t))) = "+
-							"T.coeff(λt:B. «even»(«even»(y(t)))) * "+
-							"(V.coeff(λt:B. «odd»(«even»(y(t)))) * H.coeff(λt:B. «odd»(y(t))))",
+						"T.coeff(λt:B. «tag»(«tag»(y(t)))) * "+
+							"V.coeff(λt:B. «payload»(«tag»(y(t)))) * "+
+							"H.coeff(λt:B. «payload»(y(t))) = "+
+							"T.coeff(λt:B. «tag»(«tag»(y(t)))) * "+
+							"(V.coeff(λt:B. «payload»(«tag»(y(t)))) * H.coeff(λt:B. «payload»(y(t))))",
 						By(
 							onT,
 							onV,
 							onH,
-							At(site_tensor.OnCoeffIn.Read(R), J, T, b.TermAs[Fun2[B, Nat, Nat]]("λt:B. «even»(«even»(y(t)))")),
+							At(site_tensor.OnCoeffIn.Read(R), J, T, b.TermAs[Fun2[B, Nat, Nat]]("λt:B. «tag»(«tag»(y(t)))")),
 							At(site_tensor.OnCoeffIn.Read(R), J, V, middleWord),
 							At(site_tensor.OnCoeffIn.Read(R), J, H, lastWord),
 							At(
 								ring.MulAssocOn.Read(comm_ring.RingOn.Read(R)),
-								b.TermAs[A]("T.coeff(λt:B. «even»(«even»(y(t))))"),
-								b.TermAs[A]("V.coeff(λt:B. «odd»(«even»(y(t))))"),
-								b.TermAs[A]("H.coeff(λt:B. «odd»(y(t)))"))))
+								b.TermAs[A]("T.coeff(λt:B. «tag»(«tag»(y(t))))"),
+								b.TermAs[A]("V.coeff(λt:B. «payload»(«tag»(y(t))))"),
+								b.TermAs[A]("H.coeff(λt:B. «payload»(y(t)))"))))
 					b.Show(
 						"both bracketings give the same product of the three coefficients",
 						By(rightCoefficient, rightInnerCoefficient, outer, inner, regroup, inactive))
@@ -667,17 +510,15 @@ var DirectSumCommutativeUpToRestriction = directSumCommutativeUpToRestrictionThm
 				"    «flip»(label_pair(number_label(0), u)) = label_pair(number_label(1), u) ∧ "+
 				"    «flip»(label_pair(number_label(1), u)) = label_pair(number_label(0), u)",
 			func(a *Argument, u *Arrow[Nat, Nat]) {
-				zero := a.TermAs[Fun[Nat, Nat]]("number_label(0)")
-				one := a.TermAs[Fun[Nat, Nat]]("number_label(1)")
 				a.Show(
 					"the tag and payload of a tagged label are read off its halves",
 					SplitConj(
 						Case(
 							"the first tag becomes the second",
-							By(At(site_tensor.LabelPairEval, zero, u))),
+							By(site_tensor.LabelPairEval)),
 						Case(
 							"the second tag becomes the first",
-							By(At(site_tensor.LabelPairEval, one, u), SummandTagsDistinct))))
+							By(SummandTagsDistinct, site_tensor.LabelPairEval))))
 			})
 
 		flipLabel := ctx.Lemma(Statement{
@@ -761,7 +602,6 @@ var DirectSumCommutativeUpToRestriction = directSumCommutativeUpToRestrictionThm
 					y := b.FixAs[Fun[B, Fun[Nat, Nat]]]("y")
 					word := b.Assume()
 					zero := b.TermAs[Fun2[B, Nat, Nat]]("λs:B. λk:num. 0")
-					sumLabels := b.TermAs[Fun2[B, Fun[Nat, Nat], Bool]]("site_direct_sum(R, J, T, V).labels")
 					flippedWord := b.TermAs[Fun2[B, Nat, Nat]]("«flippedWord»(J, y)")
 					sites := b.Have(
 						"at each active site the word's label flips",
@@ -779,11 +619,11 @@ var DirectSumCommutativeUpToRestriction = directSumCommutativeUpToRestrictionThm
 							active := c.Assume()
 							c.Show(
 								"read the word's label at the site and flip it",
-								By(
+								ByIndex(
 									active,
 									word,
 									At(flipLabel, ops, J, T, V, s, c.TermAs[Fun[Nat, Nat]]("y(s)")),
-									indexed_functions.IndexedFunctionsCoordinate.At(J, zero, sumLabels, s, y)))
+									site_tensor.LabelPairEval))
 						}))
 					flipEverywhere := b.TermAs[Fun2[B, Nat, Nat]]("λs:B. «flip»(y(s))")
 					admissible := b.Have(
@@ -813,11 +653,11 @@ var DirectSumCommutativeUpToRestriction = directSumCommutativeUpToRestrictionThm
 										By(sites.At(t), active))
 								})
 							c.Otherwise(
-								"an inactive site has the zero label",
+								"an inactive site has the empty label",
 								func(d *Argument, outside Fact) {
 									d.Show(
 										"both payloads are zero",
-										By(outside, word, indexed_functions.IndexedFunctionsInactive.At(J, zero, sumLabels, t, y)))
+										ByIndex(outside, word))
 								})
 						}))
 					firstTags := b.Have(

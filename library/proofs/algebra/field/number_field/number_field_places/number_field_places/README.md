@@ -1,6 +1,6 @@
 # number_field_places — number fields inside the complex numbers, embeddings and prime ideals
 
-A number field here is a subfield K of ℂ with the inherited operations, a host (`nf_host`). The chapter mints the vocabulary of the number fields in ℂ: the degree, the ring of integers and its ideals, the embeddings, the primes with their orders, ramification indices, residue degrees and weights, and for an extension the relative indices, the decomposition and inertia groups and the Frobenius elements. It proves what one number field holds, reading the ring of integers, the integral basis and the ideal norm from `ring_of_integers`, `ideal_norm` and `number_ideals`, and the signed exponent calculus of fractional ideals from `ideal_factorization`. Two chapters build on it: `relative_primes` carries the primes into an extension and proves the product formula, and `galois_primes` gives the Galois action on the primes and the Frobenius weights.
+A number field here is a subfield K of ℂ with the inherited operations, a host (`nf_host`). Its elements are algebraic numbers (`algebraic_numbers`, the complex numbers algebraic over ℚ, a countable set). The chapter mints the vocabulary of the number fields in ℂ: the degree, the ring of integers and its ideals, the sets that generate a principal ideal of the integers (`nf_principal_in`, which for an ideal of a subfield says that it becomes principal in the field), the embeddings, the primes with their orders, ramification indices, residue degrees and weights, and for an extension the relative indices, the decomposition and inertia groups and the Frobenius elements. It proves what one number field holds, reading the ring of integers, the integral basis and the ideal norm from `ring_of_integers`, `ideal_norm` and `number_ideals`, and the signed exponent calculus of fractional ideals from `ideal_factorization`. Two chapters build on it: `relative_primes` carries the primes into an extension and proves the product formula, and `galois_primes` gives the Galois action on the primes and the Frobenius weights.
 
 The chapter's main theorem, `Places`, is the conjunction of four theorems, each its own member. `EmbeddingCount`: a host of degree d has d complex embeddings, the extensions of the inclusion of its rational image to ℂ. `PrimeDegreeSum`: above a rational prime p, Σ e·f = d, by comparing the norm p^d of the principal ideal (p) with the norm of its factorization into the primes above p. `CoordinateBox`: in an integral basis, the trace-dual basis writes each coordinate as a trace, the trace is the sum of the embedded values, and the triangle inequality bounds coordinates by embeddings and back with one constant; the coordinates then inject the embedding box into a finite integer box. `FinitePlaceData`: a nonzero prime lies above one rational prime p, has positive e and f and norm p^f, and its order is a discrete valuation, read off the exponent vectors of principal fractional ideals.
 
@@ -13,14 +13,18 @@ The coordinate expansion recovers an algebraic integer from its integer coordina
 | Member | Statement |
 |---|---|
 | `NfHostDef` | `nf_host`: field_ops(complex) → bool |
+| `AlgebraicNumbersDef` | `algebraic_numbers`: set(complex) |
 | `NfDegreeDef` | `nf_degree`: field_ops(A) → num |
 | `NfIntegersDef` | `nf_integers`: field_ops(A) → ring_ops(A) |
 | `NfIdealsDef` | `nf_ideals`: field_ops(A) → num → set(set(A)) |
+| `NfPrincipalInDef` | `nf_principal_in`: field_ops(A) → set(A) → bool |
 | `NfEmbeddingsDef` | `nf_embeddings`: field_ops(A) → set(A → complex) |
 | `NfGaloisDef` | `nf_galois`: field_ops(complex) → bool |
 | `NfGroupDef` | `nf_group`: field_ops(complex) → group_ops(permutation(complex)) |
 | `NfExtensionDef` | `nf_extension`: field_ops(complex) → field_ops(complex) → bool |
 | `NfRelativeGroupDef` | `nf_relative_group`: field_ops(complex) → field_ops(complex) → group_ops(permutation(complex)) |
+| `NfRestrictionFibreDef` | `nf_restriction_fibre`: field_ops(complex) → field_ops(complex) → permutation(complex) → set(permutation(complex)) |
+| `NfGaloisTowerDef` | `nf_galois_tower`: field_ops(complex) → field_ops(complex) → bool |
 | `NfCyclicDef` | `nf_cyclic`: field_ops(complex) → field_ops(complex) → bool |
 | `NfPrimeDef` | `nf_prime`: field_ops(complex) → set(complex) → bool |
 | `NfAboveDef` | `nf_above`: field_ops(complex) → num → set(set(complex)) |
@@ -42,6 +46,7 @@ The coordinate expansion recovers an algebraic integer from its integer coordina
 | `NfFrobWeightDef` | `nf_frob_weight`: field_ops(complex) → permutation(complex) → num → real |
 | `NfBoxDef` | `nf_box`: field_ops(complex) → real → set(complex) |
 | `NfCoordinatesDef` | `nf_coordinates`: field_ops(complex) → (num → complex) → complex → (num → int) |
+| `NfCombinationDef` | `nf_combination`: (num → complex) → num → (num → int) → complex |
 | `NfLocalizedDef` | `nf_localized`: field_ops(complex) → field_ops(complex) → set(complex) → set(complex) |
 | `NfConjugatesDef` | `nf_conjugates`: field_ops(complex) → permutation(complex) → set(permutation(complex)) |
 
@@ -51,7 +56,7 @@ The coordinate expansion recovers an algebraic integer from its integer coordina
 |---|---|
 | `Places` | A degree-d number field has d embeddings and Σ ef = d above each prime. Finite places have norm p^f and discrete order. An integral basis gives two-sided coordinate bounds and at most (2n+1)^d elements in the embedding box when Cr < n+1. |
 | `IntegralLabelCode` | A fixed integral basis gives an injection of 𝒪_K into natural-number sequences preserving the cardinality of finite subsets. |
-| `AlgebraicNumbersCountable` | The complex numbers that lie in some number field form a countable set |
+| `AlgebraicNumbersCountable` | The algebraic numbers form a countable set |
 
 ### The host
 
@@ -68,11 +73,22 @@ The coordinate expansion recovers an algebraic integer from its integer coordina
 | `RationalMapNatural` | The rational map of a host sends a natural number to itself |
 | `IntegerInRationalScalars` | An integer lies in the rational image of a host |
 | `HostOperations` | A host number field computes with ℂ's arithmetic: its operations are those of ℂ, and the integer z of the field is the complex number z |
-| `HostElementsAlgebraic` | Every element of a number field inside ℂ is algebraic over ℚ |
+| `HostElementsAlgebraic` | Every element of a number field inside ℂ is an algebraic number |
 | `HostIntegralBasis` | A number field inside ℂ has an integral basis of [K:ℚ] elements |
 | `DegreePositive` | A host has positive degree |
 | `HostRestriction` | A host is ℂ restricted to its carrier: it inverts and subtracts as ℂ does, and its field ring and its ring of integers are ℂ's ring restricted to their carriers |
 | `IntegersFractionField` | A host is the fraction field of its integers |
+
+### Galois levels ([galois_levels.go](galois_levels.go))
+
+The finite Galois extensions of ℚ inside ℂ are the levels the hosts sit in: a host is algebraic, its finitely many generators lie in one finite Galois extension, such an extension read with ℂ's operations is a Galois host, and the finite Galois extensions being directed, finitely many hosts lie in one.
+
+| Member | Statement |
+|---|---|
+| `HostAlgebraic` | A host number field has the rationals of ℂ and is a subfield of ℂ of finite degree over ℚ, inside the algebraic numbers |
+| `HostGaloisClosure` | Every host number field lies in a finite Galois extension of ℚ inside ℂ |
+| `GaloisLevelHost` | A finite Galois extension of ℚ inside ℂ, read with the operations of ℂ, is a Galois host number field |
+| `CommonGaloisLevel` | A host number field and finitely many others lie in one Galois host number field |
 
 ### Embeddings
 
@@ -94,12 +110,17 @@ The coordinate expansion recovers an algebraic integer from its integer coordina
 
 ### Coordinates
 
+`nf_combination(b, n, c)` is the combination of the first n of the complex numbers b with the integer coefficients c. With b an integral basis of a number field and n its degree, the combinations are the algebraic integers of the field, each with one sequence of coefficients below the degree, its coordinates.
+
 | Member | Statement |
 |---|---|
-| `CoordinateExpansion` | An algebraic integer is the integer combination of an integral basis with its coordinates as coefficients, and its coordinates vanish past the degree |
+| `CoordinateExpansion` | An algebraic integer is the integer combination `nf_combination` of an integral basis with its coordinates as coefficients, and its coordinates vanish past the degree |
 | `CoordinateInjective` | Distinct algebraic integers have distinct coordinate sequences |
 | `BasisInField` | The members of an integral basis lie in the host |
 | `EmbedBasisExpansion` | An embedding sends an algebraic integer to the integer combination of the embedded basis with its coordinates as coefficients |
+| `IntegerCombinationLinear` | An integer combination of complex numbers is linear in its coefficients |
+| `IntegerCombinationIntegral` | An integer combination of an integral basis is an algebraic integer |
+| `IntegerCombinationUnique` | Two integer combinations of an integral basis that are equal have the same coefficient at every index below the degree |
 
 ### The coordinate box
 
@@ -111,6 +132,14 @@ The coordinate expansion recovers an algebraic integer from its integer coordina
 | `CoordinateAsTrace` | The i-th coordinate of an algebraic integer is the trace of its product with the i-th trace-dual element |
 | `EmbeddingToCoordinateBound` | On the embedding box of radius r the i-th coordinate is bounded by r times the sum of the embedded sizes of the i-th dual element |
 | `CoordinateBox` | One constant C ≥ 1 bounds coordinates by embeddings and embeddings by coordinates, and counts the embedding box of radius r by (2n+1)^d when Cr < n+1 |
+
+### The integers modulo an integer ([integers_modulo.go](integers_modulo.go))
+
+A ring onto which a homomorphism carries the integers of a number field, with kernel the multiples of a positive integer m, is the integers modulo m.
+
+| Member | Statement |
+|---|---|
+| `IntegersModuloCard` | The integers of a number field E modulo a positive integer m have m^d elements, d the degree of E |
 
 ### Primes above p
 
@@ -126,11 +155,13 @@ The coordinate expansion recovers an algebraic integer from its integer coordina
 | `PrimeScalarFactorization` | The principal ideal of a rational prime p factors into nonzero primes, the primes occurring being those above p |
 | `RamificationExponent` | In the factorization of the principal ideal of p the exponent of each prime above p is its ramification index, which is positive |
 | `PositiveRamification` | A nonzero prime has positive ramification index |
+| `RationalPrimeOrder` | The order at a nonzero prime of the rational prime below it is the ramification index |
 | `IntegralIdealMonoid` | The nonzero ideals of the integers form a commutative monoid under ideal multiplication, and the norm is multiplicative on it with the unit ideal of norm 1 |
 | `IdealProductNorm` | The norm of a finite product of nonzero ideals is the product of their norms |
 | `IdealPowerNorm` | A power of a nonzero ideal is a nonzero ideal whose norm is the power of the norm |
 | `IdealFactorizationNorm` | The norm of a finite exponent product of nonzero ideals is the product of the norms raised to the exponents |
 | `PrimeDegreeSum` | Above a rational prime p there are finitely many primes and Σ e·f over them is the degree |
+| `PrimesAboveNonempty` | Some prime lies above every rational prime |
 
 ### Exponent vectors
 
@@ -150,9 +181,12 @@ The coordinate expansion recovers an algebraic integer from its integer coordina
 | `OrderSumLowerBound` | The order of a nonzero sum is at least the smaller order of the summands |
 | `OrderProduct` | The order of a product of nonzero elements is the sum of their orders |
 | `OrderNegation` | Negation keeps a nonzero element nonzero and keeps its order |
+| `OrderInverse` | Inversion keeps a nonzero element nonzero and negates its order |
+| `OrderPower` | A power xⁿ of a nonzero element is nonzero, of n times the order of x |
 | `OrderUnequalSum` | Two nonzero elements of unequal order have a nonzero sum whose order is the smaller one |
 | `FinitePlaceValuation` | The order at a prime is a discrete valuation order of the host |
 | `FinitePlaceData` | A nonzero prime lies above a rational prime p, has positive ramification index and residue degree, norm p^f, and a discrete order |
+| `NfLogAbsUltrametric` | At a nonzero prime P, the logarithm of the absolute value at P is the logarithm of a non-archimedean absolute value on the host ([log_abs.go](log_abs.go)) |
 
 ### Prime ideals and their factorization
 
@@ -170,6 +204,22 @@ The coordinate expansion recovers an algebraic integer from its integer coordina
 | `IntegralOrder` | A nonzero algebraic integer has nonnegative order at a nonzero prime, and order zero there when the prime does not contain it |
 | `PrimeUniformizer` | A nonzero prime contains an element of order one at it |
 | `RationalPrimeUnique` | A nonzero prime contains at most one rational prime |
+| `PrimePowersComaximal` | Powers of two distinct primes are comaximal: together they generate the whole ring of integers |
+
+### Residue representatives and order levels ([residue_representatives.go](residue_representatives.go), [prime_order_levels.go](prime_order_levels.go))
+
+An integer x of the host is at level k in degree i at a nonzero prime P, for a block length N, when x = 0 or k ≤ N·ord_P(x) + i. These levels are read off prime powers and carried through sums, products and convolutions.
+
+| Member | Statement |
+|---|---|
+| `ResidueRepresentatives` | A nonzero prime admits a finite set of integers, of size the norm of the prime, holding exactly one representative of each class of the integers modulo the prime |
+| `ResidueFieldCoding` | The residue field at a nonzero prime has a copy on the natural numbers of size the norm, with a reduction map from the integers onto it that preserves sums and products and identifies two integers exactly when they are congruent modulo the prime |
+| `OrderThresholdPrimePower` | For i < N, s < N and k = tN + s, an integer is zero or meets k ≤ N·ord_P(x) + i exactly when it lies in Pᵗ⁺¹ for i < s and in Pᵗ otherwise |
+| `PrimePowerLayerRepresentatives` | Multiplying the integers by a nonzero element of order at most t at P represents every class of Pᵗ modulo Pᵗ⁺¹ |
+| `OrderLevelMonoid` | The integers at a level in a degree form an additive monoid |
+| `OrderLevelProduct` | The product of an integer at level a in degree i and one at level b in degree j is at level m in degree r whenever m + i + j ≤ a + b + r |
+| `OrderLevelConvolution` | With δ at level N in degree 0, every coefficient of the convolution modulo Tᴺ − δ of a sequence at level a and one at level b is at level a + b in its degree |
+| `UniformizerPowerLevel` | For a uniformizer δ at P and an integer c, cδᵗ is at level tN + s in degree s, and at level tN + s + 1 exactly when c lies in P |
 
 ### Transport along an isomorphism ([field_host.go](field_host.go), [ideal_transport.go](ideal_transport.go))
 

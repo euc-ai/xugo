@@ -49,7 +49,7 @@ var ScalarMultipleRestricts = scalarMultipleRestrictsThm{family.Add(registry.Pro
 		finiteLabels := a.Have(
 			"the active site has finitely many labels",
 			"finite(T.labels(s))",
-			By(onT, site_tensor.OnLabelsFinite))
+			ByStructure(onT))
 		diagonal := a.Have(
 			"the matrix c times the identity has its entries in R",
 			"∀v u:(num → num). COND(v = u, c, R.zero) ∈ R.carrier",
@@ -111,7 +111,7 @@ var ScalarMultipleRestricts = scalarMultipleRestrictsThm{family.Add(registry.Pro
 						replaced := b.Have(
 							"replacing the label at the active site gives a coefficient of T in R",
 							"∀u:(num → num). T.coeff(«updated»(w, s, u)) ∈ R.carrier",
-							By(R, onT, site_tensor.OnCoeffIn))
+							ByStructure(R, onT))
 						termsIn := b.Have(
 							"the terms of the action lie in R",
 							"∀u:(num → num). "+
@@ -136,12 +136,7 @@ var ScalarMultipleRestricts = scalarMultipleRestrictsThm{family.Add(registry.Pro
 								"    T.labels(s), "+
 								"    λu:(num → num). COND(w(s) = u, c, R.zero) * T.coeff(«updated»(w, s, u))) = "+
 								"(λu:(num → num). COND(w(s) = u, c, R.zero) * T.coeff(«updated»(w, s, u)))(w(s))",
-							By(
-								finiteLabels,
-								label,
-								termsIn,
-								zeroTerms,
-								finite_sum.ModuleSumAtOneIndex.Read(comm_ring.AddMonoidOn.Read(R))))
+							ByModuleSum(comm_ring.AddMonoidOn.Read(R), finiteLabels, label, termsIn, zeroTerms))
 						unchanged := b.Have(
 							"putting back the label of w gives w",
 							"«updated»(w, s, w(s)) = w",

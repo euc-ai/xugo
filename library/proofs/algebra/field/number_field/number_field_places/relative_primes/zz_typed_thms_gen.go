@@ -233,6 +233,30 @@ func (th extensionSubfieldThm) Read(instance any) extensionSubfieldReading {
 	return extensionSubfieldReading{fact: Read(th.entry, instance)}
 }
 
+type finiteLogAbsLawsThm struct{ entry *registry.ProofEntry }
+
+func (th finiteLogAbsLawsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteLogAbsLawsThm) DepName() string { return th.entry.Name }
+
+func (th finiteLogAbsLawsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteLogAbsLawsThm) At(K ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], x ext.Typed[Complex]) Fact {
+	return At(th.entry, K, P, x)
+}
+
+type finiteLogAbsLawsReading struct{ fact Fact }
+
+func (th finiteLogAbsLawsReading) AsFact() Fact { return th.fact }
+
+func (th finiteLogAbsLawsThm) Read(instance any) finiteLogAbsLawsReading {
+	return finiteLogAbsLawsReading{fact: Read(th.entry, instance)}
+}
+
+func (th finiteLogAbsLawsReading) At(P ext.Typed[ext.Set[Complex]], x *proof.Member[Complex, on.Any]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(P, x), x)
+}
+
 type idealPowerExponentsThm struct{ entry *registry.ProofEntry }
 
 func (th idealPowerExponentsThm) Entry() *registry.ProofEntry { return th.entry }
@@ -395,6 +419,30 @@ func (th localizationFractionFieldThm) Read(instance any) localizationFractionFi
 
 func (th localizationFractionFieldReading) At(P ext.Typed[ext.Set[Complex]]) Fact {
 	return th.fact.At(P)
+}
+
+type localizationInExtensionThm struct{ entry *registry.ProofEntry }
+
+func (th localizationInExtensionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th localizationInExtensionThm) DepName() string { return th.entry.Name }
+
+func (th localizationInExtensionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th localizationInExtensionThm) At(F, E ext.Typed[FieldOps[Complex]], P, W ext.Typed[ext.Set[Complex]]) Fact {
+	return At(th.entry, F, E, P, W)
+}
+
+type localizationInExtensionReading struct{ fact Fact }
+
+func (th localizationInExtensionReading) AsFact() Fact { return th.fact }
+
+func (th localizationInExtensionThm) Read(instance any) localizationInExtensionReading {
+	return localizationInExtensionReading{fact: Read(th.entry, instance)}
+}
+
+func (th localizationInExtensionReading) At(P, W ext.Typed[ext.Set[Complex]]) Fact {
+	return th.fact.At(P, W)
 }
 
 type localizationLocalRingThm struct{ entry *registry.ProofEntry }

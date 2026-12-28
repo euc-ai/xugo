@@ -16,3 +16,4 @@ The algebraic integers of a number field are its elements integral over the inte
 | `IntegralTransitiveOverIntegers` | Integrality over a ring of algebraic integers implies integrality over the integer image |
 | `IntegralClosureIntegrallyClosed` | The ring of integers is integrally closed in its number field |
 | `ClearDenominator` | Every number-field element becomes an algebraic integer after multiplication by a positive integer |
+| `RationalAlgebraicIntegers` | In a field of characteristic zero, an algebraic integer that lies in the rationals is a rational integer |

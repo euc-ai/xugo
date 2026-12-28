@@ -314,8 +314,10 @@ func ReverseAbsFreeVarsMatch(
 				if len(addVars)+1 > numMissingVars {
 					return nil, false
 				}
-				// if the type doesn't match, quit early.
-				if !v.Type().Equals(vars0[len(vars0)-len(addVars)-1].Type()) {
+				// if the type doesn't match, quit early: the added vars
+				// fill vars0's first numMissingVars positions, the
+				// innermost of them first.
+				if !v.Type().Equals(vars0[numMissingVars-len(addVars)-1].Type()) {
 					return nil, false
 				}
 				// the edge cases of duplicated abstracted vars
@@ -426,6 +428,59 @@ func CollectVars(t Term, vars map[core.TermKey]VarTerm) {
 // large terms pointer-shared subtrees are visited once.
 func CollectConstTerms(t Term, consts map[core.TermKey]ConstTerm) {
 	collectConstTerms(t, consts, SeenSetFor(t))
+}
+
+// RenameToAvoidIn is v.RenameToAvoid(terms...), the variable renamed to
+// the first of its name's NextName variants that occurs nowhere in
+// terms, read from one collection of the names in terms: of every
+// variable, bound or free, and of every constant. The kernel's
+// RenameToAvoid asks each term whether it has each candidate in turn
+// and remembers the answer at every node it reads for a name the term
+// lacks; a caller that renames a variable at each of a series of terms
+// sharing their nodes would leave at each node a record for each
+// member's last candidate, which every later question of a name at that
+// node reads past.
+func RenameToAvoidIn(v VarTerm, terms ...Term) VarTerm {
+	names := map[core.TermName]struct{}{}
+	for _, t := range terms {
+		collectNames(t, names, SeenSetFor(t))
+	}
+	n := v.Name()
+	for {
+		if _, ok := names[n]; !ok {
+			break
+		}
+		n = utils.NextName(n)
+	}
+	if n == v.Name() {
+		return v
+	}
+	return core.Var(n, v.Type())
+}
+
+// collectNames adds to names the name of every variable and constant
+// in t.
+func collectNames(t Term, names map[core.TermName]struct{}, seen *SeenSet) {
+	switch t := t.Core().(type) {
+	case VarTerm:
+		names[t.Name()] = struct{}{}
+	case ConstTerm:
+		names[t.Name()] = struct{}{}
+	case AppliedTerm:
+		if seen.Visited(t) {
+			return
+		}
+		collectNames(t.Fun(), names, seen)
+		collectNames(t.Arg(), names, seen)
+	case AbsTerm:
+		if seen.Visited(t) {
+			return
+		}
+		names[t.Var().Name()] = struct{}{}
+		collectNames(t.Body(), names, seen)
+	default:
+		panic("Wrong term type.")
+	}
 }
 
 // CollectConstNames collects the names of the constants in t, the

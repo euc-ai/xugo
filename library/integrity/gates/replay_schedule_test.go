@@ -2,6 +2,7 @@ package gates
 
 import (
 	"bytes"
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -83,9 +84,13 @@ func median(samples []time.Duration) time.Duration {
 	return (good[(len(good)-1)/2] + good[len(good)/2]) / 2
 }
 
-func (h replayHistory) estimate(job familyJob) time.Duration {
+// costs is the estimated regeneration time of an entry of fam: the
+// median of its samples, the family's median where it has none, 100 ms
+// where the family has none either, and nothing for an entry served as
+// its axiom.
+func (h replayHistory) costs(fam *registry.Family) func(*registry.ProofEntry) time.Duration {
 	var known []time.Duration
-	for _, e := range job.fam.Entries() {
+	for _, e := range fam.Entries() {
 		if d := median(h.Members[e.Name]); d > 0 {
 			known = append(known, d)
 		}
@@ -94,18 +99,61 @@ func (h replayHistory) estimate(job familyJob) time.Duration {
 	if fallback == 0 {
 		fallback = 100 * time.Millisecond
 	}
-	total := median(h.Startup)
-	for _, e := range job.batch {
+	return func(e *registry.ProofEntry) time.Duration {
 		if e.ServedAsAxiom() {
-			continue
+			return 0
 		}
-		d := median(h.Members[e.Name])
-		if d == 0 {
-			d = fallback
+		if d := median(h.Members[e.Name]); d > 0 {
+			return d
 		}
-		total += d
+		return fallback
+	}
+}
+
+// estimate is the cost of one child checking batch: a startup and the
+// batch's entries.
+func (h replayHistory) estimate(fam *registry.Family, batch []*registry.ProofEntry) time.Duration {
+	cost := h.costs(fam)
+	total := median(h.Startup)
+	for _, e := range batch {
+		total += cost(e)
 	}
 	return total
+}
+
+// chunkBudget is the estimated regeneration time a child's assignment
+// is closed at, and chunkEntries the number of proofs it is closed at
+// whatever their estimate: a family past either runs as several
+// children (file header, "ONE PROCESS PER CHUNK").
+const (
+	chunkBudget  = 150 * time.Second
+	chunkEntries = 64
+)
+
+// chunks cuts a family's selected entries into its children's
+// assignments, in registration order: a chunk is closed before the
+// proof that would take it past chunkBudget or chunkEntries. A proof
+// estimated above the budget is a chunk of its own, and an entry served
+// as its axiom costs nothing and rides with the chunk it falls in.
+func (h replayHistory) chunks(fam *registry.Family, batch []*registry.ProofEntry) []sourceChunk {
+	cost := h.costs(fam)
+	var out []sourceChunk
+	var current []*registry.ProofEntry
+	var spent time.Duration
+	proofs := 0
+	for _, e := range batch {
+		c := cost(e)
+		if !e.ServedAsAxiom() {
+			if proofs > 0 && (spent+c > chunkBudget || proofs == chunkEntries) {
+				out = append(out, sourceChunk{batch: current, estimate: h.estimate(fam, current)})
+				current, spent, proofs = nil, 0, 0
+			}
+			proofs++
+		}
+		current = append(current, e)
+		spent += c
+	}
+	return append(out, sourceChunk{batch: current, estimate: h.estimate(fam, current)})
 }
 
 type replayInit struct {
@@ -133,15 +181,21 @@ type replayQueue struct {
 }
 
 type replayTask struct {
-	incremental   *replayTask
-	selected      []*registry.ProofEntry
 	cmd           *exec.Cmd
 	path          string
 	done          chan struct{}
 	output        bytes.Buffer
 	err           error
+	estimate      time.Duration
 	wait, elapsed time.Duration
 	records       map[string]replayRecord
+}
+
+// start runs the queue's tasks, the costliest estimate first and in
+// registration order among equals, at most limit of them at once.
+func (q *replayQueue) start(limit int) {
+	slices.SortStableFunc(q.tasks, func(a, b *replayTask) int { return cmp.Compare(b.estimate, a.estimate) })
+	go q.dispatch(limit)
 }
 
 func (q *replayQueue) dispatch(limit int) {

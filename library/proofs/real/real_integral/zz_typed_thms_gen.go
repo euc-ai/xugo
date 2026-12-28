@@ -790,6 +790,30 @@ func (th integralDerivativeReading) At(f ext.Typed[ext.Fun[Real, Real]], b ext.T
 	return th.fact.At(f, b)
 }
 
+type integralLimitOffEndsThm struct{ entry *registry.ProofEntry }
+
+func (th integralLimitOffEndsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th integralLimitOffEndsThm) DepName() string { return th.entry.Name }
+
+func (th integralLimitOffEndsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th integralLimitOffEndsThm) At(a, b, B ext.Typed[Real], g ext.Typed[ext.Fun[Real, Real]], φ ext.Typed[ext.Op[Real]]) Fact {
+	return At(th.entry, a, b, B, g, φ)
+}
+
+type integralLimitOffEndsReading struct{ fact Fact }
+
+func (th integralLimitOffEndsReading) AsFact() Fact { return th.fact }
+
+func (th integralLimitOffEndsThm) Read(instance any) integralLimitOffEndsReading {
+	return integralLimitOffEndsReading{fact: Read(th.entry, instance)}
+}
+
+func (th integralLimitOffEndsReading) At(B ext.Typed[Real], g ext.Typed[ext.Fun[Real, Real]], φ ext.Typed[ext.Op[Real]]) Fact {
+	return th.fact.At(B, g, φ)
+}
+
 type integralOverPointThm struct{ entry *registry.ProofEntry }
 
 func (th integralOverPointThm) Entry() *registry.ProofEntry { return th.entry }

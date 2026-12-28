@@ -105,6 +105,10 @@ readings of an ⇔ member (`invPosOfPos` of `InvPos`, `invNonnegOfNonneg`
 of `InvNonneg`), verified like any other entry, but not part of what
 later chapters cite.
 
+## The affine fan
+
+`AffineFanActiveLine` (affine_fan.go) is the one member about a family of lines rather than a single inequality: in the fan $L_j(x) = (j+1)g x - (j+1)(2m+j)g\rho/2$, line $j$ strictly dominates zero and every other line exactly on the open mesh interval $((m+j)\rho, (m+j+1)\rho)$, and a nonnegative common majorant of all the lines also bounds $L_j$ raised by $g$ times its distance to either endpoint, zero standing in for the line before the first. It is the real-arithmetic core of the radial mesh of the convolution window and lives here because it names only the order, the field operations and `&`.
+
 ## Mechanics
 
 Typed deps, the shared `real_order_field.cnf.pb`, and source checks under

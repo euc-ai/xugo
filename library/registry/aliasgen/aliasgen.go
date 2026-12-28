@@ -84,6 +84,7 @@ var resultTypes = map[string]bool{
 	"CalcLeg":       true,
 	"SimpRule":      true,
 	"Fact":          true, // MakeFact / At — the fact-value constructors (fact.go)
+	"LawGroup":      true,
 	"ByShape":       true, // Denoted(n) — By's shaping options (fact.go)
 	"PremiseGroup":  true, // GroupPremises / WithMembers — a fact with the facts it consumes (fact.go, member.go)
 

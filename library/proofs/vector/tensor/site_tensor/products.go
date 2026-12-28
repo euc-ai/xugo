@@ -1,7 +1,10 @@
-// products.go — the laws of the tensor product: what its coefficients are
-// at the pairings of choices of its factors' labels; and the tensor powers
-// of a tensor, tensors on J, nonzero with it, and with the powers of its
-// label counts.
+// products.go — the laws of the tensor product: what its coefficients are at the pairings of
+// choices of its factors' labels; and the tensor powers of a tensor, tensors on J, nonzero with it,
+// and with the powers of its label counts.
+//
+// A cut of one factor, its labels among another's and its coefficients theirs there, passes to the
+// products with a third tensor; a label of a product is the pair of its halves, and a choice of
+// labels of a product reads its factors' labels in its halves.
 
 package site_tensor
 
@@ -99,13 +102,57 @@ var ProductNonzero = productNonzeroThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
+// SiteProductNonzero — over an integral domain the product of two nonzero tensors on the same sites
+// is nonzero: pairing a word with a nonzero coefficient of each gives a word of the product whose
+// coefficient is their nonzero product.
+var SiteProductNonzero = siteProductNonzeroThm{family.Add(registry.ProofEntry{
+	Name:       "SiteProductNonzero",
+	Key:        "prop_1ac0e5d7df4edd85",
+	Structural: true,
+	Build: family.Theorem(Statement{
+		Binders: "∀R:integral_domain_on(A). ∀J:set(B). ∀T U:site_tensor(A, B).",
+		Hypotheses: []string{
+			"site_tensor_on(R, J, T)",
+			"site_tensor_on(R, J, U)",
+			"site_nonzero(R, T)",
+			"site_nonzero(R, U)",
+		},
+		Conclusion: "site_nonzero(R, site_product(R, T, U))",
+	}, func(
+		arg *Argument,
+		R integral_domain.IntegralDomainFact[on.R],
+		J *Expr[Set[B]],
+		T, U *Expr[SiteTensor[A, B]],
+		onT, onU, nonzeroT, nonzeroU Fact,
+	) {
+		ring := arg.TermAs[RingOps[A]]("R")
+		y, atY := arg.ObtainAs[Fun2[B, Nat, Nat]](
+			"T has a word y with a nonzero coefficient",
+			"∃y:(B → num → num). T.coeff(y) ≠ R.zero",
+			By(nonzeroT, SiteNonzeroDef.At(ring, T)))
+		z, atZ := arg.ObtainAs[Fun2[B, Nat, Nat]](
+			"and U a word z",
+			"∃z:(B → num → num). U.coeff(z) ≠ R.zero",
+			By(nonzeroU, SiteNonzeroDef.At(ring, U)))
+		paired := arg.Have(
+			"the word pairing y with z has a nonzero coefficient in the product",
+			"∃w:(B → num → num). site_product(R, T, U).coeff(w) ≠ R.zero",
+			Witness(arg.TermAs[Fun2[B, Nat, Nat]]("λs:B. label_pair(y(s), z(s))")),
+			By(R, onT, onU, atY, atZ, ProductNonzero.At(ring, J, T, U, y, z)))
+		arg.Show(
+			"so the product is nonzero",
+			By(paired, SiteNonzeroDef.At(ring, arg.TermAs[SiteTensor[A, B]]("site_product(R, T, U)"))))
+	}),
+})}
+
 // PowerOn — the tensor powers of a tensor on J are tensors on J. By
 // induction on the exponent: the zeroth power is the unit, a tensor on J
 // because J, the sites of T, is finite; the next power is the product of T
 // with the power before it, two tensors on J.
 var PowerOn = powerOnThm{family.Add(registry.ProofEntry{
-	Name: "PowerOn",
-	Key:  "prop_83492e6b4056a6cd",
+	Name:       "PowerOn",
+	Key:        "prop_83492e6b4056a6cd",
+	Structural: true,
 	Build: family.Theorem(Statement{
 		Binders:    "∀R:comm_ring_on(A). ∀J:set(B). ∀T:site_tensor(A, B). ∀n:num.",
 		Hypotheses: []string{"site_tensor_on(R, J, T)"},
@@ -227,5 +274,173 @@ var PowerLabelsCard = powerLabelsCardThm{family.Add(registry.ProofEntry{
 					Simp(Fwd(comm_monoid.MonoidPowDef)),
 					ByArith(finite, ih, finite_set.FiniteProductDependent, LabelPairsCard, nat_arith.NatPow))
 			})
+	}),
+})}
+
+// SiteProductCut — a product with one tensor keeps a cut: if T is U cut down to its own labels, the
+// product of T with W is the product of U with W cut down to its labels. The pairs of T's labels with
+// W's are among the pairs of U's with W's, and at a choice of such pairs the products read T and U at
+// its even half, a choice of T's labels, where the two agree.
+var SiteProductCut = siteProductCutThm{family.Add(registry.ProofEntry{
+	Name: "SiteProductCut",
+	Key:  "prop_c14bc980e5ef6337",
+	Build: family.Theorem(Statement{
+		Binders:    "∀R:ring_ops(A). ∀T U W:site_tensor(A, B).",
+		Hypotheses: []string{"site_cut(T, U)"},
+		Conclusion: "site_cut(site_product(R, T, W), site_product(R, U, W))",
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[A]],
+		T, U, W *Expr[SiteTensor[A, B]],
+		cut Fact,
+	) {
+		parts := a.Conjuncts(
+			a.Unfolded(cut, SiteCutDef),
+			"T's labels are among U's",
+			"and T agrees with U at a choice of its labels")
+		fewer, agree := parts[0], parts[1]
+		labels := a.Have(
+			"pairs of T's labels with W's are pairs of U's labels with W's",
+			"∀s:B. site_product(R, T, W).labels(s) ⊆ site_product(R, U, W).labels(s)",
+			Simp(Fwd(SiteProductDef), Fwd(SiteLabelsDef)),
+			BySets(fewer))
+		coefficients := a.Have(
+			"on a choice of the pairs of T's labels with W's the products agree",
+			Statement{
+				Binders: "∀z:(B → num → num).",
+				Hypotheses: []string{
+					"∀s:B. z(s) ∈ site_product(R, T, W).labels(s)",
+				},
+				Conclusion: "site_product(R, T, W).coeff(z) = site_product(R, U, W).coeff(z)",
+			},
+			Derive(func(b *Argument) {
+				b.FixAs[Fun[B, Fun[Nat, Nat]]]()
+				paired := b.Assume()
+				pairs := b.Have(
+					"at each site z is a pair of a label of T and one of W",
+					"∀s:B. ∃u v:(num → num). u ∈ T.labels(s) ∧ v ∈ W.labels(s) ∧ z(s) = label_pair(u, v)",
+					BySets(paired))
+				evenHalf := b.Have(
+					"so its even half reads a label of T at each site",
+					"∀s:B. (λk:num. z(s, 2 * k)) ∈ T.labels(s)",
+					By(paired, PairLabelProjections, SiteProductDef, SiteLabelsDef))
+				pairsU := b.Have(
+					"and z is a pair of a label of U and one of W too",
+					"∀s:B. ∃u v:(num → num). u ∈ U.labels(s) ∧ v ∈ W.labels(s) ∧ z(s) = label_pair(u, v)",
+					BySets(pairs, fewer))
+				agreeAt := b.Have(
+					"T and U agree at the even half",
+					"T.coeff(λs:B. λk:num. z(s, 2 * k)) = U.coeff(λs:B. λk:num. z(s, 2 * k))",
+					By(evenHalf, agree.At(b.TermAs[Fun[B, Fun[Nat, Nat]]]("λs:B. λk:num. z(s, 2 * k)"))))
+				b.Show(
+					"so the products agree at z",
+					Simp(Fwd(SiteProductDef), Fwd(SiteCoeffDef)),
+					By(pairs, pairsU, agreeAt))
+			}))
+		a.Show(
+			"so the product of T with W is the product of U with W cut down to its labels",
+			Simp(Fwd(SiteCutDef)),
+			By(labels, coefficients))
+	}),
+})}
+
+// A label of a tensor product at a site pairs a label of each factor: its even places are the first
+// factor's label and its odd places the second's. The laws below read a label of a product by its
+// halves, a word of a tensor by its labels and a choice of labels as a word, and the product with
+// the unit tensor as the tensor itself.
+
+// ProductLabelHalves — a label of a tensor product at a site is exactly a pairing of a label of the
+// first factor, read at its even places, with a label of the second, read at its odd places.
+var ProductLabelHalves = productLabelHalvesThm{family.Add(registry.ProofEntry{
+	Name: "ProductLabelHalves",
+	Key:  "prop_26399ba8b0371083",
+	Build: family.Theorem("∀R:ring_ops(A). ∀T U:site_tensor(A, B). ∀s:B. ∀w:(num → num). "+
+		"    w ∈ site_product(R, T, U).labels(s) ⇔ "+
+		"    (λk:num. w(2 * k)) ∈ T.labels(s) ∧ "+
+		"    (λk:num. w(2 * k + 1)) ∈ U.labels(s) ∧ "+
+		"    label_pair(λk:num. w(2 * k), λk:num. w(2 * k + 1)) = w",
+		func(
+			a *Argument,
+			R *Expr[RingOps[A]],
+			T, U *Expr[SiteTensor[A, B]],
+			s *Expr[B],
+			w *Arrow[Nat, Nat],
+		) {
+			a.Do(Simp(Fwd(SiteProductDef), Fwd(SiteLabelsDef)))
+			a.Iff()
+			a.Forward(
+				"the halves of label_pair(u, v) are u and v",
+				func(b *Argument, paired Fact) {
+					_, _, pairing := b.Unpack2As[Fun[Nat, Nat], Fun[Nat, Nat]](paired, "u", "v")
+					b.Show(
+						"read label_pair(u, v) at its even and odd places",
+						By(Normalized, pairing, LabelPairEval))
+				})
+			a.Backward(
+				"a label whose halves are labels of the factors pairs them",
+				func(b *Argument, halves Fact) {
+					b.Show(
+						"w is the pairing of its halves",
+						BySets(halves))
+				})
+		}),
+})}
+
+// ProductWordComponents — a word of a tensor product splits, site by site, into a word of each
+// factor: the even and odd halves of its labels are labels of the two factors and pair back to the
+// word, and the product's coefficient there is the product of the factors' coefficients.
+var ProductWordComponents = productWordComponentsThm{family.Add(registry.ProofEntry{
+	Name: "ProductWordComponents",
+	Key:  "prop_692b547534f2dc9b",
+	Build: family.Theorem(Statement{
+		Binders:    "∀R:ring_ops(A). ∀T U:site_tensor(A, B). ∀y:(B → num → num).",
+		Hypotheses: []string{"∀s:B. y(s) ∈ site_product(R, T, U).labels(s)"},
+		Conclusion: "(∀s:B. (λk:num. y(s, 2 * k)) ∈ T.labels(s)) ∧ " +
+			"(∀s:B. (λk:num. y(s, 2 * k + 1)) ∈ U.labels(s)) ∧ " +
+			"(λs:B. label_pair(λk:num. y(s, 2 * k), λk:num. y(s, 2 * k + 1))) = y ∧ " +
+			"site_product(R, T, U).coeff(y) = " +
+			"T.coeff(λs:B. λk:num. y(s, 2 * k)) * U.coeff(λs:B. λk:num. y(s, 2 * k + 1))",
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[A]],
+		T, U *Expr[SiteTensor[A, B]],
+		y *Arrow2[B, Nat, Nat],
+		labelled Fact,
+	) {
+		// At a site, the word's label lies in the product's labels, which split into halves.
+		halves := func(b *Argument) (Fact, Fact) {
+			s := b.FixAs[B]("s")
+			return labelled.At(s), ProductLabelHalves.At(R, T, U, s, b.TermAs[Fun[Nat, Nat]]("y(s)"))
+		}
+		a.Show(
+			"split each label of the word into its two halves",
+			SplitConjAll(
+				Case(
+					"the even halves are labels of the first factor",
+					Derive(func(b *Argument) {
+						b.Show(
+							"read the first half",
+							By(halves(b)))
+					})),
+				Case(
+					"the odd halves are labels of the second factor",
+					Derive(func(b *Argument) {
+						b.Show(
+							"read the second half",
+							By(halves(b)))
+					})),
+				Case(
+					"the halves pair back to the word",
+					Funext(),
+					Derive(func(b *Argument) {
+						b.Show(
+							"pair the halves at the site",
+							By(halves(b)))
+					})),
+				Case(
+					"the coefficient is the product of the factors' coefficients",
+					labelled.Simp(Fwd(SiteProductDef), Fwd(SiteLabelsDef)),
+					Simp(Fwd(SiteProductDef), Fwd(SiteCoeffDef)),
+					SetTacMembership())))
 	}),
 })}

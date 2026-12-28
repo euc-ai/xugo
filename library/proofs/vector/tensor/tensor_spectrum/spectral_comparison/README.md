@@ -6,6 +6,16 @@ A spectral point is a nonnegative function on the tensors on the sites that is o
 
 It reads the restriction laws and tensor powers of `vector/tensor/tensor_spectrum/tensor_restriction`, the cut ranks and diagonals of `vector/tensor/tensor_spectrum/cut_rank`, whose table it reads (it carries tensor_restriction's), Strassen's theorem of `vector/tensor/strassen_preorder` and the compactness of `topology/`. Its table names the restriction classes, their sum, product, order, zero, unit, numerals and powers, the Strassen order they make, and the topology of pointwise convergence. `vector/tensor/tensor_spectrum/tensor_scalar_extension` reads it.
 
+In [the rank-one cut argument](strict_binary_growth.go), a product word
+selects a label even off the active sites. Its even and odd coordinates
+select labels of the two factors, and the coefficient splits along those
+same coordinates.
+
+In [TensorClassProductMonoid](tensor_classes.go), commuting or regrouping
+factors gives restrictions in both directions. These pass through
+`TensorClassEquality` before multiplication is read on the quotient.
+The label encodings of the two products may differ.
+
 ## Definitions
 
 | Member | Statement |

@@ -94,7 +94,7 @@ func natProductZeroSplit(h Term) (splittableAtom, bool) {
 // natPositiveProducts lists `Γ ⊢ 0 < t`, Γ ⊆ hyps, for the products of
 // the hypotheses and the goal whose factors are shown positive, and for
 // their powers of a base shown positive.
-func natPositiveProducts(hyps []Term, goal Term) []*prop.PropWrapper {
+func natPositiveProducts(lin proveFn, hyps []Term, goal Term) []*prop.PropWrapper {
 	if mulEqZeroThm() == nil || posIffNonzeroThm() == nil {
 		return nil
 	}
@@ -104,7 +104,7 @@ func natPositiveProducts(hyps []Term, goal Term) []*prop.PropWrapper {
 		if slices.ContainsFunc(hyps, lt(natZero, t).AlphaEquals) {
 			continue
 		}
-		if w := natProvePositive(hyps, t); w != nil {
+		if w := natProvePositive(lin, hyps, t); w != nil {
 			facts = append(facts, w)
 		}
 	}
@@ -165,24 +165,25 @@ func isNatSymbolicProduct(t Term) bool {
 // natProvePositive proves `Γ ⊢ 0 < t`, Γ ⊆ hyps: a product by its
 // factors, any other term by the linear prover or a resident `t ≠ 0`, and
 // a power by its base where neither shows it. nil where t is not shown
-// positive.
-func natProvePositive(hyps []Term, t Term) *prop.PropWrapper {
+// positive. lin is the linear prover of the decision the fact is for
+// (proveLinThenIntWithin), proveLinThenInt where there is none.
+func natProvePositive(lin proveFn, hyps []Term, t Term) *prop.PropWrapper {
 	goal := lt(natZero, t)
 	if a, b, ok := MatchesStar(t); ok {
-		pa, pb := natProvePositive(hyps, a), natProvePositive(hyps, b)
+		pa, pb := natProvePositive(lin, hyps, a), natProvePositive(lin, hyps, b)
 		if pa == nil || pb == nil {
 			return nil
 		}
 		return natProductPositive(a, b, pa, pb)
 	}
-	if w, ok := proveLinThenInt(slices.Values(hyps), goal); ok {
+	if w, ok := lin(slices.Values(hyps), goal); ok {
 		return w
 	}
 	if w := natResidentPositive(hyps, t); w != nil {
 		return w
 	}
 	if base, exponent, ok := MatchesExp(t); ok && powPositiveThm() != nil {
-		if positive := natProvePositive(hyps, base); positive != nil {
+		if positive := natProvePositive(lin, hyps, base); positive != nil {
 			return natPowerPositive(base, exponent, positive)
 		}
 	}
@@ -202,6 +203,43 @@ func natPowerPositive(base, exponent Term, positive *prop.PropWrapper) *prop.Pro
 	}
 	either := natNonzero(base, positive).DeriveTrans(prop.ConclOR0(nonzero, exponentZero)) // Γ ⊢ ¬(base = 0) ∨ exponent = 0
 	return iff.EqSym().EqMP(either)
+}
+
+// natShapePositive is `⊢ 0 < t` for a term positive by its shape alone: a
+// positive numeral, a power whose base is positive by its shape, whatever
+// its exponent, and a product of two such terms (`2 ^ w`, `2 ^ w * 2 ^ w`,
+// `3 * 2 ^ e`); nil for any other term. It reads no hypothesis, so a
+// divisor it proves positive is read the same way under every context:
+// the split on zero takes it as its one case (shapePositiveDivisors).
+func natShapePositive(t Term) *prop.PropWrapper {
+	if decided, ok := NormNatLt(natZero, t); ok { // ⊢ (0 < t) ⇔ ⊤ or ⊥
+		if !prop.Rhs(decided).Equals(prop.T) {
+			return nil
+		}
+		return decided.EqSym().EqMP(prop.DerivesTrue)
+	}
+	if base, exponent, ok := MatchesExp(t); ok {
+		if powPositiveThm() == nil || posIffNonzeroThm() == nil {
+			return nil
+		}
+		if positive := natShapePositive(base); positive != nil {
+			return natPowerPositive(base, exponent, positive)
+		}
+		return nil
+	}
+	if a, b, ok := MatchesStar(t); ok {
+		if mulEqZeroThm() == nil || posIffNonzeroThm() == nil {
+			return nil
+		}
+		pa := natShapePositive(a)
+		if pa == nil {
+			return nil
+		}
+		if pb := natShapePositive(b); pb != nil {
+			return natProductPositive(a, b, pa, pb)
+		}
+	}
+	return nil
 }
 
 // natResidentPositive proves `{h} ⊢ 0 < t` from a hypothesis h that

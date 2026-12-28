@@ -61,7 +61,7 @@ var UnitCutRank = unitCutRankThm{family.Add(registry.ProofEntry{
 										func(d *Argument, outS Fact) {
 											d.Show(
 												"x(s) is the padding",
-												By(unitLabel, outS, indexed_functions.IndexedFunctionsInactive))
+												ByIndex(unitLabel, outS))
 										})
 								}),
 							)
@@ -260,14 +260,14 @@ var ProductCutRank = productCutRankThm{family.Add(registry.ProofEntry{
 												func(d *Argument, inS Fact) {
 													d.Show(
 														"read the word at s",
-														By(inS, index, indexed_functions.IndexedFunctionsCoordinate))
+														ByIndex(inS, index))
 												})
 											c.Otherwise(
 												"off S the word takes the zero label, the product's one label there",
 												func(d *Argument, outS Fact) {
 													d.Show(
 														"the word is zero off S",
-														By(outS, productOutside.At(s), index, indexed_functions.IndexedFunctionsInactive, set_basic.InSing))
+														ByIndex(outS, productOutside.At(s), index, set_basic.InSing))
 												})
 										}),
 									)
@@ -474,22 +474,7 @@ var ProductCutRank = productCutRankThm{family.Add(registry.ProofEntry{
 											"                λs:B. λj:num. normalize_on(S ∖ U, λl:num. 0, x, s, 2 * j)) * "+
 											"            secondRightFactor(snd(e(i)), "+
 											"                λs:B. λj:num. normalize_on(S ∖ U, λl:num. 0, x, s, 2 * j + 1))))",
-										By(
-											termwise,
-											Where(finite_sum.ModuleSumCongruence, "s", b.TermAs[Set[Nat]]("{i:num | i < r * t}")).Where(
-												"F",
-												b.TermAs[Fun[Nat, Complex]]("λi:num. "+
-													"    firstLeftFactor(fst(e(i)), normalize_on(U, λl:num. 0, y)) * "+
-													"    firstRightFactor(fst(e(i)), normalize_on(S ∖ U, λl:num. 0, y)) * "+
-													"    (secondLeftFactor(snd(e(i)), normalize_on(U, λl:num. 0, z)) * "+
-													"        secondRightFactor(snd(e(i)), normalize_on(S ∖ U, λl:num. 0, z)))")).Where(
-												"G",
-												b.TermAs[Fun[Nat, Complex]]("λi:num. "+
-													"    firstLeftFactor(fst(e(i)), λs:B. λj:num. normalize_on(U, λl:num. 0, x, s, 2 * j)) * "+
-													"    secondLeftFactor(snd(e(i)), λs:B. λj:num. normalize_on(U, λl:num. 0, x, s, 2 * j + 1)) * "+
-													"    (firstRightFactor(fst(e(i)), λs:B. λj:num. normalize_on(S ∖ U, λl:num. 0, x, s, 2 * j)) * "+
-													"        secondRightFactor(snd(e(i)), "+
-													"            λs:B. λj:num. normalize_on(S ∖ U, λl:num. 0, x, s, 2 * j + 1)))"))),
+										ByModuleSum(termwise),
 									)
 									b.Show(
 										"the coefficient of the product at x is the sum of the r · t products of terms",
@@ -632,14 +617,11 @@ var CutProductSplit = cutProductSplitThm{family.Add(registry.ProofEntry{
 						"(λj:B. L(j, normalize_on(U, z, x, j), u(j)))(j)",
 				},
 				Derive(func(b *Argument) {
-					j := b.FixAs[B]("j")
+					b.FixAs[B]("j")
 					jInU := b.Assume()
 					b.Show(
 						"the restriction to U keeps x(j) there",
-						By(
-							Normalized,
-							jInU,
-							At(functions.NormalizeOnIn.Inst(TypeBinder.BindA[B](), TypeBinder.BindB[A]()), U, z, x, j)),
+						ByIndex(Normalized, jInU),
 					)
 				}),
 			)
@@ -647,14 +629,7 @@ var CutProductSplit = cutProductSplitThm{family.Add(registry.ProofEntry{
 				"so does the product over U",
 				"module_sum(complex_mul, &1, U, λj:B. L(j, x(j), COND(j ∈ U, u(j), v(j)))) = "+
 					"module_sum(complex_mul, &1, U, λj:B. L(j, normalize_on(U, z, x, j), u(j)))",
-				By(
-					onCut,
-					finite_sum.ModuleSumCongruence.Inst(TypeBinder.BindB[Complex](), TypeBinder.BindD[B]()).At(
-						a.TermAs[Op[Complex]]("complex_mul"),
-						a.TermAs[Complex]("complex_of_real(&1)"),
-						U,
-						a.TermAs[Fun[B, Complex]]("λj:B. L(j, x(j), COND(j ∈ U, u(j), v(j)))"),
-						a.TermAs[Fun[B, Complex]]("λj:B. L(j, normalize_on(U, z, x, j), u(j))"))),
+				ByModuleSum(onCut),
 			)
 			offCut := a.Have(
 				"off U the factors read x restricted off U and v",
@@ -667,7 +642,7 @@ var CutProductSplit = cutProductSplitThm{family.Add(registry.ProofEntry{
 						"(λj:B. L(j, normalize_on(S ∖ U, z, x, j), v(j)))(j)",
 				},
 				Derive(func(b *Argument) {
-					j := b.FixAs[B]("j")
+					b.FixAs[B]("j")
 					jOff := b.Assume()
 					outside := b.Have(
 						"j is off the cut",
@@ -676,16 +651,7 @@ var CutProductSplit = cutProductSplitThm{family.Add(registry.ProofEntry{
 					)
 					b.Show(
 						"the restriction off U keeps x(j) there",
-						By(
-							Normalized,
-							jOff,
-							outside,
-							At(
-								functions.NormalizeOnIn.Inst(TypeBinder.BindA[B](), TypeBinder.BindB[A]()),
-								a.TermAs[Set[B]]("S ∖ U"),
-								z,
-								x,
-								j)),
+						ByIndex(Normalized, jOff, outside),
 					)
 				}),
 			)
@@ -693,14 +659,7 @@ var CutProductSplit = cutProductSplitThm{family.Add(registry.ProofEntry{
 				"so does the product over S ∖ U",
 				"module_sum(complex_mul, &1, S ∖ U, λj:B. L(j, x(j), COND(j ∈ U, u(j), v(j)))) = "+
 					"module_sum(complex_mul, &1, S ∖ U, λj:B. L(j, normalize_on(S ∖ U, z, x, j), v(j)))",
-				By(
-					offCut,
-					finite_sum.ModuleSumCongruence.Inst(TypeBinder.BindB[Complex](), TypeBinder.BindD[B]()).At(
-						a.TermAs[Op[Complex]]("complex_mul"),
-						a.TermAs[Complex]("complex_of_real(&1)"),
-						a.TermAs[Set[B]]("S ∖ U"),
-						a.TermAs[Fun[B, Complex]]("λj:B. L(j, x(j), COND(j ∈ U, u(j), v(j)))"),
-						a.TermAs[Fun[B, Complex]]("λj:B. L(j, normalize_on(S ∖ U, z, x, j), v(j))"))),
+				ByModuleSum(offCut),
 			)
 			a.Show(
 				"chain the three equations",

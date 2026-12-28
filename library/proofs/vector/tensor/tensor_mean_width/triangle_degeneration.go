@@ -7,7 +7,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/finite_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
-	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
@@ -390,7 +389,7 @@ var TriangleDegeneration = triangleDegenerationThm{family.Add(registry.ProofEntr
 						"(∀u:(num → num). "+
 						"    u ∈ L ⇒ u(0) < m ∧ u(1) < m ∧ label_pair(number_label(u(0)), number_label(u(1))) = u)",
 					Simp(Fwd(LDef)),
-					Cite(NumberLabelPairs, m)),
+					Cite(site_tensor.NumberLabelPairs, m)),
 				"L is finite",
 				"L has m·m labels",
 				"a label of L is decoded by its first two coordinates, both below m")
@@ -469,7 +468,7 @@ var TriangleDegeneration = triangleDegenerationThm{family.Add(registry.ProofEntr
 			innerOn := arg.Have(
 				"the product of the last two wires lies on J",
 				"site_tensor_on(field_ring(F), J, site_product(field_ring(F), W₂, W₃))",
-				By(ring, W2On, W3On, site_tensor.ProductOn.At(fieldRing, J, W2, W3)))
+				ByStructure(ring, W2On, W3On))
 			UOn := arg.Have(
 				"so does the triangle U",
 				"site_tensor_on(field_ring(F), J, U)",
@@ -681,19 +680,14 @@ var TriangleDegeneration = triangleDegenerationThm{family.Add(registry.ProofEntr
 								"v = λs:B. COND(s ∈ J, v(y), λk:num. 0)",
 								Funext(),
 								Derive(func(d *Argument) {
-									s := d.FixAs[B]("s")
+									d.FixAs[B]("s")
 									active := d.Assuming(
 										d.TermAs[Bool]("s ∈ J"),
 										"off J a word of D reads the zero label",
 										Given(func(e *Argument, inactive Fact) {
 											e.Show(
 												"the zero label",
-												By(
-													Normalized,
-													inactive,
-													isWord,
-													indexed_functions.IndexedFunctionsInactive.At(
-														J, padding, e.TermAs[Fun2[B, label, Bool]]("D.labels"), s, v)))
+												ByIndex(Normalized, inactive, isWord))
 										}))
 									vertex := d.Have(
 										"a site of J is one of the three vertices",
@@ -988,13 +982,13 @@ var TriangleDegeneration = triangleDegenerationThm{family.Add(registry.ProofEntr
 						"    field_ring(F).zero)",
 				},
 				Derive(func(b *Argument) {
-					v := b.FixAs[word]("v")
+					b.FixAs[word]("v")
 					isWord := b.Assume()
 					inSquare := b.Have(
 						"v reads square labels on J",
 						"∀s:B. s ∈ J ⇒ v(s) ∈ L",
 						Derive(func(c *Argument) {
-							s := c.FixAs[B]("s")
+							c.FixAs[B]("s")
 							active := c.Assume()
 							alphabet := c.Have(
 								"s carries the square labels",
@@ -1002,13 +996,7 @@ var TriangleDegeneration = triangleDegenerationThm{family.Add(registry.ProofEntr
 								By(DLabels, active))
 							c.Show(
 								"a word reads a label of its site",
-								By(
-									Normalized,
-									isWord,
-									active,
-									alphabet,
-									indexed_functions.IndexedFunctionsCoordinate.At(
-										J, padding, c.TermAs[Fun2[B, label, Bool]]("D.labels"), s, v)))
+								ByIndex(Normalized, isWord, active, alphabet))
 						}))
 					A1, A1Def := b.LetAs[word]("A₁", "λs:B. a(s, v(s))")
 					A1Word := b.Have(
@@ -1173,7 +1161,7 @@ var TriangleDegeneration = triangleDegenerationThm{family.Add(registry.ProofEntr
 								By(
 									xy,
 									xFirstLabel,
-									At(PairDiagonalCoefficient,
+									At(site_tensor.PairDiagonalCoefficient,
 										fieldRing,
 										x,
 										y,
@@ -1223,7 +1211,7 @@ var TriangleDegeneration = triangleDegenerationThm{family.Add(registry.ProofEntr
 								By(
 									yz,
 									ySecondLabel,
-									At(PairDiagonalCoefficient,
+									At(site_tensor.PairDiagonalCoefficient,
 										fieldRing,
 										y,
 										z,
@@ -1282,7 +1270,7 @@ var TriangleDegeneration = triangleDegenerationThm{family.Add(registry.ProofEntr
 								By(
 									zx,
 									zComplementLabel,
-									At(PairDiagonalCoefficient,
+									At(site_tensor.PairDiagonalCoefficient,
 										fieldRing,
 										z,
 										x,
@@ -1530,7 +1518,7 @@ var TriangleDegeneration = triangleDegenerationThm{family.Add(registry.ProofEntr
 							weightsProductIn := c.Have(
 								"so does their product",
 								"module_sum(field_ring(F).mul, field_ring(F).one, J, λs:B. w(s, v(s))) ∈ field_ring(F).carrier",
-								By(finiteSites, rowWeightsIn, At(finite_sum.ModuleSumIn.Read(weightProducts), J, rowWeights)))
+								ByModuleSum(weightProducts, finiteSites, rowWeightsIn))
 							agreement := c.Assuming(
 								c.TermAs[Bool](
 									"v(x, 0) = v(y, 0) ∧ v(y, 1) = v(z, 1) ∧ r - (v(z, 0) + v(z, 1)) = r - (v(x, 0) + v(x, 1))"),
@@ -1622,11 +1610,7 @@ var TriangleDegeneration = triangleDegenerationThm{family.Add(registry.ProofEntr
 							ySquare := c.Have(
 								"v's label at y is a square label",
 								"v(y) ∈ L",
-								By(
-									DLabels,
-									isWord,
-									yIn,
-									indexed_functions.IndexedFunctionsCoordinate.At(J, padding, Dlabels, y, v)))
+								ByIndex(DLabels, isWord, yIn))
 							indicesBelow := c.Have(
 								"the three indices are at most r",
 								"v(y, 0) ≤ r ∧ v(y, 1) ≤ r ∧ r - (v(x, 0) + v(x, 1)) ≤ r",
@@ -1714,7 +1698,7 @@ var TriangleDegeneration = triangleDegenerationThm{family.Add(registry.ProofEntr
 							weightedCoefficients,
 							XOn,
 							UOn,
-							At(RestrictionByWeightedLabelMap, fieldRing, J, X, U, φ, w)))
+							At(site_tensor.RestrictionByWeightedLabelMap, fieldRing, J, X, U, φ, w)))
 				}))
 			fieldOps := arg.TermAs[field.FieldOps[A]]("F")
 			degenerates := arg.Have(
@@ -1891,7 +1875,7 @@ var TriangleDegeneration = triangleDegenerationThm{family.Add(registry.ProofEntr
 			innerOn := arg.Have(
 				"the product of the last two wires lies on J",
 				"site_tensor_on(R, J, site_product(R, W₂, W₃))",
-				By(commutative, W2On, W3On, site_tensor.ProductOn.At(R, J, W2, W3)))
+				ByStructure(commutative, W2On, W3On))
 			// Embed the field of R in an algebraically closed field K, where the construction runs.
 			F, presentation := arg.UnpackAs[field.FieldOps[A]](fieldRing, "F")
 			fieldParts := arg.Conjuncts(
@@ -2045,7 +2029,7 @@ var TriangleDegeneration = triangleDegenerationThm{family.Add(registry.ProofEntr
 			innerOnK := arg.Have(
 				"the product of the last two wires over K lies on J",
 				"site_tensor_on(field_ring(K), J, site_product(field_ring(K), Z₂, Z₃))",
-				By(ringK, Z2On, Z3On, site_tensor.ProductOn.At(ringOfK, J, Z2, Z3)))
+				ByStructure(ringK, Z2On, Z3On))
 			innerValue := arg.Have(
 				"f is multiplicative on the last two wires",
 				"f(site_product(R, W₂, W₃)) = f(W₂) * f(W₃)",

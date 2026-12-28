@@ -145,7 +145,7 @@ var Degeneration = degenerationThm{family.Add(registry.ProofEntry{
 								"on L the padding changes no term, so the two sums over L agree",
 								"module_sum(R.add, R.zero, L, λm:(D → num). monomial_eval(R, θ, m) * p(m)) = "+
 									"module_sum(R.add, R.zero, L, λm:(D → num). COND(m ∈ L, monomial_eval(R, θ, m), R.zero) * p(m))",
-								By(finite_sum.ModuleSumCongruence))
+								ByModuleSum())
 							b.Show(
 								"and the pairing evaluates p",
 								By(termwise, evaluation))
@@ -209,7 +209,7 @@ var Degeneration = degenerationThm{family.Add(registry.ProofEntry{
 			finiteCounts := a.Have(
 				"so there are finitely many count tables",
 				"finite(counts)",
-				By(countsDef, finiteWords, num_segment.FiniteBelowStrict, indexed_functions.IndexedFunctionsFinite))
+				ByIndex(countsDef, finiteWords, num_segment.FiniteBelowStrict))
 			countSize := a.Have(
 				"(n + 1)^card(words) of them",
 				"card(counts) = suc(n) ^ card(words)",
@@ -463,15 +463,17 @@ var Degeneration = degenerationThm{family.Add(registry.ProofEntry{
 			finiteJ := a.Have(
 				"J is finite",
 				"finite(J)",
-				By(onT, site_tensor.OnFinite))
+				ByStructure(onT))
 			TnOn := a.Have(
 				"Tn is a tensor on J",
 				"site_tensor_on(field_ring(F), J, Tn)",
-				By(Normalized, scalars, TnDef, onT, tensor_restriction.SitePowerDef, site_tensor.PowerOn))
+				TnDef.Rw(),
+				ByStructure(scalars, onT))
 			UnOn := a.Have(
 				"Un is a tensor on J",
 				"site_tensor_on(field_ring(F), J, Un)",
-				By(Normalized, scalars, UnDef, onU, tensor_restriction.SitePowerDef, site_tensor.PowerOn))
+				UnDef.Rw(),
+				ByStructure(scalars, onU))
 			scaled := a.Have(
 				"each c(i) times the n-th power of Z(i) is a restriction of Un with the labels of Tn",
 				Statement{
@@ -504,11 +506,12 @@ var Degeneration = degenerationThm{family.Add(registry.ProofEntry{
 					powerOn := b.Have(
 						"its n-th power is a tensor on J",
 						"site_tensor_on(field_ring(F), J, site_power(field_ring(F), Z(i), n))",
-						By(scalars, onZ, tensor_restriction.SitePowerDef, site_tensor.PowerOn))
+						ByStructure(scalars, onZ))
 					restricts := b.Have(
 						"its n-th power restricts from Un",
 						"site_restriction(field_ring(F), J, site_power(field_ring(F), Z(i), n), Un)",
-						By(scalars, finiteJ, summand[1], UnDef, tensor_restriction.PowerPreservesRestriction))
+						UnDef.Rw(),
+						ByStructure(scalars, finiteJ, summand[1]))
 					V, scaling := b.ObtainAs[SiteTensor[A, B]](
 						"scaling that power by c(i) is a restriction of it",
 						"∃V:site_tensor(A, B). "+
@@ -527,7 +530,7 @@ var Degeneration = degenerationThm{family.Add(registry.ProofEntry{
 					throughPower := b.Have(
 						"so V restricts from Un",
 						"site_restriction(field_ring(F), J, V, Un)",
-						By(scaling, restricts, site_tensor.RestrictionTrans))
+						ByStructure(scaling, restricts))
 					scaledFacts := b.Conjuncts(
 						scaling,
 						"V restricts from the n-th power of Z(i)",

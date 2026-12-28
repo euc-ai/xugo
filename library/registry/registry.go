@@ -215,6 +215,22 @@ type ProofEntry struct {
 	// (x + 0 = x, 1 · x = x) and nothing whose firing is a decision.
 	Simp bool
 
+	// Structural marks a theorem the chapter declares a STRUCTURAL LAW:
+	// its conclusion judges a term built by one constructor, and its
+	// antecedents with the conclusion's predicate judge parts of that
+	// term (site_tensor.ProductOn: the product of two tensors on J is a
+	// tensor on J). A binder only an antecedent has as an argument is
+	// read from the facts at hand (site_tensor.SiteProductNonzero: the
+	// sites, from the formats of the factors), and a conclusion that
+	// judges a variable carries the judgment along listed facts
+	// (site_tensor.RestrictionNonzero). A closer that derives such a
+	// judgment selects the law by the constructor at its goal and
+	// derives the parts first, so a chapter that proves a constructor's
+	// law and declares it changes nothing in the engine. The statement
+	// must read as a rule (proof.StructuralLawFault), which the gate
+	// TestStructuralEntriesAreRules checks.
+	Structural bool
+
 	family *Family
 
 	// depsRecorded marks a proved member registered through Family.Add:
@@ -1810,6 +1826,9 @@ func (f *Family) register(e ProofEntry, recorded bool) *ProofEntry {
 	p.stmt = &statementCell{}
 	deriveStatement(p)
 	addEntry(p)
+	if p.Structural {
+		proof.DeclareStructuralLaw(p.Name, func() core.Term { return p.StatementProp().Conclusion() })
+	}
 	f.entries = append(f.entries, p)
 	return p
 }

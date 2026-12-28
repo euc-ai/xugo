@@ -50,8 +50,8 @@ func TestStructuralTactic_ProtoRoundTrip(t *testing.T) {
 }
 
 // TestHypIndexPayload_RoundTrip pins the wire contract for the optional
-// hyp_index of _SplitDisj / _SplitHypIff / _SplitHypImply / _StripQuant:
-// a Marshal/Unmarshal round-trip preserves an explicit index and
+// hyp_index of _SplitDisj / _SplitHypIff / _SplitHypImply: a
+// Marshal/Unmarshal round-trip preserves an explicit index and
 // preserves "unset" (nil) — emit renders the two differently.
 func TestHypIndexPayload_RoundTrip(t *testing.T) {
 	idx := 15
@@ -64,7 +64,6 @@ func TestHypIndexPayload_RoundTrip(t *testing.T) {
 		{"SplitDisj", _SplitDisj{hypIndex: &idx}, _SplitDisj{}, (*StepProto).GetSplitDisj},
 		{"SplitHypIff", _SplitHypIff{hypIndex: &idx}, _SplitHypIff{}, (*StepProto).GetSplitHypIff},
 		{"SplitHypImply", _SplitHypImply{hypIndex: &idx}, _SplitHypImply{}, (*StepProto).GetSplitHypImply},
-		{"StripQuant", _StripQuant{hypIndex: &idx}, _StripQuant{}, (*StepProto).GetStripQuant},
 	} {
 		roundTrip := func(t *testing.T, step _Step) *HypIndexProto {
 			pb := ext.NewPoolBuilder()
@@ -85,4 +84,61 @@ func TestHypIndexPayload_RoundTrip(t *testing.T) {
 			assert.Nil(t, roundTrip(t, tc.unset).HypIndex, "unset hyp_index must stay unset")
 		})
 	}
+}
+
+// TestStripQuantPayload_RoundTrip pins the wire contract of strip_quant:
+// the hyp index and the count each survive a Marshal/Unmarshal
+// round-trip, set or unset, and a step that opens the whole prefix
+// carries no count. The payload reads the records written before it had
+// a count: HypIndexProto's bytes decode to the same index and no count,
+// and the empty payload to neither.
+func TestStripQuantPayload_RoundTrip(t *testing.T) {
+	idx := 15
+	roundTrip := func(t *testing.T, step _Step) *StripQuantProto {
+		pb := ext.NewPoolBuilder()
+		raw, err := proto.Marshal(&StepProto{Step: step.proto(pb)})
+		require.NoError(t, err)
+		var decoded StepProto
+		require.NoError(t, proto.Unmarshal(raw, &decoded))
+		payload := decoded.GetStripQuant()
+		require.NotNil(t, payload)
+		return payload
+	}
+	t.Run("pick-first", func(t *testing.T) {
+		payload := roundTrip(t, _StripQuant{})
+		assert.Nil(t, payload.HypIndex)
+		assert.Nil(t, payload.Count)
+	})
+	t.Run("at a hypothesis, the whole prefix", func(t *testing.T) {
+		payload := roundTrip(t, StripQuantAt(idx).(_StripQuant))
+		require.NotNil(t, payload.HypIndex)
+		assert.Equal(t, int32(15), *payload.HypIndex)
+		assert.Nil(t, payload.Count, "a strip of the whole prefix is written without a count")
+	})
+	t.Run("at a hypothesis, its first binders", func(t *testing.T) {
+		payload := roundTrip(t, StripQuantAtFirst(idx, 5).(_StripQuant))
+		require.NotNil(t, payload.HypIndex)
+		assert.Equal(t, int32(15), *payload.HypIndex)
+		require.NotNil(t, payload.Count)
+		assert.Equal(t, int32(5), *payload.Count)
+	})
+	t.Run("a record written before the count", func(t *testing.T) {
+		at := int32(idx)
+		raw, err := proto.Marshal(&HypIndexProto{HypIndex: &at})
+		require.NoError(t, err)
+		var decoded StripQuantProto
+		require.NoError(t, proto.Unmarshal(raw, &decoded))
+		require.NotNil(t, decoded.HypIndex)
+		assert.Equal(t, int32(15), *decoded.HypIndex)
+		assert.Nil(t, decoded.Count)
+
+		var empty StripQuantProto
+		require.NoError(t, proto.Unmarshal(nil, &empty))
+		assert.Nil(t, empty.HypIndex)
+		assert.Nil(t, empty.Count)
+	})
+	t.Run("a count names its hypothesis", func(t *testing.T) {
+		requirePanicContains(t, "names no hypothesis", func() { _StripQuant{count: 2}.apply(MakeProp(T)) })
+		requirePanicContains(t, "count must be ≥ 1", func() { StripQuantAtFirst(idx, 0) })
+	})
 }

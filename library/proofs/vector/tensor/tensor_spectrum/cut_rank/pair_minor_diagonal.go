@@ -132,11 +132,11 @@ var UnitRestrictsFromNonzero = unitRestrictsFromNonzeroThm{family.Add(registry.P
 				"the original word takes a valid label at each active site",
 				"∀t:B. t ∈ J ⇒ y(t) ∈ T.labels(t)",
 				Derive(func(b *Argument) {
-					t := b.FixAs[B]()
+					b.FixAs[B]()
 					active := b.Assume()
 					b.Show(
 						"read the original choice at the active site",
-						By(active, yChoice, At(indexed_functions.IndexedFunctionsCoordinate, J, zeroWord, labelsT, t, y)))
+						ByIndex(active, yChoice))
 				}))
 			copied := a.Have(
 				"the unique word is sent to the chosen coefficient",
@@ -1195,7 +1195,6 @@ func provePairMinorRestriction(ctx *Script, headline string) *GoalStackNode {
 		fieldOps := a.TermAs[FieldOps[A]]("F")
 		pair := a.TermAs[Set[B]]("{s, t}")
 		single := a.TermAs[Set[B]]("{s}")
-		pad := a.TermAs[siteWord]("λk:B. λi:num. 0")
 		labels := a.TermAs[Fun[B, Set[siteLabel]]]("T.labels")
 		xs := a.TermAs[siteLabel]("x(s)")
 		ys := a.TermAs[siteLabel]("y(s)")
@@ -1216,16 +1215,16 @@ func provePairMinorRestriction(ctx *Script, headline string) *GoalStackNode {
 			SplitConjAll(
 				Case(
 					"the first row is a tensor label",
-					By(xWord, bothSites, indexed_functions.IndexedFunctionsCoordinate.At(pair, pad, labels, s, x))),
+					ByIndex(xWord, bothSites)),
 				Case(
 					"the second row is a tensor label",
-					By(yWord, bothSites, indexed_functions.IndexedFunctionsCoordinate.At(pair, pad, labels, s, y))),
+					ByIndex(yWord, bothSites)),
 				Case(
 					"the first column is a tensor label",
-					By(xWord, bothSites, indexed_functions.IndexedFunctionsCoordinate.At(pair, pad, labels, t, x))),
+					ByIndex(xWord, bothSites)),
 				Case(
 					"the second column is a tensor label",
-					By(yWord, bothSites, indexed_functions.IndexedFunctionsCoordinate.At(pair, pad, labels, t, y))),
+					ByIndex(yWord, bothSites)),
 			))
 		left := a.Have(
 			"the first word has the first row and column",

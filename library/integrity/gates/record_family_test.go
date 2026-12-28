@@ -35,7 +35,14 @@
 // blob it leaves, under every check XUGO_SOURCE_ONE makes
 // (verifyAndCapture). The strict replay supplies the kernel program
 // for <family>.proof.pb. The program must reproduce its source roots
-// and assumptions before either file is written. The value may list
+// and assumptions before either file is written. Its row carries the
+// digest of the member's source as the run read it before it built
+// anything (sourceDigests), which TestLintFamilyProofs holds the source
+// to from then on. A member whose strict replay would not survive the
+// source check's deadline on CI's runner is named as slow
+// (slowBuildLine), and the steps of that replay that held the most
+// time are listed under the warning — and, with XUGO_STEP_TIMES=1, for
+// every member recorded (heaviestSteps). The value may list
 // several members, separated by commas or whitespace: they are
 // recorded one after another in the order given, in one process,
 // each as a run of its own would record it (recordFamilyMembers).
@@ -157,12 +164,15 @@ package gates
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"fmt"
+	"io"
 	"maps"
 	"os"
 	"path/filepath"
 	"runtime/debug"
+	"runtime/pprof"
 	"slices"
 	"strconv"
 	"strings"
@@ -170,6 +180,7 @@ import (
 	"time"
 	"unicode"
 
+	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/euc-ai/xugo/core"
@@ -198,6 +209,28 @@ const envFamilyGC = "XUGO_FAMILY_GC"
 // and with which keys" and "what would a GC retire" without moving a
 // blob.
 const envRecordDryRun = "XUGO_RECORD_DRY_RUN"
+
+// envStepTimes, set to 1 beside envRecordFamily, prints for every
+// member recorded the steps of its strict replay that held the most
+// wall time (heaviestSteps). Without it the list follows a slow-build
+// warning alone.
+const envStepTimes = "XUGO_STEP_TIMES"
+
+// stepTimesRequested is envStepTimes's value read as a boolean; a value
+// that is none stops the run.
+func stepTimesRequested(t *testing.T) bool {
+	t.Helper()
+	value := os.Getenv(envStepTimes)
+	if value == "" {
+		return false
+	}
+	on, err := strconv.ParseBool(value)
+	if err != nil {
+		t.Fatalf("%s=%q is not a boolean: set it to 1 to list every member's heaviest steps, and leave it unset "+
+			"to list a slow build's alone", envStepTimes, value)
+	}
+	return on
+}
 
 // recordDryRun is envRecordDryRun's value read as a boolean
 // (dryRunValue). A value that is none stops the run before it reads a
@@ -233,6 +266,9 @@ type familyRecording struct {
 	after  familyblob.Files
 	cache  *proof.CNFCache
 	proofs *familyblob.FamilyProofs
+	// sources is the source digest of each member the operation may
+	// write a program for, by name (sourceDigests).
+	sources map[string][]byte
 }
 
 func beginRecording(t *testing.T, path string, old, fresh []byte) *familyRecording {
@@ -335,6 +371,10 @@ func prepareRecorder(t *testing.T) *_RecorderSetup {
 // - either of the two with XUGO_RECORD_DRY_RUN=1: the same run,
 // reported, and nothing written (envRecordDryRun).
 //
+// - XUGO_RECORD_FAMILY with XUGO_STEP_TIMES=1: each member's record
+// lists the steps of its strict replay that held the most time
+// (envStepTimes).
+//
 // - no env var (CI): self-test — assert the proof-side install guard
 // still fires. Nothing is written to the tree.
 func TestRecordFamily(t *testing.T) {
@@ -430,14 +470,22 @@ func recordFamilyMembers(t *testing.T, spec string) {
 	// nothing of a family's blob, and a recorder waiting behind this
 	// one waits for the runs alone.
 	var setup *_RecorderSetup
-	if slices.ContainsFunc(entries, func(e *registry.ProofEntry) bool { return !e.ServedAsAxiom() }) {
+	var sources map[string][]byte
+	if proved := slices.DeleteFunc(slices.Clone(entries), (*registry.ProofEntry).ServedAsAxiom); len(proved) > 0 {
+		// The source is read first, while it is what the binary was
+		// compiled from.
+		sources = sourceDigests(t, proved)
 		setup = prepareRecorder(t)
 	}
-	var failed []string
+	var failed, slow []string
 	for _, e := range entries {
-		if !t.Run(e.Name, func(t *testing.T) { recordFamilyMember(t, e, e.Family(), setup) }) {
+		if !t.Run(e.Name, func(t *testing.T) { recordFamilyMember(t, e, e.Family(), setup, sources, &slow) }) {
 			failed = append(failed, e.Name)
 		}
+	}
+	if len(slow) > 0 {
+		t.Logf("WARNING: SLOW BUILD: %d member(s) replayed in more than %s, the time that reaches the source check's %s deadline on CI's runner:\n  %s",
+			len(slow), slowBuildLine, entryDeadline, strings.Join(slow, "\n  "))
 	}
 	if len(entries) > 1 {
 		t.Logf("%d member(s) listed, %d recorded or skipped, %d failed", len(entries), len(entries)-len(failed), len(failed))
@@ -449,17 +497,26 @@ func recordFamilyMembers(t *testing.T, spec string) {
 
 // recordFamilyMember captures new CNF rows with a warm cache, then
 // replays the member strictly against the merged rows. It checks the
-// resulting kernel program before publishing either file.
-func recordFamilyMember(t *testing.T, e *registry.ProofEntry, family *registry.Family, setup *_RecorderSetup) {
+// resulting kernel program before publishing either file. sources holds
+// the member's source digest; a member whose strict replay is slow is
+// warned of, with the steps that held its time, and appended to slow
+// (slowBuild, heaviestSteps).
+func recordFamilyMember(t *testing.T, e *registry.ProofEntry, family *registry.Family, setup *_RecorderSetup,
+	sources map[string][]byte, slow *[]string) {
 	if e.ServedAsAxiom() {
 		t.Skipf("%s is stated without a proof (a card, or the postulate): nothing refutes under it", e.Name)
 	}
 	defer lockFamilyPB(t, family)()
 	existing := currentFamilyPB(t, family)
+	captureStart := time.Now()
 	blob, n, leaves, err := captureMemberCNF(t, e, existing, setup)
 	if err != nil {
 		t.Fatalf("record %s (family %s): %v", e.Name, family.Name, err)
 	}
+	// The capturing run's time includes the live search for each new
+	// key, which no replay repeats; the strict replay below is the one
+	// held to the slow-build line.
+	t.Logf("ran %s for its rows in %.2f s", e.Name, time.Since(captureStart).Seconds())
 	merged, u, err := unionCNFBlobs(existing, blob)
 	if err != nil {
 		t.Fatalf("merge %s into family %s pb: %v", e.Name, family.Name, err)
@@ -498,10 +555,24 @@ func recordFamilyMember(t *testing.T, e *registry.ProofEntry, family *registry.F
 	// under every check a replay of it makes, so a recording that passes
 	// is the member's replay and needs no second run.
 	pending := beginRecording(t, out, existing, merged)
-	if verr := verifyAndCapture(t, e, merged, setup, pending); verr != nil {
+	pending.sources = sources
+	steps := &proof.StepTimes{}
+	start := time.Now()
+	if verr := verifyAndCapture(t, e, merged, setup, pending, steps); verr != nil {
 		t.Fatalf("record %s: the merged blob does not replay the member: %v — refusing to write it", e.Name, verr)
 	}
-	t.Logf("replayed %s against the blob it leaves: green", e.Name)
+	replay := time.Since(start)
+	t.Logf("replayed %s against the blob it leaves in %.2f s: green", e.Name, replay.Seconds())
+	warning, isSlow := slowBuild(e.Name, replay)
+	if isSlow {
+		t.Log(warning)
+		*slow = append(*slow, fmt.Sprintf("%s  %.0f s", e.Name, replay.Seconds()))
+	}
+	// The steps that held the replay's time, under the warning or asked
+	// for: which Have, By or Simplified to reshape.
+	if isSlow || stepTimesRequested(t) {
+		t.Log(heaviestSteps(e.Name, steps.Steps, replay))
+	}
 	dry := recordDryRun(t)
 	pending.finish(t, dry)
 	if bytes.Equal(merged, existing) {
@@ -564,6 +635,9 @@ func gcFamily(t *testing.T, famName string) {
 			members = append(members, e)
 		}
 	}
+	// A member the GC runs gets a program from that run; the source is
+	// read first, while it is what the binary was compiled from.
+	sources := sourceDigests(t, members)
 	kept, unmeasured := collectMemberRows(&before, members)
 	fresh, err := proto.MarshalOptions{Deterministic: true}.Marshal(kept)
 	if err != nil {
@@ -633,6 +707,7 @@ func gcFamily(t *testing.T, famName string) {
 	beforeShape := blobShape(len(before.Entries), len(before.Plans), len(warm))
 	afterShape := blobShape(len(after.Entries), len(after.Plans), len(fresh))
 	pending := beginRecording(t, out, warm, fresh)
+	pending.sources = sources
 	// GC knows the entire live set, including definitions which had
 	// no CNF rows before the collection.
 	for name := range pending.proofs.Members {
@@ -649,7 +724,7 @@ func gcFamily(t *testing.T, famName string) {
 		if !ran[e] && !rowNames(after.MemberRows[e.Name], rederived) {
 			continue
 		}
-		if verr := verifyAndCapture(t, e, fresh, recorder(), pending); verr != nil {
+		if verr := verifyAndCapture(t, e, fresh, recorder(), pending, nil); verr != nil {
 			t.Fatalf("gc %s: the collected blob does not replay at member %s: %v — refusing to write it; "+
 				"the committed blob stands (GC the family warm, or change the member's route)", famName, e.Name, verr)
 		}
@@ -1095,10 +1170,11 @@ func markRecorded(blob []byte, names ...string) ([]byte, error) {
 // A blob that does not replay is refused HERE, at the write, instead of
 // one whole-corpus replay later; a blob that does is a replay of e.
 func verifyRecordedMember(t *testing.T, e *registry.ProofEntry, blob []byte, setup *_RecorderSetup) error {
-	return verifyAndCapture(t, e, blob, setup, nil)
+	return verifyAndCapture(t, e, blob, setup, nil, nil)
 }
 
-func verifyAndCapture(t *testing.T, e *registry.ProofEntry, blob []byte, setup *_RecorderSetup, pending *familyRecording) (err error) {
+func verifyAndCapture(t *testing.T, e *registry.ProofEntry, blob []byte, setup *_RecorderSetup, pending *familyRecording,
+	steps *proof.StepTimes) (err error) {
 	var lib *_EntryLibrary
 	defer func() {
 		if r := recover(); r != nil {
@@ -1115,6 +1191,8 @@ func verifyAndCapture(t *testing.T, e *registry.ProofEntry, blob []byte, setup *
 	env.InstallCNFCache(blob)
 	env.RequireCNFCacheHit = true
 	env.Scope = proof.NewProofScope(core.PropKey(e.Key))
+	env.ByWatch = recorderByWatch(e.Name, "the strict replay of its blob")
+	env.StepTimes = steps
 
 	whistle := openWhistleGate()
 	defer whistle.close()
@@ -1151,7 +1229,7 @@ func verifyAndCapture(t *testing.T, e *registry.ProofEntry, blob []byte, setup *
 	if err := checkAssumptions(e, edges, capabilities, certs, registry.EntriesStating); err != nil || pending == nil {
 		return err
 	}
-	data := proofcert.Encode(e.Name, certs)
+	data := proofcert.Encode(e.Name, certs, certificateResolver(e, registry.EntriesStating))
 	replayed, err := replayProgram(e, registry.EntriesStating, edges, capabilities, data, len(certs))
 	if err != nil {
 		return err
@@ -1160,7 +1238,177 @@ func verifyAndCapture(t *testing.T, e *registry.ProofEntry, blob []byte, setup *
 		return err
 	}
 	t.Logf("kernel certificate %s: %d roots, %d bytes, matched strict replay", e.Name, len(certs), len(data))
-	return pending.proofs.Put(pending.cache, e.Name, e.Key, len(certs), data)
+	source, read := pending.sources[e.Name]
+	if !read {
+		panic(fmt.Sprintf("verifyAndCapture(%s): the recording read no source digest for the member it writes", e.Name))
+	}
+	return pending.proofs.Put(pending.cache, e.Name, e.Key, len(certs), data, source)
+}
+
+// byWatch names a By of a member's build that does not end. A By
+// written in Go runs under no deadline (proof.ProverEnv.ByWatch), and a
+// recording that sits in one otherwise says nothing until the test
+// binary's own timeout prints every goroutine, with no By named.
+//
+// Past line the watch prints the By — its premises and the source line
+// it is written at — and goes on waiting. At deadline it prints the By
+// again with every goroutine and ends the process, as the source check's
+// watchdog ends a family's child (checkFamilySource): a By is not
+// cancelled from outside, and a By that has run this long on the
+// machine of the one recording is not one to wait for.
+type byWatch struct {
+	member, pass   string
+	line, deadline time.Duration
+	out            io.Writer
+	// exit ends the process; a test hands one that records the call.
+	exit func(code int)
+}
+
+// recorderByWatch is the watch the recorder wires for one pass over a
+// member: the slow-build line and the recorder's By deadline, on stderr.
+func recorderByWatch(member, pass string) func(label string) (ended func()) {
+	return byWatch{member: member, pass: pass, line: slowBuildLine, deadline: byDeadline,
+		out: os.Stderr, exit: os.Exit}.started
+}
+
+// started is the env's hook (proof.ProverEnv.ByWatch).
+func (w byWatch) started(label string) (ended func()) {
+	slow := time.AfterFunc(w.line, func() {
+		fmt.Fprintf(w.out, "recording %s, %s: a By has run for %s and has not ended — %s\n"+
+			"  The recorder ends the process if this By is still running at %s.\n",
+			w.member, w.pass, w.line, label, w.deadline)
+	})
+	dead := time.AfterFunc(w.deadline, func() {
+		fmt.Fprintf(w.out, "recording %s, %s: a By exceeded %s — %s\n  The recorder exits; every goroutine follows.\n",
+			w.member, w.pass, w.deadline, label)
+		pprof.Lookup("goroutine").WriteTo(w.out, 1)
+		w.exit(2)
+	})
+	return func() {
+		slow.Stop()
+		dead.Stop()
+	}
+}
+
+// byDeadline is the time at which the recorder ends a By that has not
+// ended (byWatch). It is the recorder's own bound, for the machine of
+// the one recording, where no member's whole build takes as long; the
+// source check's bound on a member, entryDeadline, is set for CI's
+// runner and is longer.
+const byDeadline = 480 * time.Second
+
+// ciSlowdown is how many times longer CI's runner takes over a member
+// than a developer machine, in round numbers.
+const ciSlowdown = 4
+
+// sourceCheckLoadTenths is how many times longer a heavy member takes
+// in a source check, beside the check's other children, than alone, in
+// tenths: 1.8, measured at nine children on eighteen cores.
+const sourceCheckLoadTenths = 18
+
+// slowBuildLine is the time of a member's strict replay above which a
+// recording warns: CI's source check does the same work under
+// entryDeadline, slower by ciSlowdown and by the check's own load, so a
+// member above the line here is one CI would end. It is entryDeadline
+// over the two factors, rounded up to the second.
+const slowBuildLine = (entryDeadline/time.Second*10 + ciSlowdown*sourceCheckLoadTenths - 1) /
+	(ciSlowdown * sourceCheckLoadTenths) * time.Second
+
+// slowBuild reports whether a member's strict replay, the work the
+// source check repeats per member, took longer than slowBuildLine, and
+// the warning that names the member, its time, the line and the reason.
+// It is a warning: the recording stands.
+func slowBuild(name string, replay time.Duration) (warning string, slow bool) {
+	if replay <= slowBuildLine {
+		return "", false
+	}
+	load := float64(sourceCheckLoadTenths) / 10
+	return fmt.Sprintf("WARNING: SLOW BUILD: %s replayed from source in %.0f s, over the %.0f s line. CI's source check ends a member at %.0f s, "+
+		"on a runner about %d times slower than this machine and beside the check's other children, about %.1f times slower again, "+
+		"so at %.1f times this time (%.0f s) the member would not survive it: "+
+		"split its heavy steps, or the proof into members. A build measured while other work loads the machine reads high: "+
+		"measure it again alone before changing the proof.",
+		name, replay.Seconds(), slowBuildLine.Seconds(), entryDeadline.Seconds(), ciSlowdown, load,
+		ciSlowdown*load, ciSlowdown*load*replay.Seconds()), true
+}
+
+// heaviestStepsListed is the least number of steps heaviestSteps lists,
+// and heaviestStepShare the share of the build above which a step is
+// listed whatever its rank.
+const (
+	heaviestStepsListed = 5
+	heaviestStepShare   = 0.05
+)
+
+// heaviestStepLabelRunes is the length a label is clipped to in a
+// heaviestSteps line.
+const heaviestStepLabelRunes = 60
+
+// heaviestSteps lists the steps of a member's strict replay that held
+// the most wall time, heaviest first: the five heaviest, and every step
+// above a twentieth of the build. A line carries the step's time and
+// share of the build, the verb and kind it ran as, the source position
+// it is written at and, under it, the labels of the Have, Case and
+// Show blocks enclosing it, outermost first. The time no step held —
+// the sections' own work and the forcing of the certificates after the
+// build — is given last. Each step's time is its own: a block's steps
+// are taken out of the block's (proof.StepTime).
+func heaviestSteps(name string, steps []proof.StepTime, build time.Duration) string {
+	sorted := slices.Clone(steps)
+	slices.SortStableFunc(sorted, func(a, b proof.StepTime) int { return cmp.Compare(b.Wall, a.Wall) })
+	var inSteps time.Duration
+	for _, st := range sorted {
+		inSteps += st.Wall
+	}
+	share := func(d time.Duration) float64 {
+		if build <= 0 {
+			return 0
+		}
+		return float64(d) / float64(build)
+	}
+	n := 0
+	for n < len(sorted) && (n < heaviestStepsListed || share(sorted[n].Wall) > heaviestStepShare) {
+		n++
+	}
+	var b strings.Builder
+	fmt.Fprintf(&b, "heaviest steps of %s: %d of its %d steps, in a %.1f s build (each step's time its own, its blocks' steps taken out):",
+		name, n, len(sorted), build.Seconds())
+	for _, st := range sorted[:n] {
+		ran := st.Verb
+		switch {
+		case ran == "" && st.Kind == "":
+			ran = "step"
+		case ran == "":
+			ran = st.Kind
+		case st.Kind != "":
+			ran += " › " + st.Kind
+		}
+		site := st.Site
+		if site == "" {
+			site = "(no source position)"
+		}
+		fmt.Fprintf(&b, "\n  %7.2f s %3.0f%%  %s  %s", st.Wall.Seconds(), 100*share(st.Wall), ran, site)
+		if len(st.Labels) > 0 {
+			clipped := make([]string, len(st.Labels))
+			for i, label := range st.Labels {
+				clipped[i] = clipLabel(label, heaviestStepLabelRunes)
+			}
+			fmt.Fprintf(&b, "\n                  under: %s", strings.Join(clipped, " › "))
+		}
+	}
+	fmt.Fprintf(&b, "\n  %7.2f s %3.0f%%  outside every step (the sections' own work, the certificates forced after the build)",
+		(build - inSteps).Seconds(), 100*share(build-inSteps))
+	return b.String()
+}
+
+// clipLabel is label cut to max runes, an ellipsis standing for the
+// rest.
+func clipLabel(label string, max int) string {
+	runes := []rune(label)
+	if len(runes) <= max {
+		return label
+	}
+	return string(runes[:max-1]) + "…"
 }
 
 // blobUnfolds reads e's unfold row out of blob, sorted, and whether
@@ -1297,6 +1545,8 @@ func captureMemberCNF(t *testing.T, e *registry.ProofEntry, warm []byte, setup *
 	// messages naming the honest spelling — nothing about the recording
 	// or the member text changes here; applying a finding stays an
 	// authored edit.
+	env.ByWatch = recorderByWatch(e.Name, "the run for its rows")
+
 	auditFindings := 0
 	env.ByAuditReport = func(finding string) {
 		auditFindings++
@@ -1421,6 +1671,90 @@ func TestDryRunValue(t *testing.T) {
 	}
 }
 
+// TestHeaviestStepsListed: the list names the five heaviest steps and
+// every step above a twentieth of the build, heaviest first, each by
+// time, share, verb, kind, site and labels, and ends with the time no
+// step held.
+func TestHeaviestStepsListed(t *testing.T) {
+	build := 100 * time.Second
+	steps := []proof.StepTime{
+		{Kind: "AssertStep", Verb: "Have", Site: "library/proofs/a/b/x.go:10", Wall: 1 * time.Second},
+		{Kind: "By", Verb: "Do", Site: "library/proofs/a/b/x.go:20", Labels: []string{"outer block", "have: the inner claim"}, Wall: 40 * time.Second},
+		{Verb: "Simplified", Site: "library/proofs/a/b/x.go:30", Wall: 6 * time.Second},
+		{Kind: "ByArith", Verb: "Show", Site: "library/proofs/a/b/x.go:40", Labels: []string{strings.Repeat("long ", 20)}, Wall: 7 * time.Second},
+		{Kind: "Assumption", Verb: "Base", Site: "library/proofs/a/b/x.go:50", Wall: 2 * time.Second},
+		{Kind: "StripQuant", Verb: "Fix", Site: "library/proofs/a/b/x.go:60", Wall: 3 * time.Second},
+		{Kind: "LetStep", Verb: "Let", Wall: 500 * time.Millisecond},
+	}
+	out := heaviestSteps("fam.Member", steps, build)
+	lines := strings.Split(out, "\n")
+	// Five heaviest; the sixth, 1 s at 1%, is left out.
+	var listed []string
+	for _, line := range lines[1:] {
+		if strings.Contains(line, "x.go:") {
+			listed = append(listed, line)
+		}
+	}
+	require.Len(t, listed, 5, out)
+	for i, want := range []string{"x.go:20", "x.go:40", "x.go:30", "x.go:60", "x.go:50"} {
+		require.Contains(t, listed[i], want, out)
+	}
+	require.Contains(t, lines[0], "heaviest steps of fam.Member: 5 of its 7 steps, in a 100.0 s build")
+	require.Contains(t, listed[0], "40.00 s  40%  Do › By  library/proofs/a/b/x.go:20")
+	require.Contains(t, out, "under: outer block › have: the inner claim")
+	require.Contains(t, out, "6%  Simplified  library/proofs/a/b/x.go:30", "a verb that ran no ministep through Script.Do is named by the verb alone")
+	require.Contains(t, out, strings.Repeat("long ", 11)+"long…\n", "a label is clipped at %d runes", heaviestStepLabelRunes)
+	require.Contains(t, lines[len(lines)-1], "40.50 s  40%  outside every step")
+	require.NotContains(t, out, "x.go:10")
+
+	// More than five above a twentieth of the build: all of them.
+	var many []proof.StepTime
+	for i := range 8 {
+		many = append(many, proof.StepTime{Kind: "By", Verb: "Do", Site: fmt.Sprintf("y.go:%d", i), Wall: 10 * time.Second})
+	}
+	many = append(many, proof.StepTime{Kind: "By", Verb: "Do", Site: "y.go:small", Wall: 4 * time.Second})
+	out = heaviestSteps("fam.Wide", many, build)
+	require.Contains(t, out, "8 of its 9 steps")
+	require.NotContains(t, out, "y.go:small")
+
+	// A step with no site says so.
+	out = heaviestSteps("fam.Bare", []proof.StepTime{{Kind: "Basic", Wall: time.Second}}, build)
+	require.Contains(t, out, "1.00 s   1%  Basic  (no source position)")
+}
+
+// TestSlowBuildWarned: a strict replay over the slow-build line is
+// warned of by member, time and line; one at the line or under it is
+// not. The line is the least whole number of seconds that reaches the
+// source check's deadline under CI's slowdown and the check's load.
+func TestSlowBuildWarned(t *testing.T) {
+	if warning, slow := slowBuild("fam.Quick", slowBuildLine); slow || warning != "" {
+		t.Errorf("a replay at the line is warned of: %s", warning)
+	}
+	replay := slowBuildLine + 5*time.Second
+	warning, slow := slowBuild("fam.Heavy", replay)
+	if !slow {
+		t.Fatal("a replay over the line is not warned of")
+	}
+	for _, want := range []string{
+		"fam.Heavy",
+		fmt.Sprintf("%.0f s", replay.Seconds()),
+		fmt.Sprintf("the %.0f s line", slowBuildLine.Seconds()),
+		fmt.Sprintf("at %.0f s", entryDeadline.Seconds()),
+	} {
+		if !strings.Contains(warning, want) {
+			t.Errorf("the warning does not say %q: %s", want, warning)
+		}
+	}
+	reaches := func(line time.Duration) bool { return line*ciSlowdown*sourceCheckLoadTenths/10 >= entryDeadline }
+	if !reaches(slowBuildLine) || reaches(slowBuildLine-time.Second) {
+		t.Errorf("the line %s is not the deadline %s over the slowdown %d and the load %d tenths, rounded up to the second",
+			slowBuildLine, entryDeadline, ciSlowdown, sourceCheckLoadTenths)
+	}
+	if byDeadline <= slowBuildLine {
+		t.Errorf("the recorder ends a By at %s, no later than it first names one, at %s", byDeadline, slowBuildLine)
+	}
+}
+
 func TestWriteFamilyPB_DryRunWritesNothing(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "family.cnf.pb")
 	c := &proof.CNFCache{RecordedMembers: []string{"a"}, MemberRows: map[string]*proof.RowList{"a": {}}, MemberCapabilities: map[string]*proof.CapabilityList{"a": {}}}
@@ -1429,7 +1763,7 @@ func TestWriteFamilyPB_DryRunWritesNothing(t *testing.T) {
 		t.Fatal(err)
 	}
 	r := beginRecording(t, path, nil, blob)
-	if err := r.proofs.Put(c, "a", "key", 1, []byte("test")); err != nil {
+	if err := r.proofs.Put(c, "a", "key", 1, []byte("test"), nil); err != nil {
 		t.Fatal(err)
 	}
 	r.finish(t, true)

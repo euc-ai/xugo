@@ -9,12 +9,14 @@ package gauss_extension
 import (
 	"github.com/euc-ai/xugo/core"
 	"github.com/euc-ai/xugo/ext"
+	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_context"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_functional"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
@@ -27,7 +29,7 @@ import (
 // signature spells it. A proof file of this family names them bare.
 type (
 	Complex                      = complex_field.Complex
-	ConeContext[X TypePhantom]   = cone_value.ConeContext[X]
+	ConeContext[X TypePhantom]   = cone_context.ConeContext[X]
 	ExtendedNonnegReal           = extended_nonneg_real.ExtendedNonnegReal
 	FieldOps[X TypePhantom]      = field.FieldOps[X]
 	SiteTensor[X, Y TypePhantom] = site_tensor.SiteTensor[X, Y]
@@ -425,15 +427,18 @@ func (th gaussValuationFractionThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[T
 	return th.Inst[Type0]().At(F, ν, p, d, w, f, g)
 }
 
-type gaussValuationFractionReading struct{ fact Fact }
+type gaussValuationFractionReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th gaussValuationFractionReading) AsFact() Fact { return th.fact }
+func (th gaussValuationFractionReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th gaussValuationFractionThm) Read(instance any) gaussValuationFractionReading {
-	return gaussValuationFractionReading{fact: Read(th.entry, instance)}
+func (th gaussValuationFractionThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) gaussValuationFractionReading[Car0] {
+	return gaussValuationFractionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th gaussValuationFractionReading) At[Type0 TypePhantom](d ext.Typed[Nat], w ext.Typed[ext.Fun[Nat, Real]], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
+func (th gaussValuationFractionReading[Car0]) At[Type0 TypePhantom](d ext.Typed[Nat], w ext.Typed[ext.Fun[Nat, Real]], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(d, w, f, g)
 }
 

@@ -317,7 +317,6 @@ var UniformCopiesFromBlocks = uniformCopiesFromBlocksThm{family.Add(registry.Pro
 		) {
 			S := arg.TermAs[StrassenOps[A]]("S")
 			laws := readStrassenOrder(arg, order)
-			xPower := arg.TermAs[A]("«power»(x, p)")
 			yPower := arg.TermAs[A]("«power»(y, p)")
 			yPowerIn := arg.Have(
 				"the p-th power of y lies in the carrier",
@@ -326,14 +325,7 @@ var UniformCopiesFromBlocks = uniformCopiesFromBlocksThm{family.Add(registry.Pro
 			raised := arg.Have(
 				"raise both sides of the block to the q-th power",
 				"«power»(«power»(x, p), q) ≤ «power»(«copies»(k) * «power»(y, p), q)",
-				By(
-					order,
-					xIn,
-					yPowerIn,
-					block,
-					PowerIn.At(S, x, p),
-					ScaledIn.At(S, yPower, k),
-					PowerMonotone.At(S, xPower, arg.TermAs[A]("«copies»(k) * «power»(y, p)"), q)))
+				ByStructure(order, xIn, yPowerIn, block, PowerIn.At(S, x, p), ScaledIn.At(S, yPower, k)))
 			scaled := arg.Have(
 				"the q-th power of k copies of yᵖ is k^q copies of its q-th power",
 				"«power»(«copies»(k) * «power»(y, p), q) = «copies»(k ^ q) * «power»(«power»(y, p), q)",
@@ -426,13 +418,7 @@ var UniformCopiesFromBlocks = uniformCopiesFromBlocksThm{family.Add(registry.Pro
 			remainderRaised := arg.Have(
 				"raise x ≤ B·y to the remainder",
 				"«power»(x, rem(i, p)) ≤ «power»(«copies»(B) * y, rem(i, p))",
-				By(
-					order,
-					xIn,
-					yIn,
-					single,
-					ScaledIn.At(S, y, B),
-					PowerMonotone.At(S, x, arg.TermAs[A]("«copies»(B) * y"), remainder)))
+				ByStructure(order, xIn, yIn, single, ScaledIn.At(S, y, B)))
 			remainderScaled := arg.Have(
 				"the remainder costs B^rem(i, p) copies",
 				"«power»(x, rem(i, p)) ≤ «copies»(B ^ rem(i, p)) * «power»(y, rem(i, p))",

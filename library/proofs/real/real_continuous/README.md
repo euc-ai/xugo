@@ -155,6 +155,7 @@ between g(c) − r and g(c) + r.
 | `NonexpansiveUniformlyContinuous` | `(∀x y. \|f(x) - f(y)\| ≤ \|x - y\|) ⇒ real_uniformly_continuous_on(𝕌, f)` |
 | `ClampContinuous` | `continuous_map(real_topology, real_topology, λz. max(a, min(b, z)))` |
 | `ClampedUniformlyContinuous` | `a ≤ b ∧ real_continuous_on(⟦a, b⟧, f) ⇒ real_uniformly_continuous_on(𝕌, λx. f(max(a, min(b, x))))` |
+| `ContinuousOnMax` | `real_continuous_on(I, f) ∧ real_continuous_on(I, g) ⇒ real_continuous_on(I, λt. max(f(t), g(t)))` ([maximum.go](maximum.go)) |
 
 Framework mechanics (family manifest, shared CNF cache, replay) are
 family.go's header and the constitution's.

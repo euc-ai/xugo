@@ -2,6 +2,7 @@ package omega
 
 import (
 	"iter"
+	"slices"
 
 	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/dsl"
@@ -200,16 +201,19 @@ func sumRows(prs []provRow, lambda []_Integer) (acc scaledIneq, ok bool) {
 // replay turns a Farkas certificate λ over prs into `hyps ⊢ ⊥`: the rows
 // summed (sumRows), the sum's two sides normalized, their common variable
 // part cancelled, and the constant relation left evaluated to false.
-// (nil, false) if a lazy build declines.
-func replay(prs []provRow, lambda []_Integer) (*prop.PropWrapper, bool) {
+// (nil, false) if a lazy build declines. ring is the vocabulary the sum is
+// normalized with: natRing, or natRing polling the context of the decision
+// the refutation is for (ringVocab.under).
+func replay(ring *ringVocab, prs []provRow, lambda []_Integer) (*prop.PropWrapper, bool) {
+	ring.poll()
 	acc, ok := sumRows(prs, lambda)
 	if !ok {
 		return nil, false
 	}
 
 	// ring-normalize both sides: accL = toTerm(lfL), accR = toTerm(lfR).
-	lfL, wL, _ := natRing.normalizeProof(acc.L)
-	lfR, wR, _ := natRing.normalizeProof(acc.R)
+	lfL, wL, _ := ring.normalizeProof(acc.L)
+	lfR, wR, _ := ring.normalizeProof(acc.R)
 	PL := lfL.toTerm()
 	PR := lfR.toTerm()
 
@@ -226,7 +230,7 @@ func replay(prs []provRow, lambda []_Integer) (*prop.PropWrapper, bool) {
 	var cmpProof *prop.PropWrapper
 	var cL, cR Term
 	if len(lfL.monos) > 0 {
-		P := natRing.monoChainTerm(lfL.monos)
+		P := ring.monoChainTerm(lfL.monos)
 		cL = numeralOf(lfL.konst)
 		cR = numeralOf(lfR.konst)
 		var cancel *prop.PropWrapper
@@ -258,15 +262,26 @@ func replay(prs []provRow, lambda []_Integer) (*prop.PropWrapper, bool) {
 // refutation `{h₁ … hₙ} ⊢ ⊥` (the constraint terms appear as hypotheses).
 // ok=false ⇒ nonlinear input or not ℚ-Farkas refutable.
 func LinRefuteProof(cs []LinConstraint) (*prop.PropWrapper, bool) {
+	return linRefuteProof(natRing, cs)
+}
+
+// linRefuteProof is LinRefuteProof replayed with ring (replay).
+func linRefuteProof(ring *ringVocab, cs []LinConstraint) (*prop.PropWrapper, bool) {
+	// An equation between two monomials, at the monomials a side of it
+	// divides (monomial_congruence.go).
+	if extra := ring.monomialCongruences(cs); len(extra) > 0 {
+		cs = append(slices.Clone(cs), extra...)
+	}
 	tbl, signed, prs, built := buildAll(cs)
 	if !built {
 		return nil, false
 	}
+	ring.poll()
 	lambda, ok := refute(tbl.n(), signed)
 	if !ok {
 		return nil, false
 	}
-	return replay(prs, lambda)
+	return replay(ring, prs, lambda)
 }
 
 // Leaves for the linarith certificate replay (monotone scaling, inequality addition,
@@ -406,7 +421,13 @@ func addLcancelLt(p, x, y Term) *prop.PropWrapper {
 // that the internal recursion reuses. The discharge bottoms out in the same
 // bundle leaves as the rest of omega; the composition is real kernel work.
 func LinProve(hyps iter.Seq[Term], goal Term) (*prop.PropWrapper, bool) {
-	return proveWith(LinRefuteProof, hypConstraints(hyps), goal)
+	return linProveUnder(natRing, hyps, goal)
+}
+
+// linProveUnder is LinProve refuting with ring (linRefuteProof).
+func linProveUnder(ring *ringVocab, hyps iter.Seq[Term], goal Term) (*prop.PropWrapper, bool) {
+	refute := func(cs []LinConstraint) (*prop.PropWrapper, bool) { return linRefuteProof(ring, cs) }
+	return proveWith(refute, hypConstraints(hyps), goal)
 }
 
 // OmegaProve is LinProve over the sound integer core (IntRefuteProof: ℚ-Farkas
@@ -417,7 +438,13 @@ func LinProve(hyps iter.Seq[Term], goal Term) (*prop.PropWrapper, bool) {
 // holds identically: IntRefuteProof's ⊥ carries the original constraint terms
 // as hypotheses (the rounding cut moves only the conclusion side).
 func OmegaProve(hyps iter.Seq[Term], goal Term) (*prop.PropWrapper, bool) {
-	return proveWith(IntRefuteProof, hypConstraints(hyps), goal)
+	return omegaProveUnder(natRing, hyps, goal)
+}
+
+// omegaProveUnder is OmegaProve refuting with ring (intRefuteProof).
+func omegaProveUnder(ring *ringVocab, hyps iter.Seq[Term], goal Term) (*prop.PropWrapper, bool) {
+	refute := func(cs []LinConstraint) (*prop.PropWrapper, bool) { return intRefuteProof(ring, cs) }
+	return proveWith(refute, hypConstraints(hyps), goal)
 }
 
 // refuteFn decides unsatisfiability of a constraint set and, on success, returns

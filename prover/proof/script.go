@@ -60,6 +60,16 @@ type Script struct {
 	// is single-threaded per Script; enterArgument restores the previous
 	// value on block exit.
 	curArg *Argument
+
+	// installForms holds, by certificate, the install form NormalizedThm
+	// computed for it. Every verb that reads a dependency asks for its
+	// install form, an Unpack twice, and the form of a large statement
+	// is seconds of normalization that is a function of the certificate.
+	installForms utils.Map[Thm, Prop]
+
+	// timer times the steps for an env that collects their times
+	// (step_time.go); idle under every other env.
+	timer stepTimer
 }
 
 // NewScript returns a Script bound to env. The returned value owns a
@@ -870,7 +880,18 @@ func (s *Script) ConstDefNormalized(name string) ThmCert {
 // modulo Normalize" by key, and that key is the canonical one.
 func (s *Script) NormalizedThm(t Thm) Thm {
 	s.registerKnownThm(s.normalForm(t))
-	return s.registerKnownThm(statedPrefixOrder(t, InstallForm(t)))
+	return s.registerKnownThm(s.statedInstall(t))
+}
+
+// statedInstall is t's install form with its ∀-prefix in the stated
+// order, computed once for the script per certificate (installForms).
+func (s *Script) statedInstall(t Thm) Prop {
+	if install, ok := s.installForms.Load(t); ok {
+		return install
+	}
+	install := statedPrefixOrder(t, InstallForm(t))
+	s.installForms.Store(t, install)
+	return install
 }
 
 // NormalizedForm is the statement NormalizedThm serves for `stated`,
@@ -1571,7 +1592,14 @@ type Step = _Step
 // Panics on failure (no matching cached thm, or runStep refuses the
 // step). An emitted member is not expected to fail; if it does,
 // the panic carries the offending leaf goal for diagnostics.
+//
+// Under an env that collects step times the call joins the record of
+// the verb running it, or outside every verb is one timed step of its
+// own, its Case bodies' steps taken out of its time (step_time.go).
 func (s *Script) Do(focus *GoalStackNode, step _Step) {
+	if s.beginStep(step) {
+		defer s.endFrame()
+	}
 	leaf := focus.unsolvedLeaf(0)
 	if leaf == nil {
 		panic(fmt.Sprintf("Script.Do: focus has no unsolved leaves remaining "+
@@ -1791,6 +1819,21 @@ func StripQuant() Step                  { return _StripQuant{} }
 // existential with a.Unpack or a.Obtain, which name the fact rather
 // than its slot and record this step at the slot they resolve.
 func StripQuantAt(hypIdx int) Step { return _StripQuant{hypIndex: &hypIdx} }
+
+// StripQuantAtFirst is StripQuantAt for the first count binders of the
+// hypothesis's leading ∃-prefix: those are Skolemized, and the rest
+// stay bound in the hypothesis that replaces it. It is the step a
+// session records when `strip_quant` names a hyp_index and a count, and
+// the step a.Unpack and a.Obtain record on a fact whose prefix is
+// longer than the verb's count. A count the prefix does not exceed is
+// no part of the step: the prefix opens whole, and the step is
+// StripQuantAt's.
+func StripQuantAtFirst(hypIdx, count int) Step {
+	if count < 1 {
+		panic(fmt.Sprintf("StripQuantAtFirst: count must be ≥ 1, got %d", count))
+	}
+	return _StripQuant{hypIndex: &hypIdx, count: count}
+}
 
 // StripQuant1 is the bounded single-binder strip ministep: peel
 // EXACTLY ONE leading conclusion ∀ (Skolemizing that binder only),

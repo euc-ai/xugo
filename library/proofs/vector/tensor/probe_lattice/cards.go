@@ -1,191 +1,19 @@
+// cards.go — the statements of the chapter that stand without a proof, each with the note its proof is to follow.
+
 package probe_lattice
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/real/real_convex"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_probe"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_context"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_product"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_reindex"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_restriction"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_tap"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_tap_bound"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_translation"
 	"github.com/euc-ai/xugo/library/registry"
 )
-
-var ProbeAttachExtension = probeAttachExtensionThm{family.Add(registry.ProofEntry{
-	Name: "ProbeAttachExtension",
-	Key:  "prop_bf6fc6359dc51ff4",
-	Reading: "Attaching a reading to a context gives an extension " +
-		"of the context along the identity, in which the reading occurs.",
-	Deps: []registry.EntryLike{
-		cone_value.ConeTapContext,
-		cone_value.SiteTruncateJuxtapose,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀K:field_ops(A). " +
-			"∀ν:(A → real). " +
-			"∀p:(site_tensor(A, num → real) → real). " +
-			"∀X:group_ops(num). " +
-			"∀I:prod(real, real). " +
-			"∀C:cone_context(A). " +
-			"∀F:cone_probe(A). " +
-			"∀f:((num → num) → num).",
-		Hypotheses: []string{
-			"tensor_functional(K, ν, p)",
-			"cone_context_on(K, ν, C)",
-			"probe_on(K, ν, X, I, F)",
-			"probe_argument(C, X, I, f)",
-		},
-		Conclusion: "cone_extension(K, ν, C, probe_attach(K, C, F, f), λi:num. i) ∧ " +
-			"probe_occurs(K, " +
-			"    probe_attach(K, C, F, f), " +
-			"    F, " +
-			"    λx:(num → num). f(cone_assignment_pull(C.arity, λi:num. i, x)))",
-	},
-		"The new body is the old one beside the body of the probe, so the factor of the "+
-			"extension is the probe's coefficient on the new legs and the factor of the occurrence "+
-			"is the old coefficient on the old legs, each cut off at the labels that are no label "+
-			"of a leg. The fresh seeds are the values of the occurrence, each of its own sector. "+
-			"The old separating taps recover the old assignment and the probe's recover the seeds. "+
-			"From the level one on a truncation of the new body is the two truncated bodies side "+
-			"by side, and a product of two decaying coefficients decays, ν adding on products."),
-})}
-
-var ProbeCostNonneg = probeCostNonnegThm{family.Add(registry.ProofEntry{
-	Name:    "ProbeCostNonneg",
-	Key:     "prop_f6e2825de6ff0c5a",
-	Reading: "The cost of a reading in a context is at least zero.",
-	Deps: []registry.EntryLike{
-		ProbeAttachExtension,
-		cone_value.ConeValueConvex,
-		cone_value.ConeValueTranslation,
-		cone_value.ConeTapBound,
-		cone_value.ConeValueProduct,
-		real_convex.ConvexChordSlopes,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀K:field_ops(A). " +
-			"∀ν:(A → real). " +
-			"∀p:(site_tensor(A, num → real) → real). " +
-			"∀X:group_ops(num). " +
-			"∀I:prod(real, real). " +
-			"∀C:cone_context(A). " +
-			"∀F:cone_probe(A). " +
-			"∀f:((num → num) → num).",
-		Hypotheses: []string{
-			"tensor_functional(K, ν, p)",
-			"cone_context_on(K, ν, C)",
-			"probe_on(K, ν, X, I, F)",
-			"probe_argument(C, X, I, f)",
-		},
-		Conclusion: "&0 ≤ probe_cost(K, p, C, F, f)",
-	},
-		"Translate the probe vertically by t, the context fixed: the value with the reading "+
-			"attached is convex in t and the seed value is affine, so the cost is convex. One sector "+
-			"contains every sector of the context, and far enough down the separating taps can be "+
-			"copied at no cost to the finitely many sites of the shift of the port by the opposite "+
-			"of the value; with these copies as controls the port is set to the identity and back, "+
-			"and the context with the reading at a constant port is a product. So the cost is zero "+
-			"on a half line, and a convex function that vanishes on a half line is nowhere negative. "+
-			"Where the probe has infinite legs the shifts are read through truncations: the port has "+
-			"finitely many shifts, so one source level serves them all at each target level."),
-})}
-
-var ProbeOccurrenceShift = probeOccurrenceShiftThm{family.Add(registry.ProofEntry{
-	Name: "ProbeOccurrenceShift",
-	Key:  "prop_ec03b5fe7118abcf",
-	Reading: "Where a reading F(f) occurs in a context, the cost " +
-		"of F at an argument g is its cost at the product of g and f.",
-	Deps: []registry.EntryLike{
-		ProbeAttachExtension,
-		cone_value.ConeValueReindex,
-		cone_value.ConeValueRestriction,
-		cone_value.TruncationRestrictionCompose,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀K:field_ops(A). " +
-			"∀ν:(A → real). " +
-			"∀p:(site_tensor(A, num → real) → real). " +
-			"∀X:group_ops(num). " +
-			"∀I:prod(real, real). " +
-			"∀C:cone_context(A). " +
-			"∀F:cone_probe(A). " +
-			"∀f g:((num → num) → num).",
-		Hypotheses: []string{
-			"tensor_functional(K, ν, p)",
-			"cone_context_on(K, ν, C)",
-			"probe_on(K, ν, X, I, F)",
-			"probe_argument(C, X, I, f)",
-			"probe_argument(C, X, I, g)",
-			"probe_occurs(K, C, F, f)",
-		},
-		Conclusion: "probe_cost(K, p, C, F, λx:(num → num). X.mul(g(x), f(x))) = probe_cost(K, p, C, F, g)",
-	},
-		"Shear the body of the occurrence with the body of the new reading: the new port "+
-			"becomes the product and each fresh seed is multiplied by the value the occurrence "+
-			"gives that seed. The shear is reversible, a finite iterate being its inverse and "+
-			"restrictions through truncations composing, and it leaves the other factors alone. "+
-			"Multiplying a fresh seed by a value of its own type that uses old variables only "+
-			"is a triangular change of variables, and the seed value subtracted is the same."),
-})}
-
-var ProbeOccurrenceSupplied = probeOccurrenceSuppliedThm{family.Add(registry.ProofEntry{
-	Name:    "ProbeOccurrenceSupplied",
-	Key:     "prop_1f4ea4dd7fd5edf",
-	Reading: "A context supplies every reading that occurs in it.",
-	Deps: []registry.EntryLike{
-		ProbeOccurrenceShift,
-		cone_value.ConeExtensionCompose,
-		cone_value.ConeValueProduct,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀K:field_ops(A). " +
-			"∀ν:(A → real). " +
-			"∀p:(site_tensor(A, num → real) → real). " +
-			"∀X:group_ops(num). " +
-			"∀I:prod(real, real). " +
-			"∀C:cone_context(A). " +
-			"∀F:cone_probe(A). " +
-			"∀f:((num → num) → num).",
-		Hypotheses: []string{
-			"tensor_functional(K, ν, p)",
-			"cone_context_on(K, ν, C)",
-			"probe_on(K, ν, X, I, F)",
-			"probe_argument(C, X, I, f)",
-			"probe_occurs(K, C, F, f)",
-		},
-		Conclusion: "probe_supplied(K, ν, p, C, F, f)",
-	},
-		"An occurrence stays one in every extension, whose body keeps the old factors. "+
-			"There shift the constant argument at the identity by the value: the cost at "+
-			"the value is the cost at a constant, and with a constant port the attached "+
-			"context is the product of the context and the seeds, so that cost is zero."),
-})}
-
-var ProbeConstantSupplied = probeConstantSuppliedThm{family.Add(registry.ProofEntry{
-	Name:    "ProbeConstantSupplied",
-	Key:     "prop_193582b541e7aff7",
-	Reading: "Every context supplies every probe at a constant argument.",
-	Deps: []registry.EntryLike{
-		cone_value.ConeValueProduct,
-		cone_value.ConeValueRestriction,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀K:field_ops(A). " +
-			"∀ν:(A → real). " +
-			"∀p:(site_tensor(A, num → real) → real). " +
-			"∀X:group_ops(num). " +
-			"∀I:prod(real, real). " +
-			"∀C:cone_context(A). " +
-			"∀F:cone_probe(A). " +
-			"∀c:num.",
-		Hypotheses: []string{
-			"tensor_functional(K, ν, p)",
-			"cone_context_on(K, ν, C)",
-			"probe_on(K, ν, X, I, F)",
-			"c ∈ X.carrier",
-		},
-		Conclusion: "probe_supplied(K, ν, p, C, F, λx:(num → num). c)",
-	},
-		"In an extension the attached context at a constant port is the product of the extension "+
-			"with the probe's seeds at that port, and the shift by the constant carries the seeds at "+
-			"the identity to the seeds at the constant and back, so their cone values agree."),
-})}
 
 var ProbeCutRule = probeCutRuleThm{family.Add(registry.ProofEntry{
 	Name: "ProbeCutRule",
@@ -194,10 +22,10 @@ var ProbeCutRule = probeCutRuleThm{family.Add(registry.ProofEntry{
 		"G(g) for a value g of the context, then the context supplies G(g).",
 	Deps: []registry.EntryLike{
 		ProbeCostNonneg,
-		ProbeAttachExtension,
-		cone_value.ConeExtensionCompose,
-		cone_value.ConeValueReindex,
-		cone_value.ConeValueRestriction,
+		cone_probe.ProbeAttachExtension,
+		cone_context.ConeExtensionCompose,
+		cone_reindex.ConeValueReindex,
+		cone_restriction.ConeValueRestriction,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(A). " +
@@ -216,12 +44,7 @@ var ProbeCutRule = probeCutRuleThm{family.Add(registry.ProofEntry{
 			"probe_argument(C, X, I, f)",
 			"probe_argument(C, Y, J, g)",
 			"probe_supplied(K, ν, p, C, F, f)",
-			"probe_supplied(K, " +
-				"    ν, " +
-				"    p, " +
-				"    probe_attach(K, C, F, f), " +
-				"    G, " +
-				"    λx:(num → num). g(cone_assignment_pull(C.arity, λi:num. i, x)))",
+			"probe_supplied(K, ν, p, probe_attach(K, C, F, f), G, λx:(num → num). g(«old»(x)))",
 		},
 		Conclusion: "probe_supplied(K, ν, p, C, G, g)",
 	},
@@ -239,7 +62,7 @@ var ProbeSuppliedShift = probeSuppliedShiftThm{family.Add(registry.ProofEntry{
 		"an argument g is its cost at the product of g and f.",
 	Deps: []registry.EntryLike{
 		ProbeOccurrenceShift,
-		ProbeAttachExtension,
+		cone_probe.ProbeAttachExtension,
 		ProbeCutRule,
 	},
 	Build: family.Card(Statement{
@@ -266,35 +89,6 @@ var ProbeSuppliedShift = probeSuppliedShiftThm{family.Add(registry.ProofEntry{
 			"extends the original one, so the equality of the two costs returns to the original context."),
 })}
 
-var ProbeCostInverse = probeCostInverseThm{family.Add(registry.ProofEntry{
-	Name:    "ProbeCostInverse",
-	Key:     "prop_c8a136090c0b84a9",
-	Reading: "A probe costs the same at an argument and at its inverse.",
-	Deps: []registry.EntryLike{
-		cone_value.ConeValueReindex,
-		cone_value.ConeValueRestriction,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀K:field_ops(A). " +
-			"∀ν:(A → real). " +
-			"∀p:(site_tensor(A, num → real) → real). " +
-			"∀X:group_ops(num). " +
-			"∀I:prod(real, real). " +
-			"∀C:cone_context(A). " +
-			"∀F:cone_probe(A). " +
-			"∀g:((num → num) → num).",
-		Hypotheses: []string{
-			"tensor_functional(K, ν, p)",
-			"cone_context_on(K, ν, C)",
-			"probe_on(K, ν, X, I, F)",
-			"probe_argument(C, X, I, g)",
-		},
-		Conclusion: "probe_cost(K, p, C, F, λx:(num → num). X.inv(g(x))) = probe_cost(K, p, C, F, g)",
-	},
-		"Apply the sign operation to the attached body and replace each fresh "+
-			"seed by its inverse, a change of variables inside the seed's own block."),
-})}
-
 var ProbeSuppliedSubgroup = probeSuppliedSubgroupThm{family.Add(registry.ProofEntry{
 	Name: "ProbeSuppliedSubgroup",
 	Key:  "prop_80a97fe86fa2155",
@@ -303,7 +97,7 @@ var ProbeSuppliedSubgroup = probeSuppliedSubgroupThm{family.Add(registry.ProofEn
 	Deps: []registry.EntryLike{
 		ProbeSuppliedShift,
 		ProbeCostInverse,
-		cone_value.ConeExtensionCompose,
+		cone_context.ConeExtensionCompose,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(A). " +
@@ -329,41 +123,6 @@ var ProbeSuppliedSubgroup = probeSuppliedSubgroupThm{family.Add(registry.ProofEn
 			"extension, where both readings are still supplied."),
 })}
 
-var ProbeTapOn = probeTapOnThm{family.Add(registry.ProofEntry{
-	Name: "ProbeTapOn",
-	Key:  "prop_5792a27b2815d525",
-	Reading: "The tap at a site is a probe on any finite abelian group with " +
-		"any port sector. Its seed value is zero and its length is the width of " +
-		"the site in the sector times the logarithm of the group's order.",
-	Deps: []registry.EntryLike{
-		cone_value.ConeLabelValue,
-		cone_value.ConeValueNoVariables,
-		cone_value.TruncationRestrictionFinite,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀K:field_ops(A). " +
-			"∀ν:(A → real). " +
-			"∀p:(site_tensor(A, num → real) → real). " +
-			"∀X:group_ops(num). " +
-			"∀I:prod(real, real). " +
-			"∀a:(num → real).",
-		Hypotheses: []string{
-			"tensor_functional(K, ν, p)",
-			"abelian_group_on(X)",
-			"finite(X.carrier)",
-			"fst(I) < snd(I)",
-			"a ∈ vec_plane",
-		},
-		Conclusion: "probe_on(K, ν, X, I, probe_tap(K, X, I, a)) ∧ " +
-			"probe_seed_value(K, p, probe_tap(K, X, I, a)) = &0 ∧ " +
-			"probe_length(K, p, probe_tap(K, X, I, a)) = sector_width(I, {a}) * log(&card(X.carrier))",
-	},
-		"Shift, sign and shear permute the basis of the one leg, or of the two legs "+
-			"grouped at the site, and a permutation matrix is integral because ν vanishes "+
-			"at one. At a constant port the term is a basis vector at one site, which the "+
-			"unit restricts to and which restricts to the unit by integral maps."),
-})}
-
 var ProbeExplicitTapSupplied = probeExplicitTapSuppliedThm{family.Add(registry.ProofEntry{
 	Name: "ProbeExplicitTapSupplied",
 	Key:  "prop_28cf0473bae3beeb",
@@ -371,8 +130,8 @@ var ProbeExplicitTapSupplied = probeExplicitTapSuppliedThm{family.Add(registry.P
 		"probe of that value there, whatever group and valid type the value is given.",
 	Deps: []registry.EntryLike{
 		ProbeOccurrenceSupplied,
-		ProbeTapOn,
-		cone_value.ConeValueRestriction,
+		cone_probe.ProbeTapOn,
+		cone_restriction.ConeValueRestriction,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(A). " +
@@ -402,11 +161,14 @@ var ProbeTapCopySupplied = probeTapCopySuppliedThm{family.Add(registry.ProofEntr
 	Name: "ProbeTapCopySupplied",
 	Key:  "prop_c71c6493ce4fa203",
 	Reading: "A value tapped at a site is tapped at every site whose " +
-		"temperature is no higher at every slope of the value's sector.",
+		"difference from it lies in the rear cone of the value's sector.",
 	Deps: []registry.EntryLike{
-		cone_value.ConeTapBound,
-		ProbeCutRule,
-		ProbeExplicitTapSupplied,
+		cone_tap_bound.ConeTapCopyFree,
+		cone_tap.ConeTapMonotone,
+		cone_probe.ProbeAttachTapSwap,
+		cone_probe.ProbeTapOn,
+		cone_probe.ProbeAttachExtension,
+		ProbeCostNonneg,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(A). " +
@@ -430,9 +192,12 @@ var ProbeTapCopySupplied = probeTapCopySuppliedThm{family.Add(registry.ProofEntr
 		},
 		Conclusion: "probe_supplied(K, ν, p, C, probe_tap(K, X, I, b), f)",
 	},
-		"Attach the supplied tap to make it explicit. The second site does not raise the support "+
-			"function at any slope of the sector, so the width in the sector does not grow and the "+
-			"entropy bound makes the copy free in every extension; cut removes the attached tap."),
+		"Work in an extension E. The tap of f at a is supplied, so E with it attached has the "+
+			"value of E, and there the tap at a is explicit. The site b does not raise the support "+
+			"function at any slope of the sector, so a copy of that explicit tap at b costs nothing "+
+			"(ConeTapCopyFree). Taps commute (ProbeAttachTapSwap) and one more tap does not lower a "+
+			"value (ConeTapMonotone), so E with the tap at b is worth at most E with both taps, "+
+			"which is E with the tap at a, which is E. The cost is at least zero (ProbeCostNonneg)."),
 })}
 
 var ProbeLowTapSupplied = probeLowTapSuppliedThm{family.Add(registry.ProofEntry{
@@ -441,11 +206,9 @@ var ProbeLowTapSupplied = probeLowTapSuppliedThm{family.Add(registry.ProofEntry{
 	Reading: "Every value of a context is tapped at " +
 		"every point of the vertical axis that is low enough.",
 	Deps: []registry.EntryLike{
-		ProbeTapCopySupplied,
-		ProbeCutRule,
-		ProbeExplicitTapSupplied,
-		ProbeAttachExtension,
-		cone_value.ConeTapBound,
+		cone_tap_bound.ConeLowTapFree,
+		cone_probe.ProbeTapOn,
+		cone_probe.ProbeAttachExtension,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(A). " +
@@ -466,11 +229,10 @@ var ProbeLowTapSupplied = probeLowTapSuppliedThm{family.Add(registry.ProofEntry{
 		Conclusion: "∃a:real. ∀c:real. " +
 			"    c ≤ a ⇒ probe_supplied(K, ν, p, C, probe_tap(K, X, I, depth_site(c)), f)",
 	},
-		"One sector contains every sector of the context, and on it the height of the "+
-			"unit direction of each slope is bounded below by a positive number, so a point "+
-			"of the vertical low enough is no higher than every separating tap across that "+
-			"sector. Copy the separating taps there at no cost in every extension, compute "+
-			"the value from them by a map at that site, and remove the copies by cut."),
+		"ConeLowTapFree gives a height below which a tap of f leaves the cone value of "+
+			"C, and of every extension with f read at the old part, unchanged. Attaching "+
+			"the probe's tap at the point (0, c) is that tap of f with a seed value of zero "+
+			"(ProbeTapOn), so for c below that height its cost is zero in every extension."),
 })}
 
 var ProbeHighTapSupplies = probeHighTapSuppliesThm{family.Add(registry.ProofEntry{
@@ -479,11 +241,13 @@ var ProbeHighTapSupplies = probeHighTapSuppliesThm{family.Add(registry.ProofEntr
 	Reading: "For every probe there is a height at and above which a tap of an " +
 		"admissible argument on the vertical axis supplies the probe at that argument.",
 	Deps: []registry.EntryLike{
-		ProbeTapCopySupplied,
-		ProbeCutRule,
-		ProbeExplicitTapSupplied,
-		ProbeConstantSupplied,
-		ProbeAttachExtension,
+		ProbeExplicitTapControls,
+		ProbeTranslateOrigin,
+		cone_probe.ProbeAttachTapSwap,
+		cone_probe.ProbeTapOn,
+		cone_probe.ProbeAttachExtension,
+		ProbeCostNonneg,
+		cone_tap.ConeTapMonotone,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(A). " +
@@ -503,43 +267,12 @@ var ProbeHighTapSupplies = probeHighTapSuppliesThm{family.Add(registry.ProofEntr
 			"    probe_supplied(K, ν, p, C, probe_tap(K, X, I, depth_site(c)), f) ⇒ " +
 			"    probe_supplied(K, ν, p, C, F, f)",
 	},
-		"The shifts of the port by the elements of the group use finitely many sites, and by "+
-			"compactness of the sector one height is at least their temperature at every slope. A "+
-			"tap of the argument at or above that height can be copied to all of them. Attach the "+
-			"copies as controls: a block diagonal map at each site, one block for each letter of its "+
-			"control, shifts the port to the identity, and the inverse shift uses the same controls, "+
-			"so the cost is that of a constant port in every extension. Cut removes the controls."),
-})}
-
-var ProbeJoinOn = probeJoinOnThm{family.Add(registry.ProofEntry{
-	Name: "ProbeJoinOn",
-	Key:  "prop_afb6ea75aee56aac",
-	Reading: "The join of two probes on one group and sector is a probe " +
-		"on them, and its seed value is the sum of the two seed values.",
-	Deps: []registry.EntryLike{
-		ProbeAttachExtension,
-		cone_value.ConeValueProduct,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀K:field_ops(A). " +
-			"∀ν:(A → real). " +
-			"∀p:(site_tensor(A, num → real) → real). " +
-			"∀X:group_ops(num). " +
-			"∀I:prod(real, real). " +
-			"∀F G:cone_probe(A).",
-		Hypotheses: []string{
-			"tensor_functional(K, ν, p)",
-			"probe_on(K, ν, X, I, F)",
-			"probe_on(K, ν, X, I, G)",
-		},
-		Conclusion: "probe_on(K, ν, X, I, probe_join(K, F, G)) ∧ " +
-			"probe_seed_value(K, p, probe_join(K, F, G)) = " +
-			"probe_seed_value(K, p, F) + probe_seed_value(K, p, G)",
-	},
-		"The assignments of the join are the pairs of assignments of the two probes with one port, "+
-			"a subgroup of the product, and each symmetry acts on the two bodies by the maps of the "+
-			"two probes, the greater of their two source levels serving a target level of truncation. "+
-			"At the port fixed the seeds of the join are the product of the two contexts of seeds."),
+		"Take b from ProbeExplicitTapControls at the translation zero "+
+			"(ProbeTranslateOrigin). In an extension E the supplied tap of f at (0, c), c ≥ b, "+
+			"costs nothing, and in E with that tap attached the tap is explicit, so the reading "+
+			"of F costs nothing there. The reading in E is worth at most the reading in E with "+
+			"the tap (one more tap, ConeTapMonotone, moved past F's legs by ProbeAttachTapSwap), "+
+			"which is E with the tap, which is E. The cost is at least zero (ProbeCostNonneg)."),
 })}
 
 var ProbeDefectAttained = probeDefectAttainedThm{family.Add(registry.ProofEntry{
@@ -575,16 +308,16 @@ var ProbeDefectAttained = probeDefectAttainedThm{family.Add(registry.ProofEntry{
 
 var ProbeDecoupling = probeDecouplingThm{family.Add(registry.ProofEntry{
 	Name: "ProbeDecoupling",
-	Key:  "prop_93baab97dcc0047c",
+	Key:  "prop_2dea6371698ac3b0",
 	Reading: "Reading a probe at the product of a value of one context with a value of a separate " +
 		"context costs at least as much as reading it at the first value in the first context alone.",
 	Deps: []registry.EntryLike{
 		ProbeSuppliedShift,
 		ProbeLowTapSupplied,
 		ProbeHighTapSupplies,
-		cone_value.ConeValueConvex,
-		cone_value.ConeValueTranslation,
-		cone_value.ConeValueProduct,
+		cone_translation.ConeValueConvex,
+		cone_translation.ConeValueTranslation,
+		cone_product.ConeValueProduct,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(A). " +
@@ -608,7 +341,7 @@ var ProbeDecoupling = probeDecouplingThm{family.Add(registry.ProofEntry{
 			"    p, " +
 			"    cone_product(K, C, D), " +
 			"    G, " +
-			"    λx:(num → num). X.mul(f(λi:num. COND(i < C.arity, x(i), 0)), g(λi:num. x(C.arity + i))))",
+			"    λx:(num → num). X.mul(f(«old»(x)), g(λi:num. x(C.arity + i))))",
 	},
 		"Translate the second context vertically by t, the first context and the probe "+
 			"fixed: the cost in the product is convex in t, the subtracted value of the product "+
@@ -627,8 +360,8 @@ var ProbeDefectBound = probeDefectBoundThm{family.Add(registry.ProofEntry{
 		ProbeDecoupling,
 		ProbeSuppliedShift,
 		ProbeDefectAttained,
-		cone_value.ConeValueReindex,
-		cone_value.ConeValueProduct,
+		cone_reindex.ConeValueReindex,
+		cone_product.ConeValueProduct,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(A). " +
@@ -666,7 +399,7 @@ var ProbeOrderSupply = probeOrderSupplyThm{family.Add(registry.ProofEntry{
 		ProbeDefectBound,
 		ProbeDefectAttained,
 		ProbeCostNonneg,
-		cone_value.ConeExtensionCompose,
+		cone_context.ConeExtensionCompose,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(A). " +
@@ -699,7 +432,7 @@ var ProbeBetweenTaps = probeBetweenTapsThm{family.Add(registry.ProofEntry{
 		ProbeHighTapSupplies,
 		ProbeOrderSupply,
 		ProbeDefectAttained,
-		ProbeTapOn,
+		cone_probe.ProbeTapOn,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(A). " +
@@ -782,36 +515,6 @@ var ProbeDefectTriangle = probeDefectTriangleThm{family.Add(registry.ProofEntry{
 			"given G. Attach in the other order and drop the last cost, which is at least zero."),
 })}
 
-var ProbeLengthIncreasing = probeLengthIncreasingThm{family.Add(registry.ProofEntry{
-	Name: "ProbeLengthIncreasing",
-	Key:  "prop_868a7abffdc04a3b",
-	Reading: "For G below F, the length of F exceeds the length of G by the directed " +
-		"defect of F given G; so two comparable probes of one length are below each other.",
-	Deps: []registry.EntryLike{
-		ProbeJoinOn,
-		cone_value.ConeValueReindex,
-		cone_value.ConeValueRestriction,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀K:field_ops(A). " +
-			"∀ν:(A → real). " +
-			"∀p:(site_tensor(A, num → real) → real). " +
-			"∀X:group_ops(num). " +
-			"∀I:prod(real, real). " +
-			"∀F G:cone_probe(A).",
-		Hypotheses: []string{
-			"tensor_functional(K, ν, p)",
-			"probe_on(K, ν, X, I, F)",
-			"probe_on(K, ν, X, I, G)",
-			"probe_below(K, p, G, F)",
-		},
-		Conclusion: "probe_length(K, p, F) - probe_length(K, p, G) = probe_defect(K, p, F, G)",
-	},
-		"The two joins, in either order, have one length: their contexts differ by a "+
-			"renumbering of variables, a triangular change, and of legs, which maps at the single "+
-			"sites undo. The join has the length of F because the defect of G given F is zero."),
-})}
-
 var ProbeReplaceBound = probeReplaceBoundThm{family.Add(registry.ProofEntry{
 	Name: "ProbeReplaceBound",
 	Key:  "prop_2dcae3e44540a36c",
@@ -819,7 +522,7 @@ var ProbeReplaceBound = probeReplaceBoundThm{family.Add(registry.ProofEntry{
 		"at most the cost of F plus the directed defect of G given F.",
 	Deps: []registry.EntryLike{
 		ProbeDefectBound,
-		ProbeAttachExtension,
+		cone_probe.ProbeAttachExtension,
 		ProbeOccurrenceSupplied,
 		ProbeCostNonneg,
 	},
@@ -846,36 +549,6 @@ var ProbeReplaceBound = probeReplaceBoundThm{family.Add(registry.ProofEntry{
 			"order the total cost is the same and bounds the cost of G(f) alone."),
 })}
 
-var ProbeTransferOn = probeTransferOnThm{family.Add(registry.ProofEntry{
-	Name: "ProbeTransferOn",
-	Key:  "prop_84e5307fdcdddc33",
-	Reading: "The transfer of a probe on X under a homomorphism from X to Y, with " +
-		"upper bound a probe on Y of the same port sector, is a probe on Y with that sector.",
-	Deps: []registry.EntryLike{
-		ProbeJoinOn,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀K:field_ops(A). " +
-			"∀ν:(A → real). " +
-			"∀p:(site_tensor(A, num → real) → real). " +
-			"∀X Y:group_ops(num). " +
-			"∀I:prod(real, real). " +
-			"∀α:(num → num). " +
-			"∀B F:cone_probe(A).",
-		Hypotheses: []string{
-			"tensor_functional(K, ν, p)",
-			"probe_on(K, ν, X, I, B)",
-			"probe_on(K, ν, Y, I, F)",
-			"group_homomorphism(X, Y, α)",
-		},
-		Conclusion: "probe_on(K, ν, Y, I, probe_transfer(K, α, B, F))",
-	},
-		"The port and the witness determine the witness and the quotient of the port by the "+
-			"witness's image, so the separating taps of the two probes together tell the "+
-			"assignments apart. The two port maps are homomorphisms of the group of assignments, "+
-			"so shift, sign and shear act on each body by the same operation of its probe."),
-})}
-
 var ProbeTransferWitness = probeTransferWitnessThm{family.Add(registry.ProofEntry{
 	Name: "ProbeTransferWitness",
 	Key:  "prop_5d187096bc26ee06",
@@ -885,7 +558,7 @@ var ProbeTransferWitness = probeTransferWitnessThm{family.Add(registry.ProofEntr
 		ProbeTransferOn,
 		ProbeOccurrenceSupplied,
 		ProbeCutRule,
-		ProbeAttachExtension,
+		cone_probe.ProbeAttachExtension,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(A). " +
@@ -917,13 +590,13 @@ var ProbeTransferWitness = probeTransferWitnessThm{family.Add(registry.ProofEntr
 
 var ProbeTransferAttached = probeTransferAttachedThm{family.Add(registry.ProofEntry{
 	Name: "ProbeTransferAttached",
-	Key:  "prop_bd20bc2bf64d2b0f",
+	Key:  "prop_fdcbf77f65e2d615",
 	Reading: "With a transfer attached at an argument f, the context supplies the first " +
 		"probe at the fresh witness and the second at the quotient of f by the witness's image.",
 	Deps: []registry.EntryLike{
 		ProbeTransferOn,
 		ProbeOccurrenceSupplied,
-		ProbeAttachExtension,
+		cone_probe.ProbeAttachExtension,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(A). " +
@@ -954,7 +627,7 @@ var ProbeTransferAttached = probeTransferAttachedThm{family.Add(registry.ProofEn
 			"    p, " +
 			"    probe_attach(K, C, probe_transfer(K, α, B, F), f), " +
 			"    F, " +
-			"    λx:(num → num). Y.mul(f(λi:num. COND(i < C.arity, x(i), 0)), Y.inv(α(x(C.arity)))))",
+			"    λx:(num → num). Y.mul(f(«old»(x)), Y.inv(α(x(C.arity)))))",
 	},
 		"The witness is the first fresh variable, of the port's sector. The attached body holds "+
 			"the two bodies with the remaining fresh variables for seeds, so each reading occurs."),
@@ -974,8 +647,8 @@ var ProbeMeetLattice = probeMeetLatticeThm{family.Add(registry.ProofEntry{
 		ProbeSuppliedSubgroup,
 		ProbeConstantSupplied,
 		ProbeCostInverse,
-		cone_value.ConeValueReindex,
-		cone_value.ConeValueProduct,
+		cone_reindex.ConeValueReindex,
+		cone_product.ConeValueProduct,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(A). " +
@@ -1008,13 +681,14 @@ var ProbeMeetLattice = probeMeetLatticeThm{family.Add(registry.ProofEntry{
 
 var ProbeModularLaw = probeModularLawThm{family.Add(registry.ProofEntry{
 	Name: "ProbeModularLaw",
-	Key:  "prop_566344827051e1e1",
+	Key:  "prop_b09215e576486b50",
 	Reading: "The lattice of probes on one group and sector is modular: for U below W, the join " +
 		"of U with the meet of V and W and the meet with W of the join of U and V are below each other.",
 	Deps: []registry.EntryLike{
 		ProbeMeetLattice,
 		ProbeJoinSupply,
 		ProbeLengthIncreasing,
+		ProbeEqualLengthEquivalent,
 		ProbeOrderSupply,
 	},
 	Build: family.Card(Statement{
@@ -1031,11 +705,10 @@ var ProbeModularLaw = probeModularLawThm{family.Add(registry.ProofEntry{
 			"probe_on(K, ν, X, I, W)",
 			"probe_below(K, p, U, W)",
 		},
-		Conclusion: "probe_below(K, " +
+		Conclusion: "probe_equivalent(K, " +
 			"    p, " +
 			"    probe_join(K, U, probe_meet(K, V, W)), " +
-			"    probe_meet(K, probe_join(K, U, V), W)) ∧ " +
-			"probe_below(K, p, probe_meet(K, probe_join(K, U, V), W), probe_join(K, U, probe_meet(K, V, W)))",
+			"    probe_meet(K, probe_join(K, U, V), W))",
 	},
 		"The first comparison holds in any lattice. Apply the valuation identity twice to "+
 			"each side: both have the length of U plus V plus W less the meet of U and V less "+
@@ -1077,13 +750,13 @@ var ProbeContraction = probeContractionThm{family.Add(registry.ProofEntry{
 
 var ProbeCapacityDefect = probeCapacityDefectThm{family.Add(registry.ProofEntry{
 	Name: "ProbeCapacityDefect",
-	Key:  "prop_9b1ac61edf6702d",
+	Key:  "prop_5694fec507dd3a67",
 	Reading: "For a probe above the tap at a floor, the capacity at the " +
 		"floor is the directed defect of the probe given the tap, at least zero.",
 	Deps: []registry.EntryLike{
 		ProbeLengthIncreasing,
 		ProbeDefectAttained,
-		ProbeTapOn,
+		cone_probe.ProbeTapOn,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(A). " +
@@ -1096,8 +769,7 @@ var ProbeCapacityDefect = probeCapacityDefectThm{family.Add(registry.ProofEntry{
 		Hypotheses: []string{
 			"tensor_functional(K, ν, p)",
 			"probe_on(K, ν, X, I, F)",
-			"a ∈ vec_plane",
-			"probe_below(K, p, probe_tap(K, X, I, a), F)",
+			"probe_above_floor(K, p, X, I, a, F)",
 		},
 		Conclusion: "probe_capacity(K, p, F, a) = probe_defect(K, p, F, probe_tap(K, X, I, a)) ∧ " +
 			"&0 ≤ probe_capacity(K, p, F, a)",
@@ -1108,7 +780,7 @@ var ProbeCapacityDefect = probeCapacityDefectThm{family.Add(registry.ProofEntry{
 
 var ProbeCapacityBound = probeCapacityBoundThm{family.Add(registry.ProofEntry{
 	Name: "ProbeCapacityBound",
-	Key:  "prop_dec9d51625170ff8",
+	Key:  "prop_cb23f6e14c7f2ac5",
 	Reading: "For a probe above the tap at a floor, the cost of a " +
 		"reading at an argument tapped at the floor is at most the capacity.",
 	Deps: []registry.EntryLike{
@@ -1129,8 +801,7 @@ var ProbeCapacityBound = probeCapacityBoundThm{family.Add(registry.ProofEntry{
 			"tensor_functional(K, ν, p)",
 			"cone_context_on(K, ν, C)",
 			"probe_on(K, ν, X, I, F)",
-			"a ∈ vec_plane",
-			"probe_below(K, p, probe_tap(K, X, I, a), F)",
+			"probe_above_floor(K, p, X, I, a, F)",
 			"probe_argument(C, X, I, f)",
 			"probe_supplied(K, ν, p, C, probe_tap(K, X, I, a), f)",
 		},
@@ -1142,14 +813,14 @@ var ProbeCapacityBound = probeCapacityBoundThm{family.Add(registry.ProofEntry{
 
 var ProbeCapacityFresh = probeCapacityFreshThm{family.Add(registry.ProofEntry{
 	Name: "ProbeCapacityFresh",
-	Key:  "prop_32276c450bbda550",
+	Key:  "prop_340342d004163c88",
 	Reading: "On a fresh variable ranging over the whole group with the " +
 		"port sector, tapped only at the floor and independent of the rest " +
 		"of the context, a probe above the floor costs exactly its capacity.",
 	Deps: []registry.EntryLike{
 		ProbeCapacityDefect,
 		ProbeDefectAttained,
-		cone_value.ConeValueProduct,
+		cone_product.ConeValueProduct,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(A). " +
@@ -1164,8 +835,7 @@ var ProbeCapacityFresh = probeCapacityFreshThm{family.Add(registry.ProofEntry{
 			"tensor_functional(K, ν, p)",
 			"cone_context_on(K, ν, C)",
 			"probe_on(K, ν, X, I, F)",
-			"a ∈ vec_plane",
-			"probe_below(K, p, probe_tap(K, X, I, a), F)",
+			"probe_above_floor(K, p, X, I, a, F)",
 		},
 		Conclusion: "probe_cost(K, " +
 			"    p, " +
@@ -1186,9 +856,9 @@ var ProbeListCostOrder = probeListCostOrderThm{family.Add(registry.ProofEntry{
 		"depend on the order of the list, and is at least the joint cost of each initial part.",
 	Deps: []registry.EntryLike{
 		ProbeCostNonneg,
-		ProbeAttachExtension,
-		cone_value.ConeValueReindex,
-		cone_value.ConeValueRestriction,
+		cone_probe.ProbeAttachExtension,
+		cone_reindex.ConeValueReindex,
+		cone_restriction.ConeValueRestriction,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(A). " +
@@ -1222,14 +892,14 @@ var ProbeListCostOrder = probeListCostOrderThm{family.Add(registry.ProofEntry{
 
 var ProbeListDeficit = probeListDeficitThm{family.Add(registry.ProofEntry{
 	Name: "ProbeListDeficit",
-	Key:  "prop_cc72bb8bad5c2895",
+	Key:  "prop_83efa03ba8fb9aa8",
 	Reading: "For a list of readings with floors, each probe above " +
 		"the tap at its floor and each argument tapped there, the deficit " +
 		"is at least zero and does not decrease when readings are adjoined.",
 	Deps: []registry.EntryLike{
 		ProbeCapacityBound,
 		ProbeListCostOrder,
-		cone_value.ConeExtensionCompose,
+		cone_context.ConeExtensionCompose,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(A). " +
@@ -1249,8 +919,7 @@ var ProbeListDeficit = probeListDeficitThm{family.Add(registry.ProofEntry{
 			"∀i:num. i < k ⇒ probe_on(K, ν, X(i), I(i), F(i)) ∧ probe_argument(C, X(i), I(i), f(i))",
 			"∀i:num. " +
 				"    i < k ⇒ " +
-				"    a(i) ∈ vec_plane ∧ " +
-				"    probe_below(K, p, probe_tap(K, X(i), I(i), a(i)), F(i)) ∧ " +
+				"    probe_above_floor(K, p, X(i), I(i), a(i), F(i)) ∧ " +
 				"    probe_supplied(K, ν, p, C, probe_tap(K, X(i), I(i), a(i)), f(i))",
 			"j ≤ k",
 		},
@@ -1299,13 +968,13 @@ var ProbeListSubprobes = probeListSubprobesThm{family.Add(registry.ProofEntry{
 
 var ProbePullOn = probePullOnThm{family.Add(registry.ProofEntry{
 	Name: "ProbePullOn",
-	Key:  "prop_d0f50601be55da7d",
+	Key:  "prop_24aec7f545dbbb1d",
 	Reading: "The pull of a probe on Y along a homomorphism from a " +
 		"finite abelian group X, at a floor, is a probe on X with the same " +
 		"port sector and the same seed value, above the tap at the floor.",
 	Deps: []registry.EntryLike{
-		ProbeAttachExtension,
-		ProbeTapOn,
+		cone_probe.ProbeAttachExtension,
+		cone_probe.ProbeTapOn,
 		ProbeExplicitTapSupplied,
 		ProbeOrderSupply,
 	},
@@ -1328,7 +997,7 @@ var ProbePullOn = probePullOnThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "probe_on(K, ν, X, I, probe_pull(K, α, X, a, F)) ∧ " +
 			"probe_seed_value(K, p, probe_pull(K, α, X, a, F)) = probe_seed_value(K, p, F) ∧ " +
-			"probe_below(K, p, probe_tap(K, X, I, a), probe_pull(K, α, X, a, F))",
+			"probe_above_floor(K, p, X, I, a, probe_pull(K, α, X, a, F))",
 	},
 		"The floor tap separates the port even where the homomorphism has a kernel, and the "+
 			"symmetries act on the tap by permutations and on the body by the operations of the "+
@@ -1344,7 +1013,7 @@ var ProbePullReading = probePullReadingThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		ProbePullOn,
 		ProbeCutRule,
-		ProbeAttachExtension,
+		cone_probe.ProbeAttachExtension,
 		ProbeOccurrenceSupplied,
 	},
 	Build: family.Card(Statement{
@@ -1380,7 +1049,7 @@ var ProbePullReading = probePullReadingThm{family.Add(registry.ProofEntry{
 
 var ProbePullJoin = probePullJoinThm{family.Add(registry.ProofEntry{
 	Name:    "ProbePullJoin",
-	Key:     "prop_bf8e0b7baae5a2c7",
+	Key:     "prop_741ebf86203fe328",
 	Reading: "Pull preserves joins: the pull of a join and the join of the pulls are below each other.",
 	Deps: []registry.EntryLike{
 		ProbePullReading,
@@ -1406,14 +1075,10 @@ var ProbePullJoin = probePullJoinThm{family.Add(registry.ProofEntry{
 			"probe_on(K, ν, Y, I, F)",
 			"probe_on(K, ν, Y, I, G)",
 		},
-		Conclusion: "probe_below(K, " +
+		Conclusion: "probe_equivalent(K, " +
 			"    p, " +
 			"    probe_pull(K, α, X, a, probe_join(K, F, G)), " +
-			"    probe_join(K, probe_pull(K, α, X, a, F), probe_pull(K, α, X, a, G))) ∧ " +
-			"probe_below(K, " +
-			"    p, " +
-			"    probe_join(K, probe_pull(K, α, X, a, F), probe_pull(K, α, X, a, G)), " +
-			"    probe_pull(K, α, X, a, probe_join(K, F, G)))",
+			"    probe_join(K, probe_pull(K, α, X, a, F), probe_pull(K, α, X, a, G)))",
 	},
 		"Each side supplies the floor tap, so it is enough to compare "+
 			"supply at arguments tapped at the floor, where the pull of a probe "+
@@ -1422,7 +1087,7 @@ var ProbePullJoin = probePullJoinThm{family.Add(registry.ProofEntry{
 
 var ProbePullContracts = probePullContractsThm{family.Add(registry.ProofEntry{
 	Name: "ProbePullContracts",
-	Key:  "prop_4794be4145c0d236",
+	Key:  "prop_54e0c8650933164d",
 	Reading: "Pull does not increase a directed defect, nor, " +
 		"for a probe above the floor, the capacity at the floor.",
 	Deps: []registry.EntryLike{
@@ -1451,7 +1116,7 @@ var ProbePullContracts = probePullContractsThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "probe_defect(K, p, probe_pull(K, α, X, a, G), probe_pull(K, α, X, a, F)) ≤ " +
 			"probe_defect(K, p, G, F) ∧ " +
-			"(probe_below(K, p, probe_tap(K, Y, I, a), F) ⇒ " +
+			"(probe_above_floor(K, p, Y, I, a, F) ⇒ " +
 			"    probe_capacity(K, p, probe_pull(K, α, X, a, F), a) ≤ probe_capacity(K, p, F, a))",
 	},
 		"Test in the context of the pull of F at its port, which is tapped at the "+
@@ -1462,7 +1127,7 @@ var ProbePullContracts = probePullContractsThm{family.Add(registry.ProofEntry{
 
 var ProbePullSurjective = probePullSurjectiveThm{family.Add(registry.ProofEntry{
 	Name: "ProbePullSurjective",
-	Key:  "prop_a1c46c9b1be8f7bf",
+	Key:  "prop_4fc52384ac6bd1b3",
 	Reading: "Along a surjective homomorphism, pull preserves the capacity of " +
 		"every probe above the floor and the directed defect of every two of them.",
 	Deps: []registry.EntryLike{
@@ -1470,8 +1135,8 @@ var ProbePullSurjective = probePullSurjectiveThm{family.Add(registry.ProofEntry{
 		ProbePullJoin,
 		ProbeCapacityFresh,
 		ProbePullReading,
-		cone_value.ConeValueReindex,
-		cone_value.ConeValueProduct,
+		cone_reindex.ConeValueReindex,
+		cone_product.ConeValueProduct,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(A). " +
@@ -1487,12 +1152,11 @@ var ProbePullSurjective = probePullSurjectiveThm{family.Add(registry.ProofEntry{
 			"abelian_group_on(X)",
 			"finite(X.carrier)",
 			"group_homomorphism(X, Y, α)",
-			"a ∈ vec_plane",
 			"image(α, X.carrier) = Y.carrier",
 			"probe_on(K, ν, Y, I, F)",
 			"probe_on(K, ν, Y, I, G)",
-			"probe_below(K, p, probe_tap(K, Y, I, a), F)",
-			"probe_below(K, p, probe_tap(K, Y, I, a), G)",
+			"probe_above_floor(K, p, Y, I, a, F)",
+			"probe_above_floor(K, p, Y, I, a, G)",
 		},
 		Conclusion: "probe_capacity(K, p, probe_pull(K, α, X, a, F), a) = probe_capacity(K, p, F, a) ∧ " +
 			"probe_defect(K, p, probe_pull(K, α, X, a, G), probe_pull(K, α, X, a, F)) = " +
@@ -1507,7 +1171,7 @@ var ProbePullSurjective = probePullSurjectiveThm{family.Add(registry.ProofEntry{
 
 var ProbeTransferGreatest = probeTransferGreatestThm{family.Add(registry.ProofEntry{
 	Name: "ProbeTransferGreatest",
-	Key:  "prop_f1b64ca47be8a442",
+	Key:  "prop_1709a898126e4db7",
 	Reading: "For probes B on X and F on Y above the floor, the transfer of B under " +
 		"a homomorphism with upper bound F is above the floor, below F, with pull below " +
 		"B, and above every such probe; its pull is the meet of B with the pull of F, " +
@@ -1520,8 +1184,8 @@ var ProbeTransferGreatest = probeTransferGreatestThm{family.Add(registry.ProofEn
 		ProbePullReading,
 		ProbeOrderSupply,
 		ProbeSuppliedSubgroup,
-		cone_value.ConeValueReindex,
-		cone_value.ConeValueProduct,
+		cone_reindex.ConeValueReindex,
+		cone_product.ConeValueProduct,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(A). " +
@@ -1535,29 +1199,24 @@ var ProbeTransferGreatest = probeTransferGreatestThm{family.Add(registry.ProofEn
 		Hypotheses: []string{
 			"tensor_functional(K, ν, p)",
 			"group_homomorphism(X, Y, α)",
-			"a ∈ vec_plane",
 			"probe_on(K, ν, X, I, B)",
 			"probe_on(K, ν, Y, I, F)",
-			"probe_below(K, p, probe_tap(K, X, I, a), B)",
-			"probe_below(K, p, probe_tap(K, Y, I, a), F)",
+			"probe_above_floor(K, p, X, I, a, B)",
+			"probe_above_floor(K, p, Y, I, a, F)",
 		},
-		Conclusion: "probe_below(K, p, probe_tap(K, Y, I, a), probe_transfer(K, α, B, F)) ∧ " +
+		Conclusion: "probe_above_floor(K, p, Y, I, a, probe_transfer(K, α, B, F)) ∧ " +
 			"probe_below(K, p, probe_transfer(K, α, B, F), F) ∧ " +
 			"probe_below(K, p, probe_pull(K, α, X, a, probe_transfer(K, α, B, F)), B) ∧ " +
 			"(∀G:cone_probe(A). " +
 			"    probe_on(K, ν, Y, I, G) ∧ " +
-			"    probe_below(K, p, probe_tap(K, Y, I, a), G) ∧ " +
+			"    probe_above_floor(K, p, Y, I, a, G) ∧ " +
 			"    probe_below(K, p, G, F) ∧ " +
 			"    probe_below(K, p, probe_pull(K, α, X, a, G), B) ⇒ " +
 			"    probe_below(K, p, G, probe_transfer(K, α, B, F))) ∧ " +
-			"probe_below(K, " +
+			"probe_equivalent(K, " +
 			"    p, " +
 			"    probe_pull(K, α, X, a, probe_transfer(K, α, B, F)), " +
 			"    probe_meet(K, B, probe_pull(K, α, X, a, F))) ∧ " +
-			"probe_below(K, " +
-			"    p, " +
-			"    probe_meet(K, B, probe_pull(K, α, X, a, F)), " +
-			"    probe_pull(K, α, X, a, probe_transfer(K, α, B, F))) ∧ " +
 			"probe_length(K, p, probe_transfer(K, α, B, F)) = " +
 			"probe_length(K, p, F) - probe_defect(K, p, probe_pull(K, α, X, a, F), B)",
 	},
@@ -1571,7 +1230,7 @@ var ProbeTransferGreatest = probeTransferGreatestThm{family.Add(registry.ProofEn
 
 var ProbePullInterval = probePullIntervalThm{family.Add(registry.ProofEntry{
 	Name: "ProbePullInterval",
-	Key:  "prop_3eb53674c1e782d7",
+	Key:  "prop_a1db04a5b02d484f",
 	Reading: "If pull preserves the difference of lengths of two probes F₀ below F₁ " +
 		"above the floor, it preserves the directed defect of every two probes between " +
 		"them, and every probe between the two pulls is, up to being below each other, " +
@@ -1597,10 +1256,9 @@ var ProbePullInterval = probePullIntervalThm{family.Add(registry.ProofEntry{
 			"abelian_group_on(X)",
 			"finite(X.carrier)",
 			"group_homomorphism(X, Y, α)",
-			"a ∈ vec_plane",
 			"probe_on(K, ν, Y, I, F₀)",
 			"probe_on(K, ν, Y, I, F₁)",
-			"probe_below(K, p, probe_tap(K, Y, I, a), F₀)",
+			"probe_above_floor(K, p, Y, I, a, F₀)",
 			"probe_below(K, p, F₀, F₁)",
 			"probe_length(K, p, probe_pull(K, α, X, a, F₁)) - " +
 				"probe_length(K, p, probe_pull(K, α, X, a, F₀)) = " +
@@ -1621,8 +1279,7 @@ var ProbePullInterval = probePullIntervalThm{family.Add(registry.ProofEntry{
 			"    probe_below(K, p, B, probe_pull(K, α, X, a, F₁)) ⇒ " +
 			"    probe_below(K, p, F₀, probe_transfer(K, α, B, F₁)) ∧ " +
 			"    probe_below(K, p, probe_transfer(K, α, B, F₁), F₁) ∧ " +
-			"    probe_below(K, p, probe_pull(K, α, X, a, probe_transfer(K, α, B, F₁)), B) ∧ " +
-			"    probe_below(K, p, B, probe_pull(K, α, X, a, probe_transfer(K, α, B, F₁))))",
+			"    probe_equivalent(K, p, probe_pull(K, α, X, a, probe_transfer(K, α, B, F₁)), B))",
 	},
 		"Pull can only shorten an increase of length. Split the whole increase at the "+
 			"ends of a subinterval: equality for the total forces equality for each piece, "+
@@ -1630,69 +1287,4 @@ var ProbePullInterval = probePullIntervalThm{family.Add(registry.ProofEntry{
 			"the order. For a probe between the pulls the transfer is the greatest probe "+
 			"below the upper end with pull below it, hence above the lower end, and its pull "+
 			"is the meet of the probe with the pull of the upper end, which is the probe."),
-})}
-
-var ProbeTapDefect = probeTapDefectThm{family.Add(registry.ProofEntry{
-	Name: "ProbeTapDefect",
-	Key:  "prop_9366a0f84aff6060",
-	Reading: "The directed defect of the tap at b given the tap at a is the increase of " +
-		"the width in the sector from {a} to {a, b}, times the logarithm of the group's order.",
-	Deps: []registry.EntryLike{
-		ProbeTapOn,
-		cone_value.ConeLabelValue,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀K:field_ops(A). " +
-			"∀ν:(A → real). " +
-			"∀p:(site_tensor(A, num → real) → real). " +
-			"∀X:group_ops(num). " +
-			"∀I:prod(real, real). " +
-			"∀a b:(num → real).",
-		Hypotheses: []string{
-			"tensor_functional(K, ν, p)",
-			"abelian_group_on(X)",
-			"finite(X.carrier)",
-			"fst(I) < snd(I)",
-			"a ∈ vec_plane",
-			"b ∈ vec_plane",
-		},
-		Conclusion: "probe_defect(K, p, probe_tap(K, X, I, b), probe_tap(K, X, I, a)) = " +
-			"(sector_width(I, {a, b}) - sector_width(I, {a})) * log(&card(X.carrier))",
-	},
-		"The join of the two taps is the port tapped at both sites, with seed value zero, so "+
-			"its length is the width of the pair in the sector times the logarithm of the order."),
-})}
-
-var ProbeLengthTranslation = probeLengthTranslationThm{family.Add(registry.ProofEntry{
-	Name: "ProbeLengthTranslation",
-	Key:  "prop_cc376cc599203d3",
-	Reading: "A probe translated by a vector is a probe; its length grows by the " +
-		"width of the vector in the port sector times the logarithm of the group's " +
-		"order, and translating two probes together keeps their directed defect.",
-	Deps: []registry.EntryLike{
-		cone_value.ConeValueTranslation,
-		ProbeJoinOn,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀K:field_ops(A). " +
-			"∀ν:(A → real). " +
-			"∀p:(site_tensor(A, num → real) → real). " +
-			"∀X:group_ops(num). " +
-			"∀I:prod(real, real). " +
-			"∀F G:cone_probe(A). " +
-			"∀v:(num → real).",
-		Hypotheses: []string{
-			"tensor_functional(K, ν, p)",
-			"probe_on(K, ν, X, I, F)",
-			"probe_on(K, ν, X, I, G)",
-			"v ∈ vec_plane",
-		},
-		Conclusion: "probe_on(K, ν, X, I, probe_translate(F, v)) ∧ " +
-			"probe_length(K, p, probe_translate(F, v)) = " +
-			"probe_length(K, p, F) + sector_width(I, {v}) * log(&card(X.carrier)) ∧ " +
-			"probe_defect(K, p, probe_translate(G, v), probe_translate(F, v)) = probe_defect(K, p, G, F)",
-	},
-		"The symmetries are carried by the translated sites. In the difference of "+
-			"the cone value and the seed value only the port's term of the translation "+
-			"formula remains. The join of the translates is the translate of the join."),
 })}

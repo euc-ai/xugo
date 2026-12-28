@@ -61,6 +61,7 @@ way (`ModuleSumIteratedOp`).
 | `ModuleSumCross` | a double fold of members of `c` over finite `s` and `t` is the fold over `set_cross(s, t)` |
 | `ModuleSumIndexedFunctionsInsert` | for a new index `a`, the fold over the indexed functions on `insert(a, K)` is a fold over the value at `a` of the folds over the indexed functions on `K`, the value laid at `a`: those functions are the values of `X(a)` laid at `a` over the functions over `K` (`indexed_functions.IndexedFunctionsInsert`), the lays of the pairs, which laying tells apart since `a ∉ K` (`ModuleSumImage`, then `ModuleSumCross`) |
 | `ModuleSumSupport` | A fold over a finite set does not see the indices where its term is the identity |
+| `ModuleSumSupportedImage` | If `g` injects finite `s` into finite `t`, and `F` takes values in `c` on `t` and equals `e` there off the image, the fold of `F` over `t` equals the fold of `F ∘ g` over `s` |
 | `ModuleSumSingle` | A fold over a part of {x} is the term at x, when that term is the identity should x lie off the part |
 | `ModuleSumAtOneIndex` | a fold whose terms are `e` on `s` off one index `x ∈ s` is `F(x)`: `ModuleSumSupport` shrinks it to `{x}`, where `ModuleSumSingle` reads it |
 | `PowNatSum` | `x ∈ c`, `finite(s)` ⇒ `x ^ nat_sum(s, m) = module_sum(op, e, s, λi. x ^ m(i))`: the power at a sum of exponents is the fold of the powers (`PowAddOn`, `ModuleSumMonoidHomomorphism`) |
@@ -83,7 +84,9 @@ time, which the fold adds beside the rest.
 
 | member | statement |
 |---|---|
+| `RectangularProduct` | `F` in `c` below `m · n` ⇒ the fold over the segment below `m · n` is the fold over the columns `j < n` of the folds over the rows `i < m` of `F(i · n + j)`: the linear index maps the rectangle onto the segment, inverted by the remainder and the quotient by `n` (`ModuleSumImage`), and the fold over the rectangle is the double fold (`ModuleSumCross`) |
 | `ModuleSumSwap` | two sums interchange: each double sum is a sum over a product of the index sets (`ModuleSumCross` twice), and `s × t` is the image of `t × s` under the swap of pairs (`CrossSwap`), one to one there, so `ModuleSumImage` carries one sum to the other |
+| `ModuleSumMapRows` | A homomorphism carries a double sum to the double sum of the images. Each row sum belongs to the source monoid, so `ModuleSumMonoidHomomorphism` applies both to the sum of the rows and to each row. |
 | `ModuleSumTriangleSwap` | a sum over the triangle `i ≤ k ≤ n` grouped by `k` is the sum grouped by `i` with `k = i + j`, `j ≤ n − i`: padded by `e` off the triangle, `G` fills the square, where the two sums interchange (`ModuleSumSwap`); each padded row is its row and each padded column the column read from the diagonal (`ModuleSumSupport`, `ModuleSumImage`) |
 
 ## Sums in an abelian group

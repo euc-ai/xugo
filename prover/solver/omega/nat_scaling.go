@@ -69,17 +69,21 @@ func natOrder(a, b Term, strict bool) Term {
 
 // natProveScaled proves `{hyps} ⊢ goal` for a `≤` or `<` goal that the
 // scaling of a comparison of its sides' remaining factors makes linear.
-func natProveScaled(hyps []Term, goal Term) (*prop.PropWrapper, bool) {
+// lin is the linear prover of the decision the goal is decided for
+// (proveLinThenIntWithin), which every linear run of this file's facts
+// is made with: a scaled comparison of products is where such a run takes
+// seconds.
+func natProveScaled(lin proveFn, hyps []Term, goal Term) (*prop.PropWrapper, bool) {
 	l, r, strict, ok := natOrderAtom(goal)
 	if !ok || posIffNonzeroThm() == nil {
 		return nil, false
 	}
-	facts := natScalingFacts(hyps, l, r, strict)
+	facts := natScalingFacts(lin, hyps, l, r, strict)
 	if len(facts) == 0 {
 		return nil, false
 	}
 	return enrichAndCut(func(h []Term) (*prop.PropWrapper, bool) {
-		return proveLinThenInt(slices.Values(h), goal)
+		return lin(slices.Values(h), goal)
 	}, hyps, facts)
 }
 
@@ -90,17 +94,17 @@ func natProveScaled(hyps []Term, goal Term) (*prop.PropWrapper, bool) {
 // products, the pair that compares them factor by factor, and for sums
 // the scaled comparison of each summand of l with each summand of r that
 // shares a factor with it.
-func natScalingFacts(hyps []Term, l, r Term, strict bool) []*prop.PropWrapper {
+func natScalingFacts(lin proveFn, hyps []Term, l, r Term, strict bool) []*prop.PropWrapper {
 	if shared, restL, restR := natDomain.sharedFactors(l, r); len(shared) > 0 {
-		w := natScaled(hyps, natDomain.productOf(shared), natDomain.productOf(restL), natDomain.productOf(restR), strict)
+		w := natScaled(lin, hyps, natDomain.productOf(shared), natDomain.productOf(restL), natDomain.productOf(restR), strict)
 		if w == nil {
 			return nil
 		}
 		return []*prop.PropWrapper{w}
 	}
-	facts := natHypScalings(hyps, l, r)
+	facts := natHypScalings(lin, hyps, l, r)
 	if left, right := natSummands(l), natSummands(r); len(left) > 1 || len(right) > 1 {
-		return append(facts, natSummandScalings(hyps, left, right)...)
+		return append(facts, natSummandScalings(lin, hyps, left, right)...)
 	}
 	la, ra, okL := MatchesStar(l)
 	lb, rb, okR := MatchesStar(r)
@@ -110,11 +114,11 @@ func natScalingFacts(hyps []Term, l, r Term, strict bool) []*prop.PropWrapper {
 	// la * ra ≤ x * y from la ≤ x and ra ≤ y: ra * la ≤ ra * x ≤ x * y.
 	for _, side := range [][2]Term{{lb, rb}, {rb, lb}} {
 		x, y := side[0], side[1]
-		first := natScaled(hyps, ra, la, x, false)
+		first := natScaled(lin, hyps, ra, la, x, false)
 		if first == nil {
 			continue
 		}
-		if second := natScaled(hyps, x, ra, y, false); second != nil {
+		if second := natScaled(lin, hyps, x, ra, y, false); second != nil {
 			return append(facts, first, second)
 		}
 	}
@@ -135,7 +139,7 @@ const natSummandPairs = 16
 // natSummandScalings lists `Γ ⊢ p * a ≤ p * b` for the summands of the two
 // sides that share factors p and whose remaining factors compare so: the
 // rows a goal between two sums of products is a combination of.
-func natSummandScalings(hyps []Term, left, right []Term) []*prop.PropWrapper {
+func natSummandScalings(lin proveFn, hyps []Term, left, right []Term) []*prop.PropWrapper {
 	if len(left)*len(right) > natSummandPairs {
 		return nil
 	}
@@ -146,7 +150,7 @@ func natSummandScalings(hyps []Term, left, right []Term) []*prop.PropWrapper {
 			if len(shared) == 0 || (len(restL) == 0 && len(restR) == 0) {
 				continue
 			}
-			if w := natScaled(hyps, natDomain.productOf(shared), natDomain.productOf(restL), natDomain.productOf(restR), false); w != nil {
+			if w := natScaled(lin, hyps, natDomain.productOf(shared), natDomain.productOf(restL), natDomain.productOf(restR), false); w != nil {
 				facts = append(facts, w)
 			}
 		}
@@ -195,7 +199,7 @@ func natMonomials(t Term) [][]Term {
 // These are the rows a goal that is no comparison of two products is a
 // combination of: `B ≤ S ∧ c ≤ q + B * r ⊢ c ≤ q + S * r`. l and r are the
 // goal's sides, whose products count with the hypotheses'.
-func natHypScalings(hyps []Term, l, r Term) []*prop.PropWrapper {
+func natHypScalings(lin proveFn, hyps []Term, l, r Term) []*prop.PropWrapper {
 	// The products in sight, as factor lists: each side multiplied out,
 	// and each product as it is spelled.
 	var products [][]Term
@@ -205,8 +209,11 @@ func natHypScalings(hyps []Term, l, r Term) []*prop.PropWrapper {
 			return len(restL) == 0 && len(restR) == 0
 		})
 	}
+	// A power counts as a product: it holds its base as a cofactor of
+	// every lower power of it.
 	note := func(factors []Term) {
-		if len(factors) > 1 && !seen(factors) {
+		product := len(factors) > 1 || len(factors) == 1 && !natDomain.powerFactor(factors[0]).bare()
+		if product && !seen(factors) {
 			products = append(products, factors)
 		}
 	}
@@ -228,7 +235,7 @@ func natHypScalings(hyps []Term, l, r Term) []*prop.PropWrapper {
 		}
 		_, _, strict := MatchesLt(rel(a, b))
 		if strict && isZeroNum(a) { // 0 < b is 1 ≤ b
-			weak, ok := proveLinThenInt(slices.Values([]Term{lt(a, b)}), le(Numeral(1), b))
+			weak, ok := lin(slices.Values([]Term{lt(a, b)}), le(Numeral(1), b))
 			if !ok {
 				continue
 			}
@@ -264,7 +271,7 @@ func natHypScalings(hyps []Term, l, r Term) []*prop.PropWrapper {
 					continue
 				}
 				f := natDomain.productOf(cofactor)
-				if fact := natScaleComparison(hyps, f, c.l, c.r, c.strict, c.proof); fact != nil && !stated(fact.Conclusion()) {
+				if fact := natScaleComparison(lin, hyps, f, c.l, c.r, c.strict, c.proof); fact != nil && !stated(fact.Conclusion()) {
 					facts = append(facts, fact)
 					if len(facts) >= natHypScalingCap {
 						return facts
@@ -279,15 +286,15 @@ func natHypScalings(hyps []Term, l, r Term) []*prop.PropWrapper {
 // natScaleComparison is `Γ ⊢ f * a ⋈ f * b` from compared, `Γ ⊢ a ≤ b` or
 // `Γ ⊢ a < b` for strict: strictly where f is shown positive, and
 // otherwise by the weaker `≤`.
-func natScaleComparison(hyps []Term, f, a, b Term, strict bool, compared *prop.PropWrapper) *prop.PropWrapper {
+func natScaleComparison(lin proveFn, hyps []Term, f, a, b Term, strict bool, compared *prop.PropWrapper) *prop.PropWrapper {
 	if strict {
-		if positive := natProvePositive(hyps, f); positive != nil {
+		if positive := natProvePositive(lin, hyps, f); positive != nil {
 			scaled := lt(star(f, a), star(f, b))
 			law := implyLeaf(lessThanMulMonoThm(), []Term{f, a, b},
 				imply(not(eqT(f, natZero)), imply(lt(a, b), scaled)))
 			return mp(mp(law, natNonzero(f, positive)), compared)
 		}
-		weak, ok := proveLinThenInt(slices.Values([]Term{lt(a, b)}), le(a, b))
+		weak, ok := lin(slices.Values([]Term{lt(a, b)}), le(a, b))
 		if !ok {
 			return nil
 		}
@@ -298,11 +305,11 @@ func natScaleComparison(hyps []Term, f, a, b Term, strict bool, compared *prop.P
 
 // natScaled proves `Γ ⊢ p * a ⋈ p * b`, Γ ⊆ hyps, from `a ⋈ b` — and for
 // `<` from `0 < p`; nil where either is not shown.
-func natScaled(hyps []Term, p, a, b Term, strict bool) *prop.PropWrapper {
+func natScaled(lin proveFn, hyps []Term, p, a, b Term, strict bool) *prop.PropWrapper {
 	rel := natOrder(a, b, strict)
-	compared, ok := proveLinThenInt(slices.Values(hyps), rel)
+	compared, ok := lin(slices.Values(hyps), rel)
 	if !ok {
-		compared, ok = natProveScaled(hyps, rel)
+		compared, ok = natProveScaled(lin, hyps, rel)
 	}
 	if !ok {
 		return nil
@@ -311,7 +318,7 @@ func natScaled(hyps []Term, p, a, b Term, strict bool) *prop.PropWrapper {
 	if !strict {
 		return mp(implyLeaf(lessEqMulMonoThm(), []Term{p, a, b}, imply(rel, scaled)), compared)
 	}
-	positive := natProvePositive(hyps, p)
+	positive := natProvePositive(lin, hyps, p)
 	if positive == nil {
 		return nil
 	}
@@ -367,7 +374,7 @@ func natCancelAtom(h Term) (rel func(a, b Term) Term, l, r Term, proof *prop.Pro
 // strict hypothesis `Γ ⊢ 0 < P` beside it. A hypothesis whose shared
 // factors are not shown positive gives none, a strict one aside; nor does
 // one whose cancelled comparison a hypothesis already states.
-func natCancelFacts(hyps []Term) []*prop.PropWrapper {
+func natCancelFacts(lin proveFn, hyps []Term) []*prop.PropWrapper {
 	if mulEqCancelThm() == nil || lessEqMulCancelThm() == nil || lessThanMulCancelThm() == nil ||
 		posIffNonzeroThm() == nil {
 		return nil
@@ -390,7 +397,7 @@ func natCancelFacts(hyps []Term) []*prop.PropWrapper {
 		}
 		// The hypothesis in the law's spelling: one linear row, read up to
 		// the order and the grouping of the factors.
-		spelled, ok := proveLinThenInt(slices.Values([]Term{base.Conclusion()}), scaled)
+		spelled, ok := lin(slices.Values([]Term{base.Conclusion()}), scaled)
 		if !ok {
 			continue
 		}
@@ -410,7 +417,7 @@ func natCancelFacts(hyps []Term) []*prop.PropWrapper {
 		if resident(cancelled) {
 			continue
 		}
-		positive := natProvePositive(hyps, p)
+		positive := natProvePositive(lin, hyps, p)
 		if positive == nil {
 			continue
 		}
@@ -434,7 +441,7 @@ func natCancelFacts(hyps []Term) []*prop.PropWrapper {
 // `P * a ⋈ P * b`, which the hypotheses prove linearly. P is a product of
 // factors that, joined to a's and to b's, makes two products the
 // hypotheses spell, and is shown positive (for `<` it need not be).
-func natProveCancelled(hyps []Term, goal Term) (*prop.PropWrapper, bool) {
+func natProveCancelled(lin proveFn, hyps []Term, goal Term) (*prop.PropWrapper, bool) {
 	if mulEqCancelThm() == nil || lessEqMulCancelThm() == nil || lessThanMulCancelThm() == nil ||
 		posIffNonzeroThm() == nil {
 		return nil, false
@@ -472,7 +479,7 @@ func natProveCancelled(hyps []Term, goal Term) (*prop.PropWrapper, bool) {
 		}
 		tried = append(tried, factor)
 		scaled := rel(star(factor, a), star(factor, b))
-		proved, ok := proveLinThenInt(slices.Values(hyps), scaled) // Γ ⊢ P * a ⋈ P * b
+		proved, ok := lin(slices.Values(hyps), scaled) // Γ ⊢ P * a ⋈ P * b
 		if !ok {
 			continue
 		}
@@ -482,7 +489,7 @@ func natProveCancelled(hyps []Term, goal Term) (*prop.PropWrapper, bool) {
 			parts := splitConjuncts(law.EqMP(proved))
 			return parts[len(parts)-1], true
 		}
-		positive := natProvePositive(hyps, factor)
+		positive := natProvePositive(lin, hyps, factor)
 		if positive == nil {
 			continue
 		}

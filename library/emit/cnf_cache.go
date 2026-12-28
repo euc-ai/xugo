@@ -40,14 +40,23 @@ import (
 // plans is implicit: a By that NEEDS a missing plan diverges to a
 // certificate MISS, which the strict mode reports.
 func CollectCNFCache(env *proof.ProverEnv, sections []*proof.DetailedProofProto) (*proof.CNFCache, error) {
+	cache, _, err := CollectReplayInputs(env, sections)
+	return cache, err
+}
+
+// CollectReplayInputs collects the same rows as CollectCNFCache and the
+// record equations an inferred law reads. These reads occur inside By,
+// so no named premise in the rendered call can report them.
+func CollectReplayInputs(env *proof.ProverEnv, sections []*proof.DetailedProofProto) (*proof.CNFCache, []string, error) {
+	scope := proof.NewRecordCaptureScope()
 	capture := proof.NewCapturingCNFStore(env.ProofService.CNFStore)
 	walk := env.CNFCaptureEnv(capture)
 	for i, sec := range sections {
-		if err := collectSectionCNF(walk, sec); err != nil {
-			return nil, fmt.Errorf("section %d: %w", i, err)
+		if err := collectSectionCNF(walk, sec, scope); err != nil {
+			return nil, nil, fmt.Errorf("section %d: %w", i, err)
 		}
 	}
-	return capture.Captured().Cache(), nil
+	return capture.Captured().Cache(), scope.LibraryReads(), nil
 }
 
 // collectSectionCNF runs every refute site of one section through the
@@ -57,7 +66,7 @@ func CollectCNFCache(env *proof.ProverEnv, sections []*proof.DetailedProofProto)
 // directly; CloseByAuto would prepend AutoExpand preprocessing replay
 // never does, diverging the refute goal and thus the key); a SetTac or
 // By composite runs its own whole-step executor.
-func collectSectionCNF(env *proof.ProverEnv, sec *proof.DetailedProofProto) (err error) {
+func collectSectionCNF(env *proof.ProverEnv, sec *proof.DetailedProofProto, scope *proof.ProofScope) (err error) {
 	defer func() {
 		if rec := recover(); rec != nil {
 			err = fmt.Errorf("%v", rec)
@@ -91,7 +100,14 @@ func collectSectionCNF(env *proof.ProverEnv, sec *proof.DetailedProofProto) (err
 		return bErr
 	}
 	for _, bt := range byTargets {
-		if !proof.ApplyByStep(proof.CreateGoalStack(bt.goal), env, context.Background(), bt.spec) {
+		root := proof.CreateGoalStack(bt.goal)
+		for _, p := range bt.spec.Premises {
+			if proof.IsByInference(p.InferredBy) {
+				root.SetProofScope(scope)
+				break
+			}
+		}
+		if !proof.ApplyByStep(root, env, context.Background(), bt.spec) {
 			return fmt.Errorf("by composite failed on a recorded By target — " +
 				"the member's replay would fail at this step too")
 		}
@@ -164,9 +180,11 @@ type byTarget struct {
 // back as the session handed it over (ByPremiseSpec.ReadingUnder): a
 // witnessed one is the recorded sequent, and a bare one — the derived
 // flavor — needs the sequent as a THEOREM, re-derived here from the
-// recorded reading (readingTheorem). A loose cite (readingCitedLoose)
-// is the law as a named premise beside its hypothesis, the reading on
-// it a record for emit alone. Any other Derived premise (a kit's
+// recorded reading (readingTheorem). A reading cited as its law
+// (readingCitedAsLaw) — a loose cite beside its hypothesis, a law read
+// at a ground instance beside that instance — is the law as a named
+// premise, the reading on it a record for emit alone. Any other
+// Derived premise (a kit's
 // self-proving fact) is unreachable from session records, so hitting
 // one here means a schema drift; fail loudly rather than replay it
 // wrong.
@@ -227,6 +245,7 @@ func byTargetsFromDetailedSteps(env *proof.ProverEnv, r *ext.PoolReader, steps [
 				clause, _ = r.Prop(pr.GetClause())
 			}
 			premises = append(premises, proof.ByPremiseSpec{
+				InferredBy:   pr.GetInferredBy(),
 				Install:      install,
 				Reference:    reference,
 				Witnesses:    witnesses,
@@ -234,7 +253,7 @@ func byTargetsFromDetailedSteps(env *proof.ProverEnv, r *ext.PoolReader, steps [
 				Resident:     pr.GetResident(),
 				Exact:        pr.GetExact(),
 				Clause:       clause,
-				ReadingUnder: reading.Hypothesis() != nil && !readingCitedLoose(r, pr),
+				ReadingUnder: reading.Hypothesis() != nil && !readingCitedAsLaw(r, pr),
 				Reading:      reading,
 				Describe:     fmt.Sprintf("recorded premise %d", j),
 			})
@@ -253,7 +272,8 @@ func byTargetsFromDetailedSteps(env *proof.ProverEnv, r *ext.PoolReader, steps [
 
 // readingTheorem re-derives a recorded reading as the theorem the
 // session derived (proof.ReadLawAt): the law at the instance — an
-// entry, the hypothesis assumed, or a reading re-derived the same way.
+// entry, the hypothesis assumed, or a reading re-derived the same way,
+// at the witnesses the record takes it at (proof.GroundInstance).
 func readingTheorem(env *proof.ProverEnv, reading *proof.ReadingRecord) (core.Prop, error) {
 	var instance core.Prop
 	switch {
@@ -267,6 +287,13 @@ func readingTheorem(env *proof.ProverEnv, reading *proof.ReadingRecord) (core.Pr
 		instance = core.Assume(reading.Under)
 	default:
 		instance = entryPromise(env, reading.Instance)
+	}
+	if len(reading.Ground) > 0 {
+		ground, err := proof.GroundInstance(instance, reading.Ground)
+		if err != nil {
+			return nil, err
+		}
+		instance = ground
 	}
 	return proof.ReadLawAt(entryPromise(env, reading.Law), instance)
 }

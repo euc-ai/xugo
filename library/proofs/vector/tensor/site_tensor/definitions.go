@@ -338,3 +338,149 @@ var SiteNonzeroDef = siteNonzeroDefThm{family.Define(registry.DefEntry{
 	},
 	Deps: []registry.EntryLike{SiteCoeffDef},
 })}
+
+// SiteScaleDef — the tensor T scaled by c over R: T's labels, and at every
+// choice of labels c times T's coefficient, the product R's.
+var SiteScaleDef = siteScaleDefThm{family.Define(registry.DefEntry{
+	Name:  "SiteScaleDef",
+	Key:   "prop_41e616a4b8cea4ca",
+	Const: "site_scale",
+	Type:  "ring_ops(A) → A → site_tensor(A, B) → site_tensor(A, B)",
+	Equations: []string{
+		"∀R:ring_ops(A). ∀c:A. ∀T:site_tensor(A, B). " +
+			"    site_scale(R, c, T) = site_tensor_of(T.labels, λy:(B → num → num). c * T.coeff(y))",
+	},
+	Deps: []registry.EntryLike{SiteLabelsDef, SiteCoeffDef},
+	Reading: "The labels are T's whatever c is, so scaling by zero keeps the format and makes " +
+		"every coefficient zero. Over a field K the ring is field_ring(K), whose product is K's.",
+})}
+
+// SiteIndicatorDef — the indicator over R of the family of words W(x), x in
+// E: at a site the letters the words carry there, and coefficient one at
+// each word of the family and zero at every other choice of labels.
+var SiteIndicatorDef = siteIndicatorDefThm{family.Define(registry.DefEntry{
+	Name:  "SiteIndicatorDef",
+	Key:   "prop_ba1d58905ce922fa",
+	Const: "site_indicator",
+	Type:  "ring_ops(A) → set(D) → (D → B → num → num) → site_tensor(A, B)",
+	Equations: []string{
+		"∀R:ring_ops(A). ∀E:set(D). ∀W:(D → B → num → num). " +
+			"    site_indicator(R, E, W) = " +
+			"    site_tensor_of(λs:B. {W(x, s) | x | x ∈ E}, " +
+			"        λz:(B → num → num). COND(∃x:D. x ∈ E ∧ z = W(x), R.one, R.zero))",
+	},
+	Reading: "The coefficient at a word is one however many members of E carry it. Where every " +
+		"word carries λk. 0 that is the one label, so the indicator is a tensor on a finite set of sites " +
+		"outside which every word carries λk. 0 (IndicatorOn). With E empty there is no label at any site.",
+})}
+
+// SiteCutDef — T is U cut down to its own labels: at every site T's labels
+// are among U's, and at every choice of T's labels the two have one
+// coefficient. Off T's labels U is not compared with T.
+var SiteCutDef = siteCutDefThm{family.Define(registry.DefEntry{
+	Name:  "SiteCutDef",
+	Key:   "prop_9d6d67addae103fa",
+	Const: "site_cut",
+	Type:  "site_tensor(A, B) → site_tensor(A, B) → bool",
+	Equations: []string{
+		"∀T U:site_tensor(A, B). " +
+			"    site_cut(T, U) ⇔ " +
+			"    (∀s:B. T.labels(s) ⊆ U.labels(s)) ∧ " +
+			"    (∀y:(B → num → num). (∀s:B. y(s) ∈ T.labels(s)) ⇒ T.coeff(y) = U.coeff(y))",
+	},
+	Deps: []registry.EntryLike{SiteLabelsDef, SiteCoeffDef},
+})}
+
+// SiteRelabelingDef — φ relabels T onto U, site by site: at each site φ
+// sends the labels of T to labels of U and reaches every label of U, and
+// U has at the relabeled choice the coefficient T has at each choice of
+// its labels.
+var SiteRelabelingDef = siteRelabelingDefThm{family.Define(registry.DefEntry{
+	Name:  "SiteRelabelingDef",
+	Key:   "prop_81b0b258d4cbfe34",
+	Const: "site_relabeling",
+	Type:  "(B → (num → num) → num → num) → site_tensor(A, B) → site_tensor(A, B) → bool",
+	Equations: []string{
+		"∀φ:(B → (num → num) → num → num). ∀T U:site_tensor(A, B). " +
+			"    site_relabeling(φ, T, U) ⇔ " +
+			"    (∀s:B. ∀w:(num → num). w ∈ T.labels(s) ⇒ φ(s, w) ∈ U.labels(s)) ∧ " +
+			"    (∀s:B. ∀w:(num → num). w ∈ U.labels(s) ⇒ ∃u:(num → num). u ∈ T.labels(s) ∧ φ(s, u) = w) ∧ " +
+			"    (∀y:(B → num → num). (∀s:B. y(s) ∈ T.labels(s)) ⇒ T.coeff(y) = U.coeff(λs:B. φ(s, y(s))))",
+	},
+	Deps: []registry.EntryLike{SiteLabelsDef, SiteCoeffDef},
+	Reading: "φ need not be one-to-one on T's labels at a site; where it is, a " +
+		"relabeling is a renaming of the labels, and the two tensors restrict to each other.",
+})}
+
+// LabelMatrixDef — the matrix over R of a map ψ of labels: the entry at the
+// new label u and the old label v is one where u is ψ(v) and zero
+// elsewhere. Applied at a site it carries the basis label v to ψ(v).
+var LabelMatrixDef = labelMatrixDefThm{family.Define(registry.DefEntry{
+	Name:  "LabelMatrixDef",
+	Key:   "prop_aef9dd7ad743b3b1",
+	Const: "label_matrix",
+	Type:  "ring_ops(A) → ((num → num) → num → num) → (num → num) → (num → num) → A",
+	Equations: []string{
+		"∀R:ring_ops(A). ∀ψ:((num → num) → num → num). " +
+			"    label_matrix(R, ψ) = λu v:(num → num). COND(u = ψ(v), R.one, R.zero)",
+	},
+})}
+
+// IndexCopyDef — the index m of V copies the index l of U, both indices of
+// J: U has the label λk. 0 alone at m, V has l's labels at m and U's labels
+// at every other index, and V reads U's coefficient, with the label at m
+// dropped, where the labels at m and l agree, and zero where they do not.
+var IndexCopyDef = indexCopyDefThm{family.Define(registry.DefEntry{
+	Name:  "IndexCopyDef",
+	Key:   "prop_f19bacc090be6660",
+	Const: "index_copy",
+	Type:  "ring_ops(A) → set(B) → site_tensor(A, B) → site_tensor(A, B) → B → B → bool",
+	Equations: []string{
+		"∀R:ring_ops(A). ∀J:set(B). ∀U V:site_tensor(A, B). ∀m l:B. " +
+			"    index_copy(R, J, U, V, m, l) ⇔ " +
+			"    m ∈ J ∧ " +
+			"    l ∈ J ∧ " +
+			"    l ≠ m ∧ " +
+			"    U.labels(m) = {λk:num. 0} ∧ " +
+			"    V.labels(m) = U.labels(l) ∧ " +
+			"    (∀j:B. j ≠ m ⇒ V.labels(j) = U.labels(j)) ∧ " +
+			"    (∀w:(B → num → num). " +
+			"        V.coeff(w) = COND(w(m) = w(l), U.coeff(λj:B. COND(j = m, λk:num. 0, w(j))), R.zero))",
+	},
+	Deps: []registry.EntryLike{SiteLabelsDef, SiteCoeffDef},
+})}
+
+// SiteExplicitTapsDef — T, on legs below m placed at the sites z(j), has
+// explicit taps of g at the sites of Z: at each point of Z stands a leg of
+// T on which every nonzero coefficient carries the label of g at its
+// choice of labels.
+var SiteExplicitTapsDef = siteExplicitTapsDefThm{family.Define(registry.DefEntry{
+	Name:  "SiteExplicitTapsDef",
+	Key:   "prop_7b60dfc8920caf29",
+	Const: "site_explicit_taps",
+	Type: "ring_ops(A) → " +
+		"num → " +
+		"site_tensor(A, num) → " +
+		"(num → B) → " +
+		"((num → num → num) → num) → " +
+		"set(B) → " +
+		"bool",
+	Equations: []string{
+		"∀R:ring_ops(A). " +
+			"∀m:num. " +
+			"∀T:site_tensor(A, num). " +
+			"∀z:(num → B). " +
+			"∀g:((num → num → num) → num). " +
+			"∀Z:set(B). " +
+			"    site_explicit_taps(R, m, T, z, g, Z) ⇔ " +
+			"    ∀c:B. " +
+			"        c ∈ Z ⇒ " +
+			"        ∃j:num. " +
+			"            j < m ∧ " +
+			"            z(j) = c ∧ " +
+			"            (∀y:(num → num → num). T.coeff(y) ≠ R.zero ⇒ y(j) = number_label(g(y)))",
+	},
+	Deps: []registry.EntryLike{SiteCoeffDef, NumberLabelDef},
+	Reading: "The points of Z are sites of legs of T, so Z is finite (SiteExplicitTapsFinite), " +
+		"and it lies in every set holding the sites of the legs (SiteExplicitTapsWithin).",
+})}

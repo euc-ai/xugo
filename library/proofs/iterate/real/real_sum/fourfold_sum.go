@@ -128,7 +128,7 @@ var FourfoldSum = fourfoldSumThm{family.Add(registry.ProofEntry{
 					noWords := a.Have(
 						"over no index there is the one word, zero",
 						"indexed_functions(∅⟨A:num⟩, λi:num. 0, X) = {λi:num. 0}",
-						BySets(indexed_functions.IndexedFunctionsDef, set_basic.NotInEmpty, set_basic.InSing))
+						By(indexed_functions.IndexedFunctionsEmpty))
 					single := a.Have(
 						"a sum over that one word is its term",
 						"∀e:real. Σ_{f∈{λi:num. 0}} e = e",

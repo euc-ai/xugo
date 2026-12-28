@@ -14,9 +14,10 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/probe_lattice"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_probe"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_context"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_functional"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_window"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -30,8 +31,8 @@ import (
 // signature spells it. A proof file of this family names them bare.
 type (
 	Complex                      = complex_field.Complex
-	ConeContext[X TypePhantom]   = cone_value.ConeContext[X]
-	ConeProbe[X TypePhantom]     = probe_lattice.ConeProbe[X]
+	ConeContext[X TypePhantom]   = cone_context.ConeContext[X]
+	ConeProbe[X TypePhantom]     = cone_probe.ConeProbe[X]
 	FieldOps[X TypePhantom]      = field.FieldOps[X]
 	GroupOps[X TypePhantom]      = group.GroupOps[X]
 	SiteTensor[X, Y TypePhantom] = site_tensor.SiteTensor[X, Y]
@@ -274,15 +275,18 @@ func (th priceTurnFunctionalThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type
 	return th.Inst[Type0]().At(K, ν, p, k, l)
 }
 
-type priceTurnFunctionalReading struct{ fact Fact }
+type priceTurnFunctionalReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th priceTurnFunctionalReading) AsFact() Fact { return th.fact }
+func (th priceTurnFunctionalReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th priceTurnFunctionalThm) Read(instance any) priceTurnFunctionalReading {
-	return priceTurnFunctionalReading{fact: Read(th.entry, instance)}
+func (th priceTurnFunctionalThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) priceTurnFunctionalReading[Car0] {
+	return priceTurnFunctionalReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th priceTurnFunctionalReading) At(k, l ext.Typed[Nat]) Fact {
+func (th priceTurnFunctionalReading[Car0]) At(k, l ext.Typed[Nat]) Fact {
 	return th.fact.At(k, l)
 }
 
@@ -474,6 +478,34 @@ func (th profileTheoremThm) Read(instance any) profileTheoremReading {
 	return profileTheoremReading{fact: Read(th.entry, instance)}
 }
 
+type profileTranslatedJoinThm struct{ entry *registry.ProofEntry }
+
+func (th profileTranslatedJoinThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th profileTranslatedJoinThm) DepName() string { return th.entry.Name }
+
+func (th profileTranslatedJoinThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th profileTranslatedJoinThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th profileTranslatedJoinThm) At[Type0 TypePhantom](H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], p ext.Typed[Nat], t ext.Typed[Real], S ext.Typed[WindowSystem[Type0]], I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ext.Fun[Type0, ConeContext[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]], x ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Nat]], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], d ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(H, p, t, S, I, C, x, f, g, d)
+}
+
+type profileTranslatedJoinReading struct{ fact Fact }
+
+func (th profileTranslatedJoinReading) AsFact() Fact { return th.fact }
+
+func (th profileTranslatedJoinThm) Read(instance any) profileTranslatedJoinReading {
+	return profileTranslatedJoinReading{fact: Read(th.entry, instance)}
+}
+
+func (th profileTranslatedJoinReading) At[Type0 TypePhantom](I ext.Typed[ext.Prod[Real, Real]], C ext.Typed[ext.Fun[Type0, ConeContext[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]], x ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Nat]], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], d ext.Typed[Real]) Fact {
+	return th.fact.At(I, C, x, f, g, d)
+}
+
 type queryArcBoundThm struct{ entry *registry.ProofEntry }
 
 func (th queryArcBoundThm) Entry() *registry.ProofEntry { return th.entry }
@@ -490,15 +522,18 @@ func (th queryArcBoundThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], �
 	return th.Inst[Type0]().At(K, ν, p, X, I, τ, u, η, a, b)
 }
 
-type queryArcBoundReading struct{ fact Fact }
+type queryArcBoundReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th queryArcBoundReading) AsFact() Fact { return th.fact }
+func (th queryArcBoundReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th queryArcBoundThm) Read(instance any) queryArcBoundReading {
-	return queryArcBoundReading{fact: Read(th.entry, instance)}
+func (th queryArcBoundThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) queryArcBoundReading[Car0] {
+	return queryArcBoundReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th queryArcBoundReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], τ ext.Typed[ext.Fun[Nat, Type0]], u *proof.Member[Type0, on.Any], η ext.Typed[Type0], a, b ext.Typed[ext.Fun[Nat, Real]]) proof.PremiseGroup {
+func (th queryArcBoundReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], τ ext.Typed[ext.Fun[Nat, Type0]], u *proof.Member[Type0, Car0], η ext.Typed[Type0], a, b ext.Typed[ext.Fun[Nat, Real]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(X, I, τ, u, η, a, b), u)
 }
 
@@ -546,15 +581,18 @@ func (th queryCircleSumThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], 
 	return th.Inst[Type0]().At(K, ν, p, X, τ, u, η, a, b, q)
 }
 
-type queryCircleSumReading struct{ fact Fact }
+type queryCircleSumReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th queryCircleSumReading) AsFact() Fact { return th.fact }
+func (th queryCircleSumReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th queryCircleSumThm) Read(instance any) queryCircleSumReading {
-	return queryCircleSumReading{fact: Read(th.entry, instance)}
+func (th queryCircleSumThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) queryCircleSumReading[Car0] {
+	return queryCircleSumReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th queryCircleSumReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], τ ext.Typed[ext.Fun[Nat, Type0]], u *proof.Member[Type0, on.Any], η ext.Typed[Type0], a, b ext.Typed[ext.Fun[Nat, Real]], q ext.Typed[Nat]) proof.PremiseGroup {
+func (th queryCircleSumReading[Car0]) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], τ ext.Typed[ext.Fun[Nat, Type0]], u *proof.Member[Type0, Car0], η ext.Typed[Type0], a, b ext.Typed[ext.Fun[Nat, Real]], q ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(X, τ, u, η, a, b, q), u)
 }
 

@@ -1,6 +1,7 @@
 package omega
 
 import (
+	"context"
 	"slices"
 	"testing"
 	"time"
@@ -810,7 +811,7 @@ func TestIntImageSquare(t *testing.T) {
 	checkIntDecideTrue(t, "0≤x²", intLeT(intLit(0), intStarT(x, x)))                              // &0 ≤ x·x
 	checkIntDecideTrue(t, "0≤(xy)²", intLeT(intLit(0), intStarT(intStarT(x, y), intStarT(x, y)))) // &0 ≤ (x·y)²
 	// the split is hyp-free and lands the exact goal: drive intImageSplit directly.
-	w, ok := intImageSplit(nil, intLeT(intLit(0), intStarT(x, x)))
+	w, ok := intImageSplit(context.Background(), nil, intLeT(intLit(0), intStarT(x, x)))
 	if !ok {
 		t.Fatal("intImageSplit declined &0 ≤ x·x")
 	}
@@ -897,7 +898,7 @@ func TestIntDividesSkolem_PinUnused(t *testing.T) {
 	// hyps ⊆ inputs). Fast (~100ms); avoids the full deep+fixpoint decide's
 	// sign-split / bounded-enum exploration that the public path adds around it.
 	ctx := NewArithCtx(hyps)
-	w, ok := intDividesSkolem(ctx.simplifiedHyps, goal)
+	w, ok := intDividesSkolem(context.Background(), ctx.simplifiedHyps, goal)
 	if !ok || w == nil {
 		t.Fatalf("intDividesSkolem declined (ok=%v); expected a close via the int_div/int_rem enrichment", ok)
 	}

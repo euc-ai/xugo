@@ -185,7 +185,7 @@ func intMulSigns(fa, fb intSignFact) (intSignFact, bool) {
 // polyMul fuse left as one opaque product may be nested some other way, and a
 // row about a differently-spelled term is a row about a different atom.
 func intMonomialSign(m Term, signs []intSignFact) (intSignFact, bool) {
-	factors := intDecomposeStar(m)
+	factors := intDomain.flatFactors(m)
 	if len(factors) < 2 {
 		return intSignFact{}, false
 	}
@@ -203,9 +203,31 @@ func intMonomialSign(m Term, signs []intSignFact) (intSignFact, bool) {
 		}
 	}
 	if !acc.term.AlphaEquals(m) {
-		return intSignFact{}, false
+		return intSignAcross(acc, m)
 	}
 	return acc, true
+}
+
+// intSignAcross carries a sign folded over a monomial's base atoms to the
+// monomial itself, where the product folded is another spelling of it — a
+// factor under an exponent is folded as its base as often as the exponent
+// says — by the ring's equation of the two.
+func intSignAcross(acc intSignFact, m Term) (intSignFact, bool) {
+	eq, ok := IntRingProveFull(acc.term, m) // ⊢ product = m
+	if !ok {
+		return intSignFact{}, false
+	}
+	rel := intLe
+	if acc.strict {
+		rel = intLt
+	}
+	var cong *prop.PropWrapper
+	if acc.nonneg {
+		cong = eq.LeftApply(ext.Apply(rel, intLit(0))) // ⊢ (&0 ⋈ product) = (&0 ⋈ m)
+	} else {
+		cong = eq.LeftApply(rel).RightApply(intLit(0)) // ⊢ (product ⋈ &0) = (m ⋈ &0)
+	}
+	return intSignFact{term: m, proof: cong.EqMP(acc.proof), nonneg: acc.nonneg, strict: acc.strict}, true
 }
 
 // intSquareSign proves `⊢ &0 ≤ m` for a monomial whose every base atom occurs
@@ -214,7 +236,7 @@ func intMonomialSign(m Term, signs []intSignFact) (intSignFact, bool) {
 // prices it. Hypothesis-free — this is the one sign the context need not state.
 // Kept per monomial (intSquareSigns), as the real twin's is.
 func intSquareSign(m Term) (*prop.PropWrapper, bool) {
-	factors := intDecomposeStar(m)
+	factors := intDomain.flatFactors(m)
 	if len(factors) < 2 {
 		return nil, false
 	}
@@ -270,17 +292,34 @@ func intOfNumNonneg(atom Term) (*prop.PropWrapper, bool) {
 	return bridge.EqSym().EqMP(zeroLe(n)), true
 }
 
+// intCastPowerNonneg proves `⊢ &0 ≤ &n ^ e` for a power over a cast
+// (realCastPowerNonneg's twin).
+func intCastPowerNonneg(factor Term) (*prop.PropWrapper, bool) {
+	x, e, ok := MatchesIntPow(factor)
+	if !ok || intPowNonnegThm() == nil {
+		return nil, false
+	}
+	base, ok := intOfNumNonneg(x)
+	if !ok {
+		return nil, false
+	}
+	return mp(intPowNonnegLeaf(x, e), base), true
+}
+
 // intCastFactorSigns adds to signs the sign of every `&n` factor of the
-// monomials, where the set states none of its own (realCastFactorSigns'
-// twin): a product of casts, what the cast basis reads `&(a * b)` as, has
-// by the fold the sign the one unknown `&(a * b)` has.
+// monomials and of every power over one, where the set states none of its
+// own (realCastFactorSigns' twin): a product of casts and a power over a
+// cast, what the cast basis reads `&(a * b)` and `&(a ^ n)` as, have by
+// the fold the sign the one unknown has.
 func intCastFactorSigns(signs []intSignFact, monos []Term) []intSignFact {
 	for _, m := range monos {
-		for _, factor := range intDecomposeStar(m) {
+		for _, factor := range intDomain.flatFactors(m) {
 			if _, stated := intLookupSign(signs, factor); stated {
 				continue
 			}
 			if w, ok := intOfNumNonneg(factor); ok {
+				signs = append(signs, intSignFact{term: factor, proof: w, nonneg: true})
+			} else if w, ok := intCastPowerNonneg(factor); ok {
 				signs = append(signs, intSignFact{term: factor, proof: w, nonneg: true})
 			}
 		}
@@ -294,9 +333,8 @@ func intCastFactorSigns(signs []intSignFact, monos []Term) []intSignFact {
 func intSignAtoms(atoms []Term) []Term {
 	var bearing []Term
 	for _, atom := range atoms {
-		_, _, isProduct := intDomain.matchStar(atom)
 		_, isOfNum := MatchesIntOfNum(atom)
-		if isProduct || isOfNum {
+		if intDomain.isProductAtom(atom) || isOfNum {
 			bearing = append(bearing, atom)
 		}
 	}
@@ -315,7 +353,13 @@ func intMonomialSignConstraints(cs []LinConstraint) []LinConstraint {
 // (realMonomialSignRows): one set for the linear refutation, the model's
 // rows over the context's signs for the products pass.
 func intMonomialSignRows(facts, over []LinConstraint) []LinConstraint {
-	atoms := intSignAtoms(intDomain.atomsOf(over))
+	return intMonomialSignRowsAt(facts, intDomain.atomsOf(over))
+}
+
+// intMonomialSignRowsAt is intMonomialSignRows for the atoms given, the
+// atoms of a set of rows in the order the rows meet them.
+func intMonomialSignRowsAt(facts []LinConstraint, atoms []Term) []LinConstraint {
+	atoms = intSignAtoms(atoms)
 	if len(atoms) == 0 {
 		return nil
 	}
@@ -331,6 +375,11 @@ func intMonomialSignRows(facts, over []LinConstraint) []LinConstraint {
 		// here (subneg.go's guard); its expansion rides beside its sign.
 		if r, ok := intSubneg.expansionRow(m); ok {
 			extra = append(extra, r)
+		}
+		// A power over a cast standing alone is nonnegative as the cast it
+		// is the reading of is; a fold of stated signs may say more.
+		if w, ok := intCastPowerNonneg(m); ok {
+			extra = append(extra, LinConstraint{Lhs: intLit(0), Rhs: m, Op: opLE, HypProof: w})
 		}
 		// Both readings are emitted, never one instead of the other: an even
 		// monomial whose factors are all POSITIVE is strictly positive, and

@@ -76,7 +76,7 @@ func TestRead_SectionLawAtAResidentFact(t *testing.T) {
 }
 
 // A section law with a type letter no component fixes is cited, as an
-// entry's is, as the law beside the hypothesis (expandLooseReadings) —
+// entry's is, as the law beside the hypothesis (expandCitedReadings) —
 // here the section itself, its tuple prefixed with the components.
 func TestRead_SectionLawWithALooseLetter(t *testing.T) {
 	e := makeReadingTestEnv()

@@ -1,0 +1,947 @@
+{
+ "watershed": {
+  "title": "Every number field has finite class number",
+  "root": "ClassNumberFinite",
+  "direction": "premise_to_conclusion",
+  "outline": {
+   "steps": 90,
+   "landmarks": 18,
+   "streams": 9,
+   "add": [
+    "algebra/ring/ideal_class_group.IntegralClassRepresentative",
+    "algebra/ring/ideal_class_group.IdealClassEqIffScale",
+    "algebra/ring/ideal_class_group.InvertibleIdealClassGroupAbelian",
+    "algebra/module/int_lattice.IndexAnnihilatesQuotient",
+    "algebra/field/number_field/class_number.classNumberBoundDef",
+    "algebra/field/number_field/class_number.structureConstantBoundSpec",
+    "algebra/field/number_field/class_number.structureConstantBoundDef",
+    "algebra/field/number_field/class_number.integralStructureConstantDef",
+    "algebra/module/principal_ideal_domain.FinitelyGeneratedSubmodule",
+    "algebra/field/field_trace.FieldTraceFromBasis",
+    "algebra/ring/ideal_factorization.NonzeroIdealInvertible",
+    "algebra/ring/ideal_factorization.FiniteQuotientIdealHeight"
+   ],
+   "drop": [
+    "sets/cardinality.FiniteRecursion",
+    "real/tower/eudoxus_slope.MulLeftInverse",
+    "int_num/int_div_rem.DivUnique",
+    "iterate/real/real_sum.Const",
+    "algebra/ring/polynomial/polynomial.PolynomialRingOn",
+    "vector/determinant.DeterminantEqualColumns"
+   ]
+  },
+  "nodes": {
+   "AlmostIntegralIsIntegral": "algebra/ring/ideal_factorization.AlmostIntegralIsIntegral",
+   "AlternatingFormPermutationExpansion": "vector/determinant.AlternatingFormPermutationExpansion",
+   "AlternatingFormUniversal": "vector/determinant.AlternatingFormUniversal",
+   "Bound": "iterate/real/real_sum.Bound",
+   "BoundedClassRepresentative": "algebra/field/number_field/class_number.BoundedClassRepresentative",
+   "BoundedIdealsCoverClasses": "algebra/field/number_field/class_number.BoundedIdealsCoverClasses",
+   "BoundedIndexSubmodulesFinite": "algebra/module/int_lattice.BoundedIndexSubmodulesFinite",
+   "BoundedNormIdealsFinite": "algebra/field/number_field/ideal_norm.BoundedNormIdealsFinite",
+   "CharZeroTraceNondegenerate": "algebra/field/field_trace.CharZeroTraceNondegenerate",
+   "CharacteristicPolynomial": "algebra/ring/integral_element.CharacteristicPolynomial",
+   "ClassNumberFinite": "algebra/field/number_field/class_number.ClassNumberFinite",
+   "ClearDenominator": "algebra/field/number_field/integral_closure.ClearDenominator",
+   "DeterminantChangeBasis": "vector/determinant.DeterminantChangeBasis",
+   "DeterminantDependentColumns": "vector/determinant.DeterminantDependentColumns",
+   "DeterminantEntryBound": "algebra/field/number_field/lattice_determinant.DeterminantEntryBound",
+   "DeterminantIntegralEntries": "algebra/field/number_field/lattice_determinant.DeterminantIntegralEntries",
+   "DeterminantMultiplicative": "vector/determinant.DeterminantMultiplicative",
+   "DivisionAlgorithm": "int_num/int_div_rem.DivisionAlgorithm",
+   "EigenvalueIntegral": "algebra/ring/integral_element.EigenvalueIntegral",
+   "FieldNormFromBasis": "algebra/field/field_norm.FieldNormFromBasis",
+   "FieldNormFromIntegralBasis": "algebra/field/number_field/ring_of_integers.FieldNormFromIntegralBasis",
+   "FieldTraceFromBasis": "algebra/field/field_trace.FieldTraceFromBasis",
+   "FiniteIndexChainStabilizes": "algebra/ring/quotient_ring.FiniteIndexChainStabilizes",
+   "FiniteIndexPrimeMaximal": "algebra/ring/quotient_ring.FiniteIndexPrimeMaximal",
+   "FiniteIntegralAlgebra": "algebra/field/number_field/integral_closure.FiniteIntegralAlgebra",
+   "FiniteQuotientIdealHeight": "algebra/ring/ideal_factorization.FiniteQuotientIdealHeight",
+   "FiniteRationalDenominator": "algebra/field/rational_image.FiniteRationalDenominator",
+   "FinitelyGeneratedFieldSubmoduleFree": "algebra/field/number_field/ring_of_integers.FinitelyGeneratedFieldSubmoduleFree",
+   "FinitelyGeneratedSubmodule": "algebra/module/principal_ideal_domain.FinitelyGeneratedSubmodule",
+   "FinitelySpannedIntegral": "algebra/ring/integral_element.FinitelySpannedIntegral",
+   "FullLatticeBasisRational": "algebra/module/int_lattice.FullLatticeBasisRational",
+   "FullRankIffFiniteIndex": "algebra/module/int_lattice.FullRankIffFiniteIndex",
+   "FullRankTriangularBasis": "algebra/module/int_lattice.FullRankTriangularBasis",
+   "GeneratedSubringIntegral": "algebra/field/number_field/integral_closure.GeneratedSubringIntegral",
+   "IdealClassEqIffScale": "algebra/ring/ideal_class_group.IdealClassEqIffScale",
+   "IdealFactorizationExists": "algebra/ring/ideal_factorization.IdealFactorizationExists",
+   "IdealIndexMultiplicative": "algebra/ring/ideal_colength.IdealIndexMultiplicative",
+   "IdealNormMultiplicative": "algebra/field/number_field/ideal_norm.IdealNormMultiplicative",
+   "IdealNormPositive": "algebra/field/number_field/ideal_norm.IdealNormPositive",
+   "IndexAnnihilatesQuotient": "algebra/module/int_lattice.IndexAnnihilatesQuotient",
+   "IndexMultiplicative": "algebra/group/quotient_group.IndexMultiplicative",
+   "IntegerBasisChangeDetUnit": "algebra/field/number_field/lattice_determinant.IntegerBasisChangeDetUnit",
+   "IntegerBasisRationalSpan": "algebra/module/int_lattice.IntegerBasisRationalSpan",
+   "IntegerRationalImageModules": "algebra/module/int_lattice.IntegerRationalImageModules",
+   "IntegerRationalImagesStructure": "algebra/module/int_lattice.IntegerRationalImagesStructure",
+   "IntegerRationalIndependence": "algebra/module/int_lattice.IntegerRationalIndependence",
+   "IntegerRingPrincipalIdealDomain": "algebra/module/int_lattice.IntegerRingPrincipalIdealDomain",
+   "IntegerWeightedSumBound": "algebra/field/rational_image.IntegerWeightedSumBound",
+   "IntegersAreIntegral": "algebra/field/number_field/integral_closure.IntegersAreIntegral",
+   "IntegralAddNeg": "algebra/field/number_field/integral_closure.IntegralAddNeg",
+   "IntegralBasisExists": "algebra/field/number_field/ring_of_integers.IntegralBasisExists",
+   "IntegralClassRepresentative": "algebra/ring/ideal_class_group.IntegralClassRepresentative",
+   "IntegralClosureIntegrallyClosed": "algebra/field/number_field/integral_closure.IntegralClosureIntegrallyClosed",
+   "IntegralClosureSubring": "algebra/field/number_field/integral_closure.IntegralClosureSubring",
+   "IntegralIdealFromElement": "algebra/field/number_field/class_number.IntegralIdealFromElement",
+   "IntegralMul": "algebra/field/number_field/integral_closure.IntegralMul",
+   "IntegralPolynomialModule": "algebra/module/principal_ideal_domain.IntegralPolynomialModule",
+   "IntegralPowerSpan": "algebra/ring/integral_element.IntegralPowerSpan",
+   "IntegralRationalBasisExists": "algebra/field/number_field/ring_of_integers.IntegralRationalBasisExists",
+   "IntegralTraceInInt": "algebra/field/number_field/ring_of_integers.IntegralTraceInInt",
+   "IntegralTransitiveOverIntegers": "algebra/field/number_field/integral_closure.IntegralTransitiveOverIntegers",
+   "InvertibleIdealClassGroupAbelian": "algebra/ring/ideal_class_group.InvertibleIdealClassGroupAbelian",
+   "InvertibleQuotientCardinality": "algebra/ring/ideal_colength.InvertibleQuotientCardinality",
+   "InvertibleSimpleLayer": "algebra/ring/ideal_colength.InvertibleSimpleLayer",
+   "LatticeIndexEqAbsDet": "algebra/field/number_field/lattice_determinant.LatticeIndexEqAbsDet",
+   "LinearDeterminantFromBasis": "algebra/module/linear_determinant.LinearDeterminantFromBasis",
+   "MaximalInverseStrict": "algebra/ring/ideal_factorization.MaximalInverseStrict",
+   "MultiplicationFunctionalDualBasis": "algebra/field/functional_dual.MultiplicationFunctionalDualBasis",
+   "NondegeneratePairingDualBasis": "algebra/module/linear_pairing.NondegeneratePairingDualBasis",
+   "NondegeneratePairingDualityIso": "algebra/module/linear_pairing.NondegeneratePairingDualityIso",
+   "NonzeroIdealFiniteIndex": "algebra/field/number_field/ring_of_integers.NonzeroIdealFiniteIndex",
+   "NonzeroIdealInvertible": "algebra/ring/ideal_factorization.NonzeroIdealInvertible",
+   "NonzeroIdealStabilizer": "algebra/ring/ideal_factorization.NonzeroIdealStabilizer",
+   "NonzeroMaximalInvertible": "algebra/ring/ideal_factorization.NonzeroMaximalInvertible",
+   "NumberFieldScalars": "algebra/field/number_field/number_field.NumberFieldScalars",
+   "NumberRingFactorization": "algebra/field/number_field/number_ideals.NumberRingFactorization",
+   "PrincipalIdealIndexAbsNorm": "algebra/field/number_field/ideal_norm.PrincipalIdealIndexAbsNorm",
+   "RationalAdd": "real/rational.RationalAdd",
+   "RationalCommonDenominator": "real/rational.RationalCommonDenominator",
+   "RationalDiv": "real/rational.RationalDiv",
+   "RationalEmbedding": "algebra/field/rational_image.RationalEmbedding",
+   "RationalIntegerFraction": "real/rational.RationalIntegerFraction",
+   "RationalInv": "real/rational.RationalInv",
+   "RationalMapFraction": "algebra/field/rational_image.RationalMapFraction",
+   "RationalMapIn": "algebra/field/rational_image.RationalMapIn",
+   "RationalMul": "real/rational.RationalMul",
+   "RationalValueAddMul": "algebra/field/rational_image.RationalValueAddMul",
+   "RationalValueRational": "algebra/field/rational_image.RationalValueRational",
+   "RationalValueZeroOneNegOne": "algebra/field/rational_image.RationalValueZeroOneNegOne",
+   "RingOfIntegersFractionField": "algebra/field/number_field/ring_of_integers.RingOfIntegersFractionField",
+   "RingOfIntegersFreeRankN": "algebra/field/number_field/ring_of_integers.RingOfIntegersFreeRankN",
+   "RingOfIntegersInTraceDual": "algebra/field/number_field/ring_of_integers.RingOfIntegersInTraceDual",
+   "RingOfIntegersIntegerModule": "algebra/field/number_field/ring_of_integers.RingOfIntegersIntegerModule",
+   "StableFullIntegerLattice": "algebra/field/number_field/ring_of_integers.StableFullIntegerLattice",
+   "StableModuleIntegral": "algebra/module/principal_ideal_domain.StableModuleIntegral",
+   "SubmoduleFreeTriangular": "algebra/module/int_lattice.SubmoduleFreeTriangular",
+   "TraceDualFreeLattice": "algebra/field/trace_dual.TraceDualFreeLattice",
+   "TraceDualFull": "algebra/field/number_field/ring_of_integers.TraceDualFull",
+   "TriangleBound": "iterate/real/real_sum.TriangleBound",
+   "TriangularIndexProduct": "algebra/module/int_lattice.TriangularIndexProduct",
+   "TriangularQuotientRepresentatives": "algebra/module/int_lattice.TriangularQuotientRepresentatives",
+   "classNumberBoundDef": "algebra/field/number_field/class_number.classNumberBoundDef",
+   "fieldNormCoordinateBound": "algebra/field/number_field/class_number.fieldNormCoordinateBound",
+   "integerBoxCardinality": "algebra/field/number_field/class_number.integerBoxCardinality",
+   "integerRootFloorBounds": "algebra/field/number_field/class_number.integerRootFloorBounds",
+   "integralStructureConstantDef": "algebra/field/number_field/class_number.integralStructureConstantDef",
+   "smallCoordinateIdealElement": "algebra/field/number_field/class_number.smallCoordinateIdealElement",
+   "smallNormIdealElement": "algebra/field/number_field/class_number.smallNormIdealElement",
+   "structureConstantBoundDef": "algebra/field/number_field/class_number.structureConstantBoundDef",
+   "structureConstantBoundSpec": "algebra/field/number_field/class_number.structureConstantBoundSpec"
+  },
+  "streams": [
+   {
+    "title": "Finitely many ideal classes",
+    "description": "Group nonzero ideals of a number field’s ring of integers by scaling. There are [only finitely many classes](xugo:algebra/field/number_field/class_number.ClassNumberFinite). Fix [an integral basis](xugo:algebra/field/number_field/ring_of_integers.IntegralBasisExists). Its multiplication table gives a bound on the norm of a representative in each class. The ideals within that bound form [a finite list covering all classes](xugo:algebra/field/number_field/class_number.BoundedIdealsCoverClasses).",
+    "edges": []
+   },
+   {
+    "title": "One bound for every class",
+    "description": "To reach a class $c$, choose [a nonzero integral ideal](xugo:algebra/ring/ideal_class_group.IntegralClassRepresentative) $I$ in its inverse class. A small element of $I$ gives a [representative of $c$](xugo:algebra/field/number_field/class_number.BoundedClassRepresentative) whose norm is bounded independently of $I$. Only [finitely many ideals meet the bound](xugo:algebra/field/number_field/ideal_norm.BoundedNormIdealsFinite). For a bound $B$, every index divides $B!$, so remainders modulo $B!$ distinguish the ideals.",
+    "edges": [
+     [
+      "BoundedClassRepresentative",
+      "BoundedIdealsCoverClasses"
+     ],
+     [
+      "BoundedNormIdealsFinite",
+      "BoundedIdealsCoverClasses"
+     ],
+     [
+      "IntegralClassRepresentative",
+      "BoundedClassRepresentative"
+     ],
+     [
+      "InvertibleIdealClassGroupAbelian",
+      "BoundedClassRepresentative"
+     ],
+     [
+      "BoundedIndexSubmodulesFinite",
+      "BoundedNormIdealsFinite"
+     ],
+     [
+      "IndexAnnihilatesQuotient",
+      "BoundedIndexSubmodulesFinite"
+     ],
+     [
+      "IdealClassEqIffScale",
+      "IntegralClassRepresentative"
+     ],
+     [
+      "BoundedIdealsCoverClasses",
+      "ClassNumberFinite"
+     ],
+     [
+      "IdealClassEqIffScale",
+      "IntegralIdealFromElement"
+     ],
+     [
+      "IndexAnnihilatesQuotient",
+      "FullRankIffFiniteIndex"
+     ]
+    ]
+   },
+   {
+    "title": "An integral basis",
+    "description": "Start with [a rational basis of algebraic integers](xugo:algebra/field/number_field/ring_of_integers.IntegralRationalBasisExists). Its integer span lies inside the ring of integers, which [lies inside the trace dual](xugo:algebra/field/number_field/ring_of_integers.RingOfIntegersInTraceDual) because products of algebraic integers have integral trace. These inclusions give [a finite integer basis of full rank](xugo:algebra/field/number_field/ring_of_integers.RingOfIntegersFreeRankN). Its coordinates serve twice, first to find a small element and then to count possible ideals.",
+    "edges": [
+     [
+      "RingOfIntegersFreeRankN",
+      "IntegralBasisExists"
+     ],
+     [
+      "RingOfIntegersInTraceDual",
+      "RingOfIntegersFreeRankN"
+     ],
+     [
+      "IntegralRationalBasisExists",
+      "RingOfIntegersFreeRankN"
+     ],
+     [
+      "FinitelyGeneratedSubmodule",
+      "RingOfIntegersFreeRankN"
+     ],
+     [
+      "IntegralTraceInInt",
+      "RingOfIntegersInTraceDual"
+     ],
+     [
+      "StableFullIntegerLattice",
+      "IntegralTraceInInt"
+     ],
+     [
+      "IntegralPolynomialModule",
+      "StableFullIntegerLattice"
+     ],
+     [
+      "IntegralPowerSpan",
+      "IntegralPolynomialModule"
+     ],
+     [
+      "IntegralBasisExists",
+      "ClassNumberFinite"
+     ],
+     [
+      "RingOfIntegersFreeRankN",
+      "FieldNormFromIntegralBasis"
+     ],
+     [
+      "RingOfIntegersFreeRankN",
+      "fieldNormCoordinateBound"
+     ],
+     [
+      "RingOfIntegersFreeRankN",
+      "NonzeroIdealFiniteIndex"
+     ],
+     [
+      "IntegralPolynomialModule",
+      "FiniteIntegralAlgebra"
+     ]
+    ]
+   },
+   {
+    "title": "A partner for each ideal",
+    "description": "Given an integral ideal $I$ and $0\\ne a\\in I$, the ideal [$(a)I^{-1}$](xugo:algebra/field/number_field/class_number.IntegralIdealFromElement) is integral and represents the inverse class. Its product with $I$ is $(a)$. Finite quotients and integral closedness give [invertibility of nonzero ideals](xugo:algebra/field/number_field/number_ideals.NumberRingFactorization). Multiplying by an invertible ideal preserves the size of each finite quotient of ideals, so [ideal norms multiply](xugo:algebra/field/number_field/ideal_norm.IdealNormMultiplicative). This lets us cancel the norm of $I$.",
+    "edges": [
+     [
+      "IdealNormMultiplicative",
+      "IntegralIdealFromElement"
+     ],
+     [
+      "NumberRingFactorization",
+      "IdealNormMultiplicative"
+     ],
+     [
+      "IdealIndexMultiplicative",
+      "IdealNormMultiplicative"
+     ],
+     [
+      "NonzeroMaximalInvertible",
+      "NumberRingFactorization"
+     ],
+     [
+      "IntegralClosureIntegrallyClosed",
+      "NumberRingFactorization"
+     ],
+     [
+      "FiniteQuotientIdealHeight",
+      "NumberRingFactorization"
+     ],
+     [
+      "NonzeroIdealInvertible",
+      "NumberRingFactorization"
+     ],
+     [
+      "IntegralTransitiveOverIntegers",
+      "IntegralClosureIntegrallyClosed"
+     ],
+     [
+      "NonzeroIdealStabilizer",
+      "NonzeroMaximalInvertible"
+     ],
+     [
+      "MaximalInverseStrict",
+      "NonzeroMaximalInvertible"
+     ],
+     [
+      "AlmostIntegralIsIntegral",
+      "NonzeroIdealStabilizer"
+     ],
+     [
+      "FiniteIndexChainStabilizes",
+      "AlmostIntegralIsIntegral"
+     ],
+     [
+      "InvertibleQuotientCardinality",
+      "IdealIndexMultiplicative"
+     ],
+     [
+      "InvertibleSimpleLayer",
+      "InvertibleQuotientCardinality"
+     ],
+     [
+      "FiniteIndexPrimeMaximal",
+      "MaximalInverseStrict"
+     ],
+     [
+      "IdealFactorizationExists",
+      "NonzeroIdealInvertible"
+     ],
+     [
+      "IndexMultiplicative",
+      "FiniteQuotientIdealHeight"
+     ],
+     [
+      "IntegralIdealFromElement",
+      "BoundedClassRepresentative"
+     ],
+     [
+      "IndexMultiplicative",
+      "FiniteIndexChainStabilizes"
+     ],
+     [
+      "IndexMultiplicative",
+      "MaximalInverseStrict"
+     ],
+     [
+      "IndexMultiplicative",
+      "InvertibleQuotientCardinality"
+     ],
+     [
+      "IndexMultiplicative",
+      "NonzeroIdealFiniteIndex"
+     ],
+     [
+      "NumberRingFactorization",
+      "IntegralIdealFromElement"
+     ],
+     [
+      "IdealFactorizationExists",
+      "NumberRingFactorization"
+     ]
+    ]
+   },
+   {
+    "title": "Two points in one coset",
+    "description": "A nonzero integral ideal $I$ has [finite index](xugo:algebra/field/number_field/ring_of_integers.NonzeroIdealFiniteIndex) $m$. In rank $n$, choose $r$ with $r^n\\le m<(r+1)^n$. The [coordinate box](xugo:algebra/field/number_field/class_number.integerBoxCardinality) from $0$ to $r$ has more points than cosets. Subtract two in the same coset to find [a nonzero element of $I$](xugo:algebra/field/number_field/class_number.smallCoordinateIdealElement). The determinant estimate turns its coordinate bound into [a field norm bound proportional to $m$](xugo:algebra/field/number_field/class_number.smallNormIdealElement). The ring laws ensure the differences are algebraic integers.",
+    "edges": [
+     [
+      "smallCoordinateIdealElement",
+      "smallNormIdealElement"
+     ],
+     [
+      "integerBoxCardinality",
+      "smallCoordinateIdealElement"
+     ],
+     [
+      "IdealNormPositive",
+      "smallCoordinateIdealElement"
+     ],
+     [
+      "integerRootFloorBounds",
+      "smallCoordinateIdealElement"
+     ],
+     [
+      "NonzeroIdealFiniteIndex",
+      "IdealNormPositive"
+     ],
+     [
+      "RingOfIntegersIntegerModule",
+      "integerBoxCardinality"
+     ],
+     [
+      "IntegralClosureSubring",
+      "RingOfIntegersIntegerModule"
+     ],
+     [
+      "IntegralAddNeg",
+      "IntegralClosureSubring"
+     ],
+     [
+      "IntegralMul",
+      "IntegralClosureSubring"
+     ],
+     [
+      "GeneratedSubringIntegral",
+      "IntegralAddNeg"
+     ],
+     [
+      "FiniteIntegralAlgebra",
+      "GeneratedSubringIntegral"
+     ],
+     [
+      "smallNormIdealElement",
+      "BoundedClassRepresentative"
+     ],
+     [
+      "NonzeroIdealFiniteIndex",
+      "BoundedNormIdealsFinite"
+     ],
+     [
+      "NonzeroIdealFiniteIndex",
+      "NumberRingFactorization"
+     ],
+     [
+      "RingOfIntegersIntegerModule",
+      "RingOfIntegersInTraceDual"
+     ],
+     [
+      "IntegralClosureSubring",
+      "IntegralClosureIntegrallyClosed"
+     ],
+     [
+      "IntegralMul",
+      "IntegralRationalBasisExists"
+     ],
+     [
+      "GeneratedSubringIntegral",
+      "IntegralMul"
+     ],
+     [
+      "FiniteIntegralAlgebra",
+      "IntegralTransitiveOverIntegers"
+     ],
+     [
+      "integerRootFloorBounds",
+      "smallNormIdealElement"
+     ]
+    ]
+   },
+   {
+    "title": "A lattice from traces",
+    "description": "In characteristic zero the [trace pairing is nondegenerate](xugo:algebra/field/field_trace.CharZeroTraceNondegenerate). An integer basis of a full lattice [is also a rational basis of the field](xugo:algebra/module/int_lattice.FullLatticeBasisRational). Pair it with its [trace-dual basis](xugo:algebra/field/trace_dual.TraceDualFreeLattice). The traces against the original basis are the coordinates in the new one, so requiring integral traces gives [another full lattice](xugo:algebra/field/number_field/ring_of_integers.TraceDualFull). This bounds the ring of integers from above.",
+    "edges": [
+     [
+      "FinitelyGeneratedFieldSubmoduleFree",
+      "TraceDualFull"
+     ],
+     [
+      "TraceDualFreeLattice",
+      "TraceDualFull"
+     ],
+     [
+      "FullLatticeBasisRational",
+      "TraceDualFull"
+     ],
+     [
+      "CharZeroTraceNondegenerate",
+      "TraceDualFull"
+     ],
+     [
+      "NumberFieldScalars",
+      "FinitelyGeneratedFieldSubmoduleFree"
+     ],
+     [
+      "IntegerBasisRationalSpan",
+      "FullLatticeBasisRational"
+     ],
+     [
+      "IntegerRationalIndependence",
+      "IntegerBasisRationalSpan"
+     ],
+     [
+      "FiniteRationalDenominator",
+      "IntegerRationalIndependence"
+     ],
+     [
+      "IntegerRationalImageModules",
+      "NumberFieldScalars"
+     ],
+     [
+      "IntegerRationalImagesStructure",
+      "IntegerRationalImageModules"
+     ],
+     [
+      "MultiplicationFunctionalDualBasis",
+      "TraceDualFreeLattice"
+     ],
+     [
+      "NondegeneratePairingDualBasis",
+      "MultiplicationFunctionalDualBasis"
+     ],
+     [
+      "NondegeneratePairingDualityIso",
+      "NondegeneratePairingDualBasis"
+     ],
+     [
+      "FieldTraceFromBasis",
+      "CharZeroTraceNondegenerate"
+     ],
+     [
+      "TraceDualFull",
+      "RingOfIntegersFreeRankN"
+     ],
+     [
+      "FinitelyGeneratedFieldSubmoduleFree",
+      "IntegralTraceInInt"
+     ],
+     [
+      "FullLatticeBasisRational",
+      "IntegralTraceInInt"
+     ],
+     [
+      "IntegerBasisRationalSpan",
+      "FinitelyGeneratedFieldSubmoduleFree"
+     ],
+     [
+      "NumberFieldScalars",
+      "StableFullIntegerLattice"
+     ],
+     [
+      "NumberFieldScalars",
+      "IntegersAreIntegral"
+     ],
+     [
+      "NumberFieldScalars",
+      "ClearDenominator"
+     ],
+     [
+      "NumberFieldScalars",
+      "LatticeIndexEqAbsDet"
+     ],
+     [
+      "IntegerRationalImageModules",
+      "IntegerBasisRationalSpan"
+     ],
+     [
+      "IntegerRationalImagesStructure",
+      "IntegerRationalIndependence"
+     ],
+     [
+      "IntegerRationalImagesStructure",
+      "DeterminantIntegralEntries"
+     ],
+     [
+      "FiniteRationalDenominator",
+      "ClearDenominator"
+     ],
+     [
+      "FieldTraceFromBasis",
+      "TraceDualFreeLattice"
+     ],
+     [
+      "FieldTraceFromBasis",
+      "IntegralTraceInInt"
+     ]
+    ]
+   },
+   {
+    "title": "Clearing denominators",
+    "description": "For each field element $x$, [some positive integer multiple](xugo:algebra/field/number_field/integral_closure.ClearDenominator) preserves a finitely generated integer module containing one. A characteristic polynomial then [shows that multiple is integral](xugo:algebra/module/principal_ideal_domain.StableModuleIntegral). Thus the field is [the fraction field of its integer ring](xugo:algebra/field/number_field/ring_of_integers.RingOfIntegersFractionField). This allows fractional representatives to be scaled into the ring and puts an ordinary positive integer in every nonzero integral ideal.",
+    "edges": [
+     [
+      "IntegersAreIntegral",
+      "RingOfIntegersFractionField"
+     ],
+     [
+      "ClearDenominator",
+      "RingOfIntegersFractionField"
+     ],
+     [
+      "StableModuleIntegral",
+      "IntegersAreIntegral"
+     ],
+     [
+      "FinitelySpannedIntegral",
+      "StableModuleIntegral"
+     ],
+     [
+      "EigenvalueIntegral",
+      "FinitelySpannedIntegral"
+     ],
+     [
+      "CharacteristicPolynomial",
+      "EigenvalueIntegral"
+     ],
+     [
+      "DeterminantDependentColumns",
+      "EigenvalueIntegral"
+     ],
+     [
+      "RingOfIntegersFractionField",
+      "BoundedClassRepresentative"
+     ],
+     [
+      "ClearDenominator",
+      "IntegralRationalBasisExists"
+     ],
+     [
+      "IntegersAreIntegral",
+      "FiniteIntegralAlgebra"
+     ],
+     [
+      "StableModuleIntegral",
+      "ClearDenominator"
+     ]
+    ]
+   },
+   {
+    "title": "Counting by a determinant",
+    "description": "Multiplication by $a\\ne0$ carries a basis of $\\mathcal{O}$ to one of $a\\mathcal{O}$. For integral $a$, [its matrix computes the field norm](xugo:algebra/field/number_field/ring_of_integers.FieldNormFromIntegralBasis). A triangular basis counts cosets by [diagonal remainders](xugo:algebra/module/int_lattice.TriangularQuotientRepresentatives), making the [lattice index](xugo:algebra/field/number_field/lattice_determinant.LatticeIndexEqAbsDet) the absolute determinant. Thus [the principal ideal norm](xugo:algebra/field/number_field/ideal_norm.PrincipalIdealIndexAbsNorm) is the absolute field norm of its generator.",
+    "edges": [
+     [
+      "LatticeIndexEqAbsDet",
+      "PrincipalIdealIndexAbsNorm"
+     ],
+     [
+      "FieldNormFromIntegralBasis",
+      "PrincipalIdealIndexAbsNorm"
+     ],
+     [
+      "FieldNormFromBasis",
+      "FieldNormFromIntegralBasis"
+     ],
+     [
+      "FullRankIffFiniteIndex",
+      "LatticeIndexEqAbsDet"
+     ],
+     [
+      "IntegerBasisChangeDetUnit",
+      "LatticeIndexEqAbsDet"
+     ],
+     [
+      "DeterminantIntegralEntries",
+      "IntegerBasisChangeDetUnit"
+     ],
+     [
+      "FullRankTriangularBasis",
+      "FullRankIffFiniteIndex"
+     ],
+     [
+      "TriangularIndexProduct",
+      "FullRankIffFiniteIndex"
+     ],
+     [
+      "LinearDeterminantFromBasis",
+      "FieldNormFromBasis"
+     ],
+     [
+      "DeterminantChangeBasis",
+      "LinearDeterminantFromBasis"
+     ],
+     [
+      "SubmoduleFreeTriangular",
+      "FullRankTriangularBasis"
+     ],
+     [
+      "TriangularQuotientRepresentatives",
+      "TriangularIndexProduct"
+     ],
+     [
+      "DeterminantMultiplicative",
+      "DeterminantChangeBasis"
+     ],
+     [
+      "AlternatingFormUniversal",
+      "DeterminantMultiplicative"
+     ],
+     [
+      "IntegerRingPrincipalIdealDomain",
+      "SubmoduleFreeTriangular"
+     ],
+     [
+      "AlternatingFormPermutationExpansion",
+      "AlternatingFormUniversal"
+     ],
+     [
+      "DivisionAlgorithm",
+      "IntegerRingPrincipalIdealDomain"
+     ],
+     [
+      "PrincipalIdealIndexAbsNorm",
+      "IntegralIdealFromElement"
+     ],
+     [
+      "FullRankIffFiniteIndex",
+      "NonzeroIdealFiniteIndex"
+     ],
+     [
+      "FieldNormFromBasis",
+      "fieldNormCoordinateBound"
+     ],
+     [
+      "DeterminantMultiplicative",
+      "DeterminantDependentColumns"
+     ],
+     [
+      "DeterminantMultiplicative",
+      "IntegerBasisChangeDetUnit"
+     ],
+     [
+      "IntegerRingPrincipalIdealDomain",
+      "IntegerRationalImagesStructure"
+     ],
+     [
+      "DivisionAlgorithm",
+      "BoundedIndexSubmodulesFinite"
+     ],
+     [
+      "DivisionAlgorithm",
+      "TriangularQuotientRepresentatives"
+     ],
+     [
+      "FullRankTriangularBasis",
+      "LatticeIndexEqAbsDet"
+     ],
+     [
+      "TriangularIndexProduct",
+      "LatticeIndexEqAbsDet"
+     ]
+    ]
+   },
+   {
+    "title": "Bounding the field norm",
+    "description": "Write the basis products in [integer coordinates](xugo:algebra/field/number_field/class_number.integralStructureConstantDef). If the coordinates of $a$ have absolute value at most $r$, each entry of its multiplication matrix has absolute value at most $rS$. Here $S$ [bounds the sum of absolute coefficients](xugo:algebra/field/number_field/class_number.structureConstantBoundSpec) in each entry viewed as a linear form. The [determinant expansion](xugo:algebra/field/number_field/lattice_determinant.DeterminantEntryBound) bounds the absolute field norm by $n!(rS)^n$, giving the [constant $n!S^n$](xugo:algebra/field/number_field/class_number.classNumberBoundDef). The rational embedding lets us estimate the entries as ordinary rational numbers.",
+    "edges": [
+     [
+      "DeterminantEntryBound",
+      "fieldNormCoordinateBound"
+     ],
+     [
+      "classNumberBoundDef",
+      "fieldNormCoordinateBound"
+     ],
+     [
+      "structureConstantBoundSpec",
+      "fieldNormCoordinateBound"
+     ],
+     [
+      "IntegerWeightedSumBound",
+      "fieldNormCoordinateBound"
+     ],
+     [
+      "RationalValueAddMul",
+      "DeterminantEntryBound"
+     ],
+     [
+      "TriangleBound",
+      "DeterminantEntryBound"
+     ],
+     [
+      "RationalValueZeroOneNegOne",
+      "DeterminantEntryBound"
+     ],
+     [
+      "RationalValueRational",
+      "RationalValueAddMul"
+     ],
+     [
+      "RationalEmbedding",
+      "RationalValueRational"
+     ],
+     [
+      "RationalMapIn",
+      "RationalEmbedding"
+     ],
+     [
+      "RationalCommonDenominator",
+      "RationalEmbedding"
+     ],
+     [
+      "RationalAdd",
+      "RationalEmbedding"
+     ],
+     [
+      "RationalMapFraction",
+      "RationalMapIn"
+     ],
+     [
+      "RationalDiv",
+      "RationalMapFraction"
+     ],
+     [
+      "RationalIntegerFraction",
+      "RationalCommonDenominator"
+     ],
+     [
+      "Bound",
+      "TriangleBound"
+     ],
+     [
+      "RationalInv",
+      "RationalDiv"
+     ],
+     [
+      "RationalMul",
+      "RationalDiv"
+     ],
+     [
+      "structureConstantBoundDef",
+      "classNumberBoundDef"
+     ],
+     [
+      "integralStructureConstantDef",
+      "structureConstantBoundDef"
+     ],
+     [
+      "fieldNormCoordinateBound",
+      "smallNormIdealElement"
+     ],
+     [
+      "RationalEmbedding",
+      "RationalValueZeroOneNegOne"
+     ],
+     [
+      "RationalEmbedding",
+      "FiniteRationalDenominator"
+     ],
+     [
+      "RationalEmbedding",
+      "IntegerWeightedSumBound"
+     ],
+     [
+      "RationalEmbedding",
+      "IntegerRationalImagesStructure"
+     ],
+     [
+      "RationalIntegerFraction",
+      "RationalMapIn"
+     ],
+     [
+      "structureConstantBoundDef",
+      "structureConstantBoundSpec"
+     ],
+     [
+      "RationalCommonDenominator",
+      "FiniteRationalDenominator"
+     ],
+     [
+      "RationalAdd",
+      "RationalValueAddMul"
+     ]
+    ]
+   }
+  ]
+ },
+ "qa": [
+  {
+   "question": "How can a finite list account for infinitely many ideals?",
+   "answer": "Let $L$ be a number field with ring of integers $\\mathcal{O}$. The ideals $2\\mathcal{O},3\\mathcal{O},\\ldots$ are all different. Yet one entry, $\\mathcal{O}$, accounts for all of them. Each is obtained from it by multiplying every element by the same nonzero scalar. This is exactly [what it means to be in the same class](xugo:algebra/ring/ideal_class_group.IdealClassEqIffScale).\n\nThe surprise is that a finite list still suffices when we include ideals that no single element generates. The [ideal classes](xugo:algebra/ring/ideal_class_group.IdealClassesDef) are the invertible fractional ideals modulo principal fractional ideals. Every nonzero integral ideal [is invertible](xugo:algebra/field/number_field/number_ideals.NumberRingFactorization), so the list covers those too.\n\n[The theorem](xugo:algebra/field/number_field/class_number.ClassNumberFinite) says that the number of classes, the class number, is finite. The proof gives a way to assemble a list. Fix an integral basis and keep [all nonzero integral ideals up to a certain norm](xugo:algebra/field/number_field/class_number.BoundedIdealsCoverClasses). Several entries may represent the same class.",
+   "zh": {
+    "question": "有限多个代表，怎么涵盖无穷多个理想？",
+    "answer": "设 $L$ 是数域，$\\mathcal{O}$ 是它的整数环。理想 $2\\mathcal{O},3\\mathcal{O},\\ldots$ 两两不同，表里却只需写一项 $\\mathcal{O}$ 就能代表它们。把它的每个元素都乘以同一个非零数，就能得到其中任一理想。这正是两个理想[属于同一类的含义](xugo:algebra/ring/ideal_class_group.IdealClassEqIffScale)。\n\n即使把不能由单个元素生成的理想也算进来，这张表依然只需有限项。[理想类](xugo:algebra/ring/ideal_class_group.IdealClassesDef)是可逆分式理想群对主分式理想子群的陪集。每个非零整理想[都可逆](xugo:algebra/field/number_field/number_ideals.NumberRingFactorization)，因此也在考虑之列。\n\n[定理](xugo:algebra/field/number_field/class_number.ClassNumberFinite)说，理想类的个数，也就是类数，是有限的。证明还告诉我们怎样列这张表。选定一组整基，列出[范数不超过某个界的所有非零整理想](xugo:algebra/field/number_field/class_number.BoundedIdealsCoverClasses)，每一类都会出现，同一类也可能出现多次。"
+   }
+  },
+  {
+   "question": "Why start with the inverse of the class we want?",
+   "answer": "Suppose the desired class is $c$. The construction takes an ideal $I$ and produces a partner $J$ such that $IJ$ is principal. Their classes must multiply to the identity. So in the [class group](xugo:algebra/ring/ideal_class_group.InvertibleIdealClassGroupAbelian) we start with $c^{-1}$. We can [clear a common denominator](xugo:algebra/ring/ideal_class_group.IntegralClassRepresentative) to take $I$ integral and nonzero, since $L$ is [the fraction field of $\\mathcal{O}$](xugo:algebra/field/number_field/ring_of_integers.RingOfIntegersFractionField).\n\nChoose $0\\ne a\\in I$. The partner is $J=(a)I^{-1}$. Why is it integral? Every $x$ in the [fractional inverse](xugo:algebra/ring/fractional_ideal.FractionalInverseDef) sends all of $I$ into $\\mathcal{O}$, so in particular $ax\\in\\mathcal{O}$. And $II^{-1}=\\mathcal{O}$ gives $IJ=(a)$. Thus [the new ideal](xugo:algebra/field/number_field/class_number.IntegralIdealFromElement) lies in $c$. We are free to choose $a$ to control its size.",
+   "zh": {
+    "question": "要找一个理想类的代表，为什么先取它的逆类？",
+    "answer": "设目标是理想类 $c$。构造从一个理想 $I$ 出发，配出另一个理想 $J$，使得 $IJ$ 是主理想。两个理想类相乘就得到单位元，所以要从[类群](xugo:algebra/ring/ideal_class_group.InvertibleIdealClassGroupAbelian)中取出逆类 $c^{-1}$，在其中选取起点。我们可以[消去公分母](xugo:algebra/ring/ideal_class_group.IntegralClassRepresentative)，得到一个非零整理想 $I$，因为 $L$ 是 [$\\mathcal{O}$ 的分式域](xugo:algebra/field/number_field/ring_of_integers.RingOfIntegersFractionField)。\n\n取 $0\\ne a\\in I$，令 $J=(a)I^{-1}$。它为什么是整理想？按[分式理想的逆](xugo:algebra/ring/fractional_ideal.FractionalInverseDef)的定义，任取其中的 $x$，它与 $I$ 中任何元素的乘积都在 $\\mathcal{O}$ 里，特别有 $ax\\in\\mathcal{O}$。又因 $II^{-1}=\\mathcal{O}$，可得 $IJ=(a)$。这样，[新理想](xugo:algebra/field/number_field/class_number.IntegralIdealFromElement)就属于 $c$。接下来可以挑选合适的 $a$ 来控制它的大小。"
+   }
+  },
+  {
+   "question": "How small does $a$ have to be?",
+   "answer": "There are two measures of size. The [ideal norm](xugo:algebra/field/number_field/ideal_norm.IdealNormDef) $N(I)$ counts the additive cosets of $I$ in $\\mathcal{O}$. The [field norm](xugo:algebra/field/field_norm.FieldNormDef) $N_{L/\\mathbb{Q}}(a)$ is the determinant of multiplication by $a$ on $L$ over the rationals. For $0\\ne a\\in I$ the [product formula for the two partners](xugo:algebra/field/number_field/class_number.IntegralIdealFromElement) reads $N(I)N(J)=|N_{L/\\mathbb{Q}}(a)|$.\n\nThis tells us exactly how much room we have. Fix a constant $B$ depending only on the chosen integral basis. Even if $N(I)$ is enormous, a [nonzero element with $|N_{L/\\mathbb{Q}}(a)|\\le B N(I)$](xugo:algebra/field/number_field/class_number.smallNormIdealElement) will do. Since $N(I)$ is [strictly positive](xugo:algebra/field/number_field/ideal_norm.IdealNormPositive), it cancels, leaving [the uniform bound $N(J)\\le B$](xugo:algebra/field/number_field/class_number.BoundedClassRepresentative). The choice of the starting ideal has disappeared from the bound.",
+   "zh": {
+    "question": "$a$ 要小到什么程度才够用？",
+    "answer": "这里有两种衡量大小的办法。[理想范数](xugo:algebra/field/number_field/ideal_norm.IdealNormDef) $N(I)$ 是 $I$ 在 $\\mathcal{O}$ 中的加法陪集数。[域范数](xugo:algebra/field/field_norm.FieldNormDef) $N_{L/\\mathbb{Q}}(a)$ 是把 $L$ 看成有理数域上的向量空间时，乘以 $a$ 这个线性变换的行列式。对 $0\\ne a\\in I$，[两个理想的范数与域范数的关系](xugo:algebra/field/number_field/class_number.IntegralIdealFromElement)是 $N(I)N(J)=|N_{L/\\mathbb{Q}}(a)|$。\n\n这个等式告诉我们，估计可以放宽到什么程度。固定一个只依赖于所选整基的常数 $B$。无论 $N(I)$ 多大，只要找到[满足 $|N_{L/\\mathbb{Q}}(a)|\\le B N(I)$ 的非零元](xugo:algebra/field/number_field/class_number.smallNormIdealElement)就够了。因为 $N(I)$ [严格为正](xugo:algebra/field/number_field/ideal_norm.IdealNormPositive)，两边可以约去这个因子，得到[统一的界 $N(J)\\le B$](xugo:algebra/field/number_field/class_number.BoundedClassRepresentative)。这个界与起初选的理想无关。"
+   }
+  },
+  {
+   "question": "Why are there only finitely many residues modulo $I$?",
+   "answer": "Pick $0\\ne u\\in I$, with $I$ an integral ideal. We would like to find an ordinary positive integer in $I$. Apply [denominator clearing](xugo:algebra/field/number_field/integral_closure.ClearDenominator) to the reciprocal of $u$. It gives $d>0$ with $d/u\\in\\mathcal{O}$. Since $I$ is an ideal, $d=(d/u)u\\in I$. We now have [the inclusion $d\\mathcal{O}\\subseteq I$](xugo:algebra/field/number_field/ring_of_integers.NonzeroIdealFiniteIndex).\n\nIn an integral basis of length $n$, reduce each integer coordinate modulo $d$. This leaves at most $d^n$ possible remainders, and two elements with the same remainder differ by an element of $I$. In lattice terms, multiplying the basis by $d$ gives a basis of $d\\mathcal{O}$ of the same size, so [full rank gives finite index](xugo:algebra/module/int_lattice.FullRankIffFiniteIndex). This is why counting cosets makes sense before we use the number $N(I)$ in an estimate.",
+   "zh": {
+    "question": "为什么模 $I$ 的剩余类只有有限多个？",
+    "answer": "设 $I$ 是整理想，取 $0\\ne u\\in I$。我们想在 $I$ 里找到一个普通的正整数。对 $u$ 的倒数[清除分母](xugo:algebra/field/number_field/integral_closure.ClearDenominator)，得到 $d>0$，满足 $d/u\\in\\mathcal{O}$。由理想 $I$ 的吸收性，$d=(d/u)u\\in I$，于是有[包含关系 $d\\mathcal{O}\\subseteq I$](xugo:algebra/field/number_field/ring_of_integers.NonzeroIdealFiniteIndex)。\n\n选一组含 $n$ 个元素的整基，把每个整数坐标都模 $d$ 取余。余数组合至多有 $d^n$ 种，余数相同的两个元素之差必在 $I$ 中。用格的语言说，把这组基乘以 $d$，就得到 $d\\mathcal{O}$ 的一组基，基的大小不变，因而[满秩保证指数有限](xugo:algebra/module/int_lattice.FullRankIffFiniteIndex)。有了这个有限性，才能把陪集数 $N(I)$ 用在后面的估计中。"
+   }
+  },
+  {
+   "question": "Why include both ends of the coordinate interval?",
+   "answer": "Imagine an ideal of index $4$ in a lattice of rank $2$. Taking just $0,1$ in each coordinate gives four points. They might all have different residues. Taking $0,1,2$ gives nine points, yet the difference of any two coordinates still has absolute value at most $2$.\n\nIn general put $m=N(I)$ and let $n>0$ be the length of the integral basis. Choose $r$ so that [two consecutive powers](xugo:algebra/field/number_field/class_number.integerRootFloorBounds) satisfy $r^n\\le m<(r+1)^n$. The [box of sums](xugo:algebra/field/number_field/class_number.integerCoordinateBoxDef) $\\sum_{i<n}x_i e_i$ with integer coordinates $0\\le x_i\\le r$ has [exactly $(r+1)^n$ elements](xugo:algebra/field/number_field/class_number.integerBoxCardinality) because coordinates are unique.\n\nThe strict inequality forces two distinct points to agree modulo $I$. Their [nonzero difference](xugo:algebra/field/number_field/class_number.smallCoordinateIdealElement) belongs to $I$, with every coordinate bounded in absolute value by $r$. The other inequality, $r^n\\le m$, controls how large the determinant can be as $r$ grows.",
+   "zh": {
+    "question": "为什么坐标区间两头都要取到？",
+    "answer": "设想一个秩为 $2$ 的格，其中有个指数为 $4$ 的理想。每个坐标只取 $0,1$，一共四个点，可能恰好分别落在四个剩余类中。改取 $0,1,2$，就有九个点，而两点的任一坐标之差的绝对值仍然至多是 $2$。\n\n一般地，记 $m=N(I)$，设整基含 $n>0$ 个元素。选取 $r$，使[相邻两个整数的幂](xugo:algebra/field/number_field/class_number.integerRootFloorBounds)满足 $r^n\\le m<(r+1)^n$。考察所有形如 $\\sum_{i<n}x_i e_i$、整数坐标满足 $0\\le x_i\\le r$ 的点。因为坐标表示唯一，这个[坐标盒](xugo:algebra/field/number_field/class_number.integerCoordinateBoxDef)里[恰有 $(r+1)^n$ 个元素](xugo:algebra/field/number_field/class_number.integerBoxCardinality)。\n\n右边的严格不等式保证有两个不同的点模 $I$ 同余。它们的[非零差](xugo:algebra/field/number_field/class_number.smallCoordinateIdealElement)属于 $I$，每个坐标的绝对值都不超过 $r$。左边的 $r^n\\le m$ 则留到估计行列式时用，正好能控制 $r$ 的整个幂次。"
+   }
+  },
+  {
+   "question": "Where does the constant $n!S^n$ come from?",
+   "answer": "Write the multiplication table of the integral basis as $e_i e_j=\\sum_{k<n}c_{ijk}e_k$. The [integers $c_{ijk}$](xugo:algebra/field/number_field/class_number.integralStructureConstantDef) are fixed before we choose any ideal. Take $S$ to be [the largest](xugo:algebra/field/number_field/class_number.structureConstantBoundDef) of $1$ and the sums $\\sum_{i<n}|c_{ijk}|$ over all pairs $j,k<n$.\n\nFor $a=\\sum_{i<n}x_i e_i$, column $j$ of the multiplication matrix records $ae_j$. Its entry in row $k$ is $\\sum_{i<n}x_i c_{ijk}$. This explains why the [bound on the sums](xugo:algebra/field/number_field/class_number.structureConstantBoundSpec) runs over the first index. If $|x_i|\\le r$, [each entry has absolute value at most $rS$](xugo:algebra/field/rational_image.IntegerWeightedSumBound).\n\nThe determinant has [one term per permutation](xugo:algebra/field/number_field/lattice_determinant.DeterminantEntryBound), each a signed product of $n$ entries. Hence [the absolute field norm](xugo:algebra/field/number_field/class_number.fieldNormCoordinateBound) is at most $n!(rS)^n$. For the difference found in the box, $r^n\\le N(I)$, so this is at most $B N(I)$ with [the same $B=n!S^n$ for every ideal](xugo:algebra/field/number_field/class_number.classNumberBoundDef).",
+   "zh": {
+    "question": "常数 $n!S^n$ 是怎么算出来的？",
+    "answer": "把整基的乘法表写成 $e_i e_j=\\sum_{k<n}c_{ijk}e_k$。在选取理想之前，这些[整数 $c_{ijk}$](xugo:algebra/field/number_field/class_number.integralStructureConstantDef) 就已确定。让 $j,k<n$ 取遍所有可能的组合，把各个和 $\\sum_{i<n}|c_{ijk}|$ 与 $1$ 放在一起，取其中的[最大值](xugo:algebra/field/number_field/class_number.structureConstantBoundDef)作为 $S$。\n\n设 $a=\\sum_{i<n}x_i e_i$。乘以它的矩阵第 $j$ 列记录 $ae_j$ 的坐标，其中第 $k$ 行的元素为 $\\sum_{i<n}x_i c_{ijk}$。这就解释了为什么[估计这些和](xugo:algebra/field/number_field/class_number.structureConstantBoundSpec)时要对第一个下标求和。只要 $|x_i|\\le r$，[矩阵每个元素的绝对值就至多为 $rS$](xugo:algebra/field/rational_image.IntegerWeightedSumBound)。\n\n行列式展开后，[每个排列贡献一项](xugo:algebra/field/number_field/lattice_determinant.DeterminantEntryBound)，每项都是 $n$ 个元素的乘积再配上符号。因此[域范数的绝对值](xugo:algebra/field/number_field/class_number.fieldNormCoordinateBound)至多是 $n!(rS)^n$。对于坐标盒里取到的差，有 $r^n\\le N(I)$，上界便可写成 $B N(I)$，其中[同一个 $B=n!S^n$ 对所有理想都适用](xugo:algebra/field/number_field/class_number.classNumberBoundDef)。"
+   }
+  },
+  {
+   "question": "Can we see the construction on a nonprincipal ideal?",
+   "answer": "For illustration, suppose $\\mathcal{O}$ has integral basis $1,t$ with $t^2=-5$. Reduce $x+yt$ to $x+y$ modulo $2$. This respects multiplication since $-5$ and $1$ agree modulo $2$. Its kernel $I$ has two cosets. It cannot be principal. Multiplying by $x+yt$ gives columns $(x,y)$ and $(-5y,x)$, so a [principal ideal of index two](xugo:algebra/field/number_field/ideal_norm.PrincipalIdealIndexAbsNorm) would require $x^2+5y^2=2$, impossible for integers.\n\nHere $r=1$. Among the [four box points](xugo:algebra/field/number_field/class_number.integerBoxCardinality) $0,1,t,1+t$, the first and last agree modulo $I$. Take $a=1+t$. Its determinant is $6$, so the [partner ideal](xugo:algebra/field/number_field/class_number.IntegralIdealFromElement) $J=(1+t)I^{-1}$ has $N(J)=6/2=3$ and represents the inverse class.\n\nThe multiplication table gives $S=5$ and [the general bound](xugo:algebra/field/number_field/class_number.classNumberBoundDef) is $2!\\cdot 5^2=50$. The construction only needs a bound that works for every class. It need not find the smallest representative.",
+   "zh": {
+    "question": "能用一个非主理想演示这个构造吗？",
+    "answer": "举个例子，设 $\\mathcal{O}$ 有整基 $1,t$，其中 $t^2=-5$。把 $x+yt$ 映到 $x+y$ 模 $2$ 的剩余类。由于 $-5$ 和 $1$ 模 $2$ 同余，这个映射保持乘法。它的核 $I$ 有两个陪集，而且不可能是主理想。乘以 $x+yt$ 的矩阵有两列 $(x,y)$ 和 $(-5y,x)$，所以[指数为二的主理想](xugo:algebra/field/number_field/ideal_norm.PrincipalIdealIndexAbsNorm)要求 $x^2+5y^2=2$，这个方程没有整数解。\n\n此时 $r=1$。[坐标盒的四个点](xugo:algebra/field/number_field/class_number.integerBoxCardinality) $0,1,t,1+t$ 中，首尾两点模 $I$ 同余。取 $a=1+t$，乘法矩阵的行列式为 $6$，于是[与之配对的理想](xugo:algebra/field/number_field/class_number.IntegralIdealFromElement) $J=(1+t)I^{-1}$ 满足 $N(J)=6/2=3$，代表原理想类的逆类。\n\n从乘法表读出 $S=5$，[一般的上界](xugo:algebra/field/number_field/class_number.classNumberBoundDef)是 $2!\\cdot 5^2=50$。证明只需要一个对每一类都适用的界，无须找出范数最小的代表。"
+   }
+  },
+  {
+   "question": "How can a determinant count residue classes?",
+   "answer": "Take a nonzero algebraic integer $a$. Multiplication by $a$ sends an integral basis $e_j$ of $\\mathcal{O}$ to a basis $ae_j$ of $a\\mathcal{O}$. The matrix whose columns record these new vectors in the old basis has two jobs. Its [determinant is the field norm](xugo:algebra/field/number_field/ring_of_integers.FieldNormFromIntegralBasis), and its [absolute determinant is the lattice index](xugo:algebra/field/number_field/lattice_determinant.LatticeIndexEqAbsDet).\n\nTo see the second assertion, choose a [triangular basis](xugo:algebra/module/int_lattice.FullRankTriangularBasis) of the smaller lattice in integer coordinates. Reduce from the last coordinate backwards. A positive diagonal entry $d_i$ gives $d_i$ choices of remainder there. Each coset has [exactly one reduced vector](xugo:algebra/module/int_lattice.TriangularQuotientRepresentatives), so the index is [the product of the diagonal entries](xugo:algebra/module/int_lattice.TriangularIndexProduct).\n\nThis product is the triangular determinant. Changing back to the basis $ae_j$ multiplies it by [a unit $\\pm1$](xugo:algebra/field/number_field/lattice_determinant.IntegerBasisChangeDetUnit). Taking the absolute value gives [the principal ideal formula](xugo:algebra/field/number_field/ideal_norm.PrincipalIdealIndexAbsNorm) $N((a))=|N_{L/\\mathbb{Q}}(a)|$.",
+   "zh": {
+    "question": "行列式怎么能数出剩余类的个数？",
+    "answer": "取非零代数整数 $a$。把 $\\mathcal{O}$ 的整基 $e_j$ 逐个乘以 $a$，就得到 $a\\mathcal{O}$ 的一组基 $ae_j$。把这些新基向量在原基下的坐标按列排成矩阵。同一个矩阵有两种用途。它的[行列式是域范数](xugo:algebra/field/number_field/ring_of_integers.FieldNormFromIntegralBasis)，而[行列式的绝对值是格的指数](xugo:algebra/field/number_field/lattice_determinant.LatticeIndexEqAbsDet)。\n\n要看清第二点，在整数坐标下给较小的格选一组[三角基](xugo:algebra/module/int_lattice.FullRankTriangularBasis)，从最后一个坐标往前依次取余。对角线上正的元素 $d_i$ 让该坐标有 $d_i$ 种余数可选。每个陪集[恰有一个约化后的向量](xugo:algebra/module/int_lattice.TriangularQuotientRepresentatives)，所以指数就是[对角线各项的乘积](xugo:algebra/module/int_lattice.TriangularIndexProduct)。\n\n这个乘积正是三角矩阵的行列式。换回基 $ae_j$，行列式只会乘上[单位 $\\pm1$](xugo:algebra/field/number_field/lattice_determinant.IntegerBasisChangeDetUnit)。取绝对值，就得到[主理想的范数公式](xugo:algebra/field/number_field/ideal_norm.PrincipalIdealIndexAbsNorm) $N((a))=|N_{L/\\mathbb{Q}}(a)|$。"
+   }
+  },
+  {
+   "question": "Why do norms multiply even for nonprincipal ideals?",
+   "answer": "For nonzero integral ideals $I,J$, use the chain $IJ\\subseteq J\\subseteq\\mathcal{O}$. By [multiplicativity of indices](xugo:algebra/group/quotient_group.IndexMultiplicative), the index of $IJ$ in $\\mathcal{O}$ is $N(J)$ times the number of elements of $J/IJ$. The key is to see why this last number is $N(I)$ even when there is no generator of $J$ to multiply by.\n\nThe proof uses [invertibility of $J$](xugo:algebra/field/number_field/number_ideals.NumberRingFactorization). Break the finite quotient $\\mathcal{O}/I$ into successive layers with no intermediate ideal. Multiplying the ideals at both ends of one such layer by $J$ gives [an isomorphic layer](xugo:algebra/ring/ideal_colength.InvertibleSimpleLayer). Combining their sizes shows that [the whole quotient keeps its cardinality](xugo:algebra/ring/ideal_colength.InvertibleQuotientCardinality). Its new endpoints are $J$ and $IJ$.\n\nThus [$N(IJ)=N(I)N(J)$](xugo:algebra/field/number_field/ideal_norm.IdealNormMultiplicative). When $IJ=(a)$, this is the step that lets us divide the absolute field norm by the original ideal norm.",
+   "zh": {
+    "question": "即使理想不是主理想，为什么范数仍有乘法性？",
+    "answer": "对非零整理想 $I,J$，考察 $IJ\\subseteq J\\subseteq\\mathcal{O}$。根据[指数的乘法性](xugo:algebra/group/quotient_group.IndexMultiplicative)，$IJ$ 在 $\\mathcal{O}$ 中的指数等于 $N(J)$ 乘以 $J/IJ$ 的元素个数。关键在于，即使 $J$ 没有单个生成元可供我们相乘，为什么后一个数仍等于 $N(I)$？\n\n这里用到 [$J$ 的可逆性](xugo:algebra/field/number_field/number_ideals.NumberRingFactorization)。把有限商 $\\mathcal{O}/I$ 分成一层层相邻理想之间的商，每一层的两个理想之间都没有别的理想。把这一层两端的理想都乘以 $J$，就得到[与原来同构的一层](xugo:algebra/ring/ideal_colength.InvertibleSimpleLayer)。将各层的大小相乘，可知[整个商的基数也保持不变](xugo:algebra/ring/ideal_colength.InvertibleQuotientCardinality)。此时两端的理想变成了 $J$ 和 $IJ$。\n\n这就得到 [$N(IJ)=N(I)N(J)$](xugo:algebra/field/number_field/ideal_norm.IdealNormMultiplicative)。当 $IJ=(a)$ 时，正是这一步让我们可以用域范数的绝对值除以原理想的范数。"
+   }
+  },
+  {
+   "question": "Where does the integral basis come from?",
+   "answer": "Clear denominators in a rational basis of $L$ to get [a rational basis of algebraic integers](xugo:algebra/field/number_field/ring_of_integers.IntegralRationalBasisExists). Its integer span $M$ lies in $\\mathcal{O}$, but it could miss some integers. To bound $\\mathcal{O}$ from the other side, form the [trace dual](xugo:algebra/field/trace_dual.TraceDualDef) $M^*$ of elements $z$ for which $\\operatorname{Tr}(zm)$ is an ordinary integer for every $m\\in M$. Products of algebraic integers have integral trace. This gives [both inclusions $M\\subseteq\\mathcal{O}\\subseteq M^*$](xugo:algebra/field/number_field/ring_of_integers.RingOfIntegersInTraceDual).\n\nThe trace pairing is [nondegenerate](xugo:algebra/field/field_trace.CharZeroTraceNondegenerate). Pair any nonzero element with its inverse and get the trace of one, the field degree. The [dual basis](xugo:algebra/field/trace_dual.TraceDualFreeLattice) therefore spans $M^*$ over $\\mathbb{Z}$. Since $\\mathbb{Z}$ is a principal ideal domain, the [submodule](xugo:algebra/module/principal_ideal_domain.FinitelyGeneratedSubmodule) $\\mathcal{O}$ is finitely generated too. It already spans $L$ over the rationals because it contains $M$.\n\nHence [the ring of integers is a full lattice](xugo:algebra/field/number_field/ring_of_integers.RingOfIntegersFreeRankN) with a basis of size $[L:\\mathbb{Q}]$. [Numbering its vectors](xugo:algebra/field/number_field/ring_of_integers.IntegralBasisExists) supplies precisely the coordinates used in the box.",
+   "zh": {
+    "question": "整基从哪里来？",
+    "answer": "给 $L$ 的一组有理基清除分母，得到[由代数整数构成的有理基](xugo:algebra/field/number_field/ring_of_integers.IntegralRationalBasisExists)。它们的整数线性组合构成一个格 $M$，包含在 $\\mathcal{O}$ 中，却可能漏掉一些代数整数。要从另一边限制 $\\mathcal{O}$，就取[迹对偶格](xugo:algebra/field/trace_dual.TraceDualDef) $M^*$。它由这样的元素 $z$ 组成，对每个 $m\\in M$，$\\operatorname{Tr}(zm)$ 都是普通整数。两个代数整数的乘积的迹是整数，于是有[双重包含关系 $M\\subseteq\\mathcal{O}\\subseteq M^*$](xugo:algebra/field/number_field/ring_of_integers.RingOfIntegersInTraceDual)。\n\n迹配对[非退化](xugo:algebra/field/field_trace.CharZeroTraceNondegenerate)，因为任一非零元与它的逆元配对，得到的是一的迹，也就是域扩张的次数。因此[对偶基](xugo:algebra/field/trace_dual.TraceDualFreeLattice)在 $\\mathbb{Z}$ 上生成 $M^*$。由于 $\\mathbb{Z}$ 是主理想整环，这个有限生成模的[子模](xugo:algebra/module/principal_ideal_domain.FinitelyGeneratedSubmodule) $\\mathcal{O}$ 也有限生成。又因为它包含 $M$，它在有理数域上已经张成 $L$。\n\n所以[整数环是满格](xugo:algebra/field/number_field/ring_of_integers.RingOfIntegersFreeRankN)，有一组含 $[L:\\mathbb{Q}]$ 个元素的基。给这些[基向量编号](xugo:algebra/field/number_field/ring_of_integers.IntegralBasisExists)，就得到了坐标盒所需的坐标。"
+   }
+  },
+  {
+   "question": "Can we prove traces are integral before we have an integral basis?",
+   "answer": "It would be circular to compute the trace in a basis of $\\mathcal{O}$ at this point. We only need a full lattice preserved by the particular algebraic integer $x$ whose trace we are taking. Choose any rational basis of the field and take its span with coefficients in $\\mathbb{Z}[x]$.\n\nA monic equation for $x$ reduces high powers to [integer combinations of lower powers](xugo:algebra/ring/integral_element.IntegralPowerSpan). So this span is finitely generated over $\\mathbb{Z}$. It contains the rational basis, and multiplying by $x$ preserves it. This gives a [full lattice tailored to $x$](xugo:algebra/field/number_field/ring_of_integers.StableFullIntegerLattice).\n\nChoose an [integer basis of this lattice](xugo:algebra/field/number_field/ring_of_integers.FinitelyGeneratedFieldSubmoduleFree). It is [also a rational basis](xugo:algebra/module/int_lattice.FullLatticeBasisRational), with the same coordinates on lattice elements. Multiplication by $x$ now has an integer matrix. Its [diagonal sum](xugo:algebra/field/field_trace.FieldTraceFromBasis) computes the field trace, so [the trace is an integer](xugo:algebra/field/number_field/ring_of_integers.IntegralTraceInInt).",
+   "zh": {
+    "question": "还没有整基，怎么知道代数整数的迹是整数？",
+    "answer": "此时若用 $\\mathcal{O}$ 的整基来算迹，就会陷入循环。其实，只要找一个在乘以给定代数整数 $x$ 时封闭的满格就够了。任选数域的一组有理基，以 $\\mathbb{Z}[x]$ 中的元素为系数，取这些基向量的所有线性组合。\n\n由于 $x$ 满足一个首一整系数方程，高次幂都能化为[低次幂的整数线性组合](xugo:algebra/ring/integral_element.IntegralPowerSpan)。因此上述模在 $\\mathbb{Z}$ 上有限生成。它包含原来的有理基，乘以 $x$ 也不会离开这个模。这样就为 $x$ 找到了一个[在这个乘法作用下稳定的满格](xugo:algebra/field/number_field/ring_of_integers.StableFullIntegerLattice)。\n\n取[这个格的一组整数基](xugo:algebra/field/number_field/ring_of_integers.FinitelyGeneratedFieldSubmoduleFree)。它[也是数域的一组有理基](xugo:algebra/module/int_lattice.FullLatticeBasisRational)，而且格中元素在两种标量下的坐标一致。于是乘以 $x$ 的矩阵各项都是整数。它的[对角线之和](xugo:algebra/field/field_trace.FieldTraceFromBasis)就是域迹，所以[迹是整数](xugo:algebra/field/number_field/ring_of_integers.IntegralTraceInInt)。"
+   }
+  },
+  {
+   "question": "Why does a bound on norms leave only finitely many ideals?",
+   "answer": "There could in principle be many ideals of the same index. The trick is to read membership in all of them using a single modulus. For a nonzero integral ideal with $N(I)=m\\le B$, the additive group $\\mathcal{O}/I$ has order $m$, so [multiplication by $m$ kills every coset](xugo:algebra/module/int_lattice.IndexAnnihilatesQuotient). Thus $m\\mathcal{O}\\subseteq I$. Every such positive $m$ divides $B!$, so $B!\\mathcal{O}\\subseteq I$ for every ideal on our list.\n\nHere the [finite integer basis](xugo:algebra/field/number_field/ring_of_integers.RingOfIntegersFreeRankN) does a second job. Earlier we needed its multiplication table. Now we just reduce each coordinate modulo $B!$. Membership in $I$ depends only on the remainder vector. There are finitely many such vectors and only finitely many subsets, giving [finitely many submodules](xugo:algebra/module/int_lattice.BoundedIndexSubmodulesFinite) and hence [finitely many ideals](xugo:algebra/field/number_field/ideal_norm.BoundedNormIdealsFinite).\n\nFor $B=n!S^n$ the list [covers every class](xugo:algebra/field/number_field/class_number.BoundedIdealsCoverClasses). The bound on the class number is the **number of ideals on the list**. The role of $B$ is to decide which ideals go on it.",
+   "zh": {
+    "question": "为什么给范数一个上界，就只剩有限多个理想？",
+    "answer": "同一个指数可能对应许多理想。关键是找一个共同的模数，用它判断元素是否属于其中任一理想。若一个非零整理想满足 $N(I)=m\\le B$，加法群 $\\mathcal{O}/I$ 的阶是 $m$，因此[每个陪集乘以 $m$ 都变成零陪集](xugo:algebra/module/int_lattice.IndexAnnihilatesQuotient)，即 $m\\mathcal{O}\\subseteq I$。每个这样的正整数 $m$ 都整除 $B!$，所以表中每个理想都满足 $B!\\mathcal{O}\\subseteq I$。\n\n这时，[有限的整数基](xugo:algebra/field/number_field/ring_of_integers.RingOfIntegersFreeRankN)派上了第二个用场。前面用的是基的乘法表，现在只需把各个坐标模 $B!$ 取余。一个元素是否属于 $I$，完全由余数向量决定。这样的向量只有有限多个，它们组成的集合也只有有限种，所以[符合条件的子模只有有限多个](xugo:algebra/module/int_lattice.BoundedIndexSubmodulesFinite)，从而[理想也只有有限多个](xugo:algebra/field/number_field/ideal_norm.BoundedNormIdealsFinite)。\n\n取 $B=n!S^n$，这张表就[覆盖了每个理想类](xugo:algebra/field/number_field/class_number.BoundedIdealsCoverClasses)。给类数提供上界的是**表中理想的个数**。而 $B$ 的作用是决定哪些理想入表。"
+   }
+  }
+ ]
+}

@@ -142,7 +142,13 @@ reading order:
   PowBaseMonotone (`x ≤ y ⇒ x^k ≤ y^k`), and a positive power is at
   least its base: LessEqSelfPow (`0 < k ⇒ x ≤ x^k`). A doubly
   exponential passes an exponential: DoublyExponentialOvertakes
-  (`2 ≤ l ⇒ ∃k. l^(c + r·k) < 2^(l^k)`).
+  (`2 ≤ l ⇒ ∃k. l^(c + r·k) < 2^(l^k)`). Doubly exponential bounds
+  are closed under the arithmetic of a schedule of constants: for T at
+  least 2, two numbers bounded by 2^(T^d) and by 2^(T^e) have their sum
+  and their product bounded by 2^(T^(d + e + 1)) (DoublyExponentialSum,
+  DoublyExponentialProduct), and a number bounded by 2^(T^d), raised to
+  an exponent at most T^e, is bounded by 2^(T^(d + e))
+  (DoublyExponentialPower).
 
 - **Growth bounds.** The chapter compared against whole
   growth rates instead of one operation at a time: a linear function

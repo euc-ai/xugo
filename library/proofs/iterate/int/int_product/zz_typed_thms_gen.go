@@ -98,6 +98,34 @@ func (th intProductDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
+type intProductImageThm struct{ entry *registry.ProofEntry }
+
+func (th intProductImageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th intProductImageThm) DepName() string { return th.entry.Name }
+
+func (th intProductImageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th intProductImageThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th intProductImageThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Type1]], g ext.Typed[ext.Fun[Type1, Int]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, f, g)
+}
+
+type intProductImageReading struct{ fact Fact }
+
+func (th intProductImageReading) AsFact() Fact { return th.fact }
+
+func (th intProductImageThm) Read(instance any) intProductImageReading {
+	return intProductImageReading{fact: Read(th.entry, instance)}
+}
+
+func (th intProductImageReading) At[Type1 TypePhantom](g ext.Typed[ext.Fun[Type1, Int]]) Fact {
+	return th.fact.At(g)
+}
+
 type intProductSignsThm struct{ entry *registry.ProofEntry }
 
 func (th intProductSignsThm) Entry() *registry.ProofEntry { return th.entry }
@@ -124,6 +152,22 @@ func (th intProductSignsThm) Read(instance any) intProductSignsReading {
 
 func (th intProductSignsReading) At[Type0 TypePhantom](P ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(P)
+}
+
+type intProductSingThm struct{ entry *registry.ProofEntry }
+
+func (th intProductSingThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th intProductSingThm) DepName() string { return th.entry.Name }
+
+func (th intProductSingThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th intProductSingThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th intProductSingThm) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Int]], x ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(f, x)
 }
 
 type intProductSupersetThm struct{ entry *registry.ProofEntry }

@@ -20,8 +20,9 @@ import (
 // on the second, so the sum with a fixed second summand preserves restriction, and exchanging the
 // summands, which is a restriction both ways, carries the second restriction across.
 var DirectSumPreservesBothRestrictions = directSumPreservesBothRestrictionsThm{family.Add(registry.ProofEntry{
-	Name: "DirectSumPreservesBothRestrictions",
-	Key:  "prop_bf92c06eb698d68f",
+	Name:       "DirectSumPreservesBothRestrictions",
+	Key:        "prop_bf92c06eb698d68f",
+	Structural: true,
 	Build: family.Sections(Statement{
 		Binders: "∀R:comm_ring_on(A). ∀J:set(B). ∀T U V K:site_tensor(A, B).",
 		Hypotheses: []string{
@@ -75,9 +76,6 @@ var DirectSumPreservesBothRestrictions = directSumPreservesBothRestrictionsThm{f
 				tagFirst := a.TermAs[Fun[Fun[Nat, Nat], Fun[Nat, Nat]]](
 					"λu:(num → num). label_pair(number_label(0), u)")
 				labelsT := a.TermAs[Set[Fun[Nat, Nat]]]("T.labels(s)")
-				firstBlock := a.TermAs[Set[Fun[Nat, Nat]]](
-					"image(λu:(num → num). label_pair(number_label(0), u), T.labels(s))")
-				sumLabels := a.TermAs[Set[Fun[Nat, Nat]]]("site_direct_sum(R, J, T, V).labels(s)")
 				firstBlockInSum := a.Have(
 					"the first block lies among the labels of the sum",
 					"image(λu:(num → num). label_pair(number_label(0), u), T.labels(s)) ⊆ "+
@@ -121,25 +119,17 @@ var DirectSumPreservesBothRestrictions = directSumPreservesBothRestrictionsThm{f
 				sumOn := a.Have(
 					"the direct sum lies on the sites",
 					"site_tensor_on(R, J, site_direct_sum(R, J, T, V))",
-					By(onT, onV, At(site_tensor.DirectSumOn.Read(R), J, T, V)))
-				toFirstBlock := a.Have(
-					"the sum over the labels of the sum is the sum over the first block",
-					"module_sum(R.add, R.zero, site_direct_sum(R, J, T, V).labels(s), f) = "+
-						"module_sum(R.add, R.zero, image(λu:(num → num). label_pair(number_label(0), u), T.labels(s)), f)",
-					By(
-						At(site_tensor.OnLabelsFinite.Read(sumOn), s),
-						firstBlockInSum,
-						inCarrier,
-						offFirstBlock,
-						At(finite_sum.ModuleSumSupport.Read(comm_ring.AddMonoidOn.Read(R)), sumLabels, firstBlock, f)))
+					ByStructure(R, onT, onV))
 				a.Show(
-					"reindex the first block by the labels of the first summand",
-					By(
-						toFirstBlock,
+					"sum over the first block by tagging each label of the first summand",
+					ByModuleSum(
+						comm_ring.AddMonoidOn.Read(R),
+						At(site_tensor.OnLabelsFinite.Read(sumOn), s),
 						At(site_tensor.OnLabelsFinite.Read(onT), s),
+						firstBlockInSum,
 						injective,
 						inCarrier,
-						At(finite_sum.ModuleSumImage.Read(comm_ring.AddMonoidOn.Read(R)), labelsT, tagFirst, f)))
+						offFirstBlock))
 			})
 			updatedWordOn := ctx.Lemma(Statement{
 				Binders: "∀R:ring_ops(A). " +
@@ -187,7 +177,7 @@ var DirectSumPreservesBothRestrictions = directSumPreservesBothRestrictionsThm{f
 							})
 					}))
 				a.Show(
-					"a word reads a label at every active site and the zero label elsewhere",
+					"a word reads a label at every active site and the empty label elsewhere",
 					Simp(Fwd(indexed_functions.IndexedFunctionsDef)),
 					BySets(everywhere, onT, At(site_tensor.OnOutside, R, J, T)))
 			})
@@ -306,7 +296,6 @@ var DirectSumPreservesBothRestrictions = directSumPreservesBothRestrictionsThm{f
 				w *Arrow[Nat, Nat],
 				active, labelled Fact,
 			) {
-				payload := a.TermAs[Fun[Nat, Nat]]("«payload»(w)")
 				tagged := a.Have(
 					"a label of the sum is a tagged label of one summand",
 					"«payload»(w) ∈ T.labels(s) ∧ w = label_pair(number_label(0), «payload»(w)) ∨ "+
@@ -320,14 +309,14 @@ var DirectSumPreservesBothRestrictions = directSumPreservesBothRestrictionsThm{f
 							Given(func(b *Argument, first Fact) {
 								b.Show(
 									"its halves are the first tag and its payload",
-									By(first, At(site_tensor.LabelPairEval, a.TermAs[Fun[Nat, Nat]]("number_label(0)"), payload)))
+									By(first, site_tensor.LabelPairEval))
 							})),
 						RightHolds(
 							"a label of the second summand",
 							Given(func(b *Argument, second Fact) {
 								b.Show(
 									"its halves are the second tag and its payload",
-									By(second, At(site_tensor.LabelPairEval, a.TermAs[Fun[Nat, Nat]]("number_label(1)"), payload)))
+									By(second, site_tensor.LabelPairEval))
 							}))))
 			})
 			firstBlockSum := ctx.Lemma(Statement{
@@ -730,7 +719,7 @@ var DirectSumPreservesBothRestrictions = directSumPreservesBothRestrictionsThm{f
 											"off the sites",
 											func(e *Argument, outJ Fact) {
 												e.Show(
-													"the sum has the zero label there",
+													"the sum has the empty label there",
 													By(outJ, other, keeps))
 											})
 									}))
@@ -789,11 +778,11 @@ var DirectSumPreservesBothRestrictions = directSumPreservesBothRestrictionsThm{f
 				sumOn := a.Have(
 					"the direct sum lies on the sites",
 					"site_tensor_on(R, J, «sum»)",
-					By(onT, onV, At(site_tensor.DirectSumOn.Read(R), J, T, V)))
+					ByStructure(R, onT, onV))
 				mappedSumOn := a.Have(
 					"the direct sum with the mapped summand lies on the sites",
 					"site_tensor_on(R, J, «mappedSum»)",
-					By(mappedOn, onV, At(site_tensor.DirectSumOn.Read(R), J, mapped, V)))
+					ByStructure(R, mappedOn, onV))
 				entriesIn := a.Have(
 					"the block matrix takes values in the ring",
 					"∀a b:(num → num). «blockMatrix»(R, M, a, b) ∈ R.carrier",
@@ -818,7 +807,13 @@ var DirectSumPreservesBothRestrictions = directSumPreservesBothRestrictionsThm{f
 							t)
 						b.Show(
 							"the lifted map keeps the labels of the sum there",
-							By(mappedSumOn, isWord, WordLabelAtSite.At(ops, J, mappedSum, x, t), liftKeeps, other, sameLabels))
+							By(
+								mappedSumOn,
+								isWord,
+								site_tensor.WordLabelAtSite.At(ops, J, mappedSum, x, t),
+								liftKeeps,
+								other,
+								sameLabels))
 					}))
 				liftedWord := a.Have(
 					"the word is a word of the lifted map, which has the same labels",
@@ -831,7 +826,7 @@ var DirectSumPreservesBothRestrictions = directSumPreservesBothRestrictionsThm{f
 						sumOn,
 						active,
 						liftedWord,
-						SiteMapCoefficient.At(
+						site_tensor.SiteMapCoefficient.At(
 							ops,
 							J,
 							sum,
@@ -882,7 +877,7 @@ var DirectSumPreservesBothRestrictions = directSumPreservesBothRestrictionsThm{f
 				finiteLabels := a.Have(
 					"the sum has finitely many labels at s",
 					"finite(«sum».labels(s))",
-					By(At(site_tensor.OnLabelsFinite.Read(sumOn), s)))
+					ByStructure(sumOn))
 				sumCoefficient := a.Have(
 					"updating the word at s by a label of the same tag keeps the tag tests",
 					Statement{
@@ -974,8 +969,8 @@ var DirectSumPreservesBothRestrictions = directSumPreservesBothRestrictionsThm{f
 								active,
 								mappedOn,
 								payloadLabels,
-								LabelledWordOnSites.At(ops, J, mapped, payloads),
-								SiteMapCoefficient.At(ops, J, T, s, L, M, payloads)))
+								site_tensor.LabelledWordOnSites.At(ops, J, mapped, payloads),
+								site_tensor.SiteMapCoefficient.At(ops, J, T, s, L, M, payloads)))
 						b.Show(
 							"both sides are the same row sum",
 							By(
@@ -1008,7 +1003,7 @@ var DirectSumPreservesBothRestrictions = directSumPreservesBothRestrictionsThm{f
 										active,
 										mappedSumOn,
 										isWord,
-										WordLabelAtSite.At(ops, J, mappedSum, x, s),
+										site_tensor.WordLabelAtSite.At(ops, J, mappedSum, x, s),
 										At(sumLabelIsTaggedPair, ops, J, mapped, V, s, xs)))
 								xsLabelled := c.Have(
 									"the label at s is a label of the sum",
@@ -1125,14 +1120,11 @@ var DirectSumPreservesBothRestrictions = directSumPreservesBothRestrictionsThm{f
 				sumOn := a.Have(
 					"the direct sum lies on the sites",
 					"site_tensor_on(R, J, «sum»)",
-					By(onT, onV, At(site_tensor.DirectSumOn.Read(R), J, T, V)))
+					ByStructure(R, onT, onV))
 				mappedSumOn := a.Have(
 					"the direct sum with the mapped summand lies on the sites",
 					"site_tensor_on(R, J, «mappedSum»)",
-					By(
-						mappedOn,
-						onV,
-						At(site_tensor.DirectSumOn.Read(R), J, a.TermAs[SiteTensor[A, B]]("site_map(R, s, L, M, T)"), V)))
+					ByStructure(R, mappedOn, onV))
 				entriesIn := a.Have(
 					"the block matrix takes values in the ring",
 					"∀a b:(num → num). «blockMatrix»(R, M, a, b) ∈ R.carrier",
@@ -1245,14 +1237,11 @@ var DirectSumPreservesBothRestrictions = directSumPreservesBothRestrictionsThm{f
 				sumOn := a.Have(
 					"the direct sum lies on the sites",
 					"site_tensor_on(R, J, site_direct_sum(R, J, T, V))",
-					By(onT, onV, At(site_tensor.DirectSumOn.Read(R), J, T, V)))
+					ByStructure(R, onT, onV))
 				mappedSumOn := a.Have(
 					"the direct sum with the mapped summand lies on the sites",
 					"site_tensor_on(R, J, site_direct_sum(R, J, site_map(R, s, L, M, T), V))",
-					By(
-						mappedOn,
-						onV,
-						At(site_tensor.DirectSumOn.Read(R), J, a.TermAs[SiteTensor[A, B]]("site_map(R, s, L, M, T)"), V)))
+					ByStructure(R, mappedOn, onV))
 				entriesIn := a.Have(
 					"the block matrix takes values in the ring",
 					"∀a b:(num → num). «blockMatrix»(R, M, a, b) ∈ R.carrier",

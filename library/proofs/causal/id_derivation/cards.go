@@ -3,10 +3,10 @@ package id_derivation
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/causal/do_derivation"
-	"github.com/euc-ai/xugo/library/proofs/relations/graph/d_separation"
-	"github.com/euc-ai/xugo/library/proofs/relations/graph/dag"
-	"github.com/euc-ai/xugo/library/proofs/relations/graph/latent_projection"
-	"github.com/euc-ai/xugo/library/proofs/relations/graph/mixed_graph"
+	"github.com/euc-ai/xugo/library/proofs/graph/d_separation"
+	"github.com/euc-ai/xugo/library/proofs/graph/dag"
+	"github.com/euc-ai/xugo/library/proofs/graph/latent_projection"
+	"github.com/euc-ai/xugo/library/proofs/graph/mixed_graph"
 	"github.com/euc-ai/xugo/library/registry"
 )
 

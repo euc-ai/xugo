@@ -20,23 +20,19 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
-	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
 // StabilizerPreservesOrder — an automorphism of E over F that maps the prime
-// W onto itself keeps the order at W of every nonzero element of E. On a
-// nonzero integer the order is read off the powers of W it lies in, which the
-// automorphism maps onto themselves; a nonzero element is a quotient of two
-// nonzero integers, whose orders subtract.
+// W onto itself keeps the order at W of every nonzero element of E: it is a
+// ring automorphism of E and of its integers carrying W onto W.
 var StabilizerPreservesOrder = stabilizerPreservesOrderThm{family.Add(registry.ProofEntry{
 	Name: "StabilizerPreservesOrder",
 	Key:  "prop_8ae9e8495b361f87",
-	Build: family.Sections(Statement{
+	Build: family.Theorem(Statement{
 		Binders: "∀F E:field_ops(complex). ∀W:set(complex). ∀g:permutation(complex). ∀x:complex.",
 		Hypotheses: []string{
 			"nf_host(E)",
@@ -47,320 +43,59 @@ var StabilizerPreservesOrder = stabilizerPreservesOrderThm{family.Add(registry.P
 		},
 		Conclusion: "nf_order(E, W, permutation_map(g, x)) = nf_order(E, W, x)",
 	},
-		func(ctx *Script, headline string) *GoalStackNode {
-			primePowerMembershipInvariant := ctx.Lemma(Statement{
-				Binders: "∀E:field_ops(complex). ∀W:set(complex). ∀g:permutation(complex). ∀n:num. ∀x:complex.",
-				Hypotheses: []string{
-					"nf_host(E)",
-					"nf_prime(E, W)",
-					"ring_isomorphism(nf_integers(E), nf_integers(E), permutation_map(g))",
-					"image(permutation_map(g), W) = W",
-				},
-				Conclusion: "permutation_map(g, x) ∈ ideal_pow(nf_integers(E), W, n) ⇔ " +
-					"x ∈ ideal_pow(nf_integers(E), W, n)",
-			},
-				func(
-					a *Argument,
-					E *Expr[FieldOps[Complex]],
-					W *Expr[Set[Complex]],
-					g *Expr[Permutation[Complex]],
-					n *Expr[Nat],
-					x *Expr[Complex],
-					host, prime, integerAutomorphism, fixesPrime Fact,
-				) {
-					gMap := a.TermAs[Fun[Complex, Complex]]("permutation_map(g)")
-					integerRing := a.Have(
-						"The integers of E form a commutative ring",
-						"comm_ring_on(nf_integers(E))",
-						By(host, number_field_places.IntegersCommRing.At(E)),
-					)
-					primeIdeal := a.Have(
-						"W is an ideal of the integers of E",
-						"ring_ideal(nf_integers(E), W)",
-						By(host, prime, number_field_places.NonzeroPrimeIdeal.At(E, W)),
-					)
-					fixedPrimePower := a.Have(
-						"g maps W, and hence its n-th power, onto itself",
-						"image(permutation_map(g), ideal_pow(nf_integers(E), W, n)) = ideal_pow(nf_integers(E), W, n)",
-						By(
-							primeIdeal,
-							fixesPrime,
-							integerAutomorphism,
-							ring_homomorphism.IdealPowerImage.Read(integerRing).At(
-								a.TermAs[RingOps[Complex]]("nf_integers(E)"),
-								gMap,
-								W,
-								n)),
-					)
-					permutationInjective := a.Have(
-						"g is one-to-one",
-						"injective_on(𝕌, permutation_map(g))",
-						By(symmetric_group.MapBijective.At(g)),
-					)
-					a.Show(
-						"Invert the automorphism to recover ideal membership",
-						BySets(
-							fixedPrimePower,
-							permutationInjective,
-							functions.InjectiveOnDef.At(a.TermAs[Set[Complex]]("𝕌"), gMap)),
-					)
-				})
-			nonnegativeCutsDetermineOrder := ctx.Lemma(Statement{
-				Binders: "∀u v:int.",
-				Hypotheses: []string{
-					"0 ≤ u",
-					"0 ≤ v",
-					"∀n:num. n ≤ u ⇔ n ≤ v",
-				},
-				Conclusion: "u = v",
-			},
-				func(a *Argument, u, v *Expr[Int], uNonneg, vNonneg, sameCuts Fact) {
-					equalIntegerLowerBounds := a.Have(
-						"u and v have the same nonnegative lower bounds in ℤ",
-						"∀i:int. 0 ≤ i ⇒ (i ≤ u ⇔ i ≤ v)",
-						By(sameCuts, int_embed.ForallNonneg.At(a.TermAs[Set[Int]]("λi:int. i ≤ u ⇔ i ≤ v"))),
-					)
-					a.Show(
-						"Each of u and v is a lower bound of the other",
-						ByArith(uNonneg, vNonneg, At(equalIntegerLowerBounds, u), At(equalIntegerLowerBounds, v)),
-					)
-				})
-			stabilizerOrderOnIntegers := ctx.Lemma(Statement{
-				Binders: "∀E:field_ops(complex). ∀W:set(complex). ∀g:permutation(complex). ∀x:complex.",
-				Hypotheses: []string{
-					"nf_host(E)",
-					"nf_prime(E, W)",
-					"ring_isomorphism(nf_integers(E), nf_integers(E), permutation_map(g))",
-					"image(permutation_map(g), W) = W",
-					"x ∈ nf_integers(E).carrier",
-					"x ≠ E.zero",
-				},
-				Conclusion: "nf_order(E, W, permutation_map(g, x)) = nf_order(E, W, x)",
-			},
-				func(
-					a *Argument,
-					E *Expr[FieldOps[Complex]],
-					W *Expr[Set[Complex]],
-					g *Expr[Permutation[Complex]],
-					x *Expr[Complex],
-					host, prime, integerAutomorphism, fixesPrime, xIntegral, nonzero Fact,
-				) {
-					integersE := a.TermAs[RingOps[Complex]]("nf_integers(E)")
-					gMap := a.TermAs[Fun[Complex, Complex]]("permutation_map(g)")
-					transformed := a.TermAs[Complex]("permutation_map(g, x)")
-					integerAction := a.Have(
-						"g restricts to a ring homomorphism of the integers of E",
-						"ring_homomorphism(nf_integers(E), nf_integers(E), permutation_map(g))",
-						By(integerAutomorphism, ring_homomorphism.RingIsomorphismDef.At(integersE, integersE, gMap)),
-					)
-					transformedInteger := a.Have(
-						"g(x) is an integer of E",
-						"permutation_map(g, x) ∈ nf_integers(E).carrier",
-						By(xIntegral, At(ring_homomorphism.MapIn.Read(integerAction), x)),
-					)
-					fixesZero := a.Have(
-						"g fixes zero",
-						"permutation_map(g, E.zero) = E.zero",
-						By(ring_homomorphism.MapZero.Read(integerAction)),
-					)
-					permutationInjective := a.Have(
-						"g is one-to-one",
-						"injective_on(𝕌, permutation_map(g))",
-						By(symmetric_group.MapBijective.At(g)),
-					)
-					transformedNonzero := a.Have(
-						"g(x) is not zero",
-						"permutation_map(g, x) ≠ E.zero",
-						BySets(
-							nonzero,
-							fixesZero,
-							permutationInjective,
-							functions.InjectiveOnDef.At(a.TermAs[Set[Complex]]("𝕌"), gMap)),
-					)
-					nonnegativeOrders := a.Have(
-						"The orders of the integers g(x) and x are nonnegative",
-						"0 ≤ nf_order(E, W, permutation_map(g, x)) ∧ 0 ≤ nf_order(E, W, x)",
-						By(
-							prime,
-							xIntegral,
-							nonzero,
-							host,
-							transformedInteger,
-							transformedNonzero,
-							number_field_places.IntegralOrder.At(E, W, transformed),
-							number_field_places.IntegralOrder.At(E, W, x)),
-					)
-					equalIdealThresholds := a.Have(
-						"g(x) and x lie in the same powers of W, so their orders have the same lower bounds",
-						"∀n:num. n ≤ nf_order(E, W, permutation_map(g, x)) ⇔ n ≤ nf_order(E, W, x)",
-						a.ForEach(func(n *Expr[Nat]) Action {
-							return By(
-								host,
-								prime,
-								integerAutomorphism,
-								fixesPrime,
-								xIntegral,
-								nonzero,
-								transformedInteger,
-								transformedNonzero,
-								local_fields.PrimePowerByOrder.At(E, W, n, transformed),
-								local_fields.PrimePowerByOrder.At(E, W, n, x),
-								At(primePowerMembershipInvariant, E, W, g, n, x))
-						}),
-					)
-					a.Show(
-						"The same prime-power tests determine the same order",
-						By(
-							nonnegativeOrders,
-							equalIdealThresholds,
-							At(
-								nonnegativeCutsDetermineOrder,
-								a.TermAs[Int]("nf_order(E, W, permutation_map(g, x))"),
-								a.TermAs[Int]("nf_order(E, W, x)"))),
-					)
-				})
-			return ctx.Theorem(headline,
-				func(
-					a *Argument,
-					F, E *Expr[FieldOps[Complex]],
-					W *Expr[Set[Complex]],
-					g *Expr[Permutation[Complex]],
-					x *Expr[Complex],
-					host, prime, stabilizer, xIn, nonzero Fact,
-				) {
-					ringE := a.TermAs[RingOps[Complex]]("field_ring(E)")
-					gMap := a.TermAs[Fun[Complex, Complex]]("permutation_map(g)")
-					automorphism := a.Have(
-						"g is an automorphism of E over F",
-						"g ∈ field_automorphisms(E, F.carrier, E.carrier)",
-						BySets(Normalized, stabilizer, number_field_places.NfStabilizerDef.At(F, E, W)),
-					)
-					fixesPrime := a.Have(
-						"g maps W onto itself",
-						"image(permutation_map(g), W) = W",
-						BySets(stabilizer, number_field_places.NfStabilizerDef.At(F, E, W)),
-					)
-					integerAutomorphism := a.Have(
-						"g restricts to a ring automorphism of the integers of E",
-						"ring_isomorphism(nf_integers(E), nf_integers(E), permutation_map(g))",
-						By(
-							host,
-							automorphism,
-							number_field_places.IntegersSubring.At(E),
-							galois_primes.AutomorphismRestrictsToIntegers.At(E, a.TermAs[Set[Complex]]("F.carrier"), g)),
-					)
-					globalField := a.Have(
-						"E is a field",
-						"field_on(E)",
-						By(host, number_field_places.IntegersSubring.At(E)),
-					)
-					globalRingIsomorphism := a.Have(
-						"g is a ring automorphism of E",
-						"ring_isomorphism(field_ring(E), field_ring(E), permutation_map(g))",
-						By(
-							automorphism,
-							field_automorphism.FieldAutomorphismsAsRingAutomorphisms.Read(globalField).At(
-								a.TermAs[Set[Complex]]("F.carrier"))),
-					)
-					globalRingMap := a.Have(
-						"g is a ring homomorphism of E",
-						"ring_homomorphism(field_ring(E), field_ring(E), permutation_map(g))",
-						By(globalRingIsomorphism, ring_homomorphism.RingIsomorphismDef.At(ringE, ringE, gMap)),
-					)
-					numerator, denominator, clearedDenominator := a.Obtain2As[Complex, Complex](
-						"x·d = a for nonzero integers a and d of E",
-						"∃a d:complex. "+
-							"    a ∈ nf_integers(E).carrier ∧ "+
-							"    d ∈ nf_integers(E).carrier ∧ "+
-							"    a ≠ E.zero ∧ "+
-							"    d ≠ E.zero ∧ "+
-							"    E.mul(x, d) = a",
-						By(
-							host,
-							xIn,
-							nonzero,
-							number_field_places.ClearDenominator.At(E, x),
-							number_field_places.HostOperations.At(E)),
-					)
-					denominatorInField := a.Have(
-						"d lies in E",
-						"d ∈ E.carrier",
-						BySets(host, clearedDenominator, number_field_places.HostRingOperations.At(E)),
-					)
-					nonzeroImages := a.Have(
-						"g(x) and g(d) are nonzero elements of E",
-						"permutation_map(g, x) ∈ E.carrier ∧ "+
-							"permutation_map(g, d) ∈ E.carrier ∧ "+
-							"permutation_map(g, x) ≠ E.zero ∧ "+
-							"permutation_map(g, d) ≠ E.zero",
-						By(
-							xIn,
-							nonzero,
-							clearedDenominator,
-							denominatorInField,
-							field.FieldRingDef,
-							globalRingIsomorphism,
-							At(ring_homomorphism.MapIn.Read(globalRingMap), x),
-							At(ring_homomorphism.MapIn.Read(globalRingMap), denominator),
-							At(ring_homomorphism.ZeroIffImageZero.Read(globalRingMap), x),
-							At(ring_homomorphism.ZeroIffImageZero.Read(globalRingMap), denominator),
-							ring_homomorphism.RingIsomorphismDef.At(ringE, ringE, gMap)),
-					)
-					transformedNumerator := a.Have(
-						"g(x)·g(d) = g(a)",
-						"E.mul(permutation_map(g, x), permutation_map(g, d)) = permutation_map(g, a)",
-						By(
-							xIn,
-							clearedDenominator,
-							denominatorInField,
-							field.FieldRingDef,
-							At(ring_homomorphism.MapMul.Read(globalRingMap), x, denominator)),
-					)
-					numeratorDenominatorOrders := a.Have(
-						"g keeps the orders of the integers a and d",
-						"nf_order(E, W, permutation_map(g, a)) = nf_order(E, W, a) ∧ "+
-							"nf_order(E, W, permutation_map(g, d)) = nf_order(E, W, d)",
-						By(
-							host,
-							prime,
-							integerAutomorphism,
-							fixesPrime,
-							clearedDenominator,
-							At(stabilizerOrderOnIntegers, E, W, g, numerator),
-							At(stabilizerOrderOnIntegers, E, W, g, denominator)),
-					)
-					transformedProductOrder := a.Have(
-						"The order of g(x)·g(d) is the sum of the orders of g(x) and g(d)",
-						"nf_order(E, W, permutation_map(g, x)) + nf_order(E, W, permutation_map(g, d)) = "+
-							"nf_order(E, W, permutation_map(g, a))",
-						By(
-							host,
-							nonzeroImages,
-							transformedNumerator,
-							number_field_places.HostOperations.At(E),
-							number_field_places.OrderProduct.At(
-								E,
-								W,
-								a.TermAs[Complex]("permutation_map(g, x)"),
-								a.TermAs[Complex]("permutation_map(g, d)"))),
-					)
-					originalProductOrder := a.Have(
-						"The order of x·d is the sum of the orders of x and d",
-						"nf_order(E, W, x) + nf_order(E, W, d) = nf_order(E, W, a)",
-						By(
-							host,
-							xIn,
-							nonzero,
-							clearedDenominator,
-							denominatorInField,
-							number_field_places.HostOperations.At(E),
-							number_field_places.OrderProduct.At(E, W, x, denominator)),
-					)
-					a.Show(
-						"Subtract the common denominator order from the two product orders",
-						ByArith(transformedProductOrder, originalProductOrder, numeratorDenominatorOrders),
-					)
-				})
+		func(
+			a *Argument,
+			F, E *Expr[FieldOps[Complex]],
+			W *Expr[Set[Complex]],
+			g *Expr[Permutation[Complex]],
+			x *Expr[Complex],
+			host, prime, stabilizer, xIn, nonzero Fact,
+		) {
+			automorphism := a.Have(
+				"g is an automorphism of E over F",
+				"g ∈ field_automorphisms(E, F.carrier, E.carrier)",
+				BySets(Normalized, stabilizer, number_field_places.NfStabilizerDef.At(F, E, W)),
+			)
+			fixesPrime := a.Have(
+				"g maps W onto itself",
+				"image(permutation_map(g), W) = W",
+				BySets(stabilizer, number_field_places.NfStabilizerDef.At(F, E, W)),
+			)
+			integerAutomorphism := a.Have(
+				"g restricts to a ring automorphism of the integers of E",
+				"ring_isomorphism(nf_integers(E), nf_integers(E), permutation_map(g))",
+				By(
+					host,
+					automorphism,
+					number_field_places.IntegersSubring.At(E),
+					galois_primes.AutomorphismRestrictsToIntegers.At(E, a.TermAs[Set[Complex]]("F.carrier"), g)),
+			)
+			globalField := a.Have(
+				"E is a field",
+				"field_on(E)",
+				By(host, number_field_places.IntegersSubring.At(E)),
+			)
+			globalRingIsomorphism := a.Have(
+				"g is a ring automorphism of E",
+				"ring_isomorphism(field_ring(E), field_ring(E), permutation_map(g))",
+				By(
+					automorphism,
+					field_automorphism.FieldAutomorphismsAsRingAutomorphisms.Read(globalField).At(
+						a.TermAs[Set[Complex]]("F.carrier"))),
+			)
+			a.Show(
+				"a ring automorphism of E and of its integers carrying W onto W keeps the order at W",
+				By(
+					host,
+					prime,
+					globalRingIsomorphism,
+					integerAutomorphism,
+					fixesPrime,
+					xIn,
+					nonzero,
+					number_field_places.HostOperations.At(E),
+					At(galois_primes.ConjugateOrder, E, W, W, g, x)),
+			)
 		}),
 })}
 

@@ -12,7 +12,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_context"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_window"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/term_circuit"
@@ -28,12 +28,40 @@ import (
 // signature spells it. A proof file of this family names them bare.
 type (
 	Complex                      = complex_field.Complex
-	ConeContext[X TypePhantom]   = cone_value.ConeContext[X]
+	ConeContext[X TypePhantom]   = cone_context.ConeContext[X]
 	GateTerm[X TypePhantom]      = term_circuit.GateTerm[X]
 	GroupOps[X TypePhantom]      = group.GroupOps[X]
 	SiteTensor[X, Y TypePhantom] = site_tensor.SiteTensor[X, Y]
 	WindowSystem[X TypePhantom]  = tensor_window.WindowSystem[X]
 )
+
+type bandResidueTapSuppliedThm struct{ entry *registry.ProofEntry }
+
+func (th bandResidueTapSuppliedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th bandResidueTapSuppliedThm) DepName() string { return th.entry.Name }
+
+func (th bandResidueTapSuppliedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th bandResidueTapSuppliedThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th bandResidueTapSuppliedThm) At[Type0 TypePhantom](H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], p ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Type0]]], C ext.Typed[ext.Fun[ext.Prod[Nat, Type0], ConeContext[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]], v ext.Typed[Nat], L ext.Typed[ext.Fun2[Nat, Complex, Bool]], I ext.Typed[ext.Prod[Real, Real]], a, h ext.Typed[Real], E ext.Typed[ext.Set[ext.Fun[Nat, Real]]], J ext.Typed[Nat], B ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Real], Bool]], u ext.Typed[ext.Fun[Nat, Real]], x ext.Typed[ext.Fun2[ext.Prod[Nat, Type0], ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.Inst[Type0]().At(H, p, t, V, Z, C, v, L, I, a, h, E, J, B, u, x)
+}
+
+type bandResidueTapSuppliedReading struct{ fact Fact }
+
+func (th bandResidueTapSuppliedReading) AsFact() Fact { return th.fact }
+
+func (th bandResidueTapSuppliedThm) Read(instance any) bandResidueTapSuppliedReading {
+	return bandResidueTapSuppliedReading{fact: Read(th.entry, instance)}
+}
+
+func (th bandResidueTapSuppliedReading) At[Type0 TypePhantom](C ext.Typed[ext.Fun[ext.Prod[Nat, Type0], ConeContext[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]], v ext.Typed[Nat], L ext.Typed[ext.Fun2[Nat, Complex, Bool]], I ext.Typed[ext.Prod[Real, Real]], a, h ext.Typed[Real], E ext.Typed[ext.Set[ext.Fun[Nat, Real]]], J ext.Typed[Nat], B ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Real], Bool]], u ext.Typed[ext.Fun[Nat, Real]], x ext.Typed[ext.Fun2[ext.Prod[Nat, Type0], ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.fact.At(C, v, L, I, a, h, E, J, B, u, x)
+}
 
 type dilationOrbitDefThm struct{ entry *registry.ProofEntry }
 
@@ -559,6 +587,34 @@ func (th teichmullerLiftTappedReading) At[Type0 TypePhantom](C ext.Typed[ext.Fun
 	return th.fact.At(C, I, a, v, y)
 }
 
+type windowBelowSuppliedThm struct{ entry *registry.ProofEntry }
+
+func (th windowBelowSuppliedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowBelowSuppliedThm) DepName() string { return th.entry.Name }
+
+func (th windowBelowSuppliedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowBelowSuppliedThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th windowBelowSuppliedThm) At[Type0 TypePhantom](H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], p ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Type0]]], C ext.Typed[ext.Fun[ext.Prod[Nat, Type0], ConeContext[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]], I ext.Typed[ext.Prod[Real, Real]], a ext.Typed[Real], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], x ext.Typed[ext.Fun2[ext.Prod[Nat, Type0], ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.Inst[Type0]().At(H, p, t, V, Z, C, I, a, f, g, x)
+}
+
+type windowBelowSuppliedReading struct{ fact Fact }
+
+func (th windowBelowSuppliedReading) AsFact() Fact { return th.fact }
+
+func (th windowBelowSuppliedThm) Read(instance any) windowBelowSuppliedReading {
+	return windowBelowSuppliedReading{fact: Read(th.entry, instance)}
+}
+
+func (th windowBelowSuppliedReading) At[Type0 TypePhantom](C ext.Typed[ext.Fun[ext.Prod[Nat, Type0], ConeContext[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]], I ext.Typed[ext.Prod[Real, Real]], a ext.Typed[Real], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], x ext.Typed[ext.Fun2[ext.Prod[Nat, Type0], ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.fact.At(C, I, a, f, g, x)
+}
+
 type windowDescentThm struct{ entry *registry.ProofEntry }
 
 func (th windowDescentThm) Entry() *registry.ProofEntry { return th.entry }
@@ -643,6 +699,34 @@ func (th windowDescentRestrictionReading) At(κ ext.Typed[Real], I ext.Typed[ext
 	return th.fact.At(κ, I, a, f, L, J)
 }
 
+type windowFloorSuppliedThm struct{ entry *registry.ProofEntry }
+
+func (th windowFloorSuppliedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowFloorSuppliedThm) DepName() string { return th.entry.Name }
+
+func (th windowFloorSuppliedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowFloorSuppliedThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th windowFloorSuppliedThm) At[Type0 TypePhantom](H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], p ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Type0]]], C ext.Typed[ext.Fun[ext.Prod[Nat, Type0], ConeContext[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]], I ext.Typed[ext.Prod[Real, Real]], a, h ext.Typed[Real], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], x ext.Typed[ext.Fun2[ext.Prod[Nat, Type0], ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.Inst[Type0]().At(H, p, t, V, Z, C, I, a, h, f, x)
+}
+
+type windowFloorSuppliedReading struct{ fact Fact }
+
+func (th windowFloorSuppliedReading) AsFact() Fact { return th.fact }
+
+func (th windowFloorSuppliedThm) Read(instance any) windowFloorSuppliedReading {
+	return windowFloorSuppliedReading{fact: Read(th.entry, instance)}
+}
+
+func (th windowFloorSuppliedReading) At[Type0 TypePhantom](C ext.Typed[ext.Fun[ext.Prod[Nat, Type0], ConeContext[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]], I ext.Typed[ext.Prod[Real, Real]], a, h ext.Typed[Real], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], x ext.Typed[ext.Fun2[ext.Prod[Nat, Type0], ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.fact.At(C, I, a, h, f, x)
+}
+
 type windowFrobeniusSupplyThm struct{ entry *registry.ProofEntry }
 
 func (th windowFrobeniusSupplyThm) Entry() *registry.ProofEntry { return th.entry }
@@ -699,6 +783,34 @@ func (th windowGateSupplyReading) At[Type0 TypePhantom](C ext.Typed[ext.Fun[ext.
 	return th.fact.At(C, Y, Q, y, N, u_1, u_2, J, a, f_1, f_2, g)
 }
 
+type windowMaxSuppliedThm struct{ entry *registry.ProofEntry }
+
+func (th windowMaxSuppliedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowMaxSuppliedThm) DepName() string { return th.entry.Name }
+
+func (th windowMaxSuppliedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowMaxSuppliedThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th windowMaxSuppliedThm) At[Type0 TypePhantom](H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], p ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Type0]]], C ext.Typed[ext.Fun[ext.Prod[Nat, Type0], ConeContext[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]], I ext.Typed[ext.Prod[Real, Real]], a ext.Typed[Real], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], x ext.Typed[ext.Fun2[ext.Prod[Nat, Type0], ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.Inst[Type0]().At(H, p, t, V, Z, C, I, a, f, g, x)
+}
+
+type windowMaxSuppliedReading struct{ fact Fact }
+
+func (th windowMaxSuppliedReading) AsFact() Fact { return th.fact }
+
+func (th windowMaxSuppliedThm) Read(instance any) windowMaxSuppliedReading {
+	return windowMaxSuppliedReading{fact: Read(th.entry, instance)}
+}
+
+func (th windowMaxSuppliedReading) At[Type0 TypePhantom](C ext.Typed[ext.Fun[ext.Prod[Nat, Type0], ConeContext[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]], I ext.Typed[ext.Prod[Real, Real]], a ext.Typed[Real], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], x ext.Typed[ext.Fun2[ext.Prod[Nat, Type0], ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.fact.At(C, I, a, f, g, x)
+}
+
 type windowProductSupplyThm struct{ entry *registry.ProofEntry }
 
 func (th windowProductSupplyThm) Entry() *registry.ProofEntry { return th.entry }
@@ -725,6 +837,34 @@ func (th windowProductSupplyThm) Read(instance any) windowProductSupplyReading {
 
 func (th windowProductSupplyReading) At[Type0 TypePhantom](C ext.Typed[ext.Fun[ext.Prod[Nat, Type0], ConeContext[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]], I ext.Typed[ext.Prod[Real, Real]], a ext.Typed[Real], l ext.Typed[Nat], J ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Real], Real]], g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], x ext.Typed[ext.Fun3[Nat, ext.Prod[Nat, Type0], ext.Fun[Nat, Nat], Nat]]) Fact {
 	return th.fact.At(C, I, a, l, J, f, g, x)
+}
+
+type windowRectangleUnionSuppliedThm struct{ entry *registry.ProofEntry }
+
+func (th windowRectangleUnionSuppliedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowRectangleUnionSuppliedThm) DepName() string { return th.entry.Name }
+
+func (th windowRectangleUnionSuppliedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowRectangleUnionSuppliedThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th windowRectangleUnionSuppliedThm) At[Type0 TypePhantom](H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], p ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Type0]]], C ext.Typed[ext.Fun[ext.Prod[Nat, Type0], ConeContext[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]], I ext.Typed[ext.Prod[Real, Real]], a, h ext.Typed[Real], B ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Real], Bool]], x ext.Typed[ext.Fun2[ext.Prod[Nat, Type0], ext.Fun[Nat, Nat], Nat]], n ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(H, p, t, V, Z, C, I, a, h, B, x, n)
+}
+
+type windowRectangleUnionSuppliedReading struct{ fact Fact }
+
+func (th windowRectangleUnionSuppliedReading) AsFact() Fact { return th.fact }
+
+func (th windowRectangleUnionSuppliedThm) Read(instance any) windowRectangleUnionSuppliedReading {
+	return windowRectangleUnionSuppliedReading{fact: Read(th.entry, instance)}
+}
+
+func (th windowRectangleUnionSuppliedReading) At[Type0 TypePhantom](C ext.Typed[ext.Fun[ext.Prod[Nat, Type0], ConeContext[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]], I ext.Typed[ext.Prod[Real, Real]], a, h ext.Typed[Real], B ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Real], Bool]], x ext.Typed[ext.Fun2[ext.Prod[Nat, Type0], ext.Fun[Nat, Nat], Nat]], n ext.Typed[Nat]) Fact {
+	return th.fact.At(C, I, a, h, B, x, n)
 }
 
 type windowResidueFieldProductThm struct{ entry *registry.ProofEntry }

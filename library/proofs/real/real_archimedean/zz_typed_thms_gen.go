@@ -116,3 +116,15 @@ func (th posIffExistsSmallInvThm) AsFact() Fact { return proof.NamedFact(th) }
 func (th posIffExistsSmallInvThm) At(e ext.Typed[Real]) Fact {
 	return At(th.entry, e)
 }
+
+type shiftedMultiplesBoundThm struct{ entry *registry.ProofEntry }
+
+func (th shiftedMultiplesBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th shiftedMultiplesBoundThm) DepName() string { return th.entry.Name }
+
+func (th shiftedMultiplesBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th shiftedMultiplesBoundThm) At(a, b ext.Typed[Real]) Fact {
+	return At(th.entry, a, b)
+}

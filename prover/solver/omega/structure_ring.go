@@ -71,6 +71,7 @@ import (
 	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/dsl"
 	"github.com/euc-ai/xugo/ext/prop"
+	"github.com/euc-ai/xugo/utils"
 )
 
 // Structure predicate names, as the algebra chapters mint them. omega
@@ -1124,6 +1125,11 @@ type boundRing struct {
 	// real is not zero (embeddedNonzero): the decision's policy admits the
 	// real layer and its bundle is installed.
 	realEvidence bool
+	// stop is the poll of the decision's context (ArithPolicy.Stop), nil
+	// where that context is never done. It is polled before each law is
+	// read at the ring (at): every step of the ring's normal form reads
+	// one, so one law's reading is the unit a cut waits for.
+	stop func(where string)
 }
 
 // at instantiates a law's body binders at args through the ring's
@@ -1131,6 +1137,9 @@ type boundRing struct {
 // (unguarded), on a carrier set its guard discharged from the
 // decision's memberships at this instance.
 func (b *boundRing) at(law *prop.PropWrapper, lead []Term, fact *prop.PropWrapper, args ...Term) *prop.PropWrapper {
+	if b.stop != nil {
+		b.stop("inside a structure ring decision, before a law is read")
+	}
 	if b.sr.universe {
 		return b.sr.unguarded(law, lead, fact, b.members).ConclForAllInsts(args...)
 	}
@@ -1409,7 +1418,7 @@ func (sr *structureRing) bind(hyps []Term) *boundRing {
 		fold := atRing(laws.AddPowMul, aT, bT) // ⊢ pow(a · b) = pow a · pow b
 		return fold.EqSym().EqTrans(natEq.LeftApply(powHead)), true
 	}
-	ring.mulSort, ring.decomposeStar = buildMulSort(c.mul, dom.matchStar, ring.commuteMUL, ring.associateMUL)
+	ring.mulSort, ring.decomposeStar = buildMulSort(dom, c.mul, ring.commuteMUL, ring.associateMUL)
 	ring.literalBridge = func(t Term, n _Integer) *prop.PropWrapper {
 		switch {
 		case t.AlphaEquals(c.zero):
@@ -1451,6 +1460,13 @@ func (sr *structureRing) bind(hyps []Term) *boundRing {
 		return unfold(cnt)
 	}
 	ring.powSpelling = sr.powerSpelling
+	// A monomial's factor is spelled as the monoid power itself, and two
+	// powers of one base multiply by the monoid's PowAdd.
+	dom.pow = func(base, exponent Term) Term { return ext.Apply(monoidPow, c.mul, c.one, base, exponent) }
+	dom.literalPowersOnly = true
+	ring.powAdd = func(m, a, b Term) *prop.PropWrapper {
+		return bound.at(laws.PowAdd, mulMonoid, sr.monoidMul, m, a, b)
+	}
 	if c.fieldRecord != nil {
 		ring.quotientUnfold = func(u, v Term) *prop.PropWrapper {
 			return bound.at(laws.DivMulInv, []Term{c.fieldRecord}, sr.fieldFact, u, v)
@@ -1731,6 +1747,7 @@ func StructureRingContent(p core.Prop) (content, viaInstance bool) {
 func structureLeaves(hyps []Term, policy ArithPolicy, reader *LibraryReader) (moveAcross, decide prop.Rewrite) {
 	instances := policy.StructureInstances
 	realEvidence := policy.Real && realLemmaBundle != nil
+	stop := utils.Stopper(policy.Stop)
 	// binder binds each ring to a context once.
 	binder := func(context []Term) func(*structureRing) *boundRing {
 		bound := map[*structureRing]*boundRing{}
@@ -1740,6 +1757,7 @@ func structureLeaves(hyps []Term, policy ArithPolicy, reader *LibraryReader) (mo
 			}
 			b := sr.bind(context)
 			b.realEvidence = realEvidence
+			b.stop = stop
 			bound[sr] = b
 			return b
 		}
@@ -1823,12 +1841,13 @@ func structureLeaves(hyps []Term, policy ArithPolicy, reader *LibraryReader) (mo
 
 // proveEq proves Γ ⊢ l = r at this ring from the context, the atoms'
 // memberships checked by the caller: as a hypothesis, as a ring
-// identity, or as an integer combination of the context's equations —
-// at a field, of those, the cofactors of the context's zero products
-// and what its equations leave once a common factor is cancelled
-// (structure_refute.go), and the unit facts the sequent's inverse atoms
-// ask for (structure_unit_facts.go), tried only once the context's
-// equations alone decline.
+// identity, or as an integer combination of the context's equations and
+// of their readings at the monomials their products divide
+// (equationsAtMultiples) — at a field, of those, the cofactors of the
+// context's zero products and what its equations leave once a common
+// factor is cancelled (structure_refute.go), and the unit facts the
+// sequent's inverse atoms ask for (structure_unit_facts.go), tried only
+// once the context's equations alone decline.
 func (b *boundRing) proveEq(hyps []Term, l, r Term) (*prop.PropWrapper, bool) {
 	if w, ok := b.proveEqDirect(hyps, l, r); ok {
 		return w, true
@@ -1839,6 +1858,12 @@ func (b *boundRing) proveEq(hyps []Term, l, r Term) (*prop.PropWrapper, bool) {
 	eqs := b.equationHyps(hyps)
 	if w, ok := b.proveByCombination(eqs, l, r); ok {
 		return w, true
+	}
+	if multiples := b.equationsAtMultiples(eqs, l, r); len(multiples) > 0 {
+		eqs = append(slices.Clone(eqs), multiples...)
+		if w, ok := b.proveByCombination(eqs, l, r); ok {
+			return w, true
+		}
 	}
 	if units := b.unitEquations(hyps, eqs, l, r); len(units) > 0 {
 		if w, ok := b.proveByCombination(append(slices.Clone(eqs), units...), l, r); ok {
@@ -2225,6 +2250,146 @@ func (b *boundRing) proveByCombination(eqs []equationHyp, l, r Term) (*prop.Prop
 			ext.PrintTerm(lhs), ext.PrintTerm(chain.Conclusion())))
 	}
 	return cancel.EqMP(chain), true
+}
+
+// polyAtoms records, by the key poly gives it, every atom poly reads t
+// over.
+func (b *boundRing) polyAtoms(t Term, atoms map[string]Term) {
+	d := b.dom
+	if _, shaped, _ := d.asLiteral(t); shaped {
+		return
+	}
+	for _, match := range []func(Term) (Term, Term, bool){d.matchPlus, d.matchSub, d.matchStar} {
+		if l, r, ok := match(t); ok {
+			b.polyAtoms(l, atoms)
+			b.polyAtoms(r, atoms)
+			return
+		}
+	}
+	if a, ok := d.matchNeg(t); ok {
+		b.polyAtoms(a, atoms)
+		return
+	}
+	if base, _, ok := d.powLiteral(t); ok {
+		b.polyAtoms(base, atoms)
+		return
+	}
+	if product, ok := d.fieldProduct(t); ok {
+		b.polyAtoms(product, atoms)
+		return
+	}
+	if d.isElem(t) {
+		atoms[string(t.AlphaKey())] = t
+	}
+}
+
+// monoKeyCofactor is what is left of a monomial key with the factors of
+// product taken out; ok=false where product does not divide the monomial,
+// or is the whole of it.
+func monoKeyCofactor(monomial, product string) (string, bool) {
+	left := strings.Split(monomial, "·")
+	for _, f := range strings.Split(product, "·") {
+		i := slices.Index(left, f)
+		if i < 0 {
+			return "", false
+		}
+		left = slices.Delete(left, i, i+1)
+	}
+	return strings.Join(left, "·"), len(left) > 0
+}
+
+// equationsAtMultiples is the equations of eqs read once more at the
+// monomials their products divide: the monomials of the goal `l = r`, of
+// the equations, and of the readings themselves, each reading its
+// equation with both sides times the cofactor, proved from it by
+// congruence, up to monomialCongruenceCap of them. The combination
+// multiplies an equation by an integer, and a cofactor is not one; this is
+// the number carriers' reading of an equation (monomial_congruence.go) at
+// a structure ring. A product is a monomial of more than one factor.
+func (b *boundRing) equationsAtMultiples(eqs []equationHyp, l, r Term) []equationHyp {
+	d := b.dom
+	pl, ok1 := b.poly(l)
+	pr, ok2 := b.poly(r)
+	if !ok1 || !ok2 {
+		return nil
+	}
+	atoms := map[string]Term{}
+	b.polyAtoms(l, atoms)
+	b.polyAtoms(r, atoms)
+	for _, e := range eqs {
+		b.polyAtoms(e.lhs, atoms)
+		b.polyAtoms(e.rhs, atoms)
+	}
+	// The monomials of a polynomial in the order of their keys, so that a
+	// run reads them as the last did.
+	keysOf := func(p ratPoly) []string {
+		keys := make([]string, 0, len(p))
+		for k := range p {
+			if k != "" {
+				keys = append(keys, k)
+			}
+		}
+		sort.Strings(keys)
+		return keys
+	}
+	var monomials []string
+	bring := func(p ratPoly) (brought bool) {
+		for _, k := range keysOf(p) {
+			if !slices.Contains(monomials, k) {
+				monomials = append(monomials, k)
+				brought = true
+			}
+		}
+		return brought
+	}
+	bring(pl.add(pr, big.NewRat(-1, 1)))
+	products := make([][]string, len(eqs))
+	for i, e := range eqs {
+		bring(e.diff)
+		for _, k := range keysOf(e.diff) {
+			if strings.Contains(k, "·") {
+				products[i] = append(products[i], k)
+			}
+		}
+	}
+	var out []equationHyp
+	read := make([][]string, len(eqs))
+	for brought := true; brought; {
+		brought = false
+		for i, e := range eqs {
+			for at := 0; at < len(monomials); at++ {
+				for _, product := range products[i] {
+					key, ok := monoKeyCofactor(monomials[at], product)
+					if !ok || slices.Contains(read[i], key) {
+						continue
+					}
+					read[i] = append(read[i], key)
+					var factors []Term
+					for _, f := range strings.Split(key, "·") {
+						factors = append(factors, atoms[f])
+					}
+					cofactor := d.productOf(factors)
+					scaled := equationHyp{
+						lhs:   d.star(e.lhs, cofactor),
+						rhs:   d.star(e.rhs, cofactor),
+						proof: e.proof.LeftApply(b.ring.starOp).RightApply(cofactor),
+						diff:  e.diff.mul(ratPoly{key: big.NewRat(1, 1)}),
+					}
+					if !scaled.proof.Conclusion().AlphaEquals(core.Eq(scaled.lhs, scaled.rhs)) {
+						panic("omega: structure ring: an equation's congruence under a cofactor does not spell its two sides times it")
+					}
+					out = append(out, scaled)
+					if len(out) == monomialCongruenceCap {
+						return out
+					}
+					if bring(scaled.diff) {
+						brought = true
+					}
+				}
+			}
+		}
+	}
+	return out
 }
 
 // solveIntegerCombination finds integers cᵢ with Σ cᵢ·eqs[i].diff =

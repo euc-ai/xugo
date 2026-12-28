@@ -7,11 +7,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/rational_image"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/int_lattice"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/principal_ideal_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/characteristic_zero"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
@@ -285,8 +282,9 @@ var ModularBaseRational = modularBaseRationalThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
-// ModularBaseIntegers: the algebraic integers of the modular base are the rational integers, as ℤ is
-// integrally closed in ℚ.
+// ModularBaseIntegers: the algebraic integers of the modular base are the rational integers: the
+// modular base is ℚ, a field of characteristic zero, whose rational algebraic integers are its
+// integers.
 var ModularBaseIntegers = modularBaseIntegersThm{family.Add(registry.ProofEntry{
 	Name: "ModularBaseIntegers",
 	Key:  "prop_15353c9d465c10ba",
@@ -305,56 +303,17 @@ var ModularBaseIntegers = modularBaseIntegersThm{family.Add(registry.ProofEntry{
 				"its ring and field share a carrier",
 				"its integers are those of ℂ",
 				"its inverse is that of ℂ")
-			modularOps := a.TermAs[FieldOps[Complex]]("modular_base")
-			integerImage := a.TermAs[Set[Complex]]("integer_image(field_ring(modular_base))")
-			subfield := a.Have(
-				"the rationals of the modular base form a subfield",
-				"subfield(modular_base, rational_image(modular_base))",
-				By(base[0], base[1], rational_image.RationalEmbedding.At(modularOps)),
-			)
-			lattice := a.Conjuncts(
-				a.Have(
-					"the integers of the modular base form a principal "+
-						"ideal domain with the rationals as fraction field",
-					"integer_image(field_ring(modular_base)) ⊆ rational_image(modular_base) ∧ "+
-						"subring(field_ring(modular_base), integer_image(field_ring(modular_base))) ∧ "+
-						"principal_ideal_domain( "+
-						"    restrict_ring(field_ring(modular_base), integer_image(field_ring(modular_base)))) ∧ "+
-						"fraction_field_carrier(restrict_ring(field_ring(modular_base), rational_image(modular_base)), "+
-						"    integer_image(field_ring(modular_base)))",
-					By(base[0], base[1], int_lattice.IntegerRationalImagesStructure.At(modularOps)),
-				),
-				"the integers lie in the rationals",
-				"the integers form a subring",
-				"the integers form a principal ideal domain",
-				"the rationals are the fraction field of the integers")
-			closed := a.Have(
-				"a principal ideal domain is integrally closed in its fraction field",
-				"integrally_closed_in( "+
-					"    restrict_ring(field_ring(modular_base), integer_image(field_ring(modular_base))), "+
-					"    rational_image(modular_base))",
-				By(
-					base[0],
-					subfield,
-					lattice[1],
-					lattice[2],
-					lattice[3],
-					principal_ideal_domain.PrincipalIdealDomainIntegrallyClosed.At(
-						modularOps, integerImage, a.TermAs[Set[Complex]]("rational_image(modular_base)"))),
-			)
-			closedness := a.Unfolded(closed, integral_element.IntegrallyClosedDef)
-			integral := a.Unfolded(algebraicInteger, integral_closure.RingOfIntegersDef)
-			rationalZ := a.Have(
-				"z is a rational number integral over the integers",
-				"z ∈ rational_image(modular_base) ∧ "+
-					"integral_over(restrict_ring(field_ring(modular_base), integer_image(field_ring(modular_base))), "+
-					"    z)",
-				BySets(ModularBaseRational, integral),
-			)
 			integer := a.Have(
-				"so z is an integer of the modular base",
+				"z, an algebraic integer of the modular base and so rational, is an integer of it",
 				"z ∈ integer_image(field_ring(modular_base))",
-				By(rationalZ, closedness.At(z)),
+				BySets(
+					algebraicInteger,
+					base[0],
+					base[1],
+					base[2],
+					ModularBaseRational,
+					integral_closure.RingOfIntegersDef,
+					integral_closure.RationalAlgebraicIntegers.At(a.TermAs[FieldOps[Complex]]("modular_base"))),
 			)
 			m, image := a.ObtainAs[Int](
 				"the image of an integer m",
@@ -414,8 +373,9 @@ var ModularBaseNaturals = modularBaseNaturalsThm{family.Add(registry.ProofEntry{
 // ModularPowerOn: the powers of a site tensor over the modular base are site tensors over it, since the
 // modular base multiplies site tensors as ℂ does.
 var ModularPowerOn = modularPowerOnThm{family.Add(registry.ProofEntry{
-	Name: "ModularPowerOn",
-	Key:  "prop_d1f211c73f71d539",
+	Name:       "ModularPowerOn",
+	Key:        "prop_d1f211c73f71d539",
+	Structural: true,
 	Build: family.Theorem(Statement{
 		Binders: "∀S:set(B). ∀X:site_tensor(complex, B). ∀n:num.",
 		Hypotheses: []string{

@@ -47,16 +47,19 @@ func sucAdd1(x Term) *prop.PropWrapper {
 // work and is sound the moment the leaves are.
 //
 // Operate on raw BIT-trees; _0 is the zero bit-leaf natZero.
+//
+// A leaf the recursions read once per bit is a _BitClause (bit_clause.go):
+// proved at variables once, read at the operands by term instantiation.
 
 // zeroAddBits: ⊢ _0 + n = n   (real: AddClauses, _0 case)
-func zeroAddBits(n Term) *prop.PropWrapper {
+var zeroAddBits = unaryBitClause(func(n Term) *prop.PropWrapper {
 	return clauseLeaf(addClausesThm(), n, plus(natZero, n), n)
-}
+}).at1
 
 // addBitsZero: ⊢ n + _0 = n   (real: AddClauses, +_0 case)
-func addBitsZero(n Term) *prop.PropWrapper {
+var addBitsZero = unaryBitClause(func(n Term) *prop.PropWrapper {
 	return clauseLeaf(addClausesThm(), n, plus(n, natZero), n)
-}
+}).at1
 
 // The bit-recursion add / suc / mult leaves project the matching conjunct out of
 // the bundle's named NumeralAdd / NumeralSuc / NumeralMul (via cmpLeaf, like the
@@ -65,24 +68,24 @@ func addBitsZero(n Term) *prop.PropWrapper {
 // norm_num, which IS these leaves — that path is circular.
 
 // addB0B0: ⊢ bit0 a + bit0 b = bit0 (a + b)
-func addB0B0(a, b Term) *prop.PropWrapper {
+var addB0B0 = bitClause(func(a, b Term) *prop.PropWrapper {
 	return cmpLeaf(numeralAddThm(), []Term{a, b}, plus(bit0(a), bit0(b)), bit0(plus(a, b)))
-}
+}).at
 
 // addB0B1: ⊢ bit0 a + bit1 b = bit1 (a + b)
-func addB0B1(a, b Term) *prop.PropWrapper {
+var addB0B1 = bitClause(func(a, b Term) *prop.PropWrapper {
 	return cmpLeaf(numeralAddThm(), []Term{a, b}, plus(bit0(a), bit1(b)), bit1(plus(a, b)))
-}
+}).at
 
 // addB1B0: ⊢ bit1 a + bit0 b = bit1 (a + b)
-func addB1B0(a, b Term) *prop.PropWrapper {
+var addB1B0 = bitClause(func(a, b Term) *prop.PropWrapper {
 	return cmpLeaf(numeralAddThm(), []Term{a, b}, plus(bit1(a), bit0(b)), bit1(plus(a, b)))
-}
+}).at
 
 // addB1B1: ⊢ bit1 a + bit1 b = bit0 (suc (a + b))
-func addB1B1(a, b Term) *prop.PropWrapper {
+var addB1B1 = bitClause(func(a, b Term) *prop.PropWrapper {
 	return cmpLeaf(numeralAddThm(), []Term{a, b}, plus(bit1(a), bit1(b)), bit0(sucT(plus(a, b))))
-}
+}).at
 
 // sucBitsZero: ⊢ suc _0 = bit1 _0
 func sucBitsZero() *prop.PropWrapper {
@@ -90,19 +93,19 @@ func sucBitsZero() *prop.PropWrapper {
 }
 
 // sucB0: ⊢ suc (bit0 a) = bit1 a
-func sucB0(a Term) *prop.PropWrapper {
+var sucB0 = unaryBitClause(func(a Term) *prop.PropWrapper {
 	return cmpLeaf(numeralSucThm(), []Term{a}, sucT(bit0(a)), bit1(a))
-}
+}).at1
 
 // sucB1: ⊢ suc (bit1 a) = bit0 (suc a)
-func sucB1(a Term) *prop.PropWrapper {
+var sucB1 = unaryBitClause(func(a Term) *prop.PropWrapper {
 	return cmpLeaf(numeralSucThm(), []Term{a}, sucT(bit1(a)), bit0(sucT(a)))
-}
+}).at1
 
 // mulZeroBits: ⊢ _0 * n = _0   (real: MulClauses, 0* case)
-func mulZeroBits(n Term) *prop.PropWrapper {
+var mulZeroBits = unaryBitClause(func(n Term) *prop.PropWrapper {
 	return clauseLeaf(mulClausesThm(), n, star(natZero, n), natZero)
-}
+}).at1
 
 // mulBitsZero: ⊢ n * _0 = _0   (real: MulClauses, *0 case)
 //
@@ -110,9 +113,9 @@ func mulZeroBits(n Term) *prop.PropWrapper {
 // into non-canonical bit0(…bit0 _0…). With this guard, every deeper mulBits
 // call carries a non-zero right operand, which keeps the bit0/bit1 results
 // canonical (and lets addBits clean any transient leading bit0 _0).
-func mulBitsZero(n Term) *prop.PropWrapper {
+var mulBitsZero = unaryBitClause(func(n Term) *prop.PropWrapper {
 	return clauseLeaf(mulClausesThm(), n, star(n, natZero), natZero)
-}
+}).at1
 
 // bit0Eq: ⊢ bit0 x = x + x   (real: Bit0, on bare BIT-trees).
 func bit0Eq(x Term) *prop.PropWrapper {
@@ -133,23 +136,23 @@ func sucMulL(k, l Term) *prop.PropWrapper {
 // operands, so it cannot supply this left-only step): bit0 a · n = (a+a)·n =
 // a·n + a·n = bit0(a·n), via Bit0 + RightAddDistrib. No norm_num recursion,
 // so no circularity with the coefficient folding ring drives through these leaves.
-func mulB0(a, n Term) *prop.PropWrapper {
+var mulB0 = bitClause(func(a, n Term) *prop.PropWrapper {
 	an := star(a, n)
 	return bit0Eq(a).LeftApply(natStar).RightApply(n). // bit0 a · n = (a+a)·n
 								EqTrans(rightDistrib(a, a, n)). // = a·n + a·n
 								EqTrans(bit0Eq(an).EqSym())     // = bit0(a·n)
-}
+}).at
 
 // mulB1: ⊢ bit1 a * n = bit0 (a * n) + n. DERIVED: bit1 a · n = suc(a+a)·n =
 // (a+a)·n + n = (a·n + a·n) + n = bit0(a·n) + n, via Bit1 + the MulClauses
 // suc clause + RightAddDistrib + Bit0.
-func mulB1(a, n Term) *prop.PropWrapper {
+var mulB1 = bitClause(func(a, n Term) *prop.PropWrapper {
 	an := star(a, n)
 	return bit1Eq(a).LeftApply(natStar).RightApply(n). // bit1 a · n = suc(a+a)·n
 								EqTrans(sucMulL(plus(a, a), n)).                                 // = (a+a)·n + n
 								EqTrans(rightDistrib(a, a, n).LeftApply(natPlus).RightApply(n)). // = (a·n+a·n) + n
 								EqTrans(bit0Eq(an).EqSym().LeftApply(natPlus).RightApply(n))     // = bit0(a·n) + n
-}
+}).at
 
 // ── Semiring identity / distribution lemmas for ring ─────────────────────────
 // Same PLACEHOLDER discipline. Reuses associateADD/commuteADD/associateMUL/
@@ -424,6 +427,17 @@ type NatLemmaBundle struct {
 	//     `nat_pow(0, n)` becomes `0` when `n≠0` is dischargeable and `1` when `n=0`.
 	//     Net term size is essentially preserved, then shrinks under collapse.
 	NatPow, PowOne, PowTwo, OnePow, ZeroPow *prop.PropWrapper
+	// PowAdd — `∀m n p. nat_pow(m, n + p) = nat_pow(m, n) · nat_pow(m, p)`:
+	// READ by the evaluator of a power of two literals (nat_norm.go
+	// NormNatExp), which squares along the bits of the exponent: the power
+	// at `bit0 k = k + k` is the product of two powers at k; and by the
+	// monomial basis (monomial.go), where two powers of one base multiply
+	// by it.
+	//   • PowPow — `∀m n p. nat_pow(m, n * p) = nat_pow(nat_pow(m, n), p)` and
+	//     MulPowDistrib — `∀m n p. nat_pow(m * n, p) = nat_pow(m, p) ·
+	//     nat_pow(n, p)`: READ by the monomial basis for a symbolic exponent
+	//     over a power and over a product.
+	PowAdd, PowPow, MulPowDistrib *prop.PropWrapper
 	// ── factorial layer — literal-factorial evaluation ─────────────────────────────
 	//   • Factorial — `(factorial 0 = 1) ∧ (∀n. factorial(suc n) = suc n · factorial n)`:
 	//     the two recursion clauses. The simp leaf factSimp folds a LITERAL
@@ -775,6 +789,18 @@ func divisionThm() *prop.PropWrapper {
 // nat_pow-layer accessors — literal-exponent unfolding.
 func natPowThm() *prop.PropWrapper {
 	return natBundleField(func(b *NatLemmaBundle) *prop.PropWrapper { return b.NatPow })
+}
+
+func powAddThm() *prop.PropWrapper {
+	return natBundleField(func(b *NatLemmaBundle) *prop.PropWrapper { return b.PowAdd })
+}
+
+func powPowThm() *prop.PropWrapper {
+	return natBundleField(func(b *NatLemmaBundle) *prop.PropWrapper { return b.PowPow })
+}
+
+func mulPowDistribThm() *prop.PropWrapper {
+	return natBundleField(func(b *NatLemmaBundle) *prop.PropWrapper { return b.MulPowDistrib })
 }
 
 func powOneThm() *prop.PropWrapper {

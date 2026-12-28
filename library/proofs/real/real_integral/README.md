@@ -173,3 +173,4 @@ chapter's abbreviations (family.go).
 
 Framework mechanics (family manifest, shared CNF cache, replay) are
 family.go's header and the constitution's.
+| `IntegralLimitOffEnds` | For g continuous on ⟦a, b⟧ and nonzero inside it, and functions φ(r), r > 0, continuous on ⟦a, b⟧, bounded by B and zero at every inner point where r·\|g\| ≥ B, the integrals of φ(r) over ⟦a, b⟧ tend to zero as r → +∞. |

@@ -1,6 +1,6 @@
 # tensor_local_price — local tensor prices and changes of labels
 
-Use convexity from `LocalJointMotion` and take the right limit of Pₐ/a at P₀ = 0. A nonzero difference of lifts has strictly negative origin price, giving folding error o(a). Width scales with a, so two copies of the unit give W(S) log 2. Check products, scaling and restrictions.
+A local price at a finite place of a number field is a functional on the nonzero tensors over the complex numbers placed at sites of the plane that vanishes at the unit, moves by t times the logarithmic absolute value under scaling by an element of the field, adds on products, does not increase under restrictions by matrices integral at the place, and at a direct sum is the soft maximum at the mean width of the sites (`local_price`). The chapter defines it with the integral restrictions, the residue tensors and the samples it is read with, and proves that integral restrictions compose and multiply (`IntegralRestriction`) and that the soft maximum at a width w ≥ 0 exceeds the maximum by at most w log 2 (`LocalTensorSoftUpper`). What a local price satisfies as a tensor functional of the field — joint convexity under motion and the price it induces over the residue field — is stated in `tensor_functional`, which reads this chapter.
 
 ## Definitions
 
@@ -33,5 +33,4 @@ Use convexity from `LocalJointMotion` and take the right limit of Pₐ/a at P₀
 | Member | Statement |
 |---|---|
 | `IntegralRestriction` | Restrictions by matrices integral at a finite place are closed under composition and products. |
-| `LocalJointMotion` | A finite-place functional satisfying the local scalar, product, direct-sum and integral monotonicity laws is jointly convex under motion. — card |
-| `ResidueSlope` | A local price with the integral, scalar, product, origin, folding, motion and exact width-dependent direct-sum laws induces a residue-field price Jᵥ with Jᵥ(T̄) ≤ Pᵥ(T) for every integral lift of a nonzero reduction. — card |
+| `LocalTensorSoftUpper` | At a width w ≥ 0 the soft maximum of x and y is at most their maximum plus w log 2. |

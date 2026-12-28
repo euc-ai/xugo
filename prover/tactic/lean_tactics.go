@@ -229,9 +229,13 @@ func RwHypTactic(hypIndex int, flip bool) Tactic {
 	return RwHypTacticUntil(context.Background(), hypIndex, flip)
 }
 
-// RwHypTacticUntil is RwHypTactic cut off by ctx: the context is polled
-// before each pass of the fixpoint after the first, and a done context
-// raises a utils.Cut there. One pass is the unit a cut waits for.
+// RwHypTacticUntil is RwHypTactic cut off by ctx, which raises a
+// utils.Cut once it is done: polled before each pass of the fixpoint
+// after the first, and read inside each pass by the rule's walk of a
+// target and by the pre-CNF retry after it (eqSimplify under the run's
+// deadline). What a pass does once the rule has rewritten a target, the
+// tidy of that target, reads no clock: on a goal of tens of kilobytes
+// that is seconds.
 func RwHypTacticUntil(ctx context.Context, hypIndex int, flip bool) Tactic {
 	return RwHypTacticReading(ctx, hypIndex, flip, nil)
 }
@@ -241,7 +245,31 @@ func RwHypTacticUntil(ctx context.Context, hypIndex int, flip bool) Tactic {
 // takes, read through read; a nil read reads through the installed
 // fallback.
 func RwHypTacticReading(ctx context.Context, hypIndex int, flip bool, read LibraryRead) Tactic {
-	stop := utils.Stopper(ctx)
+	return rwHypTactic(_RwRun{ctx: ctx, stop: utils.Stopper(ctx)}, hypIndex, flip, read)
+}
+
+// RwHypApplies reports whether RwHypTacticReading at the same arguments
+// rewrites goal: the same tactic stopped at its first rewrite, which is
+// where it stops answering nil. The passes after it, which rewrite the
+// other targets and tidy each, decide nothing of that and are not run.
+func RwHypApplies(ctx context.Context, hypIndex int, flip bool, read LibraryRead) func(goal Prop) bool {
+	first := rwHypTactic(_RwRun{ctx: ctx, stop: utils.Stopper(ctx), first: true}, hypIndex, flip, read)
+	return func(goal Prop) bool { return first(goal) != nil }
+}
+
+// _RwRun is how one rw runs: the context it is cut off by, and whether
+// it stops at its first rewrite.
+type _RwRun struct {
+	ctx context.Context
+	// stop is ctx's poll (utils.Stopper), nil where ctx is never done.
+	stop func(string)
+	// first stops the fixpoint at its first rewrite. The SubGoals it
+	// then returns says that the rule rewrites the goal and is no step
+	// of a proof: RwHypApplies reads that it is not nil.
+	first bool
+}
+
+func rwHypTactic(run _RwRun, hypIndex int, flip bool, read LibraryRead) Tactic {
 	return func(goal Prop) *SubGoals {
 		if hypIndex < 0 || hypIndex >= goal.NumHyps() {
 			return nil
@@ -254,11 +282,11 @@ func RwHypTacticReading(ctx context.Context, hypIndex int, flip bool, read Libra
 		assumed := prop.Assume(eq) // {eq} ⊢ eq
 		written := func() *SubGoals {
 			if !flip {
-				return rwFixpoint(stop, goal, eq)
+				return rwFixpoint(run, goal, eq)
 			}
 			// The two orientations prove each other by EqSym.
 			flipped := Eq(r, l)
-			return rwByStandIn(stop, goal, eq, flipped, assumed.EqSym(), prop.Assume(flipped).EqSym())
+			return rwByStandIn(run, goal, eq, flipped, assumed.EqSym(), prop.Assume(flipped).EqSym())
 		}
 		if sub := written(); sub != nil {
 			return sub
@@ -277,10 +305,10 @@ func RwHypTacticReading(ctx context.Context, hypIndex int, flip bool, read Libra
 		fromEq := toComputed.EqMP(assumed)                     // {eq} ⊢ eq'
 		toEq := toComputed.EqSym().EqMP(prop.Assume(computed)) // {eq'} ⊢ eq
 		if !flip {
-			return rwByStandIn(stop, goal, eq, computed, fromEq, toEq)
+			return rwByStandIn(run, goal, eq, computed, fromEq, toEq)
 		}
 		flipped := Eq(cr, cl)
-		return rwByStandIn(stop, goal, eq, flipped, fromEq.EqSym(), toComputed.EqSym().EqMP(prop.Assume(flipped).EqSym()))
+		return rwByStandIn(run, goal, eq, flipped, fromEq.EqSym(), toComputed.EqSym().EqMP(prop.Assume(flipped).EqSym()))
 	}
 }
 
@@ -294,12 +322,15 @@ func RwHypTacticReading(ctx context.Context, hypIndex int, flip bool, read Libra
 // eq: left beside it, eq would be one more target, rewritten to
 // `a = a`. The child gets eq back in alt's place (beside it, where the
 // goal held both).
-func rwByStandIn(stop func(string), goal Prop, eq, alt Term, altFromEq, eqFromAlt *prop.PropWrapper) *SubGoals {
+func rwByStandIn(run _RwRun, goal Prop, eq, alt Term, altFromEq, eqFromAlt *prop.PropWrapper) *SubGoals {
 	hadAlt := goal.HasHyp(alt)
 	cut := MakeProp(goal.Conclusion(), append(hypsExcept(goal, eq, alt), alt)...)
-	inner := rwFixpoint(stop, cut, alt)
+	inner := rwFixpoint(run, cut, alt)
 	if inner == nil {
 		return nil
+	}
+	if run.first {
+		return inner
 	}
 	children := make([]Prop, inner.Size())
 	restored := make([]bool, inner.Size())
@@ -393,14 +424,27 @@ hyps:
 // occurrences — making non-termination impossible even if a cleanup
 // rewrite were to manufacture a fresh occurrence. (Self-expanding rules
 // never get this far: EqRewrite's ext.IsSub guard refuses them, so the
-// first oneStep already returns nil.) stop, when not nil, is polled
-// before each pass after the first.
+// first oneStep already returns nil.) The run's poll, when not nil, is
+// read before each pass after the first, and its context is the
+// deadline of each pass's rule rewrite: a pass the context ends is
+// abandoned where that rewrite returns, and the rw is cut off there. A
+// run that stops at its first rewrite returns after the first pass that
+// rewrites.
 //
 // The passes are one run (_SearchMode.asRun): a pass rewrites one target
 // and leaves the others as they stood, so the next pass reads their
 // normal forms and computes only the rewritten one's.
-func rwFixpoint(stop func(string), goal Prop, eq Term) *SubGoals {
-	run := fullSearch.asRun()
+func rwFixpoint(rw _RwRun, goal Prop, eq Term) *SubGoals {
+	run := boundedSearch(rw.ctx)
+	defer func() {
+		if r := recover(); r != nil {
+			if _, abandoned := r.(searchAbandoned); !abandoned {
+				panic(r)
+			}
+			panic(utils.Cut{Where: "inside rw, in a pass of its fixpoint", Cause: rw.ctx.Err()})
+		}
+	}()
+	stop := rw.stop
 	oneStep := func(p Prop) *SubGoals {
 		if !p.HasHyp(eq) {
 			return nil
@@ -408,8 +452,8 @@ func rwFixpoint(stop func(string), goal Prop, eq Term) *SubGoals {
 		return eqSimplify(run, run.ruleCache(), p, eq, false, true)
 	}
 	s := oneStep(goal)
-	if s == nil {
-		return nil
+	if s == nil || rw.first {
+		return s
 	}
 	budget := goal.Conclusion().Size()
 	for h := range goal.HypIter() {

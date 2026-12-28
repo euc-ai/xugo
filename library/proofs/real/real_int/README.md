@@ -11,8 +11,11 @@ is read in ℝ.
 `integer x` says the magnitude of x is a natural. What every later
 statement reads is the ± form, `IntegerIffPlusMinusNat`: a real is an
 integer exactly when it is &n or −&n. The integers are closed under
-negation, products and sums (`IntegerClosedUnder…`), so they are a
-subring of ℝ; an integer of magnitude below 1 is 0
+negation, products and sums (`IntegerClosedUnderNeg`,
+`IntegerClosedUnderMul`, `IntegerClosedUnderAdd`), so they are a
+subring of ℝ, closed also under finite sums (`IntegerClosedUnderSum`);
+closure under powers to a nonnegative integer exponent is stated where
+the integer power is, `real_zpow.IntegerClosedUnderZpow`. An integer of magnitude below 1 is 0
 (`IntegerAbsLessOne`), so a nonzero integer has square at least 1
 (`IntegerSquareAtLeastOne`), and the square of an integer is the square of a
 natural (`IntegerSquareNatural`).

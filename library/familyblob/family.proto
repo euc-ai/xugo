@@ -15,7 +15,12 @@ message FamilyProofs {
 message MemberProof {
   string key = 1;
   uint32 roots = 2;
+  // The kernel program, packed: its length as a varint, then its
+  // DEFLATE stream.
   bytes program = 3;
   bytes cnf_digest = 4;
   bytes checksum = 5;
+  // The digest of the Go source the program was built from. Empty in a
+  // row no source build stamped.
+  bytes source_digest = 6;
 }

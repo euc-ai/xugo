@@ -1168,6 +1168,24 @@ func realPowSuc(x, n Term) *prop.PropWrapper {
 	return realEqLeaf(realPowSucThm(), []Term{x, n}, realPowT(x, sucT(n)), realStarT(x, realPowT(x, n)))
 }
 
+// realPowAdd: ⊢ real_pow x (a + b) = real_pow x a · real_pow x b   (PowAdd).
+func realPowAdd(x, a, b Term) *prop.PropWrapper {
+	return realEqLeaf(realPowAddThm(), []Term{x, a, b},
+		realPowT(x, plus(a, b)), realStarT(realPowT(x, a), realPowT(x, b)))
+}
+
+// realPowPow: ⊢ real_pow (real_pow x a) b = real_pow x (a * b)   (PowPow).
+func realPowPow(x, a, b Term) *prop.PropWrapper {
+	return realEqLeaf(realPowPowThm(), []Term{x, a, b},
+		realPowT(realPowT(x, a), b), realPowT(x, star(a, b)))
+}
+
+// realMulPow: ⊢ real_pow (x · y) n = real_pow x n · real_pow y n   (MulPowDistrib).
+func realMulPow(x, y, n Term) *prop.PropWrapper {
+	return realEqLeaf(realMulPowDistribThm(), []Term{x, y, n},
+		realPowT(realStarT(x, y), n), realStarT(realPowT(x, n), realPowT(y, n)))
+}
+
 // realPowUnfold proves `⊢ real_pow m c = <unfolded product>` for a literal c ≥ 0.
 // nil when c exceeds expUnfoldMax (the shared cap). Mirror of intPowUnfold.
 func realPowUnfold(m Term, c uint64) *prop.PropWrapper {

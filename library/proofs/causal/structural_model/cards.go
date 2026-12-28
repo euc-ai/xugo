@@ -2,10 +2,10 @@ package structural_model
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/graph/dag"
 	"github.com/euc-ai/xugo/library/proofs/probability/independence"
 	"github.com/euc-ai/xugo/library/proofs/probability/probability_space"
 	"github.com/euc-ai/xugo/library/proofs/probability/random_variable"
-	"github.com/euc-ai/xugo/library/proofs/relations/graph/dag"
 	"github.com/euc-ai/xugo/library/proofs/relations/well_founded"
 	"github.com/euc-ai/xugo/library/proofs/sets/indexed_functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/measurable_space"

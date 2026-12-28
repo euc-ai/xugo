@@ -536,10 +536,9 @@ func TestServe_APanicThatLeavesACommandIsAnEngineFault(t *testing.T) {
 // command. When its client goes away the inspect is cut off, answers,
 // and its file is gone.
 //
-// The inspect is of a goal one of whose rw probes does not end in any
-// time the test waits (hypothesis f(m) = g((λn. f(n))(m)): its right
-// side holds its left side once the redex is reduced, and the passes of
-// rw run to the goal's size), under a budget of ten minutes.
+// The inspect is of a goal whose arith probe does not end in any time
+// the test waits (slowArithStatement), under a budget of ten minutes: an
+// inspect waits for a probe as long as its budget, and no longer.
 func TestServe_ACommandThatDoesNotAnswerIsInFlightInTheFaultStore(t *testing.T) {
 	dataDir := t.TempDir()
 	opts := initSessionEnv(dataDir)
@@ -554,16 +553,11 @@ func TestServe_ACommandThatDoesNotAnswerIsInFlightInTheFaultStore(t *testing.T) 
 	res := rpcCall(t, base, map[string]any{"cmd": "session-create"})
 	sessionID, ok := res["id"].(string)
 	require.True(t, ok, "session-create: %v", res)
-	wide := "m"
-	for range 700 {
-		wide = "g(" + wide + ")"
-	}
 	res = rpcCall(t, base, map[string]any{"cmd": "add-goal", "session_id": sessionID, "goal": map[string]any{
-		"text": "∀f:A → A. ∀g:A → A. ∀m:A. ∀P:A → bool. ∀Q:A → bool. " +
-			"f(m) = g((λn:A. f(n))(m)) ⇒ P(" + wide + ") ⇒ Q(f(m)) ∧ Q(m)"}})
+		"text": slowArithStatement()}})
 	goalID, ok := res["goal_id"].(string)
 	require.True(t, ok, "add-goal: %v", res)
-	for _, move := range []string{"strip_quant", "strip_imp", "strip_imp"} {
+	for _, move := range []string{"strip_quant", "strip_imp"} {
 		res = rpcCall(t, base, map[string]any{"cmd": "apply", "session_id": sessionID, "goal_id": goalID,
 			"tactic": map[string]any{"type": move}})
 		require.Equal(t, true, res["success"], "apply %s: %v", move, res)
@@ -642,4 +636,63 @@ func TestServe_ACommandThatDoesNotAnswerIsInFlightInTheFaultStore(t *testing.T) 
 		"the inspect was cut off when its client went away, and is in flight no longer")
 	res = rpcCall(t, base, map[string]any{"cmd": "inspect", "session_id": sessionID, "goal_id": goalID, "budget_ms": 100})
 	assert.NotContains(t, res, "error", "the session takes its next command: %v", res)
+}
+
+// slowArithStatement is a statement on whose residual the arith decision
+// takes minutes: a conjunction of 120 nonlinear real comparisons over
+// eight variables, under seven hypotheses of the same kind, each atom a
+// search over the products of the hypotheses that ends without a proof.
+func slowArithStatement() string {
+	const vars, atoms = 8, 120
+	var names, hyps, concl []string
+	for i := range vars {
+		names = append(names, fmt.Sprintf("x%d", i))
+	}
+	for i := range vars - 1 {
+		hyps = append(hyps, fmt.Sprintf("x%d * x%d ≤ x%d + &%d", i, i+1, (i+2)%vars, i+1))
+	}
+	for j := range atoms {
+		a, b, c := j%vars, (j*7+3)%vars, (j*5+1)%vars
+		concl = append(concl, fmt.Sprintf("x%d * x%d ≤ x%d * x%d + &%d", a, b, c, a, j+2))
+	}
+	return fmt.Sprintf("∀%s:real. %s ⇒ %s", strings.Join(names, " "), strings.Join(hyps, " ∧ "), strings.Join(concl, " ∧ "))
+}
+
+// Exercise the JSON selectors with a bundled hypothesis. The ordinary
+// by probe must close.
+func TestServe_TensorInferences(t *testing.T) {
+	initTestEngine()
+	base := startTestServer(t)
+	for _, tc := range []struct {
+		mode, statement string
+	}{
+		{"structure", "∀R:ring_ops(A). ∀J:set(B). ∀T:site_tensor(A,B). ∀n:num. " +
+			"integral_domain_on(R) ∧ comm_ring_on(R) ∧ site_tensor_on(R,J,T) ∧ site_nonzero(R,T) ⇒ " +
+			"site_tensor_on(R,J,site_power(R,T,n)) ∧ site_nonzero(R,site_power(R,T,n))"},
+		{"index", "∀J:set(B). ∀z:(B → A). ∀X:(B → set(A)). ∀f:(B → A). ∀i:B. " +
+			"f ∈ indexed_functions(J,z,X) ∧ i ∈ J ⇒ f(i) ∈ X(i)"},
+		{"structure", "∀S:strassen_ops(A). ∀x y z:A. ∀n:num. " +
+			"strassen_order_on(S) ∧ x ∈ S.carrier ∧ y ∈ S.carrier ∧ z ∈ S.carrier ∧ strassen_le(S,x,y) ∧ strassen_le(S,y,z) ⇒ " +
+			"strassen_le(S,monoid_pow(S.mul,S.one,x,n),monoid_pow(S.mul,S.one,z,n))"},
+	} {
+		t.Run(tc.mode, func(t *testing.T) {
+			res := rpcCall(t, base, map[string]any{"cmd": "session-create", "family": "vector/tensor/finite_spectral_geometry"})
+			id := res["id"]
+			require.NotEmpty(t, id, "%v", res)
+			res = rpcCall(t, base, map[string]any{"cmd": "add-goal", "session_id": id, "goal": map[string]any{"text": tc.statement}})
+			goal := res["goal_id"]
+			require.NotEmpty(t, goal, "%v", res)
+			steps := []string{"strip_quant", "strip_imp"}
+			by := map[string]any{"type": "by", tc.mode: true, "by_hyps": []any{map[string]any{"hyp_index": 0}}}
+			for _, step := range steps {
+				res = rpcCall(t, base, map[string]any{"cmd": "apply", "session_id": id, "goal_id": goal, "tactic": map[string]any{"type": step}})
+				require.Equal(t, true, res["success"], "%v", res)
+				goals := res["state"].(map[string]any)["goals"].([]any)
+				goal = goals[0].(map[string]any)["id"]
+			}
+			res = rpcCall(t, base, map[string]any{"cmd": "probe", "session_id": id, "goal_id": goal, "tactic": by})
+			require.Equal(t, "success", res["outcome"], "%v", res)
+			require.Equal(t, "close", res["effect"], "%v", res)
+		})
+	}
 }

@@ -66,7 +66,6 @@ var PolygonFanDef = polygonFanDefThm{family.Define(registry.DefEntry{
 			"        a(i) < a(i + 1) ∧ " +
 			"        (∀t:real. " +
 			"            a(i) ≤ t ∧ t ≤ a(i + 1) ⇒ " +
-			"            plane_support(S, polar_direction(t)) = " +
-			"            dot⟨2⟩(real_add, real_mul, v(i), polar_direction(t))))",
+			"            plane_support(S, polar_direction(t)) = ⟪v(i), polar_direction(t)⟫_2))",
 	},
 })}

@@ -4,23 +4,10 @@ import (
 	"github.com/euc-ai/xugo/library/registry"
 )
 
-var AlgebraicNumbersDef = algebraicNumbersDefThm{family.Define(registry.DefEntry{
-	Name:  "AlgebraicNumbersDef",
-	Key:   "prop_513775326e4f042f",
-	Deps:  []registry.EntryLike{},
-	Const: "algebraic_numbers",
-	Type:  "set(complex)",
-	Equations: []string{
-		"algebraic_numbers = algebraic_elements(complex_field_ops, rational_image(complex_field_ops))",
-	},
-})}
-
 var AlgebraicValuationRingDef = algebraicValuationRingDefThm{family.Define(registry.DefEntry{
-	Name: "AlgebraicValuationRingDef",
-	Key:  "prop_41dea673c648b9d4",
-	Deps: []registry.EntryLike{
-		AlgebraicNumbersDef,
-	},
+	Name:  "AlgebraicValuationRingDef",
+	Key:   "prop_41dea673c648b9d4",
+	Deps:  []registry.EntryLike{},
 	Const: "algebraic_valuation_ring",
 	Type:  "num → set(complex) → bool",
 	Equations: []string{
@@ -41,6 +28,22 @@ var PlaceIdealDef = placeIdealDefThm{family.Define(registry.DefEntry{
 	Type:  "set(complex) → set(complex)",
 	Equations: []string{
 		"∀O:set(complex). place_ideal(O) = {x:complex | x ∈ O ∧ (x = &0 ∨ complex_inv(x) ∉ O)}",
+	},
+})}
+
+// PlacePrimeDef — the prime of a number field K that a valuation ring O cuts
+// out: the non-units of O that are integers of K.
+var PlacePrimeDef = placePrimeDefThm{family.Define(registry.DefEntry{
+	Name: "PlacePrimeDef",
+	Key:  "prop_a313cb1bc05bda0",
+	Deps: []registry.EntryLike{
+		PlaceIdealDef,
+	},
+	Const: "place_prime",
+	Type:  "set(complex) → field_ops(complex) → set(complex)",
+	Equations: []string{
+		"∀O:set(complex). ∀K:field_ops(complex). " +
+			"    place_prime(O, K) = place_ideal(O) ∩ nf_integers(K).carrier",
 	},
 })}
 

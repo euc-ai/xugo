@@ -3,6 +3,8 @@ package gaussian_width
 import (
 	_ "embed"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_sqrt"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -10,4 +12,9 @@ import (
 //go:embed gaussian_width.cnf.pb
 var familyCNF []byte
 
-var family = registry.NewFamily("analysis/gaussian_width", familyCNF).WithCoerceDomain(RealDomain)
+// family is the family handle. The instance binds the components of a
+// commutative ring to the real ring's, so a statement writes the dot product
+// of two points of the plane as `⟪u, v⟫_2`.
+var family = registry.NewFamily("analysis/gaussian_width", familyCNF).
+	WithInstance(comm_ring.CommRing, real_ring.CommRing).
+	WithCoerceDomain(RealDomain)

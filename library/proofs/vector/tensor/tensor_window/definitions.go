@@ -1162,7 +1162,7 @@ var ProfileFamilyDef = profileFamilyDefThm{family.Define(registry.DefEntry{
 			"    ∀u:(D → set(prod((num → num) → complex, (num → num) → complex))). " +
 			"        fst(I) < snd(I) ∧ B ∈ vec_plane ∧ &0 < s ∧ window_multiplier(S, u, s) ⇒ " +
 			"        window_equal(S, " +
-			"            W(I, a, λξ:(num → real). max(a, (dot⟨2⟩(real_add, real_mul, ξ, B) - s) / ξ(1))), " +
+			"            W(I, a, λξ:(num → real). max(a, (⟪ξ, B⟫_2 - s) / ξ(1))), " +
 			"            window_query(S, I, u, depth_site(a), B)))",
 	},
 	Deps: []registry.EntryLike{

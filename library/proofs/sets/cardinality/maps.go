@@ -1470,6 +1470,30 @@ var HasSizeImageInjEq = hasSizeImageInjEqThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// BijectiveOnCard — a bijection of a finite set X onto Y makes Y finite, of
+// the size of X: Y is the image of X under a map that separates the points
+// of X.
+var BijectiveOnCard = bijectiveOnCardThm{family.Add(registry.ProofEntry{
+	Name: "BijectiveOnCard",
+	Key:  "prop_2a867847a025f78c",
+	Build: family.Theorem(Statement{
+		Binders: "∀X:set(A). ∀Y:set(B). ∀f:(A → B).",
+		Hypotheses: []string{
+			"bijective_on(X, Y, f)",
+			"finite(X)",
+		},
+		Conclusion: "finite(Y) ∧ card(X) = card(Y)",
+	}, func(a *Argument, X *Expr[Set[A]], Y *Expr[Set[B]], f *Arrow[A, B], bijective, finiteX Fact) {
+		parts := a.Have(
+			"f separates the points of X and maps X onto Y",
+			"injective_on(X, f) ∧ image(f, X) = Y",
+			By(bijective, At(functions.BijectiveOnDef, X, Y, f)))
+		a.Show(
+			"Y is the image of the finite set X under a map separating its points",
+			By(Normalized, parts, finiteX, finite_set.FiniteImage.At(f, X), CardImageInj.At(f, X)))
+	}),
+})}
+
 // CardOfUniquePreimages — a map under which every point of a target has
 // exactly one preimage in a finite set makes the two sets count the
 // same.
@@ -1692,6 +1716,27 @@ var CardImageSameFibres = cardImageSameFibresThm{family.Add(registry.ProofEntry{
 				through.Rw(),
 				By(CardImageInj, separates, finite))
 		}),
+})}
+
+// CardFibreInj — a map one-to-one on a set takes each value at most once there: the points of s
+// that f sends to y lie inside one singleton, and a set inside a singleton has at most one point.
+var CardFibreInj = cardFibreInjThm{family.Add(registry.ProofEntry{
+	Name: "CardFibreInj",
+	Key:  "prop_ded375e9304df184",
+	Build: family.Theorem(Statement{
+		Binders:    "∀s:set(A). ∀f:(A → B). ∀y:B.",
+		Hypotheses: []string{"injective_on(s, f)"},
+		Conclusion: "card({x:A | x ∈ s ∧ f(x) = y}) ≤ 1",
+	}, func(a *Argument, s *Expr[Set[A]], f *Arrow[A, B], y *Expr[B], oneToOne Fact) {
+		fibre := a.TermAs[Set[A]]("{x:A | x ∈ s ∧ f(x) = y}")
+		single := a.Have(
+			"the points of s with the value y lie inside one singleton",
+			"∃c:A. {x:A | x ∈ s ∧ f(x) = y} ⊆ {c}",
+			BySets(oneToOne, functions.InjectiveOnDef.At(s, f)))
+		a.Show(
+			"and a set inside a singleton has at most one point",
+			By(single, AtMostOneIffInSingleton.At(fibre)))
+	}),
 })}
 
 // ExistsSmallSubsetImageInj — a set of fewer than n points inside an

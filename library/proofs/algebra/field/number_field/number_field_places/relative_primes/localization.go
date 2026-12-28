@@ -1,7 +1,8 @@
 // localization.go — the integers of a host localized at a nonzero prime P: the
 // subring localization of the integers at P, a subring of the host holding the
 // integers and the inverses of the integers off P, whose nonzero members are the
-// elements of nonnegative order at P.
+// elements of nonnegative order at P. Going up a tower of hosts, the
+// localization at a prime above P meets the smaller host in its localization at P.
 
 package relative_primes
 
@@ -16,6 +17,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/subring_localization"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -452,5 +454,79 @@ var LocalizationByOrder = localizationByOrderThm{family.Add(registry.ProofEntry{
 						})
 				})
 		})
+	}),
+})}
+
+// LocalizationInExtension — for hosts F ⊆ E and a prime W of E over a prime P
+// of F, the localization of the integers of E at W meets F in the localization
+// of the integers of F at P. Each localization is zero and the elements of
+// nonnegative order, and a nonzero x of F has order e(W|P) · ord_P(x) at W with
+// e(W|P) > 0, so its two orders have one sign.
+var LocalizationInExtension = localizationInExtensionThm{family.Add(registry.ProofEntry{
+	Name: "LocalizationInExtension",
+	Key:  "prop_8cbb7da1f2f0194e",
+	Build: family.Theorem(Statement{
+		Binders: "∀F E:field_ops(complex). ∀P W:set(complex).",
+		Hypotheses: []string{
+			"nf_extension(F, E)",
+			"nf_prime(F, P)",
+			"W ∈ nf_fibre(F, E, P)",
+		},
+		Conclusion: "nf_localized(E, E, W) ∩ F.carrier = nf_localized(F, F, P)",
+	}, func(
+		a *Argument,
+		F, E *Expr[FieldOps[Complex]],
+		P, W *Expr[Set[Complex]],
+		extension, prime, fibre Fact,
+	) {
+		hosts := a.Conjuncts(
+			a.Unfolded(extension, number_field_places.NfExtensionDef),
+			"F is a host",
+			"E is a host",
+			"F lies in E")
+		over := a.Have(
+			"W is a prime of E, of positive ramification index over P",
+			"nf_prime(E, W) ∧ 0 < nf_rel_e(F, E, P, W)",
+			ByArith(
+				hosts[1],
+				extension,
+				prime,
+				fibre,
+				a.Unfolded(fibre, number_field_places.NfFibreDef),
+				RamificationProduct.At(F, E, P, W),
+				number_field_places.PositiveRamification.At(E, W)))
+		a.Do(Simp(Fwd(set_basic.Extension)))
+		x := a.FixAs[Complex]("x")
+		inF := a.Assuming(
+			a.TermAs[Bool]("x ∈ F.carrier"),
+			"an x outside F lies on neither side, the localization of F lying in F",
+			Given(func(b *Argument, outside Fact) {
+				b.Show(
+					"x is in neither F nor its localization",
+					BySets(outside, number_field_places.NfLocalizedDef.At(F, F, P)))
+			}))
+		sign := a.Have(
+			"a nonzero x has orders of one sign at W and at P, e(W|P) being positive",
+			"x ≠ &0 ⇒ (0 ≤ nf_order(E, W, x) ⇔ 0 ≤ nf_order(F, P, x))",
+			Derive(func(b *Argument) {
+				nonzero := b.Assume()
+				b.Show(
+					"the order of x at W is e(W|P) times its order at P",
+					ByArith(nonzero, extension, prime, inF, fibre, over, OrderRestriction.At(F, E, P, W, x)))
+			}))
+		a.Show(
+			"each localization is zero and the elements of nonnegative order",
+			BySets(
+				hosts[0],
+				hosts[1],
+				prime,
+				over,
+				hosts[2],
+				inF,
+				sign,
+				LocalizationByOrder.At(F, P, x),
+				LocalizationByOrder.At(E, W, x),
+				number_field_places.HostOperations.At(F),
+				number_field_places.HostOperations.At(E)))
 	}),
 })}

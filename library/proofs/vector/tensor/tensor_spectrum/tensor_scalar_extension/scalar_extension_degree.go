@@ -266,17 +266,12 @@ var ScalarRestrictionDegreeBound = scalarRestrictionDegreeBoundThm{family.Add(re
 				"the basis product of a selection lies in L",
 				"∀h:(B → num). h ∈ «selections» ⇒ b(h) ∈ field_ring(L).carrier",
 				Derive(func(b *Argument) {
-					h := b.FixAs[Fun[B, Nat]]("h")
+					b.FixAs[Fun[B, Nat]]("h")
 					selection := b.Assume()
 					picks := b.Have(
 						"the selection picks a basis index at every site",
 						"∀s:B. s ∈ J ⇒ h(s) ∈ «basisIndices»",
-						By(
-							selection,
-							Where(indexed_functions.IndexedFunctionsCoordinate, "J", J).
-								Where("z", b.TermAs[Fun[B, Nat]]("λs:B. 0")).
-								Where("X", b.TermAs[Fun[B, Set[Nat]]]("λs:B. «basisIndices»")).
-								Where("f", h)))
+						ByIndex(selection))
 					b.Show(
 						"a finite product of elements of L",
 						Simp(Fwd(bDef)),
@@ -416,13 +411,7 @@ var ScalarRestrictionDegreeBound = scalarRestrictionDegreeBoundThm{family.Add(re
 			finiteSelections := a.Have(
 				"there are finitely many selections",
 				"finite(«selections»)",
-				By(
-					finiteIndices,
-					finiteJ,
-					indexed_functions.IndexedFunctionsFinite.At(
-						J,
-						a.TermAs[Fun[B, Nat]]("λs:B. 0"),
-						a.TermAs[Fun2[B, Nat, Bool]]("λs:B. «basisIndices»"))))
+				ByIndex(finiteIndices, finiteJ))
 			sumOfCarried := a.Have(
 				"the coefficients of T are the sums of those of the restrictions",
 				"∀y:(B → num → num). "+

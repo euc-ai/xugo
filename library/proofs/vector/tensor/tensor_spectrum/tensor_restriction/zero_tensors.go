@@ -165,13 +165,13 @@ var DirectSumWithEmptyDiagonal = directSumWithEmptyDiagonalThm{family.Add(regist
 				s := b.FixAs[B]("s")
 				w := b.FixAs[Fun[Nat, Nat]]("w")
 				labelled := b.Assume()
-				u, tagging := b.ObtainAs[Fun[Nat, Nat]](
+				_, tagging := b.ObtainAs[Fun[Nat, Nat]](
 					"write the label as a tagged label of the tensor",
 					"∃u:(num → num). u ∈ T.labels(s) ∧ w = label_pair(number_label(0), u)",
 					By(sumLabels.At(s, w), labelled))
 				b.Show(
 					"the payload of the tagged label is the label, a label of the tensor that tags back to it",
-					By(tagging, At(site_tensor.LabelPairEval, b.TermAs[Fun[Nat, Nat]]("number_label(0)"), u)))
+					By(tagging, site_tensor.LabelPairEval))
 			}))
 		coefficients := a.Have(
 			"the tagged word has the tensor's coefficient",
@@ -236,46 +236,36 @@ var DirectSumZeroSummand = directSumZeroSummandThm{family.Add(registry.ProofEntr
 		T, U *Expr[SiteTensor[A, B]],
 		nonempty, onT, onU, vanishes Fact,
 	) {
-		ring := a.TermAs[RingOps[A]]("R")
 		empty := a.TermAs[SiteTensor[A, B]]("site_diagonal(R, J, ∅)")
-		sum := a.TermAs[SiteTensor[A, B]]("site_direct_sum(R, J, T, U)")
-		swapped := a.TermAs[SiteTensor[A, B]]("site_direct_sum(R, J, U, T)")
 		finite := a.Have(
 			"the sites are finitely many",
 			"finite(J)",
-			By(onT, site_tensor.OnFinite.At(ring, J, T)))
+			ByStructure(onT))
 		zeroEmpty := EmptyDiagonalIsZeroTensor.Read(R).At(J)
 		replaceZero := a.Have(
 			"the zero summand restricts to the empty diagonal, a zero tensor on J",
 			"site_restriction(R, J, U, site_diagonal(R, J, ∅))",
 			By(finite, vanishes, onU, zeroEmpty, site_tensor.ZeroRestriction.Read(R).At(J, U, empty)))
+		replaced := a.Have(
+			"replacing the zero summand by the empty diagonal preserves restriction",
+			"site_restriction(R, "+
+				"    J, "+
+				"    site_direct_sum(R, J, T, U), "+
+				"    site_direct_sum(R, J, T, site_diagonal(R, J, ∅)))",
+			ByStructure(R, nonempty, onT, replaceZero))
 		sumRestricts := a.Have(
-			"so the sum restricts to the sum with the empty diagonal, and that to T",
+			"the sum with the empty diagonal restricts to T",
 			"site_restriction(R, J, site_direct_sum(R, J, T, U), T)",
-			By(
-				nonempty,
-				onT,
-				replaceZero,
-				site_tensor.RestrictionRefl.At(ring, J, T),
-				DirectSumPreservesBothRestrictions.Read(R).At(J, T, T, U, empty),
-				DirectSumWithEmptyDiagonal.Read(R).At(J, T),
-				site_tensor.RestrictionTrans.At(
-					ring,
-					J,
-					sum,
-					a.TermAs[SiteTensor[A, B]]("site_direct_sum(R, J, T, site_diagonal(R, J, ∅))"),
-					T)))
+			ByStructure(onT, replaced, DirectSumWithEmptyDiagonal.Read(R).At(J, T)))
 		a.Show(
 			"T embeds in the sum, and the two orders of the sum restrict each other",
-			By(
+			ByStructure(
 				nonempty,
 				onT,
 				onU,
 				sumRestricts,
 				LeftSummandRestricts.Read(R).At(J, T, U),
-				DirectSumCommutativeUpToRestriction.Read(R).At(J, T, U),
-				site_tensor.RestrictionTrans.At(ring, J, swapped, sum, T),
-				site_tensor.RestrictionTrans.At(ring, J, T, sum, swapped)))
+				DirectSumCommutativeUpToRestriction.Read(R).At(J, T, U)))
 	}),
 })}
 
@@ -332,13 +322,12 @@ var EmptyDiagonalRestricts = emptyDiagonalRestrictsThm{family.Add(registry.Proof
 				finite_set.FiniteRules.Inst[Fun[Nat, Nat]]()))
 		a.Show(
 			"two zero tensors restrict to each other, and the emptied tensor restricts to the tensor",
-			By(
+			ByStructure(
 				emptyDiagonal,
 				emptiedZero,
 				emptiedRestricts,
 				At(site_tensor.RestrictionOn.Read(R), J, emptied, T),
-				At(site_tensor.ZeroRestriction.Read(R), J, empty, emptied),
-				site_tensor.RestrictionTrans.At(ops, J, empty, emptied, T)))
+				At(site_tensor.ZeroRestriction.Read(R), J, empty, emptied)))
 	}),
 })}
 
@@ -378,7 +367,7 @@ var ZeroTensorPowersRestrict = zeroTensorPowersRestrictThm{family.Add(registry.P
 			power := a.TermAs[SiteTensor[A, B]]("monoid_pow(site_product(R), site_unit(R), T, n)")
 			a.Show(
 				"a positive power has the zero tensor as its first factor",
-				Simp(Fwd(SitePowerDef), Fwd(comm_monoid.MonoidPowDef)),
+				Simp(Fwd(site_tensor.SitePowerDef), Fwd(comm_monoid.MonoidPowDef)),
 				By(
 					zero,
 					onT,
@@ -404,7 +393,6 @@ var ZeroTensorPowersRestrict = zeroTensorPowersRestrictThm{family.Add(registry.P
 				"∃m:num. n = suc(m)",
 				ByArith(Normalized, positive, At(peano.Cases, n)))
 			a.Do(predecessor.Rw())
-			exponent := a.TermAs[Nat]("suc(m)")
 			empty := a.TermAs[SiteTensor[A, B]]("site_diagonal(R, J, ∅)")
 			powerT := a.TermAs[SiteTensor[A, B]]("site_power(R, T, suc(m))")
 			powerU := a.TermAs[SiteTensor[A, B]]("site_power(R, U, suc(m))")
@@ -413,11 +401,11 @@ var ZeroTensorPowersRestrict = zeroTensorPowersRestrictThm{family.Add(registry.P
 			onPowerT := a.Have(
 				"the power of the zero tensor lies on the sites",
 				"site_tensor_on(R, J, site_power(R, T, suc(m)))",
-				By(onT, SitePowerDef.At(ops, T, exponent), At(site_tensor.PowerOn.Read(R), J, T, exponent)))
+				ByStructure(R, onT))
 			onPowerU := a.Have(
 				"the power of the other tensor lies on the sites",
 				"site_tensor_on(R, J, site_power(R, U, suc(m)))",
-				By(onU, SitePowerDef.At(ops, U, exponent), At(site_tensor.PowerOn.Read(R), J, U, exponent)))
+				ByStructure(R, onU))
 			toEmpty := a.Have(
 				"the zero power restricts to the empty diagonal",
 				"site_restriction(R, J, site_power(R, T, suc(m)), site_diagonal(R, J, ∅))",
@@ -431,13 +419,7 @@ var ZeroTensorPowersRestrict = zeroTensorPowersRestrictThm{family.Add(registry.P
 					At(site_tensor.ZeroRestriction.Read(R), J, powerT, empty)))
 			a.Show(
 				"pass through the empty diagonal",
-				By(
-					R,
-					nonempty,
-					onPowerU,
-					toEmpty,
-					EmptyDiagonalRestricts.At(ops, J, powerU),
-					site_tensor.RestrictionTrans.At(ops, J, powerT, empty, powerU)))
+				ByStructure(R, nonempty, onPowerU, toEmpty, EmptyDiagonalRestricts.At(ops, J, powerU)))
 		})
 	}),
 })}

@@ -15,6 +15,7 @@ import (
 // auto-orient:
 //
 //	nat_pow   : ∀m n. (1 = nat_pow(m, 0)) ∧ (m · nat_pow(m, n) = nat_pow(m, suc n))
+//	PowAdd : ∀m n p. nat_pow(m, n + p) = nat_pow(m, n) · nat_pow(m, p)
 //	PowOne : ∀n. n = nat_pow(n, 1)
 //	PowTwo : ∀n. n · n = nat_pow(n, 2)
 //
@@ -22,7 +23,7 @@ import (
 // guard against shape drift that doesn't need the corpus build to run.
 func installExpTestBundle(t *testing.T, includeShortcuts bool) func() {
 	t.Helper()
-	m, n := numVar("m"), numVar("n")
+	m, n, p := numVar("m"), numVar("n"), numVar("p")
 	mk := func(c core.Term) *prop.PropWrapper { return prop.WrapProp(core.TestThm(c)) }
 
 	prev := natLemmaBundle
@@ -39,6 +40,9 @@ func installExpTestBundle(t *testing.T, includeShortcuts bool) func() {
 	b.NatPow = mk(ext.ForAll(m, n)(and(
 		eqT(Numeral(1), expT(m, natZero)),
 		eqT(star(m, expT(m, n)), expT(m, sucT(n))))))
+	// The addition law of exponents, which the evaluator of a literal power
+	// squares by (NormNatExp).
+	b.PowAdd = mk(ext.ForAll(m, n, p)(eqT(expT(m, plus(n, p)), star(expT(m, n), expT(m, p)))))
 	// NumeralSuc backing for sucBits' bit-recursion. Match the bound form's flat
 	// conjunction of per-bit suc rules.
 	a := numVar("a")

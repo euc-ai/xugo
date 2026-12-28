@@ -14,10 +14,11 @@ package proof
 // The edge runs the other way too: a fact the author lists discharges a
 // guard of the instance that no other listed fact states, or the group
 // is refused naming it. A member's evidence travels with the member,
-// listed whether a guard reads it or not, and is never reported. A fact
-// of a group listed in a group is accounted to that group's instance
-// where it needs it, and to the outer instance otherwise
-// (materializeNested).
+// listed whether a guard reads it or not, and is never reported. An
+// instance listed among the facts of a group is handed the facts listed
+// before it, and a fact it needs is accounted to it; so is a fact of a
+// group listed in a group, to that group's instance, and to the outer
+// instance otherwise (materializeListed, materializeNested).
 //
 // A guard that reads ⊤ at its numerals (`0 < 2`) is discharged with no
 // fact listed. A fact that states it is still a fact that states a
@@ -168,7 +169,7 @@ func refuseUnlistedGuard(listed *_ListedSuppliers, guard core.Term, missing []co
 	}
 	panic(fmt.Sprintf("%s: the instance of %s is guarded by %s, which the context supplies and the fact in hand does not list:%s\n"+
 		"  a guard is discharged from the facts listed with the instance, never from the context at large — name the fact "+
-		"beside the instance, GroupPremises(fact, …, instance): a Have, an assumption or a branch hypothesis by its handle, "+
+		"before the instance, GroupPremises(fact, …, instance): a Have, an assumption or a branch hypothesis by its handle, "+
 		"a conjunct of a Conjuncts by its index, a member by itself or with its membership (member.With(instance))",
 		listed.who, listed.instance, clipRunes(ext.PrintTerm(guard), 120), strings.Join(lines, "")))
 }

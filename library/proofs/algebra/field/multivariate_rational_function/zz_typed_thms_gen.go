@@ -58,6 +58,37 @@ func (th clearDenominatorsReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat],
 	return th.fact.At(n, p)
 }
 
+type constantFractionNonzeroThm struct{ entry *registry.ProofEntry }
+
+func (th constantFractionNonzeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th constantFractionNonzeroThm) DepName() string { return th.entry.Name }
+
+func (th constantFractionNonzeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th constantFractionNonzeroThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th constantFractionNonzeroThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], n ext.Typed[Nat], x ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(F, n, x)
+}
+
+type constantFractionNonzeroReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th constantFractionNonzeroReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th constantFractionNonzeroThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) constantFractionNonzeroReading[Car0] {
+	return constantFractionNonzeroReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th constantFractionNonzeroReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], x *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(n, x), x)
+}
+
 type genericPointEvaluationThm struct{ entry *registry.ProofEntry }
 
 func (th genericPointEvaluationThm) Entry() *registry.ProofEntry { return th.entry }
@@ -138,6 +169,37 @@ func (th polynomialFractionDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th polynomialFractionDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], n ext.Typed[Nat], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst[Type0]().At(F, n, p)
+}
+
+type polynomialFractionZeroThm struct{ entry *registry.ProofEntry }
+
+func (th polynomialFractionZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th polynomialFractionZeroThm) DepName() string { return th.entry.Name }
+
+func (th polynomialFractionZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th polynomialFractionZeroThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th polynomialFractionZeroThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], n ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(F, n)
+}
+
+type polynomialFractionZeroReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th polynomialFractionZeroReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th polynomialFractionZeroThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) polynomialFractionZeroReading[Car0] {
+	return polynomialFractionZeroReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th polynomialFractionZeroReading[Car0]) At(n ext.Typed[Nat]) Fact {
+	return th.fact.At(n)
 }
 
 type rationalFieldThm struct{ entry *registry.ProofEntry }

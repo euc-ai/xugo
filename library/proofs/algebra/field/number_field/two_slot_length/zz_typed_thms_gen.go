@@ -343,19 +343,19 @@ func (th slotPrefixLengthReading) At(s, k, P ext.Typed[Nat], z ext.Typed[ext.Fun
 	return th.fact.At(s, k, P, z)
 }
 
-type windowCrossTermDefThm struct{ entry *registry.ProofEntry }
+type windowContactDefThm struct{ entry *registry.ProofEntry }
 
-func (th windowCrossTermDefThm) Entry() *registry.ProofEntry { return th.entry }
+func (th windowContactDefThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th windowCrossTermDefThm) DepName() string { return th.entry.Name }
+func (th windowContactDefThm) DepName() string { return th.entry.Name }
 
-func (th windowCrossTermDefThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th windowContactDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th windowCrossTermDefThm) DefinedConstant() core.ConstTermMeta {
+func (th windowContactDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th windowCrossTermDefThm) At(𝒲 ext.Typed[DoubleWindow], p ext.Typed[Nat], O ext.Typed[ext.Set[Complex]]) Fact {
+func (th windowContactDefThm) At(𝒲 ext.Typed[DoubleWindow], p ext.Typed[Nat], O ext.Typed[ext.Set[Complex]]) Fact {
 	return At(th.entry, 𝒲, p, O)
 }
 

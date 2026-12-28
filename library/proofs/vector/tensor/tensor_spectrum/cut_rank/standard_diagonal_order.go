@@ -443,7 +443,7 @@ func proveRestrictionPreservesCutFactorization(ctx *Script, headline string) *Go
 	) {
 		ops := a.TermAs[RingOps[A]]("R")
 		labels := a.TermAs[Set[Fun[Nat, Nat]]]("T.labels(s)")
-		readMap := tensor_restriction.SiteMapCoefficient.At(ops, J, T, s, L, M, y)
+		readMap := site_tensor.SiteMapCoefficient.At(ops, J, T, s, L, M, y)
 		eachTerm := a.Have(
 			"with the label at s replaced by u, T's coefficient at y is a sum of products across the cut",
 			Statement{
@@ -600,7 +600,7 @@ func proveRestrictionPreservesCutFactorization(ctx *Script, headline string) *Go
 						word := b.Assume()
 						b.Show(
 							"on S the word keeps its label at s",
-							By(
+							ByIndex(
 								R,
 								finiteK,
 								entries,
@@ -609,8 +609,7 @@ func proveRestrictionPreservesCutFactorization(ctx *Script, headline string) *Go
 								word,
 								products,
 								onT,
-								At(mapCoefficientOnCut, ops, J, S, T, s, L, M, K, p, q, x),
-								functions.NormalizeOnIn.At(S, b.TermAs[Fun[Nat, Nat]]("λk:num. 0"), x, s)))
+								At(mapCoefficientOnCut, ops, J, S, T, s, L, M, K, p, q, x)))
 					}))))
 	})
 	// Exchanging the two factors of every product exchanges the two sides of the cut.

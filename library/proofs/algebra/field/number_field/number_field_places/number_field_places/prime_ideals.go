@@ -2,14 +2,17 @@
 // factorization of nonzero ideals into them: a nonzero ideal is a finite product
 // of nonzero primes whose exponents are its fractional exponents, the exponents
 // of a principal ideal are the orders of its generator, and membership in an
-// ideal, a prime power above all, is read off those orders.
+// ideal, a prime power above all, is read off those orders; powers of two
+// distinct primes are comaximal.
 
 package number_field_places
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_ideals"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/fractional_ideal"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ideal_factorization"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
@@ -818,5 +821,178 @@ var RationalPrimeUnique = rationalPrimeUniqueThm{family.Add(registry.ProofEntry{
 		a.Show(
 			"each is the rational prime below P",
 			By(host, prime, primeN, primeM, aboveN, aboveM, ResidueDegree.At(K, P)))
+	}),
+})}
+
+// PrimePowersComaximal — powers of two distinct primes of a number field are
+// comaximal: the ideal they generate together is the whole ring of integers.
+// Q is no subset of P: the maximal ideal Q inside the proper ideal P would be
+// P. So some e of Q lies outside P. Its power eⁿ has order at least n at Q, so
+// lies in Qⁿ, and lies outside the prime P, so it is a unit modulo Pᵐ:
+// one = c·eⁿ + t with t ∈ Pᵐ and c·eⁿ ∈ Qⁿ.
+var PrimePowersComaximal = primePowersComaximalThm{family.Add(registry.ProofEntry{
+	Name: "PrimePowersComaximal",
+	Key:  "prop_f3081a0c32d016d2",
+	Build: family.Theorem(Statement{
+		Binders: "∀K:field_ops(complex). ∀P Q:set(complex). ∀m n:num.",
+		Hypotheses: []string{
+			"nf_host(K)",
+			"nf_prime(K, P)",
+			"nf_prime(K, Q)",
+			"P ≠ Q",
+		},
+		Conclusion: "ideal_span(nf_integers(K), " +
+			"    ideal_pow(nf_integers(K), P, m) ∪ ideal_pow(nf_integers(K), Q, n)) = " +
+			"nf_integers(K).carrier",
+	}, func(
+		a *Argument,
+		K *Expr[FieldOps[Complex]],
+		P, Q *Expr[Set[Complex]],
+		m, n *Expr[Nat],
+		host, primeP, primeQ, distinct Fact,
+	) {
+		integers := a.TermAs[RingOps[Complex]]("nf_integers(K)")
+		ring := a.Have(
+			"the integers of K form a commutative ring",
+			"comm_ring_on(nf_integers(K))",
+			By(host, IntegersCommRing.At(K)))
+		e, outside := a.ObtainAs[Complex](
+			"Q is no subset of P: the maximal ideal Q inside the proper ideal P would be P",
+			"∃e:complex. e ∈ Q ∧ e ∉ P",
+			BySets(
+				host,
+				distinct,
+				primeP,
+				primeQ,
+				NonzeroPrimeIdeal.At(K, P),
+				NonzeroPrimeIdeal.At(K, Q),
+				ring_ideal.MaximalIdealMaximal.At(integers, Q, P),
+				ring_ideal.PrimeIdealProper.At(integers, P)))
+		integral := a.Have(
+			"e is a nonzero integer of K, lying in Q and outside P ∋ 0",
+			"e ∈ nf_integers(K).carrier ∧ e ≠ K.zero",
+			BySets(
+				host,
+				primeP,
+				primeQ,
+				outside,
+				NonzeroPrimeIdeal.At(K, P),
+				NonzeroPrimeIdeal.At(K, Q),
+				ring_ideal.IdealZero.At(integers, P)))
+		positive := a.Have(
+			"e has positive order at Q, lying in Q, the first power of Q",
+			"1 ≤ nf_order(K, Q, e)",
+			By(
+				host,
+				primeQ,
+				outside,
+				integral,
+				PrimePowerMembership.At(K, Q, a.TermAs[Nat]("1"), e),
+				PrimeFirstPowers.At(K, Q)))
+		power := a.TermAs[Complex]("monoid_pow(complex_mul, &1, e, n)")
+		powerOrder := a.Have(
+			"eⁿ is a nonzero integer of K whose order at Q is n times that of e",
+			"monoid_pow(complex_mul, &1, e, n) ∈ nf_integers(K).carrier ∧ "+
+				"monoid_pow(complex_mul, &1, e, n) ≠ K.zero ∧ "+
+				"nf_order(K, Q, monoid_pow(complex_mul, &1, e, n)) = &n * nf_order(K, Q, e)",
+			By(
+				host,
+				a.Have(
+					"e lies in K",
+					"e ∈ K.carrier",
+					BySets(host, integral, HostRingOperations.At(K))),
+				integral,
+				HostOperations.At(K),
+				IntegerRingProjections.At(K),
+				OrderPower.At(K, Q, e, n),
+				comm_monoid.PowIn.Read(comm_ring.MulMonoidOn.Read(ring))))
+		inQ := a.Have(
+			"eⁿ lies in Qⁿ, its order at Q being at least n",
+			"monoid_pow(complex_mul, &1, e, n) ∈ ideal_pow(nf_integers(K), Q, n)",
+			ByArith(host, primeQ, positive, powerOrder, PrimePowerMembership.At(K, Q, n, power)))
+		notInP := a.Have(
+			"eⁿ lies outside the prime P, as e does",
+			"monoid_pow(complex_mul, &1, e, n) ∉ P",
+			By(
+				host,
+				primeP,
+				ring,
+				outside,
+				integral,
+				HostOperations.At(K),
+				IntegerRingProjections.At(K),
+				NonzeroPrimeIdeal.At(K, P),
+				ring_ideal.PrimeIdealPow.At(integers, P, e, n)))
+		c, t, unit := a.Obtain2As[Complex, Complex](
+			"so eⁿ is a unit modulo Pᵐ: one is a multiple of eⁿ plus an element of Pᵐ",
+			"∃c t:complex. "+
+				"    c ∈ nf_integers(K).carrier ∧ "+
+				"    t ∈ ideal_pow(nf_integers(K), P, m) ∧ "+
+				"    &1 = c * monoid_pow(complex_mul, &1, e, n) + t",
+			By(
+				host,
+				primeP,
+				ring,
+				notInP,
+				powerOrder,
+				HostOperations.At(K),
+				IntegerRingProjections.At(K),
+				NonzeroPrimeIdeal.At(K, P),
+				ring_ideal.MaximalPowerUnitModulo.At(integers, P, power, m)))
+		pieces := a.Conjuncts(
+			unit,
+			"c is an integer",
+			"t lies in Pᵐ",
+			"one is c·eⁿ + t")
+		powerP := a.TermAs[Set[Complex]]("ideal_pow(nf_integers(K), P, m)")
+		powerQ := a.TermAs[Set[Complex]]("ideal_pow(nf_integers(K), Q, n)")
+		both := a.TermAs[Set[Complex]]("ideal_pow(nf_integers(K), P, m) ∪ ideal_pow(nf_integers(K), Q, n)")
+		span := a.TermAs[Set[Complex]](
+			"ideal_span(nf_integers(K), ideal_pow(nf_integers(K), P, m) ∪ ideal_pow(nf_integers(K), Q, n))")
+		spanIdeal := a.Have(
+			"the span of Pᵐ ∪ Qⁿ is an ideal, both powers being ideals of the integers",
+			"ring_ideal(nf_integers(K), "+
+				"    ideal_span(nf_integers(K), "+
+				"        ideal_pow(nf_integers(K), P, m) ∪ ideal_pow(nf_integers(K), Q, n)))",
+			BySets(
+				host,
+				primeP,
+				primeQ,
+				ring,
+				PrimePowerExponents.At(K, P, m),
+				PrimePowerExponents.At(K, Q, n),
+				ring_ideal.IdealSubset.At(integers, powerP),
+				ring_ideal.IdealSubset.At(integers, powerQ),
+				ring_ideal.SpanIdeal.At(integers, both)))
+		a.Show(
+			"one = c·eⁿ + t lies in the span, c·eⁿ in Qⁿ and t in Pᵐ, so the span is the whole ring",
+			By(
+				spanIdeal,
+				a.Have(
+					"one lies in the span",
+					"nf_integers(K).one ∈ "+
+						"ideal_span(nf_integers(K), ideal_pow(nf_integers(K), P, m) ∪ ideal_pow(nf_integers(K), Q, n))",
+					BySets(
+						host,
+						spanIdeal,
+						unit,
+						a.Have(
+							"c·eⁿ lies in Qⁿ",
+							"c * monoid_pow(complex_mul, &1, e, n) ∈ ideal_pow(nf_integers(K), Q, n)",
+							By(
+								host,
+								primeQ,
+								inQ,
+								pieces[0],
+								HostOperations.At(K),
+								IntegerRingProjections.At(K),
+								PrimePowerExponents.At(K, Q, n),
+								ring_ideal.IdealMul.At(integers, powerQ, c, power))),
+						HostOperations.At(K),
+						ring_ideal.SpanContains.At(integers, both),
+						ring_ideal.IdealAdd.At(
+							integers, span, a.TermAs[Complex]("c * monoid_pow(complex_mul, &1, e, n)"), t))),
+				ring,
+				ring_ideal.IdealOneIff.At(integers, span)))
 	}),
 })}

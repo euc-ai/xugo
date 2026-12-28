@@ -44,6 +44,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/iterate/monoidal"
 	_ "github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_product"
 	_ "github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_sum"
+	_ "github.com/euc-ai/xugo/library/proofs/iterate/real/real_int_product"
 	_ "github.com/euc-ai/xugo/library/proofs/iterate/real/real_product"
 	_ "github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
 )

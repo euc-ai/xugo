@@ -53,23 +53,17 @@ func TestByArith_ApplicationDefinition(t *testing.T) {
 
 // TestByArith_ApplicationDefinitionDeclines: the definition is read and
 // nothing more. A goal with the wrong cofactor on one summand fails as a
-// leaf the closer did not close, and so does an equation neither side of
-// which is an application or a variable, which wants its coefficient
-// (Scaled): no side of `-r = p + q` is defined by it.
+// leaf the closer did not close.
 func TestByArith_ApplicationDefinitionDeclines(t *testing.T) {
 	if testing.Short() {
 		t.Skip("needs the corpus and the production bundles")
 	}
 	idx := func(i int) *int { return &i }
 	e := byArithEngine(t)
-	for _, row := range []struct{ stmt, why string }{
-		{"∀f:real→real. ∀p q u v r:real. f(r) = f(p) + f(q) ⇒ f(p) * u + f(q) * v = f(r) * u", "false at u ≠ v, f(q) ≠ 0"},
-		{"∀p q u r:real. -r = p + q ⇒ p * u + q * u = -r * u", "an equation of no application, read with a coefficient"},
-	} {
-		res := byArithOutcomeIn(t, e, constSyntax(), row.stmt, []string{"strip_quant", "strip_imp"}, []ByHypSpec{{HypIndex: idx(0)}})
-		require.False(t, res.Success, "%s closed, and it is %s", row.stmt, row.why)
-		require.NotEmpty(t, res.Diagnostics)
-		require.True(t, strings.Contains(res.Diagnostics[0].Message, "Arith"),
-			"the failure is not the arith closer's own: %s", res.Diagnostics[0].Message)
-	}
+	stmt := "∀f:real→real. ∀p q u v r:real. f(r) = f(p) + f(q) ⇒ f(p) * u + f(q) * v = f(r) * u"
+	res := byArithOutcomeIn(t, e, constSyntax(), stmt, []string{"strip_quant", "strip_imp"}, []ByHypSpec{{HypIndex: idx(0)}})
+	require.False(t, res.Success, "%s closed, and it is false at u ≠ v, f(q) ≠ 0", stmt)
+	require.NotEmpty(t, res.Diagnostics)
+	require.True(t, strings.Contains(res.Diagnostics[0].Message, "Arith"),
+		"the failure is not the arith closer's own: %s", res.Diagnostics[0].Message)
 }

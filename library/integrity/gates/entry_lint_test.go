@@ -74,6 +74,7 @@ type entrySite struct {
 	handleName string
 	entry      *registry.ProofEntry
 	decl       *ast.GenDecl
+	spec       *ast.ValueSpec // the spec of decl that holds the registering call
 	lit        *ast.CompositeLit
 	buildKV    *ast.KeyValueExpr
 }
@@ -189,7 +190,7 @@ func (p *chapterPackage) entrySites(t *chapterRule) *entryCollection {
 				s := &entrySite{
 					file: f, dir: dir, varName: vs.Names[0].Name,
 					line: col.fset.Position(vs.Pos()).Line,
-					decl: gd, lit: cl,
+					decl: gd, spec: vs, lit: cl,
 				}
 				for _, elt := range cl.Elts {
 					kv, ok := elt.(*ast.KeyValueExpr)

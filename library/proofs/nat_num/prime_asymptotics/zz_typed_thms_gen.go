@@ -24,6 +24,14 @@ type (
 	Complex = complex_field.Complex
 )
 
+type primeBandsThm struct{ entry *registry.ProofEntry }
+
+func (th primeBandsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th primeBandsThm) DepName() string { return th.entry.Name }
+
+func (th primeBandsThm) AsFact() Fact { return proof.NamedFact(th) }
+
 type primeCountingUpperAsymptoticThm struct{ entry *registry.ProofEntry }
 
 func (th primeCountingUpperAsymptoticThm) Entry() *registry.ProofEntry { return th.entry }

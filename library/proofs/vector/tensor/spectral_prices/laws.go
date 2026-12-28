@@ -1,5 +1,5 @@
 // laws.go — the laws prices obey: how the price of a tensor moves under the
-// operations on tensors.
+// operations on tensors, and along the spectral order.
 
 package spectral_prices
 
@@ -207,14 +207,117 @@ var PriceMutualRestriction = priceMutualRestrictionThm{family.Add(registry.Proof
 	}),
 })}
 
+// PriceFromSpectralOrder — prices follow the spectral order: in a system of
+// spectral prices on M, when every spectral point on a set J of at least two
+// sites of M values a nonzero tensor T on J at most a tensor U on J, T costs at
+// most U. The prices on J are read by one spectral point φ, as 2 raised to the
+// price over the positive price of a bit. φ(T) is positive and φ(U) is at least
+// as large, so U is nonzero as well, φ being zero at a tensor whose coefficients
+// all vanish, and φ reads both prices; a price of T above that of U would put
+// φ(T) above φ(U).
+var PriceFromSpectralOrder = priceFromSpectralOrderThm{family.Add(registry.ProofEntry{
+	Name: "PriceFromSpectralOrder",
+	Key:  "prop_f58d6b0e4461cd67",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). " +
+			"∀M J:set(B). " +
+			"∀H:(site_tensor(A, B) → real). " +
+			"∀T U:site_tensor(A, B).",
+		Hypotheses: []string{
+			"spectral_prices(R, M, H)",
+			"J ⊆ M",
+			"∃a b:B. a ∈ J ∧ b ∈ J ∧ a ≠ b",
+			"site_tensor_on(R, J, T)",
+			"site_tensor_on(R, J, U)",
+			"site_nonzero(R, T)",
+			"∀φ:(site_tensor(A, B) → real). asymptotic_spectrum(R, J, φ) ⇒ φ(T) ≤ φ(U)",
+		},
+		Conclusion: "H(T) ≤ H(U)",
+	}, func(
+		arg *Argument,
+		R comm_ring.CommRingFact[on.R],
+		M, J *Expr[Set[B]],
+		H *Arrow[SiteTensor[A, B], Real],
+		T, U *Expr[SiteTensor[A, B]],
+		prices, inside, twoSites, onT, onU, nonzeroT, spectrallyBelow Fact,
+	) {
+		ring := arg.TermAs[RingOps[A]]("R")
+		two := arg.TermAs[Real]("&2")
+		priceT := arg.TermAs[Real]("H(T) / price_diversity(R, H, J)")
+		priceU := arg.TermAs[Real]("H(U) / price_diversity(R, H, J)")
+		finiteJ := site_tensor.OnFinite.Read(onT)
+		positiveBit := arg.Have(
+			"a bit on J has a positive price",
+			"&0 < price_diversity(R, H, J)",
+			By(prices, finiteJ, inside, twoSites, PriceDiversityPositive.Read(R).At(M, H, J)))
+		φ, reading := arg.ObtainAs[Fun[SiteTensor[A, B], Real]](
+			"one spectral point on J reads the prices of the nonzero tensors on J",
+			"∃φ:(site_tensor(A, B) → real). "+
+				"    asymptotic_spectrum(R, J, φ) ∧ "+
+				"    (∀X:site_tensor(A, B). "+
+				"        site_tensor_on(R, J, X) ∧ site_nonzero(R, X) ⇒ "+
+				"        φ(X) = real_rpow(&2, H(X) / price_diversity(R, H, J)))",
+			By(prices, finiteJ, inside, twoSites, SpectralPricesDef.At(ring, M, H)))
+		point := arg.Conjuncts(
+			reading,
+			"φ is a spectral point on J",
+			"φ(X) is 2 to the price of X over that of a bit")
+		spectral, reads := point[0], point[1]
+		readT := arg.Have(
+			"φ reads the price of T",
+			"φ(T) = real_rpow(&2, H(T) / price_diversity(R, H, J))",
+			By(onT, nonzeroT, reads.At(T)))
+		ordered := arg.Have(
+			"φ values T at most U",
+			"φ(T) ≤ φ(U)",
+			By(spectral, spectrallyBelow.At(φ)))
+		positiveU := arg.Have(
+			"φ(T), a power of 2, is positive, and φ(U) is at least as large",
+			"&0 < φ(U)",
+			ByArith(readT, ordered, real_rpow.RpowPositive.At(two, priceT)))
+		nonzeroU := arg.Have(
+			"φ vanishes where all coefficients do, so U has a nonzero one",
+			"site_nonzero(R, U)",
+			ByArith(
+				R,
+				positiveU,
+				onU,
+				spectral,
+				asymptotic_spectrum.SpectralZero.At(ring, J, φ, U),
+				site_tensor.SiteNonzeroDef.At(ring, U)))
+		readU := arg.Have(
+			"so φ reads the price of U as well",
+			"φ(U) = real_rpow(&2, H(U) / price_diversity(R, H, J))",
+			By(onU, nonzeroU, reads.At(U)))
+		reverse := arg.Assuming(
+			arg.TermAs[Bool]("H(U) < H(T)"),
+			"without a reverse strict inequality of prices the order holds",
+			Given(func(b *Argument, notReverse Fact) {
+				b.Show(
+					"the prices are ordered",
+					ByArith(notReverse))
+			}))
+		normalized := arg.Have(
+			"dividing by the positive price of a bit keeps the reverse gap",
+			"H(U) / price_diversity(R, H, J) < H(T) / price_diversity(R, H, J)",
+			ByArith(reverse, positiveBit))
+		reverseSpectral := arg.Have(
+			"so φ would value U strictly below T",
+			"φ(U) < φ(T)",
+			By(normalized, readT, readU, real_rpow.RpowLessExponent.At(two, priceU, priceT)))
+		arg.Show(
+			"contradicting the spectral order",
+			ByArith(ordered, reverseSpectral))
+	}),
+})}
+
 // PriceProduct — over an integral domain, in a system of spectral prices on M,
 // the tensor product of two tensors on a finite set S of sites of M, each with
 // a nonzero coefficient, costs the sum of their prices: the spectral point
 // multiplies, and its logarithm adds. The prices give S a finite set J of sites
 // of M around it and a spectral point φ on J that reads them, δ the price of the
-// bit shared by J; T, U and their product are tensors on J. Where T is nonzero at
-// y and U at z, their product is nonzero at the pairing of y and z, a domain
-// having no zero divisors, so the price of each of the three is δ times log₂ φ,
+// bit shared by J. The product of T and U stays nonzero over the domain,
+// so the price of each of the three tensors on J is δ times log₂ φ,
 // and φ is positive at T and at U. φ is multiplicative, and the logarithm of a
 // product of positive numbers is the sum of their logarithms.
 var PriceProduct = priceProductThm{family.Add(registry.ProofEntry{
@@ -281,19 +384,15 @@ var PriceProduct = priceProductThm{family.Add(registry.ProofEntry{
 				"&0 < φ(U) ∧ "+
 				"H(U) = price_diversity(R, H, J) * log(φ(U)) / log(&2)",
 			By(nonzeroT, nonzeroU, tensors, found[6].At(T), found[6].At(U)))
-		y, atY := a.UnpackAs[Fun2[B, Nat, Nat]](a.Unfolded(nonzeroT, site_tensor.SiteNonzeroDef), "y")
-		z, atZ := a.UnpackAs[Fun2[B, Nat, Nat]](a.Unfolded(nonzeroU, site_tensor.SiteNonzeroDef), "z")
 		product := a.Have(
-			"T is nonzero at y and U at z, so their product is nonzero at the "+
-				"pairing of y and z, a domain having no zero divisors: φ reads its price",
+			"the product is nonzero over the domain, so φ also reads its price",
 			"H(site_product(R, T, U)) = price_diversity(R, H, J) * log(φ(site_product(R, T, U))) / log(&2)",
 			By(
-				atY,
-				atZ,
+				nonzeroT,
+				nonzeroU,
 				tensors,
-				site_tensor.SiteNonzeroDef,
-				found[6].At(a.TermAs[SiteTensor[A, B]]("site_product(R, T, U)")),
-				Read(site_tensor.ProductNonzero, R).At(J, T, U, y, z)))
+				site_tensor.SiteProductNonzero.Read(R).At(J, T, U),
+				found[6].At(a.TermAs[SiteTensor[A, B]]("site_product(R, T, U)"))))
 		logs := a.Have(
 			"φ multiplies its values at T and U, and the logarithm of a "+
 				"product of positive numbers is the sum of their logarithms",
@@ -306,6 +405,72 @@ var PriceProduct = priceProductThm{family.Add(registry.ProofEntry{
 		a.Show(
 			"each price is δ·log₂ φ: the prices add as the logarithms do",
 			ByArith(product, factors, Scaled(a.TermAs[Real]("price_diversity(R, H, J) / log(&2)"), logs)))
+	}),
+})}
+
+// TensorPowerPrice — over an integral domain, in a system of spectral prices on
+// M, the n-th tensor power of a nonzero tensor on a set of sites of M costs n
+// times the price of the tensor. The proof is an induction on n: the zeroth
+// power is the unit, which costs nothing, and each further factor adds its
+// price.
+var TensorPowerPrice = tensorPowerPriceThm{family.Add(registry.ProofEntry{
+	Name: "TensorPowerPrice",
+	Key:  "prop_5dd989da87235b53",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:integral_domain_on(A). " +
+			"∀M J:set(B). " +
+			"∀H:(site_tensor(A, B) → real). " +
+			"∀U:site_tensor(A, B). " +
+			"∀n:num.",
+		Hypotheses: []string{
+			"spectral_prices(R, M, H)",
+			"∃x y:B. x ∈ M ∧ y ∈ M ∧ x ≠ y",
+			"J ⊆ M",
+			"site_tensor_on(R, J, U)",
+			"site_nonzero(R, U)",
+		},
+		Conclusion: "H(site_power(R, U, n)) = &n * H(U)",
+	}, func(a *Argument, R integral_domain.IntegralDomainFact[on.R], M, J *Expr[Set[B]],
+		H *Arrow[SiteTensor[A, B], Real], U *Expr[SiteTensor[A, B]], n *Expr[Nat],
+		prices, twoSites, sitesInM, tensorOnSites, nonzeroTensor Fact,
+	) {
+		ops := a.TermAs[RingOps[A]]("R")
+		commutative := integral_domain.Ring.Read(R)
+		a.Induct(n)
+		a.Base(
+			"the zeroth tensor power is the unit, whose price is zero",
+			ByArith(
+				prices,
+				twoSites,
+				commutative,
+				site_tensor.SitePowerClauses.At(ops, U, a.TermAs[Nat]("0")),
+				PriceUnit.At(ops, M, H),
+			))
+		a.Step(
+			"multiplying by U increases the price by H(U)",
+			func(b *Argument, previousPrice Fact) {
+				power := b.TermAs[SiteTensor[A, B]]("site_power(R, U, n)")
+				powerFormat := b.Have(
+					"the preceding power is a nonzero tensor on J",
+					"site_tensor_on(R, J, site_power(R, U, n)) ∧ site_nonzero(R, site_power(R, U, n))",
+					ByStructure(R, commutative, tensorOnSites, nonzeroTensor))
+				successorPrice := b.Have(
+					"the next price is the sum of the factor prices",
+					"H(site_power(R, U, suc(n))) = H(U) + H(site_power(R, U, n))",
+					By(
+						R,
+						prices,
+						twoSites,
+						sitesInM,
+						tensorOnSites,
+						nonzeroTensor,
+						powerFormat,
+						site_tensor.SitePowerClauses.At(ops, U, n),
+						PriceProduct.At(ops, M, H, J, U, power)))
+				b.Show(
+					"add one further copy of the factor price",
+					ByArith(previousPrice, successorPrice))
+			})
 	}),
 })}
 

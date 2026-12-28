@@ -36,6 +36,6 @@ import (
 //go:embed valuation_tilt.cnf.pb
 var familyCNF []byte
 
-var family = registry.NewFamily(
-	"algebra/field/number_field/valuation_tilt", familyCNF).WithCoerceDomain(
-	RealDomain)
+// family is the chapter's handle.
+var family = registry.NewFamily("algebra/field/number_field/valuation_tilt", familyCNF).
+	WithCoerceDomain(RealDomain)

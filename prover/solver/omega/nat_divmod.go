@@ -25,7 +25,15 @@ import (
 // splits. The conditional facts (ModLessThan's `m<n ⇒ m=nat_mod(m,n)`, DivEqZero's
 // `m<n ⇔ nat_div(m,n)=0` under `n≠0`, the Division identity at a divisor shown
 // nonzero) are further entries in the per-atom fact list (divModFacts), each
-// gated by a side-condition discharge through proveLinThenInt.
+// gated by a side-condition discharge through the linear prover.
+//
+// Every linear run of the family is made with the linear prover of the
+// decision it is for (lin: proveLinThenIntWithin under the decision's
+// context, proveLinThenInt where there is none), so the decision's context
+// is read inside the family. One atom's side conditions are a few such runs
+// on the whole hypothesis list, and a leaf of a hundred quotients and
+// residues by one divisor asks them a hundred times at each case of the
+// split on that divisor: tens of seconds between two polls of the split.
 
 // proveLinDivMod tries `{hyps} ⊢ goal` by injecting unconditional nat_div/nat_mod
 // bounds for every nat_div/nat_mod atom in hyps∪{goal}, then calling the linear
@@ -36,13 +44,13 @@ import (
 // Each injected fact is cut back via MaybeDeriveTrans so the returned wrapper
 // carries only the original `hyps` — the same "introduce + cut" pattern
 // proveSplit uses for case-split branches.
-func proveLinDivMod(hyps []Term, goal Term) (*prop.PropWrapper, bool) {
-	facts := divModFacts(collectDivModAtoms(append(slices.Clone(hyps), goal)), hyps)
+func proveLinDivMod(lin proveFn, hyps []Term, goal Term) (*prop.PropWrapper, bool) {
+	facts := divModFacts(lin, collectDivModAtoms(append(slices.Clone(hyps), goal)), hyps)
 	if len(facts) == 0 {
 		return nil, false
 	}
 	return enrichAndCut(
-		func(h []Term) (*prop.PropWrapper, bool) { return proveLinThenInt(slices.Values(h), goal) },
+		func(h []Term) (*prop.PropWrapper, bool) { return lin(slices.Values(h), goal) },
 		hyps, facts)
 }
 
@@ -64,9 +72,9 @@ func proveLinDivMod(hyps []Term, goal Term) (*prop.PropWrapper, bool) {
 //  4. m<n AND n≠0 — DivEqZero's `nat_div(m,n) = 0`. Fires when both discharge; uses
 //     DivEqZero's iff direction `m<n ⇒ nat_div(m,n) = 0` (under n≠0).
 //
-// Each conditional discharges *without* the injected facts — pure proveLinThenInt
-// on the input hyps — so there is no nat_div/nat_mod enrichment recursion.
-func divModFacts(atoms []Term, hyps []Term) []*prop.PropWrapper {
+// Each conditional discharges *without* the injected facts — the linear prover
+// alone on the input hyps — so there is no nat_div/nat_mod enrichment recursion.
+func divModFacts(lin proveFn, atoms []Term, hyps []Term) []*prop.PropWrapper {
 	var facts []*prop.PropWrapper
 	add := func(f *prop.PropWrapper) {
 		if f != nil {
@@ -81,7 +89,7 @@ func divModFacts(atoms []Term, hyps []Term) []*prop.PropWrapper {
 			}
 		}
 		divided = append(divided, [2]Term{m, n})
-		rest := divisionRest(m, n, hyps)
+		rest := divisionRest(lin, m, n, hyps)
 		if rest == nil {
 			return
 		}
@@ -99,7 +107,7 @@ func divModFacts(atoms []Term, hyps []Term) []*prop.PropWrapper {
 			}
 			// m<n conditional: ModLessThan pins m = nat_mod(m,n).
 			if modLessThanThm() != nil {
-				if mLt, ok := proveLinThenInt(slices.Values(hyps), lt(m, n)); ok {
+				if mLt, ok := lin(slices.Values(hyps), lt(m, n)); ok {
 					add(mLt.DeriveTrans(modLessThanImp(m, n).DemoteHyp()))
 				}
 			}
@@ -123,10 +131,10 @@ func divModFacts(atoms []Term, hyps []Term) []*prop.PropWrapper {
 			}
 			// nat_div(n,n) when n≠0 discharges: DivRefl pins nat_div(n,n) = 1.
 			if m.AlphaEquals(n) {
-				add(divReflFact(n, hyps))
+				add(divReflFact(lin, n, hyps))
 			}
 			// m<n AND n≠0 discharge: DivEqZero pins nat_div(m,n) = 0.
-			add(divEqZeroFact(m, n, hyps))
+			add(divEqZeroFact(lin, m, n, hyps))
 			// n≠0 conditional: Division pins the identity and nat_mod(m,n) < n.
 			division(m, n)
 			// Affine dividend (c·n)+r with n≠0 from hyps: DivMultAdd pins
@@ -134,7 +142,7 @@ func divModFacts(atoms []Term, hyps []Term) []*prop.PropWrapper {
 			// literal-only divMultAdd simp leaf — the simp pass already cleared the
 			// literal case, so this fires for a symbolic divisor (n≠0 from hyps).
 			if divMultAddThm() != nil {
-				add(divMultAddFact(m, n, hyps))
+				add(divMultAddFact(lin, m, n, hyps))
 			}
 		}
 	}
@@ -144,11 +152,11 @@ func divModFacts(atoms []Term, hyps []Term) []*prop.PropWrapper {
 // divisionRest returns Division's right disjunct (the conjunction `nat_mod(m,n) < n
 // ∧ m = nat_div(m,n)·n + nat_mod(m,n)`) when `n≠0` discharges, else nil. The discharge
 // uses pure linarith on the input hyps — no nat_div/nat_mod enrichment recursion.
-func divisionRest(m, n Term, hyps []Term) *prop.PropWrapper {
+func divisionRest(lin proveFn, m, n Term, hyps []Term) *prop.PropWrapper {
 	if divisionThm() == nil {
 		return nil
 	}
-	nNeq0 := proveNeqZero(n, hyps)
+	nNeq0 := proveNeqZero(lin, n, hyps)
 	if nNeq0 == nil {
 		return nil
 	}
@@ -173,15 +181,15 @@ func divisionRest(m, n Term, hyps []Term) *prop.PropWrapper {
 // unit bundle happened to have — passed its unit test but silently produced a
 // partial reduction against the real bound form's (iff)∨(n=0). The orientation-
 // agnostic disjSyllogism removes that whole failure class.)
-func divEqZeroFact(m, n Term, hyps []Term) *prop.PropWrapper {
+func divEqZeroFact(lin proveFn, m, n Term, hyps []Term) *prop.PropWrapper {
 	if divEqZeroThm() == nil {
 		return nil
 	}
-	nNeq0 := proveNeqZero(n, hyps)
+	nNeq0 := proveNeqZero(lin, n, hyps)
 	if nNeq0 == nil {
 		return nil
 	}
-	mLt, ok := proveLinThenInt(slices.Values(hyps), lt(m, n))
+	mLt, ok := lin(slices.Values(hyps), lt(m, n))
 	if !ok {
 		return nil
 	}
@@ -196,11 +204,11 @@ func divEqZeroFact(m, n Term, hyps []Term) *prop.PropWrapper {
 
 // divReflFact returns `⊢ nat_div(n,n) = 1` from DivRefl when `n≠0` discharges, else
 // nil. DivRefl is `∀n. (n=0) ∨ (1 = nat_div(n,n))`; same disjSyllogism flow.
-func divReflFact(n Term, hyps []Term) *prop.PropWrapper {
+func divReflFact(lin proveFn, n Term, hyps []Term) *prop.PropWrapper {
 	if divReflThm() == nil {
 		return nil
 	}
-	nNeq0 := proveNeqZero(n, hyps)
+	nNeq0 := proveNeqZero(lin, n, hyps)
 	if nNeq0 == nil {
 		return nil
 	}
@@ -216,11 +224,11 @@ func divReflFact(n Term, hyps []Term) *prop.PropWrapper {
 //   - direct hyp: `¬(n = 0)` or `¬(0 = n)` is already in hyps — return it.
 //   - literal n: NormNatEq decides `(n=0)` numerically; if it yields `⊥`,
 //     iffFalseToNot extracts `¬(n=0)`.
-//   - symbolic n: discharge `0 < n` via linarith on hyps; then `0<n` and an
-//     assumed `n=0` contradict (subst n→0 in 0<n gives 0<0 ⇒ ⊥).
+//   - symbolic n: discharge `0 < n` via linarith (lin) on hyps; then `0<n` and
+//     an assumed `n=0` contradict (subst n→0 in 0<n gives 0<0 ⇒ ⊥).
 //
 // Returns nil when none of the routes closes.
-func proveNeqZero(n Term, hyps []Term) *prop.PropWrapper {
+func proveNeqZero(lin proveFn, n Term, hyps []Term) *prop.PropWrapper {
 	nEq0 := eqT(n, natZero)
 	zeroEqN := eqT(natZero, n)
 	for _, h := range hyps {
@@ -238,7 +246,7 @@ func proveNeqZero(n Term, hyps []Term) *prop.PropWrapper {
 	if eqW, ok := NormNatEq(n, natZero); ok && prop.Rhs(eqW).Equals(prop.F) {
 		return iffFalseToNot(eqW) // ⊢ ¬(n = 0)
 	}
-	if pos, ok := proveLinThenInt(slices.Values(hyps), lt(natZero, n)); ok {
+	if pos, ok := lin(slices.Values(hyps), lt(natZero, n)); ok {
 		// {hyps, n=0} ⊢ 0<0: rewrite 0<n with n=0. The partial application is
 		// `(0 <)`, i.e. ext.Apply(natLt, natZero), so LeftApply on `n=0` gives
 		// `⊢ (0 < n) = (0 < 0)`. Then EqMP with `0 < n` flips the equation.
@@ -342,12 +350,26 @@ func collectDivModAtoms(terms []Term) []Term {
 // symbolic divisor n not yet split on (per `doneN`). Returns nil when no such
 // divisor exists, when PosIffNonzero / ModZero / DivZero is unbundled, or when either
 // branch fails to close.
+//
+// A divisor positive by its shape (natShapePositive: `2 ^ w`, `2 ^ w * 2 ^ w`)
+// has one case, `0 < n`, and is never split: the divisors of that kind not yet
+// read go in together as the hypothesis-free facts `⊢ 0 < n`, the cases of the
+// split had they been split, and the rest of the divisors are split under them.
+// So k such divisors cost one branch, not 2^k, and each `0 < n` still reaches
+// every reading of the branch (a product's sign, a scaling) as it would have
+// as a split's guard.
 func proveDivModSplitOnZero(ctx context.Context, hyps []Term, goal Term, doneN []Term) (*prop.PropWrapper, bool) {
 	if stop := utils.Stopper(ctx); stop != nil {
 		stop("before splitting a natural-number divisor on zero")
 	}
 	if posIffNonzeroThm() == nil || modZeroThm() == nil || divZeroThm() == nil {
 		return nil, false
+	}
+	if positive, divisors := shapePositiveDivisors(hyps, goal, doneN); len(positive) > 0 {
+		done := append(slices.Clone(doneN), divisors...)
+		return enrichAndCut(
+			func(h []Term) (*prop.PropWrapper, bool) { return proveBranchDecAtom(ctx, h, goal, done) },
+			hyps, positive)
 	}
 	n, ok := firstUnsplitDivisor(hyps, goal, doneN)
 	if !ok {
@@ -398,18 +420,20 @@ func proveDivModSplitOnZero(ctx context.Context, hyps []Term, goal Term, doneN [
 // mechanism deep recursion), plus a back-edge into `proveDivModSplitOnZero` to
 // handle goals with multiple distinct symbolic divisors.
 func proveBranchDecAtom(ctx context.Context, hyps []Term, goal Term, doneN []Term) (*prop.PropWrapper, bool) {
-	if stop := utils.Stopper(ctx); stop != nil {
+	stop := utils.Stopper(ctx)
+	if stop != nil {
 		stop("before a natural-number division case")
 	}
+	lin := proveLinThenIntWithin(ctx)
 	if l, r, ok := ext.MatchesEQ(goal); ok && isNat(l) {
-		if w, ok := RingProveFull(l, r); ok {
+		if w, ok := natRing.under(stop).ringProveFull(l, r); ok {
 			return w, true
 		}
 	}
-	if w, ok := proveLinThenInt(slices.Values(hyps), goal); ok {
+	if w, ok := lin(slices.Values(hyps), goal); ok {
 		return w, true
 	}
-	if w, ok := proveLinDivMod(hyps, goal); ok {
+	if w, ok := proveLinDivMod(lin, hyps, goal); ok {
 		return w, true
 	}
 	return proveDivModSplitOnZero(ctx, hyps, goal, doneN)
@@ -417,8 +441,11 @@ func proveBranchDecAtom(ctx context.Context, hyps []Term, goal Term, doneN []Ter
 
 // firstUnsplitDivisor returns the first divisor of a nat_div/nat_mod atom in `hyps∪
 // {goal}` that is (a) symbolic (not a numeral literal), (b) not already split on
-// (per `done`), and (c) has no `n=0` / `0<n` / `n≠0` info already in hyps (in
-// which case the conditional enricher would have handled it without a split).
+// (per `done`), (c) has no `n=0` / `0<n` / `n≠0` info already in hyps (in
+// which case the conditional enricher would have handled it without a split),
+// and (d) is not positive by its shape (natShapePositive: a power of 2, a
+// product of such), whose `n=0` case is a contradiction: proveDivModSplitOnZero
+// reads such a divisor as its one case `0<n` (shapePositiveDivisors).
 func firstUnsplitDivisor(hyps []Term, goal Term, done []Term) (Term, bool) {
 	for _, atom := range collectDivModAtoms(append(slices.Clone(hyps), goal)) {
 		var n Term
@@ -432,12 +459,40 @@ func firstUnsplitDivisor(hyps []Term, goal Term, done []Term) (Term, bool) {
 		if isNumeralLit(n) || slices.ContainsFunc(done, n.AlphaEquals) {
 			continue
 		}
-		if hypsAlreadyDecideN(n, hyps) {
+		if hypsAlreadyDecideN(n, hyps) || natShapePositive(n) != nil {
 			continue
 		}
 		return n, true
 	}
 	return nil, false
+}
+
+// shapePositiveDivisors lists `⊢ 0 < n` for each divisor n of a nat_div/nat_mod
+// atom in `hyps∪{goal}` that is positive by its shape (natShapePositive), not
+// in done, and not already decided by hyps (hypsAlreadyDecideN), with the
+// divisors themselves, in the order of the atoms.
+func shapePositiveDivisors(hyps []Term, goal Term, done []Term) ([]*prop.PropWrapper, []Term) {
+	var facts []*prop.PropWrapper
+	var divisors []Term
+	for _, atom := range collectDivModAtoms(append(slices.Clone(hyps), goal)) {
+		var n Term
+		if _, na, ok := MatchesMod(atom); ok {
+			n = na
+		} else if _, na, ok := MatchesDiv(atom); ok {
+			n = na
+		} else {
+			continue
+		}
+		if isNumeralLit(n) || slices.ContainsFunc(done, n.AlphaEquals) || slices.ContainsFunc(divisors, n.AlphaEquals) ||
+			hypsAlreadyDecideN(n, hyps) {
+			continue
+		}
+		if positive := natShapePositive(n); positive != nil {
+			facts = append(facts, positive)
+			divisors = append(divisors, n)
+		}
+	}
+	return facts, divisors
 }
 
 // hypsAlreadyDecideN reports whether `hyps` already give the conditional
@@ -1065,7 +1120,7 @@ func divCommonFactor(num, den Term) *prop.PropWrapper {
 	if !ok || !c1.AlphaEquals(c2) {
 		return nil
 	}
-	nNeq0 := proveNeqZero(c1, nil) // literal-only route (no hyps in simp)
+	nNeq0 := proveNeqZero(proveLinThenInt, c1, nil) // literal-only route (no hyps in simp)
 	if nNeq0 == nil {
 		return nil
 	}
@@ -1144,7 +1199,7 @@ func divMultAddEq(num, den Term, nNeq0 *prop.PropWrapper) *prop.PropWrapper {
 // simp pass, exactly divCommonFactor's pattern). Hyp-free, so it is a valid
 // prop.Rewrite leaf. nil for a symbolic divisor — that case is divMultAddFact's.
 func divMultAdd(num, den Term) *prop.PropWrapper {
-	return divMultAddEq(num, den, proveNeqZero(den, nil))
+	return divMultAddEq(num, den, proveNeqZero(proveLinThenInt, den, nil))
 }
 
 // divMultAddFact is the symbolic-divisor ENRICHMENT companion to divMultAdd:
@@ -1155,8 +1210,8 @@ func divMultAdd(num, den Term) *prop.PropWrapper {
 // not discharge, num is not an affine multiple of den, or DivMultAdd is
 // unbundled. The literal case is already cleared by the simp pass, so this fires
 // in practice only for a symbolic divisor.
-func divMultAddFact(num, den Term, hyps []Term) *prop.PropWrapper {
-	return divMultAddEq(num, den, proveNeqZero(den, hyps))
+func divMultAddFact(lin proveFn, num, den Term, hyps []Term) *prop.PropWrapper {
+	return divMultAddEq(num, den, proveNeqZero(lin, den, hyps))
 }
 
 // modAddMod rewrites nat_mod(nat_mod(a,n) + nat_mod(b,n), n) → nat_mod(a+b, n) — the COMBINE

@@ -16,22 +16,6 @@ var ModularSeedDef = modularSeedDefThm{family.Define(registry.DefEntry{
 	},
 })}
 
-var ModularPieceDef = modularPieceDefThm{family.Define(registry.DefEntry{
-	Name:  "ModularPieceDef",
-	Key:   "prop_7f00549b6ccd390a",
-	Deps:  []registry.EntryLike{},
-	Const: "modular_piece",
-	Type:  "(num → num) → num → num → (num → num) → (num → num)",
-	Equations: []string{
-		"∀p:(num → num). ∀n:num. ∀i:num. ∀x:(num → num). " +
-			"    modular_piece(p, n, i, x) = " +
-			"    λk:num. " +
-			"        COND(num_pair_fst(k) < n ∧ p(num_pair_fst(k)) = i, " +
-			"            modular_digit(x, num_pair_fst(k), num_pair_snd(k)), " +
-			"            0)",
-	},
-})}
-
 var ModularBlockWordDef = modularBlockWordDefThm{family.Define(registry.DefEntry{
 	Name:  "ModularBlockWordDef",
 	Key:   "prop_81bec51949c91efd",

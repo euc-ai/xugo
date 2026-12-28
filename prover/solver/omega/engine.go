@@ -291,32 +291,33 @@ func proveSplit(ctx context.Context, prove, leaf proveFn, hyps []Term, goal Term
 // asked (pin_reading.go).
 func natProveLeaf(ctx context.Context, hyps iter.Seq[Term], goal Term) (*prop.PropWrapper, bool) {
 	hs := slices.Collect(hyps)
+	lin := proveLinThenIntWithin(ctx)
 	anyHyp := func(pred func(prop.Term) bool) bool { return slices.ContainsFunc(hs, pred) }
 	if w := prop.DeepRewriteWithEnv(anyHyp, eqHypSubst(hs, isNat, ArithPolicy{Nat: true, Stop: ctx}))(goal); w != nil { // {pins} ⊢ goal = read
 		read := prop.Rhs(w)
 		if l, r, ok := ext.MatchesEQ(read); ok && isNat(l) {
-			if proof, ok := RingProveFull(l, r); ok {
+			if proof, ok := natRing.under(utils.Stopper(ctx)).ringProveFull(l, r); ok {
 				return w.EqSym().EqMP(proof), true
 			}
 		}
-		if proof, ok := proveLinThenInt(slices.Values(hs), read); ok {
+		if proof, ok := lin(slices.Values(hs), read); ok {
 			return w.EqSym().EqMP(proof), true
 		}
 	}
-	if w, ok := proveLinParity(hs, goal); ok {
+	if w, ok := proveLinParity(lin, hs, goal); ok {
 		return w, true
 	}
 	// A branch's facts may be what a scaling's comparison or a
 	// cancellation's positivity waited for (nat_scaling.go).
-	if w, ok := natProveScaled(hs, goal); ok {
+	if w, ok := natProveScaled(lin, hs, goal); ok {
 		return w, true
 	}
-	if w, ok := natProveCancelled(hs, goal); ok {
+	if w, ok := natProveCancelled(lin, hs, goal); ok {
 		return w, true
 	}
-	if cancelled := natCancelFacts(hs); len(cancelled) > 0 {
+	if cancelled := natCancelFacts(lin, hs); len(cancelled) > 0 {
 		if w, ok := enrichAndCut(
-			func(h []Term) (*prop.PropWrapper, bool) { return proveLinThenInt(slices.Values(h), goal) },
+			func(h []Term) (*prop.PropWrapper, bool) { return lin(slices.Values(h), goal) },
 			hs, cancelled); ok {
 			return w, true
 		}
@@ -1150,10 +1151,13 @@ func composeArithLeavesWithPolicy(hyps []Term, policy ArithPolicy, reader *Libra
 	// leaf comes last, after every layer has had the formula.
 	var whole prop.Rewrite
 	leaves = append(leaves, argumentCongruence(hyps, policy, reader, func() prop.Rewrite { return whole }))
-	// The decision's context is polled before each leaf is called: one
-	// leaf call is the unit a cut waits for, and the argument
-	// comparison's questions and the case splits' branches re-enter
-	// rewrites built here, so their leaves poll too.
+	// The decision's context is polled before each leaf is called, and
+	// the argument comparison's questions and the case splits' branches
+	// re-enter rewrites built here, so their leaves poll too. One leaf
+	// call is the unit a cut waits for, but for the leaves one call of
+	// which runs for seconds, which poll inside it: the integer decision
+	// (intProveDecAtomGated), the structure ring's (boundRing.at) and
+	// the natural-number decision's linear runs (proveLinThenIntWithin).
 	if stop := utils.Stopper(policy.Stop); stop != nil {
 		for i, leaf := range leaves {
 			leaves[i] = func(t Term) *prop.PropWrapper {

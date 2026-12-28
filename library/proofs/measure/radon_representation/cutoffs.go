@@ -432,25 +432,20 @@ var CompactCutoffs = compactCutoffsThm{family.Add(registry.ProofEntry{
 			"K ⊆ ⋃U",
 		},
 		Conclusion: "∃g:(set(A) → A → real). " +
-			"    (∀V:set(A). " +
-			"        V ∈ U ⇒ " +
-			"        g(V) ∈ radon_tests(T) ∧ " +
-			"        closure(T, {x:A | g(V, x) ≠ &0}) ⊆ V ∧ " +
-			"        (∀x:A. &0 ≤ g(V, x) ∧ g(V, x) ≤ &1)) ∧ " +
-			"    (∀x:A. x ∈ K ⇒ Σ_{V∈U} g(V, x) = &1)",
+			"    (∀V:set(A). V ∈ U ⇒ «subordinate»(V, g(V))) ∧ (∀x:A. x ∈ K ⇒ Σ_{V∈U} g(V, x) = &1)",
 	}, func(a *Argument, T *Expr[Set[Set[A]]], K *Expr[Set[A]], U *Expr[Set[Set[A]]],
 		metrizable, locallyCompact, compactK, finiteU, open, covered Fact) {
-		_, _, metric := a.Unpack2(a.Unfolded(metrizable, metric_space.MetrizableSpaceDef), "M", "d")
 		top := a.Have(
 			"a metrizable space is a topology",
 			"is_topology(T)",
-			By(metric, metric_space.MetricTopology))
+			By(metrizable, metric_space.MetrizableTopology))
 		hausdorff := a.Have(
 			"it is Hausdorff",
 			"hausdorff(T)",
-			By(Normalized, metric, metric_space.MetricHausdorff))
+			By(metrizable, metric_space.MetrizableHausdorff))
+		_, _, metric := a.Unpack2(a.Unfolded(metrizable, metric_space.MetrizableSpaceDef), "M", "d")
 		normal := a.Have(
-			"and normal",
+			"and normal, the topology of a distance d on M",
 			"normal_space(T)",
 			By(Normalized, metric, real_valued.MetricNormal))
 		_, _, shrunk := a.Unpack2As[Fun[Set[A], Set[A]], Fun[Set[A], Set[A]]](

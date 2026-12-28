@@ -12,12 +12,10 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
-	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_pow"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinal"
-	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/registry"
@@ -70,10 +68,9 @@ var OuterMeasureCoverBound = outerMeasureCoverBoundThm{family.Add(registry.Proof
 })}
 
 // OuterMeasureCoverApprox — a set of finite outer measure has, for every
-// e > 0, a cover of total length at most its outer measure plus e. The
-// outer measure is a real r, so λ*(s) + e is the larger real r + e;
-// below it lies the length of some cover, the infimum being the greatest
-// lower bound.
+// e > 0, a cover of total length at most its outer measure plus e: the
+// outer measure is the infimum of the total lengths of the covers, and a
+// finite infimum has a point of its set within e of it.
 var OuterMeasureCoverApprox = outerMeasureCoverApproxThm{family.Add(registry.ProofEntry{
 	Name: "OuterMeasureCoverApprox",
 	Key:  "prop_392aa6879fff9f99",
@@ -95,36 +92,15 @@ var OuterMeasureCoverApprox = outerMeasureCoverApproxThm{family.Add(registry.Pro
 				"            m = extended_series(λn:num. extended_of_real(b(n) - a(n)))}"},
 		},
 	}, func(arg *Argument, s *Expr[Set[Real]], e *Expr[Real], finite, positive Fact) {
-		measure := arg.TermAs[extended_nonneg_real.ExtendedNonnegReal]("lebesgue_outer_measure(s)")
-		r, value := arg.ObtainAs[Real](
-			"the outer measure of s is finite, a nonnegative real r",
-			"∃r:real. &0 ≤ r ∧ lebesgue_outer_measure(s) = extended_of_real(r)",
-			By(extended_nonneg_real.ExtendedCases.At(measure), finite))
-		sum := arg.Have(
-			"λ*(s) + e is the real r + e",
-			"lebesgue_outer_measure(s) + extended_of_real(e) = extended_of_real(r + e)",
-			By(
-				Normalized,
-				value,
-				positive,
-				real_order_ring.LessEqOfLessThan,
-				extended_nonneg_real.OfRealAdd.At(r, e)))
-		above := arg.Have(
-			"r + e does not lie below r",
-			"¬(extended_of_real(r + e) ≤ extended_of_real(r))",
-			ByArith(value, positive, extended_nonneg_real.OfRealLe.At(arg.TermAs[Real]("r + e"), r)))
-		strict := arg.Have(
-			"so λ*(s) lies strictly below λ*(s) + e",
-			"lebesgue_outer_measure(s) < lebesgue_outer_measure(s) + extended_of_real(e)",
-			By(value, sum, above, extended_nonneg_real.LtIffNotLe))
-		below := arg.Have(
-			"the infimum being the greatest lower bound, some cover's length lies below λ*(s) + e",
-			"∃y:extended_nonneg_real. "+
-				"    y ∈ «coverLengths»(s) ∧ y < lebesgue_outer_measure(s) + extended_of_real(e)",
-			By(extended_nonneg_real.InfApprox, strict, LebesgueOuterMeasureDef.At(s)))
 		arg.Show(
-			"that cover is the one sought",
-			By(below, extended_nonneg_real.ExtendedLtDef))
+			"the outer measure is the finite infimum of the cover lengths, so one of them lies within e of it",
+			By(
+				finite,
+				positive,
+				LebesgueOuterMeasureDef.At(s),
+				extended_nonneg_real.InfApproxWithin.At(
+					arg.TermAs[Set[extended_nonneg_real.ExtendedNonnegReal]]("«coverLengths»(s)"),
+					e)))
 	}),
 })}
 
@@ -247,22 +223,6 @@ var OuterMeasureCountableSubadditive = outerMeasureCountableSubadditiveThm{famil
 							"the sum plus e is ∞",
 							By(top, extended_nonneg_real.AddEqInfinity, extended_nonneg_real.LeInfinity))
 					}))
-				eachFinite := ep.Have(
-					"so every A(n) has finite outer measure: ∞ at n would make the partial sum to n, and the sum, ∞",
-					"∀n:num. lebesgue_outer_measure(A(n)) ≠ extended_infinity",
-					Derive(func(b *Argument) {
-						n := b.FixAs[Nat]("n")
-						b.Show(
-							"the term at n lies in the partial sum to n, below the finite sum",
-							By(
-								finite,
-								extended_nonneg_real.SeriesPartialLe.At(measures, n),
-								extended_nonneg_real.SumEqInfinity.At(measures, b.TermAs[Set[Nat]]("0 .. n")),
-								num_segment.Finite,
-								num_segment.MembershipFromZero,
-								nat_order.LessEqRefl,
-								extended_nonneg_real.ExtendedLeDef))
-					}))
 				covers := ep.Have(
 					"each A(n) has a cover of total length within e/2^(n+1) of its outer measure",
 					"∀n:num. ∃a b:(num → real). "+
@@ -272,9 +232,9 @@ var OuterMeasureCountableSubadditive = outerMeasureCountableSubadditiveThm{famil
 					Derive(func(b *Argument) {
 						n := b.FixAs[Nat]("n")
 						b.Show(
-							"A(n) has finite outer measure, and e/2^(n+1) is positive",
+							"A(n) has finite outer measure, a term of the finite sum, and e/2^(n+1) is positive",
 							ByArith(
-								eachFinite.At(n),
+								GroupPremises(finite, extended_nonneg_real.SeriesTermFinite.At(measures, n)),
 								positive,
 								OuterMeasureCoverApprox.At(A.Apply(n), b.TermAs[Real]("e / &2 ^ (n + 1)")),
 								real_pow.PowPos.At(b.TermAs[Real]("&2"), b.TermAs[Nat]("n + 1"))))

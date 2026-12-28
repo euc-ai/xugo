@@ -9,16 +9,25 @@ package marked_system
 import (
 	"github.com/euc-ai/xugo/core"
 	"github.com/euc-ai/xugo/ext"
+	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/double_window"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/phase_schedule"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/ultrametric_log_abs"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/arithmetic_jet"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_probe"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_context"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_functional"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_window"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/term_circuit"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/window_product_formula"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -33,22 +42,32 @@ import (
 type (
 	BandPositions                = phase_schedule.BandPositions
 	Complex                      = complex_field.Complex
-	ConeContext[X TypePhantom]   = cone_value.ConeContext[X]
+	ConeContext[X TypePhantom]   = cone_context.ConeContext[X]
+	ConeProbe[X TypePhantom]     = cone_probe.ConeProbe[X]
 	DoubleWindow                 = double_window.DoubleWindow
 	FieldOps[X TypePhantom]      = field.FieldOps[X]
 	FillerTable                  = phase_schedule.FillerTable
+	GateTerm[X TypePhantom]      = term_circuit.GateTerm[X]
 	GroupOps[X TypePhantom]      = group.GroupOps[X]
+	JetFrame[X TypePhantom]      = arithmetic_jet.JetFrame[X]
 	Permutation[X TypePhantom]   = symmetric_group.Permutation[X]
+	RingOps[X TypePhantom]       = module_record.RingOps[X]
 	SiteTensor[X, Y TypePhantom] = site_tensor.SiteTensor[X, Y]
 	WindowSystem[X TypePhantom]  = tensor_window.WindowSystem[X]
 	WindowTest                   = window_product_formula.WindowTest
 )
 
-// Z is the statement letter this family's statements bind beyond
-// the shared A–E: the phantom of the HOL type variable :Z, declared
-// here for every proof file of the family.
-type Z struct{}
+// I, P and Z are the statement letters this family's statements bind
+// beyond the shared A–E: each the phantom of the HOL type variable of
+// its name, declared here for every proof file of the family.
+type (
+	I struct{}
+	P struct{}
+	Z struct{}
+)
 
+func (I) Reify() HolType { return MakeVarType("I") }
+func (P) Reify() HolType { return MakeVarType("P") }
 func (Z) Reify() HolType { return MakeVarType("Z") }
 
 // The record fields' projection equations, each under the name its
@@ -60,14 +79,19 @@ var (
 	PacketLeafDef    = packetLeafDefThm{TreePacketData.Fields[3]}
 	PacketLettersDef = packetLettersDefThm{TreePacketData.Fields[0]}
 	PacketMarkersDef = packetMarkersDefThm{TreePacketData.Fields[2]}
-	SystemCountDef   = systemCountDefThm{PacketSystemData.Fields[0]}
-	SystemDepthDef   = systemDepthDefThm{PacketSystemData.Fields[3]}
-	SystemPacketDef  = systemPacketDefThm{PacketSystemData.Fields[1]}
-	SystemPrimeDef   = systemPrimeDefThm{PacketSystemData.Fields[2]}
-	SystemReserveDef = systemReserveDefThm{PacketSystemData.Fields[6]}
-	SystemScaleDef   = systemScaleDefThm{PacketSystemData.Fields[4]}
-	SystemWidthDef   = systemWidthDefThm{PacketSystemData.Fields[5]}
 )
+
+type additiveAgreementByBasisThm struct{ entry *registry.ProofEntry }
+
+func (th additiveAgreementByBasisThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th additiveAgreementByBasisThm) DepName() string { return th.entry.Name }
+
+func (th additiveAgreementByBasisThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th additiveAgreementByBasisThm) At(d ext.Typed[Nat], F, G ext.Typed[ext.Fun2[ext.Fun[Nat, Int], Nat, Complex]], x ext.Typed[ext.Fun[Nat, Int]]) Fact {
+	return At(th.entry, d, F, G, x)
+}
 
 type alphabetRmsDefThm struct{ entry *registry.ProofEntry }
 
@@ -109,6 +133,30 @@ func (th auxiliaryPrimeFrameReading) At(x ext.Typed[Real], F ext.Typed[ext.Set[N
 	return th.fact.At(x, F)
 }
 
+type batchAdditiveQuotientThm struct{ entry *registry.ProofEntry }
+
+func (th batchAdditiveQuotientThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchAdditiveQuotientThm) DepName() string { return th.entry.Name }
+
+func (th batchAdditiveQuotientThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchAdditiveQuotientThm) At(E ext.Typed[FieldOps[Complex]], N ext.Typed[Nat], J ext.Typed[ext.Set[ext.Fun[Nat, Complex]]], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]]) Fact {
+	return At(th.entry, E, N, J, f)
+}
+
+type batchAdditiveQuotientReading struct{ fact Fact }
+
+func (th batchAdditiveQuotientReading) AsFact() Fact { return th.fact }
+
+func (th batchAdditiveQuotientThm) Read(instance any) batchAdditiveQuotientReading {
+	return batchAdditiveQuotientReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchAdditiveQuotientReading) At(N ext.Typed[Nat], J ext.Typed[ext.Set[ext.Fun[Nat, Complex]]], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]]) Fact {
+	return th.fact.At(N, J, f)
+}
+
 type batchApplyDefThm struct{ entry *registry.ProofEntry }
 
 func (th batchApplyDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -123,6 +171,30 @@ func (th batchApplyDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th batchApplyDefThm) At(n ext.Typed[Nat], m ext.Typed[ext.Fun2[Nat, Nat, Complex]], v ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return At(th.entry, n, m, v)
+}
+
+type batchApplyIntegralThm struct{ entry *registry.ProofEntry }
+
+func (th batchApplyIntegralThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchApplyIntegralThm) DepName() string { return th.entry.Name }
+
+func (th batchApplyIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchApplyIntegralThm) At(E ext.Typed[FieldOps[Complex]], N ext.Typed[Nat], m ext.Typed[ext.Fun2[Nat, Nat, Complex]], v ext.Typed[ext.Fun[Nat, Complex]]) Fact {
+	return At(th.entry, E, N, m, v)
+}
+
+type batchApplyIntegralReading struct{ fact Fact }
+
+func (th batchApplyIntegralReading) AsFact() Fact { return th.fact }
+
+func (th batchApplyIntegralThm) Read(instance any) batchApplyIntegralReading {
+	return batchApplyIntegralReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchApplyIntegralReading) At(N ext.Typed[Nat], m ext.Typed[ext.Fun2[Nat, Nat, Complex]], v ext.Typed[ext.Fun[Nat, Complex]]) Fact {
+	return th.fact.At(N, m, v)
 }
 
 type batchBasisDefThm struct{ entry *registry.ProofEntry }
@@ -141,6 +213,50 @@ func (th batchBasisDefThm) At(E ext.Typed[FieldOps[Complex]]) Fact {
 	return At(th.entry, E)
 }
 
+type batchBasisIntegralThm struct{ entry *registry.ProofEntry }
+
+func (th batchBasisIntegralThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchBasisIntegralThm) DepName() string { return th.entry.Name }
+
+func (th batchBasisIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchBasisIntegralThm) At(E ext.Typed[FieldOps[Complex]]) Fact {
+	return At(th.entry, E)
+}
+
+type batchBasisIntegralReading struct{ fact Fact }
+
+func (th batchBasisIntegralReading) AsFact() Fact { return th.fact }
+
+func (th batchBasisIntegralThm) Read(instance any) batchBasisIntegralReading {
+	return batchBasisIntegralReading{fact: Read(th.entry, instance)}
+}
+
+type batchCoordinateDecodingThm struct{ entry *registry.ProofEntry }
+
+func (th batchCoordinateDecodingThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchCoordinateDecodingThm) DepName() string { return th.entry.Name }
+
+func (th batchCoordinateDecodingThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchCoordinateDecodingThm) At(E ext.Typed[FieldOps[Complex]], N ext.Typed[Nat]) Fact {
+	return At(th.entry, E, N)
+}
+
+type batchCoordinateDecodingReading struct{ fact Fact }
+
+func (th batchCoordinateDecodingReading) AsFact() Fact { return th.fact }
+
+func (th batchCoordinateDecodingThm) Read(instance any) batchCoordinateDecodingReading {
+	return batchCoordinateDecodingReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchCoordinateDecodingReading) At(N ext.Typed[Nat]) Fact {
+	return th.fact.At(N)
+}
+
 type batchCoordinatesDefThm struct{ entry *registry.ProofEntry }
 
 func (th batchCoordinatesDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -155,6 +271,869 @@ func (th batchCoordinatesDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th batchCoordinatesDefThm) At(E ext.Typed[FieldOps[Complex]], v ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return At(th.entry, E, v)
+}
+
+type batchDigitCRTThm struct{ entry *registry.ProofEntry }
+
+func (th batchDigitCRTThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchDigitCRTThm) DepName() string { return th.entry.Name }
+
+func (th batchDigitCRTThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchDigitCRTThm) At(E ext.Typed[FieldOps[Complex]], N ext.Typed[Nat], S ext.Typed[ext.Set[ext.Set[Complex]]], κ ext.Typed[ext.Fun[ext.Set[Complex], Nat]], v ext.Typed[ext.Fun2[ext.Set[Complex], Nat, Complex]]) Fact {
+	return At(th.entry, E, N, S, κ, v)
+}
+
+type batchDigitCRTReading struct{ fact Fact }
+
+func (th batchDigitCRTReading) AsFact() Fact { return th.fact }
+
+func (th batchDigitCRTThm) Read(instance any) batchDigitCRTReading {
+	return batchDigitCRTReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchDigitCRTReading) At(N ext.Typed[Nat], S ext.Typed[ext.Set[ext.Set[Complex]]], κ ext.Typed[ext.Fun[ext.Set[Complex], Nat]], v ext.Typed[ext.Fun2[ext.Set[Complex], Nat, Complex]]) Fact {
+	return th.fact.At(N, S, κ, v)
+}
+
+type batchDigitClassesThm struct{ entry *registry.ProofEntry }
+
+func (th batchDigitClassesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchDigitClassesThm) DepName() string { return th.entry.Name }
+
+func (th batchDigitClassesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchDigitClassesThm) At(E ext.Typed[FieldOps[Complex]], N ext.Typed[Nat], S ext.Typed[ext.Set[ext.Set[Complex]]], κ ext.Typed[ext.Fun[ext.Set[Complex], Nat]], v ext.Typed[ext.Fun2[ext.Set[Complex], Nat, Complex]]) Fact {
+	return At(th.entry, E, N, S, κ, v)
+}
+
+type batchDigitClassesReading struct{ fact Fact }
+
+func (th batchDigitClassesReading) AsFact() Fact { return th.fact }
+
+func (th batchDigitClassesThm) Read(instance any) batchDigitClassesReading {
+	return batchDigitClassesReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchDigitClassesReading) At(N ext.Typed[Nat], S ext.Typed[ext.Set[ext.Set[Complex]]], κ ext.Typed[ext.Fun[ext.Set[Complex], Nat]], v ext.Typed[ext.Fun2[ext.Set[Complex], Nat, Complex]]) Fact {
+	return th.fact.At(N, S, κ, v)
+}
+
+type batchDigitClassifierThm struct{ entry *registry.ProofEntry }
+
+func (th batchDigitClassifierThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchDigitClassifierThm) DepName() string { return th.entry.Name }
+
+func (th batchDigitClassifierThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchDigitClassifierThm) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N ext.Typed[Nat], δ ext.Typed[Complex], R ext.Typed[ext.Set[Complex]], L ext.Typed[Nat]) Fact {
+	return At(th.entry, E, P, N, δ, R, L)
+}
+
+type batchDigitClassifierReading struct{ fact Fact }
+
+func (th batchDigitClassifierReading) AsFact() Fact { return th.fact }
+
+func (th batchDigitClassifierThm) Read(instance any) batchDigitClassifierReading {
+	return batchDigitClassifierReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchDigitClassifierReading) At(P ext.Typed[ext.Set[Complex]], N ext.Typed[Nat], δ ext.Typed[Complex], R ext.Typed[ext.Set[Complex]], L ext.Typed[Nat]) Fact {
+	return th.fact.At(P, N, δ, R, L)
+}
+
+type batchDigitExpansionThm struct{ entry *registry.ProofEntry }
+
+func (th batchDigitExpansionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchDigitExpansionThm) DepName() string { return th.entry.Name }
+
+func (th batchDigitExpansionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchDigitExpansionThm) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N ext.Typed[Nat], δ ext.Typed[Complex], R ext.Typed[ext.Set[Complex]], v ext.Typed[ext.Fun[Nat, Complex]], L ext.Typed[Nat]) Fact {
+	return At(th.entry, E, P, N, δ, R, v, L)
+}
+
+type batchDigitExpansionReading struct{ fact Fact }
+
+func (th batchDigitExpansionReading) AsFact() Fact { return th.fact }
+
+func (th batchDigitExpansionThm) Read(instance any) batchDigitExpansionReading {
+	return batchDigitExpansionReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchDigitExpansionReading) At(P ext.Typed[ext.Set[Complex]], N ext.Typed[Nat], δ ext.Typed[Complex], R ext.Typed[ext.Set[Complex]], v ext.Typed[ext.Fun[Nat, Complex]], L ext.Typed[Nat]) Fact {
+	return th.fact.At(P, N, δ, R, v, L)
+}
+
+type batchDigitFiltrationThm struct{ entry *registry.ProofEntry }
+
+func (th batchDigitFiltrationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchDigitFiltrationThm) DepName() string { return th.entry.Name }
+
+func (th batchDigitFiltrationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchDigitFiltrationThm) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N, a, b ext.Typed[Nat], δ ext.Typed[Complex], v, w ext.Typed[ext.Fun[Nat, Complex]]) Fact {
+	return At(th.entry, E, P, N, a, b, δ, v, w)
+}
+
+type batchDigitFiltrationReading struct{ fact Fact }
+
+func (th batchDigitFiltrationReading) AsFact() Fact { return th.fact }
+
+func (th batchDigitFiltrationThm) Read(instance any) batchDigitFiltrationReading {
+	return batchDigitFiltrationReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchDigitFiltrationReading) At(P ext.Typed[ext.Set[Complex]], N, a, b ext.Typed[Nat], δ ext.Typed[Complex], v, w ext.Typed[ext.Fun[Nat, Complex]]) Fact {
+	return th.fact.At(P, N, a, b, δ, v, w)
+}
+
+type batchDigitGradedProductThm struct{ entry *registry.ProofEntry }
+
+func (th batchDigitGradedProductThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchDigitGradedProductThm) DepName() string { return th.entry.Name }
+
+func (th batchDigitGradedProductThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchDigitGradedProductThm) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N, a, b ext.Typed[Nat], δ, c, d ext.Typed[Complex], v, w ext.Typed[ext.Fun[Nat, Complex]]) Fact {
+	return At(th.entry, E, P, N, a, b, δ, c, d, v, w)
+}
+
+type batchDigitGradedProductReading struct{ fact Fact }
+
+func (th batchDigitGradedProductReading) AsFact() Fact { return th.fact }
+
+func (th batchDigitGradedProductThm) Read(instance any) batchDigitGradedProductReading {
+	return batchDigitGradedProductReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchDigitGradedProductReading) At(P ext.Typed[ext.Set[Complex]], N, a, b ext.Typed[Nat], δ, c, d ext.Typed[Complex], v, w ext.Typed[ext.Fun[Nat, Complex]]) Fact {
+	return th.fact.At(P, N, a, b, δ, c, d, v, w)
+}
+
+type batchDigitIdealAdditiveThm struct{ entry *registry.ProofEntry }
+
+func (th batchDigitIdealAdditiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchDigitIdealAdditiveThm) DepName() string { return th.entry.Name }
+
+func (th batchDigitIdealAdditiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchDigitIdealAdditiveThm) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N, m ext.Typed[Nat], u, v ext.Typed[ext.Fun[Nat, Complex]]) Fact {
+	return At(th.entry, E, P, N, m, u, v)
+}
+
+type batchDigitIdealAdditiveReading struct{ fact Fact }
+
+func (th batchDigitIdealAdditiveReading) AsFact() Fact { return th.fact }
+
+func (th batchDigitIdealAdditiveThm) Read(instance any) batchDigitIdealAdditiveReading {
+	return batchDigitIdealAdditiveReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchDigitIdealAdditiveReading) At(P ext.Typed[ext.Set[Complex]], N, m ext.Typed[Nat], u, v ext.Typed[ext.Fun[Nat, Complex]]) Fact {
+	return th.fact.At(P, N, m, u, v)
+}
+
+type batchDigitIdealAntitoneThm struct{ entry *registry.ProofEntry }
+
+func (th batchDigitIdealAntitoneThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchDigitIdealAntitoneThm) DepName() string { return th.entry.Name }
+
+func (th batchDigitIdealAntitoneThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchDigitIdealAntitoneThm) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N, a, b ext.Typed[Nat], v ext.Typed[ext.Fun[Nat, Complex]]) Fact {
+	return At(th.entry, E, P, N, a, b, v)
+}
+
+type batchDigitIdealAntitoneReading struct{ fact Fact }
+
+func (th batchDigitIdealAntitoneReading) AsFact() Fact { return th.fact }
+
+func (th batchDigitIdealAntitoneThm) Read(instance any) batchDigitIdealAntitoneReading {
+	return batchDigitIdealAntitoneReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchDigitIdealAntitoneReading) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N ext.Typed[Nat], v ext.Typed[ext.Fun[Nat, Complex]]) Fact {
+	return th.fact.At(E, P, N, v)
+}
+
+type batchDigitIdealDefThm struct{ entry *registry.ProofEntry }
+
+func (th batchDigitIdealDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchDigitIdealDefThm) DepName() string { return th.entry.Name }
+
+func (th batchDigitIdealDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchDigitIdealDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th batchDigitIdealDefThm) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N, j ext.Typed[Nat]) Fact {
+	return At(th.entry, E, P, N, j)
+}
+
+type batchDigitIdealMulThm struct{ entry *registry.ProofEntry }
+
+func (th batchDigitIdealMulThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchDigitIdealMulThm) DepName() string { return th.entry.Name }
+
+func (th batchDigitIdealMulThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchDigitIdealMulThm) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N, j ext.Typed[Nat], δ ext.Typed[Complex], v, w ext.Typed[ext.Fun[Nat, Complex]]) Fact {
+	return At(th.entry, E, P, N, j, δ, v, w)
+}
+
+type batchDigitIdealMulReading struct{ fact Fact }
+
+func (th batchDigitIdealMulReading) AsFact() Fact { return th.fact }
+
+func (th batchDigitIdealMulThm) Read(instance any) batchDigitIdealMulReading {
+	return batchDigitIdealMulReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchDigitIdealMulReading) At(P ext.Typed[ext.Set[Complex]], N, j ext.Typed[Nat], δ ext.Typed[Complex], v, w ext.Typed[ext.Fun[Nat, Complex]]) Fact {
+	return th.fact.At(P, N, j, δ, v, w)
+}
+
+type batchDigitIdealZeroThm struct{ entry *registry.ProofEntry }
+
+func (th batchDigitIdealZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchDigitIdealZeroThm) DepName() string { return th.entry.Name }
+
+func (th batchDigitIdealZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchDigitIdealZeroThm) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N ext.Typed[Nat]) Fact {
+	return At(th.entry, E, P, N)
+}
+
+type batchDigitIdealZeroReading struct{ fact Fact }
+
+func (th batchDigitIdealZeroReading) AsFact() Fact { return th.fact }
+
+func (th batchDigitIdealZeroThm) Read(instance any) batchDigitIdealZeroReading {
+	return batchDigitIdealZeroReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchDigitIdealZeroReading) At(P ext.Typed[ext.Set[Complex]], N ext.Typed[Nat]) Fact {
+	return th.fact.At(P, N)
+}
+
+type batchDigitLatticeCongruenceThm struct{ entry *registry.ProofEntry }
+
+func (th batchDigitLatticeCongruenceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchDigitLatticeCongruenceThm) DepName() string { return th.entry.Name }
+
+func (th batchDigitLatticeCongruenceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchDigitLatticeCongruenceThm) At(E ext.Typed[FieldOps[Complex]], N ext.Typed[Nat], δ ext.Typed[Complex], S ext.Typed[ext.Set[ext.Set[Complex]]], κ ext.Typed[ext.Fun[ext.Set[Complex], Nat]], P_0 ext.Typed[ext.Set[Complex]]) Fact {
+	return At(th.entry, E, N, δ, S, κ, P_0)
+}
+
+type batchDigitLatticeCongruenceReading struct{ fact Fact }
+
+func (th batchDigitLatticeCongruenceReading) AsFact() Fact { return th.fact }
+
+func (th batchDigitLatticeCongruenceThm) Read(instance any) batchDigitLatticeCongruenceReading {
+	return batchDigitLatticeCongruenceReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchDigitLatticeCongruenceReading) At(N ext.Typed[Nat], δ ext.Typed[Complex], S ext.Typed[ext.Set[ext.Set[Complex]]], κ ext.Typed[ext.Fun[ext.Set[Complex], Nat]], P_0 ext.Typed[ext.Set[Complex]]) Fact {
+	return th.fact.At(N, δ, S, κ, P_0)
+}
+
+type batchDigitLatticeFiniteImageThm struct{ entry *registry.ProofEntry }
+
+func (th batchDigitLatticeFiniteImageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchDigitLatticeFiniteImageThm) DepName() string { return th.entry.Name }
+
+func (th batchDigitLatticeFiniteImageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchDigitLatticeFiniteImageThm) At(E ext.Typed[FieldOps[Complex]], N ext.Typed[Nat], δ ext.Typed[Complex], S ext.Typed[ext.Set[ext.Set[Complex]]], κ ext.Typed[ext.Fun[ext.Set[Complex], Nat]], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]]) Fact {
+	return At(th.entry, E, N, δ, S, κ, f)
+}
+
+type batchDigitLatticeFiniteImageReading struct{ fact Fact }
+
+func (th batchDigitLatticeFiniteImageReading) AsFact() Fact { return th.fact }
+
+func (th batchDigitLatticeFiniteImageThm) Read(instance any) batchDigitLatticeFiniteImageReading {
+	return batchDigitLatticeFiniteImageReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchDigitLatticeFiniteImageReading) At(N ext.Typed[Nat], δ ext.Typed[Complex], S ext.Typed[ext.Set[ext.Set[Complex]]], κ ext.Typed[ext.Fun[ext.Set[Complex], Nat]], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]]) Fact {
+	return th.fact.At(N, δ, S, κ, f)
+}
+
+type batchDigitLayerEmbeddingThm struct{ entry *registry.ProofEntry }
+
+func (th batchDigitLayerEmbeddingThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchDigitLayerEmbeddingThm) DepName() string { return th.entry.Name }
+
+func (th batchDigitLayerEmbeddingThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchDigitLayerEmbeddingThm) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N, t, s, j ext.Typed[Nat], δ ext.Typed[Complex], K, Y ext.Typed[GroupOps[Nat]], ρ ext.Typed[ext.Fun[Complex, Nat]], g ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]]) Fact {
+	return At(th.entry, E, P, N, t, s, j, δ, K, Y, ρ, g)
+}
+
+type batchDigitLayerEmbeddingReading struct{ fact Fact }
+
+func (th batchDigitLayerEmbeddingReading) AsFact() Fact { return th.fact }
+
+func (th batchDigitLayerEmbeddingThm) Read(instance any) batchDigitLayerEmbeddingReading {
+	return batchDigitLayerEmbeddingReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchDigitLayerEmbeddingReading) At(P ext.Typed[ext.Set[Complex]], N, t, s, j ext.Typed[Nat], δ ext.Typed[Complex], K, Y ext.Typed[GroupOps[Nat]], ρ ext.Typed[ext.Fun[Complex, Nat]], g ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]]) Fact {
+	return th.fact.At(P, N, t, s, j, δ, K, Y, ρ, g)
+}
+
+type batchDigitLayerMapsThm struct{ entry *registry.ProofEntry }
+
+func (th batchDigitLayerMapsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchDigitLayerMapsThm) DepName() string { return th.entry.Name }
+
+func (th batchDigitLayerMapsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchDigitLayerMapsThm) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N, L, j ext.Typed[Nat], δ ext.Typed[Complex], X, K ext.Typed[GroupOps[Nat]], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], ρ ext.Typed[ext.Fun[Complex, Nat]]) Fact {
+	return At(th.entry, E, P, N, L, j, δ, X, K, f, ρ)
+}
+
+type batchDigitLayerMapsReading struct{ fact Fact }
+
+func (th batchDigitLayerMapsReading) AsFact() Fact { return th.fact }
+
+func (th batchDigitLayerMapsThm) Read(instance any) batchDigitLayerMapsReading {
+	return batchDigitLayerMapsReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchDigitLayerMapsReading) At(P ext.Typed[ext.Set[Complex]], N, L, j ext.Typed[Nat], δ ext.Typed[Complex], X, K ext.Typed[GroupOps[Nat]], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], ρ ext.Typed[ext.Fun[Complex, Nat]]) Fact {
+	return th.fact.At(P, N, L, j, δ, X, K, f, ρ)
+}
+
+type batchDigitLayerRepresentativesThm struct{ entry *registry.ProofEntry }
+
+func (th batchDigitLayerRepresentativesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchDigitLayerRepresentativesThm) DepName() string { return th.entry.Name }
+
+func (th batchDigitLayerRepresentativesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchDigitLayerRepresentativesThm) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N, t, s, j ext.Typed[Nat], δ ext.Typed[Complex], v ext.Typed[ext.Fun[Nat, Complex]]) Fact {
+	return At(th.entry, E, P, N, t, s, j, δ, v)
+}
+
+type batchDigitLayerRepresentativesReading struct{ fact Fact }
+
+func (th batchDigitLayerRepresentativesReading) AsFact() Fact { return th.fact }
+
+func (th batchDigitLayerRepresentativesThm) Read(instance any) batchDigitLayerRepresentativesReading {
+	return batchDigitLayerRepresentativesReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchDigitLayerRepresentativesReading) At(P ext.Typed[ext.Set[Complex]], N, t, s, j ext.Typed[Nat], δ ext.Typed[Complex], v ext.Typed[ext.Fun[Nat, Complex]]) Fact {
+	return th.fact.At(P, N, t, s, j, δ, v)
+}
+
+type batchDigitLeadingMapThm struct{ entry *registry.ProofEntry }
+
+func (th batchDigitLeadingMapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchDigitLeadingMapThm) DepName() string { return th.entry.Name }
+
+func (th batchDigitLeadingMapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchDigitLeadingMapThm) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N, t, s, j ext.Typed[Nat], δ ext.Typed[Complex], A, K, Y ext.Typed[GroupOps[Nat]], ρ ext.Typed[ext.Fun[Complex, Nat]], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], τ, ι ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return At(th.entry, E, P, N, t, s, j, δ, A, K, Y, ρ, f, g, τ, ι)
+}
+
+type batchDigitLeadingMapReading struct{ fact Fact }
+
+func (th batchDigitLeadingMapReading) AsFact() Fact { return th.fact }
+
+func (th batchDigitLeadingMapThm) Read(instance any) batchDigitLeadingMapReading {
+	return batchDigitLeadingMapReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchDigitLeadingMapReading) At(P ext.Typed[ext.Set[Complex]], N, t, s, j ext.Typed[Nat], δ ext.Typed[Complex], A, K, Y ext.Typed[GroupOps[Nat]], ρ ext.Typed[ext.Fun[Complex, Nat]], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], τ, ι ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.fact.At(P, N, t, s, j, δ, A, K, Y, ρ, f, g, τ, ι)
+}
+
+type batchDigitLeadingProductThm struct{ entry *registry.ProofEntry }
+
+func (th batchDigitLeadingProductThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchDigitLeadingProductThm) DepName() string { return th.entry.Name }
+
+func (th batchDigitLeadingProductThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchDigitLeadingProductThm) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N, a, b ext.Typed[Nat], δ ext.Typed[Complex], F ext.Typed[FieldOps[Nat]], ρ ext.Typed[ext.Fun[Complex, Nat]], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], β, π ext.Typed[ext.Op[Nat]], x, y ext.Typed[Nat]) Fact {
+	return At(th.entry, E, P, N, a, b, δ, F, ρ, f, β, π, x, y)
+}
+
+type batchDigitLeadingProductReading struct{ fact Fact }
+
+func (th batchDigitLeadingProductReading) AsFact() Fact { return th.fact }
+
+func (th batchDigitLeadingProductThm) Read(instance any) batchDigitLeadingProductReading {
+	return batchDigitLeadingProductReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchDigitLeadingProductReading) At(P ext.Typed[ext.Set[Complex]], N, a, b ext.Typed[Nat], δ ext.Typed[Complex], F ext.Typed[FieldOps[Nat]], ρ ext.Typed[ext.Fun[Complex, Nat]], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], β, π ext.Typed[ext.Op[Nat]], x, y ext.Typed[Nat]) Fact {
+	return th.fact.At(P, N, a, b, δ, F, ρ, f, β, π, x, y)
+}
+
+type batchDigitLiftThm struct{ entry *registry.ProofEntry }
+
+func (th batchDigitLiftThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchDigitLiftThm) DepName() string { return th.entry.Name }
+
+func (th batchDigitLiftThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchDigitLiftThm) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N, t, s, j ext.Typed[Nat], δ, c ext.Typed[Complex]) Fact {
+	return At(th.entry, E, P, N, t, s, j, δ, c)
+}
+
+type batchDigitLiftReading struct{ fact Fact }
+
+func (th batchDigitLiftReading) AsFact() Fact { return th.fact }
+
+func (th batchDigitLiftThm) Read(instance any) batchDigitLiftReading {
+	return batchDigitLiftReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchDigitLiftReading) At(P ext.Typed[ext.Set[Complex]], N, t, s, j ext.Typed[Nat], δ, c ext.Typed[Complex]) Fact {
+	return th.fact.At(P, N, t, s, j, δ, c)
+}
+
+type batchDigitLiftAddThm struct{ entry *registry.ProofEntry }
+
+func (th batchDigitLiftAddThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchDigitLiftAddThm) DepName() string { return th.entry.Name }
+
+func (th batchDigitLiftAddThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchDigitLiftAddThm) At(N, a, b ext.Typed[Nat], δ, c, d ext.Typed[Complex]) Fact {
+	return At(th.entry, N, a, b, δ, c, d)
+}
+
+type batchDigitLiftProductThm struct{ entry *registry.ProofEntry }
+
+func (th batchDigitLiftProductThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchDigitLiftProductThm) DepName() string { return th.entry.Name }
+
+func (th batchDigitLiftProductThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchDigitLiftProductThm) At(N, t, u, s, r ext.Typed[Nat], δ, c, d ext.Typed[Complex]) Fact {
+	return At(th.entry, N, t, u, s, r, δ, c, d)
+}
+
+type batchDigitLiftProductReading struct{ fact Fact }
+
+func (th batchDigitLiftProductReading) AsFact() Fact { return th.fact }
+
+func (th batchDigitLiftProductThm) Read(instance any) batchDigitLiftProductReading {
+	return batchDigitLiftProductReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchDigitLiftProductReading) At(t, u, r ext.Typed[Nat], δ, c, d ext.Typed[Complex]) Fact {
+	return th.fact.At(t, u, r, δ, c, d)
+}
+
+type batchDigitLiteralQuotientThm struct{ entry *registry.ProofEntry }
+
+func (th batchDigitLiteralQuotientThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchDigitLiteralQuotientThm) DepName() string { return th.entry.Name }
+
+func (th batchDigitLiteralQuotientThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchDigitLiteralQuotientThm) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N, L ext.Typed[Nat], δ ext.Typed[Complex]) Fact {
+	return At(th.entry, E, P, N, L, δ)
+}
+
+type batchDigitLiteralQuotientReading struct{ fact Fact }
+
+func (th batchDigitLiteralQuotientReading) AsFact() Fact { return th.fact }
+
+func (th batchDigitLiteralQuotientThm) Read(instance any) batchDigitLiteralQuotientReading {
+	return batchDigitLiteralQuotientReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchDigitLiteralQuotientReading) At(P ext.Typed[ext.Set[Complex]], N, L ext.Typed[Nat], δ ext.Typed[Complex]) Fact {
+	return th.fact.At(P, N, L, δ)
+}
+
+type batchDigitQuotientThm struct{ entry *registry.ProofEntry }
+
+func (th batchDigitQuotientThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchDigitQuotientThm) DepName() string { return th.entry.Name }
+
+func (th batchDigitQuotientThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchDigitQuotientThm) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N, L ext.Typed[Nat], δ ext.Typed[Complex]) Fact {
+	return At(th.entry, E, P, N, L, δ)
+}
+
+type batchDigitQuotientReading struct{ fact Fact }
+
+func (th batchDigitQuotientReading) AsFact() Fact { return th.fact }
+
+func (th batchDigitQuotientThm) Read(instance any) batchDigitQuotientReading {
+	return batchDigitQuotientReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchDigitQuotientReading) At(P ext.Typed[ext.Set[Complex]], N, L ext.Typed[Nat], δ ext.Typed[Complex]) Fact {
+	return th.fact.At(P, N, L, δ)
+}
+
+type batchDigitSeparatesFiniteThm struct{ entry *registry.ProofEntry }
+
+func (th batchDigitSeparatesFiniteThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchDigitSeparatesFiniteThm) DepName() string { return th.entry.Name }
+
+func (th batchDigitSeparatesFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchDigitSeparatesFiniteThm) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N ext.Typed[Nat], S ext.Typed[ext.Set[ext.Fun[Nat, Complex]]]) Fact {
+	return At(th.entry, E, P, N, S)
+}
+
+type batchDigitSeparatesFiniteReading struct{ fact Fact }
+
+func (th batchDigitSeparatesFiniteReading) AsFact() Fact { return th.fact }
+
+func (th batchDigitSeparatesFiniteThm) Read(instance any) batchDigitSeparatesFiniteReading {
+	return batchDigitSeparatesFiniteReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchDigitSeparatesFiniteReading) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N ext.Typed[Nat]) Fact {
+	return th.fact.At(E, P, N)
+}
+
+type batchDigitSingletonThm struct{ entry *registry.ProofEntry }
+
+func (th batchDigitSingletonThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchDigitSingletonThm) DepName() string { return th.entry.Name }
+
+func (th batchDigitSingletonThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchDigitSingletonThm) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N, s, k ext.Typed[Nat], x ext.Typed[Complex]) Fact {
+	return At(th.entry, E, P, N, s, k, x)
+}
+
+type batchDigitSingletonReading struct{ fact Fact }
+
+func (th batchDigitSingletonReading) AsFact() Fact { return th.fact }
+
+func (th batchDigitSingletonThm) Read(instance any) batchDigitSingletonReading {
+	return batchDigitSingletonReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchDigitSingletonReading) At(P ext.Typed[ext.Set[Complex]], N, s, k ext.Typed[Nat], x ext.Typed[Complex]) Fact {
+	return th.fact.At(P, N, s, k, x)
+}
+
+type batchDigitSubgroupThm struct{ entry *registry.ProofEntry }
+
+func (th batchDigitSubgroupThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchDigitSubgroupThm) DepName() string { return th.entry.Name }
+
+func (th batchDigitSubgroupThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchDigitSubgroupThm) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N, j ext.Typed[Nat], X ext.Typed[GroupOps[Nat]], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]]) Fact {
+	return At(th.entry, E, P, N, j, X, f)
+}
+
+type batchDigitSubgroupReading struct{ fact Fact }
+
+func (th batchDigitSubgroupReading) AsFact() Fact { return th.fact }
+
+func (th batchDigitSubgroupThm) Read(instance any) batchDigitSubgroupReading {
+	return batchDigitSubgroupReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchDigitSubgroupReading) At(P ext.Typed[ext.Set[Complex]], N, j ext.Typed[Nat], X ext.Typed[GroupOps[Nat]], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]]) Fact {
+	return th.fact.At(P, N, j, X, f)
+}
+
+type batchDigitSynthesisThm struct{ entry *registry.ProofEntry }
+
+func (th batchDigitSynthesisThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchDigitSynthesisThm) DepName() string { return th.entry.Name }
+
+func (th batchDigitSynthesisThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchDigitSynthesisThm) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N ext.Typed[Nat], δ ext.Typed[Complex], d ext.Typed[ext.Fun[Nat, Complex]], L ext.Typed[Nat]) Fact {
+	return At(th.entry, E, P, N, δ, d, L)
+}
+
+type batchDigitSynthesisReading struct{ fact Fact }
+
+func (th batchDigitSynthesisReading) AsFact() Fact { return th.fact }
+
+func (th batchDigitSynthesisThm) Read(instance any) batchDigitSynthesisReading {
+	return batchDigitSynthesisReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchDigitSynthesisReading) At(P ext.Typed[ext.Set[Complex]], N ext.Typed[Nat], δ ext.Typed[Complex], d ext.Typed[ext.Fun[Nat, Complex]], L ext.Typed[Nat]) Fact {
+	return th.fact.At(P, N, δ, d, L)
+}
+
+type batchDigitTruncationThm struct{ entry *registry.ProofEntry }
+
+func (th batchDigitTruncationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchDigitTruncationThm) DepName() string { return th.entry.Name }
+
+func (th batchDigitTruncationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchDigitTruncationThm) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N, L, j ext.Typed[Nat], X, Y ext.Typed[GroupOps[Nat]], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]]) Fact {
+	return At(th.entry, E, P, N, L, j, X, Y, f, g)
+}
+
+type batchDigitTruncationReading struct{ fact Fact }
+
+func (th batchDigitTruncationReading) AsFact() Fact { return th.fact }
+
+func (th batchDigitTruncationThm) Read(instance any) batchDigitTruncationReading {
+	return batchDigitTruncationReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchDigitTruncationReading) At(P ext.Typed[ext.Set[Complex]], N, L, j ext.Typed[Nat], X, Y ext.Typed[GroupOps[Nat]], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]]) Fact {
+	return th.fact.At(P, N, L, j, X, Y, f, g)
+}
+
+type batchDigitUniqueLayerThm struct{ entry *registry.ProofEntry }
+
+func (th batchDigitUniqueLayerThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchDigitUniqueLayerThm) DepName() string { return th.entry.Name }
+
+func (th batchDigitUniqueLayerThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchDigitUniqueLayerThm) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N, t, s, j ext.Typed[Nat], δ ext.Typed[Complex], v ext.Typed[ext.Fun[Nat, Complex]], R ext.Typed[ext.Set[Complex]]) Fact {
+	return At(th.entry, E, P, N, t, s, j, δ, v, R)
+}
+
+type batchDigitUniqueLayerReading struct{ fact Fact }
+
+func (th batchDigitUniqueLayerReading) AsFact() Fact { return th.fact }
+
+func (th batchDigitUniqueLayerThm) Read(instance any) batchDigitUniqueLayerReading {
+	return batchDigitUniqueLayerReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchDigitUniqueLayerReading) At(P ext.Typed[ext.Set[Complex]], N, t, s, j ext.Typed[Nat], δ ext.Typed[Complex], v ext.Typed[ext.Fun[Nat, Complex]], R ext.Typed[ext.Set[Complex]]) Fact {
+	return th.fact.At(P, N, t, s, j, δ, v, R)
+}
+
+type batchLiteralClassMapThm struct{ entry *registry.ProofEntry }
+
+func (th batchLiteralClassMapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchLiteralClassMapThm) DepName() string { return th.entry.Name }
+
+func (th batchLiteralClassMapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchLiteralClassMapThm) At(E ext.Typed[FieldOps[Complex]], N ext.Typed[Nat], δ ext.Typed[Complex], X ext.Typed[GroupOps[Nat]], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], β ext.Typed[ext.Op[Nat]]) Fact {
+	return At(th.entry, E, N, δ, X, f, β)
+}
+
+type batchLiteralClassMapReading struct{ fact Fact }
+
+func (th batchLiteralClassMapReading) AsFact() Fact { return th.fact }
+
+func (th batchLiteralClassMapThm) Read(instance any) batchLiteralClassMapReading {
+	return batchLiteralClassMapReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchLiteralClassMapReading) At(N ext.Typed[Nat], δ ext.Typed[Complex], X ext.Typed[GroupOps[Nat]], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], β ext.Typed[ext.Op[Nat]]) Fact {
+	return th.fact.At(N, δ, X, f, β)
+}
+
+type batchLiteralReductionThm struct{ entry *registry.ProofEntry }
+
+func (th batchLiteralReductionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchLiteralReductionThm) DepName() string { return th.entry.Name }
+
+func (th batchLiteralReductionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchLiteralReductionThm) At(E ext.Typed[FieldOps[Complex]], N ext.Typed[Nat], δ ext.Typed[Complex], X ext.Typed[GroupOps[Nat]], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], β ext.Typed[ext.Op[Nat]], D ext.Typed[ext.Fun2[ext.Fun[Nat, Int], Nat, Complex]]) Fact {
+	return At(th.entry, E, N, δ, X, f, β, D)
+}
+
+type batchLiteralReductionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th batchLiteralReductionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th batchLiteralReductionThm) Read[S interface {
+	proof.StructurePhantom
+	abelian_group.AbelianGroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) batchLiteralReductionReading[Car0] {
+	return batchLiteralReductionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th batchLiteralReductionReading[Car0]) At(E ext.Typed[FieldOps[Complex]], N ext.Typed[Nat], δ ext.Typed[Complex], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], β ext.Typed[ext.Op[Nat]], D ext.Typed[ext.Fun2[ext.Fun[Nat, Int], Nat, Complex]]) Fact {
+	return th.fact.At(E, N, δ, f, β, D)
+}
+
+type batchLiteralSeparatesFiniteThm struct{ entry *registry.ProofEntry }
+
+func (th batchLiteralSeparatesFiniteThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchLiteralSeparatesFiniteThm) DepName() string { return th.entry.Name }
+
+func (th batchLiteralSeparatesFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchLiteralSeparatesFiniteThm) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N ext.Typed[Nat], δ ext.Typed[Complex], S ext.Typed[ext.Set[ext.Fun[Nat, Complex]]]) Fact {
+	return At(th.entry, E, P, N, δ, S)
+}
+
+type batchLiteralSeparatesFiniteReading struct{ fact Fact }
+
+func (th batchLiteralSeparatesFiniteReading) AsFact() Fact { return th.fact }
+
+func (th batchLiteralSeparatesFiniteThm) Read(instance any) batchLiteralSeparatesFiniteReading {
+	return batchLiteralSeparatesFiniteReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchLiteralSeparatesFiniteReading) At(P ext.Typed[ext.Set[Complex]], N ext.Typed[Nat], δ ext.Typed[Complex], S ext.Typed[ext.Set[ext.Fun[Nat, Complex]]]) Fact {
+	return th.fact.At(P, N, δ, S)
+}
+
+type batchProductAdditiveThm struct{ entry *registry.ProofEntry }
+
+func (th batchProductAdditiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchProductAdditiveThm) DepName() string { return th.entry.Name }
+
+func (th batchProductAdditiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchProductAdditiveThm) At(N ext.Typed[Nat], δ ext.Typed[Complex], v, w, z ext.Typed[ext.Fun[Nat, Complex]]) Fact {
+	return At(th.entry, N, δ, v, w, z)
+}
+
+type batchProductByBasisThm struct{ entry *registry.ProofEntry }
+
+func (th batchProductByBasisThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchProductByBasisThm) DepName() string { return th.entry.Name }
+
+func (th batchProductByBasisThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchProductByBasisThm) At(N, d ext.Typed[Nat], δ ext.Typed[Complex], γ ext.Typed[ext.Fun3[Nat, Nat, Nat, Int]], D ext.Typed[ext.Fun2[ext.Fun[Nat, Int], Nat, Complex]], x, y ext.Typed[ext.Fun[Nat, Int]]) Fact {
+	return At(th.entry, N, d, δ, γ, D, x, y)
+}
+
+type batchProductCongruenceThm struct{ entry *registry.ProofEntry }
+
+func (th batchProductCongruenceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchProductCongruenceThm) DepName() string { return th.entry.Name }
+
+func (th batchProductCongruenceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchProductCongruenceThm) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N, j ext.Typed[Nat], δ ext.Typed[Complex], v, v_, w, w_ ext.Typed[ext.Fun[Nat, Complex]]) Fact {
+	return At(th.entry, E, P, N, j, δ, v, v_, w, w_)
+}
+
+type batchProductCongruenceReading struct{ fact Fact }
+
+func (th batchProductCongruenceReading) AsFact() Fact { return th.fact }
+
+func (th batchProductCongruenceThm) Read(instance any) batchProductCongruenceReading {
+	return batchProductCongruenceReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchProductCongruenceReading) At(P ext.Typed[ext.Set[Complex]], N, j ext.Typed[Nat], δ ext.Typed[Complex], v, v_, w, w_ ext.Typed[ext.Fun[Nat, Complex]]) Fact {
+	return th.fact.At(P, N, j, δ, v, v_, w, w_)
+}
+
+type batchProductDefThm struct{ entry *registry.ProofEntry }
+
+func (th batchProductDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchProductDefThm) DepName() string { return th.entry.Name }
+
+func (th batchProductDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchProductDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th batchProductDefThm) At(N ext.Typed[Nat], δ ext.Typed[Complex], v, w ext.Typed[ext.Fun[Nat, Complex]]) Fact {
+	return At(th.entry, N, δ, v, w)
+}
+
+type batchProductFilteredCongruenceThm struct{ entry *registry.ProofEntry }
+
+func (th batchProductFilteredCongruenceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchProductFilteredCongruenceThm) DepName() string { return th.entry.Name }
+
+func (th batchProductFilteredCongruenceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchProductFilteredCongruenceThm) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N, a, b, k ext.Typed[Nat], δ ext.Typed[Complex], v, v_, w, w_ ext.Typed[ext.Fun[Nat, Complex]]) Fact {
+	return At(th.entry, E, P, N, a, b, k, δ, v, v_, w, w_)
+}
+
+type batchProductFilteredCongruenceReading struct{ fact Fact }
+
+func (th batchProductFilteredCongruenceReading) AsFact() Fact { return th.fact }
+
+func (th batchProductFilteredCongruenceThm) Read(instance any) batchProductFilteredCongruenceReading {
+	return batchProductFilteredCongruenceReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchProductFilteredCongruenceReading) At(P ext.Typed[ext.Set[Complex]], N, a, b, k ext.Typed[Nat], δ ext.Typed[Complex], v, v_, w, w_ ext.Typed[ext.Fun[Nat, Complex]]) Fact {
+	return th.fact.At(P, N, a, b, k, δ, v, v_, w, w_)
+}
+
+type batchQuotientProductGateThm struct{ entry *registry.ProofEntry }
+
+func (th batchQuotientProductGateThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchQuotientProductGateThm) DepName() string { return th.entry.Name }
+
+func (th batchQuotientProductGateThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchQuotientProductGateThm) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N ext.Typed[Nat], J ext.Typed[ext.Set[ext.Fun[Nat, Complex]]], δ ext.Typed[Complex], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], X ext.Typed[GroupOps[Nat]]) Fact {
+	return At(th.entry, E, P, N, J, δ, f, X)
+}
+
+type batchQuotientProductGateReading struct{ fact Fact }
+
+func (th batchQuotientProductGateReading) AsFact() Fact { return th.fact }
+
+func (th batchQuotientProductGateThm) Read(instance any) batchQuotientProductGateReading {
+	return batchQuotientProductGateReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchQuotientProductGateReading) At(P ext.Typed[ext.Set[Complex]], N ext.Typed[Nat], J ext.Typed[ext.Set[ext.Fun[Nat, Complex]]], δ ext.Typed[Complex], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], X ext.Typed[GroupOps[Nat]]) Fact {
+	return th.fact.At(P, N, J, δ, f, X)
 }
 
 type batchRingOnDefThm struct{ entry *registry.ProofEntry }
@@ -189,6 +1168,30 @@ func (th batchStructureDefThm) At(E ext.Typed[FieldOps[Complex]], n ext.Typed[Na
 	return At(th.entry, E, n, δ, q, m, r)
 }
 
+type batchStructureOnBasisThm struct{ entry *registry.ProofEntry }
+
+func (th batchStructureOnBasisThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th batchStructureOnBasisThm) DepName() string { return th.entry.Name }
+
+func (th batchStructureOnBasisThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th batchStructureOnBasisThm) At(E ext.Typed[FieldOps[Complex]], N ext.Typed[Nat], δ ext.Typed[Complex], a, b ext.Typed[Nat]) Fact {
+	return At(th.entry, E, N, δ, a, b)
+}
+
+type batchStructureOnBasisReading struct{ fact Fact }
+
+func (th batchStructureOnBasisReading) AsFact() Fact { return th.fact }
+
+func (th batchStructureOnBasisThm) Read(instance any) batchStructureOnBasisReading {
+	return batchStructureOnBasisReading{fact: Read(th.entry, instance)}
+}
+
+func (th batchStructureOnBasisReading) At(N ext.Typed[Nat], δ ext.Typed[Complex], a, b ext.Typed[Nat]) Fact {
+	return th.fact.At(N, δ, a, b)
+}
+
 type batchVectorsDefThm struct{ entry *registry.ProofEntry }
 
 func (th batchVectorsDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -203,6 +1206,22 @@ func (th batchVectorsDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th batchVectorsDefThm) At(E ext.Typed[FieldOps[Complex]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, E, n)
+}
+
+type calibratedWindowSystemDefThm struct{ entry *registry.ProofEntry }
+
+func (th calibratedWindowSystemDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th calibratedWindowSystemDefThm) DepName() string { return th.entry.Name }
+
+func (th calibratedWindowSystemDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th calibratedWindowSystemDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th calibratedWindowSystemDefThm) At(H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], C ext.Typed[ext.Fun[WindowTest, Real]], p ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Nat]]], G ext.Typed[Nat], x ext.Typed[Real]) Fact {
+	return At(th.entry, H, K, Θ, V, C, p, t, Z, G, x)
 }
 
 type calibrationBatchDefThm struct{ entry *registry.ProofEntry }
@@ -285,6 +1304,18 @@ func (th calibrationPitchDefThm) At(G ext.Typed[Nat]) Fact {
 	return At(th.entry, G)
 }
 
+type calibrationPitchSmallThm struct{ entry *registry.ProofEntry }
+
+func (th calibrationPitchSmallThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th calibrationPitchSmallThm) DepName() string { return th.entry.Name }
+
+func (th calibrationPitchSmallThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th calibrationPitchSmallThm) At(e ext.Typed[Real]) Fact {
+	return At(th.entry, e)
+}
+
 type calibrationPrefixLevelsDefThm struct{ entry *registry.ProofEntry }
 
 func (th calibrationPrefixLevelsDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -317,6 +1348,14 @@ func (th calibrationPrefixTopDefThm) At(G ext.Typed[Nat]) Fact {
 	return At(th.entry, G)
 }
 
+type calibrationRootWidthNonnegThm struct{ entry *registry.ProofEntry }
+
+func (th calibrationRootWidthNonnegThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th calibrationRootWidthNonnegThm) DepName() string { return th.entry.Name }
+
+func (th calibrationRootWidthNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
+
 type calibrationScalesOrderedThm struct{ entry *registry.ProofEntry }
 
 func (th calibrationScalesOrderedThm) Entry() *registry.ProofEntry { return th.entry }
@@ -327,6 +1366,22 @@ func (th calibrationScalesOrderedThm) AsFact() Fact { return proof.NamedFact(th)
 
 func (th calibrationScalesOrderedThm) At(n, A ext.Typed[Nat]) Fact {
 	return At(th.entry, n, A)
+}
+
+type coneAdjoinAssignmentsThm struct{ entry *registry.ProofEntry }
+
+func (th coneAdjoinAssignmentsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coneAdjoinAssignmentsThm) DepName() string { return th.entry.Name }
+
+func (th coneAdjoinAssignmentsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coneAdjoinAssignmentsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th coneAdjoinAssignmentsThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], C ext.Typed[ConeContext[Type0]], T ext.Typed[WindowTest], m ext.Typed[Nat], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.Inst[Type0]().At(K, C, T, m, f)
 }
 
 type coneAdjoinDefThm struct{ entry *registry.ProofEntry }
@@ -349,56 +1404,323 @@ func (th coneAdjoinDefThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], C
 	return th.Inst[Type0]().At(K, C, F, m, f)
 }
 
-type convolutionFieldSaturationThm struct{ entry *registry.ProofEntry }
+type coneAdjoinEvaluationThm struct{ entry *registry.ProofEntry }
 
-func (th convolutionFieldSaturationThm) Entry() *registry.ProofEntry { return th.entry }
+func (th coneAdjoinEvaluationThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th convolutionFieldSaturationThm) DepName() string { return th.entry.Name }
+func (th coneAdjoinEvaluationThm) DepName() string { return th.entry.Name }
 
-func (th convolutionFieldSaturationThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th coneAdjoinEvaluationThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th convolutionFieldSaturationThm) At(H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], C ext.Typed[ext.Fun[WindowTest, Real]], F ext.Typed[FieldOps[Nat]], n ext.Typed[Nat], X ext.Typed[GroupOps[Nat]], χ, ψ ext.Typed[ext.Op[Nat]], T ext.Typed[WindowTest], η, h ext.Typed[Real]) Fact {
-	return At(th.entry, H, K, Θ, V, C, F, n, X, χ, ψ, T, η, h)
+func (th coneAdjoinEvaluationThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
 }
 
-type convolutionFieldSaturationReading struct{ fact Fact }
-
-func (th convolutionFieldSaturationReading) AsFact() Fact { return th.fact }
-
-func (th convolutionFieldSaturationThm) Read(instance any) convolutionFieldSaturationReading {
-	return convolutionFieldSaturationReading{fact: Read(th.entry, instance)}
+func (th coneAdjoinEvaluationThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], T ext.Typed[ext.Fun[Type0, WindowTest]], m ext.Typed[ext.Fun[Type0, Nat]], g ext.Typed[ext.Fun3[Type0, Nat, ext.Fun[Nat, Nat], Nat]], P ext.Typed[ext.Fun2[Type0, Nat, ConeProbe[Type1]]], f ext.Typed[ext.Fun3[Type0, Nat, ext.Fun[Nat, Nat], Nat]], n ext.Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, C, T, m, g, P, f, n)
 }
 
-func (th convolutionFieldSaturationReading) At(F ext.Typed[FieldOps[Nat]], n ext.Typed[Nat], X ext.Typed[GroupOps[Nat]], χ, ψ ext.Typed[ext.Op[Nat]], T ext.Typed[WindowTest], η, h ext.Typed[Real]) Fact {
-	return th.fact.At(F, n, X, χ, ψ, T, η, h)
+type coneAdjoinEvaluationReading struct{ fact Fact }
+
+func (th coneAdjoinEvaluationReading) AsFact() Fact { return th.fact }
+
+func (th coneAdjoinEvaluationThm) Read(instance any) coneAdjoinEvaluationReading {
+	return coneAdjoinEvaluationReading{fact: Read(th.entry, instance)}
 }
 
-type convolutionWindowIncrementThm struct{ entry *registry.ProofEntry }
+func (th coneAdjoinEvaluationReading) At[Type0, Type1 TypePhantom](K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], T ext.Typed[ext.Fun[Type0, WindowTest]], m ext.Typed[ext.Fun[Type0, Nat]], g ext.Typed[ext.Fun3[Type0, Nat, ext.Fun[Nat, Nat], Nat]], P ext.Typed[ext.Fun2[Type0, Nat, ConeProbe[Type1]]], f ext.Typed[ext.Fun3[Type0, Nat, ext.Fun[Nat, Nat], Nat]], n ext.Typed[Nat]) Fact {
+	return th.fact.At(K, ν, p, C, T, m, g, P, f, n)
+}
 
-func (th convolutionWindowIncrementThm) Entry() *registry.ProofEntry { return th.entry }
+type coneAdjoinExtensionThm struct{ entry *registry.ProofEntry }
 
-func (th convolutionWindowIncrementThm) DepName() string { return th.entry.Name }
+func (th coneAdjoinExtensionThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th convolutionWindowIncrementThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th coneAdjoinExtensionThm) DepName() string { return th.entry.Name }
 
-func (th convolutionWindowIncrementThm) Inst[Type0 TypePhantom]() Fact {
+func (th coneAdjoinExtensionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coneAdjoinExtensionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th convolutionWindowIncrementThm) At[Type0 TypePhantom](H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], p ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], κ ext.Typed[Real], V ext.Typed[ext.Set[ext.Set[Nat]]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Type0]]], η, h, l, u ext.Typed[Real], k ext.Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(H, p, t, κ, V, Z, η, h, l, u, k)
+func (th coneAdjoinExtensionThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], C ext.Typed[ConeContext[Type0]], T ext.Typed[WindowTest], m ext.Typed[Nat], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.Inst[Type0]().At(K, ν, C, T, m, f)
 }
 
-type convolutionWindowIncrementReading struct{ fact Fact }
+type coneAdjoinExtensionReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th convolutionWindowIncrementReading) AsFact() Fact { return th.fact }
+func (th coneAdjoinExtensionReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th convolutionWindowIncrementThm) Read(instance any) convolutionWindowIncrementReading {
-	return convolutionWindowIncrementReading{fact: Read(th.entry, instance)}
+func (th coneAdjoinExtensionThm) Read[S interface {
+	proof.StructurePhantom
+	ultrametric_log_abs.UltrametricLogAbsStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) coneAdjoinExtensionReading[Car0] {
+	return coneAdjoinExtensionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th convolutionWindowIncrementReading) At(κ, η, h, l, u ext.Typed[Real], k ext.Typed[Nat]) Fact {
-	return th.fact.At(κ, η, h, l, u, k)
+func (th coneAdjoinExtensionReading[Car0]) At[Type0 TypePhantom](C ext.Typed[ConeContext[Type0]], T ext.Typed[WindowTest], m ext.Typed[Nat], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.fact.At(C, T, m, f)
+}
+
+type coneAdjoinOntoThm struct{ entry *registry.ProofEntry }
+
+func (th coneAdjoinOntoThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coneAdjoinOntoThm) DepName() string { return th.entry.Name }
+
+func (th coneAdjoinOntoThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coneAdjoinOntoThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th coneAdjoinOntoThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], C ext.Typed[ConeContext[Type0]], T ext.Typed[WindowTest], m ext.Typed[Nat], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], y ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.Inst[Type0]().At(K, C, T, m, f, y)
+}
+
+type coneAdjoinProbeInputsThm struct{ entry *registry.ProofEntry }
+
+func (th coneAdjoinProbeInputsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coneAdjoinProbeInputsThm) DepName() string { return th.entry.Name }
+
+func (th coneAdjoinProbeInputsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coneAdjoinProbeInputsThm) At(c, n, m, b ext.Typed[Nat], x, y ext.Typed[ext.Fun[Nat, Nat]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], g ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]]) Fact {
+	return At(th.entry, c, n, m, b, x, y, f, g)
+}
+
+type coneAdjoinProbeReadingsThm struct{ entry *registry.ProofEntry }
+
+func (th coneAdjoinProbeReadingsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coneAdjoinProbeReadingsThm) DepName() string { return th.entry.Name }
+
+func (th coneAdjoinProbeReadingsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coneAdjoinProbeReadingsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th coneAdjoinProbeReadingsThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], C ext.Typed[ConeContext[Type0]], T ext.Typed[WindowTest], m ext.Typed[Nat], g ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], x, y ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.Inst[Type0]().At(K, ν, C, T, m, g, X, I, F, f, x, y)
+}
+
+type coneAdjoinProbeReadingsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th coneAdjoinProbeReadingsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th coneAdjoinProbeReadingsThm) Read[S interface {
+	proof.StructurePhantom
+	ultrametric_log_abs.UltrametricLogAbsStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) coneAdjoinProbeReadingsReading[Car0] {
+	return coneAdjoinProbeReadingsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th coneAdjoinProbeReadingsReading[Car0]) At[Type0 TypePhantom](C ext.Typed[ConeContext[Type0]], T ext.Typed[WindowTest], m ext.Typed[Nat], g ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], x, y ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.fact.At(C, T, m, g, X, I, F, f, x, y)
+}
+
+type coneAdjoinProbeRotationThm struct{ entry *registry.ProofEntry }
+
+func (th coneAdjoinProbeRotationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coneAdjoinProbeRotationThm) DepName() string { return th.entry.Name }
+
+func (th coneAdjoinProbeRotationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coneAdjoinProbeRotationThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th coneAdjoinProbeRotationThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], C ext.Typed[ConeContext[Type0]], T ext.Typed[WindowTest], m ext.Typed[Nat], g ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.Inst[Type0]().At(K, C, T, m, g, F, f)
+}
+
+type coneAdjoinProbeSwapThm struct{ entry *registry.ProofEntry }
+
+func (th coneAdjoinProbeSwapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coneAdjoinProbeSwapThm) DepName() string { return th.entry.Name }
+
+func (th coneAdjoinProbeSwapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coneAdjoinProbeSwapThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th coneAdjoinProbeSwapThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], C ext.Typed[ConeContext[Type0]], T ext.Typed[WindowTest], m ext.Typed[Nat], g ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, C, T, m, g, X, I, F, f)
+}
+
+type coneAdjoinProbeSwapReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th coneAdjoinProbeSwapReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th coneAdjoinProbeSwapThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) coneAdjoinProbeSwapReading[Car0] {
+	return coneAdjoinProbeSwapReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th coneAdjoinProbeSwapReading[Car0]) At[Type0 TypePhantom](C ext.Typed[ConeContext[Type0]], T ext.Typed[WindowTest], m ext.Typed[Nat], g ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F ext.Typed[ConeProbe[Type0]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.fact.At(C, T, m, g, X, I, F, f)
+}
+
+type coneAdjoinSuppliedStepThm struct{ entry *registry.ProofEntry }
+
+func (th coneAdjoinSuppliedStepThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coneAdjoinSuppliedStepThm) DepName() string { return th.entry.Name }
+
+func (th coneAdjoinSuppliedStepThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coneAdjoinSuppliedStepThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th coneAdjoinSuppliedStepThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], T ext.Typed[ext.Fun[Type0, WindowTest]], m ext.Typed[ext.Fun[Type0, Nat]], g ext.Typed[ext.Fun3[Type0, Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[ext.Fun[Type0, GroupOps[Nat]]], I ext.Typed[ext.Fun[Type0, ext.Prod[Real, Real]]], F ext.Typed[ext.Fun[Type0, ConeProbe[Type1]]], f ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, C, T, m, g, X, I, F, f)
+}
+
+type coneAdjoinSuppliedStepReading struct{ fact Fact }
+
+func (th coneAdjoinSuppliedStepReading) AsFact() Fact { return th.fact }
+
+func (th coneAdjoinSuppliedStepThm) Read(instance any) coneAdjoinSuppliedStepReading {
+	return coneAdjoinSuppliedStepReading{fact: Read(th.entry, instance)}
+}
+
+func (th coneAdjoinSuppliedStepReading) At[Type0, Type1 TypePhantom](K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], T ext.Typed[ext.Fun[Type0, WindowTest]], m ext.Typed[ext.Fun[Type0, Nat]], g ext.Typed[ext.Fun3[Type0, Nat, ext.Fun[Nat, Nat], Nat]], X ext.Typed[ext.Fun[Type0, GroupOps[Nat]]], I ext.Typed[ext.Fun[Type0, ext.Prod[Real, Real]]], F ext.Typed[ext.Fun[Type0, ConeProbe[Type1]]], f ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.fact.At(K, ν, p, C, T, m, g, X, I, F, f)
+}
+
+type coneAdjoinTapExtensionThm struct{ entry *registry.ProofEntry }
+
+func (th coneAdjoinTapExtensionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coneAdjoinTapExtensionThm) DepName() string { return th.entry.Name }
+
+func (th coneAdjoinTapExtensionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coneAdjoinTapExtensionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th coneAdjoinTapExtensionThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], C ext.Typed[ConeContext[Type0]], T ext.Typed[WindowTest], m ext.Typed[Nat], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], h ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(K, ν, C, T, m, f, h)
+}
+
+type coneAdjoinTapExtensionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th coneAdjoinTapExtensionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th coneAdjoinTapExtensionThm) Read[S interface {
+	proof.StructurePhantom
+	ultrametric_log_abs.UltrametricLogAbsStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) coneAdjoinTapExtensionReading[Car0] {
+	return coneAdjoinTapExtensionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th coneAdjoinTapExtensionReading[Car0]) At[Type0 TypePhantom](C ext.Typed[ConeContext[Type0]], T ext.Typed[WindowTest], m ext.Typed[Nat], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], h ext.Typed[Real]) Fact {
+	return th.fact.At(C, T, m, f, h)
+}
+
+type coneAdjoinTapValueThm struct{ entry *registry.ProofEntry }
+
+func (th coneAdjoinTapValueThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coneAdjoinTapValueThm) DepName() string { return th.entry.Name }
+
+func (th coneAdjoinTapValueThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coneAdjoinTapValueThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th coneAdjoinTapValueThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], C ext.Typed[ConeContext[Type0]], T ext.Typed[WindowTest], m ext.Typed[Nat], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], r ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], h ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, C, T, m, f, r, h)
+}
+
+type coneAdjoinTapValueReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th coneAdjoinTapValueReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th coneAdjoinTapValueThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) coneAdjoinTapValueReading[Car0] {
+	return coneAdjoinTapValueReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th coneAdjoinTapValueReading[Car0]) At[Type0 TypePhantom](ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], C ext.Typed[ConeContext[Type0]], T ext.Typed[WindowTest], m ext.Typed[Nat], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], r ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], h ext.Typed[Real]) Fact {
+	return th.fact.At(ν, p, C, T, m, f, r, h)
+}
+
+type coneAdjoinWindowTypeThm struct{ entry *registry.ProofEntry }
+
+func (th coneAdjoinWindowTypeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coneAdjoinWindowTypeThm) DepName() string { return th.entry.Name }
+
+func (th coneAdjoinWindowTypeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coneAdjoinWindowTypeThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th coneAdjoinWindowTypeThm) At[Type0, Type1 TypePhantom](K ext.Typed[FieldOps[Type0]], H ext.Typed[FieldOps[Type1]], C ext.Typed[ConeContext[Type0]], T ext.Typed[WindowTest], m ext.Typed[Nat], I ext.Typed[ext.Prod[Real, Real]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(K, H, C, T, m, I, f)
+}
+
+type convolutionTreeCodesDefThm struct{ entry *registry.ProofEntry }
+
+func (th convolutionTreeCodesDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th convolutionTreeCodesDefThm) DepName() string { return th.entry.Name }
+
+func (th convolutionTreeCodesDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th convolutionTreeCodesDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th convolutionTreeCodesDefThm) At(n, k ext.Typed[Nat], B, Y ext.Typed[GroupOps[Nat]], X ext.Typed[ext.Fun2[Nat, Nat, GroupOps[Nat]]], γ ext.Typed[ext.Op[Nat]], β ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Nat, Nat, Nat]]], F ext.Typed[FieldOps[Nat]], υ, χ ext.Typed[ext.Op[Nat]], ψ ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Nat, Nat, Nat]]]) Fact {
+	return At(th.entry, n, k, B, Y, X, γ, β, F, υ, χ, ψ)
+}
+
+type convolutionTreeCodingDefThm struct{ entry *registry.ProofEntry }
+
+func (th convolutionTreeCodingDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th convolutionTreeCodingDefThm) DepName() string { return th.entry.Name }
+
+func (th convolutionTreeCodingDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th convolutionTreeCodingDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th convolutionTreeCodingDefThm) At(x ext.Typed[Real], n ext.Typed[Nat], B, Y ext.Typed[GroupOps[Nat]], X ext.Typed[ext.Fun2[Nat, Nat, GroupOps[Nat]]], γ ext.Typed[ext.Op[Nat]], β ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Nat, Nat, Nat]]], F ext.Typed[FieldOps[Nat]], υ, χ ext.Typed[ext.Op[Nat]], ψ ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Nat, Nat, Nat]]]) Fact {
+	return At(th.entry, x, n, B, Y, X, γ, β, F, υ, χ, ψ)
+}
+
+type denseSectorAnglesDefThm struct{ entry *registry.ProofEntry }
+
+func (th denseSectorAnglesDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th denseSectorAnglesDefThm) DepName() string { return th.entry.Name }
+
+func (th denseSectorAnglesDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th denseSectorAnglesDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th denseSectorAnglesDefThm) At(Θ ext.Typed[ext.Set[Real]], G ext.Typed[Nat], x ext.Typed[Real]) Fact {
+	return At(th.entry, Θ, G, x)
 }
 
 type digitFrameDefThm struct{ entry *registry.ProofEntry }
@@ -417,6 +1739,46 @@ func (th digitFrameDefThm) At(E ext.Typed[FieldOps[Complex]], x ext.Typed[Real],
 	return At(th.entry, E, x, G, F, p, d, a_1, a_2, δ)
 }
 
+type digitFramePrimeThm struct{ entry *registry.ProofEntry }
+
+func (th digitFramePrimeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th digitFramePrimeThm) DepName() string { return th.entry.Name }
+
+func (th digitFramePrimeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th digitFramePrimeThm) At(E ext.Typed[FieldOps[Complex]], x ext.Typed[Real], G ext.Typed[Nat], F ext.Typed[ext.Set[Nat]], p, d, a_1, a_2 ext.Typed[Nat], δ ext.Typed[Complex]) Fact {
+	return At(th.entry, E, x, G, F, p, d, a_1, a_2, δ)
+}
+
+type digitFramePrimeReading struct{ fact Fact }
+
+func (th digitFramePrimeReading) AsFact() Fact { return th.fact }
+
+func (th digitFramePrimeThm) Read(instance any) digitFramePrimeReading {
+	return digitFramePrimeReading{fact: Read(th.entry, instance)}
+}
+
+func (th digitFramePrimeReading) At(x ext.Typed[Real], G ext.Typed[Nat], F ext.Typed[ext.Set[Nat]], p, d, a_1, a_2 ext.Typed[Nat], δ ext.Typed[Complex]) Fact {
+	return th.fact.At(x, G, F, p, d, a_1, a_2, δ)
+}
+
+type digitGradesDefThm struct{ entry *registry.ProofEntry }
+
+func (th digitGradesDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th digitGradesDefThm) DepName() string { return th.entry.Name }
+
+func (th digitGradesDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th digitGradesDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th digitGradesDefThm) At(h ext.Typed[Nat], E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N ext.Typed[Nat], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], Q ext.Typed[GroupOps[Nat]], β ext.Typed[ext.Op[Nat]], A_1 ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], F ext.Typed[FieldOps[Nat]], π ext.Typed[ext.Op[Nat]]) Fact {
+	return At(th.entry, h, E, P, N, f, Q, β, A_1, F, π)
+}
+
 type digitLatticeDefThm struct{ entry *registry.ProofEntry }
 
 func (th digitLatticeDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -431,6 +1793,54 @@ func (th digitLatticeDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th digitLatticeDefThm) At(E ext.Typed[FieldOps[Complex]], n ext.Typed[Nat], κ ext.Typed[ext.Fun[ext.Set[Complex], Nat]]) Fact {
 	return At(th.entry, E, n, κ)
+}
+
+type digitLayersDefThm struct{ entry *registry.ProofEntry }
+
+func (th digitLayersDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th digitLayersDefThm) DepName() string { return th.entry.Name }
+
+func (th digitLayersDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th digitLayersDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th digitLayersDefThm) At(L ext.Typed[Nat], E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N ext.Typed[Nat], δ ext.Typed[Complex], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], Q ext.Typed[GroupOps[Nat]], A_1 ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], π ext.Typed[ext.Op[Nat]], ρ ext.Typed[ext.Fun[Complex, Nat]]) Fact {
+	return At(th.entry, L, E, P, N, δ, f, Q, A_1, π, ρ)
+}
+
+type digitQuotientDefThm struct{ entry *registry.ProofEntry }
+
+func (th digitQuotientDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th digitQuotientDefThm) DepName() string { return th.entry.Name }
+
+func (th digitQuotientDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th digitQuotientDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th digitQuotientDefThm) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N ext.Typed[Nat], δ ext.Typed[Complex], Q ext.Typed[GroupOps[Nat]], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]]) Fact {
+	return At(th.entry, E, P, N, δ, Q, f)
+}
+
+type digitTruncationsDefThm struct{ entry *registry.ProofEntry }
+
+func (th digitTruncationsDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th digitTruncationsDefThm) DepName() string { return th.entry.Name }
+
+func (th digitTruncationsDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th digitTruncationsDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th digitTruncationsDefThm) At(h ext.Typed[Nat], E ext.Typed[FieldOps[Complex]], N ext.Typed[Nat], δ ext.Typed[Complex], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], Q ext.Typed[GroupOps[Nat]], F ext.Typed[FieldOps[Nat]], θ ext.Typed[ext.Fun[Complex, Nat]], A_1, Y ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], π, τ, ι ext.Typed[ext.Op[Nat]]) Fact {
+	return At(th.entry, h, E, N, δ, f, Q, F, θ, A_1, Y, π, τ, ι)
 }
 
 type farGateDefThm struct{ entry *registry.ProofEntry }
@@ -509,44 +1919,546 @@ func (th fillerMarkersDefThm) At(E ext.Typed[FieldOps[Complex]], x ext.Typed[Rea
 	return At(th.entry, E, x, T, Y, a, I)
 }
 
-type freshContextDefThm struct{ entry *registry.ProofEntry }
+type finiteSlotGateThm struct{ entry *registry.ProofEntry }
 
-func (th freshContextDefThm) Entry() *registry.ProofEntry { return th.entry }
+func (th finiteSlotGateThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th freshContextDefThm) DepName() string { return th.entry.Name }
+func (th finiteSlotGateThm) DepName() string { return th.entry.Name }
 
-func (th freshContextDefThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th finiteSlotGateThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th freshContextDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th freshContextDefThm) Inst[Type0 TypePhantom]() Fact {
+func (th finiteSlotGateThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th freshContextDefThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], m ext.Typed[Nat], Q ext.Typed[ext.Fun2[Nat, Nat, Bool]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]]) Fact {
-	return th.Inst[Type0]().At(K, m, Q, S)
+func (th finiteSlotGateThm) At[Type0 TypePhantom](J ext.Typed[ext.Set[Type0]], B ext.Typed[ext.Fun[Type0, GroupOps[Nat]]], X, Y ext.Typed[GroupOps[Nat]], β ext.Typed[ext.Fun3[Type0, Nat, Nat, Nat]]) Fact {
+	return th.Inst[Type0]().At(J, B, X, Y, β)
 }
 
-type freshQueriesDefThm struct{ entry *registry.ProofEntry }
+type finiteSlotGateReading struct{ fact Fact }
 
-func (th freshQueriesDefThm) Entry() *registry.ProofEntry { return th.entry }
+func (th finiteSlotGateReading) AsFact() Fact { return th.fact }
 
-func (th freshQueriesDefThm) DepName() string { return th.entry.Name }
-
-func (th freshQueriesDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th freshQueriesDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
+func (th finiteSlotGateThm) Read(instance any) finiteSlotGateReading {
+	return finiteSlotGateReading{fact: Read(th.entry, instance)}
 }
 
-func (th freshQueriesDefThm) Inst[Type0 TypePhantom]() Fact {
+func (th finiteSlotGateReading) At[Type0 TypePhantom](B ext.Typed[ext.Fun[Type0, GroupOps[Nat]]], X, Y ext.Typed[GroupOps[Nat]], β ext.Typed[ext.Fun3[Type0, Nat, Nat, Nat]]) Fact {
+	return th.fact.At(B, X, Y, β)
+}
+
+type finiteSlotProductGateThm struct{ entry *registry.ProofEntry }
+
+func (th finiteSlotProductGateThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteSlotProductGateThm) DepName() string { return th.entry.Name }
+
+func (th finiteSlotProductGateThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteSlotProductGateThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th freshQueriesDefThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], τ ext.Typed[ext.Fun[Nat, Type0]], u ext.Typed[ext.Fun2[Nat, Nat, Type0]], η ext.Typed[Type0], t ext.Typed[ext.Fun[Nat, Real]], m, s ext.Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(K, X, I, τ, u, η, t, m, s)
+func (th finiteSlotProductGateThm) At[Type0 TypePhantom](J ext.Typed[ext.Set[Type0]], B ext.Typed[ext.Fun[Type0, GroupOps[Nat]]], X, Y, Q ext.Typed[GroupOps[Nat]], β ext.Typed[ext.Op[Nat]], u, v ext.Typed[ext.Fun2[Type0, Nat, Nat]]) Fact {
+	return th.Inst[Type0]().At(J, B, X, Y, Q, β, u, v)
+}
+
+type finiteSlotProductGateReading struct{ fact Fact }
+
+func (th finiteSlotProductGateReading) AsFact() Fact { return th.fact }
+
+func (th finiteSlotProductGateThm) Read(instance any) finiteSlotProductGateReading {
+	return finiteSlotProductGateReading{fact: Read(th.entry, instance)}
+}
+
+func (th finiteSlotProductGateReading) At[Type0 TypePhantom](B ext.Typed[ext.Fun[Type0, GroupOps[Nat]]], X, Y, Q ext.Typed[GroupOps[Nat]], β ext.Typed[ext.Op[Nat]], u, v ext.Typed[ext.Fun2[Type0, Nat, Nat]]) Fact {
+	return th.fact.At(B, X, Y, Q, β, u, v)
+}
+
+type frameOutputQuotientThm struct{ entry *registry.ProofEntry }
+
+func (th frameOutputQuotientThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th frameOutputQuotientThm) DepName() string { return th.entry.Name }
+
+func (th frameOutputQuotientThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th frameOutputQuotientThm) At(E ext.Typed[FieldOps[Complex]], x ext.Typed[Real], G ext.Typed[Nat], F ext.Typed[ext.Set[Nat]], p, d, a_1, a_2 ext.Typed[Nat], δ ext.Typed[Complex], T ext.Typed[WindowTest], w ext.Typed[ext.Fun2[ext.Fun[Nat, Nat], Nat, Complex]]) Fact {
+	return At(th.entry, E, x, G, F, p, d, a_1, a_2, δ, T, w)
+}
+
+type frameOutputQuotientReading struct{ fact Fact }
+
+func (th frameOutputQuotientReading) AsFact() Fact { return th.fact }
+
+func (th frameOutputQuotientThm) Read(instance any) frameOutputQuotientReading {
+	return frameOutputQuotientReading{fact: Read(th.entry, instance)}
+}
+
+func (th frameOutputQuotientReading) At(x ext.Typed[Real], G ext.Typed[Nat], F ext.Typed[ext.Set[Nat]], p, d, a_1, a_2 ext.Typed[Nat], δ ext.Typed[Complex], T ext.Typed[WindowTest], w ext.Typed[ext.Fun2[ext.Fun[Nat, Nat], Nat, Complex]]) Fact {
+	return th.fact.At(x, G, F, p, d, a_1, a_2, δ, T, w)
+}
+
+type freshBlocksProductThm struct{ entry *registry.ProofEntry }
+
+func (th freshBlocksProductThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freshBlocksProductThm) DepName() string { return th.entry.Name }
+
+func (th freshBlocksProductThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freshBlocksProductThm) Inst(bindD, bindA, bindP TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA, bindP)
+}
+
+func (th freshBlocksProductThm) At[Type0, Type1, Type2 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], B ext.Typed[ext.Set[Type2]], d ext.Typed[Nat], Q ext.Typed[ext.Fun3[Type2, Nat, Nat, Bool]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], Z ext.Typed[ext.Fun3[Type2, Nat, Type0, GroupOps[Nat]]], S ext.Typed[ext.Fun2[Type2, Nat, ext.Prod[Real, Real]]], l ext.Typed[ext.Fun[Type2, ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]]], t ext.Typed[ext.Fun2[Type2, Nat, GateTerm[Type0]]], F ext.Typed[ext.Fun3[Type2, Type0, Nat, ConeProbe[Type1]]], n ext.Typed[ext.Fun[Type2, Nat]], δ ext.Typed[ext.Fun[Nat, Type2]], r ext.Typed[Nat], Y ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindP[Type2]()).At(U, K, ν, p, B, d, Q, I, Z, S, l, t, F, n, δ, r, Y)
+}
+
+type freshBlocksProductReading struct{ fact Fact }
+
+func (th freshBlocksProductReading) AsFact() Fact { return th.fact }
+
+func (th freshBlocksProductThm) Read(instance any) freshBlocksProductReading {
+	return freshBlocksProductReading{fact: Read(th.entry, instance)}
+}
+
+func (th freshBlocksProductReading) At[Type0, Type1, Type2 TypePhantom](B ext.Typed[ext.Set[Type2]], d ext.Typed[Nat], Q ext.Typed[ext.Fun3[Type2, Nat, Nat, Bool]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], Z ext.Typed[ext.Fun3[Type2, Nat, Type0, GroupOps[Nat]]], S ext.Typed[ext.Fun2[Type2, Nat, ext.Prod[Real, Real]]], l ext.Typed[ext.Fun[Type2, ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]]], t ext.Typed[ext.Fun2[Type2, Nat, GateTerm[Type0]]], F ext.Typed[ext.Fun3[Type2, Type0, Nat, ConeProbe[Type1]]], n ext.Typed[ext.Fun[Type2, Nat]], δ ext.Typed[ext.Fun[Nat, Type2]], r ext.Typed[Nat], Y ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.fact.At(B, d, Q, I, Z, S, l, t, F, n, δ, r, Y)
+}
+
+type freshContextProductThm struct{ entry *registry.ProofEntry }
+
+func (th freshContextProductThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freshContextProductThm) DepName() string { return th.entry.Name }
+
+func (th freshContextProductThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freshContextProductThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th freshContextProductThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], m_1, m_2 ext.Typed[Nat], α_1, α_2 ext.Typed[ext.Fun2[Nat, Nat, Bool]], S_1, S_2 ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]]) Fact {
+	return th.Inst[Type0]().At(K, m_1, m_2, α_1, α_2, S_1, S_2)
+}
+
+type freshContextProductReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th freshContextProductReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th freshContextProductThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) freshContextProductReading[Car0] {
+	return freshContextProductReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th freshContextProductReading[Car0]) At(m_1, m_2 ext.Typed[Nat], α_1, α_2 ext.Typed[ext.Fun2[Nat, Nat, Bool]], S_1, S_2 ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]]) Fact {
+	return th.fact.At(m_1, m_2, α_1, α_2, S_1, S_2)
+}
+
+type freshContextWindowThm struct{ entry *registry.ProofEntry }
+
+func (th freshContextWindowThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freshContextWindowThm) DepName() string { return th.entry.Name }
+
+func (th freshContextWindowThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freshContextWindowThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th freshContextWindowThm) At[Type0 TypePhantom](m ext.Typed[Nat], Q ext.Typed[ext.Fun2[Nat, Nat, Bool]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]]) Fact {
+	return th.Inst[Type0]().At(m, Q, S)
+}
+
+type freshGateTestThm struct{ entry *registry.ProofEntry }
+
+func (th freshGateTestThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freshGateTestThm) DepName() string { return th.entry.Name }
+
+func (th freshGateTestThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freshGateTestThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th freshGateTestThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], Y ext.Typed[GroupOps[Nat]], b ext.Typed[ext.Op[Nat]], J ext.Typed[ext.Prod[Real, Real]], h ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(K, Θ, X, S, Y, b, J, h)
+}
+
+type freshGateTestReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th freshGateTestReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th freshGateTestThm) Read[S interface {
+	proof.StructurePhantom
+	abelian_group.AbelianGroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) freshGateTestReading[Car0] {
+	return freshGateTestReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th freshGateTestReading[Car0]) At(K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], b ext.Typed[ext.Op[Nat]], J ext.Typed[ext.Prod[Real, Real]], h ext.Typed[Real]) Fact {
+	return th.fact.At(K, Θ, X, S, b, J, h)
+}
+
+type freshGradientConvexThm struct{ entry *registry.ProofEntry }
+
+func (th freshGradientConvexThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freshGradientConvexThm) DepName() string { return th.entry.Name }
+
+func (th freshGradientConvexThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freshGradientConvexThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th freshGradientConvexThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], m ext.Typed[Nat], B ext.Typed[ext.Fun2[Nat, Nat, Bool]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], f ext.Typed[ext.Fun[Nat, Real]], Z ext.Typed[ext.Fun2[Nat, Type0, GroupOps[Nat]]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], l ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], N ext.Typed[ext.Set[Nat]], t ext.Typed[ext.Fun[Nat, GateTerm[Type0]]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], J ext.Typed[ext.Prod[Real, Real]], g ext.Typed[ext.Fun[Nat, Real]], h ext.Typed[Real], k ext.Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, m, B, I, f, Z, S, l, N, t, X, J, g, h, k)
+}
+
+type freshGradientConvexReading struct{ fact Fact }
+
+func (th freshGradientConvexReading) AsFact() Fact { return th.fact }
+
+func (th freshGradientConvexThm) Read(instance any) freshGradientConvexReading {
+	return freshGradientConvexReading{fact: Read(th.entry, instance)}
+}
+
+func (th freshGradientConvexReading) At[Type0 TypePhantom](m ext.Typed[Nat], B ext.Typed[ext.Fun2[Nat, Nat, Bool]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], f ext.Typed[ext.Fun[Nat, Real]], Z ext.Typed[ext.Fun2[Nat, Type0, GroupOps[Nat]]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], l ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], N ext.Typed[ext.Set[Nat]], t ext.Typed[ext.Fun[Nat, GateTerm[Type0]]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], J ext.Typed[ext.Prod[Real, Real]], g ext.Typed[ext.Fun[Nat, Real]], h ext.Typed[Real], k ext.Typed[Nat]) Fact {
+	return th.fact.At(m, B, I, f, Z, S, l, N, t, X, J, g, h, k)
+}
+
+type freshInputTapsThm struct{ entry *registry.ProofEntry }
+
+func (th freshInputTapsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freshInputTapsThm) DepName() string { return th.entry.Name }
+
+func (th freshInputTapsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freshInputTapsThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th freshInputTapsThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], m ext.Typed[Nat], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, m, X, S)
+}
+
+type freshInputTapsReading struct{ fact Fact }
+
+func (th freshInputTapsReading) AsFact() Fact { return th.fact }
+
+func (th freshInputTapsThm) Read(instance any) freshInputTapsReading {
+	return freshInputTapsReading{fact: Read(th.entry, instance)}
+}
+
+func (th freshInputTapsReading) At(m ext.Typed[Nat], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]]) Fact {
+	return th.fact.At(m, X, S)
+}
+
+type freshInputsDefThm struct{ entry *registry.ProofEntry }
+
+func (th freshInputsDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freshInputsDefThm) DepName() string { return th.entry.Name }
+
+func (th freshInputsDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freshInputsDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th freshInputsDefThm) At(m ext.Typed[Nat], R ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], t ext.Typed[ext.Fun[Nat, Real]], M ext.Typed[Real]) Fact {
+	return At(th.entry, m, R, I, t, M)
+}
+
+type freshLeafDeficitThm struct{ entry *registry.ProofEntry }
+
+func (th freshLeafDeficitThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freshLeafDeficitThm) DepName() string { return th.entry.Name }
+
+func (th freshLeafDeficitThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freshLeafDeficitThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th freshLeafDeficitThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], m ext.Typed[Nat], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], j ext.Typed[Nat], v ext.Typed[Real]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, m, X, S, j, v)
+}
+
+type freshLeafDeficitReading struct{ fact Fact }
+
+func (th freshLeafDeficitReading) AsFact() Fact { return th.fact }
+
+func (th freshLeafDeficitThm) Read(instance any) freshLeafDeficitReading {
+	return freshLeafDeficitReading{fact: Read(th.entry, instance)}
+}
+
+func (th freshLeafDeficitReading) At(m ext.Typed[Nat], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], j ext.Typed[Nat], v ext.Typed[Real]) Fact {
+	return th.fact.At(m, X, S, j, v)
+}
+
+type freshLetterDigitsThm struct{ entry *registry.ProofEntry }
+
+func (th freshLetterDigitsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freshLetterDigitsThm) DepName() string { return th.entry.Name }
+
+func (th freshLetterDigitsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freshLetterDigitsThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th freshLetterDigitsThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], E ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], a ext.Typed[Nat], Q ext.Typed[ext.Fun2[Nat, Nat, Bool]], I, S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], F ext.Typed[ext.Fun[Nat, FieldOps[Nat]]], M ext.Typed[ext.Fun[Nat, Nat]], G ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], ψ ext.Typed[ext.Fun3[Nat, Nat, Nat, Nat]], t ext.Typed[ext.Fun[Nat, GateTerm[Type0]]], L ext.Typed[ext.Fun2[Type0, Nat, ConeProbe[Type1]]], k ext.Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, E, a, Q, I, S, F, M, G, ψ, t, L, k)
+}
+
+type freshLetterDigitsReading struct{ fact Fact }
+
+func (th freshLetterDigitsReading) AsFact() Fact { return th.fact }
+
+func (th freshLetterDigitsThm) Read(instance any) freshLetterDigitsReading {
+	return freshLetterDigitsReading{fact: Read(th.entry, instance)}
+}
+
+func (th freshLetterDigitsReading) At[Type0, Type1 TypePhantom](E ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], a ext.Typed[Nat], Q ext.Typed[ext.Fun2[Nat, Nat, Bool]], I, S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], F ext.Typed[ext.Fun[Nat, FieldOps[Nat]]], M ext.Typed[ext.Fun[Nat, Nat]], G ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], ψ ext.Typed[ext.Fun3[Nat, Nat, Nat, Nat]], t ext.Typed[ext.Fun[Nat, GateTerm[Type0]]], L ext.Typed[ext.Fun2[Type0, Nat, ConeProbe[Type1]]], k ext.Typed[Nat]) Fact {
+	return th.fact.At(E, a, Q, I, S, F, M, G, ψ, t, L, k)
+}
+
+type freshLimitContextThm struct{ entry *registry.ProofEntry }
+
+func (th freshLimitContextThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freshLimitContextThm) DepName() string { return th.entry.Name }
+
+func (th freshLimitContextThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freshLimitContextThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th freshLimitContextThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], m ext.Typed[Nat], Q ext.Typed[ext.Fun2[Nat, Nat, Bool]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, m, Q, S)
+}
+
+type freshLimitContextReading struct{ fact Fact }
+
+func (th freshLimitContextReading) AsFact() Fact { return th.fact }
+
+func (th freshLimitContextThm) Read(instance any) freshLimitContextReading {
+	return freshLimitContextReading{fact: Read(th.entry, instance)}
+}
+
+func (th freshLimitContextReading) At(m ext.Typed[Nat], Q ext.Typed[ext.Fun2[Nat, Nat, Bool]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]]) Fact {
+	return th.fact.At(m, Q, S)
+}
+
+type freshMappedDigitOnlyCostThm struct{ entry *registry.ProofEntry }
+
+func (th freshMappedDigitOnlyCostThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freshMappedDigitOnlyCostThm) DepName() string { return th.entry.Name }
+
+func (th freshMappedDigitOnlyCostThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freshMappedDigitOnlyCostThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th freshMappedDigitOnlyCostThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], a ext.Typed[Nat], S, S_1 ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], B ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], R ext.Typed[WindowTest], r ext.Typed[ext.Fun[Nat, Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], v ext.Typed[ext.Op[Nat]], Y ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], g ext.Typed[ext.Op[Nat]], t ext.Typed[ext.Fun[Nat, GateTerm[Type0]]], F ext.Typed[ext.Fun2[Type0, Nat, ConeProbe[Type1]]], k ext.Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, a, S, S_1, B, R, r, X, v, Y, g, t, F, k)
+}
+
+type freshMappedDigitOnlyCostReading struct{ fact Fact }
+
+func (th freshMappedDigitOnlyCostReading) AsFact() Fact { return th.fact }
+
+func (th freshMappedDigitOnlyCostThm) Read(instance any) freshMappedDigitOnlyCostReading {
+	return freshMappedDigitOnlyCostReading{fact: Read(th.entry, instance)}
+}
+
+func (th freshMappedDigitOnlyCostReading) At[Type0, Type1 TypePhantom](a ext.Typed[Nat], S, S_1 ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], B ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], R ext.Typed[WindowTest], r ext.Typed[ext.Fun[Nat, Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], v ext.Typed[ext.Op[Nat]], Y ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], g ext.Typed[ext.Op[Nat]], t ext.Typed[ext.Fun[Nat, GateTerm[Type0]]], F ext.Typed[ext.Fun2[Type0, Nat, ConeProbe[Type1]]], k ext.Typed[Nat]) Fact {
+	return th.fact.At(a, S, S_1, B, R, r, X, v, Y, g, t, F, k)
+}
+
+type freshPlacedFunctionTapThm struct{ entry *registry.ProofEntry }
+
+func (th freshPlacedFunctionTapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freshPlacedFunctionTapThm) DepName() string { return th.entry.Name }
+
+func (th freshPlacedFunctionTapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freshPlacedFunctionTapThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th freshPlacedFunctionTapThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], m ext.Typed[Nat], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], t ext.Typed[ext.Fun[Nat, Real]], Y ext.Typed[GroupOps[Nat]], J ext.Typed[ext.Prod[Real, Real]], h ext.Typed[Real], g ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, m, X, I, t, Y, J, h, g)
+}
+
+type freshPlacedFunctionTapReading struct{ fact Fact }
+
+func (th freshPlacedFunctionTapReading) AsFact() Fact { return th.fact }
+
+func (th freshPlacedFunctionTapThm) Read(instance any) freshPlacedFunctionTapReading {
+	return freshPlacedFunctionTapReading{fact: Read(th.entry, instance)}
+}
+
+func (th freshPlacedFunctionTapReading) At[Type0 TypePhantom](m ext.Typed[Nat], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], t ext.Typed[ext.Fun[Nat, Real]], Y ext.Typed[GroupOps[Nat]], J ext.Typed[ext.Prod[Real, Real]], h ext.Typed[Real], g ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.fact.At(m, X, I, t, Y, J, h, g)
+}
+
+type freshProductCoordinatesThm struct{ entry *registry.ProofEntry }
+
+func (th freshProductCoordinatesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freshProductCoordinatesThm) DepName() string { return th.entry.Name }
+
+func (th freshProductCoordinatesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freshProductCoordinatesThm) Inst(bindD, bindA, bindP TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA, bindP)
+}
+
+func (th freshProductCoordinatesThm) At[Type0, Type1, Type2 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], B ext.Typed[ext.Set[Type2]], d ext.Typed[Nat], Z ext.Typed[ext.Fun3[Type2, Nat, Type0, GroupOps[Nat]]], S ext.Typed[ext.Fun2[Type2, Nat, ext.Prod[Real, Real]]], δ ext.Typed[ext.Fun[Nat, Type2]], r ext.Typed[Nat], σ ext.Typed[ext.Fun2[Type2, Nat, Nat]], W ext.Typed[ext.Fun2[Nat, Type0, GroupOps[Nat]]], J ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], a ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], N ext.Typed[ext.Set[Nat]], t ext.Typed[ext.Fun[Nat, GateTerm[Type0]]], L ext.Typed[ext.Fun2[Type0, Nat, ConeProbe[Type1]]], k ext.Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindP[Type2]()).At(U, K, ν, p, B, d, Z, S, δ, r, σ, W, J, C, a, N, t, L, k)
+}
+
+type freshProductCoordinatesReading struct{ fact Fact }
+
+func (th freshProductCoordinatesReading) AsFact() Fact { return th.fact }
+
+func (th freshProductCoordinatesThm) Read(instance any) freshProductCoordinatesReading {
+	return freshProductCoordinatesReading{fact: Read(th.entry, instance)}
+}
+
+func (th freshProductCoordinatesReading) At[Type0, Type1, Type2 TypePhantom](B ext.Typed[ext.Set[Type2]], d ext.Typed[Nat], Z ext.Typed[ext.Fun3[Type2, Nat, Type0, GroupOps[Nat]]], S ext.Typed[ext.Fun2[Type2, Nat, ext.Prod[Real, Real]]], δ ext.Typed[ext.Fun[Nat, Type2]], r ext.Typed[Nat], σ ext.Typed[ext.Fun2[Type2, Nat, Nat]], W ext.Typed[ext.Fun2[Nat, Type0, GroupOps[Nat]]], J ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], a ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], N ext.Typed[ext.Set[Nat]], t ext.Typed[ext.Fun[Nat, GateTerm[Type0]]], L ext.Typed[ext.Fun2[Type0, Nat, ConeProbe[Type1]]], k ext.Typed[Nat]) Fact {
+	return th.fact.At(B, d, Z, S, δ, r, σ, W, J, C, a, N, t, L, k)
+}
+
+type freshProductDigitsThm struct{ entry *registry.ProofEntry }
+
+func (th freshProductDigitsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freshProductDigitsThm) DepName() string { return th.entry.Name }
+
+func (th freshProductDigitsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freshProductDigitsThm) Inst(bindD, bindA, bindP TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA, bindP)
+}
+
+func (th freshProductDigitsThm) At[Type0, Type1, Type2 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], B ext.Typed[ext.Set[Type2]], d ext.Typed[Nat], G ext.Typed[ext.Fun2[Type2, Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], A_1 ext.Typed[ext.Fun[Type2, FieldOps[Nat]]], M ext.Typed[ext.Fun2[Type2, Nat, Nat]], ψ ext.Typed[ext.Fun[Type2, ext.Fun3[Nat, Nat, Nat, Nat]]], t ext.Typed[ext.Fun2[Type2, Nat, GateTerm[Type0]]], F ext.Typed[ext.Fun3[Type2, Type0, Nat, ConeProbe[Type1]]], n ext.Typed[ext.Fun[Type2, Nat]], δ ext.Typed[ext.Fun[Nat, Type2]], r ext.Typed[Nat], Y ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindP[Type2]()).At(U, K, ν, p, B, d, G, I, A_1, M, ψ, t, F, n, δ, r, Y)
+}
+
+type freshProductDigitsReading struct{ fact Fact }
+
+func (th freshProductDigitsReading) AsFact() Fact { return th.fact }
+
+func (th freshProductDigitsThm) Read(instance any) freshProductDigitsReading {
+	return freshProductDigitsReading{fact: Read(th.entry, instance)}
+}
+
+func (th freshProductDigitsReading) At[Type0, Type1, Type2 TypePhantom](B ext.Typed[ext.Set[Type2]], d ext.Typed[Nat], G ext.Typed[ext.Fun2[Type2, Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], A_1 ext.Typed[ext.Fun[Type2, FieldOps[Nat]]], M ext.Typed[ext.Fun2[Type2, Nat, Nat]], ψ ext.Typed[ext.Fun[Type2, ext.Fun3[Nat, Nat, Nat, Nat]]], t ext.Typed[ext.Fun2[Type2, Nat, GateTerm[Type0]]], F ext.Typed[ext.Fun3[Type2, Type0, Nat, ConeProbe[Type1]]], n ext.Typed[ext.Fun[Type2, Nat]], δ ext.Typed[ext.Fun[Nat, Type2]], r ext.Typed[Nat], Y ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.fact.At(B, d, G, I, A_1, M, ψ, t, F, n, δ, r, Y)
+}
+
+type freshProductFoldThm struct{ entry *registry.ProofEntry }
+
+func (th freshProductFoldThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freshProductFoldThm) DepName() string { return th.entry.Name }
+
+func (th freshProductFoldThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freshProductFoldThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th freshProductFoldThm) At[Type0, Type1 TypePhantom](K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], d ext.Typed[Nat], Q ext.Typed[ext.Fun3[Nat, Nat, Nat, Bool]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], E ext.Typed[ext.Fun2[Nat, Type0, ConeContext[Type1]]], r ext.Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(K, d, Q, I, E, r)
+}
+
+type freshProductMaskThm struct{ entry *registry.ProofEntry }
+
+func (th freshProductMaskThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freshProductMaskThm) DepName() string { return th.entry.Name }
+
+func (th freshProductMaskThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freshProductMaskThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th freshProductMaskThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], Y ext.Typed[GroupOps[Nat]], b ext.Typed[ext.Op[Nat]], M ext.Typed[ext.Fun[Type0, ConeProbe[Type1]]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, X, S, Y, b, M)
+}
+
+type freshProductMaskReading struct{ fact Fact }
+
+func (th freshProductMaskReading) AsFact() Fact { return th.fact }
+
+func (th freshProductMaskThm) Read(instance any) freshProductMaskReading {
+	return freshProductMaskReading{fact: Read(th.entry, instance)}
+}
+
+func (th freshProductMaskReading) At[Type0, Type1 TypePhantom](X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], Y ext.Typed[GroupOps[Nat]], b ext.Typed[ext.Op[Nat]], M ext.Typed[ext.Fun[Type0, ConeProbe[Type1]]]) Fact {
+	return th.fact.At(X, S, Y, b, M)
+}
+
+type freshProductReadingsThm struct{ entry *registry.ProofEntry }
+
+func (th freshProductReadingsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freshProductReadingsThm) DepName() string { return th.entry.Name }
+
+func (th freshProductReadingsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freshProductReadingsThm) Inst(bindD, bindA, bindP TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA, bindP)
+}
+
+func (th freshProductReadingsThm) At[Type0, Type1, Type2 TypePhantom](K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], B ext.Typed[ext.Set[Type2]], d ext.Typed[Nat], Q ext.Typed[ext.Fun3[Type2, Nat, Nat, Bool]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], δ ext.Typed[ext.Fun[Nat, Type2]], r ext.Typed[Nat], σ ext.Typed[ext.Fun2[Type2, Nat, Nat]], u ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], E ext.Typed[ext.Fun2[Nat, Type0, ConeContext[Type1]]], a ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]]], R ext.Typed[ext.Fun2[Nat, Nat, Bool]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindP[Type2]()).At(K, B, d, Q, I, δ, r, σ, u, E, a, R)
+}
+
+type freshVectorCostLowerThm struct{ entry *registry.ProofEntry }
+
+func (th freshVectorCostLowerThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freshVectorCostLowerThm) DepName() string { return th.entry.Name }
+
+func (th freshVectorCostLowerThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freshVectorCostLowerThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th freshVectorCostLowerThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], r ext.Typed[Nat], Z ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], t ext.Typed[GateTerm[Type0]], X ext.Typed[GroupOps[Nat]], F ext.Typed[FieldOps[Nat]], m ext.Typed[Nat], ψ ext.Typed[ext.Op[Nat]], I ext.Typed[ext.Prod[Real, Real]], c, h, d ext.Typed[Real]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, r, Z, S, t, X, F, m, ψ, I, c, h, d)
+}
+
+type freshVectorCostLowerReading struct{ fact Fact }
+
+func (th freshVectorCostLowerReading) AsFact() Fact { return th.fact }
+
+func (th freshVectorCostLowerThm) Read(instance any) freshVectorCostLowerReading {
+	return freshVectorCostLowerReading{fact: Read(th.entry, instance)}
+}
+
+func (th freshVectorCostLowerReading) At[Type0 TypePhantom](r ext.Typed[Nat], Z ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], t ext.Typed[GateTerm[Type0]], X ext.Typed[GroupOps[Nat]], F ext.Typed[FieldOps[Nat]], m ext.Typed[Nat], ψ ext.Typed[ext.Op[Nat]], I ext.Typed[ext.Prod[Real, Real]], c, h, d ext.Typed[Real]) Fact {
+	return th.fact.At(r, Z, S, t, X, F, m, ψ, I, c, h, d)
 }
 
 type gateChildDefThm struct{ entry *registry.ProofEntry }
@@ -563,6 +2475,469 @@ func (th gateChildDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th gateChildDefThm) At(η ext.Typed[Real], I ext.Typed[ext.Prod[Real, Real]], k ext.Typed[Nat]) Fact {
 	return At(th.entry, η, I, k)
+}
+
+type gateChildSubsectorsThm struct{ entry *registry.ProofEntry }
+
+func (th gateChildSubsectorsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th gateChildSubsectorsThm) DepName() string { return th.entry.Name }
+
+func (th gateChildSubsectorsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th gateChildSubsectorsThm) At(J ext.Typed[ext.Prod[Real, Real]], η, s ext.Typed[Real]) Fact {
+	return At(th.entry, J, η, s)
+}
+
+type gateConvolutionBandThm struct{ entry *registry.ProofEntry }
+
+func (th gateConvolutionBandThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th gateConvolutionBandThm) DepName() string { return th.entry.Name }
+
+func (th gateConvolutionBandThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th gateConvolutionBandThm) At(I_1, I_2, J ext.Typed[ext.Prod[Real, Real]], δ, A ext.Typed[Real], m ext.Typed[Nat]) Fact {
+	return At(th.entry, I_1, I_2, J, δ, A, m)
+}
+
+type gateConvolutionBandReading struct{ fact Fact }
+
+func (th gateConvolutionBandReading) AsFact() Fact { return th.fact }
+
+func (th gateConvolutionBandThm) Read(instance any) gateConvolutionBandReading {
+	return gateConvolutionBandReading{fact: Read(th.entry, instance)}
+}
+
+func (th gateConvolutionBandReading) At(δ, A ext.Typed[Real], m ext.Typed[Nat]) Fact {
+	return th.fact.At(δ, A, m)
+}
+
+type gateConvolutionCostThm struct{ entry *registry.ProofEntry }
+
+func (th gateConvolutionCostThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th gateConvolutionCostThm) DepName() string { return th.entry.Name }
+
+func (th gateConvolutionCostThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th gateConvolutionCostThm) At(H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], p ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Nat]]], C ext.Typed[ext.Fun[WindowTest, Real]], K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], Y ext.Typed[GroupOps[Nat]], b ext.Typed[ext.Op[Nat]], J ext.Typed[ext.Prod[Real, Real]], h ext.Typed[Real], F ext.Typed[FieldOps[Nat]], N ext.Typed[Nat], χ_1, χ_2, ψ ext.Typed[ext.Op[Nat]], I_1, I_2 ext.Typed[ext.Prod[Real, Real]], σ ext.Typed[Real]) Fact {
+	return At(th.entry, H, p, t, V, Z, C, K, Θ, X, S, Y, b, J, h, F, N, χ_1, χ_2, ψ, I_1, I_2, σ)
+}
+
+type gateConvolutionCostReading struct{ fact Fact }
+
+func (th gateConvolutionCostReading) AsFact() Fact { return th.fact }
+
+func (th gateConvolutionCostThm) Read(instance any) gateConvolutionCostReading {
+	return gateConvolutionCostReading{fact: Read(th.entry, instance)}
+}
+
+func (th gateConvolutionCostReading) At(C ext.Typed[ext.Fun[WindowTest, Real]], K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], Y ext.Typed[GroupOps[Nat]], b ext.Typed[ext.Op[Nat]], J ext.Typed[ext.Prod[Real, Real]], h ext.Typed[Real], F ext.Typed[FieldOps[Nat]], N ext.Typed[Nat], χ_1, χ_2, ψ ext.Typed[ext.Op[Nat]], I_1, I_2 ext.Typed[ext.Prod[Real, Real]], σ ext.Typed[Real]) Fact {
+	return th.fact.At(C, K, Θ, X, S, Y, b, J, h, F, N, χ_1, χ_2, ψ, I_1, I_2, σ)
+}
+
+type gateConvolutionDeficitThm struct{ entry *registry.ProofEntry }
+
+func (th gateConvolutionDeficitThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th gateConvolutionDeficitThm) DepName() string { return th.entry.Name }
+
+func (th gateConvolutionDeficitThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th gateConvolutionDeficitThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th gateConvolutionDeficitThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], Z ext.Typed[ext.Fun2[Nat, Type0, GroupOps[Nat]]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], l ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], t ext.Typed[ext.Fun[Nat, GateTerm[Type0]]], F ext.Typed[FieldOps[Nat]], N, k ext.Typed[Nat], Y ext.Typed[GroupOps[Nat]], ψ ext.Typed[ext.Op[Nat]], I_1, I_2, J ext.Typed[ext.Prod[Real, Real]], h, c, η, w ext.Typed[Real]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, C, Z, S, l, t, F, N, k, Y, ψ, I_1, I_2, J, h, c, η, w)
+}
+
+type gateConvolutionDeficitReading struct{ fact Fact }
+
+func (th gateConvolutionDeficitReading) AsFact() Fact { return th.fact }
+
+func (th gateConvolutionDeficitThm) Read(instance any) gateConvolutionDeficitReading {
+	return gateConvolutionDeficitReading{fact: Read(th.entry, instance)}
+}
+
+func (th gateConvolutionDeficitReading) At[Type0, Type1 TypePhantom](C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], Z ext.Typed[ext.Fun2[Nat, Type0, GroupOps[Nat]]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], l ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], t ext.Typed[ext.Fun[Nat, GateTerm[Type0]]], F ext.Typed[FieldOps[Nat]], N, k ext.Typed[Nat], Y ext.Typed[GroupOps[Nat]], ψ ext.Typed[ext.Op[Nat]], I_1, I_2, J ext.Typed[ext.Prod[Real, Real]], h, c, η, w ext.Typed[Real]) Fact {
+	return th.fact.At(C, Z, S, l, t, F, N, k, Y, ψ, I_1, I_2, J, h, c, η, w)
+}
+
+type gateConvolutionSaturationThm struct{ entry *registry.ProofEntry }
+
+func (th gateConvolutionSaturationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th gateConvolutionSaturationThm) DepName() string { return th.entry.Name }
+
+func (th gateConvolutionSaturationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th gateConvolutionSaturationThm) At(H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], C ext.Typed[ext.Fun[WindowTest, Real]], F ext.Typed[FieldOps[Nat]], n ext.Typed[Nat], X_1, X_2 ext.Typed[GroupOps[Nat]], χ_1, χ_2, ψ ext.Typed[ext.Op[Nat]], T ext.Typed[WindowTest], I_1, I_2 ext.Typed[ext.Prod[Real, Real]], σ, h ext.Typed[Real]) Fact {
+	return At(th.entry, H, K, Θ, V, C, F, n, X_1, X_2, χ_1, χ_2, ψ, T, I_1, I_2, σ, h)
+}
+
+type gateConvolutionSaturationReading struct{ fact Fact }
+
+func (th gateConvolutionSaturationReading) AsFact() Fact { return th.fact }
+
+func (th gateConvolutionSaturationThm) Read(instance any) gateConvolutionSaturationReading {
+	return gateConvolutionSaturationReading{fact: Read(th.entry, instance)}
+}
+
+func (th gateConvolutionSaturationReading) At(F ext.Typed[FieldOps[Nat]], n ext.Typed[Nat], X_1, X_2 ext.Typed[GroupOps[Nat]], χ_1, χ_2, ψ ext.Typed[ext.Op[Nat]], T ext.Typed[WindowTest], I_1, I_2 ext.Typed[ext.Prod[Real, Real]], σ, h ext.Typed[Real]) Fact {
+	return th.fact.At(F, n, X_1, X_2, χ_1, χ_2, ψ, T, I_1, I_2, σ, h)
+}
+
+type gateDepthAverageThm struct{ entry *registry.ProofEntry }
+
+func (th gateDepthAverageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th gateDepthAverageThm) DepName() string { return th.entry.Name }
+
+func (th gateDepthAverageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th gateDepthAverageThm) At(I_1, I_2, J ext.Typed[ext.Prod[Real, Real]], a, b, ε ext.Typed[Real]) Fact {
+	return At(th.entry, I_1, I_2, J, a, b, ε)
+}
+
+type gateDepthAverageReading struct{ fact Fact }
+
+func (th gateDepthAverageReading) AsFact() Fact { return th.fact }
+
+func (th gateDepthAverageThm) Read(instance any) gateDepthAverageReading {
+	return gateDepthAverageReading{fact: Read(th.entry, instance)}
+}
+
+func (th gateDepthAverageReading) At(a, b, ε ext.Typed[Real]) Fact {
+	return th.fact.At(a, b, ε)
+}
+
+type gateJetBandThm struct{ entry *registry.ProofEntry }
+
+func (th gateJetBandThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th gateJetBandThm) DepName() string { return th.entry.Name }
+
+func (th gateJetBandThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th gateJetBandThm) At(I_1, I_2, J ext.Typed[ext.Prod[Real, Real]], s_1, s_2, s, l_1, l_2, ε, r, τ, a, b ext.Typed[Real]) Fact {
+	return At(th.entry, I_1, I_2, J, s_1, s_2, s, l_1, l_2, ε, r, τ, a, b)
+}
+
+type gateJetBandReading struct{ fact Fact }
+
+func (th gateJetBandReading) AsFact() Fact { return th.fact }
+
+func (th gateJetBandThm) Read(instance any) gateJetBandReading {
+	return gateJetBandReading{fact: Read(th.entry, instance)}
+}
+
+func (th gateJetBandReading) At(ε, r, τ, a, b ext.Typed[Real]) Fact {
+	return th.fact.At(ε, r, τ, a, b)
+}
+
+type gateJetProductThm struct{ entry *registry.ProofEntry }
+
+func (th gateJetProductThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th gateJetProductThm) DepName() string { return th.entry.Name }
+
+func (th gateJetProductThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th gateJetProductThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th gateJetProductThm) At[Type0 TypePhantom](H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], 𝒥 ext.Typed[JetFrame[Type0]], L, m, n, j_1, j_2 ext.Typed[Nat], Q ext.Typed[ext.Fun[ext.Prod[Nat, Type0], RingOps[Nat]]], ρ ext.Typed[ext.Fun2[ext.Prod[Nat, Type0], Complex, Nat]], g ext.Typed[Permutation[Complex]], I_1, I_2, J, I ext.Typed[ext.Prod[Real, Real]], ε, τ, a, b ext.Typed[Real], C ext.Typed[ext.Fun[ext.Prod[Nat, Type0], ConeContext[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]], x_1, x_2, y ext.Typed[ext.Fun2[ext.Prod[Nat, Type0], ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.Inst[Type0]().At(H, 𝒥, L, m, n, j_1, j_2, Q, ρ, g, I_1, I_2, J, I, ε, τ, a, b, C, x_1, x_2, y)
+}
+
+type gateJetProductReading struct{ fact Fact }
+
+func (th gateJetProductReading) AsFact() Fact { return th.fact }
+
+func (th gateJetProductThm) Read(instance any) gateJetProductReading {
+	return gateJetProductReading{fact: Read(th.entry, instance)}
+}
+
+func (th gateJetProductReading) At[Type0 TypePhantom](L, m, n, j_1, j_2 ext.Typed[Nat], Q ext.Typed[ext.Fun[ext.Prod[Nat, Type0], RingOps[Nat]]], ρ ext.Typed[ext.Fun2[ext.Prod[Nat, Type0], Complex, Nat]], g ext.Typed[Permutation[Complex]], I_1, I_2, J, I ext.Typed[ext.Prod[Real, Real]], ε, τ, a, b ext.Typed[Real], C ext.Typed[ext.Fun[ext.Prod[Nat, Type0], ConeContext[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]], x_1, x_2, y ext.Typed[ext.Fun2[ext.Prod[Nat, Type0], ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.fact.At(L, m, n, j_1, j_2, Q, ρ, g, I_1, I_2, J, I, ε, τ, a, b, C, x_1, x_2, y)
+}
+
+type gateJetRectangleThm struct{ entry *registry.ProofEntry }
+
+func (th gateJetRectangleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th gateJetRectangleThm) DepName() string { return th.entry.Name }
+
+func (th gateJetRectangleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th gateJetRectangleThm) At(I_1, I_2, J ext.Typed[ext.Prod[Real, Real]], s_1, s_2, u, l_1, l_2, ε, r, τ, a, b ext.Typed[Real]) Fact {
+	return At(th.entry, I_1, I_2, J, s_1, s_2, u, l_1, l_2, ε, r, τ, a, b)
+}
+
+type gateJetRectangleReading struct{ fact Fact }
+
+func (th gateJetRectangleReading) AsFact() Fact { return th.fact }
+
+func (th gateJetRectangleThm) Read(instance any) gateJetRectangleReading {
+	return gateJetRectangleReading{fact: Read(th.entry, instance)}
+}
+
+func (th gateJetRectangleReading) At(ε, r, τ, a, b ext.Typed[Real]) Fact {
+	return th.fact.At(ε, r, τ, a, b)
+}
+
+type gateMaskCostThm struct{ entry *registry.ProofEntry }
+
+func (th gateMaskCostThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th gateMaskCostThm) DepName() string { return th.entry.Name }
+
+func (th gateMaskCostThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th gateMaskCostThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th gateMaskCostThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], Z ext.Typed[ext.Fun2[Nat, Type0, GroupOps[Nat]]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], l ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], b ext.Typed[ext.Fun3[Type0, Nat, Nat, Nat]], Y ext.Typed[ext.Fun[Type0, GroupOps[Nat]]], J ext.Typed[ext.Prod[Real, Real]], h ext.Typed[Real], M ext.Typed[ext.Fun[Type0, ConeProbe[Type1]]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, C, Z, S, l, b, Y, J, h, M)
+}
+
+type gateMaskCostReading struct{ fact Fact }
+
+func (th gateMaskCostReading) AsFact() Fact { return th.fact }
+
+func (th gateMaskCostThm) Read(instance any) gateMaskCostReading {
+	return gateMaskCostReading{fact: Read(th.entry, instance)}
+}
+
+func (th gateMaskCostReading) At[Type0, Type1 TypePhantom](C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], Z ext.Typed[ext.Fun2[Nat, Type0, GroupOps[Nat]]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], l ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], b ext.Typed[ext.Fun3[Type0, Nat, Nat, Nat]], Y ext.Typed[ext.Fun[Type0, GroupOps[Nat]]], J ext.Typed[ext.Prod[Real, Real]], h ext.Typed[Real], M ext.Typed[ext.Fun[Type0, ConeProbe[Type1]]]) Fact {
+	return th.fact.At(C, Z, S, l, b, Y, J, h, M)
+}
+
+type gateSumFibresThm struct{ entry *registry.ProofEntry }
+
+func (th gateSumFibresThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th gateSumFibresThm) DepName() string { return th.entry.Name }
+
+func (th gateSumFibresThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th gateSumFibresThm) Inst(bindI, bindE, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindI, bindE, bindD)
+}
+
+func (th gateSumFibresThm) At[Type0, Type1, Type2 TypePhantom](X, Y, Q ext.Typed[GroupOps[Nat]], β ext.Typed[ext.Op[Nat]], S ext.Typed[ext.Set[Type0]], T ext.Typed[ext.Set[Type1]], W ext.Typed[ext.Set[Type2]], a ext.Typed[ext.Fun[Type0, Nat]], b ext.Typed[ext.Fun[Type1, Nat]], f ext.Typed[ext.Fun[ext.Prod[Type0, Type1], Type2]]) Fact {
+	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindE[Type1](), TypeBinder.BindD[Type2]()).At(X, Y, Q, β, S, T, W, a, b, f)
+}
+
+type gateSumFibresReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th gateSumFibresReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th gateSumFibresThm) Read[S interface {
+	proof.StructurePhantom
+	abelian_group.AbelianGroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) gateSumFibresReading[Car0] {
+	return gateSumFibresReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th gateSumFibresReading[Car0]) At[Type0, Type1, Type2 TypePhantom](Y, Q ext.Typed[GroupOps[Nat]], β ext.Typed[ext.Op[Nat]], S ext.Typed[ext.Set[Type0]], T ext.Typed[ext.Set[Type1]], W ext.Typed[ext.Set[Type2]], a ext.Typed[ext.Fun[Type0, Nat]], b ext.Typed[ext.Fun[Type1, Nat]], f ext.Typed[ext.Fun[ext.Prod[Type0, Type1], Type2]]) Fact {
+	return th.fact.At(Y, Q, β, S, T, W, a, b, f)
+}
+
+type gateTreeCostLowerThm struct{ entry *registry.ProofEntry }
+
+func (th gateTreeCostLowerThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th gateTreeCostLowerThm) DepName() string { return th.entry.Name }
+
+func (th gateTreeCostLowerThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th gateTreeCostLowerThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th gateTreeCostLowerThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], η ext.Typed[Real], n ext.Typed[Nat], B, Y ext.Typed[GroupOps[Nat]], X ext.Typed[ext.Fun2[Nat, Nat, GroupOps[Nat]]], γ ext.Typed[ext.Op[Nat]], β ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Nat, Nat, Nat]]], F ext.Typed[FieldOps[Nat]], m ext.Typed[Nat], υ ext.Typed[ext.Op[Nat]], c, h, d ext.Typed[Real]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, η, n, B, Y, X, γ, β, F, m, υ, c, h, d)
+}
+
+type gateTreeCostLowerReading struct{ fact Fact }
+
+func (th gateTreeCostLowerReading) AsFact() Fact { return th.fact }
+
+func (th gateTreeCostLowerThm) Read(instance any) gateTreeCostLowerReading {
+	return gateTreeCostLowerReading{fact: Read(th.entry, instance)}
+}
+
+func (th gateTreeCostLowerReading) At(η ext.Typed[Real], n ext.Typed[Nat], B, Y ext.Typed[GroupOps[Nat]], X ext.Typed[ext.Fun2[Nat, Nat, GroupOps[Nat]]], γ ext.Typed[ext.Op[Nat]], β ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Nat, Nat, Nat]]], F ext.Typed[FieldOps[Nat]], m ext.Typed[Nat], υ ext.Typed[ext.Op[Nat]], c, h, d ext.Typed[Real]) Fact {
+	return th.fact.At(η, n, B, Y, X, γ, β, F, m, υ, c, h, d)
+}
+
+type gateTreeCostSumThm struct{ entry *registry.ProofEntry }
+
+func (th gateTreeCostSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th gateTreeCostSumThm) DepName() string { return th.entry.Name }
+
+func (th gateTreeCostSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th gateTreeCostSumThm) Inst(bindD, bindA, bindE TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA, bindE)
+}
+
+func (th gateTreeCostSumThm) At[Type0, Type1, Type2 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], η ext.Typed[Real], n ext.Typed[Nat], S ext.Typed[ext.Set[Type2]], B, Y ext.Typed[ext.Fun[Type2, GroupOps[Nat]]], X ext.Typed[ext.Fun3[Type2, Nat, Nat, GroupOps[Nat]]], γ ext.Typed[ext.Fun3[Type2, Nat, Nat, Nat]], β ext.Typed[ext.Fun[Type2, ext.Fun[Nat, ext.Fun3[Nat, Nat, Nat, Nat]]]], F ext.Typed[ext.Fun[Type2, FieldOps[Nat]]], m ext.Typed[ext.Fun[Type2, Nat]], υ ext.Typed[ext.Fun3[Type2, Nat, Nat, Nat]], a_0, h, c, R, W ext.Typed[Real], N ext.Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindE[Type2]()).At(U, K, ν, p, η, n, S, B, Y, X, γ, β, F, m, υ, a_0, h, c, R, W, N)
+}
+
+type gateTreeCostSumReading struct{ fact Fact }
+
+func (th gateTreeCostSumReading) AsFact() Fact { return th.fact }
+
+func (th gateTreeCostSumThm) Read(instance any) gateTreeCostSumReading {
+	return gateTreeCostSumReading{fact: Read(th.entry, instance)}
+}
+
+func (th gateTreeCostSumReading) At[Type2 TypePhantom](η ext.Typed[Real], n ext.Typed[Nat], S ext.Typed[ext.Set[Type2]], B, Y ext.Typed[ext.Fun[Type2, GroupOps[Nat]]], X ext.Typed[ext.Fun3[Type2, Nat, Nat, GroupOps[Nat]]], γ ext.Typed[ext.Fun3[Type2, Nat, Nat, Nat]], β ext.Typed[ext.Fun[Type2, ext.Fun[Nat, ext.Fun3[Nat, Nat, Nat, Nat]]]], F ext.Typed[ext.Fun[Type2, FieldOps[Nat]]], m ext.Typed[ext.Fun[Type2, Nat]], υ ext.Typed[ext.Fun3[Type2, Nat, Nat, Nat]], a_0, h, c, R, W ext.Typed[Real], N ext.Typed[Nat]) Fact {
+	return th.fact.At(η, n, S, B, Y, X, γ, β, F, m, υ, a_0, h, c, R, W, N)
+}
+
+type gateTreeFormedThm struct{ entry *registry.ProofEntry }
+
+func (th gateTreeFormedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th gateTreeFormedThm) DepName() string { return th.entry.Name }
+
+func (th gateTreeFormedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th gateTreeFormedThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th gateTreeFormedThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], η ext.Typed[Real], n ext.Typed[Nat], B, Y ext.Typed[GroupOps[Nat]], X ext.Typed[ext.Fun2[Nat, Nat, GroupOps[Nat]]], γ ext.Typed[ext.Op[Nat]], β ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Nat, Nat, Nat]]]) Fact {
+	return th.Inst[Type0]().At(U, η, n, B, Y, X, γ, β)
+}
+
+type gateTreeFormedReading struct{ fact Fact }
+
+func (th gateTreeFormedReading) AsFact() Fact { return th.fact }
+
+func (th gateTreeFormedThm) Read(instance any) gateTreeFormedReading {
+	return gateTreeFormedReading{fact: Read(th.entry, instance)}
+}
+
+func (th gateTreeFormedReading) At(η ext.Typed[Real], n ext.Typed[Nat], B, Y ext.Typed[GroupOps[Nat]], X ext.Typed[ext.Fun2[Nat, Nat, GroupOps[Nat]]], γ ext.Typed[ext.Op[Nat]], β ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Nat, Nat, Nat]]]) Fact {
+	return th.fact.At(η, n, B, Y, X, γ, β)
+}
+
+type gateTreeProjectionThm struct{ entry *registry.ProofEntry }
+
+func (th gateTreeProjectionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th gateTreeProjectionThm) DepName() string { return th.entry.Name }
+
+func (th gateTreeProjectionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th gateTreeProjectionThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th gateTreeProjectionThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], η ext.Typed[Real], n ext.Typed[Nat], B, Y ext.Typed[GroupOps[Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], γ ext.Typed[ext.Op[Nat]], β ext.Typed[ext.Fun3[Nat, Nat, Nat, Nat]], l ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], r ext.Typed[ext.Fun3[GateTerm[Type0], Type0, ext.Fun[Nat, Nat], Nat]], B_1, Y_1 ext.Typed[GroupOps[Nat]], V ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], γ_1 ext.Typed[ext.Op[Nat]], β_1 ext.Typed[ext.Fun3[Nat, Nat, Nat, Nat]], l_1 ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], r_1 ext.Typed[ext.Fun3[GateTerm[Type0], Type0, ext.Fun[Nat, Nat], Nat]], χ, ρ ext.Typed[ext.Fun[Nat, Nat]], φ ext.Typed[ext.Op[Nat]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, C, η, n, B, Y, X, γ, β, l, r, B_1, Y_1, V, γ_1, β_1, l_1, r_1, χ, ρ, φ)
+}
+
+type gateTreeProjectionReading struct{ fact Fact }
+
+func (th gateTreeProjectionReading) AsFact() Fact { return th.fact }
+
+func (th gateTreeProjectionThm) Read(instance any) gateTreeProjectionReading {
+	return gateTreeProjectionReading{fact: Read(th.entry, instance)}
+}
+
+func (th gateTreeProjectionReading) At[Type0, Type1 TypePhantom](C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], η ext.Typed[Real], n ext.Typed[Nat], B, Y ext.Typed[GroupOps[Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], γ ext.Typed[ext.Op[Nat]], β ext.Typed[ext.Fun3[Nat, Nat, Nat, Nat]], l ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], r ext.Typed[ext.Fun3[GateTerm[Type0], Type0, ext.Fun[Nat, Nat], Nat]], B_1, Y_1 ext.Typed[GroupOps[Nat]], V ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], γ_1 ext.Typed[ext.Op[Nat]], β_1 ext.Typed[ext.Fun3[Nat, Nat, Nat, Nat]], l_1 ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], r_1 ext.Typed[ext.Fun3[GateTerm[Type0], Type0, ext.Fun[Nat, Nat], Nat]], χ, ρ ext.Typed[ext.Fun[Nat, Nat]], φ ext.Typed[ext.Op[Nat]]) Fact {
+	return th.fact.At(C, η, n, B, Y, X, γ, β, l, r, B_1, Y_1, V, γ_1, β_1, l_1, r_1, χ, ρ, φ)
+}
+
+type gateTreeReadingsThm struct{ entry *registry.ProofEntry }
+
+func (th gateTreeReadingsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th gateTreeReadingsThm) DepName() string { return th.entry.Name }
+
+func (th gateTreeReadingsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th gateTreeReadingsThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th gateTreeReadingsThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], η ext.Typed[Real], n ext.Typed[Nat], B, Y ext.Typed[GroupOps[Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], γ ext.Typed[ext.Op[Nat]], β ext.Typed[ext.Fun3[Nat, Nat, Nat, Nat]], l ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], r ext.Typed[ext.Fun3[GateTerm[Type0], Type0, ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, C, η, n, B, Y, X, γ, β, l, r)
+}
+
+type gateTreeReadingsReading struct{ fact Fact }
+
+func (th gateTreeReadingsReading) AsFact() Fact { return th.fact }
+
+func (th gateTreeReadingsThm) Read(instance any) gateTreeReadingsReading {
+	return gateTreeReadingsReading{fact: Read(th.entry, instance)}
+}
+
+func (th gateTreeReadingsReading) At[Type0, Type1 TypePhantom](C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], η ext.Typed[Real], n ext.Typed[Nat], B, Y ext.Typed[GroupOps[Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], γ ext.Typed[ext.Op[Nat]], β ext.Typed[ext.Fun3[Nat, Nat, Nat, Nat]], l ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], r ext.Typed[ext.Fun3[GateTerm[Type0], Type0, ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.fact.At(C, η, n, B, Y, X, γ, β, l, r)
+}
+
+type jetFrameAtPrimeThm struct{ entry *registry.ProofEntry }
+
+func (th jetFrameAtPrimeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th jetFrameAtPrimeThm) DepName() string { return th.entry.Name }
+
+func (th jetFrameAtPrimeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th jetFrameAtPrimeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th jetFrameAtPrimeThm) At[Type0 TypePhantom](H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], p ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], κ ext.Typed[Real], V ext.Typed[ext.Set[ext.Set[Nat]]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Type0]]], E ext.Typed[FieldOps[Complex]], W ext.Typed[ext.Set[Complex]], φ ext.Typed[Permutation[Complex]]) Fact {
+	return th.Inst[Type0]().At(H, p, t, κ, V, Z, E, W, φ)
+}
+
+type jetFrameAtPrimeReading struct{ fact Fact }
+
+func (th jetFrameAtPrimeReading) AsFact() Fact { return th.fact }
+
+func (th jetFrameAtPrimeThm) Read(instance any) jetFrameAtPrimeReading {
+	return jetFrameAtPrimeReading{fact: Read(th.entry, instance)}
+}
+
+func (th jetFrameAtPrimeReading) At(κ ext.Typed[Real], E ext.Typed[FieldOps[Complex]], W ext.Typed[ext.Set[Complex]], φ ext.Typed[Permutation[Complex]]) Fact {
+	return th.fact.At(κ, E, W, φ)
+}
+
+type jetRectangleWindowThm struct{ entry *registry.ProofEntry }
+
+func (th jetRectangleWindowThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th jetRectangleWindowThm) DepName() string { return th.entry.Name }
+
+func (th jetRectangleWindowThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th jetRectangleWindowThm) At(p ext.Typed[Nat], κ ext.Typed[Real], L, m, j, n ext.Typed[Nat], I ext.Typed[ext.Prod[Real, Real]], a, ε, l, u ext.Typed[Real]) Fact {
+	return At(th.entry, p, κ, L, m, j, n, I, a, ε, l, u)
+}
+
+type jetRectangleWindowReading struct{ fact Fact }
+
+func (th jetRectangleWindowReading) AsFact() Fact { return th.fact }
+
+func (th jetRectangleWindowThm) Read(instance any) jetRectangleWindowReading {
+	return jetRectangleWindowReading{fact: Read(th.entry, instance)}
+}
+
+func (th jetRectangleWindowReading) At(p ext.Typed[Nat], κ ext.Typed[Real], L, m, j, n ext.Typed[Nat], I ext.Typed[ext.Prod[Real, Real]], a, ε ext.Typed[Real]) Fact {
+	return th.fact.At(p, κ, L, m, j, n, I, a, ε)
 }
 
 type leafAlphabetsExistThm struct{ entry *registry.ProofEntry }
@@ -589,6 +2964,26 @@ func (th leafAlphabetsExistReading) At(x ext.Typed[Real], F ext.Typed[ext.Set[Na
 	return th.fact.At(x, F)
 }
 
+type leafLettersDefThm struct{ entry *registry.ProofEntry }
+
+func (th leafLettersDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th leafLettersDefThm) DepName() string { return th.entry.Name }
+
+func (th leafLettersDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th leafLettersDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th leafLettersDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th leafLettersDefThm) At[Type0 TypePhantom](L, m ext.Typed[Nat], R ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], t ext.Typed[ext.Fun[Nat, Real]], J ext.Typed[ext.Prod[Real, Real]], ι ext.Typed[ext.Fun[Nat, Nat]], B ext.Typed[ext.Set[Nat]], v ext.Typed[ext.Op[Nat]], a ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], V ext.Typed[GroupOps[Nat]], ψ ext.Typed[ext.Op[Nat]], y ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.Inst[Type0]().At(L, m, R, I, t, J, ι, B, v, a, V, ψ, y)
+}
+
 type leafSectorDefThm struct{ entry *registry.ProofEntry }
 
 func (th leafSectorDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -605,6 +3000,22 @@ func (th leafSectorDefThm) At(η ext.Typed[Real], n, l ext.Typed[Nat]) Fact {
 	return At(th.entry, η, n, l)
 }
 
+type letterDigitsDefThm struct{ entry *registry.ProofEntry }
+
+func (th letterDigitsDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th letterDigitsDefThm) DepName() string { return th.entry.Name }
+
+func (th letterDigitsDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th letterDigitsDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th letterDigitsDefThm) At(L ext.Typed[Nat], E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N ext.Typed[Nat], δ ext.Typed[Complex], ρ ext.Typed[ext.Fun[Complex, Nat]], B ext.Typed[ext.Set[Nat]], w ext.Typed[ext.Fun2[Nat, Nat, Complex]], e ext.Typed[ext.Fun[Nat, Complex]], v ext.Typed[ext.Op[Nat]]) Fact {
+	return At(th.entry, L, E, P, N, δ, ρ, B, w, e, v)
+}
+
 type levelAlphabetWidthsThm struct{ entry *registry.ProofEntry }
 
 func (th levelAlphabetWidthsThm) Entry() *registry.ProofEntry { return th.entry }
@@ -615,6 +3026,18 @@ func (th levelAlphabetWidthsThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th levelAlphabetWidthsThm) At(𝒲 ext.Typed[DoubleWindow], F ext.Typed[ext.Set[Nat]], A ext.Typed[Nat]) Fact {
 	return At(th.entry, 𝒲, F, A)
+}
+
+type levelAlphabetWidthsReading struct{ fact Fact }
+
+func (th levelAlphabetWidthsReading) AsFact() Fact { return th.fact }
+
+func (th levelAlphabetWidthsThm) Read(instance any) levelAlphabetWidthsReading {
+	return levelAlphabetWidthsReading{fact: Read(th.entry, instance)}
+}
+
+func (th levelAlphabetWidthsReading) At(F ext.Typed[ext.Set[Nat]], A ext.Typed[Nat]) Fact {
+	return th.fact.At(F, A)
 }
 
 type levelMultiplierDefThm struct{ entry *registry.ProofEntry }
@@ -673,6 +3096,70 @@ func (th literalCodeDefThm) At(E ext.Typed[FieldOps[Complex]], n ext.Typed[Nat])
 	return At(th.entry, E, n)
 }
 
+type literalCodeInjectiveThm struct{ entry *registry.ProofEntry }
+
+func (th literalCodeInjectiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th literalCodeInjectiveThm) DepName() string { return th.entry.Name }
+
+func (th literalCodeInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th literalCodeInjectiveThm) At(E ext.Typed[FieldOps[Complex]], n ext.Typed[Nat], v, w ext.Typed[ext.Fun[Nat, Complex]]) Fact {
+	return At(th.entry, E, n, v, w)
+}
+
+type literalCodeInjectiveReading struct{ fact Fact }
+
+func (th literalCodeInjectiveReading) AsFact() Fact { return th.fact }
+
+func (th literalCodeInjectiveThm) Read(instance any) literalCodeInjectiveReading {
+	return literalCodeInjectiveReading{fact: Read(th.entry, instance)}
+}
+
+func (th literalCodeInjectiveReading) At(n ext.Typed[Nat], v, w ext.Typed[ext.Fun[Nat, Complex]]) Fact {
+	return th.fact.At(n, v, w)
+}
+
+type literalVectorDefThm struct{ entry *registry.ProofEntry }
+
+func (th literalVectorDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th literalVectorDefThm) DepName() string { return th.entry.Name }
+
+func (th literalVectorDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th literalVectorDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th literalVectorDefThm) At(E ext.Typed[FieldOps[Complex]], n, c ext.Typed[Nat]) Fact {
+	return At(th.entry, E, n, c)
+}
+
+type literalVectorOfCodeThm struct{ entry *registry.ProofEntry }
+
+func (th literalVectorOfCodeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th literalVectorOfCodeThm) DepName() string { return th.entry.Name }
+
+func (th literalVectorOfCodeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th literalVectorOfCodeThm) At(E ext.Typed[FieldOps[Complex]], n ext.Typed[Nat], v ext.Typed[ext.Fun[Nat, Complex]]) Fact {
+	return At(th.entry, E, n, v)
+}
+
+type literalVectorOfCodeReading struct{ fact Fact }
+
+func (th literalVectorOfCodeReading) AsFact() Fact { return th.fact }
+
+func (th literalVectorOfCodeThm) Read(instance any) literalVectorOfCodeReading {
+	return literalVectorOfCodeReading{fact: Read(th.entry, instance)}
+}
+
+func (th literalVectorOfCodeReading) At(n ext.Typed[Nat], v ext.Typed[ext.Fun[Nat, Complex]]) Fact {
+	return th.fact.At(n, v)
+}
+
 type markedLeavesSupplyThm struct{ entry *registry.ProofEntry }
 
 func (th markedLeavesSupplyThm) Entry() *registry.ProofEntry { return th.entry }
@@ -681,12 +3168,8 @@ func (th markedLeavesSupplyThm) DepName() string { return th.entry.Name }
 
 func (th markedLeavesSupplyThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th markedLeavesSupplyThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th markedLeavesSupplyThm) At[Type0 TypePhantom](E ext.Typed[FieldOps[Complex]], x ext.Typed[Real]) Fact {
-	return th.Inst[Type0]().At(E, x)
+func (th markedLeavesSupplyThm) At(E ext.Typed[FieldOps[Complex]], x ext.Typed[Real]) Fact {
+	return At(th.entry, E, x)
 }
 
 type markedLeavesSupplyReading struct{ fact Fact }
@@ -699,110 +3182,6 @@ func (th markedLeavesSupplyThm) Read(instance any) markedLeavesSupplyReading {
 
 func (th markedLeavesSupplyReading) At(x ext.Typed[Real]) Fact {
 	return th.fact.At(x)
-}
-
-type monomialActionProductSpanThm struct{ entry *registry.ProofEntry }
-
-func (th monomialActionProductSpanThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th monomialActionProductSpanThm) DepName() string { return th.entry.Name }
-
-func (th monomialActionProductSpanThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th monomialActionProductSpanThm) At(p ext.Typed[Nat]) Fact {
-	return At(th.entry, p)
-}
-
-type monomialActionProductSpanReading struct{ fact Fact }
-
-func (th monomialActionProductSpanReading) AsFact() Fact { return th.fact }
-
-func (th monomialActionProductSpanThm) Read(instance any) monomialActionProductSpanReading {
-	return monomialActionProductSpanReading{fact: Read(th.entry, instance)}
-}
-
-type multidegreeBlockActionCompensatedThm struct{ entry *registry.ProofEntry }
-
-func (th multidegreeBlockActionCompensatedThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th multidegreeBlockActionCompensatedThm) DepName() string { return th.entry.Name }
-
-func (th multidegreeBlockActionCompensatedThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th multidegreeBlockActionCompensatedThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th multidegreeBlockActionCompensatedThm) At[Type0 TypePhantom](H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], p ext.Typed[Nat], S ext.Typed[WindowSystem[Type0]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], u ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Type0, ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]], Bool]]], σ ext.Typed[ext.Fun2[Nat, Nat, Real]], t ext.Typed[ext.Fun[Nat, Real]], N, s ext.Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(H, p, S, I, u, σ, t, N, s)
-}
-
-type multidegreeBlockActionCompensatedReading struct{ fact Fact }
-
-func (th multidegreeBlockActionCompensatedReading) AsFact() Fact { return th.fact }
-
-func (th multidegreeBlockActionCompensatedThm) Read(instance any) multidegreeBlockActionCompensatedReading {
-	return multidegreeBlockActionCompensatedReading{fact: Read(th.entry, instance)}
-}
-
-func (th multidegreeBlockActionCompensatedReading) At[Type0 TypePhantom](I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], u ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Type0, ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]], Bool]]], σ ext.Typed[ext.Fun2[Nat, Nat, Real]], t ext.Typed[ext.Fun[Nat, Real]], N, s ext.Typed[Nat]) Fact {
-	return th.fact.At(I, u, σ, t, N, s)
-}
-
-type multidegreeBlockDensityThm struct{ entry *registry.ProofEntry }
-
-func (th multidegreeBlockDensityThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th multidegreeBlockDensityThm) DepName() string { return th.entry.Name }
-
-func (th multidegreeBlockDensityThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th multidegreeBlockDensityThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th multidegreeBlockDensityThm) At[Type0 TypePhantom](H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], p ext.Typed[Nat], t_0 ext.Typed[Real], S ext.Typed[WindowSystem[Type0]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], u ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Type0, ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]], Bool]]], σ ext.Typed[ext.Fun2[Nat, Nat, Real]], t ext.Typed[ext.Fun[Nat, Real]], N, s ext.Typed[Nat], e ext.Typed[Real]) Fact {
-	return th.Inst[Type0]().At(H, p, t_0, S, I, u, σ, t, N, s, e)
-}
-
-type multidegreeBlockDensityReading struct{ fact Fact }
-
-func (th multidegreeBlockDensityReading) AsFact() Fact { return th.fact }
-
-func (th multidegreeBlockDensityThm) Read(instance any) multidegreeBlockDensityReading {
-	return multidegreeBlockDensityReading{fact: Read(th.entry, instance)}
-}
-
-func (th multidegreeBlockDensityReading) At[Type0 TypePhantom](I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], u ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Type0, ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]], Bool]]], σ ext.Typed[ext.Fun2[Nat, Nat, Real]], t ext.Typed[ext.Fun[Nat, Real]], N, s ext.Typed[Nat], e ext.Typed[Real]) Fact {
-	return th.fact.At(I, u, σ, t, N, s, e)
-}
-
-type multidegreeBlockNearValueThm struct{ entry *registry.ProofEntry }
-
-func (th multidegreeBlockNearValueThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th multidegreeBlockNearValueThm) DepName() string { return th.entry.Name }
-
-func (th multidegreeBlockNearValueThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th multidegreeBlockNearValueThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th multidegreeBlockNearValueThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], τ ext.Typed[ext.Fun[Nat, Type0]], u ext.Typed[ext.Fun2[Nat, Nat, Type0]], η ext.Typed[Type0], t ext.Typed[ext.Fun[Nat, Real]], N, s ext.Typed[Nat], r, e ext.Typed[Real]) Fact {
-	return th.Inst[Type0]().At(K, ν, p, X, I, τ, u, η, t, N, s, r, e)
-}
-
-type multidegreeBlockNearValueReading struct{ fact Fact }
-
-func (th multidegreeBlockNearValueReading) AsFact() Fact { return th.fact }
-
-func (th multidegreeBlockNearValueThm) Read(instance any) multidegreeBlockNearValueReading {
-	return multidegreeBlockNearValueReading{fact: Read(th.entry, instance)}
-}
-
-func (th multidegreeBlockNearValueReading) At[Type0 TypePhantom](X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], τ ext.Typed[ext.Fun[Nat, Type0]], u ext.Typed[ext.Fun2[Nat, Nat, Type0]], η ext.Typed[Type0], t ext.Typed[ext.Fun[Nat, Real]], N, s ext.Typed[Nat], r, e ext.Typed[Real]) Fact {
-	return th.fact.At(X, I, τ, u, η, t, N, s, r, e)
 }
 
 type outputDigitLatticeThm struct{ entry *registry.ProofEntry }
@@ -921,6 +3300,34 @@ func (th packetFrameDefThm) At(E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.
 	return At(th.entry, E, Θ, x, G, δ, μ, P)
 }
 
+type packetFrameRaiseThm struct{ entry *registry.ProofEntry }
+
+func (th packetFrameRaiseThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th packetFrameRaiseThm) DepName() string { return th.entry.Name }
+
+func (th packetFrameRaiseThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th packetFrameRaiseThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th packetFrameRaiseThm) At[Type0 TypePhantom](E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], x ext.Typed[Real], G ext.Typed[Nat], P ext.Typed[TreePacket], F ext.Typed[WindowTest], K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], h ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(E, Θ, x, G, P, F, K, ν, p, h)
+}
+
+type packetFrameRaiseReading struct{ fact Fact }
+
+func (th packetFrameRaiseReading) AsFact() Fact { return th.fact }
+
+func (th packetFrameRaiseThm) Read(instance any) packetFrameRaiseReading {
+	return packetFrameRaiseReading{fact: Read(th.entry, instance)}
+}
+
+func (th packetFrameRaiseReading) At[Type0 TypePhantom](x ext.Typed[Real], G ext.Typed[Nat], P ext.Typed[TreePacket], K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], h ext.Typed[Real]) Fact {
+	return th.fact.At(x, G, P, K, ν, p, h)
+}
+
 type packetLabelDefThm struct{ entry *registry.ProofEntry }
 
 func (th packetLabelDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -951,6 +3358,30 @@ func (th packetLeafDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th packetLeafDefThm) At(a ext.Typed[ext.Fun2[Nat, Nat, Bool]], b ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], c ext.Typed[Nat], d ext.Typed[ext.Fun[Nat, Nat]], e ext.Typed[ext.Fun[Nat, Permutation[Complex]]], f ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]]) Fact {
 	return At(th.entry, a, b, c, d, e, f)
+}
+
+type packetLeafSectorsOrderedThm struct{ entry *registry.ProofEntry }
+
+func (th packetLeafSectorsOrderedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th packetLeafSectorsOrderedThm) DepName() string { return th.entry.Name }
+
+func (th packetLeafSectorsOrderedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th packetLeafSectorsOrderedThm) At(E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], F ext.Typed[WindowTest], w ext.Typed[ext.Fun2[ext.Fun[Nat, Nat], Nat, Complex]], l ext.Typed[Nat]) Fact {
+	return At(th.entry, E, Θ, x, G, δ, μ, B, F, w, l)
+}
+
+type packetLeafSectorsOrderedReading struct{ fact Fact }
+
+func (th packetLeafSectorsOrderedReading) AsFact() Fact { return th.fact }
+
+func (th packetLeafSectorsOrderedThm) Read(instance any) packetLeafSectorsOrderedReading {
+	return packetLeafSectorsOrderedReading{fact: Read(th.entry, instance)}
+}
+
+func (th packetLeafSectorsOrderedReading) At(l ext.Typed[Nat]) Fact {
+	return th.fact.At(l)
 }
 
 type packetLengthDefThm struct{ entry *registry.ProofEntry }
@@ -995,6 +3426,18 @@ func (th packetLevelComparisonThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th packetLevelComparisonThm) At(𝒲 ext.Typed[DoubleWindow], ρ, A ext.Typed[Nat]) Fact {
 	return At(th.entry, 𝒲, ρ, A)
+}
+
+type packetLevelComparisonReading struct{ fact Fact }
+
+func (th packetLevelComparisonReading) AsFact() Fact { return th.fact }
+
+func (th packetLevelComparisonThm) Read(instance any) packetLevelComparisonReading {
+	return packetLevelComparisonReading{fact: Read(th.entry, instance)}
+}
+
+func (th packetLevelComparisonReading) At(ρ, A ext.Typed[Nat]) Fact {
+	return th.fact.At(ρ, A)
 }
 
 type packetLevelDefThm struct{ entry *registry.ProofEntry }
@@ -1069,6 +3512,18 @@ func (th packetOutputCalibrationThm) At(𝒲 ext.Typed[DoubleWindow], F ext.Type
 	return At(th.entry, 𝒲, F, A)
 }
 
+type packetOutputCalibrationReading struct{ fact Fact }
+
+func (th packetOutputCalibrationReading) AsFact() Fact { return th.fact }
+
+func (th packetOutputCalibrationThm) Read(instance any) packetOutputCalibrationReading {
+	return packetOutputCalibrationReading{fact: Read(th.entry, instance)}
+}
+
+func (th packetOutputCalibrationReading) At(F ext.Typed[ext.Set[Nat]], A ext.Typed[Nat]) Fact {
+	return th.fact.At(F, A)
+}
+
 type packetOutputDefThm struct{ entry *registry.ProofEntry }
 
 func (th packetOutputDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1101,6 +3556,82 @@ func (th packetPileDefThm) At(E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.S
 	return At(th.entry, E, Θ, x, G, δ, μ, N, P, τ)
 }
 
+type packetPileMasksThm struct{ entry *registry.ProofEntry }
+
+func (th packetPileMasksThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th packetPileMasksThm) DepName() string { return th.entry.Name }
+
+func (th packetPileMasksThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th packetPileMasksThm) At(E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], N ext.Typed[Nat], P ext.Typed[ext.Fun[Nat, TreePacket]], τ ext.Typed[Real]) Fact {
+	return At(th.entry, E, Θ, x, G, δ, μ, N, P, τ)
+}
+
+type packetPileWindowLegsThm struct{ entry *registry.ProofEntry }
+
+func (th packetPileWindowLegsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th packetPileWindowLegsThm) DepName() string { return th.entry.Name }
+
+func (th packetPileWindowLegsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th packetPileWindowLegsThm) At(E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], N ext.Typed[Nat], P ext.Typed[ext.Fun[Nat, TreePacket]], τ ext.Typed[Real], m ext.Typed[Nat]) Fact {
+	return At(th.entry, E, Θ, x, G, δ, μ, N, P, τ, m)
+}
+
+type packetRaisedOutputFreeThm struct{ entry *registry.ProofEntry }
+
+func (th packetRaisedOutputFreeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th packetRaisedOutputFreeThm) DepName() string { return th.entry.Name }
+
+func (th packetRaisedOutputFreeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th packetRaisedOutputFreeThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th packetRaisedOutputFreeThm) At[Type0, Type1 TypePhantom](E ext.Typed[FieldOps[Complex]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], P ext.Typed[TreePacket], F ext.Typed[WindowTest], w ext.Typed[ext.Fun2[ext.Fun[Nat, Nat], Nat, Complex]], U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], h ext.Typed[Real], X ext.Typed[GroupOps[Nat]], φ ext.Typed[ext.Fun[ext.Fun[Nat, Int], Nat]], β ext.Typed[ext.Op[Nat]], r ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(E, x, G, δ, μ, P, F, w, U, K, ν, p, h, X, φ, β, r)
+}
+
+type packetRaisedOutputFreeReading struct{ fact Fact }
+
+func (th packetRaisedOutputFreeReading) AsFact() Fact { return th.fact }
+
+func (th packetRaisedOutputFreeThm) Read(instance any) packetRaisedOutputFreeReading {
+	return packetRaisedOutputFreeReading{fact: Read(th.entry, instance)}
+}
+
+func (th packetRaisedOutputFreeReading) At(E ext.Typed[FieldOps[Complex]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], P ext.Typed[TreePacket], F ext.Typed[WindowTest], w ext.Typed[ext.Fun2[ext.Fun[Nat, Nat], Nat, Complex]], h ext.Typed[Real], X ext.Typed[GroupOps[Nat]], φ ext.Typed[ext.Fun[ext.Fun[Nat, Int], Nat]], β ext.Typed[ext.Op[Nat]], r ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]]) Fact {
+	return th.fact.At(E, x, G, δ, μ, P, F, w, h, X, φ, β, r)
+}
+
+type packetRaisedShadowThm struct{ entry *registry.ProofEntry }
+
+func (th packetRaisedShadowThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th packetRaisedShadowThm) DepName() string { return th.entry.Name }
+
+func (th packetRaisedShadowThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th packetRaisedShadowThm) At(E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], P ext.Typed[TreePacket], F ext.Typed[WindowTest], w ext.Typed[ext.Fun2[ext.Fun[Nat, Nat], Nat, Complex]], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], p ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Nat]]], h ext.Typed[Real]) Fact {
+	return At(th.entry, E, Θ, x, G, δ, μ, P, F, w, H, p, t, V, Z, h)
+}
+
+type packetRaisedShadowReading struct{ fact Fact }
+
+func (th packetRaisedShadowReading) AsFact() Fact { return th.fact }
+
+func (th packetRaisedShadowThm) Read(instance any) packetRaisedShadowReading {
+	return packetRaisedShadowReading{fact: Read(th.entry, instance)}
+}
+
+func (th packetRaisedShadowReading) At(H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], p ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Nat]]], h ext.Typed[Real]) Fact {
+	return th.fact.At(H, p, t, V, Z, h)
+}
+
 type packetRawDefThm struct{ entry *registry.ProofEntry }
 
 func (th packetRawDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1131,6 +3662,90 @@ func (th packetReadingDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th packetReadingDefThm) At(E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], N ext.Typed[Nat], P ext.Typed[ext.Fun[Nat, TreePacket]], τ ext.Typed[Real], k ext.Typed[Nat], φ ext.Typed[ext.Fun2[Nat, ext.Fun2[Nat, Nat, Complex], Nat]], u ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, E, Θ, x, G, δ, μ, N, P, τ, k, φ, u)
+}
+
+type packetReadingLegsThm struct{ entry *registry.ProofEntry }
+
+func (th packetReadingLegsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th packetReadingLegsThm) DepName() string { return th.entry.Name }
+
+func (th packetReadingLegsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th packetReadingLegsThm) At(E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], N ext.Typed[Nat], P ext.Typed[ext.Fun[Nat, TreePacket]], τ ext.Typed[Real], k ext.Typed[Nat], φ ext.Typed[ext.Fun2[Nat, ext.Fun2[Nat, Nat, Complex], Nat]], u ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, E, Θ, x, G, δ, μ, N, P, τ, k, φ, u)
+}
+
+type packetReadingMarkerOnThm struct{ entry *registry.ProofEntry }
+
+func (th packetReadingMarkerOnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th packetReadingMarkerOnThm) DepName() string { return th.entry.Name }
+
+func (th packetReadingMarkerOnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th packetReadingMarkerOnThm) At(E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], N ext.Typed[Nat], P ext.Typed[ext.Fun[Nat, TreePacket]], τ ext.Typed[Real], k ext.Typed[Nat], φ ext.Typed[ext.Fun2[Nat, ext.Fun2[Nat, Nat, Complex], Nat]], u ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, E, Θ, x, G, δ, μ, N, P, τ, k, φ, u)
+}
+
+type packetReadingSplitCostThm struct{ entry *registry.ProofEntry }
+
+func (th packetReadingSplitCostThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th packetReadingSplitCostThm) DepName() string { return th.entry.Name }
+
+func (th packetReadingSplitCostThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th packetReadingSplitCostThm) At(H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], C ext.Typed[ext.Fun[WindowTest, Real]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], τ ext.Typed[Real], N_0, N_1, k_0, k_1 ext.Typed[Nat], P, P_0, P_1 ext.Typed[ext.Fun[Nat, TreePacket]], e_0, e_1, t_0, t_1 ext.Typed[ext.Fun[Nat, Nat]], φ, φ_0, φ_1 ext.Typed[ext.Fun2[Nat, ext.Fun2[Nat, Nat, Complex], Nat]], u, u_0, u_1 ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, H, E, Θ, V, C, x, G, δ, μ, τ, N_0, N_1, k_0, k_1, P, P_0, P_1, e_0, e_1, t_0, t_1, φ, φ_0, φ_1, u, u_0, u_1)
+}
+
+type packetReadingSplitCostReading struct{ fact Fact }
+
+func (th packetReadingSplitCostReading) AsFact() Fact { return th.fact }
+
+func (th packetReadingSplitCostThm) Read(instance any) packetReadingSplitCostReading {
+	return packetReadingSplitCostReading{fact: Read(th.entry, instance)}
+}
+
+func (th packetReadingSplitCostReading) At(x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], τ ext.Typed[Real], N_0, N_1, k_0, k_1 ext.Typed[Nat], P, P_0, P_1 ext.Typed[ext.Fun[Nat, TreePacket]], e_0, e_1, t_0, t_1 ext.Typed[ext.Fun[Nat, Nat]], φ, φ_0, φ_1 ext.Typed[ext.Fun2[Nat, ext.Fun2[Nat, Nat, Complex], Nat]], u, u_0, u_1 ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return th.fact.At(x, G, δ, μ, τ, N_0, N_1, k_0, k_1, P, P_0, P_1, e_0, e_1, t_0, t_1, φ, φ_0, φ_1, u, u_0, u_1)
+}
+
+type packetShadowAdjoinThm struct{ entry *registry.ProofEntry }
+
+func (th packetShadowAdjoinThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th packetShadowAdjoinThm) DepName() string { return th.entry.Name }
+
+func (th packetShadowAdjoinThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th packetShadowAdjoinThm) At(E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], P ext.Typed[TreePacket], F ext.Typed[WindowTest], w ext.Typed[ext.Fun2[ext.Fun[Nat, Nat], Nat, Complex]], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], p ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Nat]]], C ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ConeContext[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]], f ext.Typed[ext.Fun3[ext.Prod[Nat, Nat], Nat, ext.Fun[Nat, Nat], Nat]], s ext.Typed[Real]) Fact {
+	return At(th.entry, E, Θ, x, G, δ, μ, P, F, w, H, p, t, V, Z, C, f, s)
+}
+
+type packetShadowAdjoinReading struct{ fact Fact }
+
+func (th packetShadowAdjoinReading) AsFact() Fact { return th.fact }
+
+func (th packetShadowAdjoinThm) Read(instance any) packetShadowAdjoinReading {
+	return packetShadowAdjoinReading{fact: Read(th.entry, instance)}
+}
+
+func (th packetShadowAdjoinReading) At(H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], p ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Nat]]], C ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ConeContext[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]], f ext.Typed[ext.Fun3[ext.Prod[Nat, Nat], Nat, ext.Fun[Nat, Nat], Nat]], s ext.Typed[Real]) Fact {
+	return th.fact.At(H, p, t, V, Z, C, f, s)
+}
+
+type packetShadowChoiceThm struct{ entry *registry.ProofEntry }
+
+func (th packetShadowChoiceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th packetShadowChoiceThm) DepName() string { return th.entry.Name }
+
+func (th packetShadowChoiceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th packetShadowChoiceThm) At(E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], P ext.Typed[TreePacket]) Fact {
+	return At(th.entry, E, Θ, x, G, δ, μ, P)
 }
 
 type packetShadowDefThm struct{ entry *registry.ProofEntry }
@@ -1173,6 +3788,22 @@ func (th packetShadowExistsReading) At(x ext.Typed[Real]) Fact {
 	return th.fact.At(x)
 }
 
+type packetShadowOutputArgumentThm struct{ entry *registry.ProofEntry }
+
+func (th packetShadowOutputArgumentThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th packetShadowOutputArgumentThm) DepName() string { return th.entry.Name }
+
+func (th packetShadowOutputArgumentThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th packetShadowOutputArgumentThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th packetShadowOutputArgumentThm) At[Type0 TypePhantom](E ext.Typed[FieldOps[Complex]], x ext.Typed[Real], G ext.Typed[Nat], F ext.Typed[WindowTest], w ext.Typed[ext.Fun2[ext.Fun[Nat, Nat], Nat, Complex]], K ext.Typed[FieldOps[Type0]], n ext.Typed[Nat], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], t ext.Typed[ext.Fun[Nat, Real]], X ext.Typed[GroupOps[Nat]], φ ext.Typed[ext.Fun[ext.Fun[Nat, Int], Nat]]) Fact {
+	return th.Inst[Type0]().At(E, x, G, F, w, K, n, f, t, X, φ)
+}
+
 type packetStepComparisonThm struct{ entry *registry.ProofEntry }
 
 func (th packetStepComparisonThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1199,86 +3830,6 @@ func (th packetStepDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th packetStepDefThm) At(E ext.Typed[FieldOps[Complex]], x ext.Typed[Real], G ext.Typed[Nat], π ext.Typed[ext.Fun[Nat, Complex]], W ext.Typed[ext.Set[ext.Prod[Nat, ext.Prod[Permutation[Complex], ext.Prod[Real, Real]]]]], P, Q ext.Typed[TreePacket]) Fact {
 	return At(th.entry, E, x, G, π, W, P, Q)
-}
-
-type packetSystemEqThm struct{ entry *registry.ProofEntry }
-
-func (th packetSystemEqThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th packetSystemEqThm) DepName() string { return th.entry.Name }
-
-func (th packetSystemEqThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th packetSystemEqThm) At(u, v ext.Typed[PacketSystem]) Fact {
-	return At(th.entry, u, v)
-}
-
-type packetSystemInductionThm struct{ entry *registry.ProofEntry }
-
-func (th packetSystemInductionThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th packetSystemInductionThm) DepName() string { return th.entry.Name }
-
-func (th packetSystemInductionThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th packetSystemInductionThm) At(P ext.Typed[ext.Set[PacketSystem]], x ext.Typed[PacketSystem]) Fact {
-	return At(th.entry, P, x)
-}
-
-type packetSystemOfInjectiveThm struct{ entry *registry.ProofEntry }
-
-func (th packetSystemOfInjectiveThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th packetSystemOfInjectiveThm) DepName() string { return th.entry.Name }
-
-func (th packetSystemOfInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th packetSystemOfInjectiveThm) At(a0 ext.Typed[Nat], a1 ext.Typed[ext.Fun2[Nat, Nat, TreePacket]], a2 ext.Typed[ext.Fun2[Nat, Nat, Complex]], a3 ext.Typed[ext.Fun[Nat, Real]], a4 ext.Typed[Real], a5, a6 ext.Typed[ext.Fun[Nat, Real]], a0_ ext.Typed[Nat], a1_ ext.Typed[ext.Fun2[Nat, Nat, TreePacket]], a2_ ext.Typed[ext.Fun2[Nat, Nat, Complex]], a3_ ext.Typed[ext.Fun[Nat, Real]], a4_ ext.Typed[Real], a5_, a6_ ext.Typed[ext.Fun[Nat, Real]]) Fact {
-	return At(th.entry, a0, a1, a2, a3, a4, a5, a6, a0_, a1_, a2_, a3_, a4_, a5_, a6_)
-}
-
-type packetSystemOnDefThm struct{ entry *registry.ProofEntry }
-
-func (th packetSystemOnDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th packetSystemOnDefThm) DepName() string { return th.entry.Name }
-
-func (th packetSystemOnDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th packetSystemOnDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th packetSystemOnDefThm) At(𝒲 ext.Typed[DoubleWindow], G ext.Typed[Nat], Y ext.Typed[PacketSystem]) Fact {
-	return At(th.entry, 𝒲, G, Y)
-}
-
-type packetSystemRecursionThm struct{ entry *registry.ProofEntry }
-
-func (th packetSystemRecursionThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th packetSystemRecursionThm) DepName() string { return th.entry.Name }
-
-func (th packetSystemRecursionThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th packetSystemRecursionThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th packetSystemRecursionThm) At[Type0 TypePhantom](packet_system_of_ ext.Typed[ext.Fun[Nat, ext.Fun[ext.Fun2[Nat, Nat, TreePacket], ext.Fun[ext.Fun2[Nat, Nat, Complex], ext.Fun[ext.Fun[Nat, Real], ext.Fun3[Real, ext.Fun[Nat, Real], ext.Fun[Nat, Real], Type0]]]]]]) Fact {
-	return th.Inst[Type0]().At(packet_system_of_)
-}
-
-type packetSystemTestOnThm struct{ entry *registry.ProofEntry }
-
-func (th packetSystemTestOnThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th packetSystemTestOnThm) DepName() string { return th.entry.Name }
-
-func (th packetSystemTestOnThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th packetSystemTestOnThm) At(𝒲 ext.Typed[DoubleWindow]) Fact {
-	return At(th.entry, 𝒲)
 }
 
 type packetTestDefThm struct{ entry *registry.ProofEntry }
@@ -1345,6 +3896,30 @@ func (th prefixModulusDefThm) At(F ext.Typed[ext.Set[Nat]], L ext.Typed[Nat]) Fa
 	return At(th.entry, F, L)
 }
 
+type rawActivePrimesThm struct{ entry *registry.ProofEntry }
+
+func (th rawActivePrimesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawActivePrimesThm) DepName() string { return th.entry.Name }
+
+func (th rawActivePrimesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawActivePrimesThm) At(E ext.Typed[FieldOps[Complex]], x ext.Typed[Real], G ext.Typed[Nat], F ext.Typed[ext.Set[Nat]], p, d, a_1, a_2, n ext.Typed[Nat], δ ext.Typed[Complex]) Fact {
+	return At(th.entry, E, x, G, F, p, d, a_1, a_2, n, δ)
+}
+
+type rawActivePrimesReading struct{ fact Fact }
+
+func (th rawActivePrimesReading) AsFact() Fact { return th.fact }
+
+func (th rawActivePrimesThm) Read(instance any) rawActivePrimesReading {
+	return rawActivePrimesReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawActivePrimesReading) At(x ext.Typed[Real], G ext.Typed[Nat], F ext.Typed[ext.Set[Nat]], p, d, a_1, a_2, n ext.Typed[Nat], δ ext.Typed[Complex]) Fact {
+	return th.fact.At(x, G, F, p, d, a_1, a_2, n, δ)
+}
+
 type rawAlphabetDefThm struct{ entry *registry.ProofEntry }
 
 func (th rawAlphabetDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1359,6 +3934,194 @@ func (th rawAlphabetDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th rawAlphabetDefThm) At(E ext.Typed[FieldOps[Complex]], x ext.Typed[Real], G, p, d, H ext.Typed[Nat], m ext.Typed[ext.Fun2[Nat, Nat, Complex]], l ext.Typed[Nat], A ext.Typed[ext.Set[ext.Fun[Nat, Complex]]]) Fact {
 	return At(th.entry, E, x, G, p, d, H, m, l, A)
+}
+
+type rawCalibrationLossThm struct{ entry *registry.ProofEntry }
+
+func (th rawCalibrationLossThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawCalibrationLossThm) DepName() string { return th.entry.Name }
+
+func (th rawCalibrationLossThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawCalibrationLossThm) At(A ext.Typed[Nat], C ext.Typed[Real]) Fact {
+	return At(th.entry, A, C)
+}
+
+type rawConvexComparisonThm struct{ entry *registry.ProofEntry }
+
+func (th rawConvexComparisonThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawConvexComparisonThm) DepName() string { return th.entry.Name }
+
+func (th rawConvexComparisonThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawConvexComparisonThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th rawConvexComparisonThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], F, H ext.Typed[ext.Fun2[Real, Type0, Real]], b, B, M ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(U, F, H, b, B, M)
+}
+
+type rawConvexComparisonReading struct{ fact Fact }
+
+func (th rawConvexComparisonReading) AsFact() Fact { return th.fact }
+
+func (th rawConvexComparisonThm) Read(instance any) rawConvexComparisonReading {
+	return rawConvexComparisonReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawConvexComparisonReading) At[Type0 TypePhantom](F, H ext.Typed[ext.Fun2[Real, Type0, Real]], b, B, M ext.Typed[Real]) Fact {
+	return th.fact.At(F, H, b, B, M)
+}
+
+type rawCorrectionArgumentThm struct{ entry *registry.ProofEntry }
+
+func (th rawCorrectionArgumentThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawCorrectionArgumentThm) DepName() string { return th.entry.Name }
+
+func (th rawCorrectionArgumentThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawCorrectionArgumentThm) Inst(bindD, bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA, bindB)
+}
+
+func (th rawCorrectionArgumentThm) At[Type0, Type1, Type2 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], s ext.Typed[ext.Set[Type2]], Q, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], f ext.Typed[ext.Fun3[Type2, Type0, ext.Fun[Nat, Nat], Nat]], τ ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindB[Type2]()).At(U, C, s, Q, Y, I, f, τ)
+}
+
+type rawCorrectionArgumentReading struct{ fact Fact }
+
+func (th rawCorrectionArgumentReading) AsFact() Fact { return th.fact }
+
+func (th rawCorrectionArgumentThm) Read(instance any) rawCorrectionArgumentReading {
+	return rawCorrectionArgumentReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawCorrectionArgumentReading) At[Type0, Type1, Type2 TypePhantom](C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], s ext.Typed[ext.Set[Type2]], Q, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], f ext.Typed[ext.Fun3[Type2, Type0, ext.Fun[Nat, Nat], Nat]], τ ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.fact.At(C, s, Q, Y, I, f, τ)
+}
+
+type rawCorrectionDepthThm struct{ entry *registry.ProofEntry }
+
+func (th rawCorrectionDepthThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawCorrectionDepthThm) DepName() string { return th.entry.Name }
+
+func (th rawCorrectionDepthThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawCorrectionDepthThm) At(L, j ext.Typed[Nat], q, K, h, z, e ext.Typed[Real], H ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Real]], v ext.Typed[ext.Prod[Nat, Nat]]) Fact {
+	return At(th.entry, L, j, q, K, h, z, e, H, v)
+}
+
+type rawCorrectionSupplyThm struct{ entry *registry.ProofEntry }
+
+func (th rawCorrectionSupplyThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawCorrectionSupplyThm) DepName() string { return th.entry.Name }
+
+func (th rawCorrectionSupplyThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawCorrectionSupplyThm) Inst(bindD, bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA, bindB)
+}
+
+func (th rawCorrectionSupplyThm) At[Type0, Type1, Type2 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], s ext.Typed[ext.Set[Type2]], Q, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], f ext.Typed[ext.Fun3[Type2, Type0, ext.Fun[Nat, Nat], Nat]], H ext.Typed[ext.Fun[Type2, Real]], d ext.Typed[Real], τ ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindB[Type2]()).At(U, K, ν, p, C, s, Q, Y, I, f, H, d, τ)
+}
+
+type rawCorrectionSupplyReading struct{ fact Fact }
+
+func (th rawCorrectionSupplyReading) AsFact() Fact { return th.fact }
+
+func (th rawCorrectionSupplyThm) Read(instance any) rawCorrectionSupplyReading {
+	return rawCorrectionSupplyReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawCorrectionSupplyReading) At[Type0, Type1, Type2 TypePhantom](C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], s ext.Typed[ext.Set[Type2]], Q, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], f ext.Typed[ext.Fun3[Type2, Type0, ext.Fun[Nat, Nat], Nat]], H ext.Typed[ext.Fun[Type2, Real]], d ext.Typed[Real], τ ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.fact.At(C, s, Q, Y, I, f, H, d, τ)
+}
+
+type rawCorrectionTapThm struct{ entry *registry.ProofEntry }
+
+func (th rawCorrectionTapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawCorrectionTapThm) DepName() string { return th.entry.Name }
+
+func (th rawCorrectionTapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawCorrectionTapThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th rawCorrectionTapThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], L, j ext.Typed[Nat], q, M, h, z, e ext.Typed[Real], Q, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], H ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Real]], f ext.Typed[ext.Fun3[ext.Prod[Nat, Nat], Type0, ext.Fun[Nat, Nat], Nat]], τ ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, C, L, j, q, M, h, z, e, Q, Y, I, H, f, τ)
+}
+
+type rawCorrectionTapReading struct{ fact Fact }
+
+func (th rawCorrectionTapReading) AsFact() Fact { return th.fact }
+
+func (th rawCorrectionTapThm) Read(instance any) rawCorrectionTapReading {
+	return rawCorrectionTapReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawCorrectionTapReading) At[Type0, Type1 TypePhantom](C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], L, j ext.Typed[Nat], q, M, h, z, e ext.Typed[Real], Q, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], H ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Real]], f ext.Typed[ext.Fun3[ext.Prod[Nat, Nat], Type0, ext.Fun[Nat, Nat], Nat]], τ ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.fact.At(C, L, j, q, M, h, z, e, Q, Y, I, H, f, τ)
+}
+
+type rawCostBoundsThm struct{ entry *registry.ProofEntry }
+
+func (th rawCostBoundsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawCostBoundsThm) DepName() string { return th.entry.Name }
+
+func (th rawCostBoundsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawCostBoundsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th rawCostBoundsThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], F, H ext.Typed[ext.Fun2[Real, Type0, Real]], b, B, M, S, T, L, η, u, v, ε ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(U, F, H, b, B, M, S, T, L, η, u, v, ε)
+}
+
+type rawCostBoundsReading struct{ fact Fact }
+
+func (th rawCostBoundsReading) AsFact() Fact { return th.fact }
+
+func (th rawCostBoundsThm) Read(instance any) rawCostBoundsReading {
+	return rawCostBoundsReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawCostBoundsReading) At[Type0 TypePhantom](F, H ext.Typed[ext.Fun2[Real, Type0, Real]], b, B, M, S, T, L, η, u, v, ε ext.Typed[Real]) Fact {
+	return th.fact.At(F, H, b, B, M, S, T, L, η, u, v, ε)
+}
+
+type rawDigitsBoundThm struct{ entry *registry.ProofEntry }
+
+func (th rawDigitsBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawDigitsBoundThm) DepName() string { return th.entry.Name }
+
+func (th rawDigitsBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawDigitsBoundThm) At(E ext.Typed[FieldOps[Complex]], x ext.Typed[Real], F ext.Typed[ext.Set[Nat]]) Fact {
+	return At(th.entry, E, x, F)
+}
+
+type rawDigitsBoundReading struct{ fact Fact }
+
+func (th rawDigitsBoundReading) AsFact() Fact { return th.fact }
+
+func (th rawDigitsBoundThm) Read(instance any) rawDigitsBoundReading {
+	return rawDigitsBoundReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawDigitsBoundReading) At(x ext.Typed[Real], F ext.Typed[ext.Set[Nat]]) Fact {
+	return th.fact.At(x, F)
 }
 
 type rawDigitsDefThm struct{ entry *registry.ProofEntry }
@@ -1377,6 +4140,298 @@ func (th rawDigitsDefThm) At(E ext.Typed[FieldOps[Complex]], G, p, d, H ext.Type
 	return At(th.entry, E, G, p, d, H)
 }
 
+type rawDigitsDivisibleThm struct{ entry *registry.ProofEntry }
+
+func (th rawDigitsDivisibleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawDigitsDivisibleThm) DepName() string { return th.entry.Name }
+
+func (th rawDigitsDivisibleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawDigitsDivisibleThm) At(E ext.Typed[FieldOps[Complex]], x ext.Typed[Real], G ext.Typed[Nat], F ext.Typed[ext.Set[Nat]], p, d, a_1, a_2, n ext.Typed[Nat], δ ext.Typed[Complex], P ext.Typed[ext.Set[Complex]]) Fact {
+	return At(th.entry, E, x, G, F, p, d, a_1, a_2, n, δ, P)
+}
+
+type rawDigitsDivisibleReading struct{ fact Fact }
+
+func (th rawDigitsDivisibleReading) AsFact() Fact { return th.fact }
+
+func (th rawDigitsDivisibleThm) Read(instance any) rawDigitsDivisibleReading {
+	return rawDigitsDivisibleReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawDigitsDivisibleReading) At(x ext.Typed[Real], G ext.Typed[Nat], F ext.Typed[ext.Set[Nat]], p, d, a_1, a_2, n ext.Typed[Nat], δ ext.Typed[Complex], P ext.Typed[ext.Set[Complex]]) Fact {
+	return th.fact.At(x, G, F, p, d, a_1, a_2, n, δ, P)
+}
+
+type rawDigitsSupportThm struct{ entry *registry.ProofEntry }
+
+func (th rawDigitsSupportThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawDigitsSupportThm) DepName() string { return th.entry.Name }
+
+func (th rawDigitsSupportThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawDigitsSupportThm) At(E ext.Typed[FieldOps[Complex]], x ext.Typed[Real], G ext.Typed[Nat], F ext.Typed[ext.Set[Nat]], p, d, a_1, a_2, n ext.Typed[Nat], P ext.Typed[ext.Set[Complex]]) Fact {
+	return At(th.entry, E, x, G, F, p, d, a_1, a_2, n, P)
+}
+
+type rawDigitsSupportReading struct{ fact Fact }
+
+func (th rawDigitsSupportReading) AsFact() Fact { return th.fact }
+
+func (th rawDigitsSupportThm) Read(instance any) rawDigitsSupportReading {
+	return rawDigitsSupportReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawDigitsSupportReading) At(x ext.Typed[Real], G ext.Typed[Nat], F ext.Typed[ext.Set[Nat]], p, d, a_1, a_2, n ext.Typed[Nat], P ext.Typed[ext.Set[Complex]]) Fact {
+	return th.fact.At(x, G, F, p, d, a_1, a_2, n, P)
+}
+
+type rawFieldCostSumThm struct{ entry *registry.ProofEntry }
+
+func (th rawFieldCostSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawFieldCostSumThm) DepName() string { return th.entry.Name }
+
+func (th rawFieldCostSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawFieldCostSumThm) Inst(bindD, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindB)
+}
+
+func (th rawFieldCostSumThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[Type1]], m ext.Typed[ext.Fun[Type1, Nat]], L ext.Typed[ext.Fun[Type1, Real]], N ext.Typed[Nat], ω, W, h, R, c, η ext.Typed[Real], A ext.Typed[ext.Fun2[Type1, Type0, Real]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindB[Type1]()).At(U, S, m, L, N, ω, W, h, R, c, η, A)
+}
+
+type rawFieldCostSumReading struct{ fact Fact }
+
+func (th rawFieldCostSumReading) AsFact() Fact { return th.fact }
+
+func (th rawFieldCostSumThm) Read(instance any) rawFieldCostSumReading {
+	return rawFieldCostSumReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawFieldCostSumReading) At[Type0, Type1 TypePhantom](S ext.Typed[ext.Set[Type1]], m ext.Typed[ext.Fun[Type1, Nat]], L ext.Typed[ext.Fun[Type1, Real]], N ext.Typed[Nat], ω, W, h, R, c, η ext.Typed[Real], A ext.Typed[ext.Fun2[Type1, Type0, Real]]) Fact {
+	return th.fact.At(S, m, L, N, ω, W, h, R, c, η, A)
+}
+
+type rawLeafCapacityBoundThm struct{ entry *registry.ProofEntry }
+
+func (th rawLeafCapacityBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawLeafCapacityBoundThm) DepName() string { return th.entry.Name }
+
+func (th rawLeafCapacityBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawLeafCapacityBoundThm) At(x ext.Typed[Real]) Fact {
+	return At(th.entry, x)
+}
+
+type rawLeafDigitBijectionThm struct{ entry *registry.ProofEntry }
+
+func (th rawLeafDigitBijectionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawLeafDigitBijectionThm) DepName() string { return th.entry.Name }
+
+func (th rawLeafDigitBijectionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawLeafDigitBijectionThm) At(E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], x ext.Typed[Real], G, p, d, H ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], l ext.Typed[Nat], S ext.Typed[ext.Set[ext.Set[Complex]]], R ext.Typed[ext.Fun2[ext.Set[Complex], Complex, Bool]]) Fact {
+	return At(th.entry, E, Θ, x, G, p, d, H, δ, μ, B, l, S, R)
+}
+
+type rawLeafDigitBijectionReading struct{ fact Fact }
+
+func (th rawLeafDigitBijectionReading) AsFact() Fact { return th.fact }
+
+func (th rawLeafDigitBijectionThm) Read(instance any) rawLeafDigitBijectionReading {
+	return rawLeafDigitBijectionReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawLeafDigitBijectionReading) At(p, d, H ext.Typed[Nat], B ext.Typed[TreePacket], l ext.Typed[Nat], S ext.Typed[ext.Set[ext.Set[Complex]]], R ext.Typed[ext.Fun2[ext.Set[Complex], Complex, Bool]]) Fact {
+	return th.fact.At(p, d, H, B, l, S, R)
+}
+
+type rawLeafDigitSizeThm struct{ entry *registry.ProofEntry }
+
+func (th rawLeafDigitSizeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawLeafDigitSizeThm) DepName() string { return th.entry.Name }
+
+func (th rawLeafDigitSizeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawLeafDigitSizeThm) At(E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], x ext.Typed[Real], G, p, d, H ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], l ext.Typed[Nat], S ext.Typed[ext.Set[ext.Set[Complex]]]) Fact {
+	return At(th.entry, E, Θ, x, G, p, d, H, δ, μ, B, l, S)
+}
+
+type rawLeafDigitSizeReading struct{ fact Fact }
+
+func (th rawLeafDigitSizeReading) AsFact() Fact { return th.fact }
+
+func (th rawLeafDigitSizeThm) Read(instance any) rawLeafDigitSizeReading {
+	return rawLeafDigitSizeReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawLeafDigitSizeReading) At(Θ ext.Typed[ext.Set[Real]], x ext.Typed[Real], G, p, d, H ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], l ext.Typed[Nat], S ext.Typed[ext.Set[ext.Set[Complex]]]) Fact {
+	return th.fact.At(Θ, x, G, p, d, H, δ, μ, B, l, S)
+}
+
+type rawLeafExtensionInputsThm struct{ entry *registry.ProofEntry }
+
+func (th rawLeafExtensionInputsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawLeafExtensionInputsThm) DepName() string { return th.entry.Name }
+
+func (th rawLeafExtensionInputsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawLeafExtensionInputsThm) At(K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Nat]]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], L ext.Typed[WindowTest], T ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ConeContext[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]]) Fact {
+	return At(th.entry, K, Θ, V, Z, x, G, δ, μ, B, L, T)
+}
+
+type rawLeafExtensionShadowThm struct{ entry *registry.ProofEntry }
+
+func (th rawLeafExtensionShadowThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawLeafExtensionShadowThm) DepName() string { return th.entry.Name }
+
+func (th rawLeafExtensionShadowThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawLeafExtensionShadowThm) At(H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Nat]]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], p ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], L ext.Typed[WindowTest], C ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ConeContext[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]]) Fact {
+	return At(th.entry, H, K, Θ, V, Z, x, G, δ, μ, B, p, t, L, C)
+}
+
+type rawLeafExtensionShadowReading struct{ fact Fact }
+
+func (th rawLeafExtensionShadowReading) AsFact() Fact { return th.fact }
+
+func (th rawLeafExtensionShadowThm) Read(instance any) rawLeafExtensionShadowReading {
+	return rawLeafExtensionShadowReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawLeafExtensionShadowReading) At(K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], L ext.Typed[WindowTest], C ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ConeContext[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]]) Fact {
+	return th.fact.At(K, Θ, x, G, δ, μ, B, L, C)
+}
+
+type rawLeafIntegralThm struct{ entry *registry.ProofEntry }
+
+func (th rawLeafIntegralThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawLeafIntegralThm) DepName() string { return th.entry.Name }
+
+func (th rawLeafIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawLeafIntegralThm) At(E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], l, a ext.Typed[Nat]) Fact {
+	return At(th.entry, E, Θ, x, G, δ, μ, B, l, a)
+}
+
+type rawLeafIntegralReading struct{ fact Fact }
+
+func (th rawLeafIntegralReading) AsFact() Fact { return th.fact }
+
+func (th rawLeafIntegralThm) Read(instance any) rawLeafIntegralReading {
+	return rawLeafIntegralReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawLeafIntegralReading) At(B ext.Typed[TreePacket], l, a ext.Typed[Nat]) Fact {
+	return th.fact.At(B, l, a)
+}
+
+type rawLeafLogSizeThm struct{ entry *registry.ProofEntry }
+
+func (th rawLeafLogSizeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawLeafLogSizeThm) DepName() string { return th.entry.Name }
+
+func (th rawLeafLogSizeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawLeafLogSizeThm) At(E ext.Typed[FieldOps[Complex]], x ext.Typed[Real], G, p, d, H ext.Typed[Nat], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket]) Fact {
+	return At(th.entry, E, x, G, p, d, H, μ, B)
+}
+
+type rawLeafLogSizeReading struct{ fact Fact }
+
+func (th rawLeafLogSizeReading) AsFact() Fact { return th.fact }
+
+func (th rawLeafLogSizeThm) Read(instance any) rawLeafLogSizeReading {
+	return rawLeafLogSizeReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawLeafLogSizeReading) At(p, d, H ext.Typed[Nat], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]]) Fact {
+	return th.fact.At(p, d, H, μ)
+}
+
+type rawLeafRepresentativesThm struct{ entry *registry.ProofEntry }
+
+func (th rawLeafRepresentativesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawLeafRepresentativesThm) DepName() string { return th.entry.Name }
+
+func (th rawLeafRepresentativesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawLeafRepresentativesThm) At(E ext.Typed[FieldOps[Complex]], x ext.Typed[Real], G, p, d, H ext.Typed[Nat], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], l ext.Typed[Nat], S ext.Typed[ext.Set[ext.Set[Complex]]], v ext.Typed[ext.Fun2[ext.Set[Complex], Nat, Complex]]) Fact {
+	return At(th.entry, E, x, G, p, d, H, μ, B, l, S, v)
+}
+
+type rawLeafRepresentativesReading struct{ fact Fact }
+
+func (th rawLeafRepresentativesReading) AsFact() Fact { return th.fact }
+
+func (th rawLeafRepresentativesThm) Read(instance any) rawLeafRepresentativesReading {
+	return rawLeafRepresentativesReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawLeafRepresentativesReading) At(x ext.Typed[Real], G, p, d, H ext.Typed[Nat], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], l ext.Typed[Nat], S ext.Typed[ext.Set[ext.Set[Complex]]], v ext.Typed[ext.Fun2[ext.Set[Complex], Nat, Complex]]) Fact {
+	return th.fact.At(x, G, p, d, H, μ, B, l, S, v)
+}
+
+type rawLeafShadowChargeThm struct{ entry *registry.ProofEntry }
+
+func (th rawLeafShadowChargeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawLeafShadowChargeThm) DepName() string { return th.entry.Name }
+
+func (th rawLeafShadowChargeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawLeafShadowChargeThm) At(H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Nat]]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], p ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], L ext.Typed[WindowTest], C, D ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ConeContext[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]]) Fact {
+	return At(th.entry, H, K, Θ, V, Z, x, G, δ, μ, B, p, t, L, C, D)
+}
+
+type rawLeafShadowChargeReading struct{ fact Fact }
+
+func (th rawLeafShadowChargeReading) AsFact() Fact { return th.fact }
+
+func (th rawLeafShadowChargeThm) Read(instance any) rawLeafShadowChargeReading {
+	return rawLeafShadowChargeReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawLeafShadowChargeReading) At(K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], L ext.Typed[WindowTest], C, D ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ConeContext[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]]) Fact {
+	return th.fact.At(K, Θ, x, G, δ, μ, B, L, C, D)
+}
+
+type rawLeafShareSizeThm struct{ entry *registry.ProofEntry }
+
+func (th rawLeafShareSizeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawLeafShareSizeThm) DepName() string { return th.entry.Name }
+
+func (th rawLeafShareSizeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawLeafShareSizeThm) At(E ext.Typed[FieldOps[Complex]], x ext.Typed[Real], G, p, d, H ext.Typed[Nat], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], l ext.Typed[Nat]) Fact {
+	return At(th.entry, E, x, G, p, d, H, μ, B, l)
+}
+
+type rawLeafShareSizeReading struct{ fact Fact }
+
+func (th rawLeafShareSizeReading) AsFact() Fact { return th.fact }
+
+func (th rawLeafShareSizeThm) Read(instance any) rawLeafShareSizeReading {
+	return rawLeafShareSizeReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawLeafShareSizeReading) At(p, d, H ext.Typed[Nat], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], l ext.Typed[Nat]) Fact {
+	return th.fact.At(p, d, H, μ, l)
+}
+
 type rawModulusDefThm struct{ entry *registry.ProofEntry }
 
 func (th rawModulusDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1391,6 +4446,290 @@ func (th rawModulusDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th rawModulusDefThm) At(x ext.Typed[Real], F ext.Typed[ext.Set[Nat]], p, a_1, a_2, j ext.Typed[Nat]) Fact {
 	return At(th.entry, x, F, p, a_1, a_2, j)
+}
+
+type rawPacketAdjoinLabelThm struct{ entry *registry.ProofEntry }
+
+func (th rawPacketAdjoinLabelThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawPacketAdjoinLabelThm) DepName() string { return th.entry.Name }
+
+func (th rawPacketAdjoinLabelThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawPacketAdjoinLabelThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th rawPacketAdjoinLabelThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], C ext.Typed[ConeContext[Type0]], E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], T ext.Typed[WindowTest], w ext.Typed[ext.Fun2[ext.Fun[Nat, Nat], Nat, Complex]], m ext.Typed[Nat], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], φ ext.Typed[ext.Fun[ext.Fun[Nat, Int], Nat]]) Fact {
+	return th.Inst[Type0]().At(K, C, E, Θ, x, G, δ, μ, B, T, w, m, f, φ)
+}
+
+type rawPacketAdjoinLabelReading struct{ fact Fact }
+
+func (th rawPacketAdjoinLabelReading) AsFact() Fact { return th.fact }
+
+func (th rawPacketAdjoinLabelThm) Read(instance any) rawPacketAdjoinLabelReading {
+	return rawPacketAdjoinLabelReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawPacketAdjoinLabelReading) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], C ext.Typed[ConeContext[Type0]], m ext.Typed[Nat], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], φ ext.Typed[ext.Fun[ext.Fun[Nat, Int], Nat]]) Fact {
+	return th.fact.At(K, C, m, f, φ)
+}
+
+type rawPacketCurvesThm struct{ entry *registry.ProofEntry }
+
+func (th rawPacketCurvesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawPacketCurvesThm) DepName() string { return th.entry.Name }
+
+func (th rawPacketCurvesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawPacketCurvesThm) At(x ext.Typed[Real]) Fact {
+	return At(th.entry, x)
+}
+
+type rawPacketDigitCostThm struct{ entry *registry.ProofEntry }
+
+func (th rawPacketDigitCostThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawPacketDigitCostThm) DepName() string { return th.entry.Name }
+
+func (th rawPacketDigitCostThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawPacketDigitCostThm) At(H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], h ext.Typed[Real], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], V ext.Typed[ext.Set[ext.Set[Nat]]], t ext.Typed[ext.Fun[Nat, Real]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Nat]]], L ext.Typed[WindowTest], X ext.Typed[GroupOps[Nat]], φ ext.Typed[ext.Fun[ext.Fun[Nat, Int], Nat]], β ext.Typed[ext.Op[Nat]], Y ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Real]], m ext.Typed[Nat], R ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], J ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], l ext.Typed[ext.Fun[Nat, Nat]], v ext.Typed[ext.Op[Nat]]) Fact {
+	return At(th.entry, H, K, Θ, x, G, δ, μ, B, h, f, V, t, Z, L, X, φ, β, Y, m, R, J, l, v)
+}
+
+type rawPacketDigitCostReading struct{ fact Fact }
+
+func (th rawPacketDigitCostReading) AsFact() Fact { return th.fact }
+
+func (th rawPacketDigitCostThm) Read(instance any) rawPacketDigitCostReading {
+	return rawPacketDigitCostReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawPacketDigitCostReading) At(H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], B ext.Typed[TreePacket], h ext.Typed[Real], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], V ext.Typed[ext.Set[ext.Set[Nat]]], t ext.Typed[ext.Fun[Nat, Real]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Nat]]], L ext.Typed[WindowTest], X ext.Typed[GroupOps[Nat]], φ ext.Typed[ext.Fun[ext.Fun[Nat, Int], Nat]], β ext.Typed[ext.Op[Nat]], Y ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Real]], m ext.Typed[Nat], R ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], J ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], l ext.Typed[ext.Fun[Nat, Nat]], v ext.Typed[ext.Op[Nat]]) Fact {
+	return th.fact.At(H, B, h, f, V, t, Z, L, X, φ, β, Y, m, R, J, l, v)
+}
+
+type rawPacketEvaluationProbeBoundThm struct{ entry *registry.ProofEntry }
+
+func (th rawPacketEvaluationProbeBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawPacketEvaluationProbeBoundThm) DepName() string { return th.entry.Name }
+
+func (th rawPacketEvaluationProbeBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawPacketEvaluationProbeBoundThm) At(H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], C ext.Typed[ext.Fun[WindowTest, Real]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Nat]]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], h ext.Typed[Real], L ext.Typed[WindowTest], P ext.Typed[ext.Fun2[ext.Prod[Nat, Nat], Nat, ConeProbe[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]], g ext.Typed[ext.Fun3[ext.Prod[Nat, Nat], Nat, ext.Fun[Nat, Nat], Nat]], n, p ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], X ext.Typed[ext.Fun[ext.Prod[Nat, Nat], GroupOps[Nat]]], I ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Real, Real]]], Q ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ConeProbe[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]], a ext.Typed[ext.Fun2[ext.Prod[Nat, Nat], ext.Fun[Nat, Nat], Nat]]) Fact {
+	return At(th.entry, H, K, Θ, V, C, Z, x, G, δ, μ, B, f, h, L, P, g, n, p, t, X, I, Q, a)
+}
+
+type rawPacketEvaluationProbeBoundReading struct{ fact Fact }
+
+func (th rawPacketEvaluationProbeBoundReading) AsFact() Fact { return th.fact }
+
+func (th rawPacketEvaluationProbeBoundThm) Read(instance any) rawPacketEvaluationProbeBoundReading {
+	return rawPacketEvaluationProbeBoundReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawPacketEvaluationProbeBoundReading) At(Z ext.Typed[ext.Fun[Nat, WindowSystem[Nat]]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], h ext.Typed[Real], L ext.Typed[WindowTest], P ext.Typed[ext.Fun2[ext.Prod[Nat, Nat], Nat, ConeProbe[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]], g ext.Typed[ext.Fun3[ext.Prod[Nat, Nat], Nat, ext.Fun[Nat, Nat], Nat]], n, p ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], X ext.Typed[ext.Fun[ext.Prod[Nat, Nat], GroupOps[Nat]]], I ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Real, Real]]], Q ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ConeProbe[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]], a ext.Typed[ext.Fun2[ext.Prod[Nat, Nat], ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.fact.At(Z, x, G, δ, μ, B, f, h, L, P, g, n, p, t, X, I, Q, a)
+}
+
+type rawPacketEvaluationReadbackThm struct{ entry *registry.ProofEntry }
+
+func (th rawPacketEvaluationReadbackThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawPacketEvaluationReadbackThm) DepName() string { return th.entry.Name }
+
+func (th rawPacketEvaluationReadbackThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawPacketEvaluationReadbackThm) At(H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Nat]]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], p ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], L ext.Typed[WindowTest], C ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ConeContext[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], h ext.Typed[Real], X ext.Typed[GroupOps[Nat]], φ ext.Typed[ext.Fun[ext.Fun[Nat, Int], Nat]], β ext.Typed[ext.Op[Nat]], r ext.Typed[ext.Fun3[GateTerm[ext.Prod[Nat, Nat]], ext.Prod[Nat, Nat], ext.Fun[Nat, Nat], Nat]]) Fact {
+	return At(th.entry, H, K, Θ, V, Z, x, G, δ, μ, B, p, t, L, C, f, h, X, φ, β, r)
+}
+
+type rawPacketEvaluationReadbackReading struct{ fact Fact }
+
+func (th rawPacketEvaluationReadbackReading) AsFact() Fact { return th.fact }
+
+func (th rawPacketEvaluationReadbackThm) Read(instance any) rawPacketEvaluationReadbackReading {
+	return rawPacketEvaluationReadbackReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawPacketEvaluationReadbackReading) At(K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], L ext.Typed[WindowTest], C ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ConeContext[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], h ext.Typed[Real], X ext.Typed[GroupOps[Nat]], φ ext.Typed[ext.Fun[ext.Fun[Nat, Int], Nat]], β ext.Typed[ext.Op[Nat]], r ext.Typed[ext.Fun3[GateTerm[ext.Prod[Nat, Nat]], ext.Prod[Nat, Nat], ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.fact.At(K, Θ, x, G, δ, μ, B, L, C, f, h, X, φ, β, r)
+}
+
+type rawPacketEvaluationTapThm struct{ entry *registry.ProofEntry }
+
+func (th rawPacketEvaluationTapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawPacketEvaluationTapThm) DepName() string { return th.entry.Name }
+
+func (th rawPacketEvaluationTapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawPacketEvaluationTapThm) At(H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], C ext.Typed[ext.Fun[WindowTest, Real]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Nat]]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], h ext.Typed[Real], L ext.Typed[WindowTest], P ext.Typed[ext.Fun2[ext.Prod[Nat, Nat], Nat, ConeProbe[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]], g ext.Typed[ext.Fun3[ext.Prod[Nat, Nat], Nat, ext.Fun[Nat, Nat], Nat]], n ext.Typed[Nat]) Fact {
+	return At(th.entry, H, K, Θ, V, C, Z, x, G, δ, μ, B, f, h, L, P, g, n)
+}
+
+type rawPacketEvaluationTapReading struct{ fact Fact }
+
+func (th rawPacketEvaluationTapReading) AsFact() Fact { return th.fact }
+
+func (th rawPacketEvaluationTapThm) Read(instance any) rawPacketEvaluationTapReading {
+	return rawPacketEvaluationTapReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawPacketEvaluationTapReading) At(Z ext.Typed[ext.Fun[Nat, WindowSystem[Nat]]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], h ext.Typed[Real], L ext.Typed[WindowTest], P ext.Typed[ext.Fun2[ext.Prod[Nat, Nat], Nat, ConeProbe[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]], g ext.Typed[ext.Fun3[ext.Prod[Nat, Nat], Nat, ext.Fun[Nat, Nat], Nat]], n ext.Typed[Nat]) Fact {
+	return th.fact.At(Z, x, G, δ, μ, B, f, h, L, P, g, n)
+}
+
+type rawPacketGradientComparisonThm struct{ entry *registry.ProofEntry }
+
+func (th rawPacketGradientComparisonThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawPacketGradientComparisonThm) DepName() string { return th.entry.Name }
+
+func (th rawPacketGradientComparisonThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawPacketGradientComparisonThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th rawPacketGradientComparisonThm) At[Type0 TypePhantom](E ext.Typed[FieldOps[Complex]], x ext.Typed[Real], A ext.Typed[Nat], R ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(E, x, A, R)
+}
+
+type rawPacketGradientComparisonReading struct{ fact Fact }
+
+func (th rawPacketGradientComparisonReading) AsFact() Fact { return th.fact }
+
+func (th rawPacketGradientComparisonThm) Read(instance any) rawPacketGradientComparisonReading {
+	return rawPacketGradientComparisonReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawPacketGradientComparisonReading) At(x ext.Typed[Real], A ext.Typed[Nat], R ext.Typed[Real]) Fact {
+	return th.fact.At(x, A, R)
+}
+
+type rawPacketLeafTapsThm struct{ entry *registry.ProofEntry }
+
+func (th rawPacketLeafTapsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawPacketLeafTapsThm) DepName() string { return th.entry.Name }
+
+func (th rawPacketLeafTapsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawPacketLeafTapsThm) At(H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Nat]]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], p ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], L ext.Typed[WindowTest], X ext.Typed[GroupOps[Nat]], φ ext.Typed[ext.Fun[ext.Fun[Nat, Int], Nat]], l ext.Typed[Nat]) Fact {
+	return At(th.entry, H, K, Θ, V, Z, x, G, δ, μ, B, p, t, L, X, φ, l)
+}
+
+type rawPacketLeafTapsReading struct{ fact Fact }
+
+func (th rawPacketLeafTapsReading) AsFact() Fact { return th.fact }
+
+func (th rawPacketLeafTapsThm) Read(instance any) rawPacketLeafTapsReading {
+	return rawPacketLeafTapsReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawPacketLeafTapsReading) At(K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], L ext.Typed[WindowTest], X ext.Typed[GroupOps[Nat]], φ ext.Typed[ext.Fun[ext.Fun[Nat, Int], Nat]], l ext.Typed[Nat]) Fact {
+	return th.fact.At(K, Θ, x, G, δ, μ, B, L, X, φ, l)
+}
+
+type rawPacketLetterDigitsThm struct{ entry *registry.ProofEntry }
+
+func (th rawPacketLetterDigitsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawPacketLetterDigitsThm) DepName() string { return th.entry.Name }
+
+func (th rawPacketLetterDigitsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawPacketLetterDigitsThm) At(E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], x ext.Typed[Real], G, p, d, H ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], S ext.Typed[ext.Set[ext.Set[Complex]]], F ext.Typed[ext.Fun[ext.Set[Complex], FieldOps[Nat]]], ρ ext.Typed[ext.Fun2[ext.Set[Complex], Complex, Nat]], M ext.Typed[ext.Fun2[ext.Set[Complex], Nat, Nat]], m ext.Typed[Nat], b ext.Typed[ext.Fun2[Nat, Complex, Bool]], l, j ext.Typed[ext.Fun[Nat, Nat]], ι ext.Typed[ext.Fun3[ext.Set[Complex], Nat, Nat, Nat]]) Fact {
+	return At(th.entry, E, Θ, x, G, p, d, H, δ, μ, B, S, F, ρ, M, m, b, l, j, ι)
+}
+
+type rawPacketLetterDigitsReading struct{ fact Fact }
+
+func (th rawPacketLetterDigitsReading) AsFact() Fact { return th.fact }
+
+func (th rawPacketLetterDigitsThm) Read(instance any) rawPacketLetterDigitsReading {
+	return rawPacketLetterDigitsReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawPacketLetterDigitsReading) At(p, d, H ext.Typed[Nat], B ext.Typed[TreePacket], S ext.Typed[ext.Set[ext.Set[Complex]]], F ext.Typed[ext.Fun[ext.Set[Complex], FieldOps[Nat]]], ρ ext.Typed[ext.Fun2[ext.Set[Complex], Complex, Nat]], M ext.Typed[ext.Fun2[ext.Set[Complex], Nat, Nat]], m ext.Typed[Nat], b ext.Typed[ext.Fun2[Nat, Complex, Bool]], l, j ext.Typed[ext.Fun[Nat, Nat]], ι ext.Typed[ext.Fun3[ext.Set[Complex], Nat, Nat, Nat]]) Fact {
+	return th.fact.At(p, d, H, B, S, F, ρ, M, m, b, l, j, ι)
+}
+
+type rawPacketLiteralDominatesThm struct{ entry *registry.ProofEntry }
+
+func (th rawPacketLiteralDominatesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawPacketLiteralDominatesThm) DepName() string { return th.entry.Name }
+
+func (th rawPacketLiteralDominatesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawPacketLiteralDominatesThm) At(H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], C ext.Typed[ext.Fun[WindowTest, Real]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], h ext.Typed[Real]) Fact {
+	return At(th.entry, H, E, Θ, V, C, x, G, δ, μ, B, f, h)
+}
+
+type rawPacketLiteralDominatesReading struct{ fact Fact }
+
+func (th rawPacketLiteralDominatesReading) AsFact() Fact { return th.fact }
+
+func (th rawPacketLiteralDominatesThm) Read(instance any) rawPacketLiteralDominatesReading {
+	return rawPacketLiteralDominatesReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawPacketLiteralDominatesReading) At(x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], h ext.Typed[Real]) Fact {
+	return th.fact.At(x, G, δ, μ, B, f, h)
+}
+
+type rawPacketLiteralQuotientThm struct{ entry *registry.ProofEntry }
+
+func (th rawPacketLiteralQuotientThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawPacketLiteralQuotientThm) DepName() string { return th.entry.Name }
+
+func (th rawPacketLiteralQuotientThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawPacketLiteralQuotientThm) At(E ext.Typed[FieldOps[Complex]], x ext.Typed[Real], G ext.Typed[Nat], F ext.Typed[ext.Set[Nat]], p, d, a_1, a_2, n ext.Typed[Nat], δ ext.Typed[Complex], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]]) Fact {
+	return At(th.entry, E, x, G, F, p, d, a_1, a_2, n, δ, f)
+}
+
+type rawPacketLiteralQuotientReading struct{ fact Fact }
+
+func (th rawPacketLiteralQuotientReading) AsFact() Fact { return th.fact }
+
+func (th rawPacketLiteralQuotientThm) Read(instance any) rawPacketLiteralQuotientReading {
+	return rawPacketLiteralQuotientReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawPacketLiteralQuotientReading) At(x ext.Typed[Real], G ext.Typed[Nat], F ext.Typed[ext.Set[Nat]], p, d, a_1, a_2, n ext.Typed[Nat], δ ext.Typed[Complex], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]]) Fact {
+	return th.fact.At(x, G, F, p, d, a_1, a_2, n, δ, f)
+}
+
+type rawPacketRaisedBoundThm struct{ entry *registry.ProofEntry }
+
+func (th rawPacketRaisedBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawPacketRaisedBoundThm) DepName() string { return th.entry.Name }
+
+func (th rawPacketRaisedBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawPacketRaisedBoundThm) At(H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], C ext.Typed[ext.Fun[WindowTest, Real]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Nat]]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], h ext.Typed[Real], T ext.Typed[WindowTest], R ext.Typed[Real]) Fact {
+	return At(th.entry, H, K, Θ, V, C, Z, x, G, δ, μ, B, f, h, T, R)
+}
+
+type rawPacketRaisedBoundReading struct{ fact Fact }
+
+func (th rawPacketRaisedBoundReading) AsFact() Fact { return th.fact }
+
+func (th rawPacketRaisedBoundThm) Read(instance any) rawPacketRaisedBoundReading {
+	return rawPacketRaisedBoundReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawPacketRaisedBoundReading) At(Z ext.Typed[ext.Fun[Nat, WindowSystem[Nat]]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], h ext.Typed[Real], T ext.Typed[WindowTest], R ext.Typed[Real]) Fact {
+	return th.fact.At(Z, x, G, δ, μ, B, f, h, T, R)
 }
 
 type rawPacketSaturationThm struct{ entry *registry.ProofEntry }
@@ -1415,6 +4754,956 @@ func (th rawPacketSaturationThm) Read(instance any) rawPacketSaturationReading {
 
 func (th rawPacketSaturationReading) At(x ext.Typed[Real], F ext.Typed[ext.Set[Nat]], A ext.Typed[Nat]) Fact {
 	return th.fact.At(x, F, A)
+}
+
+type rawPacketTapCostThm struct{ entry *registry.ProofEntry }
+
+func (th rawPacketTapCostThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawPacketTapCostThm) DepName() string { return th.entry.Name }
+
+func (th rawPacketTapCostThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawPacketTapCostThm) At(H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], C ext.Typed[ext.Fun[WindowTest, Real]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], h ext.Typed[Real]) Fact {
+	return At(th.entry, H, K, Θ, V, C, x, G, δ, μ, B, f, h)
+}
+
+type rawPacketTapCostReading struct{ fact Fact }
+
+func (th rawPacketTapCostReading) AsFact() Fact { return th.fact }
+
+func (th rawPacketTapCostThm) Read(instance any) rawPacketTapCostReading {
+	return rawPacketTapCostReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawPacketTapCostReading) At(x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], h ext.Typed[Real]) Fact {
+	return th.fact.At(x, G, δ, μ, B, f, h)
+}
+
+type rawPacketTapLimitThm struct{ entry *registry.ProofEntry }
+
+func (th rawPacketTapLimitThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawPacketTapLimitThm) DepName() string { return th.entry.Name }
+
+func (th rawPacketTapLimitThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawPacketTapLimitThm) At(H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], C ext.Typed[ext.Fun[WindowTest, Real]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Nat]]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], h ext.Typed[Real]) Fact {
+	return At(th.entry, H, K, Θ, V, C, Z, x, G, δ, μ, B, f, h)
+}
+
+type rawPacketTapLimitReading struct{ fact Fact }
+
+func (th rawPacketTapLimitReading) AsFact() Fact { return th.fact }
+
+func (th rawPacketTapLimitThm) Read(instance any) rawPacketTapLimitReading {
+	return rawPacketTapLimitReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawPacketTapLimitReading) At(Z ext.Typed[ext.Fun[Nat, WindowSystem[Nat]]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], h ext.Typed[Real]) Fact {
+	return th.fact.At(Z, x, G, δ, μ, B, f, h)
+}
+
+type rawPacketUpperBoundThm struct{ entry *registry.ProofEntry }
+
+func (th rawPacketUpperBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawPacketUpperBoundThm) DepName() string { return th.entry.Name }
+
+func (th rawPacketUpperBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawPacketUpperBoundThm) At(E ext.Typed[FieldOps[Complex]], x ext.Typed[Real]) Fact {
+	return At(th.entry, E, x)
+}
+
+type rawPacketUpperBoundReading struct{ fact Fact }
+
+func (th rawPacketUpperBoundReading) AsFact() Fact { return th.fact }
+
+func (th rawPacketUpperBoundThm) Read(instance any) rawPacketUpperBoundReading {
+	return rawPacketUpperBoundReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawPacketUpperBoundReading) At(x ext.Typed[Real]) Fact {
+	return th.fact.At(x)
+}
+
+type rawPacketUpperInFrameThm struct{ entry *registry.ProofEntry }
+
+func (th rawPacketUpperInFrameThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawPacketUpperInFrameThm) DepName() string { return th.entry.Name }
+
+func (th rawPacketUpperInFrameThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawPacketUpperInFrameThm) At(H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], C ext.Typed[ext.Fun[WindowTest, Real]], x ext.Typed[Real], G ext.Typed[Nat], F ext.Typed[ext.Set[Nat]], p, d, a_1, a_2 ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], r ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], h, R ext.Typed[Real]) Fact {
+	return At(th.entry, H, E, Θ, V, C, x, G, F, p, d, a_1, a_2, δ, μ, B, r, h, R)
+}
+
+type rawPacketUpperInFrameReading struct{ fact Fact }
+
+func (th rawPacketUpperInFrameReading) AsFact() Fact { return th.fact }
+
+func (th rawPacketUpperInFrameThm) Read(instance any) rawPacketUpperInFrameReading {
+	return rawPacketUpperInFrameReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawPacketUpperInFrameReading) At(x ext.Typed[Real], G ext.Typed[Nat], F ext.Typed[ext.Set[Nat]], p, d, a_1, a_2 ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], r ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], h, R ext.Typed[Real]) Fact {
+	return th.fact.At(x, G, F, p, d, a_1, a_2, δ, μ, B, r, h, R)
+}
+
+type rawPacketUpperThresholdThm struct{ entry *registry.ProofEntry }
+
+func (th rawPacketUpperThresholdThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawPacketUpperThresholdThm) DepName() string { return th.entry.Name }
+
+func (th rawPacketUpperThresholdThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawPacketUpperThresholdThm) At(E ext.Typed[FieldOps[Complex]], x ext.Typed[Real]) Fact {
+	return At(th.entry, E, x)
+}
+
+type rawPacketUpperThresholdReading struct{ fact Fact }
+
+func (th rawPacketUpperThresholdReading) AsFact() Fact { return th.fact }
+
+func (th rawPacketUpperThresholdThm) Read(instance any) rawPacketUpperThresholdReading {
+	return rawPacketUpperThresholdReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawPacketUpperThresholdReading) At(x ext.Typed[Real]) Fact {
+	return th.fact.At(x)
+}
+
+type rawPacketZeroComparisonThm struct{ entry *registry.ProofEntry }
+
+func (th rawPacketZeroComparisonThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawPacketZeroComparisonThm) DepName() string { return th.entry.Name }
+
+func (th rawPacketZeroComparisonThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawPacketZeroComparisonThm) At(K ext.Typed[FieldOps[Complex]], x ext.Typed[Real]) Fact {
+	return At(th.entry, K, x)
+}
+
+type rawPacketZeroComparisonReading struct{ fact Fact }
+
+func (th rawPacketZeroComparisonReading) AsFact() Fact { return th.fact }
+
+func (th rawPacketZeroComparisonThm) Read(instance any) rawPacketZeroComparisonReading {
+	return rawPacketZeroComparisonReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawPacketZeroComparisonReading) At(x ext.Typed[Real]) Fact {
+	return th.fact.At(x)
+}
+
+type rawPacketZeroCostThm struct{ entry *registry.ProofEntry }
+
+func (th rawPacketZeroCostThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawPacketZeroCostThm) DepName() string { return th.entry.Name }
+
+func (th rawPacketZeroCostThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawPacketZeroCostThm) At(H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Nat]]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], p ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], L ext.Typed[WindowTest], R ext.Typed[ext.Fun[WindowTest, Real]], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], h ext.Typed[Real], X ext.Typed[GroupOps[Nat]], φ ext.Typed[ext.Fun[ext.Fun[Nat, Int], Nat]], β ext.Typed[ext.Op[Nat]]) Fact {
+	return At(th.entry, H, K, Θ, V, Z, x, G, δ, μ, B, p, t, L, R, f, h, X, φ, β)
+}
+
+type rawPacketZeroCostReading struct{ fact Fact }
+
+func (th rawPacketZeroCostReading) AsFact() Fact { return th.fact }
+
+func (th rawPacketZeroCostThm) Read(instance any) rawPacketZeroCostReading {
+	return rawPacketZeroCostReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawPacketZeroCostReading) At(Z ext.Typed[ext.Fun[Nat, WindowSystem[Nat]]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], p ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], L ext.Typed[WindowTest], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], h ext.Typed[Real], X ext.Typed[GroupOps[Nat]], φ ext.Typed[ext.Fun[ext.Fun[Nat, Int], Nat]], β ext.Typed[ext.Op[Nat]]) Fact {
+	return th.fact.At(Z, x, G, δ, μ, B, p, t, L, f, h, X, φ, β)
+}
+
+type rawPositiveListCostThm struct{ entry *registry.ProofEntry }
+
+func (th rawPositiveListCostThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawPositiveListCostThm) DepName() string { return th.entry.Name }
+
+func (th rawPositiveListCostThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawPositiveListCostThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th rawPositiveListCostThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], q, M, h, z, e ext.Typed[Real], n ext.Typed[Nat], L, j ext.Typed[ext.Fun[Nat, Nat]], Q, Y, R ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Prod[Real, Real]], H ext.Typed[ext.Fun2[Nat, ext.Prod[Nat, Nat], Real]], f ext.Typed[ext.Fun[Nat, ext.Fun3[ext.Prod[Nat, Nat], Type0, ext.Fun[Nat, Nat], Nat]]], τ, ι ext.Typed[ext.Op[Nat]], x, c ext.Typed[ext.Fun3[Type0, Nat, ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, C, q, M, h, z, e, n, L, j, Q, Y, R, I, H, f, τ, ι, x, c)
+}
+
+type rawPositiveListCostReading struct{ fact Fact }
+
+func (th rawPositiveListCostReading) AsFact() Fact { return th.fact }
+
+func (th rawPositiveListCostThm) Read(instance any) rawPositiveListCostReading {
+	return rawPositiveListCostReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawPositiveListCostReading) At[Type0, Type1 TypePhantom](C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], q, M, h, z, e ext.Typed[Real], n ext.Typed[Nat], L, j ext.Typed[ext.Fun[Nat, Nat]], Q, Y, R ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Prod[Real, Real]], H ext.Typed[ext.Fun2[Nat, ext.Prod[Nat, Nat], Real]], f ext.Typed[ext.Fun[Nat, ext.Fun3[ext.Prod[Nat, Nat], Type0, ext.Fun[Nat, Nat], Nat]]], τ, ι ext.Typed[ext.Op[Nat]], x, c ext.Typed[ext.Fun3[Type0, Nat, ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.fact.At(C, q, M, h, z, e, n, L, j, Q, Y, R, I, H, f, τ, ι, x, c)
+}
+
+type rawPrimeFrameDefThm struct{ entry *registry.ProofEntry }
+
+func (th rawPrimeFrameDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawPrimeFrameDefThm) DepName() string { return th.entry.Name }
+
+func (th rawPrimeFrameDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawPrimeFrameDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th rawPrimeFrameDefThm) At(K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], Q ext.Typed[TreePacket], p, d ext.Typed[Nat], T ext.Typed[ext.Set[Nat]], a_1, a_2, j, M ext.Typed[Nat], S ext.Typed[ext.Set[ext.Set[Complex]]]) Fact {
+	return At(th.entry, K, Θ, x, G, δ, μ, Q, p, d, T, a_1, a_2, j, M, S)
+}
+
+type rawPrimeMassThm struct{ entry *registry.ProofEntry }
+
+func (th rawPrimeMassThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawPrimeMassThm) DepName() string { return th.entry.Name }
+
+func (th rawPrimeMassThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawPrimeMassThm) At(E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], x ext.Typed[Real], G, p, d, H ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], F ext.Typed[ext.Set[Nat]], a_1, a_2, n ext.Typed[Nat], S ext.Typed[ext.Set[ext.Set[Complex]]], D ext.Typed[ext.Fun[ext.Set[Complex], FieldOps[Nat]]]) Fact {
+	return At(th.entry, E, Θ, x, G, p, d, H, δ, μ, B, F, a_1, a_2, n, S, D)
+}
+
+type rawPrimeMassReading struct{ fact Fact }
+
+func (th rawPrimeMassReading) AsFact() Fact { return th.fact }
+
+func (th rawPrimeMassThm) Read(instance any) rawPrimeMassReading {
+	return rawPrimeMassReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawPrimeMassReading) At(Θ ext.Typed[ext.Set[Real]], x ext.Typed[Real], G, p, d, H ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], F ext.Typed[ext.Set[Nat]], a_1, a_2, n ext.Typed[Nat], S ext.Typed[ext.Set[ext.Set[Complex]]], D ext.Typed[ext.Fun[ext.Set[Complex], FieldOps[Nat]]]) Fact {
+	return th.fact.At(Θ, x, G, p, d, H, δ, μ, B, F, a_1, a_2, n, S, D)
+}
+
+type rawPrimeReadingsThm struct{ entry *registry.ProofEntry }
+
+func (th rawPrimeReadingsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawPrimeReadingsThm) DepName() string { return th.entry.Name }
+
+func (th rawPrimeReadingsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawPrimeReadingsThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th rawPrimeReadingsThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], η, ε, M ext.Typed[Real], n ext.Typed[Nat], L ext.Typed[ext.Fun[Nat, Nat]], Q ext.Typed[GroupOps[Nat]], A_1 ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], F ext.Typed[FieldOps[Nat]], β, π ext.Typed[ext.Op[Nat]], V ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], ψ, γ ext.Typed[ext.Fun3[Nat, Nat, Nat, Nat]], E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N ext.Typed[Nat], δ ext.Typed[Complex], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], θ ext.Typed[ext.Fun[Complex, Nat]], Y ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], τ, ι ext.Typed[ext.Op[Nat]], m ext.Typed[Nat], R ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], J ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], d ext.Typed[ext.Fun[Nat, Real]], W ext.Typed[ext.Fun2[Nat, Nat, Bool]], w ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], e ext.Typed[ext.Fun[Nat, Complex]], v ext.Typed[ext.Fun3[Nat, Nat, Nat, Nat]], a ext.Typed[ext.Fun2[ext.Fun[Nat, Nat], Nat, Nat]], ζ ext.Typed[ext.Op[Nat]], y ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, η, ε, M, n, L, Q, A_1, F, β, π, V, ψ, γ, E, P, N, δ, f, θ, Y, τ, ι, m, R, J, d, W, w, e, v, a, ζ, y)
+}
+
+type rawPrimeReadingsReading struct{ fact Fact }
+
+func (th rawPrimeReadingsReading) AsFact() Fact { return th.fact }
+
+func (th rawPrimeReadingsThm) Read(instance any) rawPrimeReadingsReading {
+	return rawPrimeReadingsReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawPrimeReadingsReading) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], η, ε, M ext.Typed[Real], n ext.Typed[Nat], L ext.Typed[ext.Fun[Nat, Nat]], A_1 ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], F ext.Typed[FieldOps[Nat]], β, π ext.Typed[ext.Op[Nat]], V ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], ψ, γ ext.Typed[ext.Fun3[Nat, Nat, Nat, Nat]], θ ext.Typed[ext.Fun[Complex, Nat]], Y ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], τ, ι ext.Typed[ext.Op[Nat]], m ext.Typed[Nat], R ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], J ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], d ext.Typed[ext.Fun[Nat, Real]], W ext.Typed[ext.Fun2[Nat, Nat, Bool]], w ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], e ext.Typed[ext.Fun[Nat, Complex]], v ext.Typed[ext.Fun3[Nat, Nat, Nat, Nat]], a ext.Typed[ext.Fun2[ext.Fun[Nat, Nat], Nat, Nat]], ζ ext.Typed[ext.Op[Nat]], y ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.fact.At(U, K, ν, p, η, ε, M, n, L, A_1, F, β, π, V, ψ, γ, θ, Y, τ, ι, m, R, J, d, W, w, e, v, a, ζ, y)
+}
+
+type rawPrimeScalesThm struct{ entry *registry.ProofEntry }
+
+func (th rawPrimeScalesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawPrimeScalesThm) DepName() string { return th.entry.Name }
+
+func (th rawPrimeScalesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawPrimeScalesThm) At(E ext.Typed[FieldOps[Complex]], x ext.Typed[Real], G, p, d, H ext.Typed[Nat], δ ext.Typed[Complex], F ext.Typed[ext.Set[Nat]], a_1, a_2, n ext.Typed[Nat], S ext.Typed[ext.Set[ext.Set[Complex]]]) Fact {
+	return At(th.entry, E, x, G, p, d, H, δ, F, a_1, a_2, n, S)
+}
+
+type rawPrimeScalesReading struct{ fact Fact }
+
+func (th rawPrimeScalesReading) AsFact() Fact { return th.fact }
+
+func (th rawPrimeScalesThm) Read(instance any) rawPrimeScalesReading {
+	return rawPrimeScalesReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawPrimeScalesReading) At(x ext.Typed[Real], G, p, d, H ext.Typed[Nat], δ ext.Typed[Complex], F ext.Typed[ext.Set[Nat]], a_1, a_2, n ext.Typed[Nat], S ext.Typed[ext.Set[ext.Set[Complex]]]) Fact {
+	return th.fact.At(x, G, p, d, H, δ, F, a_1, a_2, n, S)
+}
+
+type rawPrimeSlotDataThm struct{ entry *registry.ProofEntry }
+
+func (th rawPrimeSlotDataThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawPrimeSlotDataThm) DepName() string { return th.entry.Name }
+
+func (th rawPrimeSlotDataThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawPrimeSlotDataThm) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N, m ext.Typed[Nat], δ ext.Typed[Complex], Q ext.Typed[GroupOps[Nat]], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], β ext.Typed[ext.Op[Nat]]) Fact {
+	return At(th.entry, E, P, N, m, δ, Q, f, β)
+}
+
+type rawPrimeSlotDataReading struct{ fact Fact }
+
+func (th rawPrimeSlotDataReading) AsFact() Fact { return th.fact }
+
+func (th rawPrimeSlotDataThm) Read(instance any) rawPrimeSlotDataReading {
+	return rawPrimeSlotDataReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawPrimeSlotDataReading) At(P ext.Typed[ext.Set[Complex]], N, m ext.Typed[Nat], δ ext.Typed[Complex], Q ext.Typed[GroupOps[Nat]], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], β ext.Typed[ext.Op[Nat]]) Fact {
+	return th.fact.At(P, N, m, δ, Q, f, β)
+}
+
+type rawPrimeTreeCostThm struct{ entry *registry.ProofEntry }
+
+func (th rawPrimeTreeCostThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawPrimeTreeCostThm) DepName() string { return th.entry.Name }
+
+func (th rawPrimeTreeCostThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawPrimeTreeCostThm) At(x ext.Typed[Real]) Fact {
+	return At(th.entry, x)
+}
+
+type rawPrimeWindowsThm struct{ entry *registry.ProofEntry }
+
+func (th rawPrimeWindowsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawPrimeWindowsThm) DepName() string { return th.entry.Name }
+
+func (th rawPrimeWindowsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawPrimeWindowsThm) At(x ext.Typed[Real]) Fact {
+	return At(th.entry, x)
+}
+
+type rawShadowChargeThm struct{ entry *registry.ProofEntry }
+
+func (th rawShadowChargeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawShadowChargeThm) DepName() string { return th.entry.Name }
+
+func (th rawShadowChargeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawShadowChargeThm) At(E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], P ext.Typed[TreePacket], F ext.Typed[WindowTest], w ext.Typed[ext.Fun2[ext.Fun[Nat, Nat], Nat, Complex]], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], p ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Nat]]], C, D ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ConeContext[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]], f, g ext.Typed[ext.Fun3[ext.Prod[Nat, Nat], Nat, ext.Fun[Nat, Nat], Nat]]) Fact {
+	return At(th.entry, E, Θ, x, G, δ, μ, P, F, w, H, p, t, V, Z, C, D, f, g)
+}
+
+type rawShadowChargeReading struct{ fact Fact }
+
+func (th rawShadowChargeReading) AsFact() Fact { return th.fact }
+
+func (th rawShadowChargeThm) Read(instance any) rawShadowChargeReading {
+	return rawShadowChargeReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawShadowChargeReading) At(H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], p ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Nat]]], C, D ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ConeContext[ext.Set[ext.Prod[ext.Fun[ext.Fun[Nat, Nat], Complex], ext.Fun[ext.Fun[Nat, Nat], Complex]]]]]], f, g ext.Typed[ext.Fun3[ext.Prod[Nat, Nat], Nat, ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.fact.At(H, p, t, V, Z, C, D, f, g)
+}
+
+type rawSlotCodingDefThm struct{ entry *registry.ProofEntry }
+
+func (th rawSlotCodingDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawSlotCodingDefThm) DepName() string { return th.entry.Name }
+
+func (th rawSlotCodingDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawSlotCodingDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th rawSlotCodingDefThm) At(L ext.Typed[Nat], A ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], X ext.Typed[GroupOps[Nat]], u, r ext.Typed[ext.Op[Nat]]) Fact {
+	return At(th.entry, L, A, X, u, r)
+}
+
+type rawSlotCodingExistsThm struct{ entry *registry.ProofEntry }
+
+func (th rawSlotCodingExistsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawSlotCodingExistsThm) DepName() string { return th.entry.Name }
+
+func (th rawSlotCodingExistsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawSlotCodingExistsThm) At(L ext.Typed[Nat], A ext.Typed[ext.Fun[Nat, GroupOps[Nat]]]) Fact {
+	return At(th.entry, L, A)
+}
+
+type rawSlotCurveBoundsThm struct{ entry *registry.ProofEntry }
+
+func (th rawSlotCurveBoundsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawSlotCurveBoundsThm) DepName() string { return th.entry.Name }
+
+func (th rawSlotCurveBoundsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawSlotCurveBoundsThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th rawSlotCurveBoundsThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], Z ext.Typed[ext.Fun2[Nat, Type0, GroupOps[Nat]]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], l ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], N ext.Typed[ext.Set[Nat]], t ext.Typed[ext.Fun[Nat, GateTerm[Type0]]], n ext.Typed[Nat], I ext.Typed[ext.Prod[Real, Real]], Q ext.Typed[GroupOps[Nat]], L, j ext.Typed[ext.Fun[Nat, Nat]], X, Y, R ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], ω, φ, κ, τ, ι ext.Typed[ext.Op[Nat]], u ext.Typed[ext.Fun3[Nat, ext.Prod[Nat, Nat], Nat, Nat]], q, M, h, e ext.Typed[Real], m ext.Typed[Nat], B ext.Typed[ext.Fun2[Nat, Nat, Bool]], J ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], d ext.Typed[ext.Fun[Nat, Real]], V ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], W ext.Typed[ext.Fun2[Nat, Type0, GroupOps[Nat]]], b ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], T ext.Typed[ext.Fun[Nat, GateTerm[Type0]]], H ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], c ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], P ext.Typed[ext.Set[Nat]], s ext.Typed[GateTerm[Type0]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, Z, S, l, N, t, n, I, Q, L, j, X, Y, R, ω, φ, κ, τ, ι, u, q, M, h, e, m, B, J, d, V, W, b, T, H, c, P, s)
+}
+
+type rawSlotCurveBoundsReading struct{ fact Fact }
+
+func (th rawSlotCurveBoundsReading) AsFact() Fact { return th.fact }
+
+func (th rawSlotCurveBoundsThm) Read(instance any) rawSlotCurveBoundsReading {
+	return rawSlotCurveBoundsReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawSlotCurveBoundsReading) At[Type0 TypePhantom](Z ext.Typed[ext.Fun2[Nat, Type0, GroupOps[Nat]]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], l ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], N ext.Typed[ext.Set[Nat]], t ext.Typed[ext.Fun[Nat, GateTerm[Type0]]], n ext.Typed[Nat], I ext.Typed[ext.Prod[Real, Real]], Q ext.Typed[GroupOps[Nat]], L, j ext.Typed[ext.Fun[Nat, Nat]], X, Y, R ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], ω, φ, κ, τ, ι ext.Typed[ext.Op[Nat]], u ext.Typed[ext.Fun3[Nat, ext.Prod[Nat, Nat], Nat, Nat]], q, M, h, e ext.Typed[Real], m ext.Typed[Nat], B ext.Typed[ext.Fun2[Nat, Nat, Bool]], J ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], d ext.Typed[ext.Fun[Nat, Real]], V ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], W ext.Typed[ext.Fun2[Nat, Type0, GroupOps[Nat]]], b ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], T ext.Typed[ext.Fun[Nat, GateTerm[Type0]]], H ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], c ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], P ext.Typed[ext.Set[Nat]], s ext.Typed[GateTerm[Type0]]) Fact {
+	return th.fact.At(Z, S, l, N, t, n, I, Q, L, j, X, Y, R, ω, φ, κ, τ, ι, u, q, M, h, e, m, B, J, d, V, W, b, T, H, c, P, s)
+}
+
+type rawSlotDepthStepThm struct{ entry *registry.ProofEntry }
+
+func (th rawSlotDepthStepThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawSlotDepthStepThm) DepName() string { return th.entry.Name }
+
+func (th rawSlotDepthStepThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawSlotDepthStepThm) At(I, J, O ext.Typed[ext.Prod[Real, Real]], ε, z, e, Δ ext.Typed[Real], L ext.Typed[Nat], s, t ext.Typed[ext.Prod[Nat, Nat]]) Fact {
+	return At(th.entry, I, J, O, ε, z, e, Δ, L, s, t)
+}
+
+type rawSlotDepthStepReading struct{ fact Fact }
+
+func (th rawSlotDepthStepReading) AsFact() Fact { return th.fact }
+
+func (th rawSlotDepthStepThm) Read(instance any) rawSlotDepthStepReading {
+	return rawSlotDepthStepReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawSlotDepthStepReading) At(ε, z, e, Δ ext.Typed[Real], L ext.Typed[Nat], s, t ext.Typed[ext.Prod[Nat, Nat]]) Fact {
+	return th.fact.At(ε, z, e, Δ, L, s, t)
+}
+
+type rawSlotDigitInputThm struct{ entry *registry.ProofEntry }
+
+func (th rawSlotDigitInputThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawSlotDigitInputThm) DepName() string { return th.entry.Name }
+
+func (th rawSlotDigitInputThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawSlotDigitInputThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th rawSlotDigitInputThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N, L ext.Typed[Nat], δ ext.Typed[Complex], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], Q ext.Typed[GroupOps[Nat]], A_1 ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], ρ ext.Typed[ext.Fun[Complex, Nat]], π ext.Typed[ext.Op[Nat]], X ext.Typed[GroupOps[Nat]], u ext.Typed[ext.Fun2[ext.Prod[Nat, Nat], Nat, Nat]], σ, φ ext.Typed[ext.Fun[Nat, Nat]], F ext.Typed[FieldOps[Nat]], V ext.Typed[GroupOps[Nat]], ψ ext.Typed[ext.Op[Nat]], B ext.Typed[ext.Set[Nat]], w ext.Typed[ext.Fun2[Nat, Nat, Complex]], e ext.Typed[ext.Fun[Nat, Complex]], v ext.Typed[ext.Op[Nat]], m ext.Typed[Nat], R ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], t ext.Typed[ext.Fun[Nat, Real]], J ext.Typed[ext.Prod[Real, Real]], M ext.Typed[Real], ι ext.Typed[ext.Fun[Nat, Nat]], a ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], y ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, E, P, N, L, δ, f, Q, A_1, ρ, π, X, u, σ, φ, F, V, ψ, B, w, e, v, m, R, I, t, J, M, ι, a, y)
+}
+
+type rawSlotDigitInputReading struct{ fact Fact }
+
+func (th rawSlotDigitInputReading) AsFact() Fact { return th.fact }
+
+func (th rawSlotDigitInputThm) Read(instance any) rawSlotDigitInputReading {
+	return rawSlotDigitInputReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawSlotDigitInputReading) At[Type0 TypePhantom](E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N, L ext.Typed[Nat], δ ext.Typed[Complex], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], Q ext.Typed[GroupOps[Nat]], A_1 ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], ρ ext.Typed[ext.Fun[Complex, Nat]], π ext.Typed[ext.Op[Nat]], X ext.Typed[GroupOps[Nat]], u ext.Typed[ext.Fun2[ext.Prod[Nat, Nat], Nat, Nat]], σ, φ ext.Typed[ext.Fun[Nat, Nat]], F ext.Typed[FieldOps[Nat]], V ext.Typed[GroupOps[Nat]], ψ ext.Typed[ext.Op[Nat]], B ext.Typed[ext.Set[Nat]], w ext.Typed[ext.Fun2[Nat, Nat, Complex]], e ext.Typed[ext.Fun[Nat, Complex]], v ext.Typed[ext.Op[Nat]], m ext.Typed[Nat], R ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], t ext.Typed[ext.Fun[Nat, Real]], J ext.Typed[ext.Prod[Real, Real]], M ext.Typed[Real], ι ext.Typed[ext.Fun[Nat, Nat]], a ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], y ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.fact.At(E, P, N, L, δ, f, Q, A_1, ρ, π, X, u, σ, φ, F, V, ψ, B, w, e, v, m, R, I, t, J, M, ι, a, y)
+}
+
+type rawSlotFibersThm struct{ entry *registry.ProofEntry }
+
+func (th rawSlotFibersThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawSlotFibersThm) DepName() string { return th.entry.Name }
+
+func (th rawSlotFibersThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawSlotFibersThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th rawSlotFibersThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], L, j ext.Typed[Nat], h, z ext.Typed[Real], Q, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], f ext.Typed[ext.Fun3[ext.Prod[Nat, Nat], Type0, ext.Fun[Nat, Nat], Nat]], τ ext.Typed[ext.Fun[Nat, Nat]], R ext.Typed[GroupOps[Nat]], ι ext.Typed[ext.Fun[Nat, Nat]], x, c ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, C, L, j, h, z, Q, Y, I, f, τ, R, ι, x, c)
+}
+
+type rawSlotFibersReading struct{ fact Fact }
+
+func (th rawSlotFibersReading) AsFact() Fact { return th.fact }
+
+func (th rawSlotFibersThm) Read(instance any) rawSlotFibersReading {
+	return rawSlotFibersReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawSlotFibersReading) At[Type0, Type1 TypePhantom](C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], L, j ext.Typed[Nat], h, z ext.Typed[Real], Q, Y ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], f ext.Typed[ext.Fun3[ext.Prod[Nat, Nat], Type0, ext.Fun[Nat, Nat], Nat]], τ ext.Typed[ext.Fun[Nat, Nat]], R ext.Typed[GroupOps[Nat]], ι ext.Typed[ext.Fun[Nat, Nat]], x, c ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.fact.At(C, L, j, h, z, Q, Y, I, f, τ, R, ι, x, c)
+}
+
+type rawSlotFieldProjectionThm struct{ entry *registry.ProofEntry }
+
+func (th rawSlotFieldProjectionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawSlotFieldProjectionThm) DepName() string { return th.entry.Name }
+
+func (th rawSlotFieldProjectionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawSlotFieldProjectionThm) At(L ext.Typed[Nat], A ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], Q, Z, Y ext.Typed[GroupOps[Nat]], F ext.Typed[FieldOps[Nat]], π, ψ ext.Typed[ext.Op[Nat]], r ext.Typed[ext.Fun2[ext.Prod[Nat, Nat], Nat, Nat]], d ext.Typed[ext.Fun2[Nat, ext.Prod[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]], Nat]]) Fact {
+	return At(th.entry, L, A, Q, Z, Y, F, π, ψ, r, d)
+}
+
+type rawSlotFieldProjectionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th rawSlotFieldProjectionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th rawSlotFieldProjectionThm) Read[S interface {
+	proof.StructurePhantom
+	group.GroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) rawSlotFieldProjectionReading[Car0] {
+	return rawSlotFieldProjectionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th rawSlotFieldProjectionReading[Car0]) At(L ext.Typed[Nat], A ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], Q, Y ext.Typed[GroupOps[Nat]], F ext.Typed[FieldOps[Nat]], π, ψ ext.Typed[ext.Op[Nat]], r ext.Typed[ext.Fun2[ext.Prod[Nat, Nat], Nat, Nat]], d ext.Typed[ext.Fun2[Nat, ext.Prod[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]], Nat]]) Fact {
+	return th.fact.At(L, A, Q, Y, F, π, ψ, r, d)
+}
+
+type rawSlotLabeledBoundsThm struct{ entry *registry.ProofEntry }
+
+func (th rawSlotLabeledBoundsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawSlotLabeledBoundsThm) DepName() string { return th.entry.Name }
+
+func (th rawSlotLabeledBoundsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawSlotLabeledBoundsThm) Inst(bindD, bindA, bindP TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA, bindP)
+}
+
+func (th rawSlotLabeledBoundsThm) At[Type0, Type1, Type2 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], O ext.Typed[ext.Set[Type2]], r, n, m ext.Typed[Nat], I ext.Typed[ext.Prod[Real, Real]], Q ext.Typed[GroupOps[Nat]], q, M, h, e ext.Typed[Real], B ext.Typed[ext.Fun2[Nat, Nat, Bool]], J ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], d ext.Typed[ext.Fun[Nat, Real]], S_0 ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], l_0 ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], t_0 ext.Typed[GateTerm[Type0]], Z_1 ext.Typed[ext.Fun2[Nat, Type0, GroupOps[Nat]]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], l_1 ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], N ext.Typed[ext.Set[Nat]], t_1 ext.Typed[ext.Fun[Type2, GateTerm[Type0]]], σ ext.Typed[ext.Fun2[Type2, Nat, Nat]], ρ ext.Typed[ext.Fun2[Type2, GateTerm[Type0], GateTerm[Type0]]], a ext.Typed[ext.Fun[Nat, Type2]], j ext.Typed[ext.Fun[Nat, Nat]], L ext.Typed[ext.Fun[Type2, Nat]], D_2 ext.Typed[ext.Fun2[Type2, Nat, Nat]], V, R, X ext.Typed[ext.Fun[Type2, GroupOps[Nat]]], Y ext.Typed[ext.Fun2[Type2, Nat, GroupOps[Nat]]], τ, ι, κ ext.Typed[ext.Fun3[Type2, Nat, Nat, Nat]], V_1, G ext.Typed[ext.Fun2[Type2, Nat, GroupOps[Nat]]], l ext.Typed[ext.Fun[Type2, ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]]], T ext.Typed[ext.Fun[Type2, GateTerm[Type0]]], b ext.Typed[ext.Fun[Type2, ext.Fun3[Nat, ext.Prod[Nat, Nat], Nat, Nat]]], ψ, χ ext.Typed[ext.Fun3[Type2, Nat, Nat, Nat]], u ext.Typed[ext.Fun3[Type2, ext.Prod[Nat, Nat], Nat, Nat]], ω, φ ext.Typed[ext.Fun2[Type2, Nat, Nat]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindP[Type2]()).At(U, K, ν, p, O, r, n, m, I, Q, q, M, h, e, B, J, d, S_0, l_0, t_0, Z_1, S, l_1, N, t_1, σ, ρ, a, j, L, D_2, V, R, X, Y, τ, ι, κ, V_1, G, l, T, b, ψ, χ, u, ω, φ)
+}
+
+type rawSlotLabeledBoundsReading struct{ fact Fact }
+
+func (th rawSlotLabeledBoundsReading) AsFact() Fact { return th.fact }
+
+func (th rawSlotLabeledBoundsThm) Read(instance any) rawSlotLabeledBoundsReading {
+	return rawSlotLabeledBoundsReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawSlotLabeledBoundsReading) At[Type0, Type2 TypePhantom](O ext.Typed[ext.Set[Type2]], r, n, m ext.Typed[Nat], I ext.Typed[ext.Prod[Real, Real]], Q ext.Typed[GroupOps[Nat]], q, M, h, e ext.Typed[Real], B ext.Typed[ext.Fun2[Nat, Nat, Bool]], J ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], d ext.Typed[ext.Fun[Nat, Real]], S_0 ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], l_0 ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], t_0 ext.Typed[GateTerm[Type0]], Z_1 ext.Typed[ext.Fun2[Nat, Type0, GroupOps[Nat]]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], l_1 ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], N ext.Typed[ext.Set[Nat]], t_1 ext.Typed[ext.Fun[Type2, GateTerm[Type0]]], σ ext.Typed[ext.Fun2[Type2, Nat, Nat]], ρ ext.Typed[ext.Fun2[Type2, GateTerm[Type0], GateTerm[Type0]]], a ext.Typed[ext.Fun[Nat, Type2]], j ext.Typed[ext.Fun[Nat, Nat]], L ext.Typed[ext.Fun[Type2, Nat]], D_2 ext.Typed[ext.Fun2[Type2, Nat, Nat]], V, R, X ext.Typed[ext.Fun[Type2, GroupOps[Nat]]], Y ext.Typed[ext.Fun2[Type2, Nat, GroupOps[Nat]]], τ, ι, κ ext.Typed[ext.Fun3[Type2, Nat, Nat, Nat]], V_1, G ext.Typed[ext.Fun2[Type2, Nat, GroupOps[Nat]]], l ext.Typed[ext.Fun[Type2, ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]]], T ext.Typed[ext.Fun[Type2, GateTerm[Type0]]], b ext.Typed[ext.Fun[Type2, ext.Fun3[Nat, ext.Prod[Nat, Nat], Nat, Nat]]], ψ, χ ext.Typed[ext.Fun3[Type2, Nat, Nat, Nat]], u ext.Typed[ext.Fun3[Type2, ext.Prod[Nat, Nat], Nat, Nat]], ω, φ ext.Typed[ext.Fun2[Type2, Nat, Nat]]) Fact {
+	return th.fact.At(O, r, n, m, I, Q, q, M, h, e, B, J, d, S_0, l_0, t_0, Z_1, S, l_1, N, t_1, σ, ρ, a, j, L, D_2, V, R, X, Y, τ, ι, κ, V_1, G, l, T, b, ψ, χ, u, ω, φ)
+}
+
+type rawSlotLeadingSumThm struct{ entry *registry.ProofEntry }
+
+func (th rawSlotLeadingSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawSlotLeadingSumThm) DepName() string { return th.entry.Name }
+
+func (th rawSlotLeadingSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawSlotLeadingSumThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th rawSlotLeadingSumThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Nat]], L, m ext.Typed[Nat], M ext.Typed[ext.Set[Nat]], op ext.Typed[ext.Op[Nat]], z ext.Typed[Nat], π, a, b ext.Typed[ext.Fun[Nat, Nat]], d ext.Typed[ext.Fun[Type0, Nat]], e ext.Typed[ext.Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(F, L, m, M, op, z, π, a, b, d, e)
+}
+
+type rawSlotLeadingSumReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th rawSlotLeadingSumReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th rawSlotLeadingSumThm) Read[S interface {
+	proof.StructurePhantom
+	comm_monoid.CommMonoidStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) rawSlotLeadingSumReading[Car0] {
+	return rawSlotLeadingSumReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th rawSlotLeadingSumReading[Car0]) At[Type0 TypePhantom](F ext.Typed[FieldOps[Nat]], L, m ext.Typed[Nat], π, a, b ext.Typed[ext.Fun[Nat, Nat]], d ext.Typed[ext.Fun[Type0, Nat]], e ext.Typed[ext.Fun[Nat, Type0]]) Fact {
+	return th.fact.At(F, L, m, π, a, b, d, e)
+}
+
+type rawSlotLeafThm struct{ entry *registry.ProofEntry }
+
+func (th rawSlotLeafThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawSlotLeafThm) DepName() string { return th.entry.Name }
+
+func (th rawSlotLeafThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawSlotLeafThm) At(L ext.Typed[Nat], Q ext.Typed[GroupOps[Nat]], A ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], F ext.Typed[FieldOps[Nat]], π ext.Typed[ext.Op[Nat]], V ext.Typed[GroupOps[Nat]], ψ ext.Typed[ext.Op[Nat]]) Fact {
+	return At(th.entry, L, Q, A, F, π, V, ψ)
+}
+
+type rawSlotLeafReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th rawSlotLeafReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th rawSlotLeafThm) Read[S interface {
+	proof.StructurePhantom
+	abelian_group.AbelianGroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) rawSlotLeafReading[Car0] {
+	return rawSlotLeafReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th rawSlotLeafReading[Car0]) At(L ext.Typed[Nat], A ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], F ext.Typed[FieldOps[Nat]], π ext.Typed[ext.Op[Nat]], V ext.Typed[GroupOps[Nat]], ψ ext.Typed[ext.Op[Nat]]) Fact {
+	return th.fact.At(L, A, F, π, V, ψ)
+}
+
+type rawSlotLeafValueThm struct{ entry *registry.ProofEntry }
+
+func (th rawSlotLeafValueThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawSlotLeafValueThm) DepName() string { return th.entry.Name }
+
+func (th rawSlotLeafValueThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawSlotLeafValueThm) At(E ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], N, L ext.Typed[Nat], δ ext.Typed[Complex], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], Q ext.Typed[GroupOps[Nat]], A ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], ρ ext.Typed[ext.Fun[Complex, Nat]], π ext.Typed[ext.Op[Nat]], X ext.Typed[GroupOps[Nat]], u ext.Typed[ext.Fun2[ext.Prod[Nat, Nat], Nat, Nat]], σ ext.Typed[ext.Fun[Nat, Nat]], w, d ext.Typed[ext.Fun[Nat, Complex]]) Fact {
+	return At(th.entry, E, P, N, L, δ, f, Q, A, ρ, π, X, u, σ, w, d)
+}
+
+type rawSlotLeafValueReading struct{ fact Fact }
+
+func (th rawSlotLeafValueReading) AsFact() Fact { return th.fact }
+
+func (th rawSlotLeafValueThm) Read(instance any) rawSlotLeafValueReading {
+	return rawSlotLeafValueReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawSlotLeafValueReading) At(P ext.Typed[ext.Set[Complex]], N, L ext.Typed[Nat], δ ext.Typed[Complex], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], Q ext.Typed[GroupOps[Nat]], A ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], ρ ext.Typed[ext.Fun[Complex, Nat]], π ext.Typed[ext.Op[Nat]], X ext.Typed[GroupOps[Nat]], u ext.Typed[ext.Fun2[ext.Prod[Nat, Nat], Nat, Nat]], σ ext.Typed[ext.Fun[Nat, Nat]], w, d ext.Typed[ext.Fun[Nat, Complex]]) Fact {
+	return th.fact.At(P, N, L, δ, f, Q, A, ρ, π, X, u, σ, w, d)
+}
+
+type rawSlotLevelsThm struct{ entry *registry.ProofEntry }
+
+func (th rawSlotLevelsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawSlotLevelsThm) DepName() string { return th.entry.Name }
+
+func (th rawSlotLevelsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawSlotLevelsThm) At(n ext.Typed[Nat], L ext.Typed[ext.Fun[Nat, Nat]], Q ext.Typed[GroupOps[Nat]], A ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], F ext.Typed[FieldOps[Nat]], β, π ext.Typed[ext.Op[Nat]], V ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], ψ, γ ext.Typed[ext.Fun3[Nat, Nat, Nat, Nat]]) Fact {
+	return At(th.entry, n, L, Q, A, F, β, π, V, ψ, γ)
+}
+
+type rawSlotLevelsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th rawSlotLevelsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th rawSlotLevelsThm) Read[S interface {
+	proof.StructurePhantom
+	abelian_group.AbelianGroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) rawSlotLevelsReading[Car0] {
+	return rawSlotLevelsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th rawSlotLevelsReading[Car0]) At(n ext.Typed[Nat], L ext.Typed[ext.Fun[Nat, Nat]], A ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], F ext.Typed[FieldOps[Nat]], β, π ext.Typed[ext.Op[Nat]], V ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], ψ, γ ext.Typed[ext.Fun3[Nat, Nat, Nat, Nat]]) Fact {
+	return th.fact.At(n, L, A, F, β, π, V, ψ, γ)
+}
+
+type rawSlotPairGateThm struct{ entry *registry.ProofEntry }
+
+func (th rawSlotPairGateThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawSlotPairGateThm) DepName() string { return th.entry.Name }
+
+func (th rawSlotPairGateThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawSlotPairGateThm) At(L ext.Typed[Nat], A ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], X, Y, Q ext.Typed[GroupOps[Nat]], β ext.Typed[ext.Op[Nat]], u, v ext.Typed[ext.Fun2[ext.Prod[Nat, Nat], Nat, Nat]]) Fact {
+	return At(th.entry, L, A, X, Y, Q, β, u, v)
+}
+
+type rawSlotPairGateReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th rawSlotPairGateReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th rawSlotPairGateThm) Read[S interface {
+	proof.StructurePhantom
+	abelian_group.AbelianGroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) rawSlotPairGateReading[Car0] {
+	return rawSlotPairGateReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th rawSlotPairGateReading[Car0]) At(L ext.Typed[Nat], A ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], X, Y ext.Typed[GroupOps[Nat]], β ext.Typed[ext.Op[Nat]], u, v ext.Typed[ext.Fun2[ext.Prod[Nat, Nat], Nat, Nat]]) Fact {
+	return th.fact.At(L, A, X, Y, β, u, v)
+}
+
+type rawSlotReadbackThm struct{ entry *registry.ProofEntry }
+
+func (th rawSlotReadbackThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawSlotReadbackThm) DepName() string { return th.entry.Name }
+
+func (th rawSlotReadbackThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawSlotReadbackThm) At(L, j ext.Typed[Nat], Q, Y ext.Typed[GroupOps[Nat]], τ ext.Typed[ext.Fun[Nat, Nat]], f, g ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Nat]], R ext.Typed[ext.Set[Nat]], ι ext.Typed[ext.Fun[Nat, Nat]], a, b ext.Typed[Nat]) Fact {
+	return At(th.entry, L, j, Q, Y, τ, f, g, R, ι, a, b)
+}
+
+type rawSlotReadbackReading struct{ fact Fact }
+
+func (th rawSlotReadbackReading) AsFact() Fact { return th.fact }
+
+func (th rawSlotReadbackThm) Read(instance any) rawSlotReadbackReading {
+	return rawSlotReadbackReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawSlotReadbackReading) At(Q, Y ext.Typed[GroupOps[Nat]], τ ext.Typed[ext.Fun[Nat, Nat]], f, g ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Nat]], R ext.Typed[ext.Set[Nat]], ι ext.Typed[ext.Fun[Nat, Nat]], a, b ext.Typed[Nat]) Fact {
+	return th.fact.At(Q, Y, τ, f, g, R, ι, a, b)
+}
+
+type rawSlotReadingCostsThm struct{ entry *registry.ProofEntry }
+
+func (th rawSlotReadingCostsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawSlotReadingCostsThm) DepName() string { return th.entry.Name }
+
+func (th rawSlotReadingCostsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawSlotReadingCostsThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th rawSlotReadingCostsThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], Z ext.Typed[ext.Fun2[Nat, Type0, GroupOps[Nat]]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], l ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], N ext.Typed[ext.Set[Nat]], t ext.Typed[ext.Fun[Nat, GateTerm[Type0]]], n ext.Typed[Nat], I ext.Typed[ext.Prod[Real, Real]], Q ext.Typed[GroupOps[Nat]], L, j ext.Typed[ext.Fun[Nat, Nat]], X, Y, R ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], α, β, τ, ι ext.Typed[ext.Op[Nat]], u ext.Typed[ext.Fun3[Nat, ext.Prod[Nat, Nat], Nat, Nat]], q, M, h, e, z ext.Typed[Real]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, C, Z, S, l, N, t, n, I, Q, L, j, X, Y, R, α, β, τ, ι, u, q, M, h, e, z)
+}
+
+type rawSlotReadingCostsReading struct{ fact Fact }
+
+func (th rawSlotReadingCostsReading) AsFact() Fact { return th.fact }
+
+func (th rawSlotReadingCostsThm) Read(instance any) rawSlotReadingCostsReading {
+	return rawSlotReadingCostsReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawSlotReadingCostsReading) At[Type0, Type1 TypePhantom](C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], Z ext.Typed[ext.Fun2[Nat, Type0, GroupOps[Nat]]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], l ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], N ext.Typed[ext.Set[Nat]], t ext.Typed[ext.Fun[Nat, GateTerm[Type0]]], n ext.Typed[Nat], I ext.Typed[ext.Prod[Real, Real]], Q ext.Typed[GroupOps[Nat]], L, j ext.Typed[ext.Fun[Nat, Nat]], X, Y, R ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], α, β, τ, ι ext.Typed[ext.Op[Nat]], u ext.Typed[ext.Fun3[Nat, ext.Prod[Nat, Nat], Nat, Nat]], q, M, h, e, z ext.Typed[Real]) Fact {
+	return th.fact.At(C, Z, S, l, N, t, n, I, Q, L, j, X, Y, R, α, β, τ, ι, u, q, M, h, e, z)
+}
+
+type rawSlotRefinementThm struct{ entry *registry.ProofEntry }
+
+func (th rawSlotRefinementThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawSlotRefinementThm) DepName() string { return th.entry.Name }
+
+func (th rawSlotRefinementThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawSlotRefinementThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th rawSlotRefinementThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], η, ε, M ext.Typed[Real], n ext.Typed[Nat], L ext.Typed[ext.Fun[Nat, Nat]], Q ext.Typed[GroupOps[Nat]], A_1 ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], F ext.Typed[FieldOps[Nat]], β, π ext.Typed[ext.Op[Nat]], V ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], ψ, γ ext.Typed[ext.Fun3[Nat, Nat, Nat, Nat]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, η, ε, M, n, L, Q, A_1, F, β, π, V, ψ, γ)
+}
+
+type rawSlotRefinementReading struct{ fact Fact }
+
+func (th rawSlotRefinementReading) AsFact() Fact { return th.fact }
+
+func (th rawSlotRefinementThm) Read(instance any) rawSlotRefinementReading {
+	return rawSlotRefinementReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawSlotRefinementReading) At(η, ε, M ext.Typed[Real], n ext.Typed[Nat], L ext.Typed[ext.Fun[Nat, Nat]], Q ext.Typed[GroupOps[Nat]], A_1 ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], F ext.Typed[FieldOps[Nat]], β, π ext.Typed[ext.Op[Nat]], V ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], ψ, γ ext.Typed[ext.Fun3[Nat, Nat, Nat, Nat]]) Fact {
+	return th.fact.At(η, ε, M, n, L, Q, A_1, F, β, π, V, ψ, γ)
+}
+
+type rawSlotRootDepthsThm struct{ entry *registry.ProofEntry }
+
+func (th rawSlotRootDepthsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawSlotRootDepthsThm) DepName() string { return th.entry.Name }
+
+func (th rawSlotRootDepthsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawSlotRootDepthsThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th rawSlotRootDepthsThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], η ext.Typed[Real], n ext.Typed[Nat], B, Y ext.Typed[GroupOps[Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], γ ext.Typed[ext.Op[Nat]], β ext.Typed[ext.Fun3[Nat, Nat, Nat, Nat]], l ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], r ext.Typed[ext.Fun3[GateTerm[Type0], Type0, ext.Fun[Nat, Nat], Nat]], L ext.Typed[ext.Fun[Nat, Nat]], Q ext.Typed[GroupOps[Nat]], μ ext.Typed[ext.Op[Nat]], b, c ext.Typed[ext.Fun2[ext.Prod[Nat, Nat], Nat, Nat]], u ext.Typed[ext.Fun3[Nat, ext.Prod[Nat, Nat], Nat, Nat]], M, ε, z ext.Typed[Real], w ext.Typed[ext.Prod[Nat, Nat]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, C, η, n, B, Y, X, γ, β, l, r, L, Q, μ, b, c, u, M, ε, z, w)
+}
+
+type rawSlotRootDepthsReading struct{ fact Fact }
+
+func (th rawSlotRootDepthsReading) AsFact() Fact { return th.fact }
+
+func (th rawSlotRootDepthsThm) Read(instance any) rawSlotRootDepthsReading {
+	return rawSlotRootDepthsReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawSlotRootDepthsReading) At[Type0, Type1 TypePhantom](C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], η ext.Typed[Real], n ext.Typed[Nat], B, Y ext.Typed[GroupOps[Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], γ ext.Typed[ext.Op[Nat]], β ext.Typed[ext.Fun3[Nat, Nat, Nat, Nat]], l ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], r ext.Typed[ext.Fun3[GateTerm[Type0], Type0, ext.Fun[Nat, Nat], Nat]], L ext.Typed[ext.Fun[Nat, Nat]], Q ext.Typed[GroupOps[Nat]], μ ext.Typed[ext.Op[Nat]], b, c ext.Typed[ext.Fun2[ext.Prod[Nat, Nat], Nat, Nat]], u ext.Typed[ext.Fun3[Nat, ext.Prod[Nat, Nat], Nat, Nat]], M, ε, z ext.Typed[Real], w ext.Typed[ext.Prod[Nat, Nat]]) Fact {
+	return th.fact.At(C, η, n, B, Y, X, γ, β, l, r, L, Q, μ, b, c, u, M, ε, z, w)
+}
+
+type rawSlotRoutingThm struct{ entry *registry.ProofEntry }
+
+func (th rawSlotRoutingThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawSlotRoutingThm) DepName() string { return th.entry.Name }
+
+func (th rawSlotRoutingThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawSlotRoutingThm) At(L ext.Typed[Nat]) Fact {
+	return At(th.entry, L)
+}
+
+type rawSlotStepThm struct{ entry *registry.ProofEntry }
+
+func (th rawSlotStepThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawSlotStepThm) DepName() string { return th.entry.Name }
+
+func (th rawSlotStepThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawSlotStepThm) At(L ext.Typed[Nat], Q ext.Typed[GroupOps[Nat]], A ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], F ext.Typed[FieldOps[Nat]], β, π ext.Typed[ext.Op[Nat]], V_1, V_2, V ext.Typed[GroupOps[Nat]], ψ_1, ψ_2, ψ, γ ext.Typed[ext.Op[Nat]], X, Y ext.Typed[GroupOps[Nat]], u, v ext.Typed[ext.Fun2[ext.Prod[Nat, Nat], Nat, Nat]], σ_1, σ_2, φ_1, φ_2 ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return At(th.entry, L, Q, A, F, β, π, V_1, V_2, V, ψ_1, ψ_2, ψ, γ, X, Y, u, v, σ_1, σ_2, φ_1, φ_2)
+}
+
+type rawSlotStepReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th rawSlotStepReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th rawSlotStepThm) Read[S interface {
+	proof.StructurePhantom
+	abelian_group.AbelianGroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) rawSlotStepReading[Car0] {
+	return rawSlotStepReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th rawSlotStepReading[Car0]) At(L ext.Typed[Nat], A ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], F ext.Typed[FieldOps[Nat]], β, π ext.Typed[ext.Op[Nat]], V_1, V_2, V ext.Typed[GroupOps[Nat]], ψ_1, ψ_2, ψ, γ ext.Typed[ext.Op[Nat]], X, Y ext.Typed[GroupOps[Nat]], u, v ext.Typed[ext.Fun2[ext.Prod[Nat, Nat], Nat, Nat]], σ_1, σ_2, φ_1, φ_2 ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.fact.At(L, A, F, β, π, V_1, V_2, V, ψ_1, ψ_2, ψ, γ, X, Y, u, v, σ_1, σ_2, φ_1, φ_2)
+}
+
+type rawSlotTemperatureThm struct{ entry *registry.ProofEntry }
+
+func (th rawSlotTemperatureThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawSlotTemperatureThm) DepName() string { return th.entry.Name }
+
+func (th rawSlotTemperatureThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawSlotTemperatureThm) Inst(bindD, bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA, bindB)
+}
+
+func (th rawSlotTemperatureThm) At[Type0, Type1, Type2 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], s ext.Typed[ext.Set[Type2]], X, Y, Z, Q ext.Typed[GroupOps[Nat]], γ, β ext.Typed[ext.Op[Nat]], u, v ext.Typed[ext.Fun2[Type2, Nat, Nat]], d ext.Typed[ext.Fun2[Nat, Type2, Nat]], r ext.Typed[ext.Fun[Nat, Nat]], I, J, L ext.Typed[ext.Prod[Real, Real]], f, g, y ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Nat]], a, b ext.Typed[ext.Fun[Type2, Real]], h ext.Typed[Real]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindB[Type2]()).At(U, K, ν, p, C, s, X, Y, Z, Q, γ, β, u, v, d, r, I, J, L, f, g, y, a, b, h)
+}
+
+type rawSlotTemperatureReading struct{ fact Fact }
+
+func (th rawSlotTemperatureReading) AsFact() Fact { return th.fact }
+
+func (th rawSlotTemperatureThm) Read(instance any) rawSlotTemperatureReading {
+	return rawSlotTemperatureReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawSlotTemperatureReading) At[Type0, Type1, Type2 TypePhantom](C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], s ext.Typed[ext.Set[Type2]], X, Y, Z, Q ext.Typed[GroupOps[Nat]], γ, β ext.Typed[ext.Op[Nat]], u, v ext.Typed[ext.Fun2[Type2, Nat, Nat]], d ext.Typed[ext.Fun2[Nat, Type2, Nat]], r ext.Typed[ext.Fun[Nat, Nat]], I, J, L ext.Typed[ext.Prod[Real, Real]], f, g, y ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Nat]], a, b ext.Typed[ext.Fun[Type2, Real]], h ext.Typed[Real]) Fact {
+	return th.fact.At(C, s, X, Y, Z, Q, γ, β, u, v, d, r, I, J, L, f, g, y, a, b, h)
+}
+
+type rawSlotTreeTemperatureThm struct{ entry *registry.ProofEntry }
+
+func (th rawSlotTreeTemperatureThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawSlotTreeTemperatureThm) DepName() string { return th.entry.Name }
+
+func (th rawSlotTreeTemperatureThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawSlotTreeTemperatureThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th rawSlotTreeTemperatureThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], η ext.Typed[Real], n ext.Typed[Nat], B, Y ext.Typed[GroupOps[Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], γ ext.Typed[ext.Op[Nat]], β ext.Typed[ext.Fun3[Nat, Nat, Nat, Nat]], l ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], r ext.Typed[ext.Fun3[GateTerm[Type0], Type0, ext.Fun[Nat, Nat], Nat]], L ext.Typed[ext.Fun[Nat, Nat]], Q ext.Typed[GroupOps[Nat]], μ ext.Typed[ext.Op[Nat]], b, c ext.Typed[ext.Fun2[ext.Prod[Nat, Nat], Nat, Nat]], u ext.Typed[ext.Fun3[Nat, ext.Prod[Nat, Nat], Nat, Nat]], H ext.Typed[ext.Fun2[Nat, ext.Prod[Nat, Nat], Real]], T ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Real]], w ext.Typed[ext.Prod[Nat, Nat]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, C, η, n, B, Y, X, γ, β, l, r, L, Q, μ, b, c, u, H, T, w)
+}
+
+type rawSlotTreeTemperatureReading struct{ fact Fact }
+
+func (th rawSlotTreeTemperatureReading) AsFact() Fact { return th.fact }
+
+func (th rawSlotTreeTemperatureThm) Read(instance any) rawSlotTreeTemperatureReading {
+	return rawSlotTreeTemperatureReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawSlotTreeTemperatureReading) At[Type0, Type1 TypePhantom](C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], η ext.Typed[Real], n ext.Typed[Nat], B, Y ext.Typed[GroupOps[Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], γ ext.Typed[ext.Op[Nat]], β ext.Typed[ext.Fun3[Nat, Nat, Nat, Nat]], l ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], r ext.Typed[ext.Fun3[GateTerm[Type0], Type0, ext.Fun[Nat, Nat], Nat]], L ext.Typed[ext.Fun[Nat, Nat]], Q ext.Typed[GroupOps[Nat]], μ ext.Typed[ext.Op[Nat]], b, c ext.Typed[ext.Fun2[ext.Prod[Nat, Nat], Nat, Nat]], u ext.Typed[ext.Fun3[Nat, ext.Prod[Nat, Nat], Nat, Nat]], H ext.Typed[ext.Fun2[Nat, ext.Prod[Nat, Nat], Real]], T ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Real]], w ext.Typed[ext.Prod[Nat, Nat]]) Fact {
+	return th.fact.At(C, η, n, B, Y, X, γ, β, l, r, L, Q, μ, b, c, u, H, T, w)
+}
+
+type rawSlotTruncationThm struct{ entry *registry.ProofEntry }
+
+func (th rawSlotTruncationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawSlotTruncationThm) DepName() string { return th.entry.Name }
+
+func (th rawSlotTruncationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawSlotTruncationThm) At(L, j ext.Typed[Nat], Q, Y ext.Typed[GroupOps[Nat]], τ ext.Typed[ext.Fun[Nat, Nat]], f ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Nat]]) Fact {
+	return At(th.entry, L, j, Q, Y, τ, f)
+}
+
+type rawSlotTruncationReading struct{ fact Fact }
+
+func (th rawSlotTruncationReading) AsFact() Fact { return th.fact }
+
+func (th rawSlotTruncationThm) Read(instance any) rawSlotTruncationReading {
+	return rawSlotTruncationReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawSlotTruncationReading) At(Q, Y ext.Typed[GroupOps[Nat]], τ ext.Typed[ext.Fun[Nat, Nat]], f ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Nat]]) Fact {
+	return th.fact.At(Q, Y, τ, f)
+}
+
+type rawUniformBudgetThm struct{ entry *registry.ProofEntry }
+
+func (th rawUniformBudgetThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawUniformBudgetThm) DepName() string { return th.entry.Name }
+
+func (th rawUniformBudgetThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawUniformBudgetThm) At(A ext.Typed[Nat], C ext.Typed[Real]) Fact {
+	return At(th.entry, A, C)
+}
+
+type rawWidthBoundThm struct{ entry *registry.ProofEntry }
+
+func (th rawWidthBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rawWidthBoundThm) DepName() string { return th.entry.Name }
+
+func (th rawWidthBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rawWidthBoundThm) At(E ext.Typed[FieldOps[Complex]], x ext.Typed[Real], G ext.Typed[Nat], F ext.Typed[ext.Set[Nat]], p, d, a_1, a_2, n ext.Typed[Nat], δ ext.Typed[Complex]) Fact {
+	return At(th.entry, E, x, G, F, p, d, a_1, a_2, n, δ)
+}
+
+type rawWidthBoundReading struct{ fact Fact }
+
+func (th rawWidthBoundReading) AsFact() Fact { return th.fact }
+
+func (th rawWidthBoundThm) Read(instance any) rawWidthBoundReading {
+	return rawWidthBoundReading{fact: Read(th.entry, instance)}
+}
+
+func (th rawWidthBoundReading) At(x ext.Typed[Real], G ext.Typed[Nat], F ext.Typed[ext.Set[Nat]], p, d, a_1, a_2, n ext.Typed[Nat], δ ext.Typed[Complex]) Fact {
+	return th.fact.At(x, G, F, p, d, a_1, a_2, n, δ)
 }
 
 type rawWidthDefThm struct{ entry *registry.ProofEntry }
@@ -1449,6 +5738,38 @@ func (th residueCodeDefThm) At(E ext.Typed[FieldOps[Complex]], n, m ext.Typed[Na
 	return At(th.entry, E, n, m)
 }
 
+type residueCodesDefThm struct{ entry *registry.ProofEntry }
+
+func (th residueCodesDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th residueCodesDefThm) DepName() string { return th.entry.Name }
+
+func (th residueCodesDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th residueCodesDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th residueCodesDefThm) At(F ext.Typed[FieldOps[Nat]], V ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], ψ, γ ext.Typed[ext.Fun3[Nat, Nat, Nat, Nat]]) Fact {
+	return At(th.entry, F, V, ψ, γ)
+}
+
+type residueConvolutionCodesDefThm struct{ entry *registry.ProofEntry }
+
+func (th residueConvolutionCodesDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th residueConvolutionCodesDefThm) DepName() string { return th.entry.Name }
+
+func (th residueConvolutionCodesDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th residueConvolutionCodesDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th residueConvolutionCodesDefThm) At(K ext.Typed[FieldOps[Complex]], q ext.Typed[ext.Set[Complex]], F ext.Typed[FieldOps[Nat]], W ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], ψ, γ ext.Typed[ext.Fun3[Nat, Nat, Nat, Nat]]) Fact {
+	return At(th.entry, K, q, F, W, ψ, γ)
+}
+
 type rootSectorDefThm struct{ entry *registry.ProofEntry }
 
 func (th rootSectorDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1463,6 +5784,86 @@ func (th rootSectorDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th rootSectorDefThm) At(η ext.Typed[Real]) Fact {
 	return At(th.entry, η)
+}
+
+type slotCodesDefThm struct{ entry *registry.ProofEntry }
+
+func (th slotCodesDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th slotCodesDefThm) DepName() string { return th.entry.Name }
+
+func (th slotCodesDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th slotCodesDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th slotCodesDefThm) At(l ext.Typed[Nat], F ext.Typed[FieldOps[Nat]], V ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], ψ, γ ext.Typed[ext.Fun3[Nat, Nat, Nat, Nat]]) Fact {
+	return At(th.entry, l, F, V, ψ, γ)
+}
+
+type slotGradesDefThm struct{ entry *registry.ProofEntry }
+
+func (th slotGradesDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th slotGradesDefThm) DepName() string { return th.entry.Name }
+
+func (th slotGradesDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th slotGradesDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th slotGradesDefThm) At(l ext.Typed[Nat], Q ext.Typed[GroupOps[Nat]], β ext.Typed[ext.Op[Nat]], A_1 ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], F ext.Typed[FieldOps[Nat]], π ext.Typed[ext.Op[Nat]]) Fact {
+	return At(th.entry, l, Q, β, A_1, F, π)
+}
+
+type slotGroupDefThm struct{ entry *registry.ProofEntry }
+
+func (th slotGroupDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th slotGroupDefThm) DepName() string { return th.entry.Name }
+
+func (th slotGroupDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th slotGroupDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th slotGroupDefThm) At(L ext.Typed[Nat], Q ext.Typed[GroupOps[Nat]], A_1 ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], π ext.Typed[ext.Op[Nat]], V ext.Typed[GroupOps[Nat]], ψ ext.Typed[ext.Op[Nat]], X ext.Typed[GroupOps[Nat]], u ext.Typed[ext.Fun2[ext.Prod[Nat, Nat], Nat, Nat]], σ, φ ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return At(th.entry, L, Q, A_1, π, V, ψ, X, u, σ, φ)
+}
+
+type slotPositionsDefThm struct{ entry *registry.ProofEntry }
+
+func (th slotPositionsDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th slotPositionsDefThm) DepName() string { return th.entry.Name }
+
+func (th slotPositionsDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th slotPositionsDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th slotPositionsDefThm) At(n ext.Typed[Nat]) Fact {
+	return At(th.entry, n)
+}
+
+type slotTreeDefThm struct{ entry *registry.ProofEntry }
+
+func (th slotTreeDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th slotTreeDefThm) DepName() string { return th.entry.Name }
+
+func (th slotTreeDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th slotTreeDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th slotTreeDefThm) At(η, ε ext.Typed[Real], n ext.Typed[Nat], L ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return At(th.entry, η, ε, n, L)
 }
 
 type symbolMarkersDefThm struct{ entry *registry.ProofEntry }
@@ -1481,150 +5882,6 @@ func (th symbolMarkersDefThm) At(𝒲 ext.Typed[DoubleWindow], s ext.Typed[Nat],
 	return At(th.entry, 𝒲, s, t)
 }
 
-type systemCostDefThm struct{ entry *registry.ProofEntry }
-
-func (th systemCostDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th systemCostDefThm) DepName() string { return th.entry.Name }
-
-func (th systemCostDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th systemCostDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th systemCostDefThm) At(C ext.Typed[ext.Fun[WindowTest, Real]], E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], F ext.Typed[ext.Set[Nat]], Y ext.Typed[PacketSystem], f, L, r ext.Typed[Nat], m ext.Typed[ext.Fun2[Nat, Nat, Complex]], h ext.Typed[ext.Fun[Nat, Real]]) Fact {
-	return At(th.entry, C, E, Θ, x, G, δ, μ, F, Y, f, L, r, m, h)
-}
-
-type systemCountDefThm struct{ entry *registry.ProofEntry }
-
-func (th systemCountDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th systemCountDefThm) DepName() string { return th.entry.Name }
-
-func (th systemCountDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th systemCountDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th systemCountDefThm) At(a ext.Typed[Nat], b ext.Typed[ext.Fun2[Nat, Nat, TreePacket]], c ext.Typed[ext.Fun2[Nat, Nat, Complex]], d ext.Typed[ext.Fun[Nat, Real]], e ext.Typed[Real], f, g ext.Typed[ext.Fun[Nat, Real]]) Fact {
-	return At(th.entry, a, b, c, d, e, f, g)
-}
-
-type systemDepthDefThm struct{ entry *registry.ProofEntry }
-
-func (th systemDepthDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th systemDepthDefThm) DepName() string { return th.entry.Name }
-
-func (th systemDepthDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th systemDepthDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th systemDepthDefThm) At(a ext.Typed[Nat], b ext.Typed[ext.Fun2[Nat, Nat, TreePacket]], c ext.Typed[ext.Fun2[Nat, Nat, Complex]], d ext.Typed[ext.Fun[Nat, Real]], e ext.Typed[Real], f, g ext.Typed[ext.Fun[Nat, Real]]) Fact {
-	return At(th.entry, a, b, c, d, e, f, g)
-}
-
-type systemPacketDefThm struct{ entry *registry.ProofEntry }
-
-func (th systemPacketDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th systemPacketDefThm) DepName() string { return th.entry.Name }
-
-func (th systemPacketDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th systemPacketDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th systemPacketDefThm) At(a ext.Typed[Nat], b ext.Typed[ext.Fun2[Nat, Nat, TreePacket]], c ext.Typed[ext.Fun2[Nat, Nat, Complex]], d ext.Typed[ext.Fun[Nat, Real]], e ext.Typed[Real], f, g ext.Typed[ext.Fun[Nat, Real]]) Fact {
-	return At(th.entry, a, b, c, d, e, f, g)
-}
-
-type systemPrimeDefThm struct{ entry *registry.ProofEntry }
-
-func (th systemPrimeDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th systemPrimeDefThm) DepName() string { return th.entry.Name }
-
-func (th systemPrimeDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th systemPrimeDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th systemPrimeDefThm) At(a ext.Typed[Nat], b ext.Typed[ext.Fun2[Nat, Nat, TreePacket]], c ext.Typed[ext.Fun2[Nat, Nat, Complex]], d ext.Typed[ext.Fun[Nat, Real]], e ext.Typed[Real], f, g ext.Typed[ext.Fun[Nat, Real]]) Fact {
-	return At(th.entry, a, b, c, d, e, f, g)
-}
-
-type systemReserveDefThm struct{ entry *registry.ProofEntry }
-
-func (th systemReserveDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th systemReserveDefThm) DepName() string { return th.entry.Name }
-
-func (th systemReserveDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th systemReserveDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th systemReserveDefThm) At(a ext.Typed[Nat], b ext.Typed[ext.Fun2[Nat, Nat, TreePacket]], c ext.Typed[ext.Fun2[Nat, Nat, Complex]], d ext.Typed[ext.Fun[Nat, Real]], e ext.Typed[Real], f, g ext.Typed[ext.Fun[Nat, Real]]) Fact {
-	return At(th.entry, a, b, c, d, e, f, g)
-}
-
-type systemScaleDefThm struct{ entry *registry.ProofEntry }
-
-func (th systemScaleDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th systemScaleDefThm) DepName() string { return th.entry.Name }
-
-func (th systemScaleDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th systemScaleDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th systemScaleDefThm) At(a ext.Typed[Nat], b ext.Typed[ext.Fun2[Nat, Nat, TreePacket]], c ext.Typed[ext.Fun2[Nat, Nat, Complex]], d ext.Typed[ext.Fun[Nat, Real]], e ext.Typed[Real], f, g ext.Typed[ext.Fun[Nat, Real]]) Fact {
-	return At(th.entry, a, b, c, d, e, f, g)
-}
-
-type systemTestDefThm struct{ entry *registry.ProofEntry }
-
-func (th systemTestDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th systemTestDefThm) DepName() string { return th.entry.Name }
-
-func (th systemTestDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th systemTestDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th systemTestDefThm) At(E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], F ext.Typed[ext.Set[Nat]], Y ext.Typed[PacketSystem], f, L, r ext.Typed[Nat], m ext.Typed[ext.Fun2[Nat, Nat, Complex]], h ext.Typed[ext.Fun[Nat, Real]]) Fact {
-	return At(th.entry, E, Θ, x, G, δ, μ, F, Y, f, L, r, m, h)
-}
-
-type systemWidthDefThm struct{ entry *registry.ProofEntry }
-
-func (th systemWidthDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th systemWidthDefThm) DepName() string { return th.entry.Name }
-
-func (th systemWidthDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th systemWidthDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th systemWidthDefThm) At(a ext.Typed[Nat], b ext.Typed[ext.Fun2[Nat, Nat, TreePacket]], c ext.Typed[ext.Fun2[Nat, Nat, Complex]], d ext.Typed[ext.Fun[Nat, Real]], e ext.Typed[Real], f, g ext.Typed[ext.Fun[Nat, Real]]) Fact {
-	return At(th.entry, a, b, c, d, e, f, g)
-}
-
 type treeConvolutionSaturationThm struct{ entry *registry.ProofEntry }
 
 func (th treeConvolutionSaturationThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1635,6 +5892,34 @@ func (th treeConvolutionSaturationThm) AsFact() Fact { return proof.NamedFact(th
 
 func (th treeConvolutionSaturationThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
+}
+
+type treeDeficitBoundThm struct{ entry *registry.ProofEntry }
+
+func (th treeDeficitBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th treeDeficitBoundThm) DepName() string { return th.entry.Name }
+
+func (th treeDeficitBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th treeDeficitBoundThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th treeDeficitBoundThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], n ext.Typed[Nat], T, F ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Real, Type0, Real]]], A, u ext.Typed[Real], R, G ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.Inst[Type0]().At(U, n, T, F, A, u, R, G)
+}
+
+type treeDeficitBoundReading struct{ fact Fact }
+
+func (th treeDeficitBoundReading) AsFact() Fact { return th.fact }
+
+func (th treeDeficitBoundThm) Read(instance any) treeDeficitBoundReading {
+	return treeDeficitBoundReading{fact: Read(th.entry, instance)}
+}
+
+func (th treeDeficitBoundReading) At[Type0 TypePhantom](n ext.Typed[Nat], T, F ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Real, Type0, Real]]], A, u ext.Typed[Real], R, G ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.fact.At(n, T, F, A, u, R, G)
 }
 
 type treeDeficitRecursionThm struct{ entry *registry.ProofEntry }
@@ -1659,6 +5944,50 @@ func (th treeDeficitRecursionThm) Read(instance any) treeDeficitRecursionReading
 
 func (th treeDeficitRecursionReading) At(n ext.Typed[Nat], η ext.Typed[Real], Y, B ext.Typed[GroupOps[Nat]], X ext.Typed[ext.Fun2[Nat, Nat, GroupOps[Nat]]], γ ext.Typed[ext.Op[Nat]], β ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Nat, Nat, Nat]]], u ext.Typed[Real], d, j ext.Typed[Nat]) Fact {
 	return th.fact.At(n, η, Y, B, X, γ, β, u, d, j)
+}
+
+type treeGateDefThm struct{ entry *registry.ProofEntry }
+
+func (th treeGateDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th treeGateDefThm) DepName() string { return th.entry.Name }
+
+func (th treeGateDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th treeGateDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th treeGateDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th treeGateDefThm) At[Type0 TypePhantom](η ext.Typed[Real], n ext.Typed[Nat], γ ext.Typed[ext.Op[Nat]], Y ext.Typed[GroupOps[Nat]], β ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Nat, Nat, Nat]]], X ext.Typed[ext.Fun2[Nat, Nat, GroupOps[Nat]]]) Fact {
+	return th.Inst[Type0]().At(η, n, γ, Y, β, X)
+}
+
+type treeGatePitchThm struct{ entry *registry.ProofEntry }
+
+func (th treeGatePitchThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th treeGatePitchThm) DepName() string { return th.entry.Name }
+
+func (th treeGatePitchThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th treeGatePitchThm) At(n ext.Typed[Nat]) Fact {
+	return At(th.entry, n)
+}
+
+type treeGateSectorsThm struct{ entry *registry.ProofEntry }
+
+func (th treeGateSectorsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th treeGateSectorsThm) DepName() string { return th.entry.Name }
+
+func (th treeGateSectorsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th treeGateSectorsThm) At(n ext.Typed[Nat]) Fact {
+	return At(th.entry, n)
 }
 
 type treePacketEqThm struct{ entry *registry.ProofEntry }
@@ -1729,6 +6058,50 @@ func (th treePacketRecursionThm) At[Type0 TypePhantom](tree_packet_of_ ext.Typed
 	return th.Inst[Type0]().At(tree_packet_of_)
 }
 
+type treeReductionFormedThm struct{ entry *registry.ProofEntry }
+
+func (th treeReductionFormedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th treeReductionFormedThm) DepName() string { return th.entry.Name }
+
+func (th treeReductionFormedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th treeReductionFormedThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th treeReductionFormedThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], η, s ext.Typed[Real], n ext.Typed[Nat], X ext.Typed[ext.Fun[Type0, GroupOps[Nat]]], φ ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Int], Nat]], β ext.Typed[ext.Fun3[Type0, Nat, Nat, Nat]]) Fact {
+	return th.Inst[Type0]().At(U, η, s, n, X, φ, β)
+}
+
+type treeReductionFormedReading struct{ fact Fact }
+
+func (th treeReductionFormedReading) AsFact() Fact { return th.fact }
+
+func (th treeReductionFormedThm) Read(instance any) treeReductionFormedReading {
+	return treeReductionFormedReading{fact: Read(th.entry, instance)}
+}
+
+func (th treeReductionFormedReading) At[Type0 TypePhantom](η, s ext.Typed[Real], n ext.Typed[Nat], X ext.Typed[ext.Fun[Type0, GroupOps[Nat]]], φ ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Int], Nat]], β ext.Typed[ext.Fun3[Type0, Nat, Nat, Nat]]) Fact {
+	return th.fact.At(η, s, n, X, φ, β)
+}
+
+type treeSectorAnglesDefThm struct{ entry *registry.ProofEntry }
+
+func (th treeSectorAnglesDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th treeSectorAnglesDefThm) DepName() string { return th.entry.Name }
+
+func (th treeSectorAnglesDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th treeSectorAnglesDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th treeSectorAnglesDefThm) At(Θ ext.Typed[ext.Set[Real]], η ext.Typed[Real], n ext.Typed[Nat]) Fact {
+	return At(th.entry, Θ, η, n)
+}
+
 type treeSectorSharesThm struct{ entry *registry.ProofEntry }
 
 func (th treeSectorSharesThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1739,6 +6112,50 @@ func (th treeSectorSharesThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th treeSectorSharesThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
+}
+
+type treeShadowTappedThm struct{ entry *registry.ProofEntry }
+
+func (th treeShadowTappedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th treeShadowTappedThm) DepName() string { return th.entry.Name }
+
+func (th treeShadowTappedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th treeShadowTappedThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th treeShadowTappedThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], γ ext.Typed[ext.Fun3[Nat, Nat, Nat, Int]], d ext.Typed[Nat], η, s ext.Typed[Real], n ext.Typed[Nat], v ext.Typed[ext.Fun[Nat, ext.Fun3[Type0, ext.Fun[Nat, Nat], Nat, Int]]], w ext.Typed[ext.Fun3[Type0, ext.Fun[Nat, Nat], Nat, Int]], h ext.Typed[Real], X ext.Typed[ext.Fun[Type0, GroupOps[Nat]]], φ ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Int], Nat]], μ ext.Typed[ext.Fun3[Type0, Nat, Nat, Nat]], a ext.Typed[Real]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, C, γ, d, η, s, n, v, w, h, X, φ, μ, a)
+}
+
+type treeShadowTappedReading struct{ fact Fact }
+
+func (th treeShadowTappedReading) AsFact() Fact { return th.fact }
+
+func (th treeShadowTappedThm) Read(instance any) treeShadowTappedReading {
+	return treeShadowTappedReading{fact: Read(th.entry, instance)}
+}
+
+func (th treeShadowTappedReading) At[Type0, Type1 TypePhantom](C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], γ ext.Typed[ext.Fun3[Nat, Nat, Nat, Int]], d ext.Typed[Nat], η, s ext.Typed[Real], n ext.Typed[Nat], v ext.Typed[ext.Fun[Nat, ext.Fun3[Type0, ext.Fun[Nat, Nat], Nat, Int]]], w ext.Typed[ext.Fun3[Type0, ext.Fun[Nat, Nat], Nat, Int]], h ext.Typed[Real], X ext.Typed[ext.Fun[Type0, GroupOps[Nat]]], φ ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Int], Nat]], μ ext.Typed[ext.Fun3[Type0, Nat, Nat, Nat]], a ext.Typed[Real]) Fact {
+	return th.fact.At(C, γ, d, η, s, n, v, w, h, X, φ, μ, a)
+}
+
+type treeSharesDefThm struct{ entry *registry.ProofEntry }
+
+func (th treeSharesDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th treeSharesDefThm) DepName() string { return th.entry.Name }
+
+func (th treeSharesDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th treeSharesDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th treeSharesDefThm) At(η, ε ext.Typed[Real], n ext.Typed[Nat]) Fact {
+	return At(th.entry, η, ε, n)
 }
 
 type treeTermDefThm struct{ entry *registry.ProofEntry }
@@ -1761,6 +6178,33 @@ func (th treeTermDefThm) At[Type0 TypePhantom](η, S ext.Typed[Real], n ext.Type
 	return th.Inst[Type0]().At(η, S, n)
 }
 
+type treeVectorGatesThm struct{ entry *registry.ProofEntry }
+
+func (th treeVectorGatesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th treeVectorGatesThm) DepName() string { return th.entry.Name }
+
+func (th treeVectorGatesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th treeVectorGatesThm) At(n ext.Typed[Nat], F ext.Typed[FieldOps[Nat]], k ext.Typed[Nat], Y, B ext.Typed[GroupOps[Nat]], υ, χ ext.Typed[ext.Op[Nat]], X ext.Typed[ext.Fun2[Nat, Nat, GroupOps[Nat]]], ψ ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Nat, Nat, Nat]]], γ ext.Typed[ext.Op[Nat]], β ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Nat, Nat, Nat]]]) Fact {
+	return At(th.entry, n, F, k, Y, B, υ, χ, X, ψ, γ, β)
+}
+
+type treeVectorGatesReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th treeVectorGatesReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th treeVectorGatesThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) treeVectorGatesReading[Car0] {
+	return treeVectorGatesReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th treeVectorGatesReading[Car0]) At(n, k ext.Typed[Nat], Y, B ext.Typed[GroupOps[Nat]], υ, χ ext.Typed[ext.Op[Nat]], X ext.Typed[ext.Fun2[Nat, Nat, GroupOps[Nat]]], ψ ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Nat, Nat, Nat]]], γ ext.Typed[ext.Op[Nat]], β ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Nat, Nat, Nat]]]) Fact {
+	return th.fact.At(n, k, Y, B, υ, χ, X, ψ, γ, β)
+}
+
 type vectorCodingDefThm struct{ entry *registry.ProofEntry }
 
 func (th vectorCodingDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1775,6 +6219,1120 @@ func (th vectorCodingDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th vectorCodingDefThm) At(F ext.Typed[FieldOps[Nat]], N ext.Typed[Nat], X ext.Typed[GroupOps[Nat]], ψ ext.Typed[ext.Op[Nat]]) Fact {
 	return At(th.entry, F, N, X, ψ)
+}
+
+type vectorCodingExistsThm struct{ entry *registry.ProofEntry }
+
+func (th vectorCodingExistsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th vectorCodingExistsThm) DepName() string { return th.entry.Name }
+
+func (th vectorCodingExistsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th vectorCodingExistsThm) At(F ext.Typed[FieldOps[Nat]], N ext.Typed[Nat]) Fact {
+	return At(th.entry, F, N)
+}
+
+type vectorCodingExistsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th vectorCodingExistsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th vectorCodingExistsThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) vectorCodingExistsReading[Car0] {
+	return vectorCodingExistsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th vectorCodingExistsReading[Car0]) At(N ext.Typed[Nat]) Fact {
+	return th.fact.At(N)
+}
+
+type vectorCodingMapThm struct{ entry *registry.ProofEntry }
+
+func (th vectorCodingMapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th vectorCodingMapThm) DepName() string { return th.entry.Name }
+
+func (th vectorCodingMapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th vectorCodingMapThm) At(F ext.Typed[FieldOps[Nat]], L ext.Typed[Nat], X, Y ext.Typed[GroupOps[Nat]], ψ, h ext.Typed[ext.Op[Nat]]) Fact {
+	return At(th.entry, F, L, X, Y, ψ, h)
+}
+
+type vectorCodingMapReading struct{ fact Fact }
+
+func (th vectorCodingMapReading) AsFact() Fact { return th.fact }
+
+func (th vectorCodingMapThm) Read(instance any) vectorCodingMapReading {
+	return vectorCodingMapReading{fact: Read(th.entry, instance)}
+}
+
+func (th vectorCodingMapReading) At(X ext.Typed[GroupOps[Nat]], h ext.Typed[ext.Op[Nat]]) Fact {
+	return th.fact.At(X, h)
+}
+
+type vectorCodingProjectionsThm struct{ entry *registry.ProofEntry }
+
+func (th vectorCodingProjectionsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th vectorCodingProjectionsThm) DepName() string { return th.entry.Name }
+
+func (th vectorCodingProjectionsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th vectorCodingProjectionsThm) At(F ext.Typed[FieldOps[Nat]], m ext.Typed[Nat], X ext.Typed[GroupOps[Nat]], ψ ext.Typed[ext.Op[Nat]]) Fact {
+	return At(th.entry, F, m, X, ψ)
+}
+
+type vectorCodingProjectionsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th vectorCodingProjectionsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th vectorCodingProjectionsThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) vectorCodingProjectionsReading[Car0] {
+	return vectorCodingProjectionsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th vectorCodingProjectionsReading[Car0]) At(m ext.Typed[Nat], X ext.Typed[GroupOps[Nat]], ψ ext.Typed[ext.Op[Nat]]) Fact {
+	return th.fact.At(m, X, ψ)
+}
+
+type vectorCodingRangeThm struct{ entry *registry.ProofEntry }
+
+func (th vectorCodingRangeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th vectorCodingRangeThm) DepName() string { return th.entry.Name }
+
+func (th vectorCodingRangeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th vectorCodingRangeThm) At(F ext.Typed[FieldOps[Nat]], m ext.Typed[Nat], X ext.Typed[GroupOps[Nat]], ψ ext.Typed[ext.Op[Nat]], j ext.Typed[Nat]) Fact {
+	return At(th.entry, F, m, X, ψ, j)
+}
+
+type vectorCodingRangeReading struct{ fact Fact }
+
+func (th vectorCodingRangeReading) AsFact() Fact { return th.fact }
+
+func (th vectorCodingRangeThm) Read(instance any) vectorCodingRangeReading {
+	return vectorCodingRangeReading{fact: Read(th.entry, instance)}
+}
+
+func (th vectorCodingRangeReading) At(j ext.Typed[Nat]) Fact {
+	return th.fact.At(j)
+}
+
+type vectorConvolutionGateThm struct{ entry *registry.ProofEntry }
+
+func (th vectorConvolutionGateThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th vectorConvolutionGateThm) DepName() string { return th.entry.Name }
+
+func (th vectorConvolutionGateThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th vectorConvolutionGateThm) At(F ext.Typed[FieldOps[Nat]], N ext.Typed[Nat], X, Y, Z ext.Typed[GroupOps[Nat]], χ, ψ, υ ext.Typed[ext.Op[Nat]]) Fact {
+	return At(th.entry, F, N, X, Y, Z, χ, ψ, υ)
+}
+
+type vectorConvolutionGateReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th vectorConvolutionGateReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th vectorConvolutionGateThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) vectorConvolutionGateReading[Car0] {
+	return vectorConvolutionGateReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th vectorConvolutionGateReading[Car0]) At(N ext.Typed[Nat], X, Y, Z ext.Typed[GroupOps[Nat]], χ, ψ, υ ext.Typed[ext.Op[Nat]]) Fact {
+	return th.fact.At(N, X, Y, Z, χ, ψ, υ)
+}
+
+type vectorDigitProductReadingsThm struct{ entry *registry.ProofEntry }
+
+func (th vectorDigitProductReadingsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th vectorDigitProductReadingsThm) DepName() string { return th.entry.Name }
+
+func (th vectorDigitProductReadingsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th vectorDigitProductReadingsThm) Inst(bindP, bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindP, bindD, bindA)
+}
+
+func (th vectorDigitProductReadingsThm) At[Type0, Type1, Type2 TypePhantom](B ext.Typed[ext.Set[Type0]], δ ext.Typed[ext.Fun[Nat, Type0]], r ext.Typed[Nat], m ext.Typed[ext.Fun[Type0, Nat]], k ext.Typed[ext.Fun[Nat, Nat]], T ext.Typed[ext.Fun2[Type0, Nat, GateTerm[Type1]]], F ext.Typed[ext.Fun3[Type0, Type1, Nat, ConeProbe[Type2]]], t ext.Typed[ext.Fun2[Nat, Nat, GateTerm[Type1]]], L ext.Typed[ext.Fun3[Nat, Type1, Nat, ConeProbe[Type2]]]) Fact {
+	return th.Inst(TypeBinder.BindP[Type0](), TypeBinder.BindD[Type1](), TypeBinder.BindA[Type2]()).At(B, δ, r, m, k, T, F, t, L)
+}
+
+type vectorProjectedCostLowerThm struct{ entry *registry.ProofEntry }
+
+func (th vectorProjectedCostLowerThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th vectorProjectedCostLowerThm) DepName() string { return th.entry.Name }
+
+func (th vectorProjectedCostLowerThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th vectorProjectedCostLowerThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th vectorProjectedCostLowerThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], Z ext.Typed[ext.Fun2[Nat, Type0, GroupOps[Nat]]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], l ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], N ext.Typed[ext.Set[Nat]], t ext.Typed[GateTerm[Type0]], X ext.Typed[GroupOps[Nat]], F ext.Typed[FieldOps[Nat]], m ext.Typed[Nat], ψ ext.Typed[ext.Op[Nat]], I ext.Typed[ext.Prod[Real, Real]], a, c, h, d ext.Typed[Real]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, C, Z, S, l, N, t, X, F, m, ψ, I, a, c, h, d)
+}
+
+type vectorProjectedCostLowerReading struct{ fact Fact }
+
+func (th vectorProjectedCostLowerReading) AsFact() Fact { return th.fact }
+
+func (th vectorProjectedCostLowerThm) Read(instance any) vectorProjectedCostLowerReading {
+	return vectorProjectedCostLowerReading{fact: Read(th.entry, instance)}
+}
+
+func (th vectorProjectedCostLowerReading) At[Type0, Type1 TypePhantom](C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], Z ext.Typed[ext.Fun2[Nat, Type0, GroupOps[Nat]]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], l ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], N ext.Typed[ext.Set[Nat]], t ext.Typed[GateTerm[Type0]], X ext.Typed[GroupOps[Nat]], F ext.Typed[FieldOps[Nat]], m ext.Typed[Nat], ψ ext.Typed[ext.Op[Nat]], I ext.Typed[ext.Prod[Real, Real]], a, c, h, d ext.Typed[Real]) Fact {
+	return th.fact.At(C, Z, S, l, N, t, X, F, m, ψ, I, a, c, h, d)
+}
+
+type vectorTapCostLowerThm struct{ entry *registry.ProofEntry }
+
+func (th vectorTapCostLowerThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th vectorTapCostLowerThm) DepName() string { return th.entry.Name }
+
+func (th vectorTapCostLowerThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th vectorTapCostLowerThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th vectorTapCostLowerThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], Z ext.Typed[ext.Fun2[Nat, Type0, GroupOps[Nat]]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], l ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], t ext.Typed[ext.Fun[Nat, GateTerm[Type0]]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F ext.Typed[FieldOps[Nat]], m ext.Typed[Nat], ψ ext.Typed[ext.Op[Nat]], h, d ext.Typed[Real]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, C, Z, S, l, t, X, I, F, m, ψ, h, d)
+}
+
+type vectorTapCostLowerReading struct{ fact Fact }
+
+func (th vectorTapCostLowerReading) AsFact() Fact { return th.fact }
+
+func (th vectorTapCostLowerThm) Read(instance any) vectorTapCostLowerReading {
+	return vectorTapCostLowerReading{fact: Read(th.entry, instance)}
+}
+
+func (th vectorTapCostLowerReading) At[Type0, Type1 TypePhantom](C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], Z ext.Typed[ext.Fun2[Nat, Type0, GroupOps[Nat]]], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], l ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], t ext.Typed[ext.Fun[Nat, GateTerm[Type0]]], X ext.Typed[GroupOps[Nat]], I ext.Typed[ext.Prod[Real, Real]], F ext.Typed[FieldOps[Nat]], m ext.Typed[Nat], ψ ext.Typed[ext.Op[Nat]], h, d ext.Typed[Real]) Fact {
+	return th.fact.At(C, Z, S, l, t, X, I, F, m, ψ, h, d)
+}
+
+type windowDigitContextThm struct{ entry *registry.ProofEntry }
+
+func (th windowDigitContextThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowDigitContextThm) DepName() string { return th.entry.Name }
+
+func (th windowDigitContextThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowDigitContextThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th windowDigitContextThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], a ext.Typed[Nat], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], B ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], R ext.Typed[WindowTest], r ext.Typed[ext.Fun[Nat, Nat]], v ext.Typed[ext.Op[Nat]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, a, S, B, R, r, v)
+}
+
+type windowDigitContextReading struct{ fact Fact }
+
+func (th windowDigitContextReading) AsFact() Fact { return th.fact }
+
+func (th windowDigitContextThm) Read(instance any) windowDigitContextReading {
+	return windowDigitContextReading{fact: Read(th.entry, instance)}
+}
+
+func (th windowDigitContextReading) At(a ext.Typed[Nat], S ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], B ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], R ext.Typed[WindowTest], r ext.Typed[ext.Fun[Nat, Nat]], v ext.Typed[ext.Op[Nat]]) Fact {
+	return th.fact.At(a, S, B, R, r, v)
+}
+
+type windowDigitInverseThm struct{ entry *registry.ProofEntry }
+
+func (th windowDigitInverseThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowDigitInverseThm) DepName() string { return th.entry.Name }
+
+func (th windowDigitInverseThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowDigitInverseThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th windowDigitInverseThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], T ext.Typed[WindowTest], l, m ext.Typed[Nat], Y ext.Typed[GroupOps[Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], v ext.Typed[ext.Op[Nat]], w ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, T, l, m, Y, X, v, w)
+}
+
+type windowDigitInverseReading struct{ fact Fact }
+
+func (th windowDigitInverseReading) AsFact() Fact { return th.fact }
+
+func (th windowDigitInverseThm) Read(instance any) windowDigitInverseReading {
+	return windowDigitInverseReading{fact: Read(th.entry, instance)}
+}
+
+func (th windowDigitInverseReading) At(T ext.Typed[WindowTest], l, m ext.Typed[Nat], Y ext.Typed[GroupOps[Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], v ext.Typed[ext.Op[Nat]], w ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.fact.At(T, l, m, Y, X, v, w)
+}
+
+type windowDigitLegThm struct{ entry *registry.ProofEntry }
+
+func (th windowDigitLegThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowDigitLegThm) DepName() string { return th.entry.Name }
+
+func (th windowDigitLegThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowDigitLegThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th windowDigitLegThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], T ext.Typed[WindowTest], l, j ext.Typed[Nat], X ext.Typed[GroupOps[Nat]], v ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, T, l, j, X, v)
+}
+
+type windowDigitLegReading struct{ fact Fact }
+
+func (th windowDigitLegReading) AsFact() Fact { return th.fact }
+
+func (th windowDigitLegThm) Read(instance any) windowDigitLegReading {
+	return windowDigitLegReading{fact: Read(th.entry, instance)}
+}
+
+func (th windowDigitLegReading) At(T ext.Typed[WindowTest], l, j ext.Typed[Nat], X ext.Typed[GroupOps[Nat]], v ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.fact.At(T, l, j, X, v)
+}
+
+type windowDigitRangeThm struct{ entry *registry.ProofEntry }
+
+func (th windowDigitRangeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowDigitRangeThm) DepName() string { return th.entry.Name }
+
+func (th windowDigitRangeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowDigitRangeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th windowDigitRangeThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], T ext.Typed[WindowTest], l ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.Inst[Type0]().At(K, T, l, f)
+}
+
+type windowDigitTapThm struct{ entry *registry.ProofEntry }
+
+func (th windowDigitTapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowDigitTapThm) DepName() string { return th.entry.Name }
+
+func (th windowDigitTapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowDigitTapThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th windowDigitTapThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], T ext.Typed[WindowTest], l ext.Typed[Nat], X ext.Typed[GroupOps[Nat]], v ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, T, l, X, v)
+}
+
+type windowDigitTapReading struct{ fact Fact }
+
+func (th windowDigitTapReading) AsFact() Fact { return th.fact }
+
+func (th windowDigitTapThm) Read(instance any) windowDigitTapReading {
+	return windowDigitTapReading{fact: Read(th.entry, instance)}
+}
+
+func (th windowDigitTapReading) At(T ext.Typed[WindowTest], l ext.Typed[Nat], X ext.Typed[GroupOps[Nat]], v ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.fact.At(T, l, X, v)
+}
+
+type windowDigitUnpackThm struct{ entry *registry.ProofEntry }
+
+func (th windowDigitUnpackThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowDigitUnpackThm) DepName() string { return th.entry.Name }
+
+func (th windowDigitUnpackThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowDigitUnpackThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th windowDigitUnpackThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], W ext.Typed[WindowTest], m ext.Typed[Nat], A_1 ext.Typed[ext.Fun2[Nat, Nat, Bool]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], l ext.Typed[ext.Fun[Nat, Nat]], v ext.Typed[ext.Op[Nat]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, C, W, m, A_1, I, l, v)
+}
+
+type windowDigitUnpackReading struct{ fact Fact }
+
+func (th windowDigitUnpackReading) AsFact() Fact { return th.fact }
+
+func (th windowDigitUnpackThm) Read(instance any) windowDigitUnpackReading {
+	return windowDigitUnpackReading{fact: Read(th.entry, instance)}
+}
+
+func (th windowDigitUnpackReading) At[Type0, Type1 TypePhantom](C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], W ext.Typed[WindowTest], m ext.Typed[Nat], A_1 ext.Typed[ext.Fun2[Nat, Nat, Bool]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], l ext.Typed[ext.Fun[Nat, Nat]], v ext.Typed[ext.Op[Nat]]) Fact {
+	return th.fact.At(C, W, m, A_1, I, l, v)
+}
+
+type windowLeafAdjoinBodyThm struct{ entry *registry.ProofEntry }
+
+func (th windowLeafAdjoinBodyThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowLeafAdjoinBodyThm) DepName() string { return th.entry.Name }
+
+func (th windowLeafAdjoinBodyThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowLeafAdjoinBodyThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th windowLeafAdjoinBodyThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], T, P, V ext.Typed[WindowTest], m ext.Typed[Nat], h ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(K, T, P, V, m, h)
+}
+
+type windowLeafAdjoinExtensionThm struct{ entry *registry.ProofEntry }
+
+func (th windowLeafAdjoinExtensionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowLeafAdjoinExtensionThm) DepName() string { return th.entry.Name }
+
+func (th windowLeafAdjoinExtensionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowLeafAdjoinExtensionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th windowLeafAdjoinExtensionThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], T, P ext.Typed[WindowTest], m ext.Typed[Nat], h ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(K, ν, E, Θ, T, P, m, h)
+}
+
+type windowLeafAdjoinExtensionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th windowLeafAdjoinExtensionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th windowLeafAdjoinExtensionThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) windowLeafAdjoinExtensionReading[Car0] {
+	return windowLeafAdjoinExtensionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th windowLeafAdjoinExtensionReading[Car0]) At[Type0 TypePhantom](ν ext.Typed[ext.Fun[Type0, Real]], E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], T, P ext.Typed[WindowTest], m ext.Typed[Nat], h ext.Typed[Real]) Fact {
+	return th.fact.At(ν, E, Θ, T, P, m, h)
+}
+
+type windowLeafAdjoinTapThm struct{ entry *registry.ProofEntry }
+
+func (th windowLeafAdjoinTapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowLeafAdjoinTapThm) DepName() string { return th.entry.Name }
+
+func (th windowLeafAdjoinTapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowLeafAdjoinTapThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th windowLeafAdjoinTapThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], T, L ext.Typed[WindowTest], m ext.Typed[Nat], E ext.Typed[ConeContext[Type0]], r ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], h ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, T, L, m, E, r, h)
+}
+
+type windowLeafAdjoinTapReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th windowLeafAdjoinTapReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th windowLeafAdjoinTapThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) windowLeafAdjoinTapReading[Car0] {
+	return windowLeafAdjoinTapReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th windowLeafAdjoinTapReading[Car0]) At[Type0 TypePhantom](ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], T, L ext.Typed[WindowTest], m ext.Typed[Nat], E ext.Typed[ConeContext[Type0]], r ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], h ext.Typed[Real]) Fact {
+	return th.fact.At(ν, p, T, L, m, E, r, h)
+}
+
+type windowLeafAdjoinValueThm struct{ entry *registry.ProofEntry }
+
+func (th windowLeafAdjoinValueThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowLeafAdjoinValueThm) DepName() string { return th.entry.Name }
+
+func (th windowLeafAdjoinValueThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowLeafAdjoinValueThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th windowLeafAdjoinValueThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], T, P ext.Typed[WindowTest], m ext.Typed[Nat], h ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, T, P, m, h)
+}
+
+type windowLeafAdjoinValueReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th windowLeafAdjoinValueReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th windowLeafAdjoinValueThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) windowLeafAdjoinValueReading[Car0] {
+	return windowLeafAdjoinValueReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th windowLeafAdjoinValueReading[Car0]) At(T, P ext.Typed[WindowTest], m ext.Typed[Nat], h ext.Typed[Real]) Fact {
+	return th.fact.At(T, P, m, h)
+}
+
+type windowLeafAdjoinZeroThm struct{ entry *registry.ProofEntry }
+
+func (th windowLeafAdjoinZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowLeafAdjoinZeroThm) DepName() string { return th.entry.Name }
+
+func (th windowLeafAdjoinZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowLeafAdjoinZeroThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th windowLeafAdjoinZeroThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], T, P ext.Typed[WindowTest], m ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, T, P, m)
+}
+
+type windowLeafAdjoinZeroReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th windowLeafAdjoinZeroReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th windowLeafAdjoinZeroThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) windowLeafAdjoinZeroReading[Car0] {
+	return windowLeafAdjoinZeroReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th windowLeafAdjoinZeroReading[Car0]) At(T, P ext.Typed[WindowTest], m ext.Typed[Nat]) Fact {
+	return th.fact.At(T, P, m)
+}
+
+type windowLeafEvaluationTapThm struct{ entry *registry.ProofEntry }
+
+func (th windowLeafEvaluationTapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowLeafEvaluationTapThm) DepName() string { return th.entry.Name }
+
+func (th windowLeafEvaluationTapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowLeafEvaluationTapThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th windowLeafEvaluationTapThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], T, L ext.Typed[WindowTest], m ext.Typed[Nat], P ext.Typed[ext.Fun2[Type0, Nat, ConeProbe[Type1]]], f ext.Typed[ext.Fun3[Type0, Nat, ext.Fun[Nat, Nat], Nat]], n ext.Typed[Nat], r ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], h ext.Typed[Real]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, T, L, m, P, f, n, r, h)
+}
+
+type windowLeafEvaluationTapReading struct{ fact Fact }
+
+func (th windowLeafEvaluationTapReading) AsFact() Fact { return th.fact }
+
+func (th windowLeafEvaluationTapThm) Read(instance any) windowLeafEvaluationTapReading {
+	return windowLeafEvaluationTapReading{fact: Read(th.entry, instance)}
+}
+
+func (th windowLeafEvaluationTapReading) At[Type0, Type1 TypePhantom](K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], T, L ext.Typed[WindowTest], m ext.Typed[Nat], P ext.Typed[ext.Fun2[Type0, Nat, ConeProbe[Type1]]], f ext.Typed[ext.Fun3[Type0, Nat, ext.Fun[Nat, Nat], Nat]], n ext.Typed[Nat], r ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], h ext.Typed[Real]) Fact {
+	return th.fact.At(K, ν, p, T, L, m, P, f, n, r, h)
+}
+
+type windowLeafEvaluationValueThm struct{ entry *registry.ProofEntry }
+
+func (th windowLeafEvaluationValueThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowLeafEvaluationValueThm) DepName() string { return th.entry.Name }
+
+func (th windowLeafEvaluationValueThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowLeafEvaluationValueThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th windowLeafEvaluationValueThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], T, L ext.Typed[WindowTest], m ext.Typed[Nat], P ext.Typed[ext.Fun2[Type0, Nat, ConeProbe[Type1]]], f ext.Typed[ext.Fun3[Type0, Nat, ext.Fun[Nat, Nat], Nat]], n ext.Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, T, L, m, P, f, n)
+}
+
+type windowLeafEvaluationValueReading struct{ fact Fact }
+
+func (th windowLeafEvaluationValueReading) AsFact() Fact { return th.fact }
+
+func (th windowLeafEvaluationValueThm) Read(instance any) windowLeafEvaluationValueReading {
+	return windowLeafEvaluationValueReading{fact: Read(th.entry, instance)}
+}
+
+func (th windowLeafEvaluationValueReading) At[Type0, Type1 TypePhantom](K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], T, L ext.Typed[WindowTest], m ext.Typed[Nat], P ext.Typed[ext.Fun2[Type0, Nat, ConeProbe[Type1]]], f ext.Typed[ext.Fun3[Type0, Nat, ext.Fun[Nat, Nat], Nat]], n ext.Typed[Nat]) Fact {
+	return th.fact.At(K, ν, p, T, L, m, P, f, n)
+}
+
+type windowLeafExtensionReadingThm struct{ entry *registry.ProofEntry }
+
+func (th windowLeafExtensionReadingThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowLeafExtensionReadingThm) DepName() string { return th.entry.Name }
+
+func (th windowLeafExtensionReadingThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowLeafExtensionReadingThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th windowLeafExtensionReadingThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], T ext.Typed[WindowTest], E ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], d, i, j ext.Typed[Nat], a, b ext.Typed[Real], v ext.Typed[ext.Fun2[Nat, Nat, Int]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, T, E, d, i, j, a, b, v)
+}
+
+type windowLeafExtensionReadingReading struct{ fact Fact }
+
+func (th windowLeafExtensionReadingReading) AsFact() Fact { return th.fact }
+
+func (th windowLeafExtensionReadingThm) Read(instance any) windowLeafExtensionReadingReading {
+	return windowLeafExtensionReadingReading{fact: Read(th.entry, instance)}
+}
+
+func (th windowLeafExtensionReadingReading) At[Type0, Type1 TypePhantom](T ext.Typed[WindowTest], E ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], d, i, j ext.Typed[Nat], a, b ext.Typed[Real], v ext.Typed[ext.Fun2[Nat, Nat, Int]]) Fact {
+	return th.fact.At(T, E, d, i, j, a, b, v)
+}
+
+type windowLeafLabelsThm struct{ entry *registry.ProofEntry }
+
+func (th windowLeafLabelsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowLeafLabelsThm) DepName() string { return th.entry.Name }
+
+func (th windowLeafLabelsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowLeafLabelsThm) At(T ext.Typed[WindowTest], j ext.Typed[Nat]) Fact {
+	return At(th.entry, T, j)
+}
+
+type windowLeafProbeBoundThm struct{ entry *registry.ProofEntry }
+
+func (th windowLeafProbeBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowLeafProbeBoundThm) DepName() string { return th.entry.Name }
+
+func (th windowLeafProbeBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowLeafProbeBoundThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th windowLeafProbeBoundThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], T ext.Typed[WindowTest], m ext.Typed[Nat], X ext.Typed[ext.Fun[Type0, GroupOps[Nat]]], I ext.Typed[ext.Fun[Type0, ext.Prod[Real, Real]]], F ext.Typed[ext.Fun[Type0, ConeProbe[Type1]]], f, g ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Nat]], b ext.Typed[ext.Fun2[Type0, Nat, Real]], M, e ext.Typed[Real]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, C, T, m, X, I, F, f, g, b, M, e)
+}
+
+type windowLeafProbeBoundReading struct{ fact Fact }
+
+func (th windowLeafProbeBoundReading) AsFact() Fact { return th.fact }
+
+func (th windowLeafProbeBoundThm) Read(instance any) windowLeafProbeBoundReading {
+	return windowLeafProbeBoundReading{fact: Read(th.entry, instance)}
+}
+
+func (th windowLeafProbeBoundReading) At[Type0, Type1 TypePhantom](K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], C ext.Typed[ext.Fun[Type0, ConeContext[Type1]]], T ext.Typed[WindowTest], m ext.Typed[Nat], X ext.Typed[ext.Fun[Type0, GroupOps[Nat]]], I ext.Typed[ext.Fun[Type0, ext.Prod[Real, Real]]], F ext.Typed[ext.Fun[Type0, ConeProbe[Type1]]], f, g ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Nat]], b ext.Typed[ext.Fun2[Type0, Nat, Real]], M, e ext.Typed[Real]) Fact {
+	return th.fact.At(K, ν, p, C, T, m, X, I, F, f, g, b, M, e)
+}
+
+type windowLeafProbeExtensionsThm struct{ entry *registry.ProofEntry }
+
+func (th windowLeafProbeExtensionsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowLeafProbeExtensionsThm) DepName() string { return th.entry.Name }
+
+func (th windowLeafProbeExtensionsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowLeafProbeExtensionsThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th windowLeafProbeExtensionsThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], L, T ext.Typed[WindowTest], m ext.Typed[Nat], P ext.Typed[ext.Fun2[Type0, Nat, ConeProbe[Type1]]], g ext.Typed[ext.Fun3[Type0, Nat, ext.Fun[Nat, Nat], Nat]], n ext.Typed[Nat], X ext.Typed[ext.Fun[Type0, GroupOps[Nat]]], I ext.Typed[ext.Fun[Type0, ext.Prod[Real, Real]]], F ext.Typed[ext.Fun[Type0, ConeProbe[Type1]]], f ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, L, T, m, P, g, n, X, I, F, f)
+}
+
+type windowLeafProbeExtensionsReading struct{ fact Fact }
+
+func (th windowLeafProbeExtensionsReading) AsFact() Fact { return th.fact }
+
+func (th windowLeafProbeExtensionsThm) Read(instance any) windowLeafProbeExtensionsReading {
+	return windowLeafProbeExtensionsReading{fact: Read(th.entry, instance)}
+}
+
+func (th windowLeafProbeExtensionsReading) At[Type0, Type1 TypePhantom](K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], L, T ext.Typed[WindowTest], m ext.Typed[Nat], P ext.Typed[ext.Fun2[Type0, Nat, ConeProbe[Type1]]], g ext.Typed[ext.Fun3[Type0, Nat, ext.Fun[Nat, Nat], Nat]], n ext.Typed[Nat], X ext.Typed[ext.Fun[Type0, GroupOps[Nat]]], I ext.Typed[ext.Fun[Type0, ext.Prod[Real, Real]]], F ext.Typed[ext.Fun[Type0, ConeProbe[Type1]]], f ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.fact.At(K, ν, L, T, m, P, g, n, X, I, F, f)
+}
+
+type windowLeafTestOnThm struct{ entry *registry.ProofEntry }
+
+func (th windowLeafTestOnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowLeafTestOnThm) DepName() string { return th.entry.Name }
+
+func (th windowLeafTestOnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowLeafTestOnThm) At(E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], T ext.Typed[WindowTest], m ext.Typed[Nat], h ext.Typed[Real]) Fact {
+	return At(th.entry, E, Θ, T, m, h)
+}
+
+type windowLetterUnpackThm struct{ entry *registry.ProofEntry }
+
+func (th windowLetterUnpackThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowLetterUnpackThm) DepName() string { return th.entry.Name }
+
+func (th windowLetterUnpackThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowLetterUnpackThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th windowLetterUnpackThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], T ext.Typed[WindowTest], a, m ext.Typed[Nat], S, I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], r ext.Typed[ext.Fun[Nat, Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], v ext.Typed[ext.Op[Nat]], Y ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], g ext.Typed[ext.Op[Nat]], t ext.Typed[ext.Fun[Nat, GateTerm[Type0]]], F ext.Typed[ext.Fun2[Type0, Nat, ConeProbe[Type1]]], k ext.Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, T, a, m, S, I, r, X, v, Y, g, t, F, k)
+}
+
+type windowLetterUnpackReading struct{ fact Fact }
+
+func (th windowLetterUnpackReading) AsFact() Fact { return th.fact }
+
+func (th windowLetterUnpackThm) Read(instance any) windowLetterUnpackReading {
+	return windowLetterUnpackReading{fact: Read(th.entry, instance)}
+}
+
+func (th windowLetterUnpackReading) At[Type0, Type1 TypePhantom](T ext.Typed[WindowTest], a, m ext.Typed[Nat], S, I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], r ext.Typed[ext.Fun[Nat, Nat]], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], v ext.Typed[ext.Op[Nat]], Y ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], g ext.Typed[ext.Op[Nat]], t ext.Typed[ext.Fun[Nat, GateTerm[Type0]]], F ext.Typed[ext.Fun2[Type0, Nat, ConeProbe[Type1]]], k ext.Typed[Nat]) Fact {
+	return th.fact.At(T, a, m, S, I, r, X, v, Y, g, t, F, k)
+}
+
+type windowLiteralReadingThm struct{ entry *registry.ProofEntry }
+
+func (th windowLiteralReadingThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowLiteralReadingThm) DepName() string { return th.entry.Name }
+
+func (th windowLiteralReadingThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowLiteralReadingThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th windowLiteralReadingThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], T ext.Typed[WindowTest], d, i, j ext.Typed[Nat], a, b ext.Typed[Real], v ext.Typed[ext.Fun2[Nat, Nat, Int]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, T, d, i, j, a, b, v)
+}
+
+type windowLiteralReadingReading struct{ fact Fact }
+
+func (th windowLiteralReadingReading) AsFact() Fact { return th.fact }
+
+func (th windowLiteralReadingThm) Read(instance any) windowLiteralReadingReading {
+	return windowLiteralReadingReading{fact: Read(th.entry, instance)}
+}
+
+func (th windowLiteralReadingReading) At(T ext.Typed[WindowTest], d, i, j ext.Typed[Nat], a, b ext.Typed[Real], v ext.Typed[ext.Fun2[Nat, Nat, Int]]) Fact {
+	return th.fact.At(T, d, i, j, a, b, v)
+}
+
+type windowMaskIncrementThm struct{ entry *registry.ProofEntry }
+
+func (th windowMaskIncrementThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowMaskIncrementThm) DepName() string { return th.entry.Name }
+
+func (th windowMaskIncrementThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowMaskIncrementThm) At(H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], p ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Nat]]], C ext.Typed[ext.Fun[WindowTest, Real]], K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], T ext.Typed[WindowTest]) Fact {
+	return At(th.entry, H, p, t, V, Z, C, K, Θ, T)
+}
+
+type windowMaskIncrementReading struct{ fact Fact }
+
+func (th windowMaskIncrementReading) AsFact() Fact { return th.fact }
+
+func (th windowMaskIncrementThm) Read(instance any) windowMaskIncrementReading {
+	return windowMaskIncrementReading{fact: Read(th.entry, instance)}
+}
+
+func (th windowMaskIncrementReading) At(C ext.Typed[ext.Fun[WindowTest, Real]], K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], T ext.Typed[WindowTest]) Fact {
+	return th.fact.At(C, K, Θ, T)
+}
+
+type windowOriginCostThm struct{ entry *registry.ProofEntry }
+
+func (th windowOriginCostThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowOriginCostThm) DepName() string { return th.entry.Name }
+
+func (th windowOriginCostThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowOriginCostThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th windowOriginCostThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], T, R ext.Typed[WindowTest], X, Y ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I, L ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], Z ext.Typed[ext.Fun2[Nat, Type0, GroupOps[Nat]]], J ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], l ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], N ext.Typed[ext.Set[Nat]], t ext.Typed[ext.Fun[Nat, GateTerm[Type0]]], F ext.Typed[ext.Fun2[Type0, Nat, ConeProbe[Type1]]], k ext.Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, T, R, X, Y, I, L, Z, J, l, N, t, F, k)
+}
+
+type windowOriginCostReading struct{ fact Fact }
+
+func (th windowOriginCostReading) AsFact() Fact { return th.fact }
+
+func (th windowOriginCostThm) Read(instance any) windowOriginCostReading {
+	return windowOriginCostReading{fact: Read(th.entry, instance)}
+}
+
+func (th windowOriginCostReading) At[Type0, Type1 TypePhantom](T, R ext.Typed[WindowTest], X, Y ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I, L ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], Z ext.Typed[ext.Fun2[Nat, Type0, GroupOps[Nat]]], J ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], l ext.Typed[ext.Fun3[Nat, Type0, ext.Fun[Nat, Nat], Nat]], N ext.Typed[ext.Set[Nat]], t ext.Typed[ext.Fun[Nat, GateTerm[Type0]]], F ext.Typed[ext.Fun2[Type0, Nat, ConeProbe[Type1]]], k ext.Typed[Nat]) Fact {
+	return th.fact.At(T, R, X, Y, I, L, Z, J, l, N, t, F, k)
+}
+
+type windowOriginPairThm struct{ entry *registry.ProofEntry }
+
+func (th windowOriginPairThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowOriginPairThm) DepName() string { return th.entry.Name }
+
+func (th windowOriginPairThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowOriginPairThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th windowOriginPairThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], T, R ext.Typed[WindowTest], X, Y ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I, L ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]]) Fact {
+	return th.Inst[Type0]().At(K, ν, T, R, X, Y, I, L)
+}
+
+type windowOriginPairReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th windowOriginPairReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th windowOriginPairThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) windowOriginPairReading[Car0] {
+	return windowOriginPairReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th windowOriginPairReading[Car0]) At[Type0 TypePhantom](ν ext.Typed[ext.Fun[Type0, Real]], T, R ext.Typed[WindowTest], X, Y ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I, L ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]]) Fact {
+	return th.fact.At(ν, T, R, X, Y, I, L)
+}
+
+type windowOriginPermutationThm struct{ entry *registry.ProofEntry }
+
+func (th windowOriginPermutationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowOriginPermutationThm) DepName() string { return th.entry.Name }
+
+func (th windowOriginPermutationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowOriginPermutationThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th windowOriginPermutationThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], C, D ext.Typed[WindowTest], w, v ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.Inst[Type0]().At(K, ν, C, D, w, v)
+}
+
+type windowOriginPermutationReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th windowOriginPermutationReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th windowOriginPermutationThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) windowOriginPermutationReading[Car0] {
+	return windowOriginPermutationReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th windowOriginPermutationReading[Car0]) At[Type0 TypePhantom](ν ext.Typed[ext.Fun[Type0, Real]], C, D ext.Typed[WindowTest], w, v ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.fact.At(ν, C, D, w, v)
+}
+
+type windowOriginRestrictionThm struct{ entry *registry.ProofEntry }
+
+func (th windowOriginRestrictionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowOriginRestrictionThm) DepName() string { return th.entry.Name }
+
+func (th windowOriginRestrictionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowOriginRestrictionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th windowOriginRestrictionThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], C, D ext.Typed[WindowTest], w ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.Inst[Type0]().At(K, ν, C, D, w)
+}
+
+type windowOriginRestrictionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th windowOriginRestrictionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th windowOriginRestrictionThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) windowOriginRestrictionReading[Car0] {
+	return windowOriginRestrictionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th windowOriginRestrictionReading[Car0]) At[Type0 TypePhantom](ν ext.Typed[ext.Fun[Type0, Real]], C, D ext.Typed[WindowTest], w ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.fact.At(ν, C, D, w)
+}
+
+type windowOriginSwapThm struct{ entry *registry.ProofEntry }
+
+func (th windowOriginSwapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowOriginSwapThm) DepName() string { return th.entry.Name }
+
+func (th windowOriginSwapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowOriginSwapThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th windowOriginSwapThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], T, R ext.Typed[WindowTest]) Fact {
+	return th.Inst[Type0]().At(K, ν, T, R)
+}
+
+type windowOriginSwapReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th windowOriginSwapReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th windowOriginSwapThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) windowOriginSwapReading[Car0] {
+	return windowOriginSwapReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th windowOriginSwapReading[Car0]) At[Type0 TypePhantom](ν ext.Typed[ext.Fun[Type0, Real]], T, R ext.Typed[WindowTest]) Fact {
+	return th.fact.At(ν, T, R)
+}
+
+type windowPrependOnThm struct{ entry *registry.ProofEntry }
+
+func (th windowPrependOnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowPrependOnThm) DepName() string { return th.entry.Name }
+
+func (th windowPrependOnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowPrependOnThm) At(E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], T ext.Typed[WindowTest], m ext.Typed[Nat], h ext.Typed[Real]) Fact {
+	return At(th.entry, E, Θ, T, m, h)
+}
+
+type windowRaisedLiteralReadingThm struct{ entry *registry.ProofEntry }
+
+func (th windowRaisedLiteralReadingThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowRaisedLiteralReadingThm) DepName() string { return th.entry.Name }
+
+func (th windowRaisedLiteralReadingThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowRaisedLiteralReadingThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th windowRaisedLiteralReadingThm) At[Type0, Type1 TypePhantom](F ext.Typed[WindowTest], U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], m, d, i ext.Typed[Nat], h ext.Typed[Real], v ext.Typed[ext.Fun2[Nat, Nat, Int]]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(F, U, K, ν, p, m, d, i, h, v)
+}
+
+type windowRaisedLiteralReadingReading struct{ fact Fact }
+
+func (th windowRaisedLiteralReadingReading) AsFact() Fact { return th.fact }
+
+func (th windowRaisedLiteralReadingThm) Read(instance any) windowRaisedLiteralReadingReading {
+	return windowRaisedLiteralReadingReading{fact: Read(th.entry, instance)}
+}
+
+func (th windowRaisedLiteralReadingReading) At(F ext.Typed[WindowTest], m, d, i ext.Typed[Nat], h ext.Typed[Real], v ext.Typed[ext.Fun2[Nat, Nat, Int]]) Fact {
+	return th.fact.At(F, m, d, i, h, v)
+}
+
+type windowTapListDataThm struct{ entry *registry.ProofEntry }
+
+func (th windowTapListDataThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowTapListDataThm) DepName() string { return th.entry.Name }
+
+func (th windowTapListDataThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowTapListDataThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th windowTapListDataThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], T ext.Typed[WindowTest], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], n ext.Typed[Nat], h ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(K, ν, T, X, I, f, n, h)
+}
+
+type windowTapListDataReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th windowTapListDataReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th windowTapListDataThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) windowTapListDataReading[Car0] {
+	return windowTapListDataReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th windowTapListDataReading[Car0]) At[Type0 TypePhantom](ν ext.Typed[ext.Fun[Type0, Real]], T ext.Typed[WindowTest], X ext.Typed[ext.Fun[Nat, GroupOps[Nat]]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], n ext.Typed[Nat], h ext.Typed[Real]) Fact {
+	return th.fact.At(ν, T, X, I, f, n, h)
+}
+
+type windowTapOrderThm struct{ entry *registry.ProofEntry }
+
+func (th windowTapOrderThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowTapOrderThm) DepName() string { return th.entry.Name }
+
+func (th windowTapOrderThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowTapOrderThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th windowTapOrderThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], T ext.Typed[WindowTest], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], h ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, T, f, g, h)
+}
+
+type windowTapOrderReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th windowTapOrderReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th windowTapOrderThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) windowTapOrderReading[Car0] {
+	return windowTapOrderReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th windowTapOrderReading[Car0]) At(T ext.Typed[WindowTest], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], h ext.Typed[Real]) Fact {
+	return th.fact.At(T, f, g, h)
+}
+
+type windowTestBareValueThm struct{ entry *registry.ProofEntry }
+
+func (th windowTestBareValueThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowTestBareValueThm) DepName() string { return th.entry.Name }
+
+func (th windowTestBareValueThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowTestBareValueThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th windowTestBareValueThm) At[Type0 TypePhantom](V ext.Typed[ext.Set[ext.Set[Nat]]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Type0]]], T ext.Typed[WindowTest]) Fact {
+	return th.Inst[Type0]().At(V, Z, T)
+}
+
+type windowTestBodyOnThm struct{ entry *registry.ProofEntry }
+
+func (th windowTestBodyOnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowTestBodyOnThm) DepName() string { return th.entry.Name }
+
+func (th windowTestBodyOnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowTestBodyOnThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th windowTestBodyOnThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], T ext.Typed[WindowTest]) Fact {
+	return th.Inst[Type0]().At(K, ν, E, Θ, T)
+}
+
+type windowTestBodyOnReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th windowTestBodyOnReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th windowTestBodyOnThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) windowTestBodyOnReading[Car0] {
+	return windowTestBodyOnReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th windowTestBodyOnReading[Car0]) At[Type0 TypePhantom](ν ext.Typed[ext.Fun[Type0, Real]], E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], T ext.Typed[WindowTest]) Fact {
+	return th.fact.At(ν, E, Θ, T)
+}
+
+type windowTestJoinAssignmentPartsThm struct{ entry *registry.ProofEntry }
+
+func (th windowTestJoinAssignmentPartsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowTestJoinAssignmentPartsThm) DepName() string { return th.entry.Name }
+
+func (th windowTestJoinAssignmentPartsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowTestJoinAssignmentPartsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th windowTestJoinAssignmentPartsThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], T, U ext.Typed[WindowTest], x ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.Inst[Type0]().At(K, T, U, x)
+}
+
+type windowTestJoinAssignmentsThm struct{ entry *registry.ProofEntry }
+
+func (th windowTestJoinAssignmentsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowTestJoinAssignmentsThm) DepName() string { return th.entry.Name }
+
+func (th windowTestJoinAssignmentsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowTestJoinAssignmentsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th windowTestJoinAssignmentsThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], T, U ext.Typed[WindowTest]) Fact {
+	return th.Inst[Type0]().At(K, T, U)
+}
+
+type windowTestJoinBodyThm struct{ entry *registry.ProofEntry }
+
+func (th windowTestJoinBodyThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowTestJoinBodyThm) DepName() string { return th.entry.Name }
+
+func (th windowTestJoinBodyThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowTestJoinBodyThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th windowTestJoinBodyThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], T, U ext.Typed[WindowTest]) Fact {
+	return th.Inst[Type0]().At(K, T, U)
+}
+
+type windowTestJoinCostThm struct{ entry *registry.ProofEntry }
+
+func (th windowTestJoinCostThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowTestJoinCostThm) DepName() string { return th.entry.Name }
+
+func (th windowTestJoinCostThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowTestJoinCostThm) At(H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], C ext.Typed[ext.Fun[WindowTest, Real]], T, U ext.Typed[WindowTest]) Fact {
+	return At(th.entry, H, K, Θ, V, C, T, U)
+}
+
+type windowTestJoinCostReading struct{ fact Fact }
+
+func (th windowTestJoinCostReading) AsFact() Fact { return th.fact }
+
+func (th windowTestJoinCostThm) Read(instance any) windowTestJoinCostReading {
+	return windowTestJoinCostReading{fact: Read(th.entry, instance)}
+}
+
+func (th windowTestJoinCostReading) At(T, U ext.Typed[WindowTest]) Fact {
+	return th.fact.At(T, U)
 }
 
 type windowTestJoinDefThm struct{ entry *registry.ProofEntry }
@@ -1793,6 +7351,174 @@ func (th windowTestJoinDefThm) At(T, U ext.Typed[WindowTest]) Fact {
 	return At(th.entry, T, U)
 }
 
+type windowTestJoinLeftTypeThm struct{ entry *registry.ProofEntry }
+
+func (th windowTestJoinLeftTypeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowTestJoinLeftTypeThm) DepName() string { return th.entry.Name }
+
+func (th windowTestJoinLeftTypeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowTestJoinLeftTypeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th windowTestJoinLeftTypeThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], T, U ext.Typed[WindowTest], I ext.Typed[ext.Prod[Real, Real]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.Inst[Type0]().At(K, T, U, I, f)
+}
+
+type windowTestJoinOnThm struct{ entry *registry.ProofEntry }
+
+func (th windowTestJoinOnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowTestJoinOnThm) DepName() string { return th.entry.Name }
+
+func (th windowTestJoinOnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowTestJoinOnThm) At(K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], T, U ext.Typed[WindowTest]) Fact {
+	return At(th.entry, K, Θ, T, U)
+}
+
+type windowTestJoinOnReading struct{ fact Fact }
+
+func (th windowTestJoinOnReading) AsFact() Fact { return th.fact }
+
+func (th windowTestJoinOnThm) Read(instance any) windowTestJoinOnReading {
+	return windowTestJoinOnReading{fact: Read(th.entry, instance)}
+}
+
+func (th windowTestJoinOnReading) At(U ext.Typed[WindowTest]) Fact {
+	return th.fact.At(U)
+}
+
+type windowTestJoinReadingsThm struct{ entry *registry.ProofEntry }
+
+func (th windowTestJoinReadingsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowTestJoinReadingsThm) DepName() string { return th.entry.Name }
+
+func (th windowTestJoinReadingsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowTestJoinReadingsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th windowTestJoinReadingsThm) At[Type0 TypePhantom](V ext.Typed[ext.Set[ext.Set[Nat]]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Type0]]], T, U ext.Typed[WindowTest], z ext.Typed[ext.Prod[Nat, Type0]], σ ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.Inst[Type0]().At(V, Z, T, U, z, σ)
+}
+
+type windowTestJoinRightTypeThm struct{ entry *registry.ProofEntry }
+
+func (th windowTestJoinRightTypeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowTestJoinRightTypeThm) DepName() string { return th.entry.Name }
+
+func (th windowTestJoinRightTypeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowTestJoinRightTypeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th windowTestJoinRightTypeThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], T, U ext.Typed[WindowTest], I ext.Typed[ext.Prod[Real, Real]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
+	return th.Inst[Type0]().At(K, T, U, I, f)
+}
+
+type windowTestLabelsFiniteThm struct{ entry *registry.ProofEntry }
+
+func (th windowTestLabelsFiniteThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowTestLabelsFiniteThm) DepName() string { return th.entry.Name }
+
+func (th windowTestLabelsFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowTestLabelsFiniteThm) At(T ext.Typed[WindowTest], j ext.Typed[Nat]) Fact {
+	return At(th.entry, T, j)
+}
+
+type windowTestLegExplicitThm struct{ entry *registry.ProofEntry }
+
+func (th windowTestLegExplicitThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowTestLegExplicitThm) DepName() string { return th.entry.Name }
+
+func (th windowTestLegExplicitThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowTestLegExplicitThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th windowTestLegExplicitThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], T ext.Typed[WindowTest], j ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(K, T, j)
+}
+
+type windowTestLegPermutationThm struct{ entry *registry.ProofEntry }
+
+func (th windowTestLegPermutationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowTestLegPermutationThm) DepName() string { return th.entry.Name }
+
+func (th windowTestLegPermutationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowTestLegPermutationThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th windowTestLegPermutationThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], T, U ext.Typed[WindowTest], w ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.Inst[Type0]().At(K, ν, T, U, w)
+}
+
+type windowTestLimitContextThm struct{ entry *registry.ProofEntry }
+
+func (th windowTestLimitContextThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowTestLimitContextThm) DepName() string { return th.entry.Name }
+
+func (th windowTestLimitContextThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowTestLimitContextThm) Inst(bindD, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindD, bindA)
+}
+
+func (th windowTestLimitContextThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], T ext.Typed[WindowTest]) Fact {
+	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1]()).At(U, K, ν, p, E, Θ, T)
+}
+
+type windowTestLimitContextReading struct{ fact Fact }
+
+func (th windowTestLimitContextReading) AsFact() Fact { return th.fact }
+
+func (th windowTestLimitContextThm) Read(instance any) windowTestLimitContextReading {
+	return windowTestLimitContextReading{fact: Read(th.entry, instance)}
+}
+
+func (th windowTestLimitContextReading) At[Type0, Type1 TypePhantom](K ext.Typed[ext.Fun[Type0, FieldOps[Type1]]], ν ext.Typed[ext.Fun2[Type0, Type1, Real]], p ext.Typed[ext.Fun2[Type0, SiteTensor[Type1, ext.Fun[Nat, Real]], Real]], E ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], T ext.Typed[WindowTest]) Fact {
+	return th.fact.At(K, ν, p, E, Θ, T)
+}
+
+type windowTestPileCostThm struct{ entry *registry.ProofEntry }
+
+func (th windowTestPileCostThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowTestPileCostThm) DepName() string { return th.entry.Name }
+
+func (th windowTestPileCostThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowTestPileCostThm) At(H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], C ext.Typed[ext.Fun[WindowTest, Real]], N ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, WindowTest]]) Fact {
+	return At(th.entry, H, K, Θ, V, C, N, f)
+}
+
+type windowTestPileCostReading struct{ fact Fact }
+
+func (th windowTestPileCostReading) AsFact() Fact { return th.fact }
+
+func (th windowTestPileCostThm) Read(instance any) windowTestPileCostReading {
+	return windowTestPileCostReading{fact: Read(th.entry, instance)}
+}
+
+func (th windowTestPileCostReading) At(N ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, WindowTest]]) Fact {
+	return th.fact.At(N, f)
+}
+
 type windowTestPileDefThm struct{ entry *registry.ProofEntry }
 
 func (th windowTestPileDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1803,6 +7529,93 @@ func (th windowTestPileDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th windowTestPileDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
+}
+
+type windowTestPileMasksThm struct{ entry *registry.ProofEntry }
+
+func (th windowTestPileMasksThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowTestPileMasksThm) DepName() string { return th.entry.Name }
+
+func (th windowTestPileMasksThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowTestPileMasksThm) At(N ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, WindowTest]]) Fact {
+	return At(th.entry, N, f)
+}
+
+type windowTestReadingsOnThm struct{ entry *registry.ProofEntry }
+
+func (th windowTestReadingsOnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowTestReadingsOnThm) DepName() string { return th.entry.Name }
+
+func (th windowTestReadingsOnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowTestReadingsOnThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th windowTestReadingsOnThm) At[Type0 TypePhantom](H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], p ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Type0]]], K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], T ext.Typed[WindowTest]) Fact {
+	return th.Inst[Type0]().At(H, p, t, V, Z, K, Θ, T)
+}
+
+type windowTestReadingsOnReading struct{ fact Fact }
+
+func (th windowTestReadingsOnReading) AsFact() Fact { return th.fact }
+
+func (th windowTestReadingsOnThm) Read(instance any) windowTestReadingsOnReading {
+	return windowTestReadingsOnReading{fact: Read(th.entry, instance)}
+}
+
+func (th windowTestReadingsOnReading) At(K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], T ext.Typed[WindowTest]) Fact {
+	return th.fact.At(K, Θ, T)
+}
+
+type windowTestTapBodyThm struct{ entry *registry.ProofEntry }
+
+func (th windowTestTapBodyThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowTestTapBodyThm) DepName() string { return th.entry.Name }
+
+func (th windowTestTapBodyThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowTestTapBodyThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th windowTestTapBodyThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], T ext.Typed[WindowTest], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], h ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(K, T, f, h)
+}
+
+type windowTestTapsBoundThm struct{ entry *registry.ProofEntry }
+
+func (th windowTestTapsBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowTestTapsBoundThm) DepName() string { return th.entry.Name }
+
+func (th windowTestTapsBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowTestTapsBoundThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th windowTestTapsBoundThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], ν ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]], T ext.Typed[WindowTest], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], Q ext.Typed[ext.Fun2[Nat, Nat, Bool]], h ext.Typed[Real], n ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(K, ν, p, T, f, I, Q, h, n)
+}
+
+type windowTestTapsBoundReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th windowTestTapsBoundReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th windowTestTapsBoundThm) Read[S interface {
+	proof.StructurePhantom
+	tensor_functional.TensorFunctionalStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) windowTestTapsBoundReading[Car0] {
+	return windowTestTapsBoundReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th windowTestTapsBoundReading[Car0]) At(T ext.Typed[WindowTest], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], I ext.Typed[ext.Fun[Nat, ext.Prod[Real, Real]]], Q ext.Typed[ext.Fun2[Nat, Nat, Bool]], h ext.Typed[Real], n ext.Typed[Nat]) Fact {
+	return th.fact.At(T, f, I, Q, h, n)
 }
 
 type windowTestTapsDefThm struct{ entry *registry.ProofEntry }
@@ -1819,4 +7632,120 @@ func (th windowTestTapsDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th windowTestTapsDefThm) At(T ext.Typed[WindowTest], k ext.Typed[Nat], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], a ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, T, k, f, a)
+}
+
+type windowTestTapsFieldsThm struct{ entry *registry.ProofEntry }
+
+func (th windowTestTapsFieldsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowTestTapsFieldsThm) DepName() string { return th.entry.Name }
+
+func (th windowTestTapsFieldsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowTestTapsFieldsThm) At(T ext.Typed[WindowTest], k ext.Typed[Nat], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], a ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, T, k, f, a)
+}
+
+type windowTestTapsMovedThm struct{ entry *registry.ProofEntry }
+
+func (th windowTestTapsMovedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowTestTapsMovedThm) DepName() string { return th.entry.Name }
+
+func (th windowTestTapsMovedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowTestTapsMovedThm) At(T ext.Typed[WindowTest], k ext.Typed[Nat], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], a, b ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, T, k, f, a, b)
+}
+
+type windowTestTapsStepThm struct{ entry *registry.ProofEntry }
+
+func (th windowTestTapsStepThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowTestTapsStepThm) DepName() string { return th.entry.Name }
+
+func (th windowTestTapsStepThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowTestTapsStepThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th windowTestTapsStepThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], T ext.Typed[WindowTest], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Nat]], h ext.Typed[Real], n ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(K, T, f, h, n)
+}
+
+type windowTestVariableThm struct{ entry *registry.ProofEntry }
+
+func (th windowTestVariableThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowTestVariableThm) DepName() string { return th.entry.Name }
+
+func (th windowTestVariableThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowTestVariableThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th windowTestVariableThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]], T ext.Typed[WindowTest], i ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(K, T, i)
+}
+
+type windowZeroCostAdditionThm struct{ entry *registry.ProofEntry }
+
+func (th windowZeroCostAdditionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowZeroCostAdditionThm) DepName() string { return th.entry.Name }
+
+func (th windowZeroCostAdditionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowZeroCostAdditionThm) At(H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], C ext.Typed[ext.Fun[WindowTest, Real]], T, U, W ext.Typed[WindowTest]) Fact {
+	return At(th.entry, H, K, Θ, V, C, T, U, W)
+}
+
+type windowZeroCostAdditionReading struct{ fact Fact }
+
+func (th windowZeroCostAdditionReading) AsFact() Fact { return th.fact }
+
+func (th windowZeroCostAdditionThm) Read(instance any) windowZeroCostAdditionReading {
+	return windowZeroCostAdditionReading{fact: Read(th.entry, instance)}
+}
+
+func (th windowZeroCostAdditionReading) At(T, U, W ext.Typed[WindowTest]) Fact {
+	return th.fact.At(T, U, W)
+}
+
+type windowZeroCostRealizationThm struct{ entry *registry.ProofEntry }
+
+func (th windowZeroCostRealizationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowZeroCostRealizationThm) DepName() string { return th.entry.Name }
+
+func (th windowZeroCostRealizationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowZeroCostRealizationThm) At(H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], C ext.Typed[ext.Fun[WindowTest, Real]]) Fact {
+	return At(th.entry, H, K, Θ, V, C)
+}
+
+type windowZeroCostRealizationReading struct{ fact Fact }
+
+func (th windowZeroCostRealizationReading) AsFact() Fact { return th.fact }
+
+func (th windowZeroCostRealizationThm) Read(instance any) windowZeroCostRealizationReading {
+	return windowZeroCostRealizationReading{fact: Read(th.entry, instance)}
+}
+
+type zeroScaleRealizationDefThm struct{ entry *registry.ProofEntry }
+
+func (th zeroScaleRealizationDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th zeroScaleRealizationDefThm) DepName() string { return th.entry.Name }
+
+func (th zeroScaleRealizationDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th zeroScaleRealizationDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th zeroScaleRealizationDefThm) At(H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], K ext.Typed[FieldOps[Complex]], Θ ext.Typed[ext.Set[Real]], V ext.Typed[ext.Set[ext.Set[Nat]]], C ext.Typed[ext.Fun[WindowTest, Real]], x ext.Typed[Real], G ext.Typed[Nat], δ ext.Typed[Complex], μ ext.Typed[ext.Fun3[Nat, Nat, Nat, Complex]], B ext.Typed[TreePacket], t ext.Typed[ext.Fun[Nat, Real]], Z ext.Typed[ext.Fun[Nat, WindowSystem[Nat]]], L ext.Typed[WindowTest], X ext.Typed[GroupOps[Nat]], φ ext.Typed[ext.Fun[ext.Fun[Nat, Int], Nat]], β ext.Typed[ext.Op[Nat]], f ext.Typed[ext.Fun[ext.Fun[Nat, Complex], Nat]], h ext.Typed[Real], Y ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Real]]) Fact {
+	return At(th.entry, H, K, Θ, V, C, x, G, δ, μ, B, t, Z, L, X, φ, β, f, h, Y)
 }

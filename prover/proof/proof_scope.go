@@ -380,6 +380,27 @@ func (s *ProofScope) trial() *ProofScope {
 type readEntries struct {
 	mu    sync.Mutex
 	names map[string]bool
+	// A session's capture walk shares the same reader across trials.
+	session tactic.LibraryRead
+}
+
+// NewRecordCaptureScope tracks the equations an emitted step reads
+// when it specializes a law at a record value. The capture walk has
+// no Script and reads through the session's ordinary promises.
+func NewRecordCaptureScope() *ProofScope {
+	s := NewProofScope("")
+	s.read.session = tactic.ObserveRecordReads(s.noteRead)
+	return s
+}
+
+// LibraryReads returns the names read through this scope and its trials.
+func (s *ProofScope) LibraryReads() []string {
+	var names []string
+	for name := range s.readSoFar() {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	return names
 }
 
 // noteRead records that the proof read the library theorem name. A nil
@@ -631,10 +652,16 @@ func (s *ProofScope) RecordArith(goal core.Prop) {
 // hold the equation. Nil without a scope, where the normal form reads
 // through the fallback library/serve installs.
 func libraryRead(scope *ProofScope) tactic.LibraryRead {
-	if scope == nil || scope.cite == nil {
+	if scope == nil {
 		return nil
 	}
-	return func(name string) *prop.PropWrapper { return prop.WrapProp(scope.cite(name)) }
+	if scope.cite != nil {
+		return func(name string) *prop.PropWrapper { return prop.WrapProp(scope.cite(name)) }
+	}
+	if scope.read != nil {
+		return scope.read.session
+	}
+	return nil
 }
 
 // libraryReader is the reader omega's structure ring and the chase take

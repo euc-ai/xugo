@@ -3,17 +3,14 @@ package galois_window
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/galois_correspondence"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/frobenius_primes"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/hecke_analysis"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/idele_class"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/class_number"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/dedekind_euler"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/double_window"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_lattice"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/galois_primes"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/number_field_places"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places/relative_primes"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/valuation_tilt"
-	"github.com/euc-ai/xugo/library/proofs/complex/group_character"
-	"github.com/euc-ai/xugo/library/proofs/complex/prime_tauberian"
-	"github.com/euc-ai/xugo/library/proofs/nat_num/prime_distribution"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ideal_class_group"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -53,7 +50,7 @@ var AdjoinImaginaryUnitGalois = adjoinImaginaryUnitGaloisThm{family.Add(registry
 
 var GaloisTowerRestriction = galoisTowerRestrictionThm{family.Add(registry.ProofEntry{
 	Name: "GaloisTowerRestriction",
-	Key:  "prop_a0d083b7c742acf5",
+	Key:  "prop_11a81e46c741d75a",
 	Reading: "For Galois number fields L inside E, restricting an automorphism " +
 		"of E to L is a homomorphism of the Galois group of E onto that of L. Each " +
 		"of its fibres has [E : L] elements, and its kernel is the group of E over L.",
@@ -68,9 +65,7 @@ var GaloisTowerRestriction = galoisTowerRestrictionThm{family.Add(registry.Proof
 	Build: family.Card(Statement{
 		Binders: "∀L E:field_ops(complex).",
 		Hypotheses: []string{
-			"nf_galois(L)",
-			"nf_galois(E)",
-			"L.carrier ⊆ E.carrier",
+			"nf_galois_tower(L, E)",
 		},
 		Conclusion: "group_homomorphism(nf_group(E), nf_group(L), permutation_restrict(L.carrier)) ∧ " +
 			"image(permutation_restrict(L.carrier), nf_group(E).carrier) = nf_group(L).carrier ∧ " +
@@ -79,12 +74,8 @@ var GaloisTowerRestriction = galoisTowerRestrictionThm{family.Add(registry.Proof
 			"    permutation_map(permutation_restrict(L.carrier, g), x) = permutation_map(g, x)) ∧ " +
 			"(∀h:permutation(complex). " +
 			"    h ∈ nf_group(L).carrier ⇒ " +
-			"    card({g:permutation(complex) | " +
-			"            g ∈ nf_group(E).carrier ∧ permutation_restrict(L.carrier, g) = h}) = " +
-			"    extension_degree(E, L.carrier, E.carrier)) ∧ " +
-			"{g:permutation(complex) | " +
-			"    g ∈ nf_group(E).carrier ∧ permutation_restrict(L.carrier, g) = permutation_identity} = " +
-			"nf_relative_group(L, E).carrier",
+			"    card(nf_restriction_fibre(L, E, h)) = extension_degree(E, L.carrier, E.carrier)) ∧ " +
+			"nf_restriction_fibre(L, E, permutation_identity) = nf_relative_group(L, E).carrier",
 	},
 		"Read both groups inside ℂ: the automorphisms of a host over its rational image are those of "+
 			"ℂ's operations on its carrier. L is normal over the rationals, so restriction to its carrier "+
@@ -94,7 +85,7 @@ var GaloisTowerRestriction = galoisTowerRestrictionThm{family.Add(registry.Proof
 
 var GaloisTowerFrobeniusWeights = galoisTowerFrobeniusWeightsThm{family.Add(registry.ProofEntry{
 	Name: "GaloisTowerFrobeniusWeights",
-	Key:  "prop_a83f519bbb5ac38e",
+	Key:  "prop_8759669a3d594cc",
 	Reading: "For Galois number fields L inside E and a prime p unramified in E, p " +
 		"is unramified in L, and the Frobenius weight of an element h of the group of L " +
 		"is the sum of the Frobenius weights of the automorphisms of E that restrict to h.",
@@ -104,20 +95,17 @@ var GaloisTowerFrobeniusWeights = galoisTowerFrobeniusWeightsThm{family.Add(regi
 		galois_primes.GaloisPrimeAction,
 		relative_primes.RamificationProduct,
 		relative_primes.RelativeDegreeSum,
-		valuation_tilt.UnramifiedFrobenius,
+		galois_primes.UnramifiedFrobenius,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀L E:field_ops(complex). ∀p:num. ∀h:permutation(complex).",
 		Hypotheses: []string{
-			"nf_galois(L)",
-			"nf_galois(E)",
-			"L.carrier ⊆ E.carrier",
+			"nf_galois_tower(L, E)",
 			"nf_unramified(E, p)",
 			"h ∈ nf_group(L).carrier",
 		},
 		Conclusion: "nf_unramified(L, p) ∧ " +
-			"Σ_{g∈{g:permutation(complex) | g ∈ nf_group(E).carrier ∧ permutation_restrict(L.carrier, g) = h}} nf_frob_weight(E, g, p) = " +
-			"nf_frob_weight(L, h, p)",
+			"Σ_{g∈nf_restriction_fibre(L, E, h)} nf_frob_weight(E, g, p) = nf_frob_weight(L, h, p)",
 	},
 		"Every prime of L above p lies under a prime of E above p, whose ramification index is a "+
 			"multiple of the lower one, so p is unramified in L. For a prime W of E above p the Frobenius "+
@@ -168,103 +156,142 @@ var GaloisSubfieldEmbeddings = galoisSubfieldEmbeddingsThm{family.Add(registry.P
 			"K, so the automorphisms of L over K are the members of the group of L that fix K."),
 })}
 
-var FrobeniusWeightAsymptotics = frobeniusWeightAsymptoticsThm{family.Add(registry.ProofEntry{
-	Name: "FrobeniusWeightAsymptotics",
-	Key:  "prop_a0045015545bb203",
-	Reading: "For an element g of the group of a Galois number field K, the sum over " +
-		"the primes p ≤ x of the Frobenius weight of g at p times log p is x/[K:ℚ] + o(x).",
-	Deps: []registry.EntryLike{
-		frobenius_primes.CyclicPrimeSeries,
-		prime_tauberian.PrimeTauberian,
-		prime_distribution.PsiLinearBound,
-		galois_primes.FrobeniusWeight,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀K:field_ops(complex). ∀g:permutation(complex).",
-		Hypotheses: []string{
-			"nf_galois(K)",
-			"g ∈ nf_group(K).carrier",
-		},
-		Conclusion: "(λx:real. tauberian_sum(nf_frob_weight(K, g), x) / x) ⟶ &1 / &nf_degree(K) (at +∞)",
-	},
-		"Put a(p) = (1 − 1/p)·w(p) for the Frobenius weight w of g, a number between 0 and 1. The "+
-			"series Σ a(p)·log(p)·p^(−s) is the Frobenius series of g, whose only pole on Re s ≥ 1 is "+
-			"simple, at 1, of residue 1/[K:ℚ], so the prime Tauberian theorem gives the sum of a(p)·log "+
-			"p over p ≤ x as x/[K:ℚ] + o(x). The sum with w in place of a exceeds it by at most the sum "+
-			"of log(p)/p over p ≤ x, which is O(log x) by Chebyshev's bound on dyadic blocks."),
-})}
-
-var FrobeniusWeightBands = frobeniusWeightBandsThm{family.Add(registry.ProofEntry{
-	Name: "FrobeniusWeightBands",
-	Key:  "prop_bf4f4679ddd841e9",
-	Reading: "For an element g of the group of a Galois number field K and " +
-		"every δ > 0, past some point the sum over the primes p of a band (A, B] " +
-		"of the Frobenius weight of g times log(p)/p differs from log(B/A)/[K:ℚ] " +
-		"by at most δ·(2 + log(B/A)). The bound is uniform in the band's length.",
-	Deps: []registry.EntryLike{
-		FrobeniusWeightAsymptotics,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀K:field_ops(complex). ∀g:permutation(complex). ∀δ:real.",
-		Hypotheses: []string{
-			"nf_galois(K)",
-			"g ∈ nf_group(K).carrier",
-			"&0 < δ",
-		},
-		Conclusion: "∃M:real. " +
-			"    &0 < M ∧ " +
-			"    (∀A B:real. " +
-			"        M ≤ A ∧ A < B ⇒ " +
-			"        |(Σ_{p∈{p:num | nat_prime(p) ∧ A < &p ∧ &p ≤ B}} nf_frob_weight(K, g, p) * " +
-			"                log(&p) / " +
-			"                &p) - " +
-			"            log(B / A) / &nf_degree(K)| ≤ " +
-			"        δ * (&2 + log(B / A)))",
-	},
-		"Let Θ(y) be the sum of the weight times log p over the primes p ≤ y and E(y) "+
-			"= Θ(y) − y/[K:ℚ], and take M positive and past the point where ∣E(y)∣ ≤ δ·y. "+
-			"Summation by parts writes the band sum as Θ(B)/B − Θ(A)/A plus the integral "+
-			"of Θ(y)/y² over [A, B], which is log(B/A)/[K:ℚ] + E(B)/B − E(A)/A plus the "+
-			"integral of E(y)/y². The three error terms are at most δ, δ and δ·log(B/A)."),
-})}
-
 var SplitPrimeSupply = splitPrimeSupplyThm{family.Add(registry.ProofEntry{
 	Name: "SplitPrimeSupply",
-	Key:  "prop_d4c522607311e67c",
+	Key:  "prop_574526887d931655",
 	Reading: "For all large X the number of primes in (X, 2X] that split " +
 		"completely in a Galois number field K is at least X/(2·[K:ℚ]·log(2X)).",
 	Deps: []registry.EntryLike{
-		FrobeniusWeightAsymptotics,
-		galois_primes.FrobeniusWeight,
+		dedekind_euler.SplitPrimeAsymptotics,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(complex).",
 		Hypotheses: []string{
 			"nf_galois(K)",
 		},
-		Conclusion: "∃M:real. ∀X:real. " +
-			"    M ≤ X ⇒ " +
-			"    X ≤ &2 * &nf_degree(K) * log(&2 * X) * &card({p:num | nf_split(K, p) ∧ X < &p ∧ &p ≤ &2 * X})",
+		Conclusion: "split_prime_supply(K)",
 	},
-		"The identity is alone in its conjugacy class, so its Frobenius weight at a prime is 1 when "+
-			"the prime is unramified with all residue degrees one and 0 otherwise: the indicator of the "+
-			"completely split primes. The sum of log p over the split primes in (X, 2X] is therefore "+
+		"The sum of log p over the completely split primes up to x is x/[K:ℚ] + o(x). The sum over "+
+			"the split primes in (X, 2X] is the difference of the sums up to 2X and up to X, which is "+
 			"X/[K:ℚ] + o(X), at least X/(2·[K:ℚ]) for large X, and each term is at most log(2X)."),
 })}
 
-var PrincipalSplitPrimePair = principalSplitPrimePairThm{family.Add(registry.ProofEntry{
-	Name: "PrincipalSplitPrimePair",
-	Key:  "prop_dc5e6a30079a23e0",
-	Reading: "Beyond any bound a Galois number field E has two completely " +
-		"split rational primes p < q, with every prime of E above either of " +
-		"them principal, whose ratio satisfies [E:ℚ]·log(q/p) ≤ 1/10.",
+var FrobeniusPowerCount = frobeniusPowerCountThm{family.Add(registry.ProofEntry{
+	Name: "FrobeniusPowerCount",
+	Key:  "prop_20deb831a3a78516",
+	Reading: "For a number field F inside a Galois number field K, with H the group of K over F, " +
+		"and a prime p unramified in K: the degree of F times the sum over H of the Frobenius power " +
+		"weights at (p, j) is the prime-power count of F at (p, j). Both sides count the embeddings " +
+		"of F that the j-th power of a Frobenius element at p fixes. F need not be normal, and at j = " +
+		"0 both sides are the degree of F. For the group S₃ and H of order 2 both sides are 3, 1, 3, " +
+		"1 at j = 0, 1, 2, 3 where the Frobenius class is that of the transpositions, and 3, 0, 0, 3 " +
+		"where it is that of the 3-cycles. At j = 0 the right side is the degree of F only because a " +
+		"prime unramified in K is unramified in F, which is where the hypothesis on p carries weight.",
 	Deps: []registry.EntryLike{
-		idele_class.RayClass,
-		hecke_analysis.PrimeSeries,
-		hecke_analysis.BoundaryNonzero,
-		group_character.CharacterSecondOrthogonality,
-		prime_tauberian.PrimeTauberian,
+		double_window.FrobPowerWeightDef,
+		GaloisSubfieldEmbeddings,
+		galois_primes.UnramifiedFrobenius,
+		galois_primes.FrobeniusWeight,
 		galois_primes.GaloisPrimeAction,
+		galois_primes.RelativeGaloisGroup,
+		relative_primes.RelativePrimeSplitting,
+	},
+	Build: family.Card(Statement{
+		Binders: "∀F K:field_ops(complex). ∀p j:num.",
+		Hypotheses: []string{
+			"nf_host(F)",
+			"nf_galois(K)",
+			"F.carrier ⊆ K.carrier",
+			"nf_unramified(K, p)",
+		},
+		Conclusion: "&nf_degree(F) * " +
+			"(Σ_{g∈nf_relative_group(F, K).carrier} frob_power_weight(K, g, p, j)) = " +
+			"&nf_power_count(F, p, j)",
+	},
+		"Let φ be the Frobenius element of a prime W of K above p; the Frobenius weights are "+
+			"1/∣C∣ on each member of its conjugacy class C and zero elsewhere. The sum over H of the "+
+			"power weights is the share of the members of C whose j-th power lies in H, which is the "+
+			"share of the u in the group of K with u·φ^j·u⁻¹ in H, that is with φ^j fixing the coset "+
+			"u⁻¹·H. The cosets of H number the degree of F, so the left side is the number of cosets "+
+			"that φ^j fixes. The orbits of the powers of φ on the cosets correspond to the primes of "+
+			"F above p, the orbit of g·H to the prime under g⁻¹(W): the stabilizer of g·H is the "+
+			"conjugate by g of the decomposition group of g⁻¹(W) over F, whose order is the residue "+
+			"degree of g⁻¹(W) over that prime, p being unramified, and residue degrees multiply, so "+
+			"the orbit has as many cosets as the residue degree f of the prime of F. The power φ^j "+
+			"fixes every coset of an orbit of length f when f divides j and none of them otherwise."),
+})}
+
+var GaloisTowerFrobeniusQuotients = galoisTowerFrobeniusQuotientsThm{family.Add(registry.ProofEntry{
+	Name: "GaloisTowerFrobeniusQuotients",
+	Key:  "prop_135d4c978d15180b",
+	Reading: "For Galois number fields K inside E, a prime p unramified in E, an element a " +
+		"of the group of K and an automorphism σ of E: the Frobenius weights in E of the " +
+		"quotients σ·g⁻¹, g running over the automorphisms of E that restrict to a, add up to " +
+		"the Frobenius weight in K of the restriction of σ times the inverse of a. Both " +
+		"memberships are load-bearing, a weight being defined at every permutation; where p is " +
+		"unramified in K and ramified in E the left side is zero and the right side need not be.",
+	Deps: []registry.EntryLike{
+		GaloisTowerRestriction,
+		GaloisTowerFrobeniusWeights,
+		galois_primes.RelativeGaloisGroup,
+	},
+	Build: family.Card(Statement{
+		Binders: "∀K E:field_ops(complex). ∀p:num. ∀a σ:permutation(complex).",
+		Hypotheses: []string{
+			"nf_galois_tower(K, E)",
+			"nf_unramified(E, p)",
+			"a ∈ nf_group(K).carrier",
+			"σ ∈ nf_group(E).carrier",
+		},
+		Conclusion: "Σ_{g∈nf_restriction_fibre(K, E, a)} nf_frob_weight(E, σ * permutation_inverse(g), p) = " +
+			"nf_frob_weight(K, permutation_restrict(K.carrier, σ) * permutation_inverse(a), p)",
+	},
+		"Restriction to K is a homomorphism of the group of E onto the group of K, so g ↦ σ·g⁻¹ "+
+			"maps the automorphisms of E that restrict to a one-to-one onto those that restrict to "+
+			"h, the restriction of σ times the inverse of a, an element of the group of K: the "+
+			"inverse map is u ↦ u⁻¹·σ. The sum is therefore the sum of the Frobenius weights of E "+
+			"over the fibre of h, which is the Frobenius weight of h in K at a prime unramified in E."),
+})}
+
+var FrobeniusWeightComplement = frobeniusWeightComplementThm{family.Add(registry.ProofEntry{
+	Name: "FrobeniusWeightComplement",
+	Key:  "prop_745f36df29269a7c",
+	Reading: "At a prime p unramified in a Galois number field K and an element a of its " +
+		"group, the Frobenius weights of the elements d·a⁻¹, d running over the group without " +
+		"a, sum to 1 less the indicator that p splits completely in K: the weights of the group " +
+		"sum to one and the identity carries the weight of the split primes. For the rational " +
+		"field the sum is empty and every prime splits. The membership of a is load-bearing: it " +
+		"makes d ↦ d·a⁻¹ a bijection of the group without a onto the group without the identity.",
+	Deps: []registry.EntryLike{
+		dedekind_euler.SplitFrobeniusWeight,
+		double_window.FrobPowerWeightTotal,
+		double_window.FrobPowerWeightFirst,
+		galois_primes.RelativeGaloisGroup,
+	},
+	Build: family.Card(Statement{
+		Binders: "∀K:field_ops(complex). ∀a:permutation(complex). ∀p:num.",
+		Hypotheses: []string{
+			"nf_galois(K)",
+			"a ∈ nf_group(K).carrier",
+			"nf_unramified(K, p)",
+		},
+		Conclusion: "Σ_{d∈nf_group(K).carrier ∖ {a}} nf_frob_weight(K, d * permutation_inverse(a), p) = " +
+			"&1 - COND(nf_split(K, p), &1, &0)",
+	},
+		"Multiplication on the right by the inverse of a maps the group without a "+
+			"one-to-one onto the group without the identity, so the sum is the total of the "+
+			"Frobenius weights over the group less the weight of the identity. The total is "+
+			"one at an unramified prime, the weights being the power weights at the first "+
+			"power, and the weight of the identity is the indicator that p splits completely."),
+})}
+
+var SplitPrimePair = splitPrimePairThm{family.Add(registry.ProofEntry{
+	Name: "SplitPrimePair",
+	Key:  "prop_209835276a12ac8b",
+	Reading: "Beyond any bound a Galois number field E has two completely split primes p < q " +
+		"with [E:ℚ]·log(q/p) ≤ 1/10. Nothing is said of the ideal classes of the primes above them.",
+	Deps: []registry.EntryLike{
+		dedekind_euler.SplitPrimeAsymptotics,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀E:field_ops(complex). ∀n:num.",
@@ -272,23 +299,51 @@ var PrincipalSplitPrimePair = principalSplitPrimePairThm{family.Add(registry.Pro
 			"nf_galois(E)",
 		},
 		Conclusion: "∃p q:num. " +
-			"    n < p ∧ " +
-			"    p < q ∧ " +
-			"    nf_split(E, p) ∧ " +
-			"    nf_split(E, q) ∧ " +
-			"    (∀P:set(complex). " +
-			"        P ∈ nf_above(E, p) ∪ nf_above(E, q) ⇒ " +
-			"        ∃a:complex. a ∈ nf_integers(E).carrier ∧ P = image(E.mul(a), nf_integers(E).carrier)) ∧ " +
-			"    &nf_degree(E) * log(&q / &p) ≤ &1 / &10",
+			"    n < p ∧ p < q ∧ nf_split(E, p) ∧ nf_split(E, q) ∧ &nf_degree(E) * log(&q / &p) ≤ &1 / &10",
 	},
-		"Let C be the finite quotient of the idèle group by the ray subgroup of modulus zero; a "+
-			"prime whose class in C is trivial is principal, and a character of C is an everywhere "+
-			"unramified Hecke character of finite order. Summing the degree-one prime series over the "+
-			"characters of C leaves, by orthogonality, ∣C∣ times the series over the degree-one primes "+
-			"of trivial class, with a simple pole of residue 1 at 1 and no other pole on Re s ≥ 1. "+
-			"Grouped by the rational prime p below, the coefficient of log(p)·p^(−s) at an unramified p "+
-			"is 0 or [E:ℚ], the group permuting the primes above p transitively and keeping the classes, "+
-			"so the prime Tauberian theorem gives the split primes with only trivial classes above them "+
-			"the sum x/([E:ℚ]·∣C∣) + o(x). For large X the interval (X, c·X] with c = exp(1/(10·[E:ℚ])) "+
-			"then holds two of them, the sum there being of order X and each term at most log(c·X)."),
+		"Write e for the degree and put c = exp(1/(10·e)). The sum of log p over the completely "+
+			"split primes up to x is x/e + o(x), so the sum over those in (X, c·X] is (c − 1)·X/e + "+
+			"o(X), which exceeds 2·log(c·X) for large X. Each term is at most log(c·X), so the "+
+			"interval holds two split primes p < q, both above the bound once X is, and q/p is below c."),
+})}
+
+var PrincipalizingHost = principalizingHostThm{family.Add(registry.ProofEntry{
+	Name: "PrincipalizingHost",
+	Key:  "prop_8a9c79390d3d106e",
+	Reading: "Every number field K inside ℂ lies in a Galois number field E with no real " +
+		"embedding in which every ideal of the integers of K becomes principal: the ideal it " +
+		"generates in the integers of E has one generator. The class number of E itself is not asked " +
+		"to be one. The zero ideal is generated by 0 and the unit ideal by 1. An ideal of the " +
+		"integers of K lies in the integers of E, so the span nf_principal_in reads is the ideal it " +
+		"generates there, not the whole type. That E has no real embedding comes from i lying in E, " +
+		"which every embedding sends to i or −i, and nothing is asked of K beyond being a number field.",
+	Deps: []registry.EntryLike{
+		number_field_places.NfPrincipalInDef,
+		class_number.ClassNumberFinite,
+		ideal_class_group.IntegralClassRepresentative,
+		galois_correspondence.SeparableRootFieldGalois,
+		number_field_places.GaloisLevelHost,
+		AdjoinImaginaryUnitGalois,
+		number_field_places.IntegralIdealFactorization,
+		relative_primes.IntegersInclusion,
+	},
+	Build: family.Card(Statement{
+		Binders: "∀K:field_ops(complex).",
+		Hypotheses: []string{
+			"nf_host(K)",
+		},
+		Conclusion: "∃E:field_ops(complex). " +
+			"    nf_galois(E) ∧ " +
+			"    K.carrier ⊆ E.carrier ∧ " +
+			"    nf_real_places(E) = ∅ ∧ " +
+			"    (∀I:set(complex). ring_ideal(nf_integers(K), I) ⇒ nf_principal_in(E, I))",
+	},
+		"The class group of K is finite. Take a nonzero integral ideal 𝔟 in each class and a positive "+
+			"h with 𝔟^h principal, generated by an integer a, the order of the class group serving for h. "+
+			"Let L be a Galois number field that contains K and an h-th root β of each a, the splitting "+
+			"field over the rationals of a separable polynomial, and E the field L with i adjoined, which "+
+			"is Galois with no real embedding. Each β is an integer of E, and the ideals that 𝔟 and β "+
+			"generate in E have the same h-th power, so they are equal, the factorization into primes "+
+			"being unique. A nonzero ideal of K is x·𝔟 for one of the 𝔟 and some x of K, so it generates "+
+			"in E the ideal of x·β, and x·β is an integer of E because that ideal is integral."),
 })}

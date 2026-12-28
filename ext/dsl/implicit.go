@@ -6,7 +6,11 @@
 // supplies them. It first uses a bound or declared name, then the
 // corresponding field of a record in scope, then a family instance
 // binding. A locally bound record therefore shadows the family
-// default. A record in scope is a variable of a record type, and, for a
+// default wherever its reading stands; where the application's types
+// contradict every record declaring the component and fit the instance,
+// the instance is read (shortReadings): a member stated over a field K
+// reads a product of real vectors at the real ring its family binds. A
+// record in scope is a variable of a record type, and, for a
 // field no such variable declares, a field of one that is itself a
 // record declaring it, one level down: under `X:zz_curve(A)`, whose
 // field `ambient` is a `zz_ops(A)`, the component `op` is
@@ -722,7 +726,8 @@ func (c *implicitCompletion) prefix(constName string, annot []typeAnnotBinding, 
 // fits the next slot by taking A to be `real → bool`. The prefix is
 // spelled when the explicit reading stands and the short one is
 // contradicted — at every record a component several records declare
-// may be read from (shortReadings). A partial prefix beginning with a
+// may be read from, and at the instance behind them (shortReadings). A
+// partial prefix beginning with a
 // record field or an operation built from its fields explicitly selects
 // that reading when its arguments fit. Otherwise, where both fit
 // (`vec_zero(0)`) or nothing local decides, the bound instance's reading
@@ -794,6 +799,13 @@ func mayFill(slot core.HolType, r localTyping) bool {
 // leaves open, leave several readings standing; none is guessed, and the
 // text names the record. A component the scope binds by its own name is
 // not a record's, and one no record declares is the instance's.
+//
+// A component a record declares and the family's instance also binds is
+// the record's wherever a record's reading stands, and the instance's
+// where the types contradict every record and fit the instance: the
+// reading's map then holds no record for it, and prefix reads the
+// instance. Where neither stands the one record is kept, and the build
+// refuses its reading by type.
 func (c *implicitCompletion) chooseRecords(constName string, annot []typeAnnotBinding, names []string, args []astNode, bound map[string]int) (map[string]string, error) {
 	choice := map[string]string{}
 	var ambiguous string
@@ -805,7 +817,7 @@ func (c *implicitCompletion) chooseRecords(constName string, annot []typeAnnotBi
 			ambiguous = name
 		}
 	}
-	if ambiguous == "" {
+	if ambiguous == "" && !c.instanceBehindRecord(names, bound) {
 		return choice, nil
 	}
 	if constType, ok := c.constTypeApart(constName, annot, constLetterMark); ok {
@@ -814,9 +826,35 @@ func (c *implicitCompletion) chooseRecords(constName string, annot []typeAnnotBi
 			return readings[0], nil
 		}
 	}
+	if ambiguous == "" {
+		return choice, nil
+	}
 	return nil, &implicitArgError{fmt.Sprintf(
 		"%s: its implicit argument %s is a field of more than one record in scope (%s) and the arguments' types do not pick one — spell the record field explicitly",
 		constName, ambiguous, strings.Join(c.componentOwners(ambiguous, bound), ", "))}
+}
+
+// instanceReadBehindRecord reports whether the reading choice takes from
+// the instance a component of names that a record in scope declares.
+func (c *implicitCompletion) instanceReadBehindRecord(names []string, bound map[string]int, choice map[string]string) bool {
+	for _, name := range names {
+		if choice[name] == "" && c.bindings[name] != nil && len(c.componentOwners(name, bound)) > 0 {
+			return true
+		}
+	}
+	return false
+}
+
+// instanceBehindRecord reports whether some component of names is both
+// a field of a record in scope and bound by the family's instance: the
+// case in which the application's types decide between the two.
+func (c *implicitCompletion) instanceBehindRecord(names []string, bound map[string]int) bool {
+	for _, name := range names {
+		if c.bindings[name] != nil && len(c.componentOwners(name, bound)) > 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // shortReadings returns, up to limit, the short readings of an
@@ -826,7 +864,26 @@ func (c *implicitCompletion) chooseRecords(constName string, annot []typeAnnotBi
 // each of them in turn, a choice that already contradicts its slot cut
 // off there, so a reading is one record per record-supplied component,
 // returned as component name → record.
+//
+// The records come first. Where no reading at the records stands, and
+// the family's instance binds a component a record declares, the
+// instance's reading is tried: each such component at the instance, the
+// rest as before. So a record whose carrier the arguments contradict
+// leaves the instance in sight — under `K : field_ops(A)` a product of
+// real vectors is read at the real ring the family binds — and a record
+// whose reading stands shadows it.
 func (c *implicitCompletion) shortReadings(matcher readingMatcher, names []string, written []localTyping, bound map[string]int, limit int) []map[string]string {
+	found := c.shortReadingsAt(matcher, names, written, bound, limit, false)
+	if len(found) == 0 && c.instanceBehindRecord(names, bound) {
+		found = c.shortReadingsAt(matcher, names, written, bound, limit, true)
+	}
+	return found
+}
+
+// shortReadingsAt is shortReadings at one source for the components a
+// record declares and the instance binds: the records, or, where
+// atInstance is set, the instance.
+func (c *implicitCompletion) shortReadingsAt(matcher readingMatcher, names []string, written []localTyping, bound map[string]int, limit int, atInstance bool) []map[string]string {
 	var found []map[string]string
 	choice := map[string]string{}
 	var walk func(m readingMatcher, i int)
@@ -844,6 +901,12 @@ func (c *implicitCompletion) shortReadings(matcher readingMatcher, names []strin
 		owners := c.componentOwners(name, bound)
 		if len(owners) == 0 {
 			if next, ok := m.fit(c.componentType(name, bound)); ok {
+				walk(next, i+1)
+			}
+			return
+		}
+		if instance := c.bindings[name]; atInstance && instance != nil {
+			if next, ok := m.fit(localTyping{instance.Type(), false, true}); ok {
 				walk(next, i+1)
 			}
 			return
@@ -1493,6 +1556,7 @@ func (c *implicitCompletion) elide(node astNode, bound map[string]int, changed *
 		}
 		n.args = rest
 		n.elided = true
+		n.behindRecord = c.instanceReadBehindRecord(names, bound, choice)
 		return n
 	case *astBinOp:
 		n.left = c.elide(n.left, bound, changed)

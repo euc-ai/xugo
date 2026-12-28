@@ -17,7 +17,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/tensor_restriction"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/tensor_scalar_extension"
 )
 
@@ -207,7 +206,7 @@ func revealSelectedCurve(ctx *Script, arithmetic *GoalStackNode) *GoalStackNode 
 			By(
 				pivotAlphabet,
 				site_tensor.NumberLabelsCard.At(d),
-				tensor_restriction.SitePowerDef.At(R, Q, n),
+				site_tensor.SitePowerDef.At(R, Q, n),
 				site_tensor.PowerLabelsCard.At(R, Q, n, x)))
 		alphabet := a.TermAs[Set[Fun[Nat, Nat]]]("«poweredAlphabet»")
 		c, numbered := a.UnpackAs[Fun[Fun[Nat, Nat], Nat]](
@@ -218,15 +217,7 @@ func revealSelectedCurve(ctx *Script, arithmetic *GoalStackNode) *GoalStackNode 
 		powersOn := a.Have(
 			"the two powered tensors retain their formats",
 			"site_tensor_on(R, J, «originalPower») ∧ site_tensor_on(R, J, «copiedPower»)",
-			By(
-				commutative,
-				finiteSites,
-				originalFormat,
-				copiedFormat,
-				tensor_restriction.SitePowerDef.At(R, X, n),
-				tensor_restriction.SitePowerDef.At(R, Y, n),
-				site_tensor.PowerOn.At(R, J, X, n),
-				site_tensor.PowerOn.At(R, J, Y, n)))
+			ByStructure(commutative, originalFormat, copiedFormat))
 		fieldOps := a.TermAs[field.FieldOps[C]]("F")
 		fieldRing := a.TermAs[RingOps[C]]("field_ring(F)")
 		liftX := a.TermAs[SiteTensor[C, Fun[Nat, Real]]]("«coefficientLift»(i, «originalPower»)")
@@ -301,7 +292,7 @@ func revealSelectedCurve(ctx *Script, arithmetic *GoalStackNode) *GoalStackNode 
 				projectedWord := b.Have(
 					"the projected labels give an indexed word on J",
 					"«projection»(y) ∈ «words»(«originalPower»)",
-					By(powersOn, projectedLabels, tensor_restriction.LabelledWordOnSites.At(R, J, Xn, projected)))
+					By(powersOn, projectedLabels, site_tensor.LabelledWordOnSites.At(R, J, Xn, projected)))
 				zeroOrCommon := b.Have(
 					"a nonzero projected coefficient forces a common numbered old signal",
 					"i(«originalPower».coeff(«projection»(y))) ≠ F.zero ⇒ "+

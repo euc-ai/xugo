@@ -522,6 +522,18 @@ func (th infApproxThm) At(s ext.Typed[ext.Set[ExtendedNonnegReal]], x ext.Typed[
 	return At(th.entry, s, x)
 }
 
+type infApproxWithinThm struct{ entry *registry.ProofEntry }
+
+func (th infApproxWithinThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th infApproxWithinThm) DepName() string { return th.entry.Name }
+
+func (th infApproxWithinThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th infApproxWithinThm) At(s ext.Typed[ext.Set[ExtendedNonnegReal]], e ext.Typed[Real]) Fact {
+	return At(th.entry, s, e)
+}
+
 type infEmptyThm struct{ entry *registry.ProofEntry }
 
 func (th infEmptyThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1334,6 +1346,18 @@ func (th seriesTailInfZeroThm) At(a ext.Typed[ext.Fun[Nat, ExtendedNonnegReal]])
 	return At(th.entry, a)
 }
 
+type seriesTermFiniteThm struct{ entry *registry.ProofEntry }
+
+func (th seriesTermFiniteThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th seriesTermFiniteThm) DepName() string { return th.entry.Name }
+
+func (th seriesTermFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th seriesTermFiniteThm) At(a ext.Typed[ext.Fun[Nat, ExtendedNonnegReal]], n ext.Typed[Nat]) Fact {
+	return At(th.entry, a, n)
+}
+
 type seriesZeroThm struct{ entry *registry.ProofEntry }
 
 func (th seriesZeroThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1556,6 +1580,30 @@ func (th supAddLeThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th supAddLeThm) At(s ext.Typed[ext.Set[ExtendedNonnegReal]], y, z ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, s, y, z)
+}
+
+type supAddLeWithBoundThm struct{ entry *registry.ProofEntry }
+
+func (th supAddLeWithBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th supAddLeWithBoundThm) DepName() string { return th.entry.Name }
+
+func (th supAddLeWithBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th supAddLeWithBoundThm) At(s ext.Typed[ext.Set[ExtendedNonnegReal]], y, z ext.Typed[ExtendedNonnegReal]) Fact {
+	return At(th.entry, s, y, z)
+}
+
+type supAddLeWithBoundReading struct{ fact Fact }
+
+func (th supAddLeWithBoundReading) AsFact() Fact { return th.fact }
+
+func (th supAddLeWithBoundThm) Read(instance any) supAddLeWithBoundReading {
+	return supAddLeWithBoundReading{fact: Read(th.entry, instance)}
+}
+
+func (th supAddLeWithBoundReading) At(s ext.Typed[ext.Set[ExtendedNonnegReal]]) Fact {
+	return th.fact.At(s)
 }
 
 type supApproxThm struct{ entry *registry.ProofEntry }

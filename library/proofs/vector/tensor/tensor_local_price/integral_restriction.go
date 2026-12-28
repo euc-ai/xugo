@@ -15,7 +15,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/relations/closure"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum/tensor_restriction"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -57,28 +56,6 @@ var IntegralRestriction = integralRestrictionThm{family.Add(registry.ProofEntry{
 				"    U = site_map(field_ring(K), i, L, M, V)"},
 		},
 	}, func(ctx *Script, headline string) *GoalStackNode {
-		mapReadsRingOps := ctx.Lemma(
-			"∀R:ring_ops(A). "+
-				"∀X:set(A). "+
-				"∀s:B. "+
-				"∀L:set(num → num). "+
-				"∀M:((num → num) → (num → num) → A). "+
-				"∀T:site_tensor(A, B). "+
-				"    site_map(restrict_ring(R, X), s, L, M, T) = site_map(R, s, L, M, T)",
-			func(
-				a *Argument,
-				R *Expr[RingOps[A]],
-				X *Expr[Set[A]],
-				s *Expr[B],
-				L *Expr[Set[Fun[Nat, Nat]]],
-				M *Arrow2[Fun[Nat, Nat], Fun[Nat, Nat], A],
-				T *Expr[SiteTensor[A, B]],
-			) {
-				a.Show(
-					"a local map reads only the ring's addition, zero and multiplication",
-					By(site_tensor.SiteMapDef, module_record.RestrictRingDef))
-			})
-
 		scaleThroughMap := ctx.Lemma(Statement{
 			Binders: "∀s:B. " +
 				"∀L:set(num → num). " +
@@ -400,7 +377,9 @@ var IntegralRestriction = integralRestrictionThm{family.Add(registry.ProofEntry{
 							mapParts[3],
 							At(scaleThroughMap, i, L, M, V, c),
 							number_field_places.HostComplexArithmetic.At(K),
-							mapReadsRingOps))
+							site_tensor.RestrictRingOperations.At[Complex, B](
+								b.TermAs[RingOps[Complex]]("complex_ring"),
+								b.TermAs[Set[Complex]]("K.carrier"))))
 					finiteU := b.Have(
 						"U has finite labels: L at i and those of V elsewhere",
 						"∀s:B. finite(U.labels(s))",
@@ -834,16 +813,7 @@ var IntegralRestriction = integralRestrictionThm{family.Add(registry.ProofEntry{
 									"    S, "+
 									"    site_product(tensor_valuation_ring(K, P), modular_scale(d, X), modular_scale(e, Z)), "+
 									"    site_product(tensor_valuation_ring(K, P), modular_scale(d, Y), modular_scale(e, U)))",
-								By(
-									dParts[2],
-									eParts[2],
-									At(
-										tensor_restriction.ProductPreservesBothRestrictions.Read(localCommutative),
-										S,
-										b.TermAs[SiteTensor[Complex, B]]("modular_scale(d, X)"),
-										b.TermAs[SiteTensor[Complex, B]]("modular_scale(d, Y)"),
-										b.TermAs[SiteTensor[Complex, B]]("modular_scale(e, Z)"),
-										b.TermAs[SiteTensor[Complex, B]]("modular_scale(e, U)"))))
+								ByStructure(localCommutative, dParts[2], eParts[2]))
 							productsOver := At(productsOverK, K, P)
 							scaledProducts := b.Have(
 								"those products are the products over K scaled by de",

@@ -759,6 +759,22 @@ var countsAtLeastOne = countsAtLeastOneThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// CardNonzeroHasPoint — a set whose count is not 0 has a point. No finiteness is asked: a set
+// with no point is ∅, which card's zero clause counts 0.
+var CardNonzeroHasPoint = cardNonzeroHasPointThm{family.Add(registry.ProofEntry{
+	Name: "CardNonzeroHasPoint",
+	Key:  "prop_4142a6809d80bc7a",
+	Build: family.Theorem(Statement{
+		Binders:    "∀s:set(A).",
+		Hypotheses: []string{"card(s) ≠ 0"},
+		Conclusion: "∃x:A. x ∈ s",
+	}, func(a *Argument, s *Expr[Set[A]], counted Fact) {
+		a.Show(
+			"a set with no point is empty, of count 0",
+			BySets(counted, CardClauses))
+	}),
+})}
+
 // CardSing — a one-point set has one element.
 //
 // The smallest thing the recursion computes, and the first member that

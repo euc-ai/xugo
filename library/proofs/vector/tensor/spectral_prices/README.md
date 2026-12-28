@@ -41,5 +41,13 @@ Statements and their proofs follow the constitution
 | `PriceDistanceSym` | the wire from b to a is the wire from a to b |
 | `PriceRestriction` | prices only decrease under restriction: a nonzero restriction of U on a finite set of sites costs at most what U costs |
 | `PriceMutualRestriction` | two nonzero tensors on a set of sites of M, each a restriction of the other, cost the same |
+| `PriceFromSpectralOrder` | prices follow the spectral order: a nonzero tensor on a set J of at least two sites of M costs at most a tensor on J that every spectral point on J values at least as high |
 | `PriceProduct` | over an integral domain, the tensor product of two nonzero tensors on a finite set of sites costs the sum of their prices |
+| `TensorPowerPrice` | over an integral domain, the n-th tensor power of a nonzero tensor on a set of sites of M costs n times the price of the tensor |
 | `PriceSum` | the sum of two tensors with the same labels on a finite set S of at least two sites costs at most a bound c both summands keep (a zero summand needs none) plus the price of a bit shared by S |
+
+## Letters shared among sites (shared_letters.go)
+
+| Member | Statement |
+|---|---|
+| `PriceSharedLetters` | n variables, the variable i taking a letter of a finite nonempty set X(i) and showing it at the sites Z(i): the indicator of the words their assignments write costs the sum over the variables of log₂ of the number of letters of X(i) times the price of a bit shared by Z(i) |

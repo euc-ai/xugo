@@ -53,3 +53,16 @@ The chapter bounds finite sums and products of integers by the number and the si
 | `IntSumInjectiveFibresAbs` | Along a map one-to-one on S, the absolute values of the fibre sums of U add up to the sum of the absolute values of U. |
 | `IntSumReindex` | An integer sum reindexed along a map one-to-one on S with image T is unchanged. |
 | `IntSumSupportReindex` | A double integer sum over X × Y that vanishes off S is the sum of g over T, when f carries S one-to-one onto T and the summand is g after f on S. |
+
+## Double sums over pairs ([pair_sums.go](pair_sums.go))
+
+| Member | Statement |
+|---|---|
+| `PairSums` | A double sum or product over an index i of a finite J and a point x of a finite P(i) is the sum or product over the pairs (i, x), which are finitely many. |
+
+## Products of sums over indexed functions ([indexed_products.go](indexed_products.go))
+
+| Member | Statement |
+|---|---|
+| `IntIndexedProductsSum` | The products of integer weights q(k, y(k)) over a finite index set K, summed over every assignment y of a value in the finite set X(k) to each index k, give the product over K of the sums of q(k, x) over X(k). |
+| `JointLabels` | For finite J, P(i) and Λ(i), the tuples choosing a labelling of Λ(i) at every index are finitely many, at most 2 to the sum of the g(i) when Λ(i) has at most 2^g(i) labellings, and the product over i of the sums over the labellings of Λ(i) of a product over P(i) is the sum over the tuples of labellings of the products over the pairs (i, x). |

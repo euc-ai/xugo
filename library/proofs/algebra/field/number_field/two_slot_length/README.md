@@ -8,7 +8,7 @@ The module of two slots `slot_pair_module(p, O, j, m)` is N = A/(ξ_0) ⊕ A/(ξ
 
 `SlotPairColength` is the result. For h = P·[z] and b = [w], with x and y the values of z and w, the colength is (1 + m)·x + (1 + m/p^j)·ν(P) + min(m·log p/p^j, y): the two slots cut by h, and a cross term that is the contact cut off at y. `SlotPairEqualDepth` and `SlotPairSaturated` are the two ends of the minimum, and `SlotPairDistinctComponents` shows that slots on different components of an unramified field have no diagonal condition at all. `slot_pair_energy_length` extends the colength to real energies by suprema, and `SlotPairEnergyLength` evaluates the extension by the same formula.
 
-The last definition brings the cross term to a number field. For the double window 𝒲 = `double_window_of(K, E, b, c, x)` of Galois fields K inside E, a width b, an element c of the group of K and a height x, the two bands lie on the slots of E. `window_cross_term(𝒲, p, O)` integrates the full contact of two slots, divided by the base frequency, over the base frequencies at which the near band and the far band meet two shifts of one component at the place O; `scalar_comparison` evaluates it.
+`window_contact(𝒲, p, O)` is the term of the shift one of that cross term: the contact of the two windows at the place, at the first power of its prime, which is what tapping the difference of a near and a far output modulo a power of the prime saves.
 
 ## Definitions
 
@@ -20,7 +20,7 @@ The last definition brings the cross term to a number field. For the double wind
 | `SlotPairCorrectionsDef` | `slot_pair_corrections`: num → set(complex) → num → num → (num → num → set(complex)) → (num → num → set(complex)) → set(prod(set(num → num → set(complex)), set(num → num → set(complex)))) |
 | `SlotPairCokernelDef` | `slot_pair_cokernel`: num → set(complex) → num → num → (num → num → set(complex)) → (num → num → set(complex)) → module_ops(num → num → set(complex), set(prod(set(num → num → set(complex)), set(num → num → set(complex))))) |
 | `SlotPairEnergyLengthDef` | `slot_pair_energy_length`: num → set(complex) → num → num → num → real → real → real |
-| `WindowCrossTermDef` | `window_cross_term`: double_window → num → set(complex) → real |
+| `WindowContactDef` | `window_contact`: double_window → num → set(complex) → real |
 
 ## Members
 

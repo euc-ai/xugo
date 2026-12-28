@@ -3,10 +3,10 @@ package do_derivation
 import (
 	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/graph/d_separation"
+	"github.com/euc-ai/xugo/library/proofs/graph/dag"
 	"github.com/euc-ai/xugo/library/proofs/relations/closure"
 	"github.com/euc-ai/xugo/library/proofs/relations/equivalence"
-	"github.com/euc-ai/xugo/library/proofs/relations/graph/d_separation"
-	"github.com/euc-ai/xugo/library/proofs/relations/graph/dag"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_algebra"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"

@@ -35,6 +35,10 @@
 // takes an integer back to its remainder at the range; the
 // correspondence between the two, the bounds each respects, and how
 // the reading carries the ring operations.
+// - gate_program — programs on the bits of a word: a table of two-input
+// Boolean gates, each reading earlier wires, its one trace on an input,
+// and the gate counts within which fixed-width arithmetic, field
+// selection, counts and tests of conditions are computed.
 //
 // The domain sits above `nat_num` and below nothing: a word is a
 // number, and its arithmetic is ℕ's modular arithmetic. Where a
@@ -50,6 +54,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/words/bit_arith"
 	_ "github.com/euc-ai/xugo/library/proofs/words/bit_set"
 	_ "github.com/euc-ai/xugo/library/proofs/words/bitwise_algebra"
+	_ "github.com/euc-ai/xugo/library/proofs/words/gate_program"
 	_ "github.com/euc-ai/xugo/library/proofs/words/machine_word"
 	_ "github.com/euc-ai/xugo/library/proofs/words/signed_word"
 	_ "github.com/euc-ai/xugo/library/proofs/words/word_bits"

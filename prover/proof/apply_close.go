@@ -35,7 +35,10 @@ package proof
 //     (tactic.InstanceNormalTerm, the form a cited instance is handed
 //     over in), and the numeral reading, so a goal spelled at `X(3)`
 //     meets a conclusion at `X(2 + 1)` (omega.NumeralNormal, under the
-//     proof's arithmetic policy) — closed by assumption through the kernel's
+//     proof's arithmetic policy), and, in the attempts a By's ladder runs
+//     with it, the reading of a membership in the whole-type set, so a
+//     guard `x ∈ 𝕌` asks for no supplier (tactic.UniverseNormal;
+//     rungOpts.universe) — closed by assumption through the kernel's
 //     conversion, the leaf read first where a reading is what
 //     identifies them (_MembershipRead, _RecordRead) — and every
 //     antecedent to be supplied by the context — closed as a
@@ -251,6 +254,19 @@ type rungOpts struct {
 	// itself states, where the numeral reading would answer for it
 	// (_ListedSuppliers.suppliesDischarged).
 	plain bool
+	// universe reads a membership in the whole-type set, `x ∈ 𝕌`, as ⊤
+	// (reader; tactic.UniverseNormal): a goal that is one is closed, a
+	// guard that is one asks for no supplier, a hypothesis guarded by one
+	// is its consequent. Set by the rungs a By's ladder runs with the
+	// reading (_ByStep.universe) and by no other door: the By as written
+	// is run before them, so a proof that closes without the reading
+	// closes by the steps it closed by.
+	universe bool
+	// sight is where the door notes that a statement it read spells a
+	// membership in 𝕌 the universe reading reads (rungReader.notice): what
+	// a By's ladder asks before it runs its rungs with that reading
+	// (byLadderState.universeInSight). nil where nothing reads the note.
+	sight *bool
 	// work counts the door's units of work; nil where nothing reads the
 	// count.
 	work *rungWork
@@ -347,6 +363,16 @@ func (o rungOpts) shallower() rungOpts { o.depth--; return o }
 // withDepth is the same door's reading at another depth.
 func (o rungOpts) withDepth(d int) rungOpts { o.depth = d; return o }
 
+// asStated is the same door reading a statement for what it states: with
+// the membership reading and the record reading, which every proof has,
+// and neither the numeral reading nor the universe reading. It is what
+// the rung tries first at every decision.
+func (o rungOpts) asStated() rungOpts { o.plain, o.universe = true, false; return o }
+
+// readsAdded reports whether the door reads beyond asStated: numerals,
+// where the proof's policy has them, or memberships in 𝕌.
+func (o rungOpts) readsAdded() bool { return !o.plain || o.universe }
+
 // applyClose tries, as the head of an apply, every resident hypothesis
 // of the working leaf and then every named premise's stated form.
 // closed reports whether the leaf is proved on return (also true when
@@ -362,6 +388,12 @@ func applyClose(root *GoalStackNode, claims *[]*GoalStackNode, heads []applyHead
 	}
 	goal := leaf.Goal
 	target := goal.Conclusion()
+	// The goal is read for the door's note (rungOpts.sight) whatever the
+	// rung goes on to read of it: a leaf with no hypothesis and no head is
+	// compared with nothing below.
+	if read := rung.reader(); read.sight != nil && !*read.sight {
+		read.notice(plainReader.reading(target))
+	}
 
 	// A head pinned by name is the author's instruction to apply THAT
 	// law: the seeded heads are tried alone, and a leaf none of them
@@ -403,7 +435,7 @@ func applyClose(root *GoalStackNode, claims *[]*GoalStackNode, heads []applyHead
 	// by reflexivity.
 	for i := range goal.NumHyps() {
 		if rung.reader().same(goal.Hyp(i), target) {
-			proveByAssumption(leaf)
+			proveByAssumptionAt(leaf, rung)
 			return true, ""
 		}
 	}
@@ -453,12 +485,13 @@ func applyClose(root *GoalStackNode, claims *[]*GoalStackNode, heads []applyHead
 			return true, ""
 		}
 	}
-	// Last, a leaf the numeral reading closes — its goal reads ⊤, `0 < 2`,
-	// or one of its hypotheses reads ⊥, `2 < 0`: nothing in the context
-	// states it and no head applies to it, and there is nothing to find.
-	if rung.reader().closes(goal) {
-		if !closeByReading(leaf) {
-			panic(fmt.Sprintf("apply-close: the numeral reading did not close a leaf it reads as closed (engine invariant)\n  leaf: %s",
+	// Last, a leaf a reading the door adds closes — its goal reads ⊤,
+	// `0 < 2` or `x ∈ 𝕌`, or one of its hypotheses reads ⊥, `2 < 0`:
+	// nothing in the context states it and no head applies to it, and
+	// there is nothing to find.
+	if read := rung.reader(); read.closes(goal) {
+		if !closeByReading(leaf, read) {
+			panic(fmt.Sprintf("apply-close: the rung's reading did not close a leaf it reads as closed (engine invariant)\n  leaf: %s",
 				prop.PrintProp(goal)))
 		}
 		return true, ""
@@ -1338,6 +1371,22 @@ func dryRunApply(goal Prop, head core.Term, describe string, plan *headPlan, app
 		supplies = append(supplies, closed...)
 		return true
 	}
+	// lacking is an antecedent the context does not supply, as a miss
+	// names it: the antecedent as the head states it, and, at a door that
+	// reads memberships in 𝕌, the parts of it that reading leaves
+	// unsupplied — a part read ⊤ is not one to name a fact for.
+	lacking := func(g core.Term) string {
+		if applies.universe {
+			if parts := unsuppliedPieces(goal, g, false, applies); len(parts) > 0 {
+				spelled := make([]string, len(parts))
+				for i, part := range parts {
+					spelled[i] = ext.PrintTerm(part)
+				}
+				return clipRunes(strings.Join(spelled, " ∧ "), 80)
+			}
+		}
+		return clipRunes(ext.PrintTerm(g), 80)
+	}
 	target := goal.Conclusion()
 	if plan.flip {
 		a, b, ok := ext.MatchesEQ(target)
@@ -1400,7 +1449,7 @@ func dryRunApply(goal Prop, head core.Term, describe string, plan *headPlan, app
 			if !supplied(g) {
 				return nil, fmt.Sprintf("apply-close: %s matches the goal at (%s), but its antecedent %s is "+
 					"not in the context — name the fact that supplies it",
-					describe, describeWitnesses(witnesses), clipRunes(ext.PrintTerm(g), 80))
+					describe, describeWitnesses(witnesses), lacking(g))
 			}
 		}
 		parts := conjuncts(conclusion)
@@ -1457,7 +1506,7 @@ func dryRunApply(goal Prop, head core.Term, describe string, plan *headPlan, app
 				if !supplied(g) {
 					return nil, fmt.Sprintf("apply-close: %s matches the goal at (%s), but its antecedent %s is "+
 						"not in the context — name the fact that supplies it",
-						describe, describeWitnesses(witnesses), clipRunes(ext.PrintTerm(g), 80))
+						describe, describeWitnesses(witnesses), lacking(g))
 				}
 			}
 			// The side, once the elimination has made it resident, is a
@@ -1511,7 +1560,7 @@ func dryRunApply(goal Prop, head core.Term, describe string, plan *headPlan, app
 		if !supplied(g) {
 			return nil, fmt.Sprintf("apply-close: %s matches the goal at (%s), but its antecedent %s is "+
 				"not in the context — name the fact that supplies it",
-				describe, describeWitnesses(witnesses), clipRunes(ext.PrintTerm(g), 80))
+				describe, describeWitnesses(witnesses), lacking(g))
 		}
 	}
 	return &applyRun{witnesses: witnesses, ground: ground, conclusion: conclusion, iffSide: plan.iffSide, iffOther: other,
@@ -1519,29 +1568,34 @@ func dryRunApply(goal Prop, head core.Term, describe string, plan *headPlan, app
 }
 
 // rungReader is what the rung reads a statement with: the membership
-// reading and the record reading, which every proof has, and the numeral
-// reading under the proof's arithmetic policy (numerals), since a
-// numeral is evaluated by the theorems of the arithmetic bundles and a
-// proof those rest on may not use them. plainReader, whose policy admits
-// no bundle, reads no numeral: it is the reader of a door that has no
+// reading and the record reading, which every proof has, and the two
+// readings a door adds to them — the numeral reading under the proof's
+// arithmetic policy (numerals), since a numeral is evaluated by the
+// theorems of the arithmetic bundles and a proof those rest on may not
+// use them, and the universe reading, `x ∈ 𝕌` as ⊤, where the door reads
+// it (universe; rungOpts.universe), which rests on the definitions of
+// set_member and universe and on no theorem. plainReader, whose policy
+// admits no bundle, adds neither: it is the reader of a door that has no
 // proof at hand — the head readings `retrieve` reports, a failure's
 // notes. ctx is the context its readings poll and its normal forms are
 // computed under: under a guard discharge (rungOpts.discharge) the
 // discharge's, with normalForms the discharge's normal forms;
-// context.Background(), with normalForms nil, elsewhere.
+// context.Background(), with normalForms nil, elsewhere. sight is the
+// door's (rungOpts.sight).
 type rungReader struct {
 	numerals    omega.ArithPolicy
+	universe    bool
 	ctx         context.Context
 	normalForms *rungNormalForms
+	sight       *bool
 }
 
 // rungNormalForms holds the normal forms one guard discharge computed,
 // keyed by the term (a term is immutable, and the key is its identity),
-// one table to a reading: the plain reading and the numeral reading can
-// read one term apart.
+// one table to a reading (rungReader.added): the readings can read one
+// term apart.
 type rungNormalForms struct {
-	plain   map[core.Term]core.Term
-	numeric map[core.Term]core.Term
+	forms [4]map[core.Term]core.Term
 }
 
 // readerOf is the rung's reader in the proof scope is of: its policy, or
@@ -1556,7 +1610,8 @@ func readerOf(scope *ProofScope) rungReader {
 
 // reader is the rung's reader at this door.
 func (o rungOpts) reader() rungReader {
-	r := rungReader{numerals: plainReader.numerals, ctx: o.discharge, normalForms: o.normalForms}
+	r := rungReader{numerals: plainReader.numerals, universe: o.universe, ctx: o.discharge, normalForms: o.normalForms,
+		sight: o.sight}
 	if !o.plain {
 		r.numerals = readerOf(o.scope).numerals
 	}
@@ -1568,22 +1623,33 @@ func (o rungOpts) reader() rungReader {
 // — the record reading — every record projection of a packed value
 // computed to the part through the record equations,
 // tactic.InstanceNormalTerm, the form a cited instance is handed over
-// in — and the numeral reading — a variable-free numeral term its value,
-// a variable-free comparison ⊤ or ⊥, omega.NumeralNormal — each taken
-// until none changes the term, since a computed part may spell a
-// set-builder, a read condition a projection, and a condition read at a
-// numeral a comparison. The first two are computed from the statements
-// of the equations they read with, nothing proved; a numeral is
+// in — the universe reading where the reader has it — every `x ∈ 𝕌` ⊤,
+// tactic.UniverseNormal — and the numeral reading — a variable-free
+// numeral term its value, a variable-free comparison ⊤ or ⊥,
+// omega.NumeralNormal — each taken until none changes the term, since a
+// computed part may spell a set-builder or the whole type as a carrier,
+// a read condition a projection, and a condition read at a numeral a
+// comparison. The first two are computed from the statements of the
+// equations they read with, nothing proved; a membership in 𝕌 is read
+// through the two definitions it is spelled with, and a numeral is
 // evaluated by the arithmetic closer's evaluators. The kernel's side of
 // the reading is a step a reading on the leaf (readLeaf: _MembershipRead,
-// _RecordRead, _NumeralRead).
+// _RecordRead, _UniverseRead, _NumeralRead).
+//
+// A membership in 𝕌 that the statement spells once the first two
+// readings are taken is noted for the door (notice), read or not.
 func (r rungReader) reading(t core.Term) core.Term {
 	poll := utils.Stopper(r.ctx)
 	for pass := 0; ; pass++ {
 		if poll != nil {
 			poll("reading a supplied premise")
 		}
-		read := omega.NumeralNormal(r.numerals, tactic.InstanceNormalTerm(tactic.MembershipNormal(t)))
+		read := tactic.InstanceNormalTerm(tactic.MembershipNormal(t))
+		r.notice(read)
+		if r.universe {
+			read = tactic.UniverseNormal(read)
+		}
+		read = omega.NumeralNormal(r.numerals, read)
 		if read.Equals(t) {
 			return t
 		}
@@ -1599,56 +1665,98 @@ func (r rungReader) reading(t core.Term) core.Term {
 // computes what the one before exposed.
 const rungReadingPasses = 16
 
-// plainReader is the reader with no numeral reading: the membership
-// reading and the record reading alone. It is what the rung tries first
-// at every decision — a statement the facts supply as they state it is
-// supplied so, and the numeral reading answers only for what is left —
-// so a proof that closed before a numeral was a value to the rung closes
-// by the same steps, and records no use of the arithmetic bundles. Its
-// policy admits no bundle, and it reads outside any guard discharge.
+// plainReader is the reader with neither reading a door adds: the
+// membership reading and the record reading alone. It is what the rung
+// tries first at every decision — a statement the facts supply as they
+// state it is supplied so, and the added readings answer only for what
+// is left — so a proof that closed before a numeral was a value to the
+// rung, or a membership in 𝕌 a truth, closes by the same steps, and
+// records no use of the arithmetic bundles. Its policy admits no
+// bundle, and it reads outside any guard discharge.
 var plainReader = rungReader{numerals: omega.ArithPolicy{Stop: context.Background()}, ctx: context.Background()}
 
 // readsNumerals reports whether r has a numeral reading at all: a
 // policy that admits ℕ's bundle, and the bundle to evaluate with.
 func (r rungReader) readsNumerals() bool { return omega.ReadsNumerals(r.numerals) }
 
-// numeralsIn reports whether the numeral reading changes one of ts:
-// read as the other two readings read it, it spells a numeral statement.
-func (r rungReader) numeralsIn(ts ...core.Term) bool {
-	if !r.readsNumerals() {
+// readsAdded reports whether r reads beyond plainReader: numerals, or
+// memberships in 𝕌.
+func (r rungReader) readsAdded() bool { return r.universe || r.readsNumerals() }
+
+// added indexes the readings r adds to plainReader's, for the tables of
+// normal forms (rungNormalForms).
+func (r rungReader) added() int {
+	i := 0
+	if r.readsNumerals() {
+		i |= 1
+	}
+	if r.universe {
+		i |= 2
+	}
+	return i
+}
+
+// universeAlone is r without its numeral reading: the reader a close
+// that needs no numeral is made in, so that it records no use of the
+// arithmetic bundles.
+func (r rungReader) universeAlone() rungReader {
+	r.numerals = plainReader.numerals
+	return r
+}
+
+// notice notes, where the door reads the note (sight), that stated — a
+// statement in plainReader's reading — spells a membership in 𝕌: a
+// statement the universe reading reads otherwise than this door did.
+func (r rungReader) notice(stated core.Term) {
+	if r.sight != nil && !*r.sight && tactic.SpellsUniverseMembership(stated) {
+		*r.sight = true
+	}
+}
+
+// addedIn reports whether a reading r adds changes one of ts: read as
+// plainReader reads it, it spells a numeral statement, or a membership
+// in 𝕌.
+func (r rungReader) addedIn(ts ...core.Term) bool {
+	if !r.readsAdded() {
 		return false
 	}
+	numerals := r.readsNumerals()
 	for _, t := range ts {
-		if omega.SpellsNumeralStatement(plainReader.reading(t)) {
+		stated := plainReader.reading(t)
+		if numerals && omega.SpellsNumeralStatement(stated) {
+			return true
+		}
+		if r.universe && tactic.SpellsUniverseMembership(stated) {
 			return true
 		}
 	}
 	return false
 }
 
-// numeralsInSight reports whether the numeral reading changes t or a
+// addedInSight reports whether a reading r adds changes t or a
 // hypothesis of goal: whether a decision about t under goal can come
 // out otherwise with it.
-func (r rungReader) numeralsInSight(goal Prop, t core.Term) bool {
-	return r.readsNumerals() && (r.numeralsIn(t) || goal.AnyHyp(func(h core.Term) bool { return r.numeralsIn(h) }))
+func (r rungReader) addedInSight(goal Prop, t core.Term) bool {
+	return r.readsAdded() && (r.addedIn(t) || goal.AnyHyp(func(h core.Term) bool { return r.addedIn(h) }))
 }
 
-// readsTrue reports whether t reads ⊤ and its numerals are what make it
-// so: a comparison of numerals that holds, alone or with what it is
-// joined to. A statement the other readings already read ⊤ is not one.
+// readsTrue reports whether t reads ⊤ and a reading r adds is what makes
+// it so: a comparison of numerals that holds, a membership in 𝕌, alone
+// or with what it is joined to. A statement plainReader already reads ⊤
+// is not one.
 func (r rungReader) readsTrue(t core.Term) bool {
-	return r.numeralsIn(t) && r.reading(t).Equals(T) && !plainReader.reading(t).Equals(T)
+	return r.addedIn(t) && r.reading(t).Equals(T) && !plainReader.reading(t).Equals(T)
 }
 
 // readsFalse is readsTrue for ⊥.
 func (r rungReader) readsFalse(t core.Term) bool {
-	return r.numeralsIn(t) && r.reading(t).Equals(F) && !plainReader.reading(t).Equals(F)
+	return r.addedIn(t) && r.reading(t).Equals(F) && !plainReader.reading(t).Equals(F)
 }
 
-// closes reports whether the numeral reading closes goal: its
-// conclusion reads ⊤, or one of its hypotheses reads ⊥.
+// closes reports whether a reading r adds closes goal: its conclusion
+// reads ⊤, or one of its hypotheses reads ⊥.
 func (r rungReader) closes(goal Prop) bool {
-	return r.readsNumerals() && (r.readsTrue(goal.Conclusion()) || goal.AnyHyp(r.readsFalse))
+	return r.readsAdded() && (r.readsTrue(goal.Conclusion()) || goal.AnyHyp(r.readsFalse))
 }
 
 // normal is the rung's normal form, the spelling two statements are one
@@ -1664,10 +1772,7 @@ func (r rungReader) normal(t core.Term) core.Term {
 	if r.normalForms == nil {
 		return ext.BetaEtaNormalize(r.ctx, r.reading(t))
 	}
-	cache := &r.normalForms.plain
-	if r.readsNumerals() {
-		cache = &r.normalForms.numeric
-	}
+	cache := &r.normalForms.forms[r.added()]
 	if read, ok := (*cache)[t.Core()]; ok {
 		return read
 	}
@@ -1876,7 +1981,8 @@ func guardSuppliedByContext(goal Prop, ante core.Term, door rungOpts) bool {
 
 // unsuppliedPieces lists the parts of t the context does not supply,
 // reading t the way both antecedent tests do, in the rung's reading
-// (the door's reader): a part that reads ⊤ at its numerals asks for
+// (the door's reader): a part that reads ⊤ at its numerals, or, where
+// the door reads memberships in 𝕌, by them, asks for
 // nothing; a part resident in the rung's normal form is supplied; with
 // flip, so is an equation resident the other way round (the guard
 // reading); a conjunction is its two sides — a membership whose
@@ -1884,9 +1990,10 @@ func guardSuppliedByContext(goal Prop, ante core.Term, door rungOpts) bool {
 // part the context closes as a goal, that many applies deep. Read
 // byAssumption, the list is what supplyPieces has to make resident.
 //
-// The statement is read without its numerals first (plainReader), and
-// with them only where that leaves a part unsupplied and a numeral is
-// in sight: what the facts supply as they state it is supplied so.
+// The statement is read for what it states first (rungOpts.asStated),
+// and in the readings the door adds only where that leaves a part
+// unsupplied and one of them has something in sight to read: what the
+// facts supply as they state it is supplied so.
 func unsuppliedPieces(goal Prop, t core.Term, flip bool, applies rungOpts) []core.Term {
 	_, missing := suppliedPieces(goal, t, flip, applies)
 	return missing
@@ -1897,10 +2004,8 @@ func unsuppliedPieces(goal Prop, t core.Term, flip bool, applies rungOpts) []cor
 // goals, each with the scratch stack it was closed on, in the order t
 // states them. The closes are those of the reading the list is in.
 func suppliedPieces(goal Prop, t core.Term, flip bool, applies rungOpts) (closed []supply, missing []core.Term) {
-	stated := applies
-	stated.plain = true
-	closed, missing = suppliedPiecesIn(goal, t, flip, stated)
-	if len(missing) == 0 || applies.plain || !applies.reader().numeralsInSight(goal, t) {
+	closed, missing = suppliedPiecesIn(goal, t, flip, applies.asStated())
+	if len(missing) == 0 || !applies.readsAdded() || !applies.reader().addedInSight(goal, t) {
 		return closed, missing
 	}
 	return suppliedPiecesIn(goal, t, flip, applies)
@@ -1910,8 +2015,9 @@ func suppliedPieces(goal Prop, t core.Term, flip bool, applies rungOpts) (closed
 func suppliedPiecesIn(goal Prop, t core.Term, flip bool, applies rungOpts) (closed []supply, missing []core.Term) {
 	applies.pollDischarge("checking an instance guard against the hypotheses")
 	read := applies.reader()
-	// A part that reads ⊤ at its numerals — a comparison of numerals that
-	// holds — asks the context for nothing.
+	// A part that reads ⊤ by a reading the door adds — a comparison of
+	// numerals that holds, a membership in 𝕌 — asks the context for
+	// nothing.
 	if read.readsTrue(t) {
 		return nil, nil
 	}
@@ -2033,7 +2139,7 @@ func closeGoal(n *GoalStackNode, applies rungOpts) bool {
 	target := goal.Conclusion()
 	read := applies.reader()
 	if goal.AnyHyp(read.resident(target)) {
-		proveByAssumption(n)
+		proveByAssumptionAt(n, applies)
 		return n.Proved()
 	}
 	// An equation between one term and itself holds by reflexivity, an
@@ -2107,12 +2213,13 @@ func closeGoal(n *GoalStackNode, applies rungOpts) bool {
 			}
 		}
 	}
-	// Last, a goal that reads ⊤ at its numerals holds by that reading, an
-	// antecedent as a goal: a law read at a numeral asks `0 < 2` or
-	// `1 ≤ 2 + 1`, which nothing in the context states, no head proves,
+	// Last, a goal that reads ⊤ by a reading the door adds holds by that
+	// reading, an antecedent as a goal: a law read at a numeral asks
+	// `0 < 2` or `1 ≤ 2 + 1`, and one read at a structure on the whole
+	// type `x ∈ 𝕌`, which nothing in the context states, no head proves,
 	// and nothing has to.
-	if !applies.plain && read.readsTrue(target) {
-		return closeByReading(n)
+	if read.readsTrue(target) {
+		return closeByReading(n, read)
 	}
 	return false
 }
@@ -2575,7 +2682,7 @@ func commitApply(leaf *GoalStackNode, head int, run *applyRun) {
 		must(node, _AssertStep{claim: prop.MakeProp(g)}, "asserting an antecedent")
 		kids := node.Children()
 		Assert(len(kids) == 2)
-		proveByAssumption(kids[0])
+		proveByAssumptionAt(kids[0], run.applies)
 		node = kids[1]
 	}
 
@@ -2635,7 +2742,7 @@ func commitApply(leaf *GoalStackNode, head int, run *applyRun) {
 			must(node, _AssertStep{claim: prop.MakeProp(run.iffOther)}, "asserting the ⇔'s other side")
 			kids := node.Children()
 			Assert(len(kids) == 2)
-			proveByAssumption(kids[0])
+			proveByAssumptionAt(kids[0], run.applies)
 			node = kids[1]
 		}
 		idx, err := alphaHypIndex(node.Goal, run.conclusion)
@@ -2698,17 +2805,17 @@ func commitApply(leaf *GoalStackNode, head int, run *applyRun) {
 				node := kid
 				for node != nil && !node.Goal.AnyHyp(run.applies.reader().resident(c)) {
 					if !node.runStep(_SplitHypConj{}) {
-						mustRead(node, "the ⇔'s side, toward the conjunct the goal is")
+						mustRead(node, "the ⇔'s side, toward the conjunct the goal is", run.applies.reader())
 					}
 					node = readOn(node)
 				}
 				if node != nil {
-					proveByAssumption(node)
+					proveByAssumptionAt(node, run.applies)
 				}
 				continue
 			}
 			if kid.Goal.AnyHyp(c.AlphaEquals) || kid.Goal.AnyHyp(run.applies.reader().resident(c)) {
-				proveByAssumption(kid)
+				proveByAssumptionAt(kid, run.applies)
 				continue
 			}
 			must(kid, _BasicTactic{}, "closing the branch where neither side holds by contradiction")
@@ -2748,13 +2855,13 @@ func commitApply(leaf *GoalStackNode, head int, run *applyRun) {
 	if run.conjunct {
 		for node != nil && !node.Goal.AnyHyp(run.applies.reader().resident(node.Goal.Conclusion())) {
 			if !node.runStep(_SplitHypConj{}) {
-				mustRead(node, "the head's conclusion, toward the conjunct the goal is")
+				mustRead(node, "the head's conclusion, toward the conjunct the goal is", run.applies.reader())
 			}
 			node = readOn(node)
 		}
 	}
 	if node != nil {
-		proveByAssumption(node)
+		proveByAssumptionAt(node, run.applies)
 	}
 	// Closed up to the claims the antecedents' installs registered.
 	if !run.applies.closed(leaf) {
@@ -2766,17 +2873,30 @@ func commitApply(leaf *GoalStackNode, head int, run *applyRun) {
 // accepted: by assumption, or by splitting a conjunction and recursing.
 func proveByAssumption(n *GoalStackNode) { proveResident(n, false) }
 
+// proveByAssumptionAt is proveByAssumption for a conclusion the door
+// accepted: where the door reads memberships in 𝕌 the conclusion may be
+// resident by that reading alone, and is proved in it. Nothing else of
+// the door is read: its discharge is the caller's to pass
+// (proveResidentWith).
+func proveByAssumptionAt(n *GoalStackNode, door rungOpts) {
+	proveResidentWith(n, false, rungOpts{ctx: context.Background(), discharge: context.Background(),
+		plain: door.plain, universe: door.universe})
+}
+
 // readLeaf reads the leaf one step toward the rung's normal form
 // (rungReader.normal): its memberships in identity-form set-builders
 // (_MembershipRead) where it spells one, else its record projections of
-// packed values (_RecordRead) where it spells one, else, with numerals,
-// its numerals (_NumeralRead) — the kernel's side of the rung's reading,
-// a step a reading. Returns the one child; n itself where the numeral
-// reading closed it — its conclusion read ⊤, or a hypothesis ⊥; nil
-// where the leaf spells nothing left to read.
-func readLeaf(n *GoalStackNode, numerals bool) *GoalStackNode {
+// packed values (_RecordRead) where it spells one, else, with universe,
+// its memberships in 𝕌 (_UniverseRead), else, with numerals, its
+// numerals (_NumeralRead) — the kernel's side of the rung's reading, a
+// step a reading. The universe reading is taken before the numeral
+// reading: it is a use of nothing, and a leaf it settles records no use
+// of the arithmetic bundles. Returns the one child; n itself where one
+// of the last two readings closed it — its conclusion read ⊤, or a
+// hypothesis ⊥; nil where the leaf spells nothing left to read.
+func readLeaf(n *GoalStackNode, numerals, universe bool) *GoalStackNode {
 	if !n.runStep(_MembershipRead{}) && !n.runStep(_RecordRead{}) {
-		if !numerals || !n.runStep(_NumeralRead{}) {
+		if !(universe && n.runStep(_UniverseRead{})) && !(numerals && n.runStep(_NumeralRead{})) {
 			return nil
 		}
 		if n.Proved() {
@@ -2789,8 +2909,8 @@ func readLeaf(n *GoalStackNode, numerals bool) *GoalStackNode {
 }
 
 // readOn is the leaf a commit path continues on after a split or a
-// reading of n: n's one child, or nil where the numeral reading closed n
-// and there is nothing left to continue on.
+// reading of n: n's one child, or nil where a reading closed n and
+// there is nothing left to continue on.
 func readOn(n *GoalStackNode) *GoalStackNode {
 	if n.Proved() {
 		return nil
@@ -2800,14 +2920,16 @@ func readOn(n *GoalStackNode) *GoalStackNode {
 	return kids[0]
 }
 
-// closeByReading reads n, a reading a step, until the numeral reading
+// closeByReading reads n, a reading a step, until a reading read adds
 // closes it: a leaf whose conclusion reads ⊤ or one of whose hypotheses
 // reads ⊥ (rungReader.closes), perhaps through a membership or a record
-// projection read first. False where the readings are exhausted with
-// the leaf open.
-func closeByReading(n *GoalStackNode) bool {
+// projection read first. Where the memberships in 𝕌 close the leaf with
+// no numeral read, none is (rungReader.universeAlone). False where the
+// readings are exhausted with the leaf open.
+func closeByReading(n *GoalStackNode, read rungReader) bool {
+	numerals := !(read.universe && read.universeAlone().closes(n.Goal))
 	for node := n; ; {
-		kid := readLeaf(node, true)
+		kid := readLeaf(node, numerals, read.universe)
 		switch kid {
 		case nil:
 			return false
@@ -2819,10 +2941,10 @@ func closeByReading(n *GoalStackNode) bool {
 }
 
 // mustRead is readLeaf on the commit path, where the dry run read the
-// same leaf: a leaf with nothing left to read is an engine invariant
-// break.
-func mustRead(n *GoalStackNode, what string) {
-	if readLeaf(n, true) == nil {
+// same leaf in read's reading: a leaf with nothing left to read is an
+// engine invariant break.
+func mustRead(n *GoalStackNode, what string, read rungReader) {
+	if readLeaf(n, true, read.universe) == nil {
 		panic(fmt.Sprintf("apply-close: reading %s refused after its dry run succeeded (engine invariant)\n  leaf: %s",
 			what, prop.PrintProp(n.Goal)))
 	}
@@ -2853,21 +2975,37 @@ func proveResident(n *GoalStackNode, flip bool) {
 	proveResidentWith(n, flip, newRungOpts(context.Background(), 0))
 }
 
-// proveResidentWith is proveResident under a guard discharge: the
-// discharge's context and normal forms (rungOpts.discharge) are read
-// from under; nothing else of under is.
+// proveResidentWith is proveResident under a guard discharge, and at a
+// door that reads memberships in 𝕌: the discharge's context and normal
+// forms (rungOpts.discharge) are read from under, and whether it reads
+// 𝕌 (rungOpts.universe); nothing else of under is.
+//
+// At a door that reads 𝕌 the conclusion is closed as it is stated where
+// the context holds it so, else with the universe reading alone where
+// that holds it — a use of nothing — and with the door's numerals only
+// where neither does.
 func proveResidentWith(n *GoalStackNode, flip bool, under rungOpts) {
 	rung := rungOpts{depth: byAssumption, scope: n.proofScope, plain: true, ctx: context.Background(),
 		discharge: under.discharge, normalForms: under.normalForms}
-	if len(unsuppliedPieces(n.Goal, n.Goal.Conclusion(), flip, rung)) > 0 {
-		rung.plain = false
+	conclusion := n.Goal.Conclusion()
+	if len(unsuppliedPieces(n.Goal, conclusion, flip, rung)) > 0 {
+		if under.universe {
+			rung.universe = true
+			if len(unsuppliedPieces(n.Goal, conclusion, flip, rung)) > 0 {
+				rung.plain = under.plain
+			}
+		} else {
+			rung.plain = false
+		}
 	}
-	proveResidentIn(n, flip, rung.reader())
+	proveResidentIn(n, flip, rung.reader(), under)
 }
 
-// proveResidentIn is proveResident in the one reading read names.
-func proveResidentIn(n *GoalStackNode, flip bool, read rungReader) {
-	rung := rungOpts{ctx: context.Background(), discharge: read.ctx, normalForms: read.normalForms}
+// proveResidentIn is proveResident in the one reading read names; under
+// is the door what is left to prove is proved at (proveResidentWith).
+func proveResidentIn(n *GoalStackNode, flip bool, read rungReader, under rungOpts) {
+	rung := rungOpts{ctx: context.Background(), discharge: read.ctx, normalForms: read.normalForms,
+		plain: under.plain, universe: under.universe}
 	rung.pollDischarge("proving a resident premise")
 	c := n.Goal.Conclusion()
 	if n.Goal.HasHyp(c) || n.Goal.AnyHyp(residentModuloBetaEta(read.ctx, c)) {
@@ -2877,11 +3015,11 @@ func proveResidentIn(n *GoalStackNode, flip bool, read rungReader) {
 		}
 		return
 	}
-	// A conclusion that reads ⊤ at its numerals was accepted with no
-	// supplier (unsuppliedPieces): the reading closes it.
+	// A conclusion that reads ⊤ by a reading the door adds was accepted
+	// with no supplier (unsuppliedPieces): the reading closes it.
 	if read.readsTrue(c) {
-		if !closeByReading(n) {
-			panic(fmt.Sprintf("apply-close: the numeral reading did not close a conclusion it reads ⊤ (engine invariant): %s",
+		if !closeByReading(n, read) {
+			panic(fmt.Sprintf("apply-close: the rung's reading did not close a conclusion it reads ⊤ (engine invariant): %s",
 				ext.PrintTerm(c)))
 		}
 		return
@@ -2904,7 +3042,7 @@ func proveResidentIn(n *GoalStackNode, flip bool, read rungReader) {
 		return
 	}
 	if n.Goal.AnyHyp(read.resident(c)) || (turned != nil && n.Goal.AnyHyp(read.resident(turned))) {
-		kid := readLeaf(n, read.readsNumerals())
+		kid := readLeaf(n, read.readsNumerals(), read.universe)
 		if kid == nil {
 			panic(fmt.Sprintf("apply-close: the leaf spells nothing left to read for a conclusion resident up to the rung's reading (engine invariant): %s\n  leaf: %s",
 				ext.PrintTerm(c), prop.PrintProp(n.Goal)))
@@ -2944,7 +3082,7 @@ func proveResidentIn(n *GoalStackNode, flip bool, read rungReader) {
 		}
 		return
 	}
-	if kid := readLeaf(n, read.readsNumerals()); kid != nil {
+	if kid := readLeaf(n, read.readsNumerals(), read.universe); kid != nil {
 		if kid != n {
 			proveResidentWith(kid, flip, rung)
 		}

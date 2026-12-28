@@ -12,7 +12,7 @@ import (
 
 	_ "github.com/euc-ai/xugo/library/proofs/causal/do_derivation"
 	_ "github.com/euc-ai/xugo/library/proofs/datatypes/list"
-	_ "github.com/euc-ai/xugo/library/proofs/relations/graph/latent_projection"
+	_ "github.com/euc-ai/xugo/library/proofs/graph/latent_projection"
 	_ "github.com/euc-ai/xugo/library/proofs/sets/listing"
 	"github.com/euc-ai/xugo/library/registry"
 )

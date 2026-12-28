@@ -3,7 +3,12 @@ package probe_limit
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/topology/ultrafilter"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_probe"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_context"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_product"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_reindex"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_restriction"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_translation"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/probe_lattice"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -76,11 +81,13 @@ var ProbeTranslateDefect = probeTranslateDefectThm{family.Add(registry.ProofEntr
 		"translate by a vector whose temperature is at least zero across the sector.",
 	Deps: []registry.EntryLike{
 		probe_lattice.ProbeLengthTranslation,
+		probe_lattice.ProbeDefectTranslation,
+		cone_probe.ProbeTranslateOn,
 		probe_lattice.ProbeDefectTriangle,
 		probe_lattice.ProbeTapDefect,
-		probe_lattice.ProbeTapOn,
-		cone_value.ConeValueConvex,
-		cone_value.ConeValueTranslation,
+		cone_probe.ProbeTapOn,
+		cone_translation.ConeValueConvex,
+		cone_translation.ConeValueTranslation,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(A). " +
@@ -151,7 +158,7 @@ var ProbeAngularAdditivity = probeAngularAdditivityThm{family.Add(registry.Proof
 		ProbeRestrictDefect,
 		ProbeTranslateDefect,
 		probe_lattice.ProbeBetweenTaps,
-		probe_lattice.ProbeTapOn,
+		cone_probe.ProbeTapOn,
 		probe_lattice.ProbeLengthIncreasing,
 		probe_lattice.ProbeDefectTriangle,
 		probe_lattice.ProbeJoinOn,
@@ -243,12 +250,12 @@ var ProbeSpliceDecomposition = probeSpliceDecompositionThm{family.Add(registry.P
 		ProbeRestrictOn,
 		probe_lattice.ProbeConstantSupplied,
 		probe_lattice.ProbeOrderSupply,
-		probe_lattice.ProbeTapOn,
+		cone_probe.ProbeTapOn,
 		probe_lattice.ProbeJoinOn,
 		probe_lattice.ProbeLengthIncreasing,
-		cone_value.ConeValueReindex,
-		cone_value.ConeValueProduct,
-		cone_value.ConeValueRestriction,
+		cone_reindex.ConeValueReindex,
+		cone_product.ConeValueProduct,
+		cone_restriction.ConeValueRestriction,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(A). " +
@@ -309,7 +316,7 @@ var ProbeMaskFormulas = probeMaskFormulasThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		ProbeSpliceDecomposition,
 		ProbeAngularAdditivity,
-		probe_lattice.ProbeTapOn,
+		cone_probe.ProbeTapOn,
 		probe_lattice.ProbeTapDefect,
 		probe_lattice.ProbeDefectTriangle,
 	},
@@ -428,7 +435,7 @@ var ProbeMaskTapped = probeMaskTappedThm{family.Add(registry.ProofEntry{
 		ProbeAngularAdditivity,
 		probe_lattice.ProbeJoinSupply,
 		probe_lattice.ProbeOrderSupply,
-		cone_value.ConeLabelValue,
+		cone_translation.ConeLabelValue,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(A). " +
@@ -541,32 +548,6 @@ var ProbeMaskHomomorphism = probeMaskHomomorphismThm{family.Add(registry.ProofEn
 			"determines it. On a value tapped at the floor a pull reads as the probe at the image."),
 })}
 
-var UltraClassOrder = ultraClassOrderThm{family.Add(registry.ProofEntry{
-	Name: "UltraClassOrder",
-	Key:  "prop_a019217f39cd7b9a",
-	Reading: "Along an ultrafilter the classes of real sequences are totally ordered: " +
-		"of two sequences one is below the other, two sequences have one class exactly " +
-		"when each is below the other, and the order is transitive and is kept by adding " +
-		"a sequence and by multiplying by a fixed real number that is at least zero.",
-	Deps: []registry.EntryLike{
-		ultrafilter.UltraFiniteMeet,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀U:set(set(D)). ∀a b c:(D → real). ∀t:real.",
-		Hypotheses: []string{
-			"ultra_on(U)",
-		},
-		Conclusion: "(ultra_below(U, a, b) ∨ ultra_below(U, b, a)) ∧ " +
-			"(ultra_equal(U, a, b) ⇔ ultra_below(U, a, b) ∧ ultra_below(U, b, a)) ∧ " +
-			"(ultra_below(U, a, b) ∧ ultra_below(U, b, c) ⇒ ultra_below(U, a, c)) ∧ " +
-			"(ultra_below(U, a, b) ⇒ ultra_below(U, λi:D. a(i) + c(i), λi:D. b(i) + c(i))) ∧ " +
-			"(&0 ≤ t ∧ ultra_below(U, a, b) ⇒ ultra_below(U, λi:D. t * a(i), λi:D. t * b(i)))",
-	},
-		"The set of indices at which a is at most b, or its complement, is large, which "+
-			"gives one of the two comparisons. The other clauses intersect two large sets "+
-			"at half the tolerance, or scale the tolerance; the whole index set is large."),
-})}
-
 var UltraClassBounded = ultraClassBoundedThm{family.Add(registry.ProofEntry{
 	Name: "UltraClassBounded",
 	Key:  "prop_2c19f0c2ee6c9f40",
@@ -663,7 +644,7 @@ var ProbeLimitSupplyExtension = probeLimitSupplyExtensionThm{family.Add(registry
 		"a large set, contexts supplying a reading supply it at the value read in the " +
 		"extension. So finitely many supplies are used together in any common extension.",
 	Deps: []registry.EntryLike{
-		cone_value.ConeExtensionCompose,
+		cone_context.ConeExtensionCompose,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀U:set(set(D)). " +
@@ -694,7 +675,7 @@ var ProbeLimitCutRule = probeLimitCutRuleThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		probe_lattice.ProbeCostNonneg,
 		probe_lattice.ProbeListCostOrder,
-		probe_lattice.ProbeAttachExtension,
+		cone_probe.ProbeAttachExtension,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀U:set(set(D)). " +
@@ -740,7 +721,7 @@ var ProbeLimitSuppliedShift = probeLimitSuppliedShiftThm{family.Add(registry.Pro
 		ProbeLimitSupplyExtension,
 		probe_lattice.ProbeOccurrenceShift,
 		probe_lattice.ProbeCostInverse,
-		probe_lattice.ProbeAttachExtension,
+		cone_probe.ProbeAttachExtension,
 		probe_lattice.ProbeListCostOrder,
 	},
 	Build: family.Card(Statement{
@@ -1155,7 +1136,7 @@ var ProbeLimitAcrossExists = probeLimitAcrossExistsThm{family.Add(registry.Proof
 		ProbeSpliceDecomposition,
 		ProbeRestrictDefect,
 		probe_lattice.ProbeBetweenTaps,
-		probe_lattice.ProbeTapOn,
+		cone_probe.ProbeTapOn,
 		probe_lattice.ProbeTapDefect,
 	},
 	Build: family.Card(Statement{

@@ -25,6 +25,14 @@ Cauchy's criterion; and likewise from below.
 π is read back from ψ in two steps: ψ(n) ≤ π(n)·log n, and
 $\pi(n) \le m + \frac{\psi(n)}{\log m}$ for m about $n^{1 - \frac{1}{k}}$.
 
+The chapter also states, ahead of its proof, the density of the primes
+on bands (`PrimeBands`): the sum of log(p)/p over the primes of a band
+(A, B] is log(B/A) up to a small multiple of 2 + log(B/A), which is
+`prime_band_density` of `complex/prime_tauberian` at the constant
+weight 1 and the density 1. The proper prime powers carry a convergent
+series of Λ(n)/n, so the sum of log p over the primes up to x is x + o(x)
+like ψ, and summation by parts does the rest.
+
 ## The Dirichlet series of ψ(n)/n − 1 (psi_series.go)
 
 | member | statement |
@@ -45,6 +53,12 @@ $\pi(n) \le m + \frac{\psi(n)}{\log m}$ for m about $n^{1 - \frac{1}{k}}$.
 | `PsiAsymptotic` | `(λn:num. chebyshev_psi(n) / &n) ⟶ &1` |
 | `PrimeCountingUpperAsymptotic` | `∀ε:real. &0 < ε ⇒ ∃K:num. ∀n:num. K ≤ n ⇒ &prime_counting(n) * log(&n) ≤ (&1 + ε) * &n` |
 | `PrimeNumberTheorem` | `(λn:num. &prime_counting(n) * log(&n) / &n) ⟶ &1` |
+
+## The primes on bands (cards.go)
+
+| member | statement |
+|---|---|
+| `PrimeBands` | The primes have the density 1 on bands: for every δ > 0, past some point the sum of log(p)/p over the primes p of a band (A, B] differs from log(B/A) by at most δ·(2 + log(B/A)), uniformly in the band's length. The weight is the constant 1, read at the primes alone, and the proper prime powers are not in the sum. — card |
 
 Framework mechanics (family manifest, shared CNF cache, replay) are
 family.go's header and the constitution's.

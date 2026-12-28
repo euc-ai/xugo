@@ -52,52 +52,52 @@ func (th adjoinImaginaryUnitGaloisReading) At(E ext.Typed[FieldOps[Complex]]) Fa
 	return th.fact.At(E)
 }
 
-type frobeniusWeightAsymptoticsThm struct{ entry *registry.ProofEntry }
+type frobeniusPowerCountThm struct{ entry *registry.ProofEntry }
 
-func (th frobeniusWeightAsymptoticsThm) Entry() *registry.ProofEntry { return th.entry }
+func (th frobeniusPowerCountThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th frobeniusWeightAsymptoticsThm) DepName() string { return th.entry.Name }
+func (th frobeniusPowerCountThm) DepName() string { return th.entry.Name }
 
-func (th frobeniusWeightAsymptoticsThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th frobeniusPowerCountThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th frobeniusWeightAsymptoticsThm) At(K ext.Typed[FieldOps[Complex]], g ext.Typed[Permutation[Complex]]) Fact {
-	return At(th.entry, K, g)
+func (th frobeniusPowerCountThm) At(F, K ext.Typed[FieldOps[Complex]], p, j ext.Typed[Nat]) Fact {
+	return At(th.entry, F, K, p, j)
 }
 
-type frobeniusWeightAsymptoticsReading struct{ fact Fact }
+type frobeniusPowerCountReading struct{ fact Fact }
 
-func (th frobeniusWeightAsymptoticsReading) AsFact() Fact { return th.fact }
+func (th frobeniusPowerCountReading) AsFact() Fact { return th.fact }
 
-func (th frobeniusWeightAsymptoticsThm) Read(instance any) frobeniusWeightAsymptoticsReading {
-	return frobeniusWeightAsymptoticsReading{fact: Read(th.entry, instance)}
+func (th frobeniusPowerCountThm) Read(instance any) frobeniusPowerCountReading {
+	return frobeniusPowerCountReading{fact: Read(th.entry, instance)}
 }
 
-func (th frobeniusWeightAsymptoticsReading) At(g ext.Typed[Permutation[Complex]]) Fact {
-	return th.fact.At(g)
+func (th frobeniusPowerCountReading) At(K ext.Typed[FieldOps[Complex]], p, j ext.Typed[Nat]) Fact {
+	return th.fact.At(K, p, j)
 }
 
-type frobeniusWeightBandsThm struct{ entry *registry.ProofEntry }
+type frobeniusWeightComplementThm struct{ entry *registry.ProofEntry }
 
-func (th frobeniusWeightBandsThm) Entry() *registry.ProofEntry { return th.entry }
+func (th frobeniusWeightComplementThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th frobeniusWeightBandsThm) DepName() string { return th.entry.Name }
+func (th frobeniusWeightComplementThm) DepName() string { return th.entry.Name }
 
-func (th frobeniusWeightBandsThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th frobeniusWeightComplementThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th frobeniusWeightBandsThm) At(K ext.Typed[FieldOps[Complex]], g ext.Typed[Permutation[Complex]], δ ext.Typed[Real]) Fact {
-	return At(th.entry, K, g, δ)
+func (th frobeniusWeightComplementThm) At(K ext.Typed[FieldOps[Complex]], a ext.Typed[Permutation[Complex]], p ext.Typed[Nat]) Fact {
+	return At(th.entry, K, a, p)
 }
 
-type frobeniusWeightBandsReading struct{ fact Fact }
+type frobeniusWeightComplementReading struct{ fact Fact }
 
-func (th frobeniusWeightBandsReading) AsFact() Fact { return th.fact }
+func (th frobeniusWeightComplementReading) AsFact() Fact { return th.fact }
 
-func (th frobeniusWeightBandsThm) Read(instance any) frobeniusWeightBandsReading {
-	return frobeniusWeightBandsReading{fact: Read(th.entry, instance)}
+func (th frobeniusWeightComplementThm) Read(instance any) frobeniusWeightComplementReading {
+	return frobeniusWeightComplementReading{fact: Read(th.entry, instance)}
 }
 
-func (th frobeniusWeightBandsReading) At(g ext.Typed[Permutation[Complex]], δ ext.Typed[Real]) Fact {
-	return th.fact.At(g, δ)
+func (th frobeniusWeightComplementReading) At(a ext.Typed[Permutation[Complex]], p ext.Typed[Nat]) Fact {
+	return th.fact.At(a, p)
 }
 
 type galoisSubfieldEmbeddingsThm struct{ entry *registry.ProofEntry }
@@ -124,6 +124,30 @@ func (th galoisSubfieldEmbeddingsReading) At(L ext.Typed[FieldOps[Complex]]) Fac
 	return th.fact.At(L)
 }
 
+type galoisTowerFrobeniusQuotientsThm struct{ entry *registry.ProofEntry }
+
+func (th galoisTowerFrobeniusQuotientsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th galoisTowerFrobeniusQuotientsThm) DepName() string { return th.entry.Name }
+
+func (th galoisTowerFrobeniusQuotientsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th galoisTowerFrobeniusQuotientsThm) At(K, E ext.Typed[FieldOps[Complex]], p ext.Typed[Nat], a, σ ext.Typed[Permutation[Complex]]) Fact {
+	return At(th.entry, K, E, p, a, σ)
+}
+
+type galoisTowerFrobeniusQuotientsReading struct{ fact Fact }
+
+func (th galoisTowerFrobeniusQuotientsReading) AsFact() Fact { return th.fact }
+
+func (th galoisTowerFrobeniusQuotientsThm) Read(instance any) galoisTowerFrobeniusQuotientsReading {
+	return galoisTowerFrobeniusQuotientsReading{fact: Read(th.entry, instance)}
+}
+
+func (th galoisTowerFrobeniusQuotientsReading) At(p ext.Typed[Nat], a, σ ext.Typed[Permutation[Complex]]) Fact {
+	return th.fact.At(p, a, σ)
+}
+
 type galoisTowerFrobeniusWeightsThm struct{ entry *registry.ProofEntry }
 
 func (th galoisTowerFrobeniusWeightsThm) Entry() *registry.ProofEntry { return th.entry }
@@ -144,8 +168,8 @@ func (th galoisTowerFrobeniusWeightsThm) Read(instance any) galoisTowerFrobenius
 	return galoisTowerFrobeniusWeightsReading{fact: Read(th.entry, instance)}
 }
 
-func (th galoisTowerFrobeniusWeightsReading) At(E ext.Typed[FieldOps[Complex]], p ext.Typed[Nat], h ext.Typed[Permutation[Complex]]) Fact {
-	return th.fact.At(E, p, h)
+func (th galoisTowerFrobeniusWeightsReading) At(p ext.Typed[Nat], h ext.Typed[Permutation[Complex]]) Fact {
+	return th.fact.At(p, h)
 }
 
 type galoisTowerRestrictionThm struct{ entry *registry.ProofEntry }
@@ -168,31 +192,47 @@ func (th galoisTowerRestrictionThm) Read(instance any) galoisTowerRestrictionRea
 	return galoisTowerRestrictionReading{fact: Read(th.entry, instance)}
 }
 
-func (th galoisTowerRestrictionReading) At(E ext.Typed[FieldOps[Complex]]) Fact {
-	return th.fact.At(E)
+type principalizingHostThm struct{ entry *registry.ProofEntry }
+
+func (th principalizingHostThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th principalizingHostThm) DepName() string { return th.entry.Name }
+
+func (th principalizingHostThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th principalizingHostThm) At(K ext.Typed[FieldOps[Complex]]) Fact {
+	return At(th.entry, K)
 }
 
-type principalSplitPrimePairThm struct{ entry *registry.ProofEntry }
+type principalizingHostReading struct{ fact Fact }
 
-func (th principalSplitPrimePairThm) Entry() *registry.ProofEntry { return th.entry }
+func (th principalizingHostReading) AsFact() Fact { return th.fact }
 
-func (th principalSplitPrimePairThm) DepName() string { return th.entry.Name }
+func (th principalizingHostThm) Read(instance any) principalizingHostReading {
+	return principalizingHostReading{fact: Read(th.entry, instance)}
+}
 
-func (th principalSplitPrimePairThm) AsFact() Fact { return proof.NamedFact(th) }
+type splitPrimePairThm struct{ entry *registry.ProofEntry }
 
-func (th principalSplitPrimePairThm) At(E ext.Typed[FieldOps[Complex]], n ext.Typed[Nat]) Fact {
+func (th splitPrimePairThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th splitPrimePairThm) DepName() string { return th.entry.Name }
+
+func (th splitPrimePairThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th splitPrimePairThm) At(E ext.Typed[FieldOps[Complex]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, E, n)
 }
 
-type principalSplitPrimePairReading struct{ fact Fact }
+type splitPrimePairReading struct{ fact Fact }
 
-func (th principalSplitPrimePairReading) AsFact() Fact { return th.fact }
+func (th splitPrimePairReading) AsFact() Fact { return th.fact }
 
-func (th principalSplitPrimePairThm) Read(instance any) principalSplitPrimePairReading {
-	return principalSplitPrimePairReading{fact: Read(th.entry, instance)}
+func (th splitPrimePairThm) Read(instance any) splitPrimePairReading {
+	return splitPrimePairReading{fact: Read(th.entry, instance)}
 }
 
-func (th principalSplitPrimePairReading) At(n ext.Typed[Nat]) Fact {
+func (th splitPrimePairReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 

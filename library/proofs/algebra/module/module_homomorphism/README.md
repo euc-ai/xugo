@@ -42,6 +42,7 @@ are part of the self-contained notion of homomorphism.
 | `HomPointwiseSum` | the pointwise sum of two linear maps is linear |
 | `HomPointwiseNeg` | the pointwise negative of a linear map is linear |
 | `HomFiniteSum` | a finite sum of linear maps `M → N`, `u ↦ Σ_{i ∈ s} F(i, u)`, is linear |
+| `FiniteSumHom` | a finite pointwise sum of group homomorphisms into an abelian group is a group homomorphism, including the empty sum: the counterpart of `HomFiniteSum` for groups on sets (`finite_sum_hom.go`) |
 | `HomScalarMultiple` | a scalar multiple of a linear map is linear |
 | `HomRestrictSource` | a homomorphism restricted to a submodule `S` is a homomorphism out of `restrict_module(M, S)` |
 | `HomCorestrict` | a homomorphism with values in a submodule `T` is a homomorphism into `restrict_module(N, T)` |

@@ -4,13 +4,6 @@ work=$(mktemp -d "${TMPDIR:-/tmp}/xugo-prooflink.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
 overlay="$(cd "$work" && pwd)/overlay.json"
 
-absolute() {
-  case "$1" in
-    /*) printf '%s\n' "$1" ;;
-    *) printf '%s/%s\n' "$PWD" "$1" ;;
-  esac
-}
-
 case "${1:-}" in
   check)
     shift
@@ -28,30 +21,11 @@ case "${1:-}" in
       -tags=xugo_declarations -overlay "$overlay" \
       -exec "sh '$PWD/library/integrity/check-groups.sh'" ./library/integrity/...
     ;;
-  snapshot|plan)
-    mode=$1
-    shift
-    case "$mode:$#" in
-      snapshot:1) set -- "-replay-snapshot=$(absolute "$1")" ;;
-      plan:2) set -- "-replay-base=$(absolute "$1")" "-replay-plan=$(absolute "$2")" ;;
-      *) echo "usage: snapshot <baseline> | plan <baseline> <output>" >&2; exit 2 ;;
-    esac
-    go run ./library/cmd/prooflink -overlay "$overlay"
-    go test -count=1 -v -timeout 60m -run '^TestProofLinkInventory$' \
-      -tags=xugo_declarations -overlay "$overlay" ./library/integrity/gates/ \
-      -args -prooflink="$overlay" -prooflink-inventory="$work/inventory" "$@"
-    ;;
-  source-check|differential)
-    mode=$1
+  source-check)
     shift
     if [ -n "${XUGO_REPLAY_ONE:-}${XUGO_REPLAY_SCOPE:-}" ]; then
       echo "select sources with XUGO_SOURCE_ONE or XUGO_SOURCE_SCOPE" >&2
       exit 2
-    fi
-    base=
-    if [ "$mode" = differential ]; then
-      base=$(absolute "${1:?supply a replay snapshot}")
-      shift
     fi
     if [ -z "${XUGO_REPLAY_HISTORY+x}" ] && mkdir -p "$PWD/data"; then
       export XUGO_REPLAY_HISTORY="$PWD/data/replay-history.json"
@@ -59,10 +33,10 @@ case "${1:-}" in
     go run ./library/cmd/prooflink -overlay "$overlay"
     go test -count=1 -v -timeout 600m "$@" -run '^TestSourceCheck$' \
       -tags=xugo_declarations -overlay "$overlay" \
-      ./library/integrity/gates/ -args -prooflink="$overlay" -replay-base="$base"
+      ./library/integrity/gates/ -args -prooflink="$overlay"
     ;;
   *)
-    echo "usage: sh library/integrity/prooflink.sh check|source-check|snapshot|plan|differential" >&2
+    echo "usage: sh library/integrity/prooflink.sh check|source-check" >&2
     exit 2
     ;;
 esac

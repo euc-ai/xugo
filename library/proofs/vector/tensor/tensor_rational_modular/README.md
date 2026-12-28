@@ -4,6 +4,8 @@ The chapter proves the cut-rank theorem `TwoErrorCutRank` over the modular base 
 
 `TwoErrorCutRank` says that rational two-error approximation does not raise the rank across a cut. Were the rank a of X across the cut above r, an a × a minor of actual rows and columns, approximated at a high power from the powers of Y, would make bounded integer row measurements identify two binary words. Their difference, a nonzero vector with entries −1, 0 and 1 (`SignedKernelVector`), annihilates the rounded rows (`RoundedRowKernel`), and the scaled integral inverse of the minor (`modular_base.ClearedMatrixInverse`, `modular_base.PoweredInverse`) forces it to vanish by parity (`SignParity`).
 
+Write each row as the rounded row G plus d times the digit row H. Applied to a vector v in the kernel of G, the row gives d times the action of H. The sum splits term by term and d is independent of the column.
+
 Prescribe the two wire values to a new leg. If the constraints fail, separate them, eliminate that leg and track both errors in the unblocked preorder. Insert midpoints first and use dyadic density for general ratios.
 
 ## Members

@@ -289,22 +289,6 @@ func (th modularMidpointsReading) At(S ext.Typed[ext.Set[Nat]], p ext.Typed[ext.
 	return th.fact.At(S, p, i, j, a)
 }
 
-type modularPieceDefThm struct{ entry *registry.ProofEntry }
-
-func (th modularPieceDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th modularPieceDefThm) DepName() string { return th.entry.Name }
-
-func (th modularPieceDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th modularPieceDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th modularPieceDefThm) At(p ext.Typed[ext.Fun[Nat, Nat]], n, i ext.Typed[Nat], x ext.Typed[ext.Fun[Nat, Nat]]) Fact {
-	return At(th.entry, p, n, i, x)
-}
-
 type modularSeedDefThm struct{ entry *registry.ProofEntry }
 
 func (th modularSeedDefThm) Entry() *registry.ProofEntry { return th.entry }

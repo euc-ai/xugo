@@ -12,6 +12,7 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
@@ -27,6 +28,7 @@ import (
 // signature spells it. A proof file of this family names them bare.
 type (
 	FieldOps[X TypePhantom]     = field.FieldOps[X]
+	GroupOps[X TypePhantom]     = group.GroupOps[X]
 	ModuleOps[X, Y TypePhantom] = module_record.ModuleOps[X, Y]
 	Permutation[X TypePhantom]  = symmetric_group.Permutation[X]
 	RingOps[X TypePhantom]      = module_record.RingOps[X]
@@ -181,6 +183,18 @@ func (th closedFieldInfiniteThm) Read[S interface {
 	field.FieldStructure | proof.AnyStructure
 }, Car0 on.Carrier](instance proof.Instance[S, Car0]) closedFieldInfiniteReading[Car0] {
 	return closedFieldInfiniteReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+type codedGroupSizeThm struct{ entry *registry.ProofEntry }
+
+func (th codedGroupSizeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th codedGroupSizeThm) DepName() string { return th.entry.Name }
+
+func (th codedGroupSizeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th codedGroupSizeThm) At(F ext.Typed[FieldOps[Nat]], N ext.Typed[Nat], X ext.Typed[GroupOps[Nat]], ψ ext.Typed[ext.Op[Nat]]) Fact {
+	return At(th.entry, F, N, X, ψ)
 }
 
 type congruenceCancelThm struct{ entry *registry.ProofEntry }

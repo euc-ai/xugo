@@ -16,7 +16,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
-	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -228,16 +227,7 @@ var FactoredKernelRows = factoredKernelRowsThm{family.Add(registry.ProofEntry{
 											"    &0, "+
 											"    J, "+
 											"    λj:B. module_sum(complex_add, &0, K, λk:D. F(i, k) * G(j, k) * w(j)))",
-										By(
-											distributed,
-											finite_sum.ModuleSumCongruence.Inst(TypeBinder.BindB[Complex](), TypeBinder.BindD[B]()).At(
-												c.TermAs[Op[Complex]]("complex_add"),
-												c.TermAs[Complex]("complex_of_real(&0)"),
-												J,
-												c.TermAs[Fun[B, Complex]](
-													"λj:B. module_sum(complex_add, &0, K, λk:D. F(i, k) * G(j, k)) * w(j)"),
-												c.TermAs[Fun[B, Complex]](
-													"λj:B. module_sum(complex_add, &0, K, λk:D. F(i, k) * G(j, k) * w(j))"))),
+										ByModuleSum(distributed),
 									)
 									swapped := c.Have(
 										"the two finite sums are exchanged",
@@ -281,14 +271,7 @@ var FactoredKernelRows = factoredKernelRowsThm{family.Add(registry.ProofEntry{
 												"and the sum over J",
 												"module_sum(complex_add, &0, J, λj:B. F(i, k) * G(j, k) * w(j)) = "+
 													"module_sum(complex_add, &0, J, λj:B. F(i, k) * (G(j, k) * w(j)))",
-												By(
-													regrouped,
-													finite_sum.ModuleSumCongruence.Inst(TypeBinder.BindB[Complex](), TypeBinder.BindD[B]()).At(
-														d.TermAs[Op[Complex]]("complex_add"),
-														d.TermAs[Complex]("complex_of_real(&0)"),
-														J,
-														d.TermAs[Fun[B, Complex]]("λj:B. F(i, k) * G(j, k) * w(j)"),
-														d.TermAs[Fun[B, Complex]]("λj:B. F(i, k) * (G(j, k) * w(j))"))),
+												ByModuleSum(regrouped),
 											)
 											factored := d.Have(
 												"F(i, k) comes out of the sum over J",
@@ -316,15 +299,7 @@ var FactoredKernelRows = factoredKernelRowsThm{family.Add(registry.ProofEntry{
 											"    K, "+
 											"    λk:D. module_sum(complex_add, &0, J, λj:B. F(i, k) * G(j, k) * w(j))) = "+
 											"module_sum(complex_add, &0, K, λk:D. f(i, k) * u(k))",
-										By(
-											termwise,
-											finite_sum.ModuleSumCongruence.Inst(TypeBinder.BindB[Complex](), TypeBinder.BindD[D]()).At(
-												c.TermAs[Op[Complex]]("complex_add"),
-												c.TermAs[Complex]("complex_of_real(&0)"),
-												K,
-												c.TermAs[Fun[D, Complex]](
-													"λk:D. module_sum(complex_add, &0, J, λj:B. F(i, k) * G(j, k) * w(j))"),
-												c.TermAs[Fun[D, Complex]]("λk:D. f(i, k) * u(k)"))),
+										ByModuleSum(termwise),
 									)
 									c.Show(
 										"chain the three equations",
@@ -361,7 +336,7 @@ var FactoredKernelRows = factoredKernelRowsThm{family.Add(registry.ProofEntry{
 							basisIn := b.Have(
 								"the rows of E lie in ℂ^K",
 								"E ⊆ U.carrier",
-								By(basisParts[0], rowsIn, set_order.SubsetTrans),
+								ByStructure(basisParts[0], rowsIn),
 							)
 							i := b.FixAs[A]("i")
 							iInI := b.Assume()

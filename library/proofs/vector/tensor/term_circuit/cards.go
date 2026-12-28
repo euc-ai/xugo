@@ -2,7 +2,13 @@ package term_circuit
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_probe"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_context"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_product"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_reindex"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_tap"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_tap_bound"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value/cone_translation"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/probe_lattice"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/probe_limit"
 	"github.com/euc-ai/xugo/library/registry"
@@ -60,9 +66,9 @@ var ProbeLimitFragmentExists = probeLimitFragmentExistsThm{family.Add(registry.P
 		probe_limit.ProbeLimitPointwiseSupplied,
 		probe_limit.ProbeLimitSuppliedShift,
 		probe_limit.ProbeRestrictOn,
-		probe_lattice.ProbeAttachExtension,
+		cone_probe.ProbeAttachExtension,
 		probe_lattice.ProbeOccurrenceSupplied,
-		probe_lattice.ProbeTapOn,
+		cone_probe.ProbeTapOn,
 		probe_lattice.ProbeTapDefect,
 	},
 	Build: family.Card(Statement{
@@ -163,7 +169,7 @@ var ProbeLimitFragmentReading = probeLimitFragmentReadingThm{family.Add(registry
 		probe_limit.ProbeLimitSupplyExtension,
 		probe_limit.ProbeRestrictOn,
 		probe_lattice.ProbeReplaceBound,
-		probe_lattice.ProbeAttachExtension,
+		cone_probe.ProbeAttachExtension,
 		probe_lattice.ProbeOccurrenceSupplied,
 	},
 	Build: family.Card(Statement{
@@ -456,7 +462,7 @@ var TermStandardEvaluation = termStandardEvaluationThm{family.Add(registry.Proof
 		probe_limit.ProbeLimitSupplyExtension,
 		probe_limit.ProbeLimitSuppliedShift,
 		probe_limit.ProbeLimitPullReading,
-		probe_lattice.ProbeAttachExtension,
+		cone_probe.ProbeAttachExtension,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀U:set(set(D)). " +
@@ -551,7 +557,7 @@ var TermSupplyEvaluated = termSupplyEvaluatedThm{family.Add(registry.ProofEntry{
 		TermSupplyPresent,
 		probe_limit.ProbeLimitCutRule,
 		probe_limit.ProbeLimitSupplyExtension,
-		probe_lattice.ProbeAttachExtension,
+		cone_probe.ProbeAttachExtension,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀U:set(set(D)). " +
@@ -686,8 +692,8 @@ var TermAttachmentRule = termAttachmentRuleThm{family.Add(registry.ProofEntry{
 		probe_limit.ProbeLimitSupplyExtension,
 		probe_lattice.ProbeListCostOrder,
 		probe_lattice.ProbeOccurrenceSupplied,
-		probe_lattice.ProbeAttachExtension,
-		cone_value.ConeValueReindex,
+		cone_probe.ProbeAttachExtension,
+		cone_reindex.ConeValueReindex,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀U:set(set(D)). " +
@@ -775,9 +781,9 @@ var TermProcedureCost = termProcedureCostThm{family.Add(registry.ProofEntry{
 		TermAttachmentRule,
 		TermSupplyPresent,
 		probe_limit.ProbeLimitSupplyExtension,
-		probe_lattice.ProbeAttachExtension,
+		cone_probe.ProbeAttachExtension,
 		probe_lattice.ProbeOccurrenceSupplied,
-		cone_value.ConeValueReindex,
+		cone_reindex.ConeValueReindex,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀U:set(set(D)). " +
@@ -928,8 +934,8 @@ var TermPerturbation = termPerturbationThm{family.Add(registry.ProofEntry{
 		TermAttachmentRule,
 		TermProcedureCost,
 		probe_limit.ProbeLimitSupplyExtension,
-		cone_value.ConeExtensionCompose,
-		cone_value.ConeValueReindex,
+		cone_context.ConeExtensionCompose,
+		cone_reindex.ConeValueReindex,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀U:set(set(D)). " +
@@ -995,7 +1001,7 @@ var TermReindex = termReindexThm{family.Add(registry.ProofEntry{
 		"its joint cost as a class and keeps the supply of each of its readings.",
 	Deps: []registry.EntryLike{
 		TermAttachmentRule,
-		cone_value.ConeValueReindex,
+		cone_reindex.ConeValueReindex,
 		probe_limit.ProbeLimitSupplyExtension,
 	},
 	Build: family.Card(Statement{
@@ -1084,10 +1090,11 @@ var TermTranslation = termTranslationThm{family.Add(registry.ProofEntry{
 		"the amount the translation adds to the cone value of the contexts alone.",
 	Deps: []registry.EntryLike{
 		TermAttachmentRule,
-		cone_value.ConeValueTranslation,
+		cone_translation.ConeValueTranslation,
 		probe_limit.ProbeTranslateDefect,
 		probe_limit.ProbeLimitSupplyExtension,
 		probe_lattice.ProbeLengthTranslation,
+		cone_probe.ProbeTranslateOn,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀U:set(set(D)). " +
@@ -1182,8 +1189,8 @@ var TermValueConvex = termValueConvexThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		TermStandardEvaluation,
 		TermAttachmentRule,
-		cone_value.ConeValueConvex,
-		cone_value.ConeValueTranslation,
+		cone_translation.ConeValueConvex,
+		cone_translation.ConeValueTranslation,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀U:set(set(D)). " +
@@ -1315,7 +1322,8 @@ var LiteralAngularCut = literalAngularCutThm{family.Add(registry.ProofEntry{
 		probe_limit.ProbeMaskFormulas,
 		probe_limit.ProbeMaskTapped,
 		probe_lattice.ProbeCostNonneg,
-		cone_value.ConeTapBound,
+		cone_tap_bound.ConeTapBound,
+		cone_tap.ConeTapMonotone,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀U:set(set(D)). " +
@@ -1509,11 +1517,11 @@ var ProbeListDecoupling = probeListDecouplingThm{family.Add(registry.ProofEntry{
 		probe_lattice.ProbeSuppliedShift,
 		probe_lattice.ProbeLowTapSupplied,
 		probe_lattice.ProbeHighTapSupplies,
-		probe_lattice.ProbeAttachExtension,
-		cone_value.ConeValueConvex,
-		cone_value.ConeValueTranslation,
-		cone_value.ConeValueProduct,
-		cone_value.ConeValueReindex,
+		cone_probe.ProbeAttachExtension,
+		cone_translation.ConeValueConvex,
+		cone_translation.ConeValueTranslation,
+		cone_product.ConeValueProduct,
+		cone_reindex.ConeValueReindex,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:field_ops(A). " +
@@ -1575,8 +1583,8 @@ var TermDecoupling = termDecouplingThm{family.Add(registry.ProofEntry{
 		TermPathContinuity,
 		TermProcedureCost,
 		TermAttachmentRule,
-		cone_value.ConeValueProduct,
-		cone_value.ConeValueTranslation,
+		cone_product.ConeValueProduct,
+		cone_translation.ConeValueTranslation,
 		probe_limit.UltraClassOrder,
 	},
 	Build: family.Card(Statement{
@@ -1840,7 +1848,7 @@ var GateDeficitPropagation = gateDeficitPropagationThm{family.Add(registry.Proof
 		TermListDeficit,
 		probe_limit.ProbeLimitDefectBound,
 		probe_limit.ProbeLimitSuppliedShift,
-		cone_value.ConeValueProduct,
+		cone_product.ConeValueProduct,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀U:set(set(D)). " +
@@ -2022,7 +2030,7 @@ var GateDeficitPropagationGiven = gateDeficitPropagationGivenThm{family.Add(regi
 		TermStandardEvaluation,
 		TermProcedureCost,
 		probe_limit.ProbeLimitSupplyExtension,
-		cone_value.ConeValueProduct,
+		cone_product.ConeValueProduct,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀U:set(set(D)). " +

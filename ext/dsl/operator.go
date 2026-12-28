@@ -326,9 +326,14 @@ func (env *typeEnv) isComponent(name string) bool {
 // components and then the operands, against the constant's type
 // (readingMatcher), and of those that stand the one apply builds is
 // kept; records the operands fit alike are refused by name. ok is false
-// when apply builds under no reading. A prefix that would take a
-// component from a variable carrying no structure and another from
-// elsewhere is refused (mixedComponentSources).
+// when apply builds under no reading. The instance serves a binder no
+// record declares, and no other: an operator is built at the records,
+// then at a resident structure (buildChapterOperator), so behind a
+// record the operands contradict the instance is read by the short
+// application the text spells (implicit.go, shortReadings) and not by
+// the symbol. A prefix that would take a component from a variable
+// carrying no structure and another from elsewhere is refused
+// (mixedComponentSources).
 func (env *typeEnv) implicitApplication(meta core.ConstTermMeta, names []string, operands []core.Term, apply func(prefix []core.Term) (core.Term, bool)) (core.Term, bool, error) {
 	constName := string(meta.Name())
 	components := make([][]core.Term, len(names))
@@ -586,8 +591,9 @@ func foldOperators(node astNode, table SyntaxTable, bound map[string]int, declar
 		}
 		// A constant with implicit arguments folds only once the chapter
 		// spelling dropped them: `monoid_pow(mul, one, x, n)` under no
-		// binding of mul and one stays spelled.
-		if len(syntax.Implicit) > 0 && !n.elided {
+		// binding of mul and one stays spelled. One whose prefix was the
+		// instance's behind a record keeps its call form (astApp.behindRecord).
+		if len(syntax.Implicit) > 0 && (!n.elided || n.behindRecord) {
 			return n
 		}
 		// The operation, applied to a point or not: `vadd(u, v, i)` is

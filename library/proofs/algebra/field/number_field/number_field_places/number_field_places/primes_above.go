@@ -29,6 +29,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_divides"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_product"
+	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_sum"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_prime"
@@ -1083,6 +1084,45 @@ var PositiveRamification = positiveRamificationThm{family.Add(registry.ProofEntr
 	}),
 })}
 
+// RationalPrimeOrder — the order at a nonzero prime P of the rational prime p
+// below it is the ramification index e(P): p is a nonzero integer of K, so its
+// order at P is nonnegative, and e(P) is that order read in ℕ.
+var RationalPrimeOrder = rationalPrimeOrderThm{family.Add(registry.ProofEntry{
+	Name: "RationalPrimeOrder",
+	Key:  "prop_fda0c2d6682bed25",
+	Build: family.Theorem(Statement{
+		Binders: "∀K:field_ops(complex). ∀P:set(complex).",
+		Hypotheses: []string{
+			"nf_host(K)",
+			"nf_prime(K, P)",
+		},
+		Conclusion: "nf_order(K, P, &nf_below(K, P)) = &nf_e(K, P)",
+	}, func(
+		a *Argument,
+		K *Expr[FieldOps[Complex]],
+		P *Expr[Set[Complex]],
+		given Fact,
+	) {
+		p := a.TermAs[Nat]("nf_below(K, P)")
+		nonnegative := a.Have(
+			"p is a nonzero integer of K, so of nonnegative order at P",
+			"0 ≤ nf_order(K, P, &nf_below(K, P))",
+			ByArith(
+				given,
+				FinitePlaceData.At(K, P),
+				IntegralOrder.At(K, P, a.TermAs[Complex]("complex_of_real(&nf_below(K, P))")),
+				NaturalScalarInIntegers.At(K, p),
+				HostOperations.At(K),
+				nat_prime.PrimeAtLeastTwo.At(p)))
+		a.Show(
+			"e(P) is that order read in ℕ",
+			By(
+				nonnegative,
+				NfEDef.At(K, P),
+				int_embed.NumOfIntSection.At(a.TermAs[Int]("nf_order(K, P, &nf_below(K, P))"))))
+	}),
+})}
+
 func restrictCommutativeMonoidSection(ctx *Script) *GoalStackNode {
 	return ctx.Lemma(Statement{
 		Binders: "∀C D:set(A). ∀op:(A → A → A). ∀e:A.",
@@ -1865,5 +1905,33 @@ var PrimeDegreeSum = primeDegreeSumThm{family.Add(registry.ProofEntry{
 				))
 
 		})
+	}),
+})}
+
+// PrimesAboveNonempty — some prime of K lies above every rational prime p: the
+// local degrees e·f of the primes above p sum to the degree of K, which is
+// positive, while a sum over no primes is zero.
+var PrimesAboveNonempty = primesAboveNonemptyThm{family.Add(registry.ProofEntry{
+	Name: "PrimesAboveNonempty",
+	Key:  "prop_94630ed20ba170a2",
+	Build: family.Theorem(Statement{
+		Binders: "∀K:field_ops(complex). ∀p:num.",
+		Hypotheses: []string{
+			"nf_host(K)",
+			"nat_prime(p)",
+		},
+		Conclusion: "nf_above(K, p) ≠ ∅",
+	}, func(a *Argument, K *Expr[FieldOps[Complex]], p *Expr[Nat], given Fact) {
+		empty := a.SupposeNot()
+		a.Show(
+			"over no primes the sum e·f would be zero, not the positive degree",
+			ByArith(
+				given,
+				PrimeDegreeSum.At(K, p),
+				DegreePositive.At(K),
+				a.Have(
+					"the sum over the empty set is zero",
+					"Σ_{P∈nf_above(K, p)} nf_e(K, P) * nf_f(K, P) = 0",
+					By(empty, nat_sum.Clauses))))
 	}),
 })}

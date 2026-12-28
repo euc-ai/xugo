@@ -41,6 +41,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/euc-ai/xugo/core"
@@ -125,7 +126,9 @@ type byPremise struct {
 	// sourceKey is the entry a session's key premise was loaded from
 	// (ByPremiseSpec.SourceKey). RUNTIME-ONLY: the wire does not carry
 	// it, GoalStackNode.ByPremiseSourceKeys reads it for emit.
-	sourceKey core.PropKey
+	sourceKey  core.PropKey
+	inferredBy string
+	slot       int
 }
 
 func (p byPremise) description() string {
@@ -195,10 +198,11 @@ const arithCloseFixpointBound = 8
 // closer honors the omega circularity gate exactly as the replay
 // harness does).
 type _ByStep struct {
-	premises []byPremise
-	shape    *ByShape
-	arith    bool
-	settac   bool
+	arguments []*ByArgumentProto
+	premises  []byPremise
+	shape     *ByShape
+	arith     bool
+	settac    bool
 	// chase selects the diagram-chase closer, chaseDepth its number of
 	// pull-back rounds (fact.go's ByChase and Depth).
 	chase      bool
@@ -248,6 +252,10 @@ type _ByStep struct {
 	// stage runs without grounding (the manual's S4), so the attempt
 	// applies no plan and records none.
 	keyless bool
+	// twice marks the runs of the rung-0 probe itself (keylessRun): the
+	// conditioning stage keeps the leaf as it was before its steps for
+	// the closer's ask of the stated-twice identity (conditionOpts.twice).
+	twice bool
 	// failureUnread marks an attempt whose caller reads a failure as "did
 	// not close" and nothing more (probeBare, probeKeyless, the audit's
 	// probes): terminalClose raises the close's cause as it is and
@@ -265,6 +273,14 @@ type _ByStep struct {
 	// Set by the ladder's numeral rungs alone (applyLadder), never
 	// serialized: every other attempt is the By as its facts state it.
 	numerals bool
+	// universe marks an attempt of the ladder's that reads a membership in
+	// the whole-type set at the apply rung (apply_close.go, rungReader):
+	// `x ∈ 𝕌` is ⊤, so a guard that is one asks for no supplier, a goal
+	// that is one is closed, and a hypothesis guarded by one is read as
+	// its consequent. Set by the ladder's universe rungs alone
+	// (applyLadder), never serialized: every other attempt is the By as
+	// its facts state it.
+	universe bool
 	// applications marks the attempt of the ladder's last arith rung
 	// (applyLadder): its closer compares the applications the leaf spells
 	// by their arguments and reads a value denied to one
@@ -374,15 +390,37 @@ type byPendingPlan struct {
 // implementation for every door; the By executor threads its own
 // ladder/audit state around it.
 func (step _ByStep) cond() *conditioner {
-	return &conditioner{env: step.env, ctx: step.ctx, s4: step.s4, arith: step.arith, scope: step.scope, numerals: step.numerals}
+	return &conditioner{env: step.env, ctx: step.ctx, s4: step.s4, arith: step.arith, scope: step.scope, numerals: step.numerals,
+		universe: step.universe, sight: step.sight()}
 }
 
 // door is how this attempt reads a guard outside the conditioning
 // stage — where a witnessed premise is installed and grounded: in the
-// proof's scope, with the numeral reading in an attempt the ladder runs
-// with it and without in every other.
+// proof's scope, with the numeral reading and the universe reading in
+// an attempt the ladder runs with each and without in every other.
 func (step _ByStep) door() rungOpts {
-	return rungOpts{scope: step.scope, ctx: context.Background(), discharge: context.Background(), plain: !step.numerals}
+	return rungOpts{scope: step.scope, ctx: context.Background(), discharge: context.Background(), plain: !step.numerals,
+		universe: step.universe, sight: step.sight()}
+}
+
+// sight is where the attempt's doors note a membership in 𝕌 that a
+// statement they read spells (rungOpts.sight): the ladder's state, which
+// its rungs share; nil for an attempt run outside a ladder.
+func (step _ByStep) sight() *bool {
+	if step.ladder == nil {
+		return nil
+	}
+	return &step.ladder.universeInSight
+}
+
+// readsUniverse reports whether the ladder has universe rungs for this
+// By: the refuter's By and the arithmetic closer's. Neither closer
+// reads `x ∈ 𝕌`, so a carrier law read at a structure on the whole type
+// keeps a guard neither discharges. The set driver unfolds the
+// membership to ⊤ itself, and the chase reads its own facts: their Bys
+// have none.
+func (step _ByStep) readsUniverse() bool {
+	return !(step.settac || step.chase || (step.shape != nil && step.shape.raw))
 }
 
 // readsNumerals reports whether the ladder has numeral rungs for this
@@ -533,10 +571,11 @@ func (step _ByStep) proto(b *ext.PoolBuilder) isStepProto_Step {
 	premises := make([]*ByPremiseProto, len(step.premises))
 	for i, p := range step.premises {
 		pp := &ByPremiseProto{
-			Install:  b.PropRef(p.install),
-			Resident: p.resident,
-			Derived:  p.derivedCert != nil,
-			Exact:    p.exact,
+			Install:    b.PropRef(p.install),
+			InferredBy: p.inferredBy,
+			Resident:   p.resident,
+			Derived:    p.derivedCert != nil,
+			Exact:      p.exact,
 		}
 		// An exact premise's clause form is not derivable from its
 		// install (Normalize and type instantiation do not commute), so
@@ -579,6 +618,7 @@ func (step _ByStep) proto(b *ext.PoolBuilder) isStepProto_Step {
 	}
 	return &StepProto_By{By: &ByProto{
 		Premises:   premises,
+		Arguments:  step.arguments,
 		Shape:      shape,
 		Arith:      step.arith,
 		Settac:     step.settac,
@@ -646,6 +686,30 @@ func (step _ByStep) apply(p Prop) *SubGoals { return step.applyLadder(p) }
 // leaf, rung 2 is asked of the store first, as a strict replay runs it
 // (probeConditioned), and its close is the By's.
 //
+// The refuter's By and the arithmetic closer's have rungs that read a
+// membership in the whole-type set as ⊤ at the apply rung
+// (_ByStep.universe; apply_close.go, rungReader), placed after every
+// rung of the By as written, the numeral rungs and the rung reading the
+// leaf's applications among them, wherever a recording can exist: under
+// a strict replay the conditioned attempt once more, last (universeRung);
+// live, for the refuter's By, the conditioned attempt with the refuter
+// barred after the numeral probe (probeUniverse), whose close gives way
+// to the rows the store holds as the numeral probe's does — the
+// conditioned rung as written, then that rung reading numerals, each
+// asked of the store as a strict replay runs it — and the conditioned
+// attempt whole after every other rung. A universe rung reads what the
+// rungs before it read: numerals where the By has numeral rungs, the
+// leaf's applications where its closer is the arithmetic one. A live
+// ladder runs these rungs only where a rung before them read a statement
+// that spells a membership in 𝕌 (byLadderState.universeInSight): without
+// one a rung with the reading runs as the rung without it ran. A strict
+// replay asks no such question, its rung being the last before the
+// failure; the audit's replay probe asks it. A numeral rung and a
+// universe rung run on a trial scope (ProofScope.trial), accepted where
+// the rung closes: a rung that fails before another closes leaves no use
+// on the proof's record, so the record of a close is the same whichever
+// rungs failed before it.
+//
 // The rungs run under a whistle watch (skeleton.WatchWhistle): a
 // divergence-whistle cut reported while they run names this By — its
 // premises, and its file:line where it is written in Go — to every
@@ -665,6 +729,11 @@ func (step _ByStep) applyLadder(p Prop) *SubGoals {
 		step.scope = step.scope.trial()
 		step.closeReport, step.recordsReport, step.closeTrace = nil, nil, nil
 		step.whistleReport = nil
+	} else if started := step.env.ByWatch; started != nil {
+		// The env's watch is told of the By as written, from here to the
+		// end of its ladder, the economy audit's probes included: they
+		// are ladders of their own and are not told apart from it.
+		defer started(step.auditLabel())()
 	}
 	watch := skeleton.WatchWhistle(step.auditLabel)
 	defer watch.Close()
@@ -830,6 +899,7 @@ func (step _ByStep) applyLadder(p Prop) *SubGoals {
 	// of the two is for what the By as written does not close with the
 	// refuter barred, which the keyless probe above has asked.
 	numerals := step.readsNumerals()
+	universe := step.readsUniverse()
 	strict := step.env.RequireCNFCacheHit || replay != nil
 	if numerals && !strict {
 		arm()
@@ -860,12 +930,44 @@ func (step _ByStep) applyLadder(p Prop) *SubGoals {
 			return closed(sg)
 		}
 	}
+	// The universe reading has rungs of its own after the numeral
+	// reading's, for a By one of whose rungs above read a statement that
+	// spells a membership in 𝕌. Live, the refuter's By runs the reading
+	// first with the refuter barred, as it runs the numeral reading, and
+	// a close made there gives way to what the store holds for the rungs
+	// a strict replay runs before its universe rung: the conditioned rung
+	// as written, then that rung reading numerals. The arithmetic closer
+	// has no rung with its closer barred, and its By reads 𝕌 in its last
+	// rung alone.
+	if universe && !strict && !step.arith && step.ladder.universeInSight {
+		arm()
+		if sg, trial := step.probeUniverse(p); sg != nil {
+			read, trace := step.audit, step.closeTrace.snapshot()
+			arm()
+			if recorded := step.probeConditioned(p); recorded != nil {
+				return closed(recorded)
+			}
+			if numerals {
+				arm()
+				if recorded, use := step.probeConditionedReading(p); recorded != nil {
+					step.scope.acceptTrial(use)
+					noteByClose(step.ctx, byNumeralRoute)
+					return closed(recorded)
+				}
+			}
+			step.audit = read
+			step.closeTrace.restore(trace)
+			step.scope.acceptTrial(trial)
+			noteByClose(step.ctx, byUniverseRoute)
+			return closed(sg)
+		}
+	}
 	step.stopIfCut("before the conditioned rung")
 	step.condition = true
 	step.s4 = &byS4State{}
 	arm()
 	if strict {
-		if !numerals && !plannedReplay && !step.arith {
+		if !numerals && !universe && !plannedReplay && !step.arith {
 			return closed(step.applyInner(p))
 		}
 		sg, failure := step.attempt(p)
@@ -877,12 +979,11 @@ func (step _ByStep) applyLadder(p Prop) *SubGoals {
 		}
 		if step.arith {
 			// The recording closed at the rung that reads the leaf's
-			// applications, or nowhere.
+			// applications, at the universe rung after it, or nowhere.
 			arm()
 			if sg := step.applicationsRung(p); sg != nil {
 				return closed(sg)
 			}
-			panic(failure)
 		}
 		if plannedReplay {
 			// The plan's rung did not close: the bare probe, passed over
@@ -894,15 +995,22 @@ func (step _ByStep) applyLadder(p Prop) *SubGoals {
 				return closed(sg)
 			}
 		}
-		if !numerals {
-			panic(failure)
+		if numerals {
+			arm()
+			if sg := step.numeralRung(p); sg != nil {
+				return closed(sg)
+			}
 		}
-		arm()
-		reading := step
-		reading.numerals, reading.s4 = true, &byS4State{}
-		if sg, _ := reading.attempt(p); sg != nil {
-			noteByClose(step.ctx, byNumeralRoute)
-			return closed(sg)
+		// A strict replay runs its universe rung wherever the rungs before
+		// it failed: the alternative is the failure, and its recording may
+		// have closed there. The audit's replay probe is a live ladder's
+		// question and asks as one does, only with a membership in 𝕌 in
+		// sight.
+		if universe && (replay == nil || step.ladder.universeInSight) {
+			arm()
+			if sg := step.closeAtUniverseRung(p); sg != nil {
+				return closed(sg)
+			}
 		}
 		panic(failure)
 	}
@@ -955,10 +1063,7 @@ func (step _ByStep) applyLadder(p Prop) *SubGoals {
 	if numerals {
 		step.stopIfCut("before the conditioned rung reading numerals")
 		arm()
-		reading := step
-		reading.numerals, reading.condition, reading.s4 = true, true, &byS4State{}
-		if sg, _ := reading.attempt(p); sg != nil {
-			noteByClose(step.ctx, byNumeralRoute)
+		if sg := step.numeralRung(p); sg != nil {
 			return closed(sg)
 		}
 	}
@@ -966,6 +1071,13 @@ func (step _ByStep) applyLadder(p Prop) *SubGoals {
 		step.stopIfCut("before the rung reading the leaf's applications")
 		arm()
 		if sg := step.applicationsRung(p); sg != nil {
+			return closed(sg)
+		}
+	}
+	if universe && step.ladder.universeInSight {
+		step.stopIfCut("before the conditioned rung reading memberships in 𝕌")
+		arm()
+		if sg := step.closeAtUniverseRung(p); sg != nil {
 			return closed(sg)
 		}
 	}
@@ -999,6 +1111,77 @@ func (step _ByStep) applicationsRung(p Prop) *SubGoals {
 // byApplicationsRoute is the route a close adds where the rung that
 // closed is the one that reads the leaf's applications (applicationsRung).
 const byApplicationsRoute = "reading the leaf's applications"
+
+// numeralRung is the conditioned attempt reading numerals at the apply
+// rung (_ByStep.numerals), run after the By as written has failed. Its
+// attempt runs on a trial scope, accepted where it closes: a numeral it
+// read on the way to a failure is no use of the proof's, which a later
+// rung may still close. nil where the rung does not close.
+func (step _ByStep) numeralRung(p Prop) *SubGoals {
+	reading := step
+	reading.numerals, reading.condition, reading.s4 = true, true, &byS4State{}
+	reading.scope = step.scope.trial()
+	sg, _ := reading.attempt(p)
+	if sg != nil {
+		step.scope.acceptTrial(reading.scope)
+		noteByClose(step.ctx, byNumeralRoute)
+	}
+	return sg
+}
+
+// universeRung is the ladder's last rung: the conditioned attempt once
+// more, reading a membership in the whole-type set as ⊤ at the apply
+// rung (_ByStep.universe) beside what the rungs before it read —
+// numerals where the By has numeral rungs, the leaf's applications where
+// its closer is the arithmetic one. It is run after every other rung has
+// failed, live and under a strict replay alike, so a close made without
+// the reading is made by the steps it was made by, and a recording that
+// closed here replays here. Its attempt runs on a trial scope, accepted
+// where it closes. It returns the close, or the attempt's failure.
+func (step _ByStep) universeRung(p Prop) (sg *SubGoals, failure any) {
+	reading := step
+	reading.universe, reading.numerals, reading.applications = true, step.readsNumerals(), step.arith
+	reading.condition, reading.s4 = true, &byS4State{}
+	reading.scope = step.scope.trial()
+	sg, failure = reading.attempt(p)
+	if sg != nil {
+		step.scope.acceptTrial(reading.scope)
+		noteByClose(step.ctx, byUniverseRoute)
+	}
+	return sg, failure
+}
+
+// closeAtUniverseRung runs universeRung and returns its close. Where it
+// does not close and a rung read a statement that spells a membership in
+// 𝕌, the rung's failure is the By's: it is the failure of the attempt
+// that read the most, its premises installed and its guards listed as
+// that reading leaves them, and it says so (byUniverseNote); a cut-off
+// of the rung is raised as it is. With no such statement in sight the
+// rung read nothing, nil is returned, and the caller reports the
+// failure of the By as written.
+func (step _ByStep) closeAtUniverseRung(p Prop) *SubGoals {
+	sg, failure := step.universeRung(p)
+	if sg != nil || !step.ladder.universeInSight {
+		return sg
+	}
+	if cut, isCut := failure.(*byCutOff); isCut {
+		panic(cut)
+	}
+	if text, isText := failure.(string); isText {
+		panic(text + "\n" + byUniverseNote)
+	}
+	return nil
+}
+
+// byUniverseRoute is the route a close adds where the rung that closed
+// is one of the ladder's that read memberships in 𝕌 (applyLadder).
+const byUniverseRoute = "reading memberships in 𝕌 at the apply rung"
+
+// byUniverseNote is what the failure of the universe rung says of
+// itself where it is the one a By reports (closeAtUniverseRung).
+const byUniverseNote = "This is the failure of the By's last rung, run after the By as written failed: the conditioned " +
+	"rung once more, with every membership in the whole-type set 𝕌 read as ⊤ at the apply rung. A guard that " +
+	"reads ⊤ so is discharged and is not listed above; what is listed is what that reading leaves."
 
 // byNumeralRoute is the route a close adds where the rung that closed
 // is one of the ladder's that read numerals (applyLadder).
@@ -1111,8 +1294,78 @@ func (step _ByStep) probeBare(p Prop) (sg *SubGoals) {
 // 1 answered first. It runs on the proof's own scope, since a strict
 // replay runs it too.
 func (step _ByStep) probeKeyless(p Prop) (sg *SubGoals) {
-	defer func() { probeFailure(recover()) }()
-	return step.keylessRung().applyInner(p)
+	for {
+		sg, again := step.keylessRun(p)
+		if !again {
+			return sg
+		}
+	}
+}
+
+// keylessRun is one run of the keyless probe, its stage keeping each
+// round's leaf as it was before the stage's steps (conditionOpts.twice).
+// again reports that the closer found no statement twice in the leaf it
+// was handed and one in the leaf as it was earlier
+// (reopenOnAnEarlierIdentity): the ladder then holds the identity's
+// theorem for that leaf (byLadderState.twice), and the next run closes
+// the leaf where the stage meets it. Each such run closes one leaf more
+// by an identity, so the runs are at most the rounds of one.
+func (step _ByStep) keylessRun(p Prop) (sg *SubGoals, again bool) {
+	// The kept leaves are this run's: a later rung's closer asks none.
+	defer step.ladder.forgetBefore()
+	defer func() {
+		r := recover()
+		if _, reopened := r.(byLeafReopened); reopened {
+			again = true
+			return
+		}
+		probeFailure(r)
+	}()
+	rung := step.keylessRung()
+	rung.twice = true
+	return rung.applyInner(p), false
+}
+
+// statedTwiceEarlierRoute is the by_closer route of a leaf closed on the
+// stated-twice identity it held before the conditioning stage's steps,
+// where the leaf the stage made of it holds no statement twice
+// (reopenOnAnEarlierIdentity).
+const statedTwiceEarlierRoute = "one statement twice up to the normal form, on the leaf before the conditioning stage's steps (no key)"
+
+// byLeafReopened is the panic that ends a run of the keyless probe whose
+// closer found the leaf, as it was before the stage's steps, to hold one
+// statement twice (reopenOnAnEarlierIdentity): no failure of the rung,
+// and read by keylessRun alone.
+type byLeafReopened struct{}
+
+// reopenOnAnEarlierIdentity is the closer's ask, under the keyless
+// probe, once it has found no statement twice in the leaf handed it and
+// before it builds that leaf's CNF: does the leaf hold one statement
+// twice as its round opened on it, or as the stage's strips and readings
+// left it before a denotation (byLadderState.before)? Where it does, the
+// ladder keeps the identity's theorem for that leaf and the run ends
+// (byLeafReopened); the probe's next run closes the leaf there. The
+// stage's steps cannot be taken back on the tree they were made on.
+//
+// The leaf as it opened is asked first: closed there, the By has the
+// close the bare rung makes on it, the same theorem on the same leaf
+// with none of the stage's steps in the proof. The normal forms are read
+// under the step's context and not the refuter's budget, so a live run
+// and a strict replay get one answer.
+func (env *ProverEnv) reopenOnAnEarlierIdentity(ctx context.Context, handed Prop) {
+	st := ladderStateOf(ctx)
+	if st == nil {
+		return
+	}
+	for _, earlier := range st.keptBefore() {
+		if earlier.AlphaEquals(handed) {
+			continue
+		}
+		if thm := env.statedTwice(ctx, earlier); thm != nil {
+			st.keepStatedTwice(earlier, thm)
+			panic(byLeafReopened{})
+		}
+	}
 }
 
 // probeReading is the keyless probe reading numerals: the one rung a
@@ -1128,6 +1381,19 @@ func (step _ByStep) probeReading(p Prop) (sg *SubGoals, trial *ProofScope) {
 	defer func() { probeFailure(recover()) }()
 	rung := step.keylessRung()
 	rung.numerals = true
+	rung.scope = step.scope.trial()
+	return rung.applyInner(p), rung.scope
+}
+
+// probeUniverse is the keyless probe reading memberships in 𝕌, and
+// numerals where the By has numeral rungs: a rung a live ladder runs and
+// a strict replay never does (applyLadder). As the probe reading numerals
+// does, it runs on a trial scope returned with its close, and the ladder
+// accepts the trial where the probe's close is the By's.
+func (step _ByStep) probeUniverse(p Prop) (sg *SubGoals, trial *ProofScope) {
+	defer func() { probeFailure(recover()) }()
+	rung := step.keylessRung()
+	rung.universe, rung.numerals = true, step.readsNumerals()
 	rung.scope = step.scope.trial()
 	return rung.applyInner(p), rung.scope
 }
@@ -1156,6 +1422,21 @@ func (step _ByStep) probeConditioned(p Prop) (sg *SubGoals) {
 	step.s4 = &byS4State{}
 	step.failureUnread = true
 	return step.applyInner(p)
+}
+
+// probeConditionedReading is probeConditioned for the rung a strict
+// replay runs after it: the conditioned attempt reading numerals, asked
+// of the store alone. It closes where a recording closed at that rung
+// and left its rows in the store. Its attempt runs on a trial scope,
+// returned with its close.
+func (step _ByStep) probeConditionedReading(p Prop) (sg *SubGoals, trial *ProofScope) {
+	defer func() { probeFailure(recover()) }()
+	step.ctx = withStoredPlansOnly(withCNFCacheOnlyProbe(step.ctx))
+	step.condition, step.numerals = true, true
+	step.s4 = &byS4State{}
+	step.failureUnread = true
+	step.scope = step.scope.trial()
+	return step.applyInner(p), step.scope
 }
 
 // storedPlansOnlyKey marks a context under which the grounding stage
@@ -2309,7 +2590,9 @@ func (step _ByStep) applyInner(p Prop) *SubGoals {
 		// and a witnessed law that took its clause form for want of a
 		// guard says so on its line of the list.
 		step.clauseGuards = clauseGuards
-		described = step.withGuardAdvice(described, open[0], step.guardAdviser())
+		advice, release := step.guardAdviser()
+		described = step.withGuardAdvice(described, open[0], advice)
+		release()
 		panic(fmt.Sprintf("By: %s returned but %d leaf(s) are still open:\n  %s\nwith premises:\n  %s\n%s",
 			step.closerName(), len(open), strings.Join(lines, "\n  "), strings.Join(described, "\n  "), hint))
 	}
@@ -2455,7 +2738,127 @@ type byLadderState struct {
 	// close is the conditioned rung's, and the ladder goes to that rung
 	// without asking the bare probe first.
 	planned bool
+	// adviceUntil is when the time the ladder's failures have for the
+	// arithmetic closer's reading of their guards ends
+	// (_ByStep.guardAdviceDeadline): set by the first failure that asks,
+	// and read by the failures of the rungs after it.
+	adviceUntil time.Time
+	// universeInSight records that a rung read a statement that spells a
+	// membership in 𝕌 (rungReader.notice): a goal, a hypothesis, a guard
+	// of an instance, as written or once a record projection is computed
+	// to a carrier that is the whole type. A rung that reads 𝕌 runs as
+	// the same rung without the reading runs until the first such
+	// statement, so with none in sight it closes nothing the other did
+	// not, and a live ladder does not run it.
+	universeInSight bool
+	// choices is what the choice identity answered for each leaf a rung
+	// asked it of, under the leaf's AlphaKey, a nil theorem for a leaf
+	// it does not close (choiceFunctionOf). The rungs open on one leaf,
+	// the one the premises leave, and the answer for it is two
+	// normalizations a hypothesis.
+	choices   map[core.PropKey]Thm
+	choicesMu sync.Mutex
+	// twice is the theorem of the stated-twice identity for each leaf
+	// the keyless probe's closer found to hold one statement twice as it
+	// was before the stage's steps (reopenOnAnEarlierIdentity): the stage
+	// of the probe's next run closes the leaf by the theorem where it
+	// meets it (statedTwiceOf).
+	twice *probedRefutes
+	// before is the leaf of the keyless probe's current round as the
+	// round opened on it and as the stage left it before a denotation,
+	// in that order (keepBeforeTheStage): what the closer asks the
+	// identity of.
+	before  []Prop
+	twiceMu sync.Mutex
 }
+
+// keepBeforeTheStage keeps, on the ladder ctx carries, the leaf a round
+// of the keyless probe opened on and the leaf as its stage left it
+// before a denotation; forgetBeforeTheStage drops what an earlier round
+// kept. Outside a ladder both do nothing.
+func keepBeforeTheStage(ctx context.Context, opened, stripped Prop) {
+	if st := ladderStateOf(ctx); st != nil {
+		st.twiceMu.Lock()
+		defer st.twiceMu.Unlock()
+		st.before = []Prop{opened, stripped}
+	}
+}
+
+func forgetBeforeTheStage(ctx context.Context) {
+	if st := ladderStateOf(ctx); st != nil {
+		st.forgetBefore()
+	}
+}
+
+func (st *byLadderState) forgetBefore() {
+	st.twiceMu.Lock()
+	defer st.twiceMu.Unlock()
+	st.before = nil
+}
+
+// keptBefore is the leaves keepBeforeTheStage kept for the current
+// round, the one it opened on first.
+func (st *byLadderState) keptBefore() []Prop {
+	st.twiceMu.Lock()
+	defer st.twiceMu.Unlock()
+	return slices.Clone(st.before)
+}
+
+// keepStatedTwice keeps thm as the stated-twice identity's theorem of
+// the leaf goal. A leaf is kept once: the stage of the next run closes
+// it where it meets it, so a second ask of the same leaf is a stage that
+// met it and went on.
+func (st *byLadderState) keepStatedTwice(goal Prop, thm Thm) {
+	st.twiceMu.Lock()
+	defer st.twiceMu.Unlock()
+	if st.twice.thmOf(goal) != nil {
+		panic(fmt.Sprintf("By[keyless probe]: the stage met a leaf the ladder holds the stated-twice identity's theorem for, and did not close it (engine invariant): %s",
+			prop.PrintProp(goal)))
+	}
+	if st.twice == nil {
+		st.twice = newProbedRefutes()
+	}
+	st.twice.keep(goal, thm)
+}
+
+// statedTwiceOf is the theorem the ladder ctx carries keeps for the leaf
+// goal (byLadderState.twice); nil where it keeps none, and outside a
+// ladder.
+func statedTwiceOf(ctx context.Context, goal Prop) Thm {
+	st := ladderStateOf(ctx)
+	if st == nil {
+		return nil
+	}
+	st.twiceMu.Lock()
+	defer st.twiceMu.Unlock()
+	return st.twice.thmOf(goal)
+}
+
+// choiceFunctionOf is choiceFunctionOfHypothesis(goal), asked once of
+// each leaf by the rungs of the ladder ctx carries; outside a ladder it
+// is computed at each ask.
+func choiceFunctionOf(ctx context.Context, goal Prop) Thm {
+	st := ladderStateOf(ctx)
+	if st == nil {
+		return choiceFunctionOfHypothesis(goal)
+	}
+	key := goal.AlphaKey()
+	st.choicesMu.Lock()
+	defer st.choicesMu.Unlock()
+	if thm, asked := st.choices[key]; asked {
+		return thm
+	}
+	thm := choiceFunctionOfHypothesis(goal)
+	if st.choices == nil {
+		st.choices = map[core.PropKey]Thm{}
+	}
+	st.choices[key] = thm
+	return thm
+}
+
+// choiceFunctionRoute is the by_closer route of a leaf the choice
+// identity closes.
+const choiceFunctionRoute = "choice function of a hypothesis (no key)"
 
 type byLadderStateKey struct{}
 
@@ -2767,7 +3170,8 @@ func (step _ByStep) terminalClose(root *GoalStackNode, claims *[]*GoalStackNode,
 				// still sees a breach raised inside the close.
 				panic(r)
 			}
-			advice := step.guardAdviser()
+			advice, release := step.guardAdviser()
+			defer release()
 			described = step.withGuardAdvice(described, byWorkingLeaf(root, *claims), advice)
 			msg := fmt.Sprintf("By: %s failed with premises:\n  %s",
 				closerName, strings.Join(described, "\n  "))
@@ -2777,7 +3181,10 @@ func (step _ByStep) terminalClose(root *GoalStackNode, claims *[]*GoalStackNode,
 					msg += "\n  " + prop.PrintProp(res)
 				}
 			}
-			msg += byUnsuppliedGuardsNote(step.spine, byWorkingLeaf(root, *claims), advice)
+			msg += byUnsuppliedGuardsNote(step.spine, byWorkingLeaf(root, *claims), advice, step.universe)
+			if step.universe {
+				msg += byUniverseLeafNote(byWorkingLeaf(root, *claims))
+			}
 			msg += step.listOrderNote(described)
 			msg += step.installReadingNote()
 			// Read off the leaf before the MISS branch below runs its
@@ -2988,6 +3395,13 @@ func (step _ByStep) terminalClose(root *GoalStackNode, claims *[]*GoalStackNode,
 			wide:  step.arith,
 			denote: !(step.arith || step.settac || step.chase ||
 				(shape != nil && (shape.denote > 0 || shape.denoteTerm != nil || shape.hilbert))),
+			// The keyless probe asks the choice identity of the leaf each
+			// round opens on. A premise pinned by name is to be applied,
+			// and its leaf is the rung's alone.
+			choice: step.keyless && len(step.namedPremises()) == 0,
+			// And keeps the leaf as it was before the stage, for the
+			// closer's ask of the stated-twice identity.
+			twice:           step.twice && len(step.namedPremises()) == 0,
 			recordParts:     !(step.arith || step.settac || step.chase),
 			readMemberships: !(step.settac || step.chase),
 			keepMemberships: !(step.arith || step.settac || step.chase),
@@ -3018,7 +3432,10 @@ func (step _ByStep) terminalClose(root *GoalStackNode, claims *[]*GoalStackNode,
 					miss, strings.Join(descs, "\n  premise: "), prop.PrintProp(leaf.Goal)))
 			}
 		}
-		if c.closed {
+		switch {
+		case c.identity != "":
+			noteByClose(step.ctx, c.identity)
+		case c.closed:
 			noteByClose(step.ctx, "apply/conditioning")
 		}
 		return c.closed
@@ -3365,8 +3782,10 @@ func firstLine(s string) string {
 // (rewrittenAwayNote on the spine the By runs on).
 //
 // advice is what the step says of a guard under the leaf's goal
-// (_ByStep.guardAdviser).
-func byUnsuppliedGuardsNote(spine, leaf *GoalStackNode, advice func(Prop, core.Term) string) string {
+// (_ByStep.guardAdviser). universe says the failing attempt read
+// memberships in 𝕌 (_ByStep.universe): a part of a guard that reads ⊤ so
+// was discharged, and is not listed.
+func byUnsuppliedGuardsNote(spine, leaf *GoalStackNode, advice func(Prop, core.Term) string, universe bool) string {
 	if leaf == nil {
 		return ""
 	}
@@ -3377,7 +3796,8 @@ func byUnsuppliedGuardsNote(spine, leaf *GoalStackNode, advice func(Prop, core.T
 		if !ok {
 			continue
 		}
-		rung := rungOpts{depth: byAssumption, scope: leaf.proofScope, ctx: context.Background(), discharge: context.Background()}
+		rung := rungOpts{depth: byAssumption, scope: leaf.proofScope, ctx: context.Background(), discharge: context.Background(),
+			universe: universe}
 		for _, piece := range unsuppliedPieces(leaf.Goal, guard, true, rung) {
 			note += fmt.Sprintf("\n  the premise %s is still guarded: the context does not supply %s%s%s",
 				clipRunes(ext.PrintTerm(h), 80), clipRunes(ext.PrintTerm(piece), 80), rewrittenAwayNote(spine, piece),
@@ -3388,6 +3808,35 @@ func byUnsuppliedGuardsNote(spine, leaf *GoalStackNode, advice func(Prop, core.T
 		return ""
 	}
 	return "\nguards the close could not discharge:" + note
+}
+
+// byUniverseLeafNote is what the failure of a rung that read memberships
+// in 𝕌 says of the leaf its closer was handed, where a premise of that
+// leaf is guarded by one — an instance `x ∈ 𝕌 ⇒ R`, a law in its clause
+// form `x ∉ 𝕌 ∨ R`: the reading is the apply rung's, and the closer
+// reads its leaf as written, so the guard the rung read ⊤ stands between
+// the closer and the premise's consequent. The note says which spelling
+// of the By hands the closer the consequent. A premise that is a
+// membership in 𝕌 and nothing more guards nothing; the note is empty for
+// a leaf with no guarded one.
+func byUniverseLeafNote(leaf *GoalStackNode) string {
+	if leaf == nil {
+		return ""
+	}
+	guarded := 0
+	for i := range leaf.Goal.NumHyps() {
+		stated := plainReader.reading(leaf.Goal.Hyp(i))
+		if read := tactic.UniverseNormal(stated); !read.Equals(stated) && !read.Equals(T) {
+			guarded++
+		}
+	}
+	if guarded == 0 {
+		return ""
+	}
+	return fmt.Sprintf("\n%d premise(s) of this leaf are guarded by a membership in 𝕌, which the apply rung read ⊤ "+
+		"and this closer does not read: it is handed the leaf as written, and such a premise gives it no consequent. "+
+		"Cite the law the closer has to use at its witnesses in this By — its install discharges the guard — or "+
+		"list set_basic.InUniv beside it.", guarded)
 }
 
 // withGuardAdvice is described with, on the line of each premise that
@@ -3408,6 +3857,46 @@ func (step _ByStep) withGuardAdvice(described []string, leaf *GoalStackNode, adv
 	return out
 }
 
+// guardAdviceBudget is the time one By has for the arithmetic closer's
+// decisions of the guards its failures name (guardAdviser), from the
+// first guard asked. A decision's answer is a hint on a line of a
+// failure and no part of what the step proves, and a decision under no
+// deadline runs to its end: minutes for one guard of quotients and
+// residues under a leaf that holds a hundred more.
+var guardAdviceBudget = 2 * time.Second
+
+// guardAdviceDeadline is when the time this By has for that ends:
+// guardAdviceBudget after the first failure of its ladder asks, for
+// every rung of the ladder, which renders the failure of each rung it
+// runs and reads the first; and after this call for an attempt run
+// outside a ladder.
+func (step _ByStep) guardAdviceDeadline() time.Time {
+	if step.ladder == nil {
+		return time.Now().Add(guardAdviceBudget)
+	}
+	if step.ladder.adviceUntil.IsZero() {
+		step.ladder.adviceUntil = time.Now().Add(guardAdviceBudget)
+	}
+	return step.ladder.adviceUntil
+}
+
+// guardAdviceCutOff is what a failure says of a guard the arithmetic
+// closer was not through deciding when the time for it ended: the
+// step's own deadline where that passed, the By's time for the advice
+// otherwise. again is for the failure's guards after the first it says
+// so of, whose lines name the time no more.
+func (step _ByStep) guardAdviceCutOff(again bool) string {
+	switch {
+	case again:
+		return " — whether arithmetic decides this guard is not said either: the time for asking had ended"
+	case step.ctx.Err() != nil:
+		return " — whether arithmetic decides this guard from the leaf is not said: the step's deadline passed " +
+			"before it was decided"
+	}
+	return fmt.Sprintf(" — whether arithmetic decides this guard from the leaf is not said: the %s a failing By "+
+		"has for asking that of its guards ended before this one was decided", guardAdviceBudget)
+}
+
 // guardAdviser is what the step's failure says of a guard the context
 // does not supply and the arithmetic closer decides under a goal's
 // hypotheses: a By whose closer is another reads a guard at its numerals
@@ -3420,31 +3909,63 @@ func (step _ByStep) withGuardAdvice(described []string, leaf *GoalStackNode, adv
 // unscoped one where the step has none); it builds no step and notes
 // no use of the closer, being read for a failure's message alone. One
 // failure asks about one leaf, whose hypotheses are read once.
-func (step _ByStep) guardAdviser() func(goal Prop, guard core.Term) string {
+//
+// The decisions run under a context of the adviser's own: the step's,
+// with the deadline guardAdviceDeadline gives. The step's own is never
+// done where the By is recorded or replayed, and the failure is the
+// step's answer with or without the hint. A decision that context cuts
+// off, and every guard asked after it, is said to be undecided
+// (guardAdviceCutOff), and the cut goes no further: raised into the
+// ladder it would read as the close cut off. release frees the context,
+// once the failure has asked its guards.
+func (step _ByStep) guardAdviser() (advice func(goal Prop, guard core.Term) string, release func()) {
 	if step.arith {
-		return func(Prop, core.Term) string { return "" }
+		return func(Prop, core.Term) string { return "" }, func() {}
 	}
 	var read Prop
 	var ctx *omega.ArithCtx
-	return func(goal Prop, guard core.Term) string {
+	var within context.Context
+	cancel := func() {}
+	undecided := 0
+	cutOff := func() string {
+		undecided++
+		return step.guardAdviceCutOff(undecided > 1)
+	}
+	advice = func(goal Prop, guard core.Term) (said string) {
+		if within == nil {
+			within, cancel = context.WithDeadline(step.ctx, step.guardAdviceDeadline())
+		}
+		if within.Err() != nil {
+			return cutOff()
+		}
+		defer func() {
+			if r := recover(); r != nil {
+				if _, cut := utils.AsCut(r); !cut || within.Err() == nil {
+					panic(r)
+				}
+				said = cutOff()
+			}
+		}()
 		if ctx == nil || read != goal {
 			policy, reader := omega.UnscopedArithPolicy(), (*omega.LibraryReader)(nil)
 			if step.scope != nil {
 				policy, reader = step.scope.ArithPolicy(), libraryReader(step.scope)
 			}
+			policy.Stop = within
 			read, ctx = goal, omega.NewArithCtxWithPolicy(goal.Hyps(), policy, reader)
 		}
 		if w := ctx.Decide(guard); w == nil || !prop.Rhs(w).Equals(prop.T) {
 			return ""
 		}
-		advice := " — arithmetic decides this guard from the leaf, and a By that is not ByArith reads a guard at its " +
+		said = " — arithmetic decides this guard from the leaf, and a By that is not ByArith reads a guard at its " +
 			"numerals and does no other arithmetic on it: state it first as a Have closed by ByArith and list that, or " +
 			"close the step with ByArith"
 		if _, sides := ext.MatchesApply(guard); len(sides) == 2 && sides[0].AlphaEquals(sides[1]) {
-			advice += ", or list the order's reflexivity law, which the rung applies to a reflexive bound"
+			said += ", or list the order's reflexivity law, which the rung applies to a reflexive bound"
 		}
-		return advice
+		return said
 	}
+	return advice, func() { cancel() }
 }
 
 // describeGroundings renders the stage's actions for the failure
@@ -3899,6 +4420,10 @@ func MergeByShapes(shapes []ByShape) *ByShape {
 // — the session `by` tactic's resolved premise (the engine resolves
 // keys/text/hyp references before this layer).
 type ByPremiseSpec struct {
+	// Slot is the one-based position in the explicit input list of a composed call.
+	Slot int
+	// InferredBy identifies an inferred law to the source renderer.
+	InferredBy string
 	// Install: named flavor — the resolved install form; resident flavor
 	// — a hyp-free Prop whose conclusion is the resident hyp's statement.
 	Install Prop
@@ -3960,9 +4485,10 @@ type ByPremiseSpec struct {
 // ApplyByStep merges them via MergeByShapes — same rules, same
 // conflicts as the macro's premise-list parse.
 type BySpec struct {
-	Premises []ByPremiseSpec
-	Shapes   []ByShape
-	Arith    bool
+	Arguments []*ByArgumentProto
+	Premises  []ByPremiseSpec
+	Shapes    []ByShape
+	Arith     bool
 	// Settac selects the membership-mode set driver as the terminal
 	// closer (the math layer's BySets). Mutually exclusive with Arith.
 	Settac bool
@@ -4047,6 +4573,7 @@ func ApplyByStep(n *GoalStackNode, env *ProverEnv, ctx context.Context, spec ByS
 			reading:     p.Reading,
 			describe:    p.Describe,
 			sourceKey:   p.SourceKey,
+			inferredBy:  p.InferredBy,
 		}
 		// A session's key-resolved premise carries its Normalize as the
 		// clause form, as the Go macro's named dep does (byPremise.
@@ -4064,6 +4591,11 @@ func ApplyByStep(n *GoalStackNode, env *ProverEnv, ctx context.Context, spec ByS
 			}
 		}
 	}
+	if len(spec.Arguments) > 0 {
+		for i, p := range spec.Premises {
+			premises[i].slot = p.Slot
+		}
+	}
 	if spec.Arith && spec.Settac {
 		panic("By: Arith and Settac are mutually exclusive closers — pick one")
 	}
@@ -4078,6 +4610,7 @@ func ApplyByStep(n *GoalStackNode, env *ProverEnv, ctx context.Context, spec ByS
 	// ahead of every install — as in the macro's premise list (fact.go).
 	premises = withReadingsFirst(withHypothesisPremises(n.Goal, premises, hypotheses, described))
 	return n.runStep(_ByStep{
+		arguments:     installedArguments(spec.Arguments, premises),
 		premises:      premises,
 		shape:         MergeByShapes(spec.Shapes),
 		arith:         spec.Arith,

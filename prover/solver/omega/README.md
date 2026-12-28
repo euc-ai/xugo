@@ -39,23 +39,40 @@ one.
     the simp step itself unfolds only `c ≤ 1` (`expSimp`).
   - Exposed as a single engine move, `arith`.
 - **Three passes shared by ℝ and ℤ, beside the linear layer.**
-  - The **pairwise products** of the context's differences — the step Lean's
+  - The **pairwise products** of the context's inequalities — the step Lean's
     `nlinarith` adds to `linarith` (`real_products.go`, `int_products.go`):
-    every comparison the refutation holds, the negated goal included, is a
+    every inequality the refutation holds, the negated goal included, is a
     nonnegative difference, and the product of two is nonnegative (LessEqMul /
-    MulPos), injected as hypotheses for one linear run and cut back. Closes
+    MulPos). An equation is no factor: it is read at the cofactors the
+    monomials in sight — the context's and the products' — give it, `l·k =
+    r·k` where a monomial of the equation times k is one of them
+    (`equationMultiples`), every equation, a bare atom of it dividing as a
+    product of it does, in one round. A square over a difference is in
+    sight in both its readings, the one unknown and the monomials of its
+    expansion row (`subneg.go`): `f = h ⊢ (f − h)·(f − h) = &0` has its
+    cofactors at `f·f`, `f·h` and `h·h`. Products and multiples are injected
+    as hypotheses for one linear run and cut back. Closes
     `x·y = &1 ∧ &0 < x ⊢ &0 < y`, `a ≤ b ∧ c ≤ d ⊢ a·d + b·c ≤ a·c + b·d`,
     a strict difference times a non-strict one `&0 ≤ t ∧ t ≤ &1 ∧ x < y ⊢
     x ≤ t·x + (&1 − t)·y` (the strict fact weakened, `realWeakenLt`, which
-    reads neither side of it). Runs last in the decide
-    chain, only where a constraint carries a product; twelve facts at most;
-    and model first — the product rows are read as linear forms with no
-    proof and a ℚ-Farkas refutation found there is the only reason to prove
-    a product (one kernel FOIL per pair) and replay, which is what keeps a
-    wide context's hundreds of declining questions at the linear layer's
-    cost (the engine's TestInspect_ArithProbeOnWideRealContext times such a
-    context; with every product proved first the same inspect took several
-    times as long).
+    reads neither side of it), and an equation of any shape at a cofactor
+    in sight: `p + r = u + v ⊢ (p + r)·q = (u + v)·q`, `a + b = c ∧ c·e ≤
+    &1 ⊢ a·e + b·e ≤ &1`. Runs last in the decide
+    chain, only where a constraint carries a product. No inequality and no
+    equation is left out for its place in the context: every pair of
+    inequalities is multiplied, and a context of more than
+    `productPairBound` pairs or `productMultipleBound` multiples is not
+    multiplied at all. Model first — the rows are read as linear forms with
+    no proof, and the model's refutation names the few products and
+    multiples that are then proved (one kernel FOIL a product, one
+    congruence a multiple) and replayed by the linear layer, which is what
+    keeps a wide context's hundreds of declining questions at the linear
+    layer's cost (the engine's TestInspect_ArithProbeOnWideRealContext
+    times such a context). The model's rows are every pair and every
+    multiple, hundreds to a question, and it is decided by `lp_refute.go`:
+    the equations eliminated, the inequalities left by a simplex, complete
+    at any number of rows where Fourier–Motzkin's fuses lose a refutation
+    among a few hundred.
   - A **num hypothesis read through its cast** (`domain.go` liftHyp,
     `realLiftNumHyp` / `intLiftNumHyp`): `a ≤ b` is the row `&a ≤ &b`, the cast
     pushed to the leaves (`&(a + 1)` is `&a + &1`), a strict `a < b` also its
@@ -442,13 +459,49 @@ way.
 
 ### The pow basis
 
-`real_pow(t, c)` / `int_pow(t, c)` / `nat_pow(t, c)` with a literal exponent
-read as the monomial `t^c` (`pow_basis.go`, `domain.go` `powChainOf`), so a power and a
+`real_pow(t, e)` / `int_pow(t, e)` / `nat_pow(t, e)` is read as the monomial
+it denotes (`pow_basis.go`, `monomial.go` `powerOf`), so a power and a
 written-out product are ONE unknown: `real_pow(x, 2) ≤ y` and `x * x ≤ y`
-are facts about the same thing. The TERM is untouched — only its linear form
-expands — so the pow handlers (sign, base and exponent monotonicity, the
-of_num bridge) go on meeting the spelling the author wrote, and none of the
-term growth the simp step avoids by unfolding only `c ≤ 1` is incurred.
+are facts about the same thing, and so are `x * x ^ n` and `x ^ (n + 1)`.
+A monomial is a product of power factors over distinct bases, sorted by
+base, each base alone or under its exponent's normal form over num; two
+powers of one base multiply by PowAdd, a literal power is squared along the
+bits of its exponent, and a symbolic exponent over a power or a product is
+read through PowPow and MulPowDistrib. The TERM is untouched — only its
+linear form is read — so the pow handlers (sign, base and exponent
+monotonicity, the of_num bridge) go on meeting the spelling the author
+wrote, and none of the term growth the simp step avoids by unfolding only
+`c ≤ 1` is incurred.
+
+What reads a product by its factors reads a power as the factors its
+exponent unrolls to (`Domain.unrolled`: `x ^ 3` is x, x, x and
+`x ^ (2·n + 1)` is x, `x ^ n`, `x ^ n`), so a product of two powers of one
+base, which is one factor, is to each of them what the written-out product
+was:
+
+- the sign rows, the unit facts, the shared factors of two sides and the
+  cover of a monomial by pieces go through `Domain.flatFactors`;
+- the cast basis reads a cast of a power as the power of the cast
+  (`cast_basis.go`, OfNumPow), so `&(2 ^ h) * &(2 ^ k)` and
+  `&(2 ^ (h + k))`, the two spellings the simp step's of_num bridge leaves
+  of one product, are one monomial, and a power over a cast keeps the
+  cast's sign (`realCastPowerNonneg`);
+- the inverse basis reads the inverse of a power as the inverse of the
+  product of those factors (`Domain.powerProduct`), so a quotient by
+  `x ^ (a + b)` is over the divisors `x ^ a` and `x ^ b`, each cleared on
+  its own evidence;
+- an equation that holds a product is read at every monomial the product
+  divides, exponent by exponent, with both its sides times the cofactor
+  (`monomial_congruence.go`): the linear core combines rows by numbers,
+  and `x ^ c = x ^ a * x ^ b` at `y * x ^ (a + b)`, or `c * c = &1` at
+  `c ^ 2 * y`, is the equation times the cofactor y. The equation's other
+  side is whatever it is — a monomial, a number, a sum — and a row is
+  read again at the monomials it brings, sixteen rows at most. The
+  structure ring reads its context's equations the same way before it
+  combines them by integers (`structure_ring.go` `equationsAtMultiples`).
+  The products pass of ℝ and ℤ reads every equation, a bare atom of it as
+  a product of it, at the cofactors its model's monomials give it, in one
+  round and with no cap by position (`equationMultiples`).
 
 The base is read as it is read in a written-out product, a base that carries
 a subtraction or a negation included: `linOf` takes `real_pow(x−w, 2)` as
@@ -525,7 +578,7 @@ split*:
 |---|---|---|
 | monus `a − b` | unconditional cancellation/truncation simp (`AddSubLeftCancel`/`SubEqZero`); irreducible `a−b` decided by an `LessEqTotal` case split | `nat_sub.go` |
 | `nat_max` / `nat_min` / raw `COND` | split on the guard (excluded middle) | `nat_sub.go`, `engine.go` |
-| `nat_div` / `nat_mod` | bounded-atom enrichment (`ModLessEq`/`DivLessEq`/…, and at a divisor shown nonzero Division's bound `nat_mod(m,n) < n` with its identity `m = nat_div(m,n)·n + nat_mod(m,n)`, for either atom) + residue/quotient simp + distribution leaves + symbolic-`n=0` split | `nat_divmod.go` |
+| `nat_div` / `nat_mod` | bounded-atom enrichment (`ModLessEq`/`DivLessEq`/…, and at a divisor shown nonzero Division's bound `nat_mod(m,n) < n` with its identity `m = nat_div(m,n)·n + nat_mod(m,n)`, for either atom) + residue/quotient simp + distribution leaves + symbolic-`n=0` split, where a divisor positive by its shape (a power of a positive numeral, a product of such: `2 ^ w`, `2 ^ w · 2 ^ w`) is never split and enters as its one case, the fact `0 < n` | `nat_divmod.go` |
 | `nat_pow` | literal-exponent unfold to a product chain (auto for the size-safe cases; agent-driven `expand_exp` for `c ≥ 2`) | `nat_exp.go` |
 | `factorial` | literal evaluation to a single numeral | `nat.go` |
 | `predecessor` | bridge `predecessor n → n − 1` into the monus layer | `nat_sub.go` |
@@ -1193,7 +1246,7 @@ atom-domain primitives are int-specific.
   terminates). Its branches run the **NoSignSplit** decider on both legs (the
   collapse through `intArithCollapseRewriteNoSignSplit`, the terminal decide through
   `intProveDecAtomNoSignSplit`): a branch is inside a case-split handler and takes
-  the branch discipline `intProveDecAtomBranch` documents — never a case-split
+  the branch discipline `intProverBranch` documents — never a case-split
   handler of its own. The reason is cost: the engine's hyp loop decides each
   hypothesis under the OTHERS, so a conjunctive hypothesis meets this leaf with
   an EMPTY context, where the full decider's `intImageSplit` (a 4-way sign split
@@ -1703,8 +1756,9 @@ none for a term that lacks one, and `proveEqUnderZero` declines such a
 side, so `memberCtx.must` meets no guard the decision did not check.
 
 A
-POLYNOMIAL coefficient is the author's: `ScaleEquation` is what a `Scaled(c, h)`
-By premise adds — the congruence `{l = r} ⊢ c·l = c·r` under the
+POLYNOMIAL coefficient that no monomial of the sequent shows
+(`equationsAtMultiples` finds the ones that do) is the author's:
+`ScaleEquation` is what a `Scaled(c, h)` By premise adds — the congruence `{l = r} ⊢ c·l = c·r` under the
 carrier's multiplication (num, real, int or a structure ring). Order is
 not read: the Domain's comparison matchers never match.
 
@@ -1722,7 +1776,11 @@ code, grep its prefix; to find the shared engines, look at the unprefixed files.
 | ring (model + replay; domain-generic over num/ℝ/ℤ via `ringVocab`, full multivariate + signed) | `ring.go` |
 | linarith ℚ-Farkas FM core (`atomTable`/`row`/`LinRefute`) | `linarith.go` |
 | the model's exact integers (`_Integer`, and `_Vector` for a row) | `integer.go` |
-| the pow basis, the quotient basis and the inverse basis (a literal power, a symbolic quotient, the inverse of a product read as monomials) | `pow_basis.go`, `quotient_basis.go` |
+| the pow basis, the quotient basis and the inverse basis (a literal power, a symbolic quotient, the inverse of a product or of a power read as monomials) | `pow_basis.go`, `quotient_basis.go` |
+| the monomial normal form: a power as one factor under its exponent, and the proof of a power's form | `monomial.go` |
+| an equation that holds a product, read at the monomials the product divides; every equation at the cofactors a set of monomials gives it | `monomial_congruence.go` |
+| the Farkas question for a model of many rows: sparse rows, the equations eliminated, a simplex on the inequalities | `lp_refute.go` |
+| the cast basis: a cast of a num sum, product, successor or power read as the sum, product or power of the casts | `cast_basis.go` |
 | the ring normal form as a rewrite (`RingNormalizeRewrite`) | `ring_nf.go` |
 | ground congruence: a compound hypothesis equation substituted into the term the decider reads | `congruence_subst.go` |
 | the variable-sided rule (a hypothesis `v = e` read as a definition), and a target that denies a value — a variable's by the same reading, an application's by a rewrite | `variable_subst.go`, `denied_value.go` |
@@ -1753,14 +1811,14 @@ code, grep its prefix; to find the shared engines, look at the unprefixed files.
 | ring leaves + `realRing` norm + `RealLemmaBundle` (struct + accessors) + scale/add2/subneg leaves | `real_lemmas.go` |
 | linarith certificate replay (the `IsStronger` discharge) | `real_linarith.go` |
 | operator handlers — case splits + monotone/sign-of-product/square + field (`real_div`/`real_inv`) + `real_pow` + abs/sgn algebraic laws + `real_of_num` collapse | `real_ops.go` |
-| pairwise products, monomial sign rows, the cancellation from a hypothesis of a positive factor and, for an equation, of a factor that is not zero | `real_products.go`, `real_sign_rows.go`, `real_cancel.go` |
+| pairwise products of the inequalities beside the equations at their cofactors, monomial sign rows, the cancellation from a hypothesis of a positive factor and, for an equation, of a factor that is not zero | `real_products.go`, `real_sign_rows.go`, `real_cancel.go` |
 | field evidence: a quotient by a numeral anywhere in the sequent — added, or multiplied by a cofactor — nonzeroness of a term, a factor beside its inverse in a monomial; a comparison holding a quotient multiplied through by its divisors | `real_quotient.go`, `real_nonzero.go`, `real_unit_facts.go`, `real_clear.go` |
 | **int (`int` type)** | |
 | decide leaf + the full handler chain (`int_pow`/eq-subst/enum/`int_of_num` collapse/Image/`int_divides`/Euclidean `div`-`rem`/monotone/MulEqZero) | `int.go` |
 | `IntLemmaBundle` + ring leaves + `intRing` norm | `int_lemmas.go` |
 | linarith certificate replay + ℤ-discreteness + GCD-equality test + rounding cut + the elimination pass | `int_linarith.go` |
 | operator case splits (`int_abs`/`int_max`/`int_min`/`int_sgn`/COND) + hyp splits (∨/≠/⇒/product-zero) + formula bool-split | `int_split.go` |
-| pairwise products, monomial sign rows, positive-factor cancellation from a hypothesis (the ℝ files' twins) | `int_products.go`, `int_sign_rows.go`, `int_cancel.go` |
+| pairwise products of the inequalities beside the equations at their cofactors, monomial sign rows, positive-factor cancellation from a hypothesis (the ℝ files' twins) | `int_products.go`, `int_sign_rows.go`, `int_cancel.go` |
 | **DSL agent surface (ℤ/ℝ ops)** | `ext/dsl/arith.go`, `ext/dsl/build.go`, `ext/dsl/ast.go`, `ext/dsl/parser.go`, `ext/format.go` |
 
 ## Testing

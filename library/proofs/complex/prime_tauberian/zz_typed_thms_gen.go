@@ -26,6 +26,22 @@ func (th centeredBlocksThm) At(a ext.Typed[ext.Fun[Nat, Real]], B, r ext.Typed[R
 	return At(th.entry, a, B, r)
 }
 
+type primeBandDensityDefThm struct{ entry *registry.ProofEntry }
+
+func (th primeBandDensityDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th primeBandDensityDefThm) DepName() string { return th.entry.Name }
+
+func (th primeBandDensityDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th primeBandDensityDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th primeBandDensityDefThm) At(w ext.Typed[ext.Fun[Nat, Real]], r ext.Typed[Real]) Fact {
+	return At(th.entry, w, r)
+}
+
 type primeTauberianThm struct{ entry *registry.ProofEntry }
 
 func (th primeTauberianThm) Entry() *registry.ProofEntry { return th.entry }
@@ -36,6 +52,18 @@ func (th primeTauberianThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th primeTauberianThm) At(a ext.Typed[ext.Fun[Nat, Real]], B, r, ε ext.Typed[Real]) Fact {
 	return At(th.entry, a, B, r, ε)
+}
+
+type tauberianBandDensityThm struct{ entry *registry.ProofEntry }
+
+func (th tauberianBandDensityThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th tauberianBandDensityThm) DepName() string { return th.entry.Name }
+
+func (th tauberianBandDensityThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th tauberianBandDensityThm) At(w ext.Typed[ext.Fun[Nat, Real]], r ext.Typed[Real]) Fact {
+	return At(th.entry, w, r)
 }
 
 type tauberianCenterDefThm struct{ entry *registry.ProofEntry }

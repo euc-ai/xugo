@@ -229,24 +229,21 @@ func TestRead_AtResidentFactOfAnotherStructureRefuses(t *testing.T) {
 	t.Fatal("unreachable")
 }
 
-// The instance is the fact itself: a grounded or pinned fact is
-// refused at construction, and so is anything that is neither an
-// entry nor a resident fact. A grounded READING is refused with the
-// spelling that serves it — the ground fact as a Have.
-func TestRead_RefusesAGroundedInstance(t *testing.T) {
+// The instance is a fact that states the structure: a value that names
+// no fact, a fact pinned by name and a scaled one are refused where the
+// reading is built. A fact at witnesses is the ground instance it
+// states there (reading_ground_test.go).
+func TestRead_RefusesWhatIsNoInstance(t *testing.T) {
 	e := makeReadingTestEnv()
-	require.PanicsWithValue(t,
-		"Read(zz_read_law): the instance is the structure fact itself, not dep \"zz_read_inst\" at (a) — a reading pins nothing of it",
-		func() { Read(depName("zz_read_law"), At(depName("zz_read_inst"), e.a)) })
 	require.Panics(t, func() { Read(depName("zz_read_law"), "zz_read_inst") })
-	defer func() {
-		r := recover()
-		require.NotNil(t, r, "a reading at a grounded reading must refuse")
-		require.Contains(t, sprintAny(r), "is a reading grounded at its witnesses")
-		require.Contains(t, sprintAny(r), "state the ground fact as a Have")
-	}()
-	Read(depName("zz_read_law"), Read(depName("zz_read_law"), depName("zz_read_inst")).At(e.a))
-	t.Fatal("unreachable")
+	requirePanicContains(t, "Read(zz_read_law): dep \"zz_read_inst\" where x := a pins a binder by name (Where), "+
+		"which seeds the apply rung and states no instance — ground the fact positionally, inst.At(w…), and read the law at that",
+		func() { Read(depName("zz_read_law"), Where(depName("zz_read_inst"), "x", e.a)) })
+	requirePanicContains(t, "carries a coefficient — Scaled is a By premise, and a law is read at the fact itself",
+		func() { Read(depName("zz_read_law"), Scaled(e.a, depName("zz_read_inst"))) })
+	grounded := Read(depName("zz_read_law"), At(depName("zz_read_inst"), e.a)).target.(readingInst)
+	require.NotNil(t, grounded.ground, "a fact at witnesses is read at its ground instance")
+	require.Equal(t, "dep \"zz_read_law\" read at dep \"zz_read_inst\" at (a)", grounded.describe())
 }
 
 // A reading under a resident hypothesis is a fact of the context, so
@@ -400,7 +397,7 @@ func TestRead_ByAReadingThatIsTheGoal(t *testing.T) {
 // instance closes a goal at B := bool, bare (the apply rung pins the
 // letter off the goal) and grounded (the tuple's types fix it). The
 // reading's own sequent keeps B rigid, so the By reads it as the law
-// beside the hypothesis (expandLooseReadings).
+// beside the hypothesis (expandCitedReadings).
 func TestRead_AtResidentFactWithALooseLetter(t *testing.T) {
 	e := makeReadingTestEnv()
 	typeB := core.MakeVarType("B")

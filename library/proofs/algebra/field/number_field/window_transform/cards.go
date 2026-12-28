@@ -2,14 +2,19 @@ package window_transform
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/dedekind_euler"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/dedekind_zeta"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/double_window"
 	"github.com/euc-ai/xugo/library/proofs/complex/cauchy_integral"
+	"github.com/euc-ai/xugo/library/proofs/complex/complex_exp"
 	"github.com/euc-ai/xugo/library/proofs/complex/dirichlet_series"
-	"github.com/euc-ai/xugo/library/proofs/complex/holomorphic_integral"
+	"github.com/euc-ai/xugo/library/proofs/complex/laplace_transform"
 	"github.com/euc-ai/xugo/library/proofs/complex/riemann_zeta"
 	"github.com/euc-ai/xugo/library/proofs/measure/complex_measure_integral"
+	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_prime"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/prime_distribution"
 	"github.com/euc-ai/xugo/library/proofs/real/lebesgue_riemann"
+	"github.com/euc-ai/xugo/library/proofs/real/real_exp_log"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -61,82 +66,6 @@ var WindowTransformStrip = windowTransformStripThm{family.Add(registry.ProofEntr
 			"real part, so they are nonzero and the exponentials have modulus below one."),
 })}
 
-var WindowCenteredSumTransform = windowCenteredSumTransformThm{family.Add(registry.ProofEntry{
-	Name: "WindowCenteredSumTransform",
-	Key:  "prop_4d0c4d7f3b803071",
-	Reading: "On Re z > 1/2 the Laplace transform of the centered prime sum at a " +
-		"group element converges and is the window transform times the Dirichlet " +
-		"series of the coefficients at z + 1/2, minus the main coefficient over z − 1/2.",
-	Deps: []registry.EntryLike{
-		WindowKernelTransform,
-		double_window.WindowPrimeSumSeries,
-		double_window.FrobPowerWeightTotal,
-		complex_measure_integral.UnorderedSumIntegral,
-		dirichlet_series.LogBoundedCoefficientsConverge,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀K:field_ops(complex). ∀b:real. ∀k:num. ∀c:permutation(complex). ∀z:complex.",
-		Hypotheses: []string{
-			"nf_galois(K)",
-			"&0 < b",
-			"b ≤ &1 / &10",
-			"c ∈ nf_group(K).carrier",
-			"&1 / &2 < re(z)",
-		},
-		Conclusion: "laplace_integrable(window_centered_sum(K, b, k, c), z) ∧ " +
-			"dirichlet_sums(«coefficients», «point», dirichlet_series(«coefficients», «point»)) ∧ " +
-			"laplace_transform(window_centered_sum(K, b, k, c), z) = " +
-			"window_transform(b, z) * dirichlet_series(«coefficients», «point») - " +
-			"complex_of_real(b * (&1 - exp(-b)) / &nf_degree(K)) / (z - complex_of_real(&1 / &2))",
-		Abbrev: Abbrev{
-			{Name: "coefficients", Text: "λn:num. complex_of_real(window_coeff(K, k, c, n))"},
-			{Name: "point", Text: "z + complex_of_real(&1 / &2)"},
-		},
-	},
-		"A prime is at least 2 and b < log 2, so the kernel at x − log n is supported in x > "+
-			"0 and its integral against exp(−z·x) is n^(−z) times the window transform. The "+
-			"coefficients are at most log n, so on Re z > 1/2 the sum over n converges absolutely "+
-			"and may be integrated term by term. The main term exp(x/2) integrates to 1/(z − 1/2)."),
-})}
-
-var WindowGroupSumTransform = windowGroupSumTransformThm{family.Add(registry.ProofEntry{
-	Name: "WindowGroupSumTransform",
-	Key:  "prop_91dfe8ca20f93ef",
-	Reading: "On Re z > 1/2 the transforms of the centered prime sums, added over the group, are " +
-		"the window transform times the logarithmic derivative series of the zeta function at z + " +
-		"1/2 less the Euler terms of the primes up to the truncation, minus b·(1 − exp(−b))/(z − 1/2).",
-	Deps: []registry.EntryLike{
-		WindowCenteredSumTransform,
-		double_window.FrobPowerWeightTotal,
-		prime_distribution.MangoldtPrimePower,
-		dirichlet_series.DirichletSumsFiniteSum,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀K:field_ops(complex). ∀b:real. ∀k:num. ∀z:complex.",
-		Hypotheses: []string{
-			"nf_galois(K)",
-			"&0 < b",
-			"b ≤ &1 / &10",
-			"∀p:num. nat_prime(p) ∧ k < p ⇒ nf_unramified(K, p)",
-			"&1 / &2 < re(z)",
-		},
-		Conclusion: "Σ_{c∈nf_group(K).carrier} laplace_transform(window_centered_sum(K, b, k, c), z) = " +
-			"window_transform(b, z) * " +
-			"(dirichlet_series(λn:num. complex_of_real(von_mangoldt(n)), «point») - " +
-			"    Σ_{p∈{p:num | nat_prime(p) ∧ p ≤ k}} complex_of_real(log(&p)) * " +
-			"    complex_cpow(complex_of_real(&p), -(«point»)) / " +
-			"    (complex_of_real(&1) - complex_cpow(complex_of_real(&p), -(«point»)))) - " +
-			"complex_of_real(b * (&1 - exp(-b))) / (z - complex_of_real(&1 / &2))",
-		Abbrev: Abbrev{
-			{Name: "point", Text: "z + complex_of_real(&1 / &2)"},
-		},
-	},
-		"Add the transforms of the single elements. The group has as many elements as the degree, "+
-			"so the main terms add up to b·(1 − exp(−b))/(z − 1/2). At a prime above the truncation "+
-			"the power weights sum to one, so the coefficients add up to the von Mangoldt function on "+
-			"the powers of those primes; the powers of a prime p ≤ k form the geometric series removed."),
-})}
-
 var ZetaNegativeOnRealSegment = zetaNegativeOnRealSegmentThm{family.Add(registry.ProofEntry{
 	Name: "ZetaNegativeOnRealSegment",
 	Key:  "prop_6e34debf6bb88273",
@@ -160,115 +89,311 @@ var ZetaNegativeOnRealSegment = zetaNegativeOnRealSegmentThm{family.Add(registry
 			"numerator is at least σ, and zeta is that numerator over the negative number σ − 1."),
 })}
 
-var WindowGroupSumContinuation = windowGroupSumContinuationThm{family.Add(registry.ProofEntry{
-	Name: "WindowGroupSumContinuation",
-	Key:  "prop_2acb602ee2edca94",
-	Reading: "The group sum of the transforms of the centered prime sums, defined on Re z > " +
-		"1/2, has a holomorphic continuation to an open set that contains every positive real point.",
+var WindowTransformPositive = windowTransformPositiveThm{family.Add(registry.ProofEntry{
+	Name: "WindowTransformPositive",
+	Key:  "prop_734f76eee0a835a8",
+	Reading: "At a real point the window transform of a positive width is a " +
+		"positive real number. It holds at every real σ, not in the strip alone: each " +
+		"factor (1 − exp(−w·b))/w is positive at every real w, with the value b at w = 0.",
 	Deps: []registry.EntryLike{
-		WindowGroupSumTransform,
+		complex_exp.ExpOfReal,
+		real_exp_log.ExpLessIff,
+	},
+	Build: family.Card(Statement{
+		Binders: "∀b σ:real.",
+		Hypotheses: []string{
+			"&0 < b",
+		},
+		Conclusion: "im(window_transform(b, complex_of_real(σ))) = &0 ∧ " +
+			"&0 < re(window_transform(b, complex_of_real(σ)))",
+	},
+		"At a real σ the two arguments 1/2 + σ and 1/2 − σ are real. At a real w other "+
+			"than 0 the factor is (1 − exp(−w·b))/w, the complex exponential of a real number "+
+			"being the real one, and its numerator has the sign of w; at w = 0 the factor is b."),
+})}
+
+var NfMangoldtWeightedCoeff = nfMangoldtWeightedCoeffThm{family.Add(registry.ProofEntry{
+	Name: "NfMangoldtWeightedCoeff",
+	Key:  "prop_60c1cf82472b545",
+	Reading: "The von Mangoldt function of K is the coefficient of the weight nf_power_count(K) " +
+		"at the truncation 0, which keeps every prime. It holds for every K and every n.",
+	Deps: []registry.EntryLike{
+		nat_prime.PrimeAtLeastTwo,
+	},
+	Build: family.Card(
+		"∀K:field_ops(complex). ∀n:num. "+
+			"    nf_mangoldt(K, n) = "+
+			"    weighted_window_coeff(λp j:num. real_of_num(nf_power_count(K, p, j)), 0, n)",
+		"Unfold both sides. The index sets differ by the condition 0 < "+
+			"p, which every prime satisfies, and the summands are the same."),
+})}
+
+var WeightedWindowSumTransform = weightedWindowSumTransformThm{family.Add(registry.ProofEntry{
+	Name: "WeightedWindowSumTransform",
+	Key:  "prop_e0d75f1fad0dd335",
+	Reading: "For a weight bounded on the powers of the primes above the truncation, a " +
+		"width 0 < b ≤ 1/10 and Re z > 1/2, the Laplace transform of the window sum converges " +
+		"absolutely and is the window transform at z times the Dirichlet series of the " +
+		"coefficients at z + 1/2, which converges. The bound of the width keeps every kernel " +
+		"in x > 0: a prime is at least 2 and b < log 2, so the lower limit of the integral " +
+		"cuts no term. The bound M is asked at the pairs the sum reads and nowhere else. With " +
+		"Re z > 1/2 it is what makes the transforms of the terms absolutely summable, so that " +
+		"the sum is integrated term by term; any width below log 2 would serve in place of 1/10.",
+	Deps: []registry.EntryLike{
+		WindowKernelTransform,
+		double_window.WeightedWindowSumFinite,
+		double_window.WeightedWindowSumContinuous,
+		double_window.WeightedWindowCoeffPrimePower,
+		complex_measure_integral.UnorderedSumIntegral,
+		dirichlet_series.LogBoundedCoefficientsConverge,
+	},
+	Build: family.Card(Statement{
+		Binders: "∀w:(num → num → real). ∀M b:real. ∀k:num. ∀z:complex.",
+		Hypotheses: []string{
+			"∀p j:num. nat_prime(p) ∧ k < p ∧ 0 < j ⇒ |w(p, j)| ≤ M",
+			"&0 < b",
+			"b ≤ &1 / &10",
+			"&1 / &2 < re(z)",
+		},
+		Conclusion: "laplace_integrable(weighted_window_sum(w, b, k), z) ∧ " +
+			"dirichlet_sums(«coefficients», «point», dirichlet_series(«coefficients», «point»)) ∧ " +
+			"laplace_transform(weighted_window_sum(w, b, k), z) = " +
+			"window_transform(b, z) * dirichlet_series(«coefficients», «point»)",
+		Abbrev: Abbrev{
+			{Name: "coefficients", Text: "λn:num. complex_of_real(weighted_window_coeff(w, k, n))"},
+			{Name: "point", Text: "z + complex_of_real(&1 / &2)"},
+		},
+	},
+		"The kernel at x − j·log p is supported in x > 0, and its integral against exp(−z·x) is "+
+			"p^(−j·z) times the window transform. The terms are dominated by M·log p·p^(−j/2) times "+
+			"the kernel, whose integrals against exp(−Re z·x) are summable on Re z > 1/2, so the "+
+			"sum over the pairs is integrated term by term. Grouping the pairs by n = p^j gives the "+
+			"Dirichlet series of the coefficients, which are at most M·log n in absolute value."),
+})}
+
+var BudgetSumTransform = budgetSumTransformThm{family.Add(registry.ProofEntry{
+	Name: "BudgetSumTransform",
+	Key:  "prop_4d4e1c87e6b52567",
+	Reading: "For a number field K in ℂ, a width 0 < b ≤ 1/10, a real a and a truncation: on Re " +
+		"z > 1/2 the Laplace transform of the centered window sum of the budget weight of K at a, 1 " +
+		"+ a − a·nf_power_count(K), converges and is a function holomorphic on the right half-plane " +
+		"plus the window transform times a bracket, (1 + a) times the von Mangoldt series minus a " +
+		"times the von Mangoldt series of K minus 1/(z − 1/2), the series read at z + 1/2. The " +
+		"bracket is what continues without a pole at z = 1/2: its first two terms have the residues " +
+		"1 + a and a there. Neither a sign of a nor a budget is asked, and K enters through the " +
+		"bound of its prime-power counts at the primes. The holomorphic part is (W − W(1/2))/(z − " +
+		"1/2) less W times the part of the two series at the primes up to the truncation, W the " +
+		"window transform: the main term has the coefficient W(1/2) = b·(1 − exp(−b)), which removes " +
+		"the singularity at 1/2, and the part at finitely many primes is holomorphic on Re z > −1/2.",
+	Deps: []registry.EntryLike{
+		dedekind_euler.NfBudgetWeightDef,
+		dedekind_euler.NfPowerCountBound,
+		dedekind_euler.NfMangoldtPrimePower,
+		dedekind_euler.NfMangoldtBound,
+		WeightedWindowSumTransform,
+		NfMangoldtWeightedCoeff,
 		WindowTransformStrip,
+		double_window.WeightedWindowCoeffPrimePower,
+		prime_distribution.MangoldtPrimePower,
+		dirichlet_series.LogBoundedCoefficientsConverge,
+		dirichlet_series.DirichletSeriesHolomorphic,
+		cauchy_integral.RemovableSingularity,
+	},
+	Build: family.Card(Statement{
+		Binders: "∀K:field_ops(complex). ∀b a:real. ∀k:num.",
+		Hypotheses: []string{
+			"nf_host(K)",
+			"&0 < b",
+			"b ≤ &1 / &10",
+		},
+		Conclusion: "∃A:(complex → complex). " +
+			"    holomorphic_on({z:complex | &0 < re(z)}, A) ∧ " +
+			"    (∀z:complex. " +
+			"        &1 / &2 < re(z) ⇒ " +
+			"        laplace_integrable(«centered», z) ∧ " +
+			"        laplace_transform(«centered», z) = " +
+			"        A(z) + " +
+			"        window_transform(b, z) * " +
+			"        (complex_of_real(&1 + a) * " +
+			"            dirichlet_series(λn:num. complex_of_real(von_mangoldt(n)), " +
+			"                z + complex_of_real(&1 / &2)) - " +
+			"            complex_of_real(a) * " +
+			"            dirichlet_series(λn:num. complex_of_real(nf_mangoldt(K, n)), " +
+			"                z + complex_of_real(&1 / &2)) - " +
+			"            complex_of_real(&1) / (z - complex_of_real(&1 / &2))))",
+		Abbrev: Abbrev{
+			{Name: "centered", Text: "λx:real. " +
+				"    weighted_window_sum(nf_budget_weight(K, a), b, k, x) - b * (&1 - exp(-b)) * exp(x / &2)"},
+		},
+	},
+		"The count of K is at most the degree at a prime, so the weight is bounded there and the "+
+			"transform of its window sum is the window transform W times the Dirichlet series of the "+
+			"coefficients, (1 + a − a·N(p, j))·log p at the powers of the primes above k. The von "+
+			"Mangoldt function of K is N(p, j)·log p at p^j and is at most the degree times that of "+
+			"the integers, so its series converges on Re s > 1, and the series of the coefficients "+
+			"is (1 + a) times the von Mangoldt series minus a times that of K, less the terms of the "+
+			"primes up to k, which form a function E holomorphic on Re z > −1/2. The main term "+
+			"integrates to B/(z − 1/2) with B = b·(1 − exp(−b)), the value of W at 1/2, so A = (W − "+
+			"B)/(z − 1/2) − W·E, the quotient being holomorphic because W is entire."),
+})}
+
+var BudgetRealZeros = budgetRealZerosThm{family.Add(registry.ProofEntry{
+	Name: "BudgetRealZeros",
+	Key:  "prop_e7db06ca60457d72",
+	Reading: "Under a budget of the weight of K at a, 1 + a − a·nf_power_count(K), with a > 0, " +
+		"at a width 0 < b ≤ 1/10, the Dedekind zeta function of the number field K has no real zero " +
+		"strictly between 1/2 and 1. The sign of a carries it: the term of K enters the budget with " +
+		"a minus sign, so a real zero would make the transform of a nonnegative function negative. " +
+		"Irrationality of a, a bound of a by the degree, and any condition on the truncation, the " +
+		"constant or the exponent of the budget are not asked. The budget speaks of the heights " +
+		"above b alone, and the bound of the width covers the rest: 2·b < log 2, so the window sum " +
+		"vanishes on [0, b] and the deficit at the constant max(C, 0) is nonnegative on x ≥ 0.",
+	Deps: []registry.EntryLike{
+		BudgetSumTransform,
+		WindowTransformPositive,
 		ZetaNegativeOnRealSegment,
+		dedekind_euler.NfBudgetWeightDef,
+		dedekind_euler.NfPowerCountBound,
+		dedekind_euler.DedekindLogDerivative,
+		laplace_transform.LaplacePositivity,
+		double_window.WindowBudgetDef,
+		double_window.WeightedWindowSumBound,
+		double_window.WeightedWindowSumContinuous,
 		riemann_zeta.ZetaMangoldt,
 		riemann_zeta.ZetaHolomorphic,
 		riemann_zeta.ZetaContinuation,
 		riemann_zeta.ZetaNonzeroRight,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀K:field_ops(complex). ∀b:real. ∀k:num.",
-		Hypotheses: []string{
-			"nf_galois(K)",
-			"&0 < b",
-			"b ≤ &1 / &10",
-			"∀p:num. nat_prime(p) ∧ k < p ⇒ nf_unramified(K, p)",
-		},
-		Conclusion: "∃U:set(complex). ∃g:(complex → complex). " +
-			"    U ∈ complex_topology ∧ " +
-			"    (∀x:real. &0 < x ⇒ complex_of_real(x) ∈ U) ∧ " +
-			"    (∀z:complex. &1 / &2 < re(z) ⇒ z ∈ U) ∧ " +
-			"    holomorphic_on(U, g) ∧ " +
-			"    (∀z:complex. " +
-			"        &1 / &2 < re(z) ⇒ " +
-			"        g(z) = Σ_{c∈nf_group(K).carrier} laplace_transform(window_centered_sum(K, b, k, c), z))",
-	},
-		"On Re z > 1/2 the group sum is the window transform times the logarithmic derivative of zeta "+
-			"at z + 1/2, less finitely many Euler terms holomorphic on Re z > −1/2, minus B/(z − 1/2) "+
-			"with B the value of the window transform at 1/2. The logarithmic derivative is meromorphic "+
-			"on the right half-plane with a simple pole of residue one at 1, which the last term cancels, "+
-			"and its other poles are zeros of zeta, of which the real segment between 1/2 and 1 has none."),
-})}
-
-var LogBucketComparison = logBucketComparisonThm{family.Add(registry.ProofEntry{
-	Name: "LogBucketComparison",
-	Key:  "prop_514f59654384beb2",
-	Reading: "For a measurable R with 0 ≤ R(x) ≤ u + v·exp(x/2) on x ≥ 0 the bucket " +
-		"series converges at a real point exactly where the Laplace integral does, and " +
-		"on Re z > −1/2 the series minus the transform is a holomorphic function.",
-	Deps: []registry.EntryLike{
-		holomorphic_integral.HolomorphicIntegral,
-		dirichlet_series.DominatedSeriesHolomorphic,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀R:(real → real). ∀u v:real.",
-		Hypotheses: []string{
-			"lebesgue_measurable_function(R)",
-			"∀x:real. &0 ≤ x ⇒ &0 ≤ R(x) ∧ R(x) ≤ u + v * exp(x / &2)",
-		},
-		Conclusion: "(∀n:num. &0 ≤ log_bucket(R, n)) ∧ " +
-			"(∀σ:real. " +
-			"    (∃l:complex. dirichlet_sums(«buckets», complex_of_real(σ), l)) ⇔ " +
-			"    laplace_integrable(R, complex_of_real(σ))) ∧ " +
-			"(∃D:(complex → complex). " +
-			"    holomorphic_on({z:complex | -(&1 / &2) < re(z)}, D) ∧ " +
-			"    (∀z:complex. " +
-			"        -(&1 / &2) < re(z) ∧ laplace_integrable(R, z) ⇒ " +
-			"        dirichlet_sums(«buckets», z, laplace_transform(R, z) + D(z))))",
-		Abbrev: Abbrev{
-			{Name: "buckets", Text: "λn:num. complex_of_real(log_bucket(R, n))"},
-		},
-	},
-		"On the bucket from log n to log(n + 1) the ratio of exp(−σ·x) to n^(−σ) lies between "+
-			"two positive constants depending on σ alone, so the nonnegative series and the "+
-			"integral converge together. The difference n^(−z) − exp(−z·x) is of size n^(−Re z − "+
-			"1) there, locally uniformly in z, and R is of size √n on a bucket of length at most "+
-			"1/n, so the differences are dominated by n^(−Re z − 3/2), summable on Re z > −1/2."),
-})}
-
-var WindowErrorBoundHolomorphy = windowErrorBoundHolomorphyThm{family.Add(registry.ProofEntry{
-	Name: "WindowErrorBoundHolomorphy",
-	Key:  "prop_a9f7cc7fe402a9b9",
-	Reading: "If the double-window error of a Galois field is bounded above uniformly " +
-		"over the group and the heights, the Laplace transform of the centered prime sum at " +
-		"each group element converges absolutely and is holomorphic on the right half-plane.",
-	Deps: []registry.EntryLike{
-		dirichlet_series.LandauSingularity,
-		WindowCenteredSumTransform,
-		WindowGroupSumContinuation,
-		LogBucketComparison,
-		double_window.WindowPrimeSumContinuous,
-		double_window.WindowPrimeSumEmpty,
+		dedekind_zeta.DedekindContinuation,
+		cauchy_integral.ZeroFactor,
+		cauchy_integral.ZerosFiniteInClosedDisc,
 		cauchy_integral.IdentityTheorem,
-		holomorphic_integral.HolomorphicIntegral,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀K:field_ops(complex). ∀b:real. ∀k:num. ∀C:real. ∀c:permutation(complex).",
+		Binders: "∀K:field_ops(complex). ∀b a C:real. ∀k r:num. ∀σ:real.",
 		Hypotheses: []string{
-			"nf_galois(K)",
+			"nf_host(K)",
 			"&0 < b",
 			"b ≤ &1 / &10",
-			"∀p:num. nat_prime(p) ∧ k < p ⇒ nf_unramified(K, p)",
-			"window_error_bound(K, b, k, C)",
-			"c ∈ nf_group(K).carrier",
+			"&0 < a",
+			"window_budget(nf_budget_weight(K, a), b, k, C, r)",
+			"&1 / &2 < σ",
+			"σ < &1",
 		},
-		Conclusion: "(∀z:complex. &0 < re(z) ⇒ laplace_integrable(window_centered_sum(K, b, k, c), z)) ∧ " +
-			"holomorphic_on({z:complex | &0 < re(z)}, laplace_transform(window_centered_sum(K, b, k, c)))",
+		Conclusion: "dedekind_zeta(K, complex_of_real(σ)) ≠ complex_of_real(&0)",
 	},
-		"Choose a constant above every centered sum; the deficits are nonnegative and their sum "+
-			"R over the group is at most a constant plus a multiple of exp(x/2). Its transform is a "+
-			"constant over z minus the group sum, which continues near every positive real point. "+
-			"Were the bucket series of R divergent at a positive real point, the infimum of its "+
-			"real points of convergence would be a positive real point through which the series, "+
-			"corrected by the holomorphic bucket error, continues, against Landau's theorem. So the "+
-			"transform of R converges on the right half-plane, each centered sum is dominated by a "+
-			"constant plus R, and differentiation under the integral gives holomorphy."),
+		"The budget speaks of the heights above b. On 0 ≤ x ≤ b the window sum is bounded, the weight "+
+			"being bounded at the primes, so with a larger constant C′ the deficit R(x) = C′·(1 + x)^r minus "+
+			"the centered sum is nonnegative on x ≥ 0. On Re z > 1/2 its transform is a function holomorphic "+
+			"on the right half-plane plus W(z)·((1 + a)·Q′/Q − a·J′/J) at z, by the logarithmic derivatives "+
+			"of the two zeta functions, where W is the window transform, Q(z) = (z − 1/2)·ζ(z + 1/2) and "+
+			"J(z) is the regularized zeta function of K at z + 1/2. Q has no zero at a positive real point "+
+			"and J none at a real point from 1/2 on. If J vanished at a real point of (0, 1/2), take the "+
+			"rightmost one, c, of order m ≥ 1: by the positivity theorem the transform of R converges and "+
+			"equals this continuation at every real σ > c, where it is nonnegative, while σ − c times the "+
+			"continuation tends to −a·m·W(c), which is negative because W is positive at real points."),
+})}
+
+var BudgetDeficitHolomorphy = budgetDeficitHolomorphyThm{family.Add(registry.ProofEntry{
+	Name: "BudgetDeficitHolomorphy",
+	Key:  "prop_11a6bdf8a3591f2e",
+	Reading: "Under a budget of the weight of K at a, 1 + a − a·nf_power_count(K), with a > 0, " +
+		"at a width 0 < b ≤ 1/10, the Laplace transform of the centered window sum of the weight " +
+		"converges absolutely at every z with Re z > 0 and is holomorphic on the right half-plane. " +
+		"The centered sum is the window sum less b·(1 − exp(−b))·exp(x/2), the function the budget " +
+		"bounds from above; nothing bounds it from below, and the convergence comes from the " +
+		"positivity of the deficit. The continuation is needed at the positive real points alone, " +
+		"and there it meets no zero: the Riemann zeta function is negative between 1/2 and 1 and " +
+		"that of K has no real zero there by the budget. So a rational a > 0 serves here.",
+	Deps: []registry.EntryLike{
+		BudgetSumTransform,
+		BudgetRealZeros,
+		ZetaNegativeOnRealSegment,
+		dedekind_euler.NfBudgetWeightDef,
+		dedekind_euler.NfPowerCountBound,
+		dedekind_euler.DedekindLogDerivative,
+		laplace_transform.LaplacePositivity,
+		double_window.WindowBudgetDef,
+		double_window.WeightedWindowSumBound,
+		double_window.WeightedWindowSumContinuous,
+		riemann_zeta.ZetaMangoldt,
+		riemann_zeta.ZetaHolomorphic,
+		riemann_zeta.ZetaContinuation,
+		riemann_zeta.ZetaNonzeroRight,
+		dedekind_zeta.DedekindContinuation,
+		cauchy_integral.IdentityTheorem,
+		complex_measure_integral.ComplexIntegrableDominated,
+	},
+	Build: family.Card(Statement{
+		Binders: "∀K:field_ops(complex). ∀b a C:real. ∀k r:num.",
+		Hypotheses: []string{
+			"nf_host(K)",
+			"&0 < b",
+			"b ≤ &1 / &10",
+			"&0 < a",
+			"window_budget(nf_budget_weight(K, a), b, k, C, r)",
+		},
+		Conclusion: "(∀z:complex. &0 < re(z) ⇒ laplace_integrable(«centered», z)) ∧ " +
+			"holomorphic_on({z:complex | &0 < re(z)}, laplace_transform(«centered»))",
+		Abbrev: Abbrev{
+			{Name: "centered", Text: "λx:real. " +
+				"    weighted_window_sum(nf_budget_weight(K, a), b, k, x) - b * (&1 - exp(-b)) * exp(x / &2)"},
+		},
+	},
+		"The budget speaks of the heights above b, and on 0 ≤ x ≤ b the window sum is bounded, so with "+
+			"a constant C′ large enough the deficit C′·(1 + x)^r minus the centered sum is nonnegative on "+
+			"x ≥ 0. Its transform continues holomorphically to a neighbourhood of every positive real "+
+			"point: the regularized zeta functions of ℚ and of K have no zero at the real points from 1/2 "+
+			"on, the segment between 1/2 and 1 being free of zeros of K by the budget. The positivity "+
+			"theorem at u = 0 gives the convergence and the holomorphy of the transform of the deficit on "+
+			"the right half-plane, and the transform of the polynomial C′·(1 + x)^r is elementary."),
+})}
+
+var BudgetZeroFree = budgetZeroFreeThm{family.Add(registry.ProofEntry{
+	Name: "BudgetZeroFree",
+	Key:  "prop_c82e17fa8c7ae822",
+	Reading: "Under a budget of the weight of K at a, 1 + a − a·nf_power_count(K), with a " +
+		"positive and irrational, at a width 0 < b ≤ 1/10, neither the Riemann zeta function nor " +
+		"the Dedekind zeta function of the number field K has a zero whose real part lies strictly " +
+		"between 1/2 and 1. Irrationality separates the two integer orders of vanishing: a rational " +
+		"a = p/q would allow the orders p and p + q. A bound of a by the degree of K is not asked " +
+		"here; it is what lets a Galois field supply the budget. That the window transform has no " +
+		"zero in the open strip is load-bearing: where it does not vanish, the orders m and n of " +
+		"the two functions at a point satisfy m = a·(n − m). For the rational field the weight is 1 " +
+		"and m = n, so the relation gives m = 0 for every a and irrationality is idle.",
+	Deps: []registry.EntryLike{
+		BudgetSumTransform,
+		BudgetDeficitHolomorphy,
+		WindowTransformStrip,
+		dedekind_euler.DedekindLogDerivative,
+		riemann_zeta.ZetaMangoldt,
+		riemann_zeta.ZetaHolomorphic,
+		riemann_zeta.ZetaContinuation,
+		riemann_zeta.ZetaNonzeroRight,
+		dedekind_zeta.DedekindContinuation,
+		cauchy_integral.ZeroFactor,
+		cauchy_integral.IdentityTheorem,
+	},
+	Build: family.Card(Statement{
+		Binders: "∀K:field_ops(complex). ∀b a C:real. ∀k r:num. ∀z:complex.",
+		Hypotheses: []string{
+			"nf_host(K)",
+			"&0 < b",
+			"b ≤ &1 / &10",
+			"&0 < a",
+			"¬rational(a)",
+			"window_budget(nf_budget_weight(K, a), b, k, C, r)",
+			"&1 / &2 < re(z)",
+			"re(z) < &1",
+		},
+		Conclusion: "riemann_zeta(z) ≠ complex_of_real(&0) ∧ dedekind_zeta(K, z) ≠ complex_of_real(&0)",
+	},
+		"Write Q(w) = (w − 1/2)·ζ(w + 1/2) and J(w) for the regularized zeta function of K at w + "+
+			"1/2, both holomorphic on the right half-plane and not identically zero. On Re w > 1/2 the "+
+			"transform T of the centered sum satisfies (T − A)·Q·J = W·(a·Q·J′ − (1 + a)·Q′·J), with W "+
+			"the window transform and A holomorphic on the right half-plane, by the logarithmic "+
+			"derivatives of the two zeta functions. T is holomorphic on the right half-plane under the "+
+			"budget, so the identity continues there. At a point w₀ with 0 < Re w₀ < 1/2 let m and n "+
+			"be the orders of Q and J. If m + n > 0 the left side vanishes to order m + n, and the "+
+			"coefficient of order m + n − 1 on the right is a nonzero number times a·n − (1 + a)·m, W "+
+			"having no zero in the strip. So m = a·(n − m), which for an irrational a forces m = n = 0."),
 })}

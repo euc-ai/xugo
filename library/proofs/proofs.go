@@ -34,6 +34,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/causal"
 	_ "github.com/euc-ai/xugo/library/proofs/complex"
 	_ "github.com/euc-ai/xugo/library/proofs/datatypes"
+	_ "github.com/euc-ai/xugo/library/proofs/graph"
 	_ "github.com/euc-ai/xugo/library/proofs/int_num"
 	_ "github.com/euc-ai/xugo/library/proofs/iterate"
 	_ "github.com/euc-ai/xugo/library/proofs/manifold"

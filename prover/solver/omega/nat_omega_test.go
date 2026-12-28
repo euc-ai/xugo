@@ -174,7 +174,7 @@ func TestGroundedGcdEqExercised(t *testing.T) {
 		{lhs: tn("2 * a + 2 * b"), rhs: tn("1"), op: opEQ}, // 2a+2b=1
 	}
 	for _, e := range cases {
-		w, ok := groundedGcdEq(e)
+		w, ok := groundedGcdEq(natRing, e)
 		if !ok {
 			t.Errorf("groundedGcdEq fell back for %v = %v", e.lhs, e.rhs)
 			continue

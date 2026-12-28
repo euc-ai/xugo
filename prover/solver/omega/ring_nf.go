@@ -11,9 +11,10 @@ import (
 // puts every arithmetic subterm of a goal — a summand of an inequality, an
 // argument of a function, a term under a binder — into the one spelling
 // the ring normalizer reads (ring.go normalizeProof: a sum of monomials,
-// each a numeral coefficient times a sorted product of atoms, the
-// constant last), so two spellings of one polynomial meet as one term
-// for every step that follows, the refuter and a cited law included.
+// each a numeral coefficient times a product of atoms sorted by base, an
+// atom alone or under its exponent, the constant last), so two spellings
+// of one polynomial meet as one term for every step that follows, the
+// refuter and a cited law included.
 //
 // The spelling is the canonical form read for people: a unit
 // coefficient and a zero constant are elided (`1·a + 0` is written `a`,
@@ -24,7 +25,7 @@ import (
 // re-reading the pieces it just wrote.
 //
 // What it reads is what the normalizer reads: `+`, `·`, numerals, a
-// literal-exponent power (the pow basis) and, over ℝ, a quotient (the
+// power (the pow basis) and, over ℝ, a quotient (the
 // quotient basis); subtraction and negation stay atoms, as linOf leaves
 // them — the signed normalizer is the hypothesis-side machinery and is
 // not a rewrite of a term.
@@ -39,27 +40,29 @@ func RingNormalizeRewrite() prop.Rewrite {
 // RingNormalizeRewriteWithPolicy is RingNormalizeRewrite under a lexical
 // arith policy: a carrier the policy withholds (an arith-foundation
 // entry's own) is left as written. The policy's Stop is polled before
-// each subterm is read: one subterm's normal form is the unit a cut
-// waits for.
+// each subterm is read and inside the subterm's normal form, by the
+// vocabulary that computes it (ringVocab.under): a product of sums
+// multiplied out is seconds of one subterm.
 func RingNormalizeRewriteWithPolicy(policy ArithPolicy) prop.Rewrite {
 	stop := utils.Stopper(policy.Stop)
 	return prop.DeepRewrite(func(t Term) *prop.PropWrapper {
 		if stop != nil {
 			stop("inside ring_nf, before a subterm is normalized")
 		}
-		return ringNormalizeLeaf(t, policy)
+		return ringNormalizeLeaf(t, policy, stop)
 	})
 }
 
 // ringNormalizeLeaf proves `⊢ t = pretty(t)` for an arithmetic t not
 // already in its pretty normal form; nil otherwise, and nil for a term
 // the normalizer declines (a non-literal numeral) or a carrier the policy
-// withholds.
-func ringNormalizeLeaf(t Term, policy ArithPolicy) *prop.PropWrapper {
+// withholds. stop is the poll the normal form reads, nil for none.
+func ringNormalizeLeaf(t Term, policy ArithPolicy, stop func(where string)) *prop.PropWrapper {
 	v := ringVocabOf(t, policy)
 	if v == nil {
 		return nil
 	}
+	v = v.under(stop)
 	lf, w, ok := v.normalizeProof(t)
 	if !ok {
 		return nil

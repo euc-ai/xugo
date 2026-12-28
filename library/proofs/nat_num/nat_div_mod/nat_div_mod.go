@@ -555,6 +555,23 @@ var ModUniq = modUniqThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// DivModMultAdd — u copies of N with a remainder j below N added divide back into u and j: the
+// representation u * N + j has its remainder below the divisor, so DivModUniq names its quotient
+// and remainder.
+var DivModMultAdd = divModMultAddThm{family.Add(registry.ProofEntry{
+	Name: "DivModMultAdd",
+	Key:  "prop_59f89784d3a2ffd",
+	Build: family.Theorem(Statement{
+		Binders:    "∀N j u:num.",
+		Hypotheses: []string{"j < N"},
+		Conclusion: "rem(u * N + j, N) = j ∧ div(u * N + j, N) = u",
+	}, func(a *Argument, N, j, u *Expr[Nat], below Fact) {
+		a.Show(
+			"division by N is unique",
+			By(below, DivModUniq.At(a.TermAs[Nat]("u * N + j"), N, u, j)))
+	}),
+})}
+
 // ---------------------------------------------------------------------------
 // The values nat_div and nat_mod actually take
 // ---------------------------------------------------------------------------

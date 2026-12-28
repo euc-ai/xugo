@@ -5,7 +5,6 @@ package window_sensor
 
 import (
 	_ "embed"
-
 	. "github.com/euc-ai/xugo/library/authoring"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/multivariate_rational_function"
@@ -33,7 +32,6 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/topology/ultrafilter"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/determinant"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/euclidean"
-	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/gauss_extension"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/power_query"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/price_average"
@@ -49,6 +47,11 @@ import (
 var familyCNF []byte
 
 // family is the family handle. Its statements write `&` for the embedding
-// of the natural numbers into the real line.
+// of the natural numbers into the real line. The chapter's table names, over
+// the ultrafilter V and the window systems Z a statement binds, the fields and
+// the prices of the rescaled limit system at its indices.
 var family = registry.NewFamily("vector/tensor/window_sensor", familyCNF).WithCoerceDomain(
-	RealDomain)
+	RealDomain).WithAbbrev(Abbrev{
+	{Name: "field", Text: "window_field(rescaled_system(V, Z))"},
+	{Name: "price", Text: "window_price(rescaled_system(V, Z))"},
+})

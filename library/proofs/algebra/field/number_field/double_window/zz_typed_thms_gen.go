@@ -146,6 +146,22 @@ func (th doubleWindowOffsetDefThm) At(a, b ext.Typed[FieldOps[Complex]], c ext.T
 	return At(th.entry, a, b, c, d, e)
 }
 
+type doubleWindowOnDefThm struct{ entry *registry.ProofEntry }
+
+func (th doubleWindowOnDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th doubleWindowOnDefThm) DepName() string { return th.entry.Name }
+
+func (th doubleWindowOnDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th doubleWindowOnDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th doubleWindowOnDefThm) At(𝒲 ext.Typed[DoubleWindow]) Fact {
+	return At(th.entry, 𝒲)
+}
+
 type doubleWindowRecursionThm struct{ entry *registry.ProofEntry }
 
 func (th doubleWindowRecursionThm) Entry() *registry.ProofEntry { return th.entry }
@@ -230,6 +246,98 @@ func (th frobPowerWeightTotalReading) At(p, j ext.Typed[Nat]) Fact {
 	return th.fact.At(p, j)
 }
 
+type weightedWindowCoeffDefThm struct{ entry *registry.ProofEntry }
+
+func (th weightedWindowCoeffDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th weightedWindowCoeffDefThm) DepName() string { return th.entry.Name }
+
+func (th weightedWindowCoeffDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th weightedWindowCoeffDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th weightedWindowCoeffDefThm) At(w ext.Typed[ext.Fun2[Nat, Nat, Real]], k, n ext.Typed[Nat]) Fact {
+	return At(th.entry, w, k, n)
+}
+
+type weightedWindowCoeffPrimePowerThm struct{ entry *registry.ProofEntry }
+
+func (th weightedWindowCoeffPrimePowerThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th weightedWindowCoeffPrimePowerThm) DepName() string { return th.entry.Name }
+
+func (th weightedWindowCoeffPrimePowerThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th weightedWindowCoeffPrimePowerThm) At(w ext.Typed[ext.Fun2[Nat, Nat, Real]], k ext.Typed[Nat]) Fact {
+	return At(th.entry, w, k)
+}
+
+type weightedWindowSumBoundThm struct{ entry *registry.ProofEntry }
+
+func (th weightedWindowSumBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th weightedWindowSumBoundThm) DepName() string { return th.entry.Name }
+
+func (th weightedWindowSumBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th weightedWindowSumBoundThm) At(w ext.Typed[ext.Fun2[Nat, Nat, Real]], M, b ext.Typed[Real], k ext.Typed[Nat], x ext.Typed[Real], N ext.Typed[Nat]) Fact {
+	return At(th.entry, w, M, b, k, x, N)
+}
+
+type weightedWindowSumContinuousThm struct{ entry *registry.ProofEntry }
+
+func (th weightedWindowSumContinuousThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th weightedWindowSumContinuousThm) DepName() string { return th.entry.Name }
+
+func (th weightedWindowSumContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th weightedWindowSumContinuousThm) At(w ext.Typed[ext.Fun2[Nat, Nat, Real]], b ext.Typed[Real], k ext.Typed[Nat]) Fact {
+	return At(th.entry, w, b, k)
+}
+
+type weightedWindowSumDefThm struct{ entry *registry.ProofEntry }
+
+func (th weightedWindowSumDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th weightedWindowSumDefThm) DepName() string { return th.entry.Name }
+
+func (th weightedWindowSumDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th weightedWindowSumDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th weightedWindowSumDefThm) At(w ext.Typed[ext.Fun2[Nat, Nat, Real]], b ext.Typed[Real], k ext.Typed[Nat], x ext.Typed[Real]) Fact {
+	return At(th.entry, w, b, k, x)
+}
+
+type weightedWindowSumFiniteThm struct{ entry *registry.ProofEntry }
+
+func (th weightedWindowSumFiniteThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th weightedWindowSumFiniteThm) DepName() string { return th.entry.Name }
+
+func (th weightedWindowSumFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th weightedWindowSumFiniteThm) At(w ext.Typed[ext.Fun2[Nat, Nat, Real]], b ext.Typed[Real], k ext.Typed[Nat], x ext.Typed[Real]) Fact {
+	return At(th.entry, w, b, k, x)
+}
+
+type weightedWindowSumLinearThm struct{ entry *registry.ProofEntry }
+
+func (th weightedWindowSumLinearThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th weightedWindowSumLinearThm) DepName() string { return th.entry.Name }
+
+func (th weightedWindowSumLinearThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th weightedWindowSumLinearThm) At(w, u, v ext.Typed[ext.Fun2[Nat, Nat, Real]], s, t, b ext.Typed[Real], k ext.Typed[Nat], x ext.Typed[Real]) Fact {
+	return At(th.entry, w, u, v, s, t, b, k, x)
+}
+
 type windowBandCorrelationThm struct{ entry *registry.ProofEntry }
 
 func (th windowBandCorrelationThm) Entry() *registry.ProofEntry { return th.entry }
@@ -278,48 +386,24 @@ func (th windowBandWidthMassThm) Read(instance any) windowBandWidthMassReading {
 	return windowBandWidthMassReading{fact: Read(th.entry, instance)}
 }
 
-func (th windowBandWidthMassReading) At(E ext.Typed[FieldOps[Complex]], b ext.Typed[Real], c ext.Typed[Permutation[Complex]], x ext.Typed[Real]) Fact {
-	return th.fact.At(E, b, c, x)
+func (th windowBandWidthMassReading) At(b ext.Typed[Real], c ext.Typed[Permutation[Complex]], x ext.Typed[Real]) Fact {
+	return th.fact.At(b, c, x)
 }
 
-type windowBandsDisjointThm struct{ entry *registry.ProofEntry }
+type windowBudgetDefThm struct{ entry *registry.ProofEntry }
 
-func (th windowBandsDisjointThm) Entry() *registry.ProofEntry { return th.entry }
+func (th windowBudgetDefThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th windowBandsDisjointThm) DepName() string { return th.entry.Name }
+func (th windowBudgetDefThm) DepName() string { return th.entry.Name }
 
-func (th windowBandsDisjointThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th windowBudgetDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th windowBandsDisjointThm) At(K ext.Typed[FieldOps[Complex]], b ext.Typed[Real], c ext.Typed[Permutation[Complex]], x ext.Typed[Real], g ext.Typed[Permutation[Complex]], u ext.Typed[Real]) Fact {
-	return At(th.entry, K, b, c, x, g, u)
-}
-
-type windowBandsDisjointReading struct{ fact Fact }
-
-func (th windowBandsDisjointReading) AsFact() Fact { return th.fact }
-
-func (th windowBandsDisjointThm) Read(instance any) windowBandsDisjointReading {
-	return windowBandsDisjointReading{fact: Read(th.entry, instance)}
-}
-
-func (th windowBandsDisjointReading) At(K ext.Typed[FieldOps[Complex]], c, g ext.Typed[Permutation[Complex]], u ext.Typed[Real]) Fact {
-	return th.fact.At(K, c, g, u)
-}
-
-type windowCenteredSumDefThm struct{ entry *registry.ProofEntry }
-
-func (th windowCenteredSumDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th windowCenteredSumDefThm) DepName() string { return th.entry.Name }
-
-func (th windowCenteredSumDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th windowCenteredSumDefThm) DefinedConstant() core.ConstTermMeta {
+func (th windowBudgetDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th windowCenteredSumDefThm) At(K ext.Typed[FieldOps[Complex]], b ext.Typed[Real], k ext.Typed[Nat], c ext.Typed[Permutation[Complex]], x ext.Typed[Real]) Fact {
-	return At(th.entry, K, b, k, c, x)
+func (th windowBudgetDefThm) At(w ext.Typed[ext.Fun2[Nat, Nat, Real]], b ext.Typed[Real], k ext.Typed[Nat], C ext.Typed[Real], r ext.Typed[Nat]) Fact {
+	return At(th.entry, w, b, k, C, r)
 }
 
 type windowCoeffDefThm struct{ entry *registry.ProofEntry }
@@ -336,18 +420,6 @@ func (th windowCoeffDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th windowCoeffDefThm) At(K ext.Typed[FieldOps[Complex]], k ext.Typed[Nat], c ext.Typed[Permutation[Complex]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, K, k, c, n)
-}
-
-type windowCoeffPrimePowerThm struct{ entry *registry.ProofEntry }
-
-func (th windowCoeffPrimePowerThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th windowCoeffPrimePowerThm) DepName() string { return th.entry.Name }
-
-func (th windowCoeffPrimePowerThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th windowCoeffPrimePowerThm) At(K ext.Typed[FieldOps[Complex]], k ext.Typed[Nat], c ext.Typed[Permutation[Complex]]) Fact {
-	return At(th.entry, K, k, c)
 }
 
 type windowDepthDropDefThm struct{ entry *registry.ProofEntry }
@@ -462,6 +534,46 @@ func (th windowFarLeavesDefThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
+type windowFirstSumDefThm struct{ entry *registry.ProofEntry }
+
+func (th windowFirstSumDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowFirstSumDefThm) DepName() string { return th.entry.Name }
+
+func (th windowFirstSumDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowFirstSumDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th windowFirstSumDefThm) At(K ext.Typed[FieldOps[Complex]], b ext.Typed[Real], k ext.Typed[Nat], c ext.Typed[Permutation[Complex]], x ext.Typed[Real]) Fact {
+	return At(th.entry, K, b, k, c, x)
+}
+
+type windowHigherPowersBoundThm struct{ entry *registry.ProofEntry }
+
+func (th windowHigherPowersBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowHigherPowersBoundThm) DepName() string { return th.entry.Name }
+
+func (th windowHigherPowersBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowHigherPowersBoundThm) At(K ext.Typed[FieldOps[Complex]], b ext.Typed[Real], k ext.Typed[Nat], c ext.Typed[Permutation[Complex]], x ext.Typed[Real]) Fact {
+	return At(th.entry, K, b, k, c, x)
+}
+
+type windowHigherPowersBoundReading struct{ fact Fact }
+
+func (th windowHigherPowersBoundReading) AsFact() Fact { return th.fact }
+
+func (th windowHigherPowersBoundThm) Read(instance any) windowHigherPowersBoundReading {
+	return windowHigherPowersBoundReading{fact: Read(th.entry, instance)}
+}
+
+func (th windowHigherPowersBoundReading) At(b ext.Typed[Real], k ext.Typed[Nat], c ext.Typed[Permutation[Complex]], x ext.Typed[Real]) Fact {
+	return th.fact.At(b, k, c, x)
+}
+
 type windowKernelDefThm struct{ entry *registry.ProofEntry }
 
 func (th windowKernelDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -488,6 +600,38 @@ func (th windowKernelSupportThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th windowKernelSupportThm) At(b, v ext.Typed[Real]) Fact {
 	return At(th.entry, b, v)
+}
+
+type windowLeafClassDefThm struct{ entry *registry.ProofEntry }
+
+func (th windowLeafClassDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowLeafClassDefThm) DepName() string { return th.entry.Name }
+
+func (th windowLeafClassDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowLeafClassDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th windowLeafClassDefThm) At(𝒲 ext.Typed[DoubleWindow], l ext.Typed[Nat]) Fact {
+	return At(th.entry, 𝒲, l)
+}
+
+type windowLeafLabelsDefThm struct{ entry *registry.ProofEntry }
+
+func (th windowLeafLabelsDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowLeafLabelsDefThm) DepName() string { return th.entry.Name }
+
+func (th windowLeafLabelsDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowLeafLabelsDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th windowLeafLabelsDefThm) At(𝒲 ext.Typed[DoubleWindow], l ext.Typed[Nat]) Fact {
+	return At(th.entry, 𝒲, l)
 }
 
 type windowLeafShareDefThm struct{ entry *registry.ProofEntry }
@@ -532,18 +676,6 @@ func (th windowMarkDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th windowMarkDefThm) At(𝒲 ext.Typed[DoubleWindow], i, l ext.Typed[Nat], g ext.Typed[Permutation[Complex]], u ext.Typed[Real]) Fact {
 	return At(th.entry, 𝒲, i, l, g, u)
-}
-
-type windowMarkOrdersThm struct{ entry *registry.ProofEntry }
-
-func (th windowMarkOrdersThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th windowMarkOrdersThm) DepName() string { return th.entry.Name }
-
-func (th windowMarkOrdersThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th windowMarkOrdersThm) At(𝒲 ext.Typed[DoubleWindow], g ext.Typed[Permutation[Complex]], u ext.Typed[Real]) Fact {
-	return At(th.entry, 𝒲, g, u)
 }
 
 type windowOrderDefThm struct{ entry *registry.ProofEntry }
@@ -630,18 +762,6 @@ func (th windowPrimeSumBoundReading) At(b ext.Typed[Real], k ext.Typed[Nat], c e
 	return th.fact.At(b, k, c, x, N)
 }
 
-type windowPrimeSumContinuousThm struct{ entry *registry.ProofEntry }
-
-func (th windowPrimeSumContinuousThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th windowPrimeSumContinuousThm) DepName() string { return th.entry.Name }
-
-func (th windowPrimeSumContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th windowPrimeSumContinuousThm) At(K ext.Typed[FieldOps[Complex]], b ext.Typed[Real], k ext.Typed[Nat], c ext.Typed[Permutation[Complex]]) Fact {
-	return At(th.entry, K, b, k, c)
-}
-
 type windowPrimeSumDefThm struct{ entry *registry.ProofEntry }
 
 func (th windowPrimeSumDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -694,16 +814,16 @@ func (th windowPrimeSumFiniteThm) At(K ext.Typed[FieldOps[Complex]], b ext.Typed
 	return At(th.entry, K, b, k, c, x)
 }
 
-type windowPrimeSumSeriesThm struct{ entry *registry.ProofEntry }
+type windowPrimeSumWeightedThm struct{ entry *registry.ProofEntry }
 
-func (th windowPrimeSumSeriesThm) Entry() *registry.ProofEntry { return th.entry }
+func (th windowPrimeSumWeightedThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th windowPrimeSumSeriesThm) DepName() string { return th.entry.Name }
+func (th windowPrimeSumWeightedThm) DepName() string { return th.entry.Name }
 
-func (th windowPrimeSumSeriesThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th windowPrimeSumWeightedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th windowPrimeSumSeriesThm) At(K ext.Typed[FieldOps[Complex]], b ext.Typed[Real], k ext.Typed[Nat], c ext.Typed[Permutation[Complex]], x ext.Typed[Real]) Fact {
-	return At(th.entry, K, b, k, c, x)
+func (th windowPrimeSumWeightedThm) At(K ext.Typed[FieldOps[Complex]], b ext.Typed[Real], k ext.Typed[Nat], c ext.Typed[Permutation[Complex]], x ext.Typed[Real], n ext.Typed[Nat]) Fact {
+	return At(th.entry, K, b, k, c, x, n)
 }
 
 type windowProfileMassDefThm struct{ entry *registry.ProofEntry }

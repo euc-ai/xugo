@@ -16,6 +16,17 @@ var NfHostDef = nfHostDefThm{family.Define(registry.DefEntry{
 	},
 })}
 
+var AlgebraicNumbersDef = algebraicNumbersDefThm{family.Define(registry.DefEntry{
+	Name:  "AlgebraicNumbersDef",
+	Key:   "prop_513775326e4f042f",
+	Deps:  []registry.EntryLike{},
+	Const: "algebraic_numbers",
+	Type:  "set(complex)",
+	Equations: []string{
+		"algebraic_numbers = algebraic_elements(complex_field_ops, rational_image(complex_field_ops))",
+	},
+})}
+
 var NfDegreeDef = nfDegreeDefThm{family.Define(registry.DefEntry{
 	Name:  "NfDegreeDef",
 	Key:   "prop_11cc18cecd3660c3",
@@ -52,6 +63,30 @@ var NfIdealsDef = nfIdealsDefThm{family.Define(registry.DefEntry{
 			"    {I:set(A) | " +
 			"        ring_ideal(nf_integers(F), I) ∧ I ≠ {F.zero} ∧ number_ideal_norm(field_ring(F), I) = n}",
 	},
+})}
+
+var NfPrincipalInDef = nfPrincipalInDefThm{family.Define(registry.DefEntry{
+	Name: "NfPrincipalInDef",
+	Key:  "prop_293ce7edf5129343",
+	Deps: []registry.EntryLike{
+		NfIntegersDef,
+	},
+	Const: "nf_principal_in",
+	Type:  "field_ops(A) → set(A) → bool",
+	Equations: []string{
+		"∀E:field_ops(A). ∀I:set(A). " +
+			"    nf_principal_in(E, I) ⇔ " +
+			"    ∃a:A. " +
+			"        a ∈ nf_integers(E).carrier ∧ " +
+			"        ideal_span(nf_integers(E), I) = image(E.mul(a), nf_integers(E).carrier)",
+	},
+	Reading: "The set I generates a principal ideal of the integers of E: the ideal " +
+		"of the integers of E spanned by I is the set of the multiples of one integer a of " +
+		"E. For an ideal I of the integers of a subfield of E it says that I becomes " +
+		"principal in E, and for an ideal of the integers of E that it is principal. The " +
+		"empty set and the zero ideal qualify, with a = 0. A set that does not lie in the " +
+		"integers of E lies in no ideal of them: its span is then the intersection of the " +
+		"empty family, the whole type, which the predicate compares with the multiples of a.",
 })}
 
 var NfEmbeddingsDef = nfEmbeddingsDefThm{family.Define(registry.DefEntry{
@@ -117,6 +152,45 @@ var NfRelativeGroupDef = nfRelativeGroupDefThm{family.Define(registry.DefEntry{
 		"∀F:field_ops(complex). ∀E:field_ops(complex). " +
 			"    nf_relative_group(F, E) = galois_group(E, F.carrier, E.carrier)",
 	},
+})}
+
+var NfRestrictionFibreDef = nfRestrictionFibreDefThm{family.Define(registry.DefEntry{
+	Name: "NfRestrictionFibreDef",
+	Key:  "prop_102ace638a740fdd",
+	Deps: []registry.EntryLike{
+		NfGroupDef,
+	},
+	Const: "nf_restriction_fibre",
+	Type: "field_ops(complex) → " +
+		"field_ops(complex) → " +
+		"permutation(complex) → " +
+		"set(permutation(complex))",
+	Equations: []string{
+		"∀K E:field_ops(complex). ∀a:permutation(complex). " +
+			"    nf_restriction_fibre(K, E, a) = " +
+			"    {g:permutation(complex) | g ∈ nf_group(E).carrier ∧ permutation_restrict(K.carrier, g) = a}",
+	},
+	// The closers read g ∈ nf_restriction_fibre(K, E, a) as its two conditions.
+	MembershipRead: true,
+	Reading: "The fibre of the restriction to K over a: the elements of the group of " +
+		"E whose restriction to the carrier of K is a. Nothing is asked of K, E or a; for " +
+		"Galois fields K inside E and a in the group of K it is a coset of the group of E over K.",
+})}
+
+var NfGaloisTowerDef = nfGaloisTowerDefThm{family.Define(registry.DefEntry{
+	Name: "NfGaloisTowerDef",
+	Key:  "prop_b2035c8e527e91cf",
+	Deps: []registry.EntryLike{
+		NfGaloisDef,
+	},
+	Const: "nf_galois_tower",
+	Type:  "field_ops(complex) → field_ops(complex) → bool",
+	Equations: []string{
+		"∀K E:field_ops(complex). " +
+			"    nf_galois_tower(K, E) ⇔ nf_galois(K) ∧ nf_galois(E) ∧ K.carrier ⊆ E.carrier",
+	},
+	Reading: "A tower of Galois number fields: K and " +
+		"E are Galois number fields inside ℂ and K lies in E.",
 })}
 
 var NfCyclicDef = nfCyclicDefThm{family.Define(registry.DefEntry{
@@ -476,6 +550,23 @@ var NfCoordinatesDef = nfCoordinatesDefThm{family.Define(registry.DefEntry{
 			"            λj:num. complex_of_real(real_of_int(c(j))) * b(j)) ∧ " +
 			"        (∀j:num. nf_degree(K) ≤ j ⇒ c(j) = int_of_num(0))",
 	},
+})}
+
+// NfCombinationDef — the combination of the first n of the complex numbers
+// b with the integer coefficients c.
+var NfCombinationDef = nfCombinationDefThm{family.Define(registry.DefEntry{
+	Name:  "NfCombinationDef",
+	Key:   "prop_87eaafb4cefb7ffb",
+	Const: "nf_combination",
+	Type:  "(num → complex) → num → (num → int) → complex",
+	Equations: []string{
+		"∀b:(num → complex). ∀n:num. ∀c:(num → int). " +
+			"    nf_combination(b, n, c) = " +
+			"    module_sum(complex_add, &0, {j:num | j < n}, λj:num. &real_of_int(c(j)) * b(j))",
+	},
+	Reading: "With b an integral basis of a number field K and n its degree these are the " +
+		"algebraic integers of K, each exactly once (CoordinateExpansion, IntegerCombinationIntegral, " +
+		"IntegerCombinationUnique), and nf_coordinates(K, b, x) are the coefficients of x.",
 })}
 
 var NfLocalizedDef = nfLocalizedDefThm{family.Define(registry.DefEntry{

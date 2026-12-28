@@ -141,6 +141,39 @@ var WindowTestBodyDef = windowTestBodyDefThm{family.Define(registry.DefEntry{
 		"each index. Its assignments, cone_assignments(window_test_body(K, T)), do not depend on K.",
 })}
 
+// WindowTestTappedBodyDef — the body of a test U with the legs of a test T on
+// the same variables tapped in groups: the body of U with, for each leg j of T,
+// the tap of the group W(j) across the sector L(j) at the site of the leg
+// attached, its value the tapped value of the leg read on the variables of T.
+var WindowTestTappedBodyDef = windowTestTappedBodyDefThm{family.Define(registry.DefEntry{
+	Name:  "WindowTestTappedBodyDef",
+	Key:   "prop_7932e25801ae6246",
+	Const: "window_test_tapped_body",
+	Deps: []registry.EntryLike{
+		WindowTestBodyDef,
+	},
+	Type: "field_ops(A) → " +
+		"window_test → " +
+		"window_test → " +
+		"(num → group_ops(num)) → " +
+		"(num → prod(real, real)) → " +
+		"cone_context(A)",
+	Equations: []string{
+		"∀K:field_ops(A). ∀T U:window_test. ∀W:(num → group_ops(num)). ∀L:(num → prod(real, real)). " +
+			"    window_test_tapped_body(K, T, U, W, L) = " +
+			"    probe_list_attach(K, " +
+			"        window_test_body(K, U), " +
+			"        λj:num. probe_tap(K, W(j), L(j), T.site(j)), " +
+			"        λj:num. λx:(num → num). T.tapped(j, cone_assignment_pull(T.arity, λi:num. i, x)), " +
+			"        T.legs)",
+	},
+	Reading: "The context a comparison of two tests on the same variables passes " +
+		"through: the legs of T are recovered from the body of U once each value T taps is " +
+		"tapped beside the legs of U in a finite abelian group that holds it. With T.legs " +
+		"= 0 it is the body of U. The variables are those of U, which are those of T when " +
+		"the arities agree; the values are read on them through the pull along the identity.",
+})}
+
 // WindowTestInputDef — the input of the window j of a test: the function of
 // the assignment whose value is the number carried by the letter the tapped
 // value takes, over the denominator of the window.
@@ -406,9 +439,6 @@ var WindowTestMaskDef = windowTestMaskDefThm{family.Define(registry.DefEntry{
 			"                    depth_site(max(T.site(T.mask_leg(j), 1), T.mask_top(j)))), " +
 			"            G)",
 	},
-	Abbrev: Abbrev{
-		{Name: "field", Text: "window_field(rescaled_system(V, Z))"},
-	},
 	Reading: "Such a probe exists in every limit system, and any two are equal in the order of " +
 		"the limit on the values of the type, so the costs of the mask do not depend on the choice.",
 })}
@@ -475,6 +505,60 @@ var WindowTestArgumentDef = windowTestArgumentDefThm{family.Define(registry.DefE
 	},
 })}
 
+// WindowTestSameVariablesDef — the test U has the variables of the test T:
+// the same arity and, at each variable, the same alphabet and the same
+// sector.
+var WindowTestSameVariablesDef = windowTestSameVariablesDefThm{family.Define(registry.DefEntry{
+	Name:  "WindowTestSameVariablesDef",
+	Key:   "prop_a637533d33152397",
+	Const: "window_test_same_variables",
+	Type:  "window_test → window_test → bool",
+	Equations: []string{
+		"∀T U:window_test. " +
+			"    window_test_same_variables(T, U) ⇔ " +
+			"    U.arity = T.arity ∧ " +
+			"    (∀i:num. i < T.arity ⇒ U.alphabet(i) = T.alphabet(i) ∧ U.sector(i) = T.sector(i))",
+	},
+	Reading: "The bodies of two tests with the same variables are contexts with " +
+		"the same variables over every field, so the tests have the same assignments " +
+		"and a value is an argument of one body exactly when it is one of the other. " +
+		"The legs, the sites and the windows of the two tests are free to differ.",
+})}
+
+// WindowTestReadBodyDef — the body of a test with all its readings attached,
+// at each index of a rescaled limit system: over the field of scalars of the
+// index, the body with the probes of the masks and of the windows attached
+// in order, each at its argument.
+var WindowTestReadBodyDef = windowTestReadBodyDefThm{family.Define(registry.DefEntry{
+	Name:  "WindowTestReadBodyDef",
+	Key:   "prop_3b5f3392b32a071f",
+	Const: "window_test_read_body",
+	Type: "set(set(num)) → " +
+		"(num → window_system(D)) → " +
+		"window_test → " +
+		"prod(num, D) → " +
+		"cone_context(set(prod((num → num) → complex, (num → num) → complex)))",
+	Deps: []registry.EntryLike{
+		WindowTestBodyDef,
+		WindowTestProbeDef,
+		WindowTestArgumentDef,
+	},
+	Equations: []string{
+		"∀V:set(set(num)). ∀Z:(num → window_system(D)). ∀T:window_test. " +
+			"    window_test_read_body(V, Z, T) = " +
+			"    λz:prod(num, D). " +
+			"        probe_list_attach(window_field(rescaled_system(V, Z), z), " +
+			"            window_test_body(window_field(rescaled_system(V, Z), z), T), " +
+			"            window_test_probe(V, Z, T, z), " +
+			"            window_test_argument(V, Z, T, z), " +
+			"            T.masks + T.windows)",
+	},
+	Reading: "The context in which a test is read at an index: window_test_values is the value of " +
+		"the body plus the joint cost of this list of readings. It keeps the variables of the body as " +
+		"its first variables, the seeds of the readings coming after them, and extends the body along " +
+		"the identity; each of its readings occurs in it, so it supplies the test's own legs and readings.",
+})}
+
 // WindowTestValuesDef — the values of a test at the indices of the rescaled
 // system of the sequence Z along V: at each index the cone value of the body
 // over the field of scalars of the index plus the joint cost of the readings
@@ -495,10 +579,6 @@ var WindowTestValuesDef = windowTestValuesDefThm{family.Define(registry.DefEntry
 			"            window_test_probe(V, Z, T, z), " +
 			"            window_test_argument(V, Z, T, z), " +
 			"            T.masks + T.windows)",
-	},
-	Abbrev: Abbrev{
-		{Name: "field", Text: "window_field(rescaled_system(V, Z))"},
-		{Name: "price", Text: "window_price(rescaled_system(V, Z))"},
 	},
 	Deps: []registry.EntryLike{WindowTestBodyDef, WindowTestProbeDef, WindowTestArgumentDef},
 	Reading: "The joint cost is the cone value with every reading attached, less the " +
@@ -694,6 +774,35 @@ var WindowTestIntegralDef = windowTestIntegralDefThm{family.Define(registry.DefE
 		"and so is a test all of whose denominators are one.",
 })}
 
+// WindowMarkerTestOnDef — T is a test over the number field K, with sector
+// ends in Θ, all of whose windows can be priced as markers: it is admissible
+// and integral, and every window is read across the whole sector of its type
+// with a top that is constant on its rectangle.
+var WindowMarkerTestOnDef = windowMarkerTestOnDefThm{family.Define(registry.DefEntry{
+	Name:  "WindowMarkerTestOnDef",
+	Key:   "prop_b2d5b1e55ae531b0",
+	Const: "window_marker_test_on",
+	Type:  "field_ops(complex) → set(real) → window_test → bool",
+	Equations: []string{
+		"∀K:field_ops(complex). ∀Θ:set(real). ∀T:window_test. " +
+			"    window_marker_test_on(K, Θ, T) ⇔ " +
+			"    window_test_on(K, Θ, T) ∧ " +
+			"    window_test_integral(K, T) ∧ " +
+			"    (∀j:num. " +
+			"        j < T.windows ⇒ " +
+			"        T.window_across(j) = T.window_type(j) ∧ " +
+			"        (∃c:real. ∀ξ:(num → real). ξ ∈ window_test_rectangle(T, j) ⇒ T.top(j, ξ) = c))",
+	},
+	Deps: []registry.EntryLike{WindowTestOnDef, WindowTestIntegralDef, WindowTestRectangleDef},
+	Reading: "These are the tests the marker cost of the product formula prices: in a comparison " +
+		"system the losses of such a test at any finite set of primes, with their weights, are at most " +
+		"the scale times the mean of its marker fees. Integrality and the whole sectors are properties " +
+		"of the table of the test and are kept by every move of its positions and tops; a move keeps " +
+		"the test in the class exactly when it keeps it admissible with constant window tops, so the " +
+		"vectors at which one table is such a test form a real vector space. A top is asked to be " +
+		"constant on its rectangle only, and an admissible test without windows is in the class.",
+})}
+
 // WindowTestSplicedDef — the body of a test with its masks spliced in, over
 // the field K: each mask is attached to the value it reads as the splice of
 // taps of the group of the mask on the pieces of the cut of its type at the
@@ -782,8 +891,8 @@ var WindowSensorAttachDef = windowSensorAttachDefThm{family.Define(registry.DefE
 			"∀B:cone_context(set(prod((num → num) → complex, (num → num) → complex))). " +
 			"∀j:num. " +
 			"    window_sensor_attach(F, T, M, D, cut, h, k, r, t, Q, w, n, B, j) = " +
-			"    penalty_scale(«field», " +
-			"        lid_context(«field», " +
+			"    penalty_scale(«rational field», " +
+			"        lid_context(«rational field», " +
 			"            B, " +
 			"            T.window_type(j), " +
 			"            cut(j), " +
@@ -796,15 +905,15 @@ var WindowSensorAttachDef = windowSensorAttachDefThm{family.Define(registry.DefE
 			"            «variable»(j * (n + 3)), " +
 			"            «variable»(j * (n + 3) + 1), " +
 			"            COND(j ∈ M, " +
-			"                «field».one, " +
-			"                «field».mul(«variable»(j * (n + 3) + 2), «constant»(D(j)))), " +
+			"                «rational field».one, " +
+			"                «rational field».mul(«variable»(j * (n + 3) + 2), «constant»(D(j)))), " +
 			"            λy:(num → num). «constant»(COND(j ∈ M, «input»(y), D(j) * «input»(y))), " +
 			"            n), " +
 			"        B.legs + k(j) + 1, " +
-			"        λi:num. COND(j ∈ M ∧ i < n, «variable»(j * (n + 3) + 3 + i), «field».one))",
+			"        λi:num. COND(j ∈ M ∧ i < n, «variable»(j * (n + 3) + 3 + i), «rational field».one))",
 	},
 	Abbrev: Abbrev{
-		{Name: "field", Text: "multivariate_rational_field(F, T.windows * (n + 3))"},
+		{Name: "rational field", Text: "multivariate_rational_field(F, T.windows * (n + 3))"},
 		{Name: "constant", Text: "λa:complex. " +
 			"    polynomial_fraction(F, T.windows * (n + 3), polynomial_algebra_const(field_ring(F), a))"},
 		{Name: "variable", Text: "λi:num. " +
